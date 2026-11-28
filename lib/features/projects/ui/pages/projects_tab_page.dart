@@ -212,8 +212,7 @@ class _ProjectsTabPageState extends ConsumerState<ProjectsTabPage> {
           invoke: (_) => _focusSearch(isDesktop: isDesktop),
         ),
         AppCommandId.createInContext: AppCommandHandler(
-          invoke: (invocation) =>
-              showProjectCreateModal(context: invocation.context),
+          invoke: (invocation) => createProjectAndOpen(invocation.context),
         ),
       },
       child: child,
@@ -337,7 +336,7 @@ class _ProjectsListScaffold extends ConsumerWidget {
         ? null
         : DesignSystemFloatingActionButton(
             semanticLabel: context.messages.projectCreateButton,
-            onPressed: () => showProjectCreateModal(context: context),
+            onPressed: () => createProjectAndOpen(context),
           );
 
     return Scaffold(
@@ -458,7 +457,7 @@ class _ProjectsListScaffold extends ConsumerWidget {
                           ? context.messages.projectsScopeAll
                           : context.messages.projectsClearFilters,
                       onEmptyAction: !rawHasProjects
-                          ? () => showProjectCreateModal(context: context)
+                          ? () => createProjectAndOpen(context)
                           : isUnfilteredCurrentScope
                           ? () => ref
                                 .read(
@@ -645,6 +644,14 @@ List<CategoryDefinition> _filterCategoriesFromOverview(
       .toList(growable: false);
 }
 
+/// Opens the project-creation modal and, once a project is saved, opens that
+/// project — the same route a tap on its row takes. A dismissed or failed
+/// create resolves to null and stays on the list.
+Future<void> createProjectAndOpen(BuildContext context) async {
+  final project = await showProjectCreateModal(context: context);
+  if (project != null) beamToNamed('/projects/${project.meta.id}');
+}
+
 /// The projects list's create action as the mobile navigation launcher shows
 /// it.
 ///
@@ -663,5 +670,5 @@ MobileNavDockAction projectsTabDockAction(
 ) => MobileNavDockAction.glyph(
   label: context.messages.projectCreateButton,
   icon: LottiIcons.add,
-  onPressed: () => showProjectCreateModal(context: context),
+  onPressed: () => createProjectAndOpen(context),
 );

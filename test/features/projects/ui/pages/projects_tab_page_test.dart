@@ -574,6 +574,37 @@ void main() {
     expect(find.text(messages.createButton), findsOneWidget);
   });
 
+  testWidgets('a saved project opens; a dismissed modal stays on the list', (
+    tester,
+  ) async {
+    final beamed = <String>[];
+    beamToNamedOverride = beamed.add;
+
+    await pumpPage(
+      tester,
+      groups: [buildWorkGroup()],
+      mediaQueryData: desktopLayoutMediaQueryData,
+    );
+
+    await tester.tap(find.bySemanticsLabel('New Project'));
+    await tester.pumpAndSettle();
+    final messages = tester.element(find.byType(ProjectCreateForm)).messages;
+    await tester.tap(find.text(messages.cancelButton));
+    await tester.pumpAndSettle();
+    expect(beamed, isEmpty);
+
+    await tester.tap(find.bySemanticsLabel('New Project'));
+    await tester.pumpAndSettle();
+    // The form pops its route with the created project on a successful save
+    // (covered in project_create_modal_test.dart).
+    Navigator.of(
+      tester.element(find.byType(ProjectCreateForm)),
+    ).pop(makeTestProject(id: 'new-project'));
+    await tester.pumpAndSettle();
+
+    expect(beamed, ['/projects/new-project']);
+  });
+
   testWidgets('commands focus search and open the create modal', (
     tester,
   ) async {
