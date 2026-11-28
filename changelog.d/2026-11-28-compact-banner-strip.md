@@ -2,9 +2,10 @@
 - **Banners from your goals and people are now a slim strip instead of a
   large card.** At the top of Tasks, the day, Habits and People a banner used
   to take about a fifth of a phone screen, with its button, Rate and Snooze
-  all inline. It is now one row: who it is from, one line of what it says,
-  and a chevron. Tap it to see the whole banner, with the way forward, Snooze
-  and Rate as full-size buttons.
+  all inline. It is now one row across the top, on the same background as
+  the page under it: who it is from, one line of what it says, and a chevron.
+  Tap it to see the whole banner, with the way forward, Snooze and Rate as
+  full-size buttons.
 
 ### Fixed
 - **A snoozed banner no longer slides up under the status bar on its way

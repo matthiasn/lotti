@@ -5363,11 +5363,33 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
 
         final frame = find.byKey(const ValueKey('nudge-banner-dock-frame'));
-        expect(tester.getRect(frame).top, greaterThan(statusBar));
-        // A strip, not a card: one tap-target row plus its margin.
+        final frameRect = tester.getRect(frame);
+        expect(frameRect.top, statusBar);
+        // Chrome, not a card: edge to edge, one tap-target row tall.
+        expect(frameRect.left, 0);
+        expect(frameRect.width, _phoneViewportSize.width);
         expect(
           tester.getRect(find.byType(NudgeBannerDock)).height,
-          lessThan(80),
+          lessThan(60),
+        );
+        // The lane paints the page level behind the band and the inset
+        // above it, so neither shows whatever lies under the shell.
+        final laneSurface = tester.widget<ColoredBox>(
+          find
+              .ancestor(
+                of: find.byType(NudgeBannerDock),
+                matching: find.byType(ColoredBox),
+              )
+              .first,
+        );
+        expect(
+          laneSurface.color,
+          tester
+              .element(find.byType(NudgeBannerDock))
+              .designTokens
+              .colors
+              .background
+              .level01,
         );
 
         // The last banner is snoozed on this device.

@@ -586,6 +586,55 @@ void main() {
     );
   });
 
+  testWidgets('the band is chrome, not a card: edge to edge with no fill or '
+      'frame of its own, closed by the header hairline', (tester) async {
+    await pumpDock(tester, [entry(id: 'a', headline: 'First voice')]);
+    final dock = tester.getRect(find.byType(NudgeBannerDock));
+    expect(tester.getRect(tenant).left, dock.left);
+    expect(tester.getRect(tenant).right, dock.right);
+
+    final context = tester.element(tenant);
+    final boxes = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(NudgeBannerDock),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .where((d) => d.border != null);
+    expect(boxes, hasLength(1));
+    final border = boxes.single.border! as Border;
+    expect(
+      border.bottom.color,
+      context.designTokens.colors.decorative.level01,
+    );
+    expect(border.top, BorderSide.none);
+    expect(boxes.single.color, isNull);
+    expect(boxes.single.borderRadius, isNull);
+  });
+
+  testWidgets('a headline that opens with the subject stands alone; any other '
+      'keeps the name above it', (tester) async {
+    await pumpDock(tester, [
+      entry(
+        id: 'anna',
+        headline: 'anna — five weeks since you talked.',
+        subjectTitle: 'Anna',
+        kind: NudgeBannerKind.relationship,
+      ),
+    ]);
+    expect(find.text('Anna'), findsNothing);
+
+    notifier(tester).entries = [
+      entry(id: 'walk', headline: 'One more walk.', subjectTitle: 'Walk'),
+    ];
+    await tester.pump();
+    await settleTransition(tester);
+    expect(find.text('Walk'), findsOneWidget);
+  });
+
   testWidgets('the tenant fills the banner frame, with the chevron on its '
       'trailing edge', (tester) async {
     await pumpDock(tester, [

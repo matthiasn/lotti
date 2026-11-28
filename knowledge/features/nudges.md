@@ -282,11 +282,22 @@ disturb the shell beside it.
 
 # The strip and its larger view
 
-In the shell a banner is **a strip, not a card**: `_DockTenant` is one row at
-every width — the persona chip, the subject's name over ONE line of the
-headline (`NudgeBannerAnimatedText` with `maxLines: 1`, so a long headline
-ends in an ellipsis), and a chevron — on a `TapTargets.minimum` floor. It
-carries no buttons. The card it replaced showed the CTA, Rate and Snooze
+In the shell a banner is **a band of chrome, not a card**: `_DockTenant` is
+one row at every width — the persona chip, the subject's name over ONE line
+of the headline (`NudgeBannerAnimatedText` with `maxLines: 1`, so a long
+headline ends in an ellipsis), and a chevron — on a `TapTargets.minimum`
+floor. A headline that already opens with the subject's name stands alone;
+the name twice cost a phone strip most of its line. It carries no buttons.
+
+The band is full-bleed and square, with no fill, border or radius of its own.
+The lane paints `background.level01` — the page level of the surfaces beneath
+— behind it and behind the status-bar inset above it, and the dock closes
+with a bottom hairline in `decorative.level01`, the one the page headers use.
+Its side padding is the pages' `step5` gutter, so the chip lines up with the
+page title below. The persona chip is the only place the banner's accent
+shows. A rounded, tinted card here sat one tonal step off the header under it
+and floated in a band nothing painted; it read as a notification laid over
+the app rather than a row of it. The card it replaced showed the CTA, Rate and Snooze
 inline and took about a fifth of a phone's height above every page it spoke
 on.
 
@@ -313,8 +324,8 @@ A hold on the strip pauses the rotation and its release is not a tap: the row
 owns the long press, so a touch user does not open the sheet by letting go.
 The tenure hairline overlays the tenant's top edge and the dots sit below the
 frame (see *Pausing and paging by hand*), so a second tenant never changes
-the strip's height. The strip and the goal banner card share one frame
-radius and one accent recipe (`nudgeBannerStyle`).
+the strip's height. The goal banner card and the larger view keep the tinted
+accent recipe (`nudgeBannerStyle`); the band takes only its chip.
 
 # The card's action group: one filled control, two quiet ones
 

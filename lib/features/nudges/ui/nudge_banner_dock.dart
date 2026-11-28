@@ -92,8 +92,11 @@ DateTime? nudgeBannerShellHiddenUntil(
 /// The dock — one rotating slot for the agents' standing voices, the
 /// "now playing" bar of the banner channel (design handover 1b).
 ///
-/// It is a slim strip at every width: whose banner it is, one line of its
-/// headline and a chevron. A tap opens the larger view
+/// It is a slim band at every width: whose banner it is, one line of its
+/// headline and a chevron. The band is chrome, not a card: full-bleed and
+/// square, on whatever surface its host paints behind it, closed by the
+/// hairline the page headers beneath it use. The persona chip alone carries
+/// the banner's accent. A tap opens the larger view
 /// ([showNudgeBannerSheet]), which shows the whole banner and carries its
 /// actions — the way forward, Snooze and Rate. The strip itself has no
 /// buttons, so it costs a page one row instead of a card.
@@ -432,9 +435,6 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
       colors: tokens.colors,
       brightness: Theme.of(context).brightness,
     );
-    // The card's radius: the strip and the card are one banner at two
-    // widths, and share one frame.
-    final radius = BorderRadius.circular(tokens.radii.l);
     final multi = entries.length > 1;
 
     final tenant = SizedBox(
@@ -450,67 +450,57 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
     );
 
     final card = Material(
-      color: style.fill,
-      borderRadius: radius,
-      child: Ink(
+      type: MaterialType.transparency,
+      child: ClipRect(
         key: const ValueKey('nudge-banner-dock-frame'),
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(color: style.border),
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Stack(
-            children: [
-              AnimatedSwitcher(
-                duration: reduceMotion
-                    ? Duration.zero
-                    : MotionDurations.medium1,
-                switchInCurve: MotionCurves.emphasizedDecelerate,
-                switchOutCurve: MotionCurves.standard,
-                transitionBuilder: (child, animation) => reduceMotion
-                    // Crossfade under reduced motion; slide-up is the
-                    // standard transition between tenants.
-                    ? FadeTransition(opacity: animation, child: child)
-                    : FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0, 0.25),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: child,
-                        ),
+        child: Stack(
+          children: [
+            AnimatedSwitcher(
+              duration: reduceMotion ? Duration.zero : MotionDurations.medium1,
+              switchInCurve: MotionCurves.emphasizedDecelerate,
+              switchOutCurve: MotionCurves.standard,
+              transitionBuilder: (child, animation) => reduceMotion
+                  // Crossfade under reduced motion; slide-up is the
+                  // standard transition between tenants.
+                  ? FadeTransition(opacity: animation, child: child)
+                  : FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.25),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
                       ),
-                child: tenant,
-              ),
-              // Tenure progress hairline: the rotation made visible, only
-              // with someone waiting in the queue, and empty while the
-              // rotation is paused. It overlays the tenant's top edge. A
-              // CustomPaint (repaint-only) rather than a
-              // FractionallySizedBox — a per-tick relayout inside the
-              // collapse AnimatedSwitcher's SizeTransition would re-dirty it
-              // mid-layout. A true hairline, at rest strength: the rotation
-              // is chrome, the current dot below already marks progress at
-              // linework, and the strip's entry corner must not be its most
-              // saturated accent.
-              if (multi)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: BorderWidths.hairline,
-                  child: CustomPaint(
-                    painter: _TenurePainter(
-                      progress: _tenure,
-                      color: style.accent.withValues(
-                        alpha: SurfaceAlphas.muted,
-                      ),
+                    ),
+              child: tenant,
+            ),
+            // Tenure progress hairline: the rotation made visible, only
+            // with someone waiting in the queue, and empty while the
+            // rotation is paused. It overlays the tenant's top edge. A
+            // CustomPaint (repaint-only) rather than a
+            // FractionallySizedBox — a per-tick relayout inside the
+            // collapse AnimatedSwitcher's SizeTransition would re-dirty it
+            // mid-layout. A true hairline, at rest strength: the rotation
+            // is chrome, the current dot below already marks progress at
+            // linework, and the strip's entry corner must not be its most
+            // saturated accent.
+            if (multi)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: BorderWidths.hairline,
+                child: CustomPaint(
+                  painter: _TenurePainter(
+                    progress: _tenure,
+                    color: style.accent.withValues(
+                      alpha: SurfaceAlphas.muted,
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -529,23 +519,19 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
           enabled: multi,
           onNext: () => _step(1),
           onPrevious: () => _step(-1),
-          child: Padding(
-            // With dots, the bottom inset is the dot row's own: its hit
-            // boxes are taller than the dots, and their slack below the dot
-            // matches the gap above it.
-            padding: EdgeInsets.fromLTRB(
-              tokens.spacing.step3,
-              tokens.spacing.step3,
-              tokens.spacing.step3,
-              multi ? 0 : tokens.spacing.step3,
+          child: DecoratedBox(
+            // The hairline the page headers below close with, so the band
+            // reads as one more row of the same chrome.
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: tokens.colors.decorative.level01),
+              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 card,
-                // Below the card, not inside it: overlaid on the tenant's
-                // bottom inset the dots crowded the CTA and read as part of
-                // the banner's copy. A second tenant arriving therefore
+                // Below the tenant, not over it: a second tenant arriving
                 // grows the dock by the dot row — once, as the queue forms.
                 if (multi)
                   _DockPager(
@@ -699,6 +685,9 @@ class _TenurePainter extends CustomPainter {
 
 /// One tenant of the dock: the persona chip, the subject's name over ONE
 /// line of the headline, and a chevron — the same row at every width. A
+/// headline that already opens with the subject's name (a relationship
+/// reminder's usually does) stands alone: the name twice cost a phone strip
+/// most of its one line. A
 /// headline that does not fit ends in an ellipsis; the larger view shows the
 /// rest.
 ///
@@ -739,7 +728,6 @@ class _DockTenant extends ConsumerWidget {
         },
         child: DsQuietInk(
           key: const ValueKey('nudge-banner-dock-tenant'),
-          borderRadius: BorderRadius.circular(tokens.radii.l),
           focusRing: true,
           onTap: onOpen,
           // Touch pauses the rotation while held; a hold that ends must not
@@ -750,7 +738,8 @@ class _DockTenant extends ConsumerWidget {
             constraints: const BoxConstraints(minHeight: TapTargets.minimum),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: tokens.spacing.cardPadding,
+                // The side gutter of the pages beneath.
+                horizontal: tokens.spacing.step5,
                 vertical: tokens.spacing.step2,
               ),
               child: Row(
@@ -773,17 +762,20 @@ class _DockTenant extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ExcludeSemantics(
-                          child: Text(
-                            entry.subjectTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tokens.typography.styles.others.caption
-                                .copyWith(
-                                  color: tokens.colors.text.mediumEmphasis,
-                                ),
+                        if (!brief.headline.toLowerCase().startsWith(
+                          entry.subjectTitle.toLowerCase(),
+                        ))
+                          ExcludeSemantics(
+                            child: Text(
+                              entry.subjectTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tokens.typography.styles.others.caption
+                                  .copyWith(
+                                    color: tokens.colors.text.mediumEmphasis,
+                                  ),
+                            ),
                           ),
-                        ),
                         NudgeBannerAnimatedText(
                           text: brief.headline,
                           animation: brief.animation,
@@ -799,7 +791,7 @@ class _DockTenant extends ConsumerWidget {
                   SizedBox(width: tokens.spacing.step3),
                   Icon(
                     LottiIcons.chevronRight,
-                    size: tokens.spacing.step5,
+                    size: IconSizes.s,
                     color: highlighted
                         ? tokens.colors.text.highEmphasis
                         : tokens.colors.text.mediumEmphasis,
