@@ -612,6 +612,108 @@ void main() {
     );
   });
 
+  group('a reported region fully above the viewport, with no hold armed', () {
+    // The AI card band while the reader is further down the page: a rewritten
+    // summary or a new proposal resizes it for reasons the page never hears
+    // about, so nothing has armed a hold.
+    for (final (name, resize) in [
+      ('always-on', (_ReportedSizeHarnessState s) => s.resize(250)),
+      (
+        'offscreen-only',
+        (_ReportedSizeHarnessState s) => s.resizeOffscreenRegion(200),
+      ),
+    ]) {
+      testWidgets('$name: growth is absorbed before paint', (tester) async {
+        final paintedMarkerTops = <double>[];
+        final key = GlobalKey<_ReportedSizeHarnessState>();
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            _ReportedSizeHarness(
+              key: key,
+              onMarkerPaint: paintedMarkerTops.add,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Both regions end at 400; at 500 they are out of sight.
+        final state = key.currentState!..controller.jumpTo(500);
+        await tester.pump();
+        final markerTop = tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy;
+        paintedMarkerTops.clear();
+
+        resize(state);
+        await tester.pump();
+
+        expect(state.controller.offset, closeTo(700, 0.1));
+        expect(
+          tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy,
+          closeTo(markerTop, 0.1),
+        );
+        expect(paintedMarkerTops, isNotEmpty);
+        expect(
+          paintedMarkerTops.every((top) => (top - markerTop).abs() <= 1),
+          isTrue,
+          reason: 'painted positions: $paintedMarkerTops',
+        );
+      });
+    }
+
+    testWidgets('a shrink is absorbed, and a later scroll is not fought', (
+      tester,
+    ) async {
+      final key = GlobalKey<_ReportedSizeHarnessState>();
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          _ReportedSizeHarness(key: key, initialHeight: 250),
+        ),
+      );
+      await tester.pump();
+
+      final state = key.currentState!..controller.jumpTo(800);
+      await tester.pump();
+      final markerTop = tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy;
+
+      state.resize(50);
+      await tester.pump();
+
+      expect(state.controller.offset, closeTo(600, 0.1));
+      expect(
+        tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy,
+        closeTo(markerTop, 0.1),
+      );
+
+      // The brief hold behind that correction must not pin the page.
+      state.controller.jumpTo(650);
+      await tester.pump();
+      state.resizeTail(1700);
+      await tester.pump();
+      expect(state.controller.offset, 650);
+    });
+
+    testWidgets('a region still in view is left to reflow', (tester) async {
+      final key = GlobalKey<_ReportedSizeHarnessState>();
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(_ReportedSizeHarness(key: key)),
+      );
+      await tester.pump();
+
+      // One pixel of the region is still showing.
+      final state = key.currentState!..controller.jumpTo(399);
+      await tester.pump();
+      final markerTop = tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy;
+
+      state.resize(250);
+      await tester.pump();
+
+      expect(state.controller.offset, 399);
+      expect(
+        tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy,
+        closeTo(markerTop + 200, 0.1),
+      );
+    });
+  });
+
   testWidgets('reported size changes stop anchoring when the hold expires', (
     tester,
   ) async {
@@ -754,7 +856,8 @@ void main() {
       );
       await tester.pump();
 
-      final state = key.currentState!..controller.jumpTo(500);
+      // The region starts at 400, so at 300 it sits inside the viewport.
+      final state = key.currentState!..controller.jumpTo(300);
       await tester.pump();
       final markerTop = tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy;
 
@@ -765,7 +868,7 @@ void main() {
         ..resizeOffscreenRegion(200);
       await tester.pump();
 
-      expect(state.controller.offset, closeTo(500, 0.1));
+      expect(state.controller.offset, closeTo(300, 0.1));
       expect(
         tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy,
         closeTo(markerTop + 200, 0.1),

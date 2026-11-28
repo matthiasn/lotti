@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -285,7 +286,14 @@ List<ChangeItem> hSingleSuggestion(String toolName) => [
 /// [items] picks which tools the proposals carry, so a test can exercise the
 /// page's geometry response per suggestion type. The default two-item set keeps
 /// existing callers unchanged.
-List<Override> hControllableSuggestionOverrides({List<ChangeItem>? items}) {
+///
+/// [report] supplies the agent's report each time the provider is read, so a
+/// test can change what it returns and invalidate `agentReportProvider` to
+/// land a rewritten summary.
+List<Override> hControllableSuggestionOverrides({
+  List<ChangeItem>? items,
+  AgentReportEntity? Function()? report,
+}) {
   final identity = makeTestIdentity();
   final changeSet = makeTestChangeSet(
     taskId: testTask.id,
@@ -313,7 +321,7 @@ List<Override> hControllableSuggestionOverrides({List<ChangeItem>? items}) {
 
   return [
     taskAgentProvider.overrideWith((ref, id) async => identity),
-    agentReportProvider.overrideWith((ref, agentId) async => null),
+    agentReportProvider.overrideWith((ref, agentId) async => report?.call()),
     templateForAgentProvider.overrideWith((ref, agentId) async => null),
     agentIsRunningProvider.overrideWith((ref, agentId) => Stream.value(false)),
     agentStateProvider.overrideWith((ref, agentId) async => null),

@@ -19,6 +19,7 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
@@ -1990,6 +1991,74 @@ void main() {
         },
       );
     }
+
+    // A recording is written again and again after it stops — transcript,
+    // correction, summary — each write a new version of the same entry.
+    testWidgets(
+      'a new version of a recording updates its card in place rather than '
+      'rebuilding it',
+      (tester) async {
+        final mockJournalRepository = MockJournalRepository();
+        when(
+          () => mockJournalRepository.getLinksFromId(any()),
+        ).thenAnswer((_) async => <EntryLink>[]);
+        late _ControllableEntryController entryController;
+
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            EntryDetailsWidget(
+              itemId: testAudioEntry.meta.id,
+              showAiEntry: false,
+            ),
+            overrides: [
+              entryControllerProvider(testAudioEntry.meta.id).overrideWith(
+                () => entryController = _ControllableEntryController(
+                  testAudioEntry,
+                ),
+              ),
+              journalRepositoryProvider.overrideWithValue(
+                mockJournalRepository,
+              ),
+              linkedAiResponsesControllerProvider(
+                testAudioEntry.meta.id,
+              ).overrideWith(
+                () => _FakeLinkedAiResponsesController(
+                  testAudioEntry.meta.id,
+                  const [],
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pump();
+        final cardState = tester.state(find.byType(EntryDetailsContent));
+
+        entryController.emit(
+          testAudioEntry.copyWith(
+            meta: testAudioEntry.meta.copyWith(
+              vectorClock: const VectorClock({'transcriber': 7}),
+            ),
+            entryText: const EntryText(plainText: 'Transcript landed'),
+          ),
+        );
+        await tester.pump();
+
+        expect(
+          tester.state(find.byType(EntryDetailsContent)),
+          same(cardState),
+        );
+        // What the versioned key was once for: the retained card still shows
+        // the text that arrived.
+        expect(
+          tester
+              .widget<QuillEditor>(find.byType(QuillEditor))
+              .controller
+              .document
+              .toPlainText(),
+          contains('Transcript landed'),
+        );
+      },
+    );
 
     // Audio entries keep a stable zero-height response host so a later result
     // can animate in without reserving an empty rhythm gap beforehand.

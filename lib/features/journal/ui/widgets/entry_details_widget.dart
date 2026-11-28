@@ -113,8 +113,6 @@ class EntryDetailsWidget extends ConsumerWidget {
     if (item.hasOwnTaskSection && hideTaskEntries) {
       return const SizedBox.shrink();
     }
-    final isAudio = item is JournalAudio;
-
     if (isTask && !showTaskDetails) {
       final tokens = context.designTokens;
       return Padding(
@@ -174,9 +172,6 @@ class EntryDetailsWidget extends ConsumerWidget {
       tokens.spacing.step4,
       tokens.spacing.step4,
     );
-    final cardKey = isAudio
-        ? Key('$itemId-${item.meta.vectorClock}')
-        : Key(itemId);
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -188,8 +183,14 @@ class EntryDetailsWidget extends ConsumerWidget {
       ],
     );
 
+    // Keyed by the entry alone, never by its version: a recording is written
+    // several times after it stops (transcript, correction, summary), and a
+    // key that changed with each write discarded the whole card — its opened
+    // state, its player, and the height baseline the stabilizer inside it
+    // needs to absorb the transcript arriving. The entry controller already
+    // hands the editor the new text.
     final card = DesignSystemSectionCard(
-      key: cardKey,
+      key: Key(itemId),
       margin: cardMargin,
       padding: shellPadding,
       child: body,
