@@ -125,7 +125,8 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
       _ => null,
     };
     if (ended != null) {
-      unawaited(ref.read(unsortedCapturesProvider.notifier).remove(ended));
+      // Not awaited: the notifier logs its own failures and never throws.
+      ref.read(unsortedCapturesProvider.notifier).remove(ended);
     }
     if (_phase case PersonCaptureDiscarded() || PersonCaptureFiled()) {
       Navigator.of(context).pop();

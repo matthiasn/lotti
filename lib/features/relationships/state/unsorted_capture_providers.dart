@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 
 /// Settings key holding the voice notes a capture about a person saved but
 /// never finished sorting, as `{audioId: relationshipId}`.
@@ -20,21 +21,24 @@ const unsortedCapturesKey = 'RELATIONSHIP_UNSORTED_CAPTURES';
 /// The sheet itself only lives in memory, so without this a capture killed
 /// mid-sort stayed a plain voice note and no check-in was ever offered for
 /// it.
+///
+/// Never throws: a settings read or write that fails is logged, and the
+/// marks stay in memory for this run — so callers may leave the returned
+/// futures unawaited.
 // shortcut: a marker whose voice note or person was deleted is never pruned
 // (one short settings row); prune on read if the map ever grows.
 class UnsortedCaptures extends AsyncNotifier<Map<String, String>> {
   @override
   Future<Map<String, String>> build() async {
-    final raw = await ref
-        .read(settingsDbProvider)
-        .itemByKey(
-          unsortedCapturesKey,
-        );
-    if (raw == null || raw.isEmpty) return const {};
     try {
+      final raw = await ref
+          .read(settingsDbProvider)
+          .itemByKey(unsortedCapturesKey);
+      if (raw == null || raw.isEmpty) return const {};
       return Map<String, String>.from(jsonDecode(raw) as Map);
-    } on Object {
+    } catch (error, stackTrace) {
       // A convenience offer: an unreadable value is no marker at all.
+      _log(error, stackTrace, 'the unsorted-capture marks could not be read');
       return const {};
     }
   }
@@ -55,10 +59,24 @@ class UnsortedCaptures extends AsyncNotifier<Map<String, String>> {
 
   Future<void> _write(Map<String, String> next) async {
     state = AsyncData(next);
-    await ref
-        .read(settingsDbProvider)
-        .saveSettingsItem(unsortedCapturesKey, jsonEncode(next));
+    try {
+      await ref
+          .read(settingsDbProvider)
+          .saveSettingsItem(unsortedCapturesKey, jsonEncode(next));
+    } catch (error, stackTrace) {
+      _log(error, stackTrace, 'the unsorted-capture marks could not be saved');
+    }
   }
+
+  void _log(Object error, StackTrace stackTrace, String message) => ref
+      .read(domainLoggerProvider)
+      .error(
+        LogDomain.general,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'UnsortedCaptures',
+        message: message,
+      );
 }
 
 final unsortedCapturesProvider =

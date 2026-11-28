@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -104,11 +102,11 @@ class UnsortedCaptureOffer extends ConsumerWidget {
                     key: const ValueKey('person-unsorted-capture-keep'),
                     label: messages.relationshipCaptureKeepVoiceNote,
                     variant: DesignSystemButtonVariant.quiet,
-                    onPressed: () => unawaited(
-                      ref
-                          .read(unsortedCapturesProvider.notifier)
-                          .remove(audio.meta.id),
-                    ),
+                    // Not awaited: the notifier logs its own failures and
+                    // never throws.
+                    onPressed: () => ref
+                        .read(unsortedCapturesProvider.notifier)
+                        .remove(audio.meta.id),
                   ),
                   DesignSystemButton(
                     key: const ValueKey('person-unsorted-capture-sort'),

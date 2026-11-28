@@ -3,20 +3,50 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/relationships/state/unsorted_capture_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../mocks/mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late SettingsDb settingsDb;
+  late MockDomainLogger logger;
 
-  setUp(() => settingsDb = SettingsDb(inMemoryDatabase: true));
+  setUp(() {
+    settingsDb = SettingsDb(inMemoryDatabase: true);
+    logger = MockDomainLogger();
+    when(
+      () => logger.error(
+        any<LogDomain>(),
+        any<Object>(),
+        stackTrace: any<StackTrace?>(named: 'stackTrace'),
+        subDomain: any<String>(named: 'subDomain'),
+        message: any<String>(named: 'message'),
+      ),
+    ).thenAnswer((_) async {});
+  });
+
+  void expectLogged(String message) => verify(
+    () => logger.error(
+      LogDomain.general,
+      any<Object>(),
+      stackTrace: any<StackTrace?>(named: 'stackTrace'),
+      subDomain: 'UnsortedCaptures',
+      message: message,
+    ),
+  ).called(1);
   tearDown(() => settingsDb.close());
 
   /// One app run: a fresh container over the same settings database, so a
   /// second call is the app after a restart.
-  ProviderContainer launch() {
+  ProviderContainer launch({SettingsDb? settings}) {
     final container = ProviderContainer(
-      overrides: [settingsDbProvider.overrideWithValue(settingsDb)],
+      overrides: [
+        settingsDbProvider.overrideWithValue(settings ?? settingsDb),
+        domainLoggerProvider.overrideWithValue(logger),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -64,6 +94,25 @@ void main() {
       await settingsDb.saveSettingsItem(unsortedCapturesKey, raw);
 
       expect(await launch().read(unsortedCapturesProvider.future), isEmpty);
+      expectLogged('the unsorted-capture marks could not be read');
     });
   }
+
+  test('a settings write that fails is logged, never thrown, and the mark '
+      'is still held for this run', () async {
+    final failing = MockSettingsDb();
+    when(() => failing.itemByKey(any())).thenAnswer((_) async => null);
+    when(
+      () => failing.saveSettingsItem(any(), any()),
+    ).thenThrow(StateError('disk full'));
+    final container = launch(settings: failing);
+    await container.read(unsortedCapturesProvider.future);
+
+    await container
+        .read(unsortedCapturesProvider.notifier)
+        .add(audioId: 'audio-1', relationshipId: 'pip');
+
+    expect(container.read(unsortedCapturesProvider).value, {'audio-1': 'pip'});
+    expectLogged('the unsorted-capture marks could not be saved');
+  });
 }
