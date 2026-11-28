@@ -903,10 +903,11 @@ first, with path tie-breaks, then generates imports only for that shard. The
 assignment is deterministic for a checkout and every eligible file belongs to
 exactly one shard. Flutter receives no shard flags, avoiding double filtering.
 Source size is a balancing heuristic, not a prediction of test duration.
-The Glados lane shards the same way over every eligible file, because
-property tests are tagged per test inside mixed suites; each shard compiles
-its half and Flutter's `--tags glados` keeps only the property tests, so the
-two shards' Glados work is balanced only as far as the source sizes are.
+The Glados lane shards the same way, over the suites that can hold a property
+test (below): property tests are tagged per test inside mixed suites, so each
+shard compiles its part and Flutter's `--tags glados` keeps only the property
+tests. The two shards' Glados work is balanced only as far as the source sizes
+are.
 
 The runner generates a sorted optimized bundle
 plus `test/.test_targets.json`. A suite with library metadata (`@Tags`,
@@ -921,9 +922,17 @@ forcing another compilation.
 Before compilation, the runner omits suites whose literal library `@Tags`
 match a positive `--exclude-tags` disjunction (for example,
 `glados || performance || eval-live`). Other expressions and unknown metadata
-are left to Flutter. Include selectors never prune suites: an untagged library
-can still contain tagged tests. Mixed suites keep running, including the label
-query-count checks and the celebration rendering assertions. CI excludes live
+are left to Flutter.
+
+A positive `--tags` disjunction prunes the other way: a suite is compiled only
+when it, or a file it reaches through relative imports, exports and parts under
+`test/`, mentions one of the tags as text. A property test written in a shared
+model-conformance bench is reached through the suite that imports or includes
+it. The text match is deliberately loose — a mention in a comment keeps a suite
+in — because a suite pruned wrongly would silently drop its tests, and it is what
+keeps the Glados lane from compiling about 2,400 suites with no property test.
+Mixed suites keep running, including the label query-count checks and the
+celebration rendering assertions. CI excludes live
 model evaluations in every lane; run those explicitly using their env gates.
 
 Codecov merges all ten standard shards and both Glados shards; the final status

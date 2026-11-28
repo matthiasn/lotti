@@ -152,6 +152,98 @@ void main() {
   });
 
   test(
+    'a tag selection compiles only suites that can declare a test with the '
+    'tag, following relative imports, exports and parts under test/',
+    () async {
+      final root = Directory.systemTemp.createTempSync('test_optimizer_');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final test = Directory(path.join(root.path, 'test'))..createSync();
+      final lib = Directory(path.join(root.path, 'lib'))..createSync();
+      void write(Directory directory, String name, String contents) {
+        final file = File(path.join(directory.path, name));
+        file.parent.createSync(recursive: true);
+        file.writeAsStringSync(contents);
+      }
+
+      const property = "test('p', () {}, tags: 'glados');";
+      write(test, 'direct_test.dart', 'void main() { $property }');
+      write(test, 'support/bench.dart', 'void bench() { $property }');
+      write(
+        test,
+        'imports_test.dart',
+        "import 'support/bench.dart';\nvoid main() {}",
+      );
+      write(test, 'helper.dart', "export 'support/bench.dart';");
+      write(
+        test,
+        'transitive_test.dart',
+        'import "helper.dart";\nvoid main() {}',
+      );
+      write(
+        test,
+        'parts_test.dart',
+        "part 'parts_cases.dart';\nvoid main() {}",
+      );
+      write(
+        test,
+        'parts_cases.dart',
+        "part of 'parts_test.dart';\nvoid c() { $property }",
+      );
+      // A cycle with a mention behind it: neither side may hide the other.
+      write(test, 'cycle_a.dart', "import 'cycle_b.dart';");
+      write(
+        test,
+        'cycle_b.dart',
+        "import 'cycle_a.dart';\nimport 'support/bench.dart';",
+      );
+      write(test, 'cycle_test.dart', "import 'cycle_a.dart';\nvoid main() {}");
+      write(
+        test,
+        'standalone_test.dart',
+        '@Timeout(Duration(minutes: 2))\nlibrary;\nvoid main() { $property }',
+      );
+      // Not followed: a package import, and a relative path out of test/.
+      write(lib, 'stub.dart', 'const glados = 1;');
+      write(
+        test,
+        'outside_test.dart',
+        "import '../lib/stub.dart';\nvoid main() {}",
+      );
+      write(test, 'plain_test.dart', "void main() { test('t', () {}); }");
+
+      final output = await generateTestOptimizer(
+        packageRoot: root.path,
+        includedSuiteTags: {'glados'},
+      );
+
+      final bundled = RegExp("^import '(.+)' as", multiLine: true)
+          .allMatches(output.readAsStringSync())
+          .map((match) => match.group(1))
+          .toList();
+      expect(bundled, [
+        'cycle_test.dart',
+        'direct_test.dart',
+        'imports_test.dart',
+        'parts_test.dart',
+        'transitive_test.dart',
+      ]);
+      expect(
+        jsonDecode(
+          File(
+            path.join(root.path, testTargetsRelativePath),
+          ).readAsStringSync(),
+        ),
+        ['test/.test_optimizer.dart', 'test/standalone_test.dart'],
+      );
+
+      // Without a tag selection every suite is compiled, as before.
+      final all = await generateTestOptimizer(packageRoot: root.path);
+      expect(all.readAsStringSync(), contains("import 'plain_test.dart'"));
+      expect(all.readAsStringSync(), contains("import 'outside_test.dart'"));
+    },
+  );
+
+  test(
     'partitions every suite exactly once before rendering imports',
     () async {
       final root = Directory.systemTemp.createTempSync('test_shards_');
