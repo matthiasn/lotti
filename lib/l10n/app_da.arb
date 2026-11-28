@@ -5992,10 +5992,6 @@
       }
     }
   },
-  "recordingReceiptOpen": "Åbn",
-  "recordingReceiptSaved": "Gemt · {time}",
-  "recordingReceiptTranscribing": "Gemt · {time} · transskriberes",
-  "recordingReceiptUndo": "Fortryd",
   "recordingStripBackTo": "Tilbage til {subject}",
   "recordingStripFoldRecorder": "Fold optageren sammen",
   "recordingStripOpenRecorder": "Åbn optageren",

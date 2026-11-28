@@ -34,7 +34,7 @@ sources:
     last_modified: 2026-10-06
   - id: runner
     resource: ../../../lib/features/ai/services/skill_inference_runner_recording.dart
-    title: Audio summary and held transcript text
+    title: Audio summary and the corrected transcript text
     last_modified: 2026-10-06
   - id: route
     resource: ../../../lib/features/ai/util/speech_to_text_route.dart
@@ -156,10 +156,10 @@ flowchart TD
   F -->|no| W["save transcript and text"]
   F -->|yes| S{"speech-to-text route?"}
   S -->|no| W2["save transcript and text"] --> Sum["summary call"]
-  S -->|yes| H["save transcript only — text held"] --> SumC["summary call with<br/>dictionary + corrections"]
+  S -->|yes| H["save transcript and raw text"] --> SumC["summary call with<br/>dictionary + corrections"]
   SumC --> A["apply corrections in code,<br/>learn misheard spellings"]
   A --> Fill["_writeTranscriptText:<br/>corrected text, unless edited since"]
-  SumC -->|failed or skipped| Raw["_writeTranscriptText:<br/>raw transcript"]
+  SumC -->|failed or skipped| Raw["raw text stays<br/>(an empty text gets it)"]
 ```
 
 A summary follows every transcription on a speech-to-text engine — either
@@ -185,13 +185,17 @@ Applied corrections are learned: each `from` joins its term's `misheardAs`,
 newest kept, capped at `kMaxMisheardForms`. The prompt lists them back on the
 next recording.
 
-**The text is written once.** While the summary runs the recording has its
-transcript in the history and no new text; the corrected text, or the raw
-transcript when the summary fails or is skipped, is written afterwards by
+**The raw text first, the correction after.** The transcript's own write
+sets the recording's raw text, so the reader has the words while the summary
+runs ([ADR 0168](../../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md),
+amending ADR 0124's held text). The corrected text then replaces it through
 `_writeTranscriptText` — guarded on the version it re-read, and skipped when
-the text changed since the run's first read, so an edit made meanwhile wins.
-`TranscriptionRun`'s `Held` configuration models this phase. A recording left
-with a transcript and no text (the app stopped mid-step) is offered for its
+the text is no longer what the transcript's write left, so an edit made
+meanwhile wins. A failed or skipped summary leaves the raw text.
+`TranscriptionRun`'s `Held` configuration models this phase (`RawFirst`,
+`TextBeforeSummary`). The summary itself is an `AiResponseEntry` of its own,
+linked from the recording. A recording left with a transcript and no text (a
+run from before ADR 0168 that the app stopped mid-step) is offered for its
 summary by [inference backfill](../ai/inference-backfill.md), and that run
 fills the text.
 

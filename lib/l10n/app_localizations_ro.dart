@@ -4351,13 +4351,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Afișează funcția Evenimente pentru a crea, urmări și gestiona evenimente în jurnalul dvs.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Documente de sarcină';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Sarcinile pot conține documente Markdown; agentul sarcinii și chatul acesteia le scriu și le revizuiesc atunci când cereți. Experimental.';
-
-  @override
   String get configFlagEnableForkHealing => 'Repararea bifurcațiilor agentului';
 
   @override
@@ -4423,6 +4416,13 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Solicită o evaluare rapidă a sesiunii la oprirea unui cronometru.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Documente de sarcină';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Sarcinile pot conține documente Markdown; agentul sarcinii și chatul acesteia le scriu și le revizuiesc atunci când cereți. Experimental.';
 
   @override
   String get configFlagEnableTooltip => 'Activați sfaturile';
@@ -14353,22 +14353,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String queueSkippedRetryAllError(String reason) {
     return 'Reîncercarea a eșuat: $reason';
   }
-
-  @override
-  String get recordingReceiptOpen => 'Deschideți';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Salvat · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Salvat · $time · se transcrie';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Anulați';
 
   @override
   String recordingStripBackTo(String subject) {

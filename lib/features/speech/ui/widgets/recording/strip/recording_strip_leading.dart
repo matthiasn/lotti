@@ -68,7 +68,7 @@ class RecordingStripLeading extends ConsumerWidget {
   static const Key backKey = ValueKey('recording-strip-back');
 
   /// The one square every leading glyph sits in — the dot, the pause mark,
-  /// the way back, the receipt's tick — so the words after it never shift
+  /// the way back — so the words after it never shift
   /// when the strip changes state.
   static const double glyphSlot = IconSizes.m;
 

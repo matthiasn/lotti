@@ -80,11 +80,6 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
   bool _takeClosed = false;
   bool _startInProgress = false;
 
-  /// The automatic prompts each stopped take is owed — by its entry id, the
-  /// subject it is linked to — held until the take is committed, so an
-  /// *Undo* inside the receipt's window never pays for inference on a
-  /// recording that is about to be deleted.
-  final Map<String, String> _deferredAutomation = {};
   final StreamController<String?> _takeEnded =
       StreamController<String?>.broadcast(sync: true);
 
@@ -251,13 +246,10 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
   /// - Creates a journal entry via SpeechRepository
   /// - Resets the recording state, origin included
   ///
-  /// The take's automatic prompts run at once, unless [deferAutomation] is
-  /// true: then they wait for [commitAutomation] with the returned id, or are
-  /// forgotten by [dropAutomation] — the recording strip's receipt, whose
-  /// *Undo* deletes the entry before any inference has started.
+  /// The take's automatic prompts then start in the background.
   ///
   /// Returns the ID of the created journal entry, or null if no recording exists.
-  Future<String?> stop({bool deferAutomation = false}) async {
+  Future<String?> stop() async {
     if (_terminalActionInProgress) return null;
 
     _terminalActionInProgress = true;
@@ -296,11 +288,7 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
         if (entryId != null &&
             linkedSubjectId != null &&
             !transcriptionHandledByCaller) {
-          if (deferAutomation) {
-            _deferredAutomation[entryId] = linkedSubjectId;
-          } else {
-            _startAutomaticPrompts(entryId, linkedSubjectId);
-          }
+          _startAutomaticPrompts(entryId, linkedSubjectId);
         }
 
         reportTakeEnded(entryId);
@@ -424,18 +412,6 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
   void setInlineHostVisible({required bool visible}) {
     state = state.copyWith(inlineHostVisible: visible);
   }
-
-  /// Starts the automatic prompts a take stopped with `deferAutomation` was
-  /// owed, in the background, now that it is committed. Nothing for an id
-  /// that owes none, or that was already committed or dropped.
-  void commitAutomation(String entryId) {
-    final subjectId = _deferredAutomation.remove(entryId);
-    if (subjectId != null) _startAutomaticPrompts(entryId, subjectId);
-  }
-
-  /// Forgets the automatic prompts a deferred take was owed — its entry was
-  /// undone.
-  void dropAutomation(String entryId) => _deferredAutomation.remove(entryId);
 
   /// The category the running take will be filed under, as last set.
   String? get categoryId => _categoryId;

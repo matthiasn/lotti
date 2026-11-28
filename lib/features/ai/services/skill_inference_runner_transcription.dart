@@ -9,10 +9,11 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
   /// follows only a saved transcript.
   ///
   /// A speech-to-text engine's transcript that a summary follows is the
-  /// composite step: its text is held back — saved to the transcript history
-  /// only — until the summary has corrected it against the speech dictionary,
-  /// and then written once ([_writeTranscriptText]). The recording never
-  /// shows a raw transcript that is about to change under the reader.
+  /// composite step: its text is written at once, so the reader has it while
+  /// the summary runs, and the summary's correction against the speech
+  /// dictionary then replaces it ([_writeTranscriptText]) — unless it was
+  /// edited in between. The summary itself lands afterwards as an entry of
+  /// its own.
   Future<Object?> _transcribeAndSummarize({
     required String audioEntryId,
     required AutomationResult automationResult,
@@ -28,9 +29,12 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
       automationResult: automationResult,
       speechToText: routesToSpeechToText(provider, modelId),
     );
-    final holdText =
+    final correctsText =
         followUp != null && routesToSpeechToText(provider, modelId);
     EntryText? textAtStart;
+    // The text the transcript left on the recording; null when an edit made
+    // during the run was kept instead.
+    EntryText? writtenText;
     Object? failure;
     await _withStatusTracking(
       entityId: audioEntryId,
@@ -214,11 +218,11 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
           aiAttribution: attributionEnvelope,
         );
 
-        await _saveTranscript(
+        writtenText = await _saveTranscript(
           audioEntryId: audioEntryId,
           textAtStart: entity.entryText,
           transcript: transcript,
-          text: holdText ? null : text,
+          text: text,
         );
         // The transcript is saved, so the run succeeded: a bookkeeping
         // failure from here on must not fail it, or the summary and the
@@ -260,7 +264,12 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
         audioEntryId: audioEntryId,
         followUp: followUp,
         linkedTaskId: linkedTaskId,
-        heldText: holdText ? (textAtStart: textAtStart) : null,
+        // The correction replaces the text just written; after an edit
+        // kept during the run, the pre-run text no longer matches, so the
+        // edit stays.
+        heldText: correctsText
+            ? (textAtStart: writtenText ?? textAtStart)
+            : null,
         knownTerms: knownTerms,
       );
     }
@@ -269,8 +278,8 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
 
   /// Appends [transcript] to the recording's history and sets its text to
   /// [text], re-reading the recording first so a change made during the
-  /// inference is kept. A null [text] leaves the recording's text as it is:
-  /// the composite step writes it once corrected.
+  /// inference is kept. Returns the text written, or null when an edit was
+  /// kept instead.
   ///
   /// Two rules decide what the write carries:
   /// - **An edit made during the run wins.** When the recording's text is no
@@ -292,12 +301,13 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
   ///   false, when a step after the commit throws. Every re-read therefore
   ///   first looks for the transcript's id: once it is there the transcript
   ///   is saved, and it is neither appended again nor reported lost.
-  Future<void> _saveTranscript({
+  Future<EntryText?> _saveTranscript({
     required String audioEntryId,
     required EntryText? textAtStart,
     required AudioTranscript transcript,
-    required String? text,
+    required String text,
   }) async {
+    final written = EntryText(plainText: text, markdown: text);
     for (var attempt = 1; ; attempt++) {
       final currentAudio =
           await EntityStateHelper.getCurrentEntityState<JournalAudio>(
@@ -311,7 +321,7 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
       }
       final existingTranscripts = currentAudio.data.transcripts ?? [];
       if (existingTranscripts.any((saved) => saved.id == transcript.id)) {
-        return;
+        return currentAudio.entryText == written ? written : null;
       }
       if (attempt > _transcriptSaveAttempts) {
         throw StateError(
@@ -325,15 +335,13 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
         data: currentAudio.data.copyWith(
           transcripts: [...existingTranscripts, transcript],
         ),
-        entryText: editedDuringRun || text == null
-            ? currentAudio.entryText
-            : EntryText(plainText: text, markdown: text),
+        entryText: editedDuringRun ? currentAudio.entryText : written,
       );
       if (await _journalRepository.updateJournalEntity(
         updated,
         onlyIfUnchanged: true,
       )) {
-        return;
+        return editedDuringRun ? null : written;
       }
       _loggingService.log(
         LogDomain.ai,

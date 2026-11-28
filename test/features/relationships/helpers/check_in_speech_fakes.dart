@@ -135,12 +135,6 @@ class FakeAudioRecorderController extends AudioRecorderController {
   /// The `origin` of every `record`, in order.
   final recordOrigins = <RecordingOrigin?>[];
 
-  /// The `deferAutomation` of every `stop`, in order.
-  final stopDeferrals = <bool>[];
-
-  /// The ids handed to `commitAutomation` and `dropAutomation`, in order.
-  final committedAutomation = <String>[];
-  final droppedAutomation = <String>[];
   final inlineHostVisibleLog = <bool>[];
   final categoryIds = <String?>[];
   int stopCalls = 0;
@@ -185,9 +179,8 @@ class FakeAudioRecorderController extends AudioRecorderController {
   }
 
   @override
-  Future<String?> stop({bool deferAutomation = false}) async {
+  Future<String?> stop() async {
     stopCalls++;
-    stopDeferrals.add(deferAutomation);
     _finishing = true;
     try {
       await stopGate?.future;
@@ -244,12 +237,6 @@ class FakeAudioRecorderController extends AudioRecorderController {
     categoryIds.add(categoryId);
     super.setCategoryId(categoryId);
   }
-
-  @override
-  void commitAutomation(String entryId) => committedAutomation.add(entryId);
-
-  @override
-  void dropAutomation(String entryId) => droppedAutomation.add(entryId);
 
   /// Moves the running time and the level, the way the amplitude stream
   /// would.

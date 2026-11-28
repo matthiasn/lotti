@@ -48,12 +48,12 @@ the persisted summary and rendering its tiers belongs to the journal UI
 
 ```mermaid
 flowchart LR
-  User["User"] --> RecordingUI["Recording strip, tray and receipt / check-in InlineRecorder"]
+  User["User"] --> RecordingUI["Recording strip and tray / check-in InlineRecorder"]
   User --> PlaybackUI["AudioPlayerWidget"]
   User --> TranscriptUI["SpeechModalContent"]
   User --> EditorUI["Editor context menu"]
 
-  RecordingUI --> Session["RecordingSession + RecordingReceiptController"]
+  RecordingUI --> Session["RecordingSession"]
   Session --> RecorderCtl["AudioRecorderController"]
   RecordingUI --> RecorderCtl
   RecorderCtl --> RecorderRepo["AudioRecorderRepository"]
@@ -171,12 +171,8 @@ the recorder, **deletes the partial file** and creates no entry — nothing is
 transcribed and no task agent is woken. The tray's discard control asks for
 confirmation first, so the page returns to exactly how it looked before.
 Discard lives only in the tray and the check-ins: the strip's own Stop always
-saves, and the receipt's *Undo* is what takes a saved take back.
-
-`stop(deferAutomation: true)` — the strip's stop — saves the entry but holds
-its automatic prompts until the receipt commits the take
-(`commitAutomation`), or forgets them on *Undo* (`dropAutomation`); see
-[the commit moment](recording-ui.md#the-receipt-and-the-commit-moment).
+saves, and a saved take is deleted the way any entry is
+([ADR 0168](../../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md)).
 
 There is no asynchronous recorder initialization state: `build()` returns
 `stopped` immediately. The strip shows while `isTakeActive &&
@@ -195,8 +191,8 @@ the task list on a fresh install. Permission is requested lazily, in `record()`.
 
 Unless transcription is handled by its caller, `stop()` hands each linked
 created entry to `AutomaticPromptTrigger`, whichever
-control stopped it — the strip's Stop, the tray's, or a check-in's — at once
-from a check-in, and at commit from the strip. That is why the
+control stopped it — the strip's Stop, the tray's, an action bar's or a
+check-in's — at once. That is why the
 post-recording decision lives here and not in the surface that opened the
 recorder: a surface only learns of a recording it awaited, and a check-in
 dismissed mid-recording never hears back. The trigger
@@ -207,14 +203,12 @@ trigger falls back to that agent's automatic-updates switch and calls
 decline instead of skipping. The goal side of this is in
 [goals](../goals.md).
 
-## A take answers its caller at commit
+## A take answers its caller at Stop
 
 `RecordingSession.start` returns a future that completes when the take is
-**committed** — its receipt timed out, opened, or replaced by a new take —
-with the audio entry's id, or with `null` when it was discarded, undone or
-never started. There is no sheet route to pop, and nothing navigates at
-commit: an unlinked recording opens its entry (`/journal/<id>`) only from the
-receipt's *Open*. A caller that links the take itself — a goal's charter
+**saved** — with the audio entry's id — or with `null` when it was discarded
+or never started. There is no sheet route to pop, and nothing navigates when
+a take is saved. A caller that links the take itself — a goal's charter
 recording, which must not take the parent link that would make it a check-in
 (ADR 0140) — keeps the user on the goal.
 

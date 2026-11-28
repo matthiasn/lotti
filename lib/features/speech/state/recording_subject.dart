@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/providers/service_providers.dart';
 
-/// What a recording is about, as the recording strip and its receipt name
+/// What a recording is about, as the recording strip and the sidebar name
 /// it: the title of the task, project, goal or person it is linked to, else
 /// the first words of the entry. Null when there is nothing to name.
 String? recordingSubjectTitle(JournalEntity? subject) {

@@ -379,13 +379,17 @@ pinned by a switch in the `TranscriptionRun` TLA+ model
   history. Re-transcribing text that was there *before* the run replaces it, as
   the user asked; earlier transcripts stay in the history, typed corrections do
   not.
-- **A held text lands once, never over an edit.** A speech-to-text transcript
-  that a summary follows joins the history without touching the text. After the
-  summary, `_writeTranscriptText` re-reads the recording and writes the
-  corrected text — or the raw transcript when the summary failed or was
-  skipped — only while the text is still what it was at the run's first read,
-  guarded with `onlyIfUnchanged: true`. A refused write is re-read and tried
-  again, up to three attempts; one that never lands is logged, not thrown.
+- **The raw text shows at once; its correction never lands over an edit.** A
+  speech-to-text transcript that a summary follows sets the text like any
+  other ([ADR 0168](../../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md)),
+  so the reader has the words while the summary runs. After the summary,
+  `_writeTranscriptText` re-reads the recording and writes the corrected text
+  only while the text is still what the transcript's write left (or, where
+  that write kept an edit, what it was at the run's first read), guarded with
+  `onlyIfUnchanged: true`. A failed or skipped summary leaves the raw text; it
+  fills a text only when it is still empty. A refused write is re-read and
+  tried again, up to three attempts; one that never lands is logged, not
+  thrown.
 - **Follow-ups need a saved transcript.** The audio summary runs only after a
   successful run, and `AutomaticPromptTrigger` nudges the subject's agent only
   when no `onError` fired. The synced-audio dispatcher already nudged only when
@@ -403,10 +407,10 @@ stateDiagram-v2
   Saving --> Saved: write applied, or the re-read holds the transcript
   Saved --> [*]: status idle, no post-processing follows, caller nudges its agent
   Saved --> Summary: status idle, post-processing follows
-  Summary --> [*]: text not held, caller nudges its agent
-  Summary --> FillText: held speech-to-text transcript
+  Summary --> [*]: no correction to write, caller nudges its agent
+  Summary --> FillText: speech-to-text transcript, corrected or still without text
   FillText --> FillText: write refused, re-read (up to 3 attempts)
-  FillText --> [*]: text written, or skipped when edited since or attempts used up, caller nudges its agent
+  FillText --> [*]: corrected text written, or skipped when edited since or attempts used up, caller nudges its agent
   Failed --> [*]: status error, onError, no summary, no nudge
 ```
 
@@ -435,8 +439,8 @@ The gates, all deliberate:
 - **The post-processing model must be able to call tools.** The summary
   publishes through a pinned tool call, on the profile's audio
   post-processing model or, without one, its thinking model (see below). A
-  model that cannot call tools schedules no summary, and the transcript is
-  written at once rather than held for a call that would be skipped.
+  model that cannot call tools schedules no summary, and no correction
+  follows the transcript's text.
 - **A multimodal transcription** — a model that read the dictionary and the
   context in its own prompt — chains the summary only when it was automated,
   which a non-null `AutomationResult.skillAssignment` records, **and** the
@@ -517,8 +521,8 @@ Two properties are contract rather than detail:
   that is set but does not resolve on this device
   (`audioPostProcessingModelUnavailable`) fails the step through its status
   tracking instead of falling back to thinking — whatever that thinking
-  model can do, so the follow-up's tool gate does not judge it either: a held
-  transcript is written uncorrected, and the error is shown on the recording
+  model can do, so the follow-up's tool gate does not judge it either: the
+  transcript's text stays uncorrected, and the error is shown on the recording
   and its task. The
   resolve-time `supportsFunctionCalling` check in `runAudioSummary` is an
   assertion for programmatically-seeded profiles and wrong capability flags,
@@ -528,8 +532,8 @@ Transcripts are sent **whole**. There is no input ceiling and no truncation: a
 transcript too large for the model's context fails the call, and the failure
 path above already covers it. Transcripts under `_audioSummaryMinChars` are
 skipped instead — a summary of a one-sentence note would spend a call to restate
-the collapsed card's existing fallback — except a held transcript that
-dictionary terms reach, which is still worth correcting.
+the collapsed card's existing fallback — except a speech-to-text transcript
+that dictionary terms reach, which is still worth correcting.
 
 **Everything else in the prompt is bounded.** Besides the recording's own text
 it carries its subject's header and current report (for a task,

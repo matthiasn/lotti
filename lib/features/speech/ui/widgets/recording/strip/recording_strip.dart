@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// to edge with no capsule around it: a shrunk action bar, not a card. No
 /// words: the level says the take is live.
 ///
-/// Stop always saves; the receipt that follows offers Undo. The row
+/// Stop always saves. The row
 /// ([RecordingStripRow]) is the one the take's own task draws in its action
 /// bar. Its body — anywhere outside its buttons — takes the user back to
 /// where the take started; where there is nowhere to go back to, or the
@@ -42,10 +42,10 @@ class RecordingStrip extends ConsumerWidget {
   static const Key pauseKey = ValueKey('recording-strip-pause');
   static const Key stopKey = ValueKey('recording-strip-stop');
 
-  /// The strip's height — the receipt's too: room for the controls with
-  /// `spacing.step2` above and below — 56 at the default text size —
-  /// growing with the text scale the way the island's capsule does, so the
-  /// receipt's caption and title never clip.
+  /// The strip's height: room for the controls with `spacing.step2` above
+  /// and below — 56 at the default text size — growing with the text scale
+  /// the way the island's capsule does, so a caption over a title never
+  /// clips.
   static double height(BuildContext context) {
     final tokens = context.designTokens;
     final scaler = MediaQuery.textScalerOf(context);
@@ -56,20 +56,17 @@ class RecordingStrip extends ConsumerWidget {
     return math.max(tokens.spacing.step9, text) + tokens.spacing.step2 * 2;
   }
 
-  /// The surface of what opens over the strip's place: the island's glass.
-  /// The receipt and the place held while a take saves are full capsules
-  /// around their round controls (no [radius]); the taller tray takes a
-  /// radius of its own. The strip itself is edge to edge ([build]).
+  /// The surface of what opens over the strip's place — the tray: the
+  /// island's glass, rounded by [radius]. The strip itself is edge to edge
+  /// ([build]).
   static Widget surface(
     BuildContext context, {
     required Widget child,
+    required double radius,
     Key? key,
-    double? radius,
   }) {
     final tokens = context.designTokens;
-    final corner = BorderRadius.circular(
-      radius ?? height(context) / 2,
-    );
+    final corner = BorderRadius.circular(radius);
     return DsGlassChipSurface(
       key: key,
       radius: corner,

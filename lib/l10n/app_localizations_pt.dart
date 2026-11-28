@@ -4328,13 +4328,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostre o recurso Eventos para criar, rastrear e gerenciar eventos em seu diário.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Documentos de tarefas';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'As tarefas podem conter documentos Markdown; o agente da tarefa e o chat da tarefa escrevem-nos e reveem-nos quando pedes. Experimental.';
-
-  @override
   String get configFlagEnableForkHealing => 'Cura do garfo do agente';
 
   @override
@@ -4401,6 +4394,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Solicita uma classificação rápida da sessão quando você interrompe um cronômetro.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Documentos de tarefas';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'As tarefas podem conter documentos Markdown; o agente da tarefa e o chat da tarefa escrevem-nos e reveem-nos quando pedes. Experimental.';
 
   @override
   String get configFlagEnableTooltip => 'Ativar dicas de ferramentas';
@@ -14229,22 +14229,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String queueSkippedRetryAllError(String reason) {
     return 'Falha na nova tentativa: $reason';
   }
-
-  @override
-  String get recordingReceiptOpen => 'Abrir';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Guardado · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Guardado · $time · a transcrever';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Desfazer';
 
   @override
   String recordingStripBackTo(String subject) {

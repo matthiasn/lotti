@@ -2,15 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/speech/state/profile_transcription_provider.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
+import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/state/recording_origin.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/features/speech/state/recording_return.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/state/recording_start_guard.dart';
 import 'package:lotti/features/speech/state/recording_tray_controller.dart';
-import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -19,56 +17,39 @@ import '../../../test_data/test_data.dart';
 import '../../relationships/helpers/check_in_speech_fakes.dart';
 
 /// A session wired to a scriptable recorder, a mocked navigation service and
-/// journal, and the real receipt, tray and scroll state.
+/// journal, and the real tray and scroll state.
 class _Bench {
   _Bench({
     FakeAudioRecorderController? recorder,
     bool withNav = true,
-    this.profileTranscribes = true,
   }) : recorder = recorder ?? FakeAudioRecorderController() {
     when(() => nav.activeRoute).thenReturn('/tasks/${testTask.meta.id}');
     when(() => nav.canBeamTo(any())).thenReturn(true);
     when(
       () => db.journalEntityById(testTask.meta.id),
     ).thenAnswer((_) async => testTask);
-    when(
-      () => repository.deleteJournalEntity(any()),
-    ).thenAnswer((_) async => true);
     container = ProviderContainer(
       overrides: [
         audioRecorderControllerProvider.overrideWith(() => this.recorder),
-        journalRepositoryProvider.overrideWithValue(repository),
         journalDbProvider.overrideWithValue(db),
         if (withNav) navServiceProvider.overrideWithValue(nav),
-        hasProfileTranscriptionProvider.overrideWith(
-          (ref, id) async =>
-              profileTranscribes ?? (throw StateError('profiles unreadable')),
-        ),
       ],
     );
   }
 
   final FakeAudioRecorderController recorder;
 
-  /// Whether a transcription profile handles the subject's takes; null for
-  /// a profile lookup that fails.
-  final bool? profileTranscribes;
   final nav = MockNavService();
   final db = MockJournalDb();
-  final repository = MockJournalRepository();
   late final ProviderContainer container;
 
   RecordingSession get session => container.read(recordingSessionProvider);
   RecordingTrayState get tray =>
       container.read(recordingTrayControllerProvider);
-  RecordingReceipt? get receipt =>
-      container.read(recordingReceiptControllerProvider);
-  RecordingReceiptController get receipts =>
-      container.read(recordingReceiptControllerProvider.notifier);
   RecordingOriginScroll get scroll =>
       container.read(recordingOriginScrollProvider);
 
-  /// Starts a take for the task, without waiting for it to be committed.
+  /// Starts a take for the task, without waiting for it to be saved.
   Future<String?> startTaskTake({
     bool transcriptionHandledByCaller = false,
   }) {
@@ -79,14 +60,6 @@ class _Bench {
     );
     return done;
   }
-}
-
-/// A recorder whose take its caller transcribes itself.
-class _CallerTranscribes extends FakeAudioRecorderController {
-  _CallerTranscribes({super.runningFor});
-
-  @override
-  bool get transcriptionHandledByCaller => true;
 }
 
 void main() {
@@ -143,20 +116,6 @@ void main() {
       },
     );
 
-    test('commits a receipt still on screen before the new take', () async {
-      final settled = <String?>[];
-      bench.receipts.show(
-        entryId: 'old-take',
-        duration: Duration.zero,
-        onSettled: settled.add,
-      );
-      bench.startTaskTake().ignore();
-      await pumpEventQueue();
-
-      expect(settled, ['old-take']);
-      expect(bench.receipt, isNull);
-    });
-
     test("another subject's take is left alone: the tray opens on Stop that "
         'recording, and the start answers null', () async {
       bench.container.dispose();
@@ -183,7 +142,6 @@ void main() {
       expect(bench.tray, (open: true, failure: null));
 
       await bench.session.stop();
-      bench.receipts.commit();
       expect(await first, 'audio-1');
       expect(await again, 'audio-1');
     });
@@ -231,13 +189,11 @@ void main() {
       await Future.wait([first, second]);
 
       expect(bench.recorder.stopCalls, 1);
-      expect(bench.receipt?.entryId, 'audio-1');
       expect(bench.tray.failure, isNull);
-      bench.receipts.commit();
     });
 
     test(
-      "holds the strip's place from the Stop tap until the receipt is up",
+      "holds the strip's place from the Stop tap until the take is saved",
       () async {
         bench.startTaskTake().ignore();
         await pumpEventQueue();
@@ -254,8 +210,26 @@ void main() {
         bench.recorder.stopGate!.complete();
         await stopping;
         expect(bench.container.read(recordingSavingProvider), isFalse);
-        expect(bench.receipt, isNotNull);
-        bench.receipts.commit();
+      },
+    );
+
+    test(
+      'holds no place for a take drawn at its home: there is no strip to '
+      'hold, and holding one would push the page up for the save',
+      () async {
+        bench.container
+            .read(recordingHomesProvider.notifier)
+            .enter(testTask.meta.id);
+        bench.startTaskTake().ignore();
+        await pumpEventQueue();
+        bench.recorder.stopGate = Completer<void>();
+
+        final stopping = bench.session.stop();
+        await pumpEventQueue();
+        expect(bench.container.read(recordingSavingProvider), isFalse);
+
+        bench.recorder.stopGate!.complete();
+        await stopping;
       },
     );
 
@@ -274,64 +248,20 @@ void main() {
       await bench.session.stop();
 
       expect(bench.recorder.stopCalls, 0);
-      expect(bench.receipt, isNull);
     });
 
     test(
-      'saves the take, defers its prompts, folds the tray and puts up a '
-      "receipt naming the subject, the take's length and its origin",
+      'saves the take, folds the tray and answers with its id at once',
       () async {
-        bench.startTaskTake().ignore();
+        final done = bench.startTaskTake();
         await pumpEventQueue();
-        bench.recorder.tick(progress: const Duration(seconds: 42));
         bench.container.read(recordingTrayControllerProvider.notifier).open();
 
         await bench.session.stop();
 
-        expect(bench.recorder.stopDeferrals, [true]);
+        expect(bench.recorder.stopCalls, 1);
         expect(bench.tray.open, isFalse);
-        final receipt = bench.receipt!;
-        expect(receipt.entryId, 'audio-1');
-        expect(receipt.subjectId, testTask.meta.id);
-        expect(receipt.subjectTitle, testTask.data.title);
-        expect(receipt.duration, const Duration(seconds: 42));
-        expect(receipt.origin?.route, '/tasks/${testTask.meta.id}');
-      },
-    );
-
-    test('the take is answered at commit, with the id', () async {
-      String? answer = 'pending';
-      bench.startTaskTake().then((id) => answer = id).ignore();
-      await pumpEventQueue();
-      await bench.session.stop();
-      await pumpEventQueue();
-      expect(answer, 'pending');
-
-      bench.receipts.commit();
-      await pumpEventQueue();
-      expect(answer, 'audio-1');
-    });
-
-    test('the take is answered null after Undo', () async {
-      final done = bench.startTaskTake();
-      await pumpEventQueue();
-      await bench.session.stop();
-      await bench.receipts.undo();
-
-      expect(await done, isNull);
-    });
-
-    test(
-      'a subject deleted mid-take leaves the receipt with no title',
-      () async {
-        when(
-          () => bench.db.journalEntityById(testTask.meta.id),
-        ).thenAnswer((_) async => null);
-        bench.startTaskTake().ignore();
-        await pumpEventQueue();
-        await bench.session.stop();
-
-        expect(bench.receipt?.subjectTitle, isNull);
+        expect(await done, 'audio-1');
       },
     );
 
@@ -343,156 +273,31 @@ void main() {
       await bench.session.stop();
 
       expect(await done, isNull);
-      expect(bench.receipt, isNull);
       expect(bench.tray, (
         open: true,
         failure: InlineRecordingFailure.notSaved,
       ));
     });
 
-    test('a take started elsewhere still gets its receipt', () async {
+    test('a take started elsewhere is still saved', () async {
       bench.container.dispose();
       bench = _Bench(
         recorder: FakeAudioRecorderController(runningFor: testTask.meta.id),
       );
       await bench.session.stop();
 
-      expect(bench.receipt?.entryId, 'audio-1');
-      bench.receipts.commit();
-      expect(bench.recorder.committedAutomation, ['audio-1']);
+      expect(bench.recorder.stopCalls, 1);
+      expect(bench.tray.failure, isNull);
     });
   });
 
-  group('a voice note', () {
-    Future<String?> startVoiceNote() async {
-      final done = bench.session.start();
-      await pumpEventQueue();
-      await bench.session.stop();
-      return done;
-    }
+  test('a voice note is saved where the user is: nothing navigates', () async {
+    final done = bench.session.start();
+    await pumpEventQueue();
+    await bench.session.stop();
 
-    test('stays where the user is when its receipt commits on its own — '
-        'only Open goes to its entry', () async {
-      final done = startVoiceNote();
-      await pumpEventQueue();
-      expect(bench.receipt?.subjectTitle, isNull);
-
-      bench.receipts.commit();
-      expect(await done, 'audio-1');
-      verifyNever(() => bench.nav.beamToNamed(any()));
-    });
-
-    test('opens nothing when undone', () async {
-      final done = startVoiceNote();
-      await pumpEventQueue();
-      await bench.receipts.undo();
-
-      expect(await done, isNull);
-      verifyNever(() => bench.nav.beamToNamed(any()));
-    });
-  });
-
-  group('the receipt says a transcript is coming', () {
-    Future<bool?> transcribingAfterStop() async {
-      await pumpEventQueue();
-      await bench.session.stop();
-      final transcribing = bench.receipt?.transcribing;
-      bench.receipts.commit();
-      return transcribing;
-    }
-
-    test('for a subject, with Transcribe left on', () async {
-      bench.startTaskTake().ignore();
-      expect(await transcribingAfterStop(), isTrue);
-    });
-
-    test('not for a take its caller transcribes', () async {
-      bench.container.dispose();
-      bench = _Bench(
-        recorder: _CallerTranscribes(runningFor: testTask.meta.id),
-      );
-      expect(await transcribingAfterStop(), isFalse);
-    });
-
-    test('not where no transcription profile handles the subject', () async {
-      bench.container.dispose();
-      bench = _Bench(profileTranscribes: false);
-      bench.startTaskTake().ignore();
-      expect(await transcribingAfterStop(), isFalse);
-    });
-
-    test('not where the profile lookup fails', () async {
-      bench.container.dispose();
-      bench = _Bench(profileTranscribes: null);
-      bench.startTaskTake().ignore();
-      expect(await transcribingAfterStop(), isFalse);
-    });
-
-    test('not for a voice note', () async {
-      bench.session.start().ignore();
-      expect(await transcribingAfterStop(), isFalse);
-    });
-
-    test('not for a subject deleted mid-take', () async {
-      when(
-        () => bench.db.journalEntityById(testTask.meta.id),
-      ).thenAnswer((_) async => null);
-      bench.startTaskTake().ignore();
-      expect(await transcribingAfterStop(), isFalse);
-    });
-  });
-
-  group('openReceipt', () {
-    test('with no receipt on screen does nothing', () async {
-      await bench.session.openReceipt();
-      verifyNever(() => bench.nav.beamToNamed(any()));
-    });
-
-    test(
-      "commits a subject's take and goes back to where it started",
-      () async {
-        final done = bench.startTaskTake();
-        await pumpEventQueue();
-        await bench.session.stop();
-
-        await bench.session.openReceipt();
-
-        expect(await done, 'audio-1');
-        expect(bench.receipt, isNull);
-        verify(
-          () => bench.nav.beamToNamed('/tasks/${testTask.meta.id}'),
-        ).called(1);
-      },
-    );
-
-    test("opens a voice note's own entry, and commits it", () async {
-      final done = bench.session.start();
-      await pumpEventQueue();
-      await bench.session.stop();
-
-      await bench.session.openReceipt();
-
-      expect(await done, 'audio-1');
-      verify(() => bench.nav.beamToNamed('/journal/audio-1')).called(1);
-    });
-
-    test(
-      'a subject take with no origin is committed and goes nowhere',
-      () async {
-        bench.receipts.show(
-          entryId: 'audio-9',
-          duration: Duration.zero,
-          subjectId: testTask.meta.id,
-          subjectTitle: 'Task',
-        );
-
-        await bench.session.openReceipt();
-
-        expect(bench.receipt, isNull);
-        expect(bench.recorder.committedAutomation, ['audio-9']);
-        verifyNever(() => bench.nav.beamToNamed(any()));
-      },
-    );
+    expect(await done, 'audio-1');
+    verifyNever(() => bench.nav.beamToNamed(any()));
   });
 
   group('a take another host ends', () {
@@ -503,7 +308,6 @@ void main() {
       await bench.recorder.stop();
 
       expect(await done, 'audio-1');
-      expect(bench.receipt, isNull);
     });
 
     test('a discard elsewhere answers the take with null', () async {
@@ -521,7 +325,6 @@ void main() {
       await pumpEventQueue();
 
       await bench.session.stop();
-      bench.receipts.commit();
       await pumpEventQueue();
 
       expect(answers, ['audio-1']);
@@ -541,7 +344,6 @@ void main() {
 
         expect(bench.recorder.recordCalls, hasLength(1));
         await bench.session.stop();
-        bench.receipts.commit();
         expect(await first, 'audio-1');
         expect(await second, 'audio-1');
       },
@@ -559,7 +361,6 @@ void main() {
       expect(await done, isNull);
       expect(bench.recorder.cancelCalls, 1);
       expect(bench.tray.open, isFalse);
-      expect(bench.receipt, isNull);
     });
 
     test('a take started elsewhere is still thrown away', () async {

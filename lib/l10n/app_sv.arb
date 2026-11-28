@@ -5992,10 +5992,6 @@
       }
     }
   },
-  "recordingReceiptOpen": "Öppna",
-  "recordingReceiptSaved": "Sparad · {time}",
-  "recordingReceiptTranscribing": "Sparad · {time} · transkriberas",
-  "recordingReceiptUndo": "Ångra",
   "recordingStripBackTo": "Tillbaka till {subject}",
   "recordingStripFoldRecorder": "Fäll ihop inspelaren",
   "recordingStripOpenRecorder": "Öppna inspelaren",

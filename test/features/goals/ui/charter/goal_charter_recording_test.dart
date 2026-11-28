@@ -11,7 +11,6 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_recording.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -172,7 +171,8 @@ void main() {
     }
 
     testWidgets("records with no parent in the goal's category, the caller "
-        'transcribing it, and links nothing until the take is committed', (
+        'transcribing it, and links and transcribes the take once it is '
+        'saved', (
       tester,
     ) async {
       final container = await start(tester);
@@ -180,15 +180,6 @@ void main() {
       expect(recorder.categoryIds, contains('cat-journal'));
 
       await container.read(recordingSessionProvider).stop();
-      await tester.pump();
-      verifyNever(
-        () => repository.attachCharterRecording(
-          agentId: any(named: 'agentId'),
-          audioId: any(named: 'audioId'),
-        ),
-      );
-
-      container.read(recordingReceiptControllerProvider.notifier).commit();
       await tester.pump();
       await tester.pump();
       verify(
@@ -198,27 +189,6 @@ void main() {
         ),
       ).called(1);
       expect(transcribed.single.entityId, 'audio-1');
-    });
-
-    testWidgets('a take undone on its receipt is never linked', (
-      tester,
-    ) async {
-      when(
-        () => journalRepository.deleteJournalEntity(any()),
-      ).thenAnswer((_) async => true);
-      final container = await start(tester);
-      await container.read(recordingSessionProvider).stop();
-      await container.read(recordingReceiptControllerProvider.notifier).undo();
-      await tester.pump();
-      await tester.pump();
-
-      verifyNever(
-        () => repository.attachCharterRecording(
-          agentId: any(named: 'agentId'),
-          audioId: any(named: 'audioId'),
-        ),
-      );
-      expect(transcribed, isEmpty);
     });
   });
 

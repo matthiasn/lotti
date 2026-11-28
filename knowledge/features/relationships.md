@@ -2480,11 +2480,11 @@ sequenceDiagram
   Rec-->>Inline: stop() saves audio without automation
   Inline-->>Sheet: audio entry id, length
   Sheet->>Svc: transcribe(audioEntryId)
-  Note over Svc: subscribe to transcript notifications first
   Svc->>Profile: resolveTranscriptionProfile(person, person's category)
   Svc->>Runner: runTranscription(resolved profile, explicit skill)
-  Runner-->>Svc: onError cancels wait on failure
-  Svc-->>Sheet: transcript or null
+  Runner-->>Svc: returns after the correction, or onError ends the wait
+  Svc->>Svc: read the recording's text back
+  Svc-->>Sheet: corrected transcript or null
   Sheet->>Sheet: the take is heard, or missing
 ```
 
@@ -2496,11 +2496,21 @@ assignment or linked task id, so it cannot start an automatic summary skill.
 Ordinary audio keeps its existing automation policy. A new recording also
 clears the previous category when its category is null.
 
-The service subscribes to `UpdateNotifications.updateStream` before its first
-read and re-reads the audio entry on notifications carrying its id. Blank text
-means no transcript yet. The wait ends on text, missing configuration, inference
-failure, database/notification failure, stream closure, cancellation, or the
-five-minute `checkInTranscriptTimeout`. Disposing the form cancels the listener.
+`transcribe` answers from its own finished run, not from the first text that
+lands: a speech-to-text transcript writes its raw words at once and its
+correction after the summary call
+([ADR 0168](../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md)),
+and a check-in sorts and keeps the corrected words. Once `runTranscription`
+returns it reads the recording's text back. The wait ends on those words, on a
+run that left none, missing configuration, inference failure, cancellation, or
+the five-minute `checkInTranscriptTimeout`.
+
+`watch` — for a take whose request is already running — cannot see that run
+end. It subscribes to `UpdateNotifications.updateStream` before its first read
+and re-reads the audio entry on notifications carrying its id, so it answers
+with the first words that land; blank text means no transcript yet, and
+database or notification failure and stream closure end it too. Disposing the
+form cancels either wait.
 
 `SkillInferenceRunner` catches provider failures and reports them through its
 `onError` callback and inference error controller. The callback ends the wait

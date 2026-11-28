@@ -152,12 +152,15 @@ class CheckInTranscriptionService {
     }
   }
 
-  /// Waits for [audioEntryId]'s transcript and starts one explicit request
-  /// about the person [relationshipId].
+  /// Starts one explicit request about the person [relationshipId] and
+  /// answers with [audioEntryId]'s words once that run has returned.
   ///
-  /// Listening starts before inference so a fast result cannot be missed.
-  /// No profile that can transcribe, and inference errors, end the wait
-  /// promptly.
+  /// It answers from the finished run, not from the first text that lands:
+  /// a speech-to-text transcript writes its raw words at once and its
+  /// correction against the person's names and the dictionary after the
+  /// summary call (ADR 0168), and a check-in sorts and keeps the corrected
+  /// words. No profile that can transcribe, inference errors, and a run
+  /// that left no words end the wait promptly.
   ///
   /// With [summarize] — a check-in's recording — the words, once in, are
   /// also given a one-line summary (`PersonRecordingSummarizer`), which the
@@ -169,21 +172,32 @@ class CheckInTranscriptionService {
     Duration timeout = checkInTranscriptTimeout,
     bool summarize = false,
   }) {
-    final wait = _awaitTranscript(audioEntryId, timeout: timeout);
+    final completer = Completer<String?>();
+    void finish(String? transcript) {
+      if (!completer.isCompleted) completer.complete(transcript);
+    }
+
+    final deadline = Timer(timeout, () => finish(null));
     unawaited(
       _runTranscription(
         audioEntryId: audioEntryId,
         relationshipId: relationshipId,
-        onFailure: wait.cancel,
+        onFailure: () => finish(null),
+        onTranscript: finish,
         summarize: summarize,
       ),
     );
-    return wait;
+    return CheckInTranscriptWait._(
+      completer.future.whenComplete(deadline.cancel),
+      () => finish(null),
+    );
   }
 
   /// Waits for [audioEntryId]'s transcript **without** asking for one — for
   /// a recording whose request is already running, such as a take put back
-  /// by *Undo*, where a second request would run inference twice.
+  /// by *Undo*, where a second request would run inference twice. It cannot
+  /// see that run end, so it answers with the first words that land — on a
+  /// speech-to-text engine, the raw ones before their correction.
   CheckInTranscriptWait watch({
     required String audioEntryId,
     Duration timeout = checkInTranscriptTimeout,
@@ -219,6 +233,7 @@ class CheckInTranscriptionService {
     required String audioEntryId,
     required String relationshipId,
     required void Function() onFailure,
+    required void Function(String? transcript) onTranscript,
     required bool summarize,
   }) async {
     try {
@@ -268,6 +283,7 @@ class CheckInTranscriptionService {
       // writes nothing for an empty response — so the transcript is read
       // back rather than assumed: no words, no change to the check-in.
       final transcript = failed ? null : await _readTranscript(audioEntryId);
+      onTranscript(transcript);
       if (transcript == null) return;
       // The words are evidence: when the recording already belongs to a
       // saved check-in, that check-in changed, and its briefing is stale.

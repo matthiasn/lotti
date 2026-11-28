@@ -11,8 +11,9 @@ recording row: the live dot, the level, the running time and pause. Away
 from the task, the take shows with the way back: on a phone, a slim glass
 strip along the bottom edge whose body takes the user back; on a wide
 window, a card in the sidebar's activity that does the same (the strip
-returns while the sidebar is collapsed). Stop leaves a short receipt with
-Undo. Goal and person check-ins record in place instead. No recorder shows
+returns while the sidebar is collapsed). Stop saves the take and starts its
+transcription at once; nothing takes the strip's place, and the task's bar
+does not move. Goal and person check-ins record in place instead. No recorder shows
 an orb, a meter, a hint or a model name.
 
 ## How it works

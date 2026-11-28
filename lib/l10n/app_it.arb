@@ -5992,10 +5992,6 @@
       }
     }
   },
-  "recordingReceiptOpen": "Apri",
-  "recordingReceiptSaved": "Salvato · {time}",
-  "recordingReceiptTranscribing": "Salvato · {time} · trascrizione in corso",
-  "recordingReceiptUndo": "Annulla",
   "recordingStripBackTo": "Torna a {subject}",
   "recordingStripFoldRecorder": "Chiudi il registratore",
   "recordingStripOpenRecorder": "Apri il registratore",

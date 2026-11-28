@@ -24,8 +24,7 @@ bool sidebarAudioRecordingVisible(WidgetRef ref) => takeAwayFromHome(ref.watch);
 /// still, and *Paused*, while the take is paused), the subject's title, the
 /// running time, and Stop. Its body takes the user
 /// back to where the take started ([RecordingSession.returnToOrigin]), where
-/// the take's own recorder shows; Stop saves it and puts up the receipt with
-/// Undo ([RecordingSession.stop]).
+/// the take's own recorder shows; Stop saves it ([RecordingSession.stop]).
 class SidebarAudioRecordingSection extends ConsumerWidget {
   const SidebarAudioRecordingSection({super.key});
 

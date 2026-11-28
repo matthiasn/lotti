@@ -4329,13 +4329,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrar la función de eventos para crear, rastrear y gestionar eventos en tu diario.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Documentos de tareas';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Las tareas pueden contener documentos Markdown; el agente de la tarea y su chat los escriben y revisan cuando lo pides. Experimental.';
-
-  @override
   String get configFlagEnableForkHealing =>
       'Reparación de bifurcaciones del agente';
 
@@ -4403,6 +4396,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Solicitar una calificación rápida de sesión al detener un temporizador.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Documentos de tareas';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Las tareas pueden contener documentos Markdown; el agente de la tarea y su chat los escriben y revisan cuando lo pides. Experimental.';
 
   @override
   String get configFlagEnableTooltip =>
@@ -14271,22 +14271,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String queueSkippedRetryAllError(String reason) {
     return 'Reintento fallido: $reason';
   }
-
-  @override
-  String get recordingReceiptOpen => 'Abrir';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Guardado · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Guardado · $time · transcribiendo';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Deshacer';
 
   @override
   String recordingStripBackTo(String subject) {

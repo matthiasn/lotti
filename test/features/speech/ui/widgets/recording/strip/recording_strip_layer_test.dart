@@ -6,11 +6,9 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/state/recording_start_guard.dart';
 import 'package:lotti/features/speech/state/recording_tray_controller.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_receipt.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_layer.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_tray.dart';
@@ -105,17 +103,6 @@ void main() {
       expect(content(), RecordingStripContent.none);
     });
 
-    test('a receipt wins over everything while it lasts', () async {
-      await recorder.record(linkedId: 'task-1');
-      tray().open();
-      container
-          .read(recordingReceiptControllerProvider.notifier)
-          .show(entryId: 'audio-1', duration: Duration.zero);
-      expect(content(), RecordingStripContent.receipt);
-      container.read(recordingReceiptControllerProvider.notifier).commit();
-      expect(content(), RecordingStripContent.tray);
-    });
-
     test('a recorder that cannot be built shows nothing rather than '
         'failing', () {
       final broken = ProviderContainer(
@@ -175,7 +162,6 @@ void main() {
       await pump(tester);
       expect(strip(), findsNothing);
       expect(find.byType(RecordingStripTray), findsNothing);
-      expect(find.byType(RecordingReceiptRow), findsNothing);
     });
 
     testWidgets('a take rises into the strip, the motion taking its tokens '
@@ -205,8 +191,8 @@ void main() {
       expect(opacity.opacity.value, 1);
     });
 
-    testWidgets('Stop replaces the strip with the receipt, a card above the '
-        'bottom edge; the receipt goes when its window does', (tester) async {
+    testWidgets('Stop takes the strip down once the take is saved, and '
+        'nothing takes its place', (tester) async {
       await pump(tester);
       await bench.startTake(tester);
       // Taps land once the strip has fully risen.
@@ -220,23 +206,12 @@ void main() {
       await tester.pump();
       await tester.pump();
       await settleSwitch(tester);
-      expect(find.byType(RecordingReceiptRow), findsOneWidget);
       expect(strip(), findsNothing);
-      final context = tester.element(layer());
-      final receipt = tester.getRect(find.byType(RecordingReceiptRow));
+      expect(find.byType(DesignSystemGlassStrip), findsNothing);
       expect(
-        receipt.bottom,
-        tester.getRect(layer()).bottom -
-            RecordingStripLayer.bottomOffset(context),
+        container(tester).read(recordingStripContentProvider),
+        RecordingStripContent.none,
       );
-      expect(
-        receipt.left,
-        tester.getRect(layer()).left + context.designTokens.spacing.step5,
-      );
-
-      await tester.pump(recordingReceiptWindow);
-      await settleSwitch(tester);
-      expect(find.byType(RecordingReceiptRow), findsNothing);
     });
 
     testWidgets("while a take saves, empty glass holds the strip's whole "
@@ -390,18 +365,6 @@ void main() {
         await settleSwitch(tester);
         expect(find.byType(RecordingStripTray), findsOneWidget);
       });
-
-      testWidgets("still puts up a stopped take's receipt", (tester) async {
-        await pump(tester, showsTake: false);
-        await bench.startTake(tester);
-        await container(tester).read(recordingSessionProvider).stop();
-        await tester.pump();
-        await settleSwitch(tester);
-        expect(find.byType(RecordingReceiptRow), findsOneWidget);
-        container(
-          tester,
-        ).read(recordingReceiptControllerProvider.notifier).commit();
-      });
     });
 
     test('visible() drops only the strip and its held place, and only when '
@@ -429,7 +392,6 @@ void main() {
       for (final content in [
         RecordingStripContent.none,
         RecordingStripContent.tray,
-        RecordingStripContent.receipt,
       ]) {
         expect(
           RecordingStripLayer.visible(content, showsTake: false),
@@ -440,7 +402,7 @@ void main() {
 
     testWidgets("lift is nothing for nothing; the strip's whole extent for "
         'the strip and its held place; a card, its gap and its offset from '
-        'the edge for the tray and the receipt', (tester) async {
+        'the edge for the tray', (tester) async {
       await pump(
         tester,
         mediaQueryData: phoneMediaQueryData.copyWith(
@@ -461,16 +423,12 @@ void main() {
           RecordingStrip.extent(context),
         );
       }
-      final card =
-          RecordingStripLayer.bottomOffset(context) +
-          RecordingStrip.height(context) +
-          RecordingStripLayer.gap(context);
-      for (final content in [
-        RecordingStripContent.tray,
-        RecordingStripContent.receipt,
-      ]) {
-        expect(RecordingStripLayer.lift(context, content), card);
-      }
+      expect(
+        RecordingStripLayer.lift(context, RecordingStripContent.tray),
+        RecordingStripLayer.bottomOffset(context) +
+            RecordingStrip.height(context) +
+            RecordingStripLayer.gap(context),
+      );
     });
 
     testWidgets('bottomOffset is the safe area, never less than a step3 '

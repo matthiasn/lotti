@@ -220,7 +220,7 @@ void main() {
       expect(run.isDone, isTrue);
       expect(run.result, isNull);
       expect(run.hasListener, isFalse);
-    });
+    }, watchOnly: true);
     verifyLoggedError<StateError>('Check-in transcript notifications failed');
   });
 
@@ -230,7 +230,7 @@ void main() {
       expect(run.isDone, isTrue);
       expect(run.result, isNull);
       expect(run.hasListener, isFalse);
-    });
+    }, watchOnly: true);
   });
 
   test('database read failure ends the wait without an unhandled error', () {
@@ -241,7 +241,7 @@ void main() {
       expect(run.isDone, isTrue);
       expect(run.result, isNull);
       expect(run.hasListener, isFalse);
-    });
+    }, watchOnly: true);
     verifyLoggedError<StateError>('Could not read the check-in transcript');
   });
 
@@ -293,7 +293,7 @@ void main() {
         run.notify({audioEntryId});
 
         expect(run.result, 'Late transcript.');
-      });
+      }, watchOnly: true);
     });
 
     // Every entity write notifies; only this entry's writes are worth a read.
@@ -312,7 +312,7 @@ void main() {
 
         expect(run.isDone, isFalse);
         expect(reads, before, reason: 'another entry changed, not this one');
-      });
+      }, watchOnly: true);
     });
   });
 
@@ -326,19 +326,19 @@ void main() {
         run.notify({audioEntryId});
 
         expect(run.isDone, isFalse);
-      });
+      }, watchOnly: true);
     });
 
     test('an entry that is not audio never resolves a transcript', () {
       stubEntity(testTask);
 
-      withRun((run) => expect(run.isDone, isFalse));
+      withRun((run) => expect(run.isDone, isFalse), watchOnly: true);
     });
 
     test('an entry that vanished never resolves a transcript', () {
       stubEntity(null);
 
-      withRun((run) => expect(run.isDone, isFalse));
+      withRun((run) => expect(run.isDone, isFalse), watchOnly: true);
     });
   });
 
@@ -351,7 +351,7 @@ void main() {
         run.settle(const Duration(seconds: 2));
         expect(run.isDone, isTrue);
         expect(run.result, isNull);
-      });
+      }, watchOnly: true);
     });
 
     test('waits five minutes by default', () {
@@ -375,7 +375,7 @@ void main() {
         run.settle(checkInTranscriptTimeout);
 
         expect(run.hasListener, isFalse);
-      });
+      }, watchOnly: true);
     });
   });
 
@@ -456,10 +456,11 @@ void main() {
             reason: 'A manual check-in must not start automated summary skills',
           );
           expect(
-            run.isDone,
-            isFalse,
-            reason: 'The saved transcript is still pending',
+            run.result,
+            isNull,
+            reason: 'a run that left no words ends the wait at once',
           );
+          expect(run.isDone, isTrue);
         });
       },
     );
@@ -516,7 +517,7 @@ void main() {
           ),
         ).captured;
         expect(captured.single, isEmpty);
-        expect(run.isDone, isFalse, reason: 'the transcript is still coming');
+        expect(run.result, isNull, reason: 'the run left no words');
         // An unreadable person is filed under no category: the default
         // still transcribes.
         verifyResolvedFor(null);
@@ -869,6 +870,69 @@ void main() {
     });
   });
 
+  group('a requested transcription answers from the finished run', () {
+    // Built when the run starts, inside the fake zone: one built in setUp
+    // would never settle under fakeAsync.
+    late Completer<void> runDone;
+
+    setUp(() {
+      when(
+        () => runner.runTranscription(
+          audioEntryId: any(named: 'audioEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+          overrideModelId: any(named: 'overrideModelId'),
+          geminiThinkingMode: any(named: 'geminiThinkingMode'),
+          onError: any(named: 'onError'),
+          knownTerms: any(named: 'knownTerms'),
+        ),
+      ).thenAnswer((_) => (runDone = Completer<void>()).future);
+    });
+
+    // A speech-to-text transcript writes its raw words first and its
+    // correction after the summary call; the check-in sorts and keeps the
+    // corrected ones.
+    test('the raw words landing first do not answer; the corrected words '
+        'do, once the run returns', () {
+      withRun((run) {
+        stubEntity(audioWith('We met Cuban Eddies.'));
+        run.notify({audioEntryId});
+        expect(run.isDone, isFalse, reason: 'the correction is still coming');
+
+        stubEntity(audioWith('We met Kubernetes.'));
+        runDone.complete();
+        run.settle();
+
+        expect(run.result, 'We met Kubernetes.');
+      });
+    });
+
+    test('a run that never returns gives up at the timeout', () {
+      withRun((run) {
+        run.settle(checkInTranscriptTimeout - const Duration(seconds: 1));
+        expect(run.isDone, isFalse);
+
+        run.settle(const Duration(seconds: 2));
+        expect(run.isDone, isTrue);
+        expect(run.result, isNull);
+      });
+    });
+
+    test('cancelling answers null at once, and the run ending later changes '
+        'nothing', () {
+      withRun((run) {
+        run.cancel();
+        expect(run.result, isNull);
+        expect(run.isDone, isTrue);
+
+        stubEntity(audioWith('too late'));
+        runDone.complete();
+        run.settle();
+        expect(run.result, isNull);
+      });
+    });
+  });
+
   group('cancellation', () {
     // A dismissed sheet must stop reading the database on every write for
     // the rest of the timeout.
@@ -881,7 +945,7 @@ void main() {
         expect(run.isDone, isTrue);
         expect(run.result, isNull);
         expect(run.hasListener, isFalse);
-      });
+      }, watchOnly: true);
     });
 
     test('a transcript that lands after cancelling is ignored', () {

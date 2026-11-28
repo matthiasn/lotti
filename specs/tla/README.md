@@ -3070,6 +3070,7 @@ The runner's contract is described in
 | `NoDuplicateTranscript` | invariant | a run's transcript joins the history once |
 | `WriteFailureIsReal` | invariant | a run reports its transcript lost only when it is not stored |
 | `HeldTextLands` | invariant | a held run that saved its transcript leaves the recording with text — its transcript or an edit made meanwhile — unless every write of it was refused |
+| `TextBeforeSummary` | invariant | a held run that saved its transcript gives the recording words before its summary runs — the transcript, or an edit kept over it |
 | `EveryRequestSettles` | liveness | every request returns, succeeded or visibly failed |
 | `WaiterResolves` | liveness | the check-in waiter ends with the words or with the error, never only by its timeout |
 
@@ -3077,14 +3078,16 @@ The runner's contract is described in
 |---------------|----------|------------|------------|-------------------|--------------|----------------|-----------------|
 | `TranscriptionRun` | 2 | 1 | 1 | 1 | 1 | 3 | 41,000 |
 | `TranscriptionRunExhaust` | 2 | 2 | 1 | 0 | 1 | 2 | 184,823 |
-| `TranscriptionRunHeld` | 2 | 1 | 1 | 1 | 1 | 3 | 90,328 |
+| `TranscriptionRunHeld` | 2 | 1 | 1 | 1 | 1 | 3 | 90,820 |
 
 The second lets a run use up its write attempts, so the failure path after the
 last retry is explored too. The third is the composite step (`Held`): a
-speech-to-text engine's transcript in a task's context joins the history
-without touching the text, and after the summary `_writeTranscriptText`
-re-reads the recording and writes the corrected text — the summary's own
-call is abstracted, since only its outcome reaches the text. Each fix has a switch; setting one to `FALSE` in a
+speech-to-text engine's transcript writes its raw text at once (`RawFirst`,
+ADR 0168), and after the summary `_writeTranscriptText` re-reads the
+recording and writes the corrected text over it, only while the text is
+still what that write left — the summary's own call is abstracted, since
+only its outcome reaches the text, and the corrected text carries the
+transcript's own value. Each fix has a switch; setting one to `FALSE` in a
 temporary copy of `TranscriptionRun.cfg` gives:
 
 | Mutation | Counterexample |
@@ -3097,6 +3100,7 @@ temporary copy of `TranscriptionRun.cfg` gives:
 | `GuardedWrite = FALSE` | `NoLostEdit` (6 states): the user types into the recording between the run's re-read and its write; the write, built on the re-read, replaces the edit with the transcript |
 | `KeepEditOverHeld = FALSE` (on `TranscriptionRunHeld`) | `NoLostEdit` (9 states): the transcript is saved and the text held; a synced edit of the text lands while the summary runs, and the held text, written regardless, replaces it |
 | `GuardedFill = FALSE` (on `TranscriptionRunHeld`) | `NoLostEdit` (9 states): the held text's re-read sees the recording unedited, a synced edit lands before its write, and the write, built on the re-read, replaces it |
+| `RawFirst = FALSE` (on `TranscriptionRunHeld`, the code before ADR 0168) | `TextBeforeSummary` (5 states): request, inference, re-read and a write that lands — the transcript joins the history, and the recording has no words while the summary runs |
 | `IdempotentRetry = FALSE` | `NoDuplicateTranscript` (7 states): the write is stored but a step after the commit throws, so it reports false; the retry re-reads and appends the transcript a second time. On `TranscriptionRunExhaust`, checking `WriteFailureIsReal` alone (8 states): the last attempt is stored the same way and the run reports the transcript lost |
 
 What the model leaves out:
@@ -3116,9 +3120,13 @@ What the model leaves out:
   tools; for a multimodal transcription, an automated transcription and an
   automated summary skill) and its failures, which never reach the
   transcription run. `TranscriptionRunHeld` keeps the `Waiter`: a check-in's
-  speech-to-text transcript is held like any other since post-processing
+  speech-to-text transcript is corrected like any other since post-processing
   follows every speech-to-text transcription, so `WaiterResolves` is checked
   through the fill.
+- **The corrected text's own value.** It equals the raw transcript in the
+  model, so the model checks that the correction's write respects edits and
+  versions, not that it changes the words; the runner suite checks the raw
+  text, then the corrected one.
 - **Daily OS capture**, which transcribes through `AudioTranscriptionService`,
   not this runner.
 

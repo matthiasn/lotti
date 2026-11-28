@@ -4287,13 +4287,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa funktionen Händelser för att skapa, följa och hantera händelser i din journal.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Uppgiftsdokument';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Uppgifter kan innehålla Markdown-dokument; uppgiftens agent och chatt skriver och reviderar dem när du ber om det. Experimentellt.';
-
-  @override
   String get configFlagEnableForkHealing => 'Agentgaffelläkning';
 
   @override
@@ -4359,6 +4352,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Be om en snabb sessionsbedömning när du stoppar en timer.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Uppgiftsdokument';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Uppgifter kan innehålla Markdown-dokument; uppgiftens agent och chatt skriver och reviderar dem när du ber om det. Experimentellt.';
 
   @override
   String get configFlagEnableTooltip => 'Aktivera verktygstips';
@@ -14102,22 +14102,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String queueSkippedRetryAllError(String reason) {
     return 'Försök misslyckades: $reason';
   }
-
-  @override
-  String get recordingReceiptOpen => 'Öppna';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Sparad · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Sparad · $time · transkriberas';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Ångra';
 
   @override
   String recordingStripBackTo(String subject) {
