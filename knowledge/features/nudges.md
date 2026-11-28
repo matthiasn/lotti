@@ -11,7 +11,7 @@ sources:
   - id: src
     resource: ../../lib/features/nudges
     title: Nudges feature source
-    last_modified: 2026-10-28
+    last_modified: 2026-11-28
   - id: vocabulary
     resource: ../../lib/classes/nudge_models.dart
     title: The kind-agnostic nudge vocabulary
@@ -258,6 +258,13 @@ The lane absorbs the top safe-area inset itself (a `SafeArea` around the dock)
 and hands the shell a zero top padding via `MediaQuery.removePadding` — the
 same mechanism, for the same reason, as the demo strip one level up.
 
+Both follow `speaking`, and flip in the same frame. So the strip **leaves at
+once** when the last banner goes (`reverseDuration: Duration.zero` on the
+dock's collapse switcher): the inset is back with the page the moment nothing
+speaks, and a strip still animating out would slide up underneath the status
+bar — which is what the old card did. Arriving is still animated; the inset is
+already the lane's by then.
+
 **The shell's slot never changes shape.** `Column` → `Expanded` →
 `MediaQuery.removePadding` → shell is the hierarchy in every case, including a
 surface no banner speaks on; only `removeTop` follows whether a banner speaks.
@@ -273,57 +280,75 @@ slot holds a `SizedBox.shrink()` and no dock at all, exactly as the bottom dock
 behaved. A `Column` reconciles positionally, so that slot changing type cannot
 disturb the shell beside it.
 
-# The action group: one filled control, two quiet ones
+# The strip and its larger view
 
-A banner offers three controls — the CTA, the rating star and Snooze — and
-their visual weight is an invariant, not a per-surface choice. The CTA pill
-(`NudgeBannerCtaPill`) is the **only filled control** and the **only place
-the accent appears at full strength**: the `washControl` fill over the
-register-tinted surface, edged in the undiluted accent, so it is the one
-element that advertises pressability (design handover 1a) and the strongest
-colour on the banner. Everything else in the hue stays below it — the chip
-at `washChip`, the card border at `washBorder`, the current pagination dot at
-`SurfaceAlphas.linework`, and the tenure hairline and queued dots at `muted`,
-with the current dot a disc and the queued ones rings so position is carried
-by shape, not alpha alone. Rate and Snooze are
+In the shell a banner is **a band of chrome, not a card**: `_DockTenant` is
+one row at every width — the persona chip, the subject's name over ONE line
+of the headline (`NudgeBannerAnimatedText` with `maxLines: 1`, so a long
+headline ends in an ellipsis), and a chevron — on a `TapTargets.minimum`
+floor. A headline that already opens with the subject's name stands alone;
+the name twice cost a phone strip most of its line. It carries no buttons.
+
+The band is full-bleed and square, with no fill, border or radius of its own.
+The lane paints `background.level01` — the page level of the surfaces beneath
+— behind it and behind the status-bar inset above it, and the dock closes
+with a bottom hairline in `decorative.level01`, the one the page headers use.
+Its side padding is the pages' `step5` gutter, so the chip lines up with the
+page title below. The persona chip is the only place the banner's accent
+shows. A rounded, tinted card here sat one tonal step off the header under it
+and floated in a band nothing painted; it read as a notification laid over
+the app rather than a row of it. The card it replaced showed the CTA, Rate and Snooze
+inline and took about a fifth of a phone's height above every page it spoke
+on.
+
+The whole row is a quiet doorway (`DsQuietInk`): no hover wash, the chevron
+lifts to high emphasis under the pointer or keyboard focus. A tap opens the
+**larger view**, `showNudgeBannerSheet` (`ui/nudge_banner_sheet.dart`), a
+modal bottom sheet with the whole banner — whose it is, the full headline,
+the tagline — and everything that can be done with it:
+
+- the way forward as the primary button, labelled with the banner's own CTA
+  words, or a plain Open when the brief has none;
+- Snooze, full width, directly beneath it;
+- Rate, quiet, only while `NudgeInteractions.ratingDue`.
+
+Each button closes the sheet with its choice, and the choice then runs
+through the shared entry points in `ui/nudge_banner_actions.dart`
+(`openNudgeBanner`, `showNudgeBannerSnoozeSheet`,
+`showNudgeBannerRatingSheet`) — the sheet adds no write path of its own. If
+the dock was unmounted while the sheet was up (a tab switch), nothing runs.
+The sheet shows the entry it was opened for; the rotation moving on behind it
+does not change what its buttons act on.
+
+A hold on the strip pauses the rotation and its release is not a tap: the row
+owns the long press, so a touch user does not open the sheet by letting go.
+The tenure hairline overlays the tenant's top edge and the dots sit below the
+frame (see *Pausing and paging by hand*), so a second tenant never changes
+the strip's height. The goal banner card and the larger view keep the tinted
+accent recipe (`nudgeBannerStyle`); the band takes only its chip.
+
+# The card's action group: one filled control, two quiet ones
+
+The goal's own page still shows its banner as a card (`GoalBannerCard`) with
+its three controls inline — the CTA, the rating star and Snooze — and their
+visual weight is an invariant. The CTA pill (`NudgeBannerCtaPill`) is the
+**only filled control** and the **only place the accent appears at full
+strength**: the `washControl` fill over the register-tinted surface, edged in
+the undiluted accent, so it is the one element that advertises pressability
+(design handover 1a). Everything else in the hue stays below it — the chip at
+`washChip`, the border at `washBorder`. Rate and Snooze are
 `NudgeBannerQuietActions` (`ui/nudge_banner_quiet_actions.dart`): the same
 `quiet` dense `DesignSystemButton` twice, star and snooze glyph, in the
 neutral medium-emphasis ink on one `TapTargets.minimum` floor with no fill at
 rest, Snooze's button frame — not its label — meeting the host's trailing
-inset, mirroring the persona chip on the leading edge. (It used to be pulled
-outward so the *word* met the inset, which put it hard against the card's
-border and spilled its hover pill into the margin.) Both are labelled: a
+inset, mirroring the persona chip on the leading edge. Both are labelled: a
 lone glyph reads as a state, and on touch there is no hover to explain it.
-Snooze used to be a *primary* button here, which put the brand fill on the
-dismissal and a wash on the way forward; the hierarchy was inverted and the
-row read as three unrelated components.
+Only on a phone-width host above `TextScales.large` does the pair fall back
+to named glyphs, because two scaled labels no longer fit the caption row.
 
-Both hosts are quiet doorways (`DsQuietInk`): the body opens the
-conversation but paints no hover wash, so the pill stays the one thing that
-looks pressable, and on the goal's own page the body follows the host's CTA
-override exactly as the pill does — one doorway, one verb. Rate keeps its
-footprint while hidden, on both surfaces: the card's header never reflows
-after a rating, and the dock's pill holds one position across tenants whether
-or not each has been rated. The pill itself stands on the same
-`TapTargets.minimum` floor as the quiet pair. The hairline overlays the
-tenant's top edge and the dots sit below the card (see *Pausing and paging by
-hand*), so a second tenant never changes the card's height. The strip and the card share one frame
-radius.
-
-The compact (phone) dock is **the card's grammar at phone width**, not a
-third layout: identity and the quiet actions share the caption row, the
-headline (the `subtitle1` tier on both surfaces) runs full width beneath, and
-the CTA sits flush left under it. The quiet pair is the same labelled pair as
-everywhere else — a lone snooze glyph read as a state, not an action — and
-only on a compact host above `TextScales.large` does it fall back to named
-glyphs, because two scaled labels no longer fit a phone's caption row; a wide
-host keeps the words at every scale. Before this the phone strip dropped the
-CTA entirely, so the only visible control was the exit. A hold on the dock
-body pauses the rotation and its release is not a tap: the body owns the
-long press, so a touch user cannot be navigated away by letting go. The vertical rhythm is one interval once each row's own slack
-is counted — the 48 dp action row's `step3` around its glyphs, the headline's
-leading, the pill's floor — so a `step2` top inset, a `step1` gap and
-`step4` before the pill all render as the bottom `cardPadding` does.
+The card's body is a quiet doorway too, and follows the host's CTA override
+exactly as the pill does — one doorway, one verb. Rate keeps its footprint
+while hidden, so the header never reflows after a rating.
 
 # Interactions: serialized, transactional, durably committed
 
@@ -355,8 +380,8 @@ Interaction writes go through the sync service, which deliberately does **not**
 notify. The UI handlers therefore call `invalidateNudgeBannerSources` after a
 visibility or rating action.
 
-**A tap opens; for a relationship reminder it also pauses.** The dock's body
-and CTA both go through `openNudgeBanner`: it opens `tapRoute` first, and for a
+**Opening a banner; for a relationship reminder it also pauses.** The larger
+view's primary button and the goal card both go through `openNudgeBanner`: it opens `tapRoute` first, and for a
 relationship banner then writes a one-hour snooze
 (`relationshipReminderOpenedSnooze`) with `reason: NudgeSnoozeReason.opened`,
 hiding it on this device at once like the snooze sheet does (ADR 0063, which
@@ -410,8 +435,8 @@ A banner is seen outside its subject, so its stored `NudgeBrief` holds words
 safe anywhere. Words drawn from the user's own entries ride beside it in
 provenance under `privateHeadline` and `privateTagline`, and
 `nudgeDisplayBrief` (`logic/nudge_private_copy.dart`) shows them only while the
-`private` config flag ("show private entries") is on (ADR 0147). Both render
-sites — the goal banner card and the dock — call it; anything else that reads
+`private` config flag ("show private entries") is on (ADR 0147). Every render
+site — the goal banner card, the dock's strip and the larger view — calls it; anything else that reads
 the brief, from history to an OS alert, shows the safe words.
 
 The swap happens at render time and never on the entity: interactions write

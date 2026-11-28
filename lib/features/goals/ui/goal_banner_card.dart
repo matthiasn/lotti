@@ -148,13 +148,13 @@ class GoalBannerCard extends ConsumerWidget {
                   NudgeBannerAnimatedText(
                     text: brief.headline,
                     animation: brief.animation,
-                    // Whole, like the dock: one truncation policy for the
-                    // same model copy on both surfaces.
+                    // Whole: this is the goal's own page. The shell strip
+                    // shows one line and opens the rest in its larger view.
                     maxLines: null,
                     // The subtitle tier: a step below the page title,
                     // weight carrying the emphasis, so the title stays the
-                    // only large voice in the first screenful. The dock
-                    // sets its headline in the same style.
+                    // only large voice in the first screenful. The larger
+                    // view sets its headline in the same style.
                     style: tokens.typography.styles.subtitle.subtitle1.copyWith(
                       color: tokens.colors.text.highEmphasis,
                     ),

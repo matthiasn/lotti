@@ -14,7 +14,6 @@ import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/nudges/state/nudge_banner_providers.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_animated_text.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_dock.dart';
-import 'package:lotti/features/nudges/ui/nudge_banner_quiet_actions.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_widgets.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
@@ -23,7 +22,6 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
-import '../../../test_utils/material_ui_finders.dart';
 import '../../../widget_test_utils.dart';
 
 /// Mutable entry source so tests can push new provider snapshots into the
@@ -152,17 +150,13 @@ void main() {
   Future<void> pumpDock(
     WidgetTester tester,
     List<NudgeBannerEntry> entries, {
-    bool compact = false,
     NudgeBannerSurface surface = NudgeBannerSurface.tasks,
   }) async {
     _TestEntries.initial = entries;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(
-          bottomNavigationBar: NudgeBannerDock(
-            compact: compact,
-            surface: surface,
-          ),
+          bottomNavigationBar: NudgeBannerDock(surface: surface),
         ),
         overrides: overrides(),
       ),
@@ -190,6 +184,22 @@ void main() {
     }
   }
 
+  final tenant = find.byKey(const ValueKey('nudge-banner-dock-tenant'));
+
+  /// Taps the strip and settles the larger view's entrance.
+  Future<void> openSheet(WidgetTester tester) async {
+    await tester.tap(tenant);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  /// Taps [label] in the open sheet and settles the sheet's exit.
+  Future<void> tapInSheet(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   for (final showPrivate in [true, false]) {
     testWidgets(
       'the dock shows the private words of a banner only while private '
@@ -213,7 +223,6 @@ void main() {
           makeTestableWidgetNoScroll(
             const Scaffold(
               bottomNavigationBar: NudgeBannerDock(
-                compact: false,
                 surface: NudgeBannerSurface.tasks,
               ),
             ),
@@ -430,8 +439,7 @@ void main() {
           Scaffold(
             bottomNavigationBar: ValueListenableBuilder(
               valueListenable: surface,
-              builder: (_, value, _) =>
-                  NudgeBannerDock(compact: false, surface: value),
+              builder: (_, value, _) => NudgeBannerDock(surface: value),
             ),
           ),
           overrides: overrides(),
@@ -512,38 +520,47 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('desktop and compact docks show the full animated headline', (
-    tester,
-  ) async {
-    final animated = entry(
-      id: 'pulse',
-      headline: 'Animated standing voice',
-      animation: NudgeBannerAnimation.pulse,
-    );
+  testWidgets('the strip names its subject and holds ONE line of the animated '
+      'headline, however long the headline is', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-    await pumpDock(tester, [animated]);
-    expect(
-      tester
-          .widget<NudgeBannerAnimatedText>(
-            find.byType(NudgeBannerAnimatedText),
-          )
-          .maxLines,
-      isNull,
+    await pumpDock(tester, [
+      entry(
+        id: 'pulse',
+        headline: 'Animated standing voice',
+        animation: NudgeBannerAnimation.pulse,
+      ),
+    ]);
+    final text = tester.widget<NudgeBannerAnimatedText>(
+      find.byType(NudgeBannerAnimatedText),
     );
-
-    await pumpDock(tester, [animated], compact: true);
-    expect(
-      tester
-          .widget<NudgeBannerAnimatedText>(
-            find.byType(NudgeBannerAnimatedText),
-          )
-          .maxLines,
-      isNull,
-    );
-    // The COMPACT (bottom) dock names its goal too — compact trims the CTA
-    // and button labels for width, never the attribution.
+    expect(text.maxLines, 1);
+    expect(text.animation, NudgeBannerAnimation.pulse);
     expect(find.byType(NudgeBannerPersonaChip), findsOneWidget);
     expect(find.text('Move more'), findsOneWidget);
+    final shortHeight = tester.getSize(tenant).height;
+
+    // Through the notifier: a second pumpDock would keep the scope, and
+    // with it the short headline.
+    const longHeadline =
+        'A headline that runs far past the width of a small phone and '
+        'would have wrapped onto three lines in the old card';
+    notifier(tester).entries = [entry(id: 'long', headline: longHeadline)];
+    await tester.pump();
+    await settleTransition(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widget<NudgeBannerAnimatedText>(
+            find.byType(NudgeBannerAnimatedText),
+          )
+          .text,
+      longHeadline,
+    );
+    expect(tester.getSize(tenant).height, shortHeight);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -569,38 +586,72 @@ void main() {
     );
   });
 
-  testWidgets('the desktop tenant uses the full banner frame width', (
-    tester,
-  ) async {
+  testWidgets('the band is chrome, not a card: edge to edge with no fill or '
+      'frame of its own, closed by the header hairline', (tester) async {
+    await pumpDock(tester, [entry(id: 'a', headline: 'First voice')]);
+    final dock = tester.getRect(find.byType(NudgeBannerDock));
+    expect(tester.getRect(tenant).left, dock.left);
+    expect(tester.getRect(tenant).right, dock.right);
+
+    final context = tester.element(tenant);
+    final boxes = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(NudgeBannerDock),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .where((d) => d.border != null);
+    expect(boxes, hasLength(1));
+    final border = boxes.single.border! as Border;
+    expect(
+      border.bottom.color,
+      context.designTokens.colors.decorative.level01,
+    );
+    expect(border.top, BorderSide.none);
+    expect(boxes.single.color, isNull);
+    expect(boxes.single.borderRadius, isNull);
+  });
+
+  testWidgets('a headline that opens with the subject stands alone; any other '
+      'keeps the name above it', (tester) async {
     await pumpDock(tester, [
       entry(
-        id: 'wide',
-        headline: 'Ghost feet detected',
-        tagline: 'Your sneakers would like the whole available lane.',
-        cta: 'Go touch grass',
+        id: 'anna',
+        headline: 'anna — five weeks since you talked.',
+        subjectTitle: 'Anna',
+        kind: NudgeBannerKind.relationship,
       ),
     ]);
+    expect(find.text('Anna'), findsNothing);
 
-    final frame = find.byKey(const ValueKey('nudge-banner-dock-frame'));
-    final tenant = find.byKey(const ValueKey('nudge-banner-dock-tenant'));
-    expect(frame, findsOneWidget);
-    expect(tenant, findsOneWidget);
-    final frameRect = tester.getRect(frame);
+    notifier(tester).entries = [
+      entry(id: 'walk', headline: 'One more walk.', subjectTitle: 'Walk'),
+    ];
+    await tester.pump();
+    await settleTransition(tester);
+    expect(find.text('Walk'), findsOneWidget);
+  });
+
+  testWidgets('the tenant fills the banner frame, with the chevron on its '
+      'trailing edge', (tester) async {
+    await pumpDock(tester, [
+      entry(id: 'wide', headline: 'Ghost feet detected', cta: 'Go touch grass'),
+    ]);
+
+    final frameRect = tester.getRect(
+      find.byKey(const ValueKey('nudge-banner-dock-frame')),
+    );
     final tenantRect = tester.getRect(tenant);
     expect(tenantRect.center.dx, frameRect.center.dx);
     expect(tenantRect.width, closeTo(frameRect.width, 2));
-    final snoozeRect = tester.getRect(
-      find.byKey(const ValueKey('nudge-banner-dock-snooze')),
-    );
-    expect(frameRect.right - snoozeRect.right, lessThan(20));
+    final chevron = tester.getRect(find.byIcon(LottiIcons.chevronRight));
+    expect(frameRect.right - chevron.right, lessThan(20));
     expect(
-      tester
-          .getSize(find.byKey(const ValueKey('nudge-banner-copy-region')))
-          .width,
-      greaterThan(frameRect.width * 0.35),
-      reason:
-          'a short CTA must not reserve half the dock from the copy — the '
-          'persona chip and its gap are the only other fixed claims',
+      chevron.left,
+      greaterThan(tester.getRect(find.text('Ghost feet detected')).right),
     );
   });
 
@@ -843,7 +894,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpDock(tester, [
       for (var i = 0; i < 13; i++) entry(id: 'n$i', headline: 'Voice $i'),
-    ], compact: true);
+    ]);
 
     expect(tester.takeException(), isNull);
     final last = find.byKey(const ValueKey('nudge-banner-dock-dot-n12'));
@@ -994,9 +1045,8 @@ void main() {
       entry(id: 'b', headline: 'Second voice'),
     ]);
 
-    await tester.tap(find.text('Snooze'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await openSheet(tester);
+    await tapInSheet(tester, 'Snooze');
     await tester.tap(find.text('1 hour'));
     await tester.pump();
     await settleTransition(tester);
@@ -1009,15 +1059,14 @@ void main() {
       ),
     ).called(1);
 
-    await tester.tap(find.text('Snooze'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await openSheet(tester);
+    await tapInSheet(tester, 'Snooze');
     await tester.tap(find.text('1 hour'));
     await tester.pump();
     await settleTransition(tester);
     // The quiet IS the feedback: nothing remains.
     expect(find.text('Second voice'), findsNothing);
-    expect(find.text('Snooze'), findsNothing);
+    expect(tenant, findsNothing);
   });
 
   testWidgets('removing the middle tenant advances to its SUCCESSOR, not '
@@ -1067,35 +1116,34 @@ void main() {
     expect(find.text('Second voice'), findsOneWidget);
   });
 
-  testWidgets('the desktop dock renders the CTA pill and the rating star '
-      'when an outcome is due, and rating opens the sheet', (tester) async {
-    when(
-      () => interactions.recordRating(
-        any(),
-        rating: any(named: 'rating'),
-        skipped: any(named: 'skipped'),
-        forActivation: any(named: 'forActivation'),
-      ),
-    ).thenAnswer((_) async {});
+  testWidgets('the strip carries no buttons: the CTA, Snooze and Rate are in '
+      'the larger view a tap opens, and Rate there opens the rating', (
+    tester,
+  ) async {
     await pumpDock(tester, [
       entry(id: 'a', headline: 'First voice', cta: 'Log a walk'),
     ]);
-    expect(find.text('Log a walk'), findsOneWidget);
-    expect(findMaterialTooltip('Rate this banner'), findsOneWidget);
+    expect(find.text('Log a walk'), findsNothing);
+    expect(find.text('Snooze'), findsNothing);
+    expect(find.text('Rate'), findsNothing);
 
-    await tester.tap(findMaterialTooltip('Rate this banner'));
-    await tester.pumpAndSettle();
+    await openSheet(tester);
+    expect(find.text('Log a walk'), findsOneWidget);
+    expect(find.text('Snooze'), findsOneWidget);
+
+    await tapInSheet(tester, 'Rate');
     expect(find.text('How was this banner?'), findsOneWidget);
   });
 
-  testWidgets('tapping the desktop dock CTA opens the goal', (tester) async {
+  testWidgets("the larger view's CTA opens the goal", (tester) async {
     final navigated = <String>[];
     beamToNamedOverride = navigated.add;
     await pumpDock(tester, [
       entry(id: 'a', headline: 'First voice', cta: 'Log a walk'),
     ]);
-    await tester.tap(find.text('Log a walk'));
-    await tester.pump();
+    await openSheet(tester);
+    expect(navigated, isEmpty, reason: 'the strip only opens the larger view');
+    await tapInSheet(tester, 'Log a walk');
     expect(navigated, ['/goals/details/goal-a']);
   });
 
@@ -1117,8 +1165,8 @@ void main() {
       surface: NudgeBannerSurface.people,
     );
 
-    await tester.tap(find.text('Say hello'));
-    await tester.pump();
+    await openSheet(tester);
+    await tapInSheet(tester, 'Say hello');
 
     expect(navigated, ['/people/person-anna']);
   });
@@ -1142,7 +1190,8 @@ void main() {
       surface: NudgeBannerSurface.people,
     );
 
-    await tester.tap(find.byKey(const ValueKey('nudge-banner-dock-tenant')));
+    await openSheet(tester);
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
     expect(navigated, ['/people/person-anna']);
@@ -1183,7 +1232,8 @@ void main() {
       ),
     ], surface: NudgeBannerSurface.people);
 
-    await tester.tap(find.byKey(const ValueKey('nudge-banner-dock-tenant')));
+    await openSheet(tester);
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
     expect(navigated, ['/people/person-anna']);
@@ -1195,7 +1245,8 @@ void main() {
     beamToNamedOverride = navigated.add;
     await pumpDock(tester, [entry(id: 'a', headline: 'First voice')]);
 
-    await tester.tap(find.byKey(const ValueKey('nudge-banner-dock-tenant')));
+    await openSheet(tester);
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
     expect(navigated, ['/goals/details/goal-a']);
@@ -1209,20 +1260,12 @@ void main() {
     );
   });
 
-  testWidgets('compact dock has no swipe-dismiss and snoozes from its action', (
-    tester,
-  ) async {
-    await pumpDock(
-      tester,
-      [entry(id: 'a', headline: 'First voice')],
-      compact: true,
-    );
+  testWidgets('the dock has no swipe-dismiss; a banner is snoozed from the '
+      'larger view', (tester) async {
+    await pumpDock(tester, [entry(id: 'a', headline: 'First voice')]);
     expect(find.byType(Dismissible), findsNothing);
-    await tester.tap(
-      find.byKey(const ValueKey('nudge-banner-dock-snooze')),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await openSheet(tester);
+    await tapInSheet(tester, 'Snooze');
     await tester.tap(find.text('3 hours'));
     await tester.pump(const Duration(milliseconds: 400));
     verify(
@@ -1295,31 +1338,6 @@ void main() {
     );
   });
 
-  testWidgets('the compact dock keeps the star while a rating is due and '
-      'its labelled Snooze, both on the caption row above the headline', (
-    tester,
-  ) async {
-    await pumpDock(
-      tester,
-      [entry(id: 'a', headline: 'First voice')],
-      compact: true,
-    );
-    final star = tester.getRect(findMaterialTooltip('Rate this banner'));
-    final snooze = tester.getRect(
-      find.byKey(const ValueKey('nudge-banner-dock-snooze')),
-    );
-    expect(
-      find.text('Snooze'),
-      findsOneWidget,
-      reason: 'a lone glyph reads as a state; the phone gets the label too',
-    );
-    final caption = tester.getRect(find.text('Move more'));
-    final headline = tester.getRect(find.text('First voice'));
-    expect(star.center.dy, closeTo(caption.center.dy, 1));
-    expect(snooze.center.dy, closeTo(caption.center.dy, 1));
-    expect(headline.top, greaterThanOrEqualTo(star.bottom));
-  });
-
   testWidgets('reduced motion: rotation still advances (only transitions '
       'change)', (tester) async {
     _TestEntries.initial = [
@@ -1333,7 +1351,6 @@ void main() {
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
             child: const Scaffold(
               bottomNavigationBar: NudgeBannerDock(
-                compact: false,
                 surface: NudgeBannerSurface.tasks,
               ),
             ),
@@ -1349,26 +1366,6 @@ void main() {
     await settleTransition(tester);
     expect(find.text('Second voice'), findsOneWidget);
   });
-  testWidgets('the compact dock keeps the way forward: the CTA pill sits '
-      'under the headline, left-aligned with it, and opens the banner', (
-    tester,
-  ) async {
-    final navigated = <String>[];
-    beamToNamedOverride = navigated.add;
-    await pumpDock(
-      tester,
-      [entry(id: 'a', headline: 'First voice', cta: 'Log a walk')],
-      compact: true,
-    );
-    final headline = tester.getRect(find.text('First voice'));
-    final pill = tester.getRect(find.byType(NudgeBannerCtaPill));
-    expect(pill.top, greaterThan(headline.bottom));
-    expect(pill.left, headline.left);
-    await tester.tap(find.text('Log a walk'));
-    await tester.pump();
-    expect(navigated, ['/goals/details/goal-a']);
-  });
-
   testWidgets('a lone tenant paints no tenure hairline, so the frame is '
       'symmetric; a queue paints one', (tester) async {
     Finder hairline() => find.descendant(
@@ -1450,32 +1447,8 @@ void main() {
     );
   });
 
-  testWidgets('the wide dock renders its star and Snooze through the shared '
-      'quiet group, with the CTA pill as the only filled control', (
-    tester,
-  ) async {
-    await pumpDock(tester, [
-      entry(id: 'a', headline: 'First voice', cta: 'Log a walk'),
-    ]);
-    final group = tester.widget<NudgeBannerQuietActions>(
-      find.byType(NudgeBannerQuietActions),
-    );
-    expect(group.ratingDue, isTrue);
-    expect(find.byType(IconButton), findsNothing);
-    expect(find.text('Rate'), findsOneWidget);
-    final pill = tester.getRect(find.byType(NudgeBannerCtaPill));
-    final star = tester.getRect(findMaterialTooltip('Rate this banner'));
-    final snooze = tester.getRect(
-      find.byKey(const ValueKey('nudge-banner-dock-snooze')),
-    );
-    expect(pill.center.dy, closeTo(star.center.dy, 1));
-    expect(star.center.dy, closeTo(snooze.center.dy, 1));
-    expect(pill.right, lessThan(star.left));
-    expect(star.right, lessThanOrEqualTo(snooze.left));
-  });
-
-  testWidgets('at 3× text scale the compact caption row holds the chip, '
-      'the title and the quiet pair as glyphs without overflowing', (
+  testWidgets('at 3× text scale the strip still holds the chip, the name, '
+      'the headline and the chevron on a small phone without overflowing', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 800);
@@ -1495,10 +1468,7 @@ void main() {
           child: Scaffold(
             body: Column(
               children: [
-                NudgeBannerDock(
-                  compact: true,
-                  surface: NudgeBannerSurface.tasks,
-                ),
+                NudgeBannerDock(surface: NudgeBannerSurface.tasks),
               ],
             ),
           ),
@@ -1510,26 +1480,20 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);
-    expect(find.text('Rate'), findsNothing);
-    expect(find.text('Snooze'), findsNothing);
-    expect(findMaterialTooltip('Rate this banner'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('nudge-banner-dock-snooze')),
-      findsOneWidget,
-    );
-    expect(find.text('Log a walk'), findsOneWidget);
+    expect(find.text('Move more'), findsOneWidget);
+    expect(find.text('First voice'), findsOneWidget);
+    expect(find.byIcon(LottiIcons.chevronRight), findsOneWidget);
   });
 
-  testWidgets('a long press on the dock body pauses without opening: the '
-      'release after a hold is not the tap that navigates', (tester) async {
-    final navigated = <String>[];
-    beamToNamedOverride = navigated.add;
+  testWidgets('a long press on the strip pauses without opening: the '
+      'release after a hold is not the tap that opens the larger view', (
+    tester,
+  ) async {
     await pumpDock(tester, [entry(id: 'a', headline: 'First voice')]);
     await tester.longPress(find.text('First voice'));
-    await tester.pump();
-    expect(navigated, isEmpty);
-    await tester.tap(find.text('First voice'));
-    await tester.pump();
-    expect(navigated, ['/goals/details/goal-a']);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Snooze'), findsNothing);
+    await openSheet(tester);
+    expect(find.text('Snooze'), findsOneWidget);
   });
 }

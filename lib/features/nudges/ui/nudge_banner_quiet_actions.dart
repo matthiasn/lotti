@@ -18,8 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// frame, not its label, meets the trailing inset, mirroring the persona chip
 /// on the leading edge. Pulled outward so the label met that inset instead,
 /// the word sat hard against the card's border and its hover pill spilled
-/// into the margin. Shared by the goal banner card and the dock, at every
-/// width.
+/// into the margin. Used by the goal banner card at every width.
 ///
 /// On a [compact] host above [TextScales.large] the pair is its glyphs
 /// alone, each a [DesignSystemIconAction] carrying its label as tooltip and
@@ -31,8 +30,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Rate shows only while [ratingDue], but keeps its footprint while hidden,
 /// so nothing to its right moves when it appears or goes: the card's header
-/// never reflows after a rating, and the dock's CTA pill holds one position
-/// across tenants whether or not each has been rated.
+/// never reflows after a rating.
 class NudgeBannerQuietActions extends StatelessWidget {
   const NudgeBannerQuietActions({
     required this.ratingDue,

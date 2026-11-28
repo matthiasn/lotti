@@ -15,6 +15,10 @@ part of 'beamer_app.dart';
 /// lane nests INSIDE that one, the two stack vertically on their own — demo
 /// strip first, agent banner beneath it — with no coordination between them.
 ///
+/// The lane paints the page level (`background.level01`) behind the dock, so
+/// the banner band and the inset above it sit on the same surface as the
+/// page headers beneath.
+///
 /// While a banner speaks the lane absorbs the top safe-area inset itself and
 /// hands the shell a zero top padding via [MediaQuery.removePadding], so the
 /// shell does not pad a second time for a status bar the banner already
@@ -30,18 +34,11 @@ part of 'beamer_app.dart';
 /// whether a banner speaks — if they did, the lane would strip the shell's top
 /// padding for a banner that never rendered.
 class _NudgeBannerTopLane extends ConsumerWidget {
-  const _NudgeBannerTopLane({
-    required this.surface,
-    required this.compact,
-    required this.child,
-  });
+  const _NudgeBannerTopLane({required this.surface, required this.child});
 
   /// The banner surface of the active tab, or null on a tab no banner kind
   /// speaks on (settings, dashboards, …).
   final NudgeBannerSurface? surface;
-
-  /// Phone layout for the dock; see [NudgeBannerDock.compact].
-  final bool compact;
 
   final Widget child;
 
@@ -74,10 +71,16 @@ class _NudgeBannerTopLane extends ConsumerWidget {
         if (dockSurface == null)
           const SizedBox.shrink()
         else
-          SafeArea(
-            top: speaking,
-            bottom: false,
-            child: NudgeBannerDock(compact: compact, surface: dockSurface),
+          // The page level of the surfaces beneath, behind the band AND the
+          // status-bar inset above it: unpainted, the band floated on
+          // whatever lay under the shell.
+          ColoredBox(
+            color: context.designTokens.colors.background.level01,
+            child: SafeArea(
+              top: speaking,
+              bottom: false,
+              child: NudgeBannerDock(surface: dockSurface),
+            ),
           ),
         Expanded(
           child: MediaQuery.removePadding(
