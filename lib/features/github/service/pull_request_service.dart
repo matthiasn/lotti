@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+
 import 'package:lotti/classes/github/github_repository.dart';
 import 'package:lotti/classes/github/pull_request_ref.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -116,6 +118,15 @@ class PullRequestService {
   final GitHubTokenStorage _tokens;
   final PullRequestRepository _entries;
   final PullRequestSummarizer? _summaries;
+
+  /// When each entry was last read from GitHub on this device, by any
+  /// caller, by the device clock: what throttles the refresh a row starts
+  /// when it comes into view. Only until the app restarts.
+  final Map<String, DateTime> _readAt = {};
+
+  /// When entry [entryId] was last read from GitHub here; null when it was
+  /// not since the app started.
+  DateTime? lastReadAt(String entryId) => _readAt[entryId];
 
   /// Told what each call with the stored token says about it. Only a
   /// success and a 401 do: offline, rate limited, forbidden or not found
@@ -251,6 +262,7 @@ class PullRequestService {
   /// Reads [entry]'s pull request from GitHub and stores the observation if
   /// it changed (`Persist` in `specs/tla/PullRequestSnapshot.tla`).
   Future<PullRequestRefresh> refresh(PullRequestEntry entry) async {
+    _readAt[entry.id] = clock.now();
     final observed = await _observe(entry.data.ref);
     if (observed is PullRequestRefreshed) {
       await _entries.persistObservation(entry.id, observed.observation);

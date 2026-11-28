@@ -7,6 +7,7 @@ import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
+import 'package:lotti/features/design_system/components/motion/on_screen_ticker_mode.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -122,7 +123,13 @@ List<(String, PullRequestTone)> pullRequestStatusParts(
           (messages.githubChecksFailing(checks.failed), PullRequestTone.bad),
         ],
         PullRequestCheckRollup.pending => [
-          (messages.githubChecksPending, PullRequestTone.attention),
+          (
+            messages.githubChecksProgress(
+              checks.total - checks.pending,
+              checks.total,
+            ),
+            PullRequestTone.attention,
+          ),
         ],
         PullRequestCheckRollup.none => const <(String, PullRequestTone)>[],
       },
@@ -268,7 +275,8 @@ DateTime? pullRequestStateTime(PullRequestSnapshot snapshot) =>
 /// summary once one is written, its status line, and the actions to refresh
 /// it, open it on GitHub or unlink it. Tapping it opens its details.
 ///
-/// Opening a task refreshes a pull request whose snapshot is stale; the age
+/// A row coming into view refreshes its pull request, once a minute at
+/// most (`PullRequestRefreshController.refreshIfStale`); the age
 /// on its status line ticks on its own, so it never reads younger than the
 /// pull request's state is.
 class PullRequestRow extends ConsumerStatefulWidget {
@@ -287,19 +295,15 @@ class _PullRequestRowState extends ConsumerState<PullRequestRow> {
   Timer? _ageTick;
   DateTime? _ageTickFor;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(
-        ref
-            .read(
-              pullRequestRefreshControllerProvider(widget.entry.id).notifier,
-            )
-            .refreshIfStale(widget.entry),
-      );
-    });
+  /// The row came into view — its task opened, its tab or the app came
+  /// back, or it scrolled on screen: the controller throttles the read.
+  void _onVisibilityChanged(bool visible) {
+    if (!visible) return;
+    unawaited(
+      ref
+          .read(pullRequestRefreshControllerProvider(widget.entry.id).notifier)
+          .refreshIfStale(widget.entry),
+    );
   }
 
   @override
@@ -379,64 +383,67 @@ class _PullRequestRowState extends ConsumerState<PullRequestRow> {
         ? entry.data.ref.toString()
         : '#${entry.data.number} ${snapshot.title}';
 
-    return DesignSystemListItem(
-      key: ValueKey('pull-request-row-${entry.id}'),
-      onTap: () => unawaited(
-        showPullRequestDetailsModal(
-          context,
-          taskId: widget.taskId,
-          entry: entry,
-        ),
-      ),
-      titleContent: PullRequestTitle(
-        number: snapshot == null ? null : entry.data.number,
-        title: snapshot?.title ?? title,
-        style: pullRequestTitleStyle(context),
-        maxLines: 3,
-      ),
-      // Three lines, three voices: the title, the one-liner in the teal of
-      // agent-written text, then the status line. The one-liner keeps a line
-      // of its own, so its teal never sits beside the green of an addition.
-      subtitleSpans: [
-        if (oneLiner != null)
-          TextSpan(
-            text: '$oneLiner\n',
-            style: caption.copyWith(color: tokens.colors.aiCard.accent),
+    return OnScreenTickerMode(
+      onVisibilityChanged: _onVisibilityChanged,
+      child: DesignSystemListItem(
+        key: ValueKey('pull-request-row-${entry.id}'),
+        onTap: () => unawaited(
+          showPullRequestDetailsModal(
+            context,
+            taskId: widget.taskId,
+            entry: entry,
           ),
-        ...pullRequestStatusSpans(context, parts),
-      ],
-      subtitleMaxLines: oneLiner == null ? 3 : 5,
-      size: DesignSystemListItemSize.small,
-      // Both rails at the title, as the details header holds them: centred
-      // on a four-line row, the glyph sat beside the summary line instead.
-      leading: Align(
-        alignment: Alignment.topCenter,
-        child: PullRequestGlyph(
-          status: snapshot?.status,
-          draft: snapshot?.draft ?? false,
         ),
-      ),
-      // Refresh lives in the menu: a stale pull request refreshes on its
-      // own when the task opens, so the manual refresh is the row's least
-      // frequent action, and on a phone its own button cost the title a
-      // third of its width. A refresh shows in the menu's own slot, so the
-      // row never reflows when one starts.
-      // A glyph-tall slot, as the linked-tasks rows reserve: the menu's
-      // dots centre on the state glyph rather than on its 48pt button box.
-      trailingExtra: Align(
-        alignment: Alignment.topCenter,
-        child: SizedBox(
-          height: tokens.spacing.step7,
-          child: Center(
-            child: _PullRequestMenu(
-              entryId: entry.id,
-              refreshing: refresh.refreshing,
-              onRefresh: _refresh,
-              onOpen: () =>
-                  handleMarkdownLinkTap(pullRequestWebUrl(entry), title),
-              onUnlink: () => ref
-                  .read(pullRequestRepositoryProvider)
-                  .unlink(taskId: widget.taskId, ref: entry.data.ref),
+        titleContent: PullRequestTitle(
+          number: snapshot == null ? null : entry.data.number,
+          title: snapshot?.title ?? title,
+          style: pullRequestTitleStyle(context),
+          maxLines: 3,
+        ),
+        // Three lines, three voices: the title, the one-liner in the teal of
+        // agent-written text, then the status line. The one-liner keeps a line
+        // of its own, so its teal never sits beside the green of an addition.
+        subtitleSpans: [
+          if (oneLiner != null)
+            TextSpan(
+              text: '$oneLiner\n',
+              style: caption.copyWith(color: tokens.colors.aiCard.accent),
+            ),
+          ...pullRequestStatusSpans(context, parts),
+        ],
+        subtitleMaxLines: oneLiner == null ? 3 : 5,
+        size: DesignSystemListItemSize.small,
+        // Both rails at the title, as the details header holds them: centred
+        // on a four-line row, the glyph sat beside the summary line instead.
+        leading: Align(
+          alignment: Alignment.topCenter,
+          child: PullRequestGlyph(
+            status: snapshot?.status,
+            draft: snapshot?.draft ?? false,
+          ),
+        ),
+        // Refresh lives in the menu: a pull request refreshes on its own when
+        // its row comes into view, so the manual refresh is the row's least
+        // frequent action, and on a phone its own button cost the title a
+        // third of its width. A refresh shows in the menu's own slot, so the
+        // row never reflows when one starts.
+        // A glyph-tall slot, as the linked-tasks rows reserve: the menu's
+        // dots centre on the state glyph rather than on its 48pt button box.
+        trailingExtra: Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            height: tokens.spacing.step7,
+            child: Center(
+              child: _PullRequestMenu(
+                entryId: entry.id,
+                refreshing: refresh.refreshing,
+                onRefresh: _refresh,
+                onOpen: () =>
+                    handleMarkdownLinkTap(pullRequestWebUrl(entry), title),
+                onUnlink: () => ref
+                    .read(pullRequestRepositoryProvider)
+                    .unlink(taskId: widget.taskId, ref: entry.data.ref),
+              ),
             ),
           ),
         ),

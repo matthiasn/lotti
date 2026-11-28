@@ -3321,7 +3321,7 @@
   },
   "githubChecksHidden": "CI může být neúplné: token nemůže číst kontroly",
   "githubChecksPassing": "Kontroly prošly",
-  "githubChecksPending": "Kontroly běží",
+  "githubChecksProgress": "{total, plural, =1{Dokončeno {completed} z 1 kontroly} few{Dokončeno {completed} z {total} kontrol} other{Dokončeno {completed} z {total} kontrol}}",
   "githubConnectButton": "Připojit",
   "githubConnectedAs": "Připojeno jako @{login}",
   "@githubConnectedAs": {

@@ -7248,18 +7248,6 @@ abstract class AppLocalizations {
   /// **'Show the Events feature to create, track, and manage events in your journal.'**
   String get configFlagEnableEventsDescription;
 
-  /// No description provided for @configFlagEnableTaskDocuments.
-  ///
-  /// In en, this message translates to:
-  /// **'Task documents'**
-  String get configFlagEnableTaskDocuments;
-
-  /// No description provided for @configFlagEnableTaskDocumentsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Tasks can hold markdown documents, and the task agent and the task\'s chat write and revise them when you ask. Experimental.'**
-  String get configFlagEnableTaskDocumentsDescription;
-
   /// No description provided for @configFlagEnableForkHealing.
   ///
   /// In en, this message translates to:
@@ -7373,6 +7361,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prompt for a quick session rating when you stop a timer.'**
   String get configFlagEnableSessionRatingsDescription;
+
+  /// No description provided for @configFlagEnableTaskDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Task documents'**
+  String get configFlagEnableTaskDocuments;
+
+  /// No description provided for @configFlagEnableTaskDocumentsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks can hold markdown documents, and the task agent and the task\'s chat write and revise them when you ask. Experimental.'**
+  String get configFlagEnableTaskDocumentsDescription;
 
   /// No description provided for @configFlagEnableTooltip.
   ///
@@ -13553,11 +13553,11 @@ abstract class AppLocalizations {
   /// **'Checks passing'**
   String get githubChecksPassing;
 
-  /// No description provided for @githubChecksPending.
+  /// Status line part while a pull request's CI checks run: how many of all its checks have finished.
   ///
   /// In en, this message translates to:
-  /// **'Checks running'**
-  String get githubChecksPending;
+  /// **'{total, plural, =1{{completed} of 1 check completed} other{{completed} of {total} checks completed}}'**
+  String githubChecksProgress(int completed, int total);
 
   /// No description provided for @githubConnectButton.
   ///

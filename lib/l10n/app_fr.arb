@@ -3314,7 +3314,7 @@
   },
   "githubChecksHidden": "CI peut-être incomplète : le jeton ne peut pas lire les vérifications",
   "githubChecksPassing": "Vérifications réussies",
-  "githubChecksPending": "Vérifications en cours",
+  "githubChecksProgress": "{total, plural, =1{{completed} vérification sur 1 terminée} other{{completed} vérifications sur {total} terminées}}",
   "githubConnectButton": "Connecter",
   "githubConnectedAs": "Connecté en tant que @{login}",
   "@githubConnectedAs": {

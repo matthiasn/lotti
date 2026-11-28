@@ -222,6 +222,14 @@ absence produces:
 | Re-read inside the transaction and skip a deleted entry (`GuardDeleted`) | an unlink during a refresh is undone |
 | Write only a changed snapshot, or an unchanged one whose stamp is old | every refresh notifies the task, which wakes the task agent, whose context refreshes again |
 
+Checks count as changed only where they fail (`shouldWritePullRequestObservation`):
+the failing count and names, and whether any fail. One more passing or
+running check, or the last one turning green, is no change, so a pull request
+with thirty checks no longer wakes the task agent into thirty reports on its
+way to green. The row that read it shows the progress from its own
+observation; other devices see it with the next write, the hourly restamp at
+the latest.
+
 A snapshot stored without `createdAt` or the comment counts counts as
 changed once a read brings them, so they are stored at once though the
 digest leaves them out. After that a new comment alone is no change: the
@@ -537,7 +545,8 @@ of its own, then a status line in a fixed order: the
 state, **how long it has been in that state** — second, so a narrow row that
 wraps or runs out of room never cuts the age off — its size as `+444 −221`,
 added in the success ink and removed in the error ink, read as one part and
-spoken as "444 lines added, 221 removed", then checks, what keeps it from
+spoken as "444 lines added, 221 removed", then checks — while they run, how
+many have completed, "31 of 33 checks completed" — what keeps it from
 merging, and reviews. The size ends the line's first row; what follows it
 starts a second, and a line that still wraps breaks before a separator,
 never after one. Colour marks what needs a look — closed, failing or
@@ -645,8 +654,12 @@ image: a description's other images are never analysed. Only bytes in a
 format the app stores (PNG, JPEG, GIF, WebP, by their magic bytes, whatever
 the URL's path says) are recorded. A toast tells whether it was.
 
-Opening a task refreshes every pull request whose snapshot is older than five
-minutes, once; each row's menu also offers Refresh, whose progress takes
+A pull request row coming into view — its task opened, its tab or the app
+back in the foreground, or the row scrolled on screen (`OnScreenTickerMode`)
+— refreshes it, once a minute at most: not while what it shows was observed
+less than a minute ago, nor while this device read it from GitHub that
+recently for any caller (`PullRequestService.lastReadAt`, kept until the app
+restarts, so leaving and reopening the task does not read it again); each row's menu also offers Refresh, whose progress takes
 the menu's own slot, so the row never reflows, and whose failure is told in
 a toast. A refresh that GitHub answers but that need not be written
 still updates what the row shows. The task's linked-entries history leaves

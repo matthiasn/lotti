@@ -4351,13 +4351,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Afișează funcția Evenimente pentru a crea, urmări și gestiona evenimente în jurnalul dvs.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Documente de sarcină';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Sarcinile pot conține documente Markdown; agentul sarcinii și chatul acesteia le scriu și le revizuiesc atunci când cereți. Experimental.';
-
-  @override
   String get configFlagEnableForkHealing => 'Repararea bifurcațiilor agentului';
 
   @override
@@ -4423,6 +4416,13 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Solicită o evaluare rapidă a sesiunii la oprirea unui cronometru.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Documente de sarcină';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Sarcinile pot conține documente Markdown; agentul sarcinii și chatul acesteia le scriu și le revizuiesc atunci când cereți. Experimental.';
 
   @override
   String get configFlagEnableTooltip => 'Activați sfaturile';
@@ -8130,7 +8130,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get githubChecksPassing => 'Verificări reușite';
 
   @override
-  String get githubChecksPending => 'Verificări în curs';
+  String githubChecksProgress(int completed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$completed din $total de verificări finalizate',
+      few: '$completed din $total verificări finalizate',
+      one: '$completed din 1 verificare finalizată',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get githubConnectButton => 'Conectați';

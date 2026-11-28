@@ -1633,8 +1633,8 @@ void main() {
       verify(() => service.refresh(entry)).called(1);
     });
 
-    test('opening a task refreshes only what is stale, and only once after '
-        'a failure', () async {
+    test('a row in view reads GitHub once a minute at most: not while what '
+        'it shows, or the last read on this device, is younger', () async {
       when(() => service.refresh(any())).thenAnswer(
         (_) async => const PullRequestRefreshFailed(GitHubFailureKind.offline),
       );
@@ -1643,17 +1643,30 @@ void main() {
       final controller = controllerIn(c);
 
       await withClock(
-        Clock.fixed(observedAt.add(const Duration(minutes: 1))),
+        Clock.fixed(observedAt.add(const Duration(seconds: 59))),
+        () => controller.refreshIfStale(entry),
+      );
+      verifyNever(() => service.refresh(any()));
+
+      final later = observedAt.add(const Duration(minutes: 6));
+      await withClock(
+        Clock.fixed(later),
+        () => controller.refreshIfStale(entry),
+      );
+      verify(() => service.refresh(entry)).called(1);
+
+      // Read 30 seconds ago, by this row or any other caller: not again,
+      // though the read failed.
+      when(() => service.lastReadAt(entry.id)).thenReturn(later);
+      await withClock(
+        Clock.fixed(later.add(const Duration(seconds: 30))),
         () => controller.refreshIfStale(entry),
       );
       verifyNever(() => service.refresh(any()));
 
       await withClock(
-        Clock.fixed(observedAt.add(const Duration(minutes: 6))),
-        () async {
-          await controller.refreshIfStale(entry);
-          await controller.refreshIfStale(entry);
-        },
+        Clock.fixed(later.add(const Duration(minutes: 1))),
+        () => controller.refreshIfStale(entry),
       );
       verify(() => service.refresh(entry)).called(1);
     });

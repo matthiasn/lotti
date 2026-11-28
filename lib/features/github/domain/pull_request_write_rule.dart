@@ -19,6 +19,12 @@ const pullRequestRestampAfter = Duration(hours: 1);
 /// without this the opening would stay unstored — the age and order shown
 /// only on the screen that refreshed — and the counts unknown to a summary,
 /// until the stamp grew an hour old.
+///
+/// Checks count as changed only where they fail: a check that passes, or one
+/// more that starts, is no change ([_writtenPart]). Each write wakes the task
+/// agent into a new report, and a pull request with thirty checks woke it
+/// thirty times on its way to green. The row that read it shows the progress
+/// anyway, from its own observation.
 bool shouldWritePullRequestObservation(
   PullRequestEntry stored,
   PullRequestSnapshot observation, {
@@ -30,7 +36,23 @@ bool shouldWritePullRequestObservation(
   return current == null ||
       (current.createdAt == null && observation.createdAt != null) ||
       (current.comments == null && observation.comments != null) ||
-      pullRequestSnapshotDigest(current) !=
-          pullRequestSnapshotDigest(observation) ||
+      pullRequestSnapshotDigest(_writtenPart(current)) !=
+          pullRequestSnapshotDigest(_writtenPart(observation)) ||
       observation.observedAt.difference(current.observedAt) >= restampAfter;
+}
+
+/// [snapshot] with its checks reduced to what fails: the failing count and
+/// names, and whether they fail at all. Passing, running and none read alike.
+PullRequestSnapshot _writtenPart(PullRequestSnapshot snapshot) {
+  final checks = snapshot.checks;
+  return snapshot.copyWith(
+    checks: checks.copyWith(
+      rollup: checks.rollup == PullRequestCheckRollup.failing
+          ? PullRequestCheckRollup.failing
+          : PullRequestCheckRollup.none,
+      total: 0,
+      passed: 0,
+      pending: 0,
+    ),
+  );
 }

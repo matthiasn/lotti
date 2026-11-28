@@ -97,6 +97,72 @@ void main() {
     },
   );
 
+  test(
+    'checks write only where they fail: one more passing or running check '
+    'wakes nobody, a failing one does',
+    () {
+      PullRequestSnapshot at(
+        int second,
+        PullRequestCheckRollup rollup, {
+        int passed = 0,
+        int failed = 0,
+        int pending = 0,
+        List<String> failingNames = const [],
+      }) => prSnapshot(second: second, checks: rollup).copyWith(
+        checks: PullRequestChecks(
+          rollup: rollup,
+          total: passed + failed + pending,
+          passed: passed,
+          failed: failed,
+          pending: pending,
+          failingNames: failingNames,
+        ),
+      );
+
+      const running = PullRequestCheckRollup.pending;
+      const failing = PullRequestCheckRollup.failing;
+      final stored = at(0, running, passed: 30, pending: 3);
+      expect(
+        writes(
+          stored: stored,
+          observation: at(5, running, passed: 31, pending: 2),
+        ),
+        isFalse,
+      );
+      expect(
+        writes(
+          stored: stored,
+          observation: at(5, PullRequestCheckRollup.passing, passed: 33),
+        ),
+        isFalse,
+      );
+      final oneFailing = at(
+        5,
+        failing,
+        passed: 30,
+        failed: 1,
+        pending: 2,
+        failingNames: const ['analyze'],
+      );
+      expect(writes(stored: stored, observation: oneFailing), isTrue);
+      // A second failure is news too.
+      expect(
+        writes(
+          stored: oneFailing,
+          observation: at(
+            10,
+            failing,
+            passed: 30,
+            failed: 2,
+            pending: 1,
+            failingNames: const ['analyze', 'test'],
+          ),
+        ),
+        isTrue,
+      );
+    },
+  );
+
   test('an older or equal observation is never written (GuardNewer)', () {
     final stored = prSnapshot(second: 10, status: PullRequestStatus.merged);
     expect(writes(stored: stored, observation: prSnapshot()), isFalse);

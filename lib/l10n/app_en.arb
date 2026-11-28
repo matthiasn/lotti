@@ -5198,7 +5198,20 @@
   },
   "githubChecksHidden": "CI may be incomplete: the token cannot read checks",
   "githubChecksPassing": "Checks passing",
-  "githubChecksPending": "Checks running",
+  "githubChecksProgress": "{total, plural, =1{{completed} of 1 check completed} other{{completed} of {total} checks completed}}",
+  "@githubChecksProgress": {
+    "description": "Status line part while a pull request's CI checks run: how many of all its checks have finished.",
+    "placeholders": {
+      "completed": {
+        "type": "int",
+        "example": "31"
+      },
+      "total": {
+        "type": "int",
+        "example": "33"
+      }
+    }
+  },
   "githubConnectButton": "Connect",
   "githubConnectedAs": "Connected as @{login}",
   "@githubConnectedAs": {

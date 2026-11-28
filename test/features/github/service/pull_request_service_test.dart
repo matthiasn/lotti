@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/github/github_repository.dart';
 import 'package:lotti/classes/github/pull_request_ref.dart';
@@ -367,6 +369,21 @@ void main() {
       );
       verifyNever(() => repository.persistObservation(any(), any()));
     });
+
+    test(
+      'remembers when each entry was last read, failed or not, for the '
+      'throttle of a row in view',
+      () async {
+        fails(const GitHubException(GitHubFailureKind.offline));
+        final at = DateTime.utc(2026, 3, 15, 12, 5);
+        expect(service.lastReadAt(entry.id), isNull);
+
+        await withClock(Clock.fixed(at), () => service.refresh(entry));
+
+        expect(service.lastReadAt(entry.id), at);
+        expect(service.lastReadAt('another-entry'), isNull);
+      },
+    );
 
     test('an empty token counts as none', () async {
       when(tokens.readToken).thenAnswer((_) async => '');

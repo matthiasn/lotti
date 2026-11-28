@@ -3639,7 +3639,7 @@
   },
   "githubChecksHidden": "CI kan vara ofullständig: token kan inte läsa kontroller",
   "githubChecksPassing": "Kontroller godkända",
-  "githubChecksPending": "Kontroller körs",
+  "githubChecksProgress": "{total, plural, =1{{completed} av 1 kontroll klar} other{{completed} av {total} kontroller klara}}",
   "githubConnectButton": "Anslut",
   "githubConnectedAs": "Ansluten som @{login}",
   "@githubConnectedAs": {
