@@ -20,6 +20,7 @@ Future<int> runTestSuites(
     includedSuiteTags: _suiteTags(arguments, '--tags'),
     totalShards: selection.total,
     shardIndex: selection.index,
+    bundleCount: selection.bundles,
   );
   final targets =
       (jsonDecode(
@@ -44,8 +45,9 @@ Future<int> runTestSuites(
 }
 
 // Consume the shard flags here: forwarding them would shard the already
-// partitioned files a second time and silently omit tests.
-({int total, int index, List<String> remaining}) _shardArguments(
+// partitioned files a second time and silently omit tests. `--bundles` is the
+// runner's own: Flutter does not know it.
+({int total, int index, int bundles, List<String> remaining}) _shardArguments(
   List<String> arguments,
 ) {
   final remaining = <String>[];
@@ -57,7 +59,9 @@ Future<int> runTestSuites(
       break;
     }
     final name = argument.split('=').first;
-    if (name != '--total-shards' && name != '--shard-index') {
+    if (name != '--total-shards' &&
+        name != '--shard-index' &&
+        name != '--bundles') {
       remaining.add(argument);
       continue;
     }
@@ -72,12 +76,14 @@ Future<int> runTestSuites(
     }
     values[name] = value;
   }
-  if (values.length == 1) {
+  if (values.containsKey('--total-shards') !=
+      values.containsKey('--shard-index')) {
     throw ArgumentError('Specify both --total-shards and --shard-index');
   }
   return (
     total: values['--total-shards'] ?? 1,
     index: values['--shard-index'] ?? 0,
+    bundles: values['--bundles'] ?? 1,
     remaining: remaining,
   );
 }

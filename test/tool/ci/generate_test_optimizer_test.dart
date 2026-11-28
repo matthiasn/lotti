@@ -302,6 +302,93 @@ void main() {
     },
   );
 
+  test(
+    "splits a shard's bundled suites over bundles, each suite exactly once, "
+    'and removes bundles a larger split left behind',
+    () async {
+      final root = Directory.systemTemp.createTempSync('test_bundles_');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final directory = Directory(path.join(root.path, 'test'))..createSync();
+      final names = [
+        for (var i = 0; i < 7; i++) 'suite_${i}_test.dart',
+      ];
+      for (final (i, name) in names.indexed) {
+        File(path.join(directory.path, name)).writeAsStringSync(
+          '// ${'x' * (50 + i * 40)}\nvoid main() {}',
+        );
+      }
+      File(path.join(directory.path, 'annotated_test.dart')).writeAsStringSync(
+        '@Timeout(Duration(minutes: 2))\nlibrary;\nvoid main() {}',
+      );
+
+      List<String> targets() =>
+          (jsonDecode(
+                    File(
+                      path.join(root.path, testTargetsRelativePath),
+                    ).readAsStringSync(),
+                  )
+                  as List<dynamic>)
+              .cast<String>();
+      List<String> imports(String target) =>
+          RegExp("^import '(.+)' as", multiLine: true)
+              .allMatches(
+                File(path.join(root.path, target)).readAsStringSync(),
+              )
+              .map((match) => match.group(1)!)
+              .toList();
+
+      await generateTestOptimizer(packageRoot: root.path, bundleCount: 3);
+      expect(targets(), [
+        'test/.test_optimizer.dart',
+        'test/.test_optimizer_1.dart',
+        'test/.test_optimizer_2.dart',
+        'test/annotated_test.dart',
+      ]);
+      final split = [for (final t in targets().take(3)) imports(t)];
+      expect(split.expand((bundle) => bundle), unorderedEquals(names));
+      for (final bundle in split) {
+        expect(bundle, isNotEmpty);
+        expect(bundle, orderedEquals([...bundle]..sort()));
+      }
+
+      await generateTestOptimizer(packageRoot: root.path);
+      expect(targets(), [
+        'test/.test_optimizer.dart',
+        'test/annotated_test.dart',
+      ]);
+      expect(imports('test/.test_optimizer.dart'), unorderedEquals(names));
+      expect(
+        File(path.join(directory.path, '.test_optimizer_1.dart')).existsSync(),
+        isFalse,
+      );
+    },
+  );
+
+  test('a bundle with nothing to hold is not written', () async {
+    final root = Directory.systemTemp.createTempSync('test_bundles_');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final directory = Directory(path.join(root.path, 'test'))..createSync();
+    File(path.join(directory.path, 'only_test.dart')).writeAsStringSync(
+      'void main() {}',
+    );
+
+    await generateTestOptimizer(packageRoot: root.path, bundleCount: 4);
+
+    expect(
+      jsonDecode(
+        File(path.join(root.path, testTargetsRelativePath)).readAsStringSync(),
+      ),
+      ['test/.test_optimizer.dart'],
+    );
+  });
+
+  test('rejects a bundle count below one', () async {
+    await expectLater(
+      generateTestOptimizer(packageRoot: '.', bundleCount: 0),
+      throwsArgumentError,
+    );
+  });
+
   for (final (total, index) in [(0, 0), (2, -1), (2, 2)]) {
     test('rejects invalid shard $index of $total', () async {
       await expectLater(

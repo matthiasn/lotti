@@ -203,6 +203,7 @@ env/
 ENV/
 
 test/.test_optimizer.dart
+test/.test_optimizer_*.dart
 test/.test_targets.json
 
 # Golden-test failure artifacts (diff/master/test images) written on failure
