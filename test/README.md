@@ -1034,6 +1034,67 @@ it. Strings in fixtures or assertion bodies do not satisfy the check. Run
 
 **Mocks come from `test/mocks/mocks.dart`.** Do not declare `class _MockX extends Mock implements X {}` in a Glados test file when a `MockX` already exists there. The centralized mocks carry sensible default stubs (e.g., `MockEvent.originServerTs` returns a fixed `DateTime`) that one-off inline mocks lose. If a new mock is needed, add it to `test/mocks/mocks.dart` first.
 
+## Mutation testing with `dart_mutant`
+
+When and why to run it is in
+[knowledge/conventions/testing.md](../knowledge/conventions/testing.md#mutation-testing);
+this is how.
+
+`dart_mutant` cannot be a dev dependency of this package: it needs `analyzer`
+14, and `objectbox_generator` and `freezed` pin this package below it. Run it
+from a scratch package of its own, pointed at this one with `--dir`. Nothing in
+this repository changes, and nothing is installed globally.
+
+```bash
+mkdir -p /tmp/dm_tool && cd /tmp/dm_tool
+cat > pubspec.yaml <<'EOF'
+name: dm_tool
+publish_to: none
+environment:
+  sdk: ^3.8.0
+dev_dependencies:
+  dart_mutant: any
+EOF
+# fvm resolves no SDK outside a project: call the pinned SDK's dart directly.
+DART=~/fvm/versions/$(jq -r .flutter ~/github/lotti/.fvmrc)/bin/dart
+$DART pub get
+```
+
+One source file, its mirrored test file found by convention:
+
+```bash
+$DART run dart_mutant run --dir ~/github/lotti \
+  --report /tmp/dm_reports/foo.json lib/features/foo/foo.dart \
+  -- fvm flutter test --no-pub
+```
+
+The run prints each survivor as `file:line:column / mutator / original →
+replacement`, and the report is mutation-testing-elements JSON (`--html` adds a
+page). For a source whose behaviour is tested in another file, or several
+sources at once, pass a plan instead of the file:
+
+```json
+{"version": 1, "targets": [
+  {"file": "lib/features/sync/matrix/sync_event_processor_agent_reconciliation.dart",
+   "tests": ["test/features/sync/matrix/sync_event_processor_agent_handlers_test.dart"]}
+]}
+```
+
+- Mutants are built into copies under `.dart_tool/dart_mutant/work`; your files
+  are not written. Delete that directory afterwards.
+- A result is reused while the file, its tests and the command are unchanged;
+  `--force` runs every mutant again.
+- `--jobs` defaults to a quarter of the processors, at most four. Do not start a
+  second `flutter test` in the same checkout meanwhile (the shader race above).
+
+**Showing each test of a suite can fail.** Run with `--one-by-one` and a test
+command of your own: `dart_mutant` appends `--fail-fast --timeout 10s` and the
+test files to it. A wrapper that drops `--fail-fast`, runs
+`fvm flutter test --no-pub --reporter json` on the rest, and appends the names of
+the failing tests to a log gives, per mutant, every test it broke. A test that
+appears under no mutant of the code it covers cannot fail; widen the plan to the
+sources it does exercise before concluding so.
+
 ## Fake Time Policy
 
 All tests in this codebase must use **deterministic time control** instead of real waits. This ensures:
