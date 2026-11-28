@@ -2585,6 +2585,11 @@ void main() {
       expect(chipRect(tester).top, restingChipTop);
     });
 
+    Finder titleSuffix() => find.descendant(
+      of: find.byType(TabSectionTitleRow),
+      matching: find.textContaining('· '),
+    );
+
     final search = find.byType(DesignSystemSearch);
     final searchToggle = find.byKey(tasksSearchToggleKey);
     double searchOpacity(WidgetTester tester) => tester
@@ -2672,6 +2677,9 @@ void main() {
         expect(searchFocused(tester), isFalse);
         expect(searchOpacity(tester), 1);
         expect(find.text('needle').hitTestable(), findsOneWidget);
+        // No clause count beside the title: the search looks past most
+        // clauses, so the title would overstate what narrows the list.
+        expect(titleSuffix(), findsNothing);
         expect(
           tester.widget<TabHeaderIconButton>(searchToggle).active,
           isTrue,
@@ -2739,12 +2747,21 @@ void main() {
     });
 
     testWidgets(
-      'the last task scrolls clear of the floating search field',
+      'the last task scrolls clear of the floating search field, at large '
+      'text too',
       (tester) async {
-        await pumpLongList(
-          tester,
-          mediaQueryData: const MediaQueryData(size: Size(390, 844)),
+        // A query keeps the field on screen through the drag.
+        await tester.pumpWidget(
+          buildSubject(
+            state: longListState().copyWith(match: 'needle'),
+            mediaQueryData: const MediaQueryData(
+              size: Size(390, 844),
+              textScaler: TextScaler.linear(2),
+            ),
+          ),
         );
+        await settleSearch(tester);
+        expect(searchOpacity(tester), 1);
         await tester.drag(
           find.byType(CustomScrollView),
           const Offset(0, -20000),
@@ -2757,11 +2774,6 @@ void main() {
           lessThan(tester.getRect(find.byType(DesignSystemSearch)).top),
         );
       },
-    );
-
-    Finder titleSuffix() => find.descendant(
-      of: find.byType(TabSectionTitleRow),
-      matching: find.textContaining('· '),
     );
 
     testWidgets('the title counts ad-hoc clauses, and says nothing on an '

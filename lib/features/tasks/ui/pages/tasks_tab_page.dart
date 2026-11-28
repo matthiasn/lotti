@@ -360,11 +360,15 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
               .where((filter) => filter.id == activeSavedFilterId)
               .firstOrNull
               ?.name;
-    final titleSuffix =
-        narrowing ??
-        (filtersActive
-            ? context.messages.tasksCompactFilterCount(activeFilterCount)
-            : null);
+    // Not while a query is typed: a task search looks past most clauses
+    // (ADR 0149), so a view name or clause count here would claim narrowing
+    // the list is not doing. The chip lane says which clauses still apply.
+    final titleSuffix = state.match.trim().isNotEmpty
+        ? null
+        : narrowing ??
+              (filtersActive
+                  ? context.messages.tasksCompactFilterCount(activeFilterCount)
+                  : null);
 
     // The compact state of the header: this row alone stays put above the
     // scroll view. Its top inset (spacing.step3, 8 px) lives in
@@ -689,11 +693,19 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
                           const SliverToBoxAdapter(
                             child: TaskListSpinner(),
                           ),
-                        // Clears the launcher row (or the Add-task pill)
-                        // plus the search field floating above it.
+                        // Clears everything floating over the foot of the
+                        // list: whatever the search field stands on (the
+                        // launcher row with any activity island, or the
+                        // Add-task pill), the field at the ambient text
+                        // scale, and one gap above it.
                         SliverToBoxAdapter(
                           child: SizedBox(
-                            height: 120 + TapTargets.minimum + searchGap,
+                            height:
+                                searchBottom +
+                                MediaQuery.textScalerOf(
+                                  context,
+                                ).scale(TapTargets.minimum) +
+                                searchGap,
                           ),
                         ),
                       ],
