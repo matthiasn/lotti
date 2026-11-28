@@ -128,6 +128,15 @@ class PullRequestService {
   /// not since the app started.
   DateTime? lastReadAt(String entryId) => _readAt[entryId];
 
+  /// What the last successful read of each entry observed, written or not —
+  /// one that changed only passing or running checks is not written, and a
+  /// row that comes back within the throttle shows it from here.
+  final Map<String, PullRequestSnapshot> _observed = {};
+
+  /// What the last successful read of entry [entryId] observed here; null
+  /// when none succeeded since the app started.
+  PullRequestSnapshot? lastObservation(String entryId) => _observed[entryId];
+
   /// Told what each call with the stored token says about it. Only a
   /// success and a 401 do: offline, rate limited, forbidden or not found
   /// say nothing about whether GitHub still accepts the token.
@@ -265,6 +274,7 @@ class PullRequestService {
     _readAt[entry.id] = clock.now();
     final observed = await _observe(entry.data.ref);
     if (observed is PullRequestRefreshed) {
+      _observed[entry.id] = observed.observation;
       await _entries.persistObservation(entry.id, observed.observation);
       _summarize(entry.id);
     }
