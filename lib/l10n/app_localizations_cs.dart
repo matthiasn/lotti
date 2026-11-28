@@ -18759,14 +18759,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get tasksCompactHeaderExpandHint => 'Zobrazit hledání a filtry';
-
-  @override
-  String tasksCompactSearchContext(String query) {
-    return '„$query“';
-  }
-
-  @override
   String get tasksDueViewDueToday => 'Dnes splatné';
 
   @override

@@ -88,7 +88,7 @@ language updates both surfaces immediately without migrating an event.
 
 # Finding an event
 
-The overview header is the shared `TabSectionHeader` the Tasks, Projects and
+The overview header is the shared `TabSectionHeader` the Projects and
 Logbook tabs use — title and bell, a full-width search field, and a *Filters*
 chip leading the lane beneath it — and the page, header and card grid share one content column
 (`detailContentInsets`), so the title, the field and the first card start on

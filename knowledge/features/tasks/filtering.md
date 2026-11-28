@@ -52,11 +52,13 @@ buckets; creation-date sort produces creation-day buckets.
 
 # The filter modal
 
-**Search keeps its row to itself.** In the expanded `TabSectionHeader` nothing
-sits in or beside the search field; the filter entry is a *Filters*
-`DesignSystemChip` leading the chip lane under it, selected while any clause
-narrows the list. The same header serves Tasks, Projects, Logbook and Events.
-The collapsed compact bar keeps its icon button.
+**Search keeps its row to itself.** Nothing sits in or beside a search field;
+the filter entry is a *Filters* control leading the chip lane, selected while
+any clause narrows the list. `TabSectionHeader` stacks the title row, the
+field and a *Filters* `DesignSystemChip` for Projects, Logbook and Events;
+Tasks composes the same title row itself, because its search field floats at
+the foot of the pane behind a glyph, and its *Filters* entry shares a lane
+with the due views (below).
 
 The Filters chip opens **one** adaptive `showDesignSystemFilterModal` route — a
 bottom sheet on compact layouts, a dialog on wide. The overview and its status,
@@ -421,65 +423,87 @@ The redesigned browse page preserves the existing non-filter behaviour:
 pull-to-refresh, the create-task FAB
 and auto-assign flow, and `/tasks/:taskId` navigation on row selection.
 
-# The header collapses on scroll in narrow panes
+# The header floats, the search waits behind its glyph
 
-Whenever the pane hosting the list is narrower than `kDesktopBreakpoint` — a
-phone, a narrowed desktop window, or the desktop split view's ~400px list pane
-(the gate is the pane's own `LayoutBuilder` width, not the window's) — the
-header stack above the list — `TabSectionHeader` (title + search), the
-saved-filter rail, the due-date smart views, and the active-filter chip row —
-folds into a one-row
-compact bar while the user scrolls down, and unfolds on a deliberate upward
-scroll. The mechanism lives in
-`lib/features/tasks/ui/widgets/collapsing_task_list_header.dart`:
-`TaskListHeaderCollapseController` is a pure, widget-free state machine fed by
-the page's scroll listener (mirroring how the task-details page feeds its offset
-into `taskAppBarControllerProvider`), and `CollapsingTaskListHeader` renders the
-decision as an `AnimatedCrossFade` (height tween + fade, `MotionDurations.medium1`)
-— or a plain `Offstage` swap under reduced motion — under a shared bottom
-hairline that seats **both** states against the scrolling content. Both
-representations stay mounted, so typed search text survives a collapse.
+The task list's header has two states on every layout, and the scroll position
+moves between them rather than a timer:
+
+- **Compact** — `TabSectionTitleRow` alone: the title, a suffix naming what
+  narrows the list, the search glyph and the notification bell. It sits above
+  the scroll view and never moves.
+- **Expanded** — the title row plus the filter lanes: the mobile saved-filter
+  rail, one lane holding the *Filters* chip and the due-date smart views, and
+  the active-filter chip row.
+
+*Filters* is the `leading` of `TaskDueViewsStrip`, so it and the *Overdue* /
+*Due today* pills are one `Wrap`: on one line while they fit, the pills
+wrapping under it only when the pane is too narrow. In this lane it is drawn
+as a `DsPill`, the component the due views are, so the three share one height
+and label size — a `DesignSystemChip` beside them is a visibly shorter pill.
+
+The lanes are the scroll view's first sliver, a `SliverFloatingHeader`: they
+leave with a downward scroll and come back with any upward one, 1:1 with the
+gesture, anywhere in the list. A gesture that ends with them half shown is
+finished by the sliver's snap (`MotionDurations.medium1` on
+`MotionCurves.standard`; no tween under reduced motion) in
+`FloatingHeaderSnapMode.overlay`, so the lanes slide over the list instead of
+reflowing the rows being read — which is why they paint the page's own opaque
+plane. The sliver takes its extent from its child, which a `SliverAppBar`
+cannot: the lanes wrap and come and go with the filter state.
+
+```mermaid
+flowchart TB
+  Title["TabSectionTitleRow — static, above the scroll view"]
+  subgraph Scroll[CustomScrollView]
+    Lanes["SliverFloatingHeader — saved-filter rail, Filters chip + due views, clause chips"]
+    Line["PinnedHeaderSliver — seat hairline"]
+    List[PagedSliverList of tasks]
+    Lanes --> Line --> List
+  end
+  Title --> Scroll
+  Search["DesignSystemSearch(glass) — over the foot of the pane, while focused or holding a query"]
+  Title -- search glyph focuses --> Search
+  Scroll -. scrolls under .-> Search
+```
+
+The seat hairline is a `PinnedHeaderSliver` placed *after* the lanes. A pinned
+sliver paints at the overlap its predecessor leaves, so the line rides the
+lanes' bottom edge while they show and rests under the title row once they are
+gone: both states end in one line that never pops in or out.
+
+**Search waits behind its glyph and floats at the foot of the pane.** The
+field is `DesignSystemSearch(glass: true)` — a backdrop blur behind
+`dsGlassCardFill` and the glass hairline — positioned over the list one step
+above the mobile launcher's row
+(`DesignSystemBottomNavigationBar.occupiedHeight`, so just above the
+keyboard), or above the *Add a task* pill on desktop. It shows on one rule:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Expanded
-    Expanded --> Collapsed: scroll down past 48px AND list long enough to stay scrollable
-    Collapsed --> Expanded: upward scroll accumulating ≥24px travel
-    Collapsed --> Expanded: viewport back at top (≤8px)
-    Collapsed --> Expanded: compact title / search button tapped, or Primary+F
-    Collapsed --> Expanded: filter modal closes with a changed filter shape
-    Collapsed --> Expanded: content shrinks below scrollability (no gesture left)
-    Collapsed --> Expanded: search field takes focus
+    [*] --> Hidden
+    Hidden --> Shown: search glyph tapped, or Primary+F (field takes focus)
+    Shown --> Hidden: focus lost while the query is empty (glyph tapped again, list dragged)
+    Shown --> Shown: focus lost while a query is typed
+    Hidden --> Shown: a query arrives without focus (restored state, Recents)
 ```
 
-Guards that keep the user out of dead ends: focusing the search field expands
-the header (it does not *pin* it — a later scroll down still collapses, and
-releases the focus so the field never keeps a caret off-screen); a list shorter
-than `minCollapsibleExtent` never collapses (the
-collapse itself grows the viewport, so the margin guarantees an upward gesture
-remains possible); a `ScrollMetricsNotification` listener re-expands when a
-filter change shrinks the content below scrollability without any scroll event;
-and the 24px upward-travel threshold keeps an accidental jiggle from slamming
-the half-viewport header back over the list.
+That is `searchFocusNode.hasFocus || state.match.isNotEmpty`, read in the
+page's build — no flag of its own — so a typed query can never be hidden. The
+field stays mounted while hidden (no taps, no semantics), which is what lets
+the glyph and Primary+F be plain focus requests; it rises and fades in over
+`MotionDurations.short4`. The glyph wears the activated treatment while a
+query narrows the list, the scroll view dismisses the keyboard on drag, and
+the list ends in a spacer that lets the last row scroll clear of the field.
 
-The compact bar states *what* narrows the list, not only that something does,
-via the shared `TabHeaderIconButton` (one design-system component consumed by
-both header states, so their activated treatments cannot drift, at identical
-glyph ink so the collapse changes layout and never brightness): an ad-hoc
-filter is named as a localized clause count in the title context — spelled
-out once, never also repeated as a numeral on the funnel it would sit on top
-of; an active
-saved view shows its **name** beside the title with no badge (mirroring the
-expanded header, which suppresses clause chips for a resolved saved view); an
-active search shows the **quoted** query beside the title — `Tasks ⌄ · "x"`
-versus `Tasks ⌄ · Errands`, so a query and a view name are typographically
-distinct. The title, chevron and context render as one rich-text run: shared
-baseline, chevron anchored to the title, and end-ellipsis so the context
-truncates before the title. The filter button opens the modal directly; the
-search button expands the header and hands the field focus; the title
-re-expands. The chip row itself never echoes the *default* open-work status
+The title suffix states *what* narrows the list while the lanes are off
+screen: an active saved view shows its **name** (`Tasks · Errands`, mirroring
+the lanes, which suppress clause chips for a resolved saved view); an ad-hoc
+filter is a localized clause count (`Tasks · 4 filters`). A typed query needs
+no echo — the field holding it stays on screen.
+
+The chip row itself never echoes the *default* open-work status
 set — an unfiltered list renders zero chips, keeping the chip count and the
-collapsed badge count in agreement — and once two things are narrowing,
+title's clause count in agreement — and once two things are narrowing,
 clauses or the search query, it ends with a "Clear all" chip that resets both.
 While a query is typed, the chips for clauses a task search looks past
 (status, label, priority, project and agent, ADR 0149) are `muted`. Each keeps
@@ -488,11 +512,10 @@ looks past this filter" tooltip, and it stays removable. Category chips keep
 full strength, because category still scopes the search.
 Every count comes from the one `taskFilterNarrowingClauseCount` predicate in
 `saved_task_filter_activator.dart`, agent-assignment clause included, so the
-funnel tint, the badge, the collapsed caption and the chip row cannot
+*Filters* chip's selected state, the title suffix and the chip row cannot
 disagree. The rail's "Filters" opener carries no numeral (a
 saved-filter inventory count read as a false "1 active"); every number in the
-header means *active narrowing*. Only a pane that is itself desktop-wide keeps
-the static header.
+header means *active narrowing*.
 
 The task-list page contributes commands **only while its pane owns focus**:
 
@@ -503,7 +526,7 @@ flowchart LR
   Scope --> Refresh[Primary+R]
   Scope --> Create[Primary+Shift+N]
   Scope --> Expand[Right Arrow on focused row]
-  Search --> Header[TabSectionHeader search FocusNode]
+  Search --> Field[Glass search field FocusNode]
   Refresh --> Controller[journalPageControllerProvider true]
   Create --> Callback[TasksTabCreateTaskCallback]
   Expand --> Detail[ListDetailFocusTraversal detail region]

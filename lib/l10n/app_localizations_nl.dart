@@ -18588,14 +18588,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get tasksCompactHeaderExpandHint => 'Zoeken en filters tonen';
-
-  @override
-  String tasksCompactSearchContext(String query) {
-    return '‘$query’';
-  }
-
-  @override
   String get tasksDueViewDueToday => 'Vervalt vandaag';
 
   @override

@@ -15,9 +15,11 @@ import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_palette.dart';
+import 'package:lotti/features/design_system/components/search/design_system_search.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -39,7 +41,6 @@ import 'package:lotti/features/tasks/ui/filtering/task_filter_modal.dart';
 import 'package:lotti/features/tasks/ui/model/task_browse_models.dart';
 import 'package:lotti/features/tasks/ui/saved_filters/mobile/saved_task_filter_rail.dart';
 import 'package:lotti/features/tasks/ui/utils.dart';
-import 'package:lotti/features/tasks/ui/widgets/collapsing_task_list_header.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_browse_list_item.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_due_views_strip.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_list_states.dart';
@@ -60,6 +61,9 @@ import 'package:material_ui/material_ui.dart';
 part 'tasks_tab_page_active_filters_part.dart';
 part 'tasks_tab_page_chrome_part.dart';
 
+/// The search glyph in the task list's title row, for tests.
+const Key tasksSearchToggleKey = ValueKey('tasks-search-toggle');
+
 /// Signature for the create-task action invoked by the [TasksTabPage] FAB.
 typedef TasksTabCreateTaskCallback =
     Future<void> Function(
@@ -71,13 +75,14 @@ typedef TasksTabCreateTaskCallback =
 ///
 /// The task list remains mounted while focus mode hides it. A parent can use
 /// this controller to expand the list first, then ask the still-mounted tab to
-/// reveal and focus its search field without exposing the tab state's private
-/// focus and collapse controllers.
+/// this controller to expand the list first, then ask the still-mounted tab to
+/// focus its search field without exposing the tab state's private focus
+/// node.
 class TasksTabPageController {
   Object? _owner;
   VoidCallback? _focusSearch;
 
-  /// Reveals and focuses task search when an attached tab is mounted.
+  /// Focuses task search when an attached tab is mounted.
   void focusSearch() => _focusSearch?.call();
 
   void _attach(Object owner, VoidCallback focusSearch) {
@@ -161,13 +166,10 @@ class TasksTabPage extends ConsumerStatefulWidget {
 
 class _TasksTabPageState extends ConsumerState<TasksTabPage> {
   final _searchFocusNode = FocusNode(debugLabel: 'tasks-search');
-  final _collapseController = TaskListHeaderCollapseController();
 
   @override
   void initState() {
     super.initState();
-    _searchFocusNode.addListener(_onSearchFocusChanged);
-    _collapseController.addListener(_onCollapseChanged);
     widget.controller?._attach(this, _focusSearch);
   }
 
@@ -179,36 +181,16 @@ class _TasksTabPageState extends ConsumerState<TasksTabPage> {
     widget.controller?._attach(this, _focusSearch);
   }
 
-  void _onSearchFocusChanged() {
-    _collapseController.setSearchFocused(focused: _searchFocusNode.hasFocus);
-  }
-
-  /// A scroll-driven collapse hides the search field, so a field left focused
-  /// (desktop keeps focus indefinitely after a click) must release it — the
-  /// typed text lives in the page state and survives.
-  void _onCollapseChanged() {
-    if (_collapseController.collapsed && _searchFocusNode.hasFocus) {
-      _searchFocusNode.unfocus();
-    }
-  }
-
   @override
   void dispose() {
     widget.controller?._detach(this);
-    _searchFocusNode
-      ..removeListener(_onSearchFocusChanged)
-      ..dispose();
-    _collapseController
-      ..removeListener(_onCollapseChanged)
-      ..dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
   void _focusSearch() {
-    _collapseController.expand();
-    // The field does not exist while the header is collapsed, and the entire
-    // tab can be offstage in desktop focus mode. Both the header expansion and
-    // the parent list restoration rebuild before this callback runs.
+    // The entire tab can be offstage in desktop focus mode; the parent list
+    // restoration rebuilds before this callback runs.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _searchFocusNode.requestFocus();
     });
@@ -281,10 +263,7 @@ class _TasksTabPageState extends ConsumerState<TasksTabPage> {
               : DesignSystemBottomNavigationFabPadding(
                   child: floatingActionButton,
                 ),
-          body: _TasksTabPageBody(
-            searchFocusNode: _searchFocusNode,
-            collapseController: _collapseController,
-          ),
+          body: _TasksTabPageBody(searchFocusNode: _searchFocusNode),
         ),
       ),
     );
@@ -292,13 +271,9 @@ class _TasksTabPageState extends ConsumerState<TasksTabPage> {
 }
 
 class _TasksTabPageBody extends ConsumerStatefulWidget {
-  const _TasksTabPageBody({
-    required this.searchFocusNode,
-    required this.collapseController,
-  });
+  const _TasksTabPageBody({required this.searchFocusNode});
 
   final FocusNode searchFocusNode;
-  final TaskListHeaderCollapseController collapseController;
 
   @override
   ConsumerState<_TasksTabPageBody> createState() => _TasksTabPageBodyState();
@@ -315,121 +290,22 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
   @override
   void initState() {
     super.initState();
-    final listener = getIt<UserActivityService>().updateActivity;
-    _scrollController
-      ..addListener(listener)
-      ..addListener(_onScrolled);
-    // Seed the collapse controller's delta baseline once the scroll view has
-    // laid out, so even the first scroll event has an offset to diff against.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      widget.collapseController.primeBaseline(_scrollController.offset);
-    });
+    _scrollController.addListener(getIt<UserActivityService>().updateActivity);
+    widget.searchFocusNode.addListener(_onSearchFocusChanged);
   }
 
-  /// Forwards each scroll frame to the collapse controller, mirroring how the
-  /// task details page feeds its offset into `taskAppBarControllerProvider`.
-  void _onScrolled() {
-    if (!_scrollController.hasClients) return;
-    final position = _scrollController.position;
-    _feedScroll(
-      pixels: position.pixels,
-      maxScrollExtent: position.maxScrollExtent,
-    );
-  }
-
-  /// Whether this pane renders the collapsing header at all, mirrored from
-  /// the [LayoutBuilder] that decides it. A desktop-wide pane shows the
-  /// static header and must not accumulate collapse state behind it: the
-  /// state machine would unfocus the still-visible search field, and
-  /// narrowing the window later would snap the header shut with no gesture.
-  bool _collapsingPane = true;
-
-  /// Records, and answers, whether this pane keeps the static header. Called
-  /// from the layout builder so the scroll feed and the rendered header can
-  /// never disagree about which mode the pane is in.
-  bool _paneUsesStaticHeader(BoxConstraints constraints) {
-    final static = constraints.maxWidth >= kDesktopBreakpoint;
-    _collapsingPane = !static;
-    if (static && widget.collapseController.collapsed) {
-      // Resizing INTO the static header must not leave a collapsed flag
-      // behind for the next narrowing to spring on the user.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.collapseController.expand();
-      });
-    }
-    return static;
-  }
-
-  void _feedScroll({
-    required double pixels,
-    required double maxScrollExtent,
-  }) {
-    if (!_collapsingPane) {
-      widget.collapseController.expand();
-      return;
-    }
-    widget.collapseController.handleScroll(
-      pixels: pixels,
-      maxScrollExtent: maxScrollExtent,
-    );
-  }
+  /// The search field shows while it has focus or text, so focus alone
+  /// rebuilds the page.
+  void _onSearchFocusChanged() => setState(() {});
 
   @override
   void dispose() {
-    final listener = getIt<UserActivityService>().updateActivity;
+    widget.searchFocusNode.removeListener(_onSearchFocusChanged);
     _scrollController
-      ..removeListener(listener)
-      ..removeListener(_onScrolled)
+      ..removeListener(getIt<UserActivityService>().updateActivity)
       ..dispose();
     _hoveredTaskIdNotifier.dispose();
     super.dispose();
-  }
-
-  /// Re-expands the header and, once the search field is back on screen,
-  /// hands it focus — the compact bar's search affordance.
-  void _expandAndFocusSearch() {
-    widget.collapseController.expand();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.searchFocusNode.requestFocus();
-    });
-  }
-
-  /// Opens the filter modal from the compact bar and, when it closes with a
-  /// changed filter shape, re-expands the header so the chip row confirms
-  /// what the user just applied. Closing without changes leaves the compact
-  /// bar (and the user's scroll position focus) alone.
-  Future<void> _openFiltersFromCompactBar() async {
-    final before = _filterFingerprint(
-      ref.read(journalPageControllerProvider(true)),
-    );
-    await showTaskFilterModal(context, showTasks: true);
-    if (!mounted) return;
-    final after = _filterFingerprint(
-      ref.read(journalPageControllerProvider(true)),
-    );
-    if (before != after) widget.collapseController.expand();
-  }
-
-  /// Order-insensitive digest of every filter clause set, for detecting a
-  /// changed filter shape across the modal round trip.
-  static String _filterFingerprint(JournalPageState state) {
-    final clauses = [
-      state.selectedTaskStatuses,
-      state.selectedPriorities,
-      state.selectedCategoryIds,
-      state.selectedLabelIds,
-      state.selectedProjectIds,
-      // Bracket every id: the empty string is a real selection ("Unassigned"),
-      // so a bare join cannot tell {} from {''} and the header would miss a
-      // filter change across the modal round trip.
-    ].map((clause) => (clause.toList()..sort()).map((id) => '[$id]').join()).join('|');
-    // The modal can also change agent mode and sort without touching a
-    // clause set. Both alter what the list shows, so both must re-expand the
-    // header.
-    return '$clauses'
-        '|${state.agentAssignmentFilter.name}'
-        '|${state.sortOption.name}';
   }
 
   @override
@@ -469,81 +345,123 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
     RecentSearchesController recents() =>
         ref.read(recentSearchesControllerProvider.notifier);
 
-    final expandedHeader = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TabSectionHeader(
-          titleTrailing: const NotificationBell(),
-          searchFocusNode: widget.searchFocusNode,
-          title: context.messages.navTabTitleTasks,
-          query: state.match,
-          searchHint: context.messages.searchTasksHint,
-          filterTooltip: context.messages.tasksFilterTitle,
-          filtersActive: filtersActive,
-          onSearchChanged: (value) {
-            unawaited(controller.setSearchString(value));
-            recents().noteQuery(RecentSearchSurface.tasks, value);
-          },
-          onSearchCleared: () {
-            unawaited(controller.setSearchString(''));
-          },
-          onSearchPressed: (value) {
-            unawaited(controller.setSearchString(value));
-            unawaited(recents().record(RecentSearchSurface.tasks, value));
-          },
-          onFilterPressed: () => showTaskFilterModal(context, showTasks: true),
-        ),
-        // Desktop saved filters live under Tasks in the global sidebar.
-        // Mobile retains the compact task-pane switcher because it has no
-        // persistent navigation sidebar.
-        if (!isDesktopLayout(context)) const SavedTaskFilterRail(),
-        // Above the clause chips, on every layout: what is burning is read
-        // before how the list is narrowed.
-        const TaskDueViewsStrip(),
-        const _TasksTabActiveFilters(),
-      ],
-    );
+    final tokens = context.designTokens;
 
-    // A resolved saved view is the *named* abstraction of its clause shape:
-    // the expanded header suppresses the clause chips for it, so the
-    // collapsed bar mirrors that — name in the title, no clause-count badge —
-    // and the two states never disagree about how narrowing is represented.
+    // A resolved saved view is the *named* abstraction of its clause shape,
+    // so the title names it; ad-hoc clauses are counted instead. The title
+    // row never scrolls away, so a narrowed list always says so even while
+    // the chip lanes are off screen.
     final activeSavedFilterId = ref.watch(currentSavedTaskFilterIdProvider);
     final savedFilters =
         ref.watch(savedTaskFiltersControllerProvider).value ??
         const <SavedTaskFilter>[];
-    final activeSavedFilterName = activeSavedFilterId == null
+    final narrowing = activeSavedFilterId == null
         ? null
         : savedFilters
               .where((filter) => filter.id == activeSavedFilterId)
               .firstOrNull
               ?.name;
+    // Not while a query is typed: a task search looks past most clauses
+    // (ADR 0149), so a view name or clause count here would claim narrowing
+    // the list is not doing. The chip lane says which clauses still apply.
+    final titleSuffix = state.match.trim().isNotEmpty
+        ? null
+        : narrowing ??
+              (filtersActive
+                  ? context.messages.tasksCompactFilterCount(activeFilterCount)
+                  : null);
 
-    // The compact title's context run names every narrowing species through
-    // one channel, composed rather than precedence-picked: the saved view's
-    // name OR the localized ad-hoc clause count, then the search query in
-    // locale quotation marks — 'Errands · “x”', '4 filters', '“x”'.
-    final contextParts = <String>[
-      if (activeSavedFilterName != null)
-        activeSavedFilterName
-      else if (filtersActive)
-        context.messages.tasksCompactFilterCount(activeFilterCount),
-      if (state.match.isNotEmpty)
-        context.messages.tasksCompactSearchContext(state.match),
-    ];
-
-    final compactBar = TaskListCompactHeaderBar(
+    // The compact state of the header: this row alone stays put above the
+    // scroll view. Its top inset (spacing.step3, 8 px) lives in
+    // [TabSectionTitleRow].
+    // Search is behind its glyph: the field appears while it has focus or
+    // holds a query — a typed search is never hidden — and the glyph wears
+    // the activated treatment for as long as a query narrows the list.
+    final searchFocus = widget.searchFocusNode;
+    final searchVisible = searchFocus.hasFocus || state.match.isNotEmpty;
+    final titleRow = TabSectionTitleRow(
       title: context.messages.navTabTitleTasks,
-      searchTooltip: context.messages.searchTasksHint,
-      filterTooltip: context.messages.tasksFilterTitle,
-      expandSemanticHint: context.messages.tasksCompactHeaderExpandHint,
-      filtersActive: filtersActive,
-      searchActive: state.match.isNotEmpty,
-      contextLabel: contextParts.isEmpty ? null : contextParts.join(' · '),
-      onExpandRequested: widget.collapseController.expand,
-      onSearchRequested: _expandAndFocusSearch,
-      onFilterPressed: () => unawaited(_openFiltersFromCompactBar()),
+      titleAction: TabHeaderIconButton(
+        key: tasksSearchToggleKey,
+        icon: LottiIcons.search,
+        tooltip: context.messages.searchTasksHint,
+        active: state.match.isNotEmpty,
+        // Tapping it with the field open and empty puts the field away.
+        onPressed: searchFocus.hasFocus
+            ? searchFocus.unfocus
+            : searchFocus.requestFocus,
+      ),
+      titleTrailing: const NotificationBell(),
+      titleSuffix: titleSuffix == null
+          ? null
+          : Text(
+              '· $titleSuffix',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.typography.styles.body.bodySmall.copyWith(
+                color: tokens.colors.text.highEmphasis,
+              ),
+            ),
     );
+
+    // The expanded state adds these lanes. They are the scroll view's
+    // floating header, so they need the page's own opaque plane: released
+    // half-way they finish their slide OVER the list.
+    final filterLanes = ColoredBox(
+      color: tokens.colors.background.level01,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Desktop saved filters live under Tasks in the global sidebar.
+          // Mobile retains the compact task-pane switcher because it has no
+          // persistent navigation sidebar.
+          if (!isDesktopLayout(context)) const SavedTaskFilterRail(),
+          // One lane, on every layout: Filters, then what is burning
+          // (Overdue, Due today) beside it while they fit — all three the
+          // same DsPill, so one height (28 px) and one baseline. The lane
+          // brings its own spacing.step2 (4 px) above and below; the title
+          // row already carries ~10 px of slack under its glyphs.
+          TaskDueViewsStrip(
+            leading: _TasksFiltersPill(
+              active: filtersActive,
+              onTap: () => showTaskFilterModal(context, showTasks: true),
+            ),
+          ),
+          const _TasksTabActiveFilters(),
+        ],
+      ),
+    );
+
+    // While shown, search floats as glass over the foot of the list — one
+    // step above the launcher's row on a phone (and so just above the
+    // keyboard), above the Add-task pill (TapTargets.minimum tall,
+    // spacing.step4 off the pane's bottom edge) on desktop. It keeps the row
+    // to itself.
+    final searchGap = tokens.spacing.step3;
+    final searchBottom = mobileNavigationLauncherOwnsPageActions(context)
+        ? DesignSystemBottomNavigationBar.occupiedHeight(context) +
+              tokens.spacing.step2
+        : tokens.spacing.step4 + TapTargets.minimum + searchGap;
+    final search = DesignSystemSearch(
+      glass: true,
+      focusNode: widget.searchFocusNode,
+      hintText: context.messages.searchTasksHint,
+      size: DesignSystemSearchSize.small,
+      initialText: state.match,
+      onChanged: (value) {
+        unawaited(controller.setSearchString(value));
+        recents().noteQuery(RecentSearchSurface.tasks, value);
+      },
+      onClear: () {
+        unawaited(controller.setSearchString(''));
+      },
+      onSearchPressed: (value) {
+        unawaited(controller.setSearchString(value));
+        unawaited(recents().record(RecentSearchSurface.tasks, value));
+      },
+    );
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return SafeArea(
       bottom: false,
@@ -551,252 +469,282 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
         valueListenable: isDesktopLayout(context)
             ? ref.read(navServiceProvider).desktopSelectedTaskId
             : _noSelectionNotifier,
-        builder: (context, activeTaskId, _) => LayoutBuilder(
-          builder: (context, constraints) => Column(
-            children: [
-              // Gate on the PANE's width, not the window's: the desktop
-              // split view hosts this page in a ~400px list pane where
-              // vertical space is as scarce as on a phone, so it collapses
-              // too. Only a pane that is itself desktop-wide (full-width
-              // window with no split) keeps the static header.
-              if (_paneUsesStaticHeader(constraints))
-                expandedHeader
-              else
-                ListenableBuilder(
-                  listenable: widget.collapseController,
-                  builder: (context, _) => CollapsingTaskListHeader(
-                    collapsed: widget.collapseController.collapsed,
-                    reduceMotion: MediaQuery.disableAnimationsOf(context),
-                    expandedHeader: expandedHeader,
-                    compactBar: compactBar,
+        builder: (context, activeTaskId, _) => Stack(
+          children: [
+            Column(
+              children: [
+                titleRow,
+                Expanded(
+                  child: RefreshIndicator(
+                    // Keep the current page's items visible while re-fetching
+                    // so pull-to-refresh swaps the list atomically instead of
+                    // blanking it mid-animation.
+                    onRefresh: () =>
+                        controller.refreshQuery(preserveVisibleItems: true),
+                    child: CustomScrollView(
+                      scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      controller: _scrollController,
+                      // Dragging the list puts the keyboard away, and with
+                      // it an empty search field.
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      slivers: [
+                        // Floating + snap, at the lanes' own height: they
+                        // leave and return 1:1 with the scroll, and a
+                        // gesture that ends half-way is finished over
+                        // MotionDurations.medium1 (250 ms) on
+                        // MotionCurves.standard. `overlay` slides them over
+                        // the list, so the snap never reflows the rows
+                        // being read. A SliverAppBar cannot do this: the
+                        // lanes wrap and come and go, and it needs its
+                        // expanded height up front.
+                        SliverFloatingHeader(
+                          snapMode: FloatingHeaderSnapMode.overlay,
+                          animationStyle: reduceMotion
+                              ? AnimationStyle.noAnimation
+                              : const AnimationStyle(
+                                  duration: MotionDurations.medium1,
+                                  reverseDuration: MotionDurations.medium1,
+                                  curve: MotionCurves.standard,
+                                  reverseCurve: MotionCurves.standard,
+                                ),
+                          child: filterLanes,
+                        ),
+                        // The seat hairline, pinned AFTER the lanes: it
+                        // rides their bottom edge while they show and rests
+                        // under the title row once they are gone, so both
+                        // header states end in one line that never pops.
+                        PinnedHeaderSliver(
+                          child: SizedBox(
+                            height: 1,
+                            child: ColoredBox(
+                              color: TaskShowcasePalette.border(context),
+                            ),
+                          ),
+                        ),
+                        if (state.pagingController case final pagingController?)
+                          PagingListener<int, JournalEntity>(
+                            key: const ValueKey('tasks-tab-paged-list'),
+                            controller: pagingController,
+                            builder: (context, pagingState, fetchNextPage) {
+                              final entries = buildTaskBrowseEntries(
+                                items:
+                                    pagingState.items ??
+                                    const <JournalEntity>[],
+                                sortOption: state.sortOption,
+                                now: clock.now(),
+                                hasNextPage: pagingState.hasNextPage,
+                                // While a search is typed its word matches
+                                // stand in one section, best match first,
+                                // and what meaning added in the next.
+                                searchResults: state.match.trim().isNotEmpty,
+                                relatedByMeaning: state.relatedByMeaningIds,
+                              );
+                              final entryIndexByTaskId = <String, int>{
+                                for (var i = 0; i < entries.length; i++)
+                                  entries[i].task.meta.id: i,
+                              };
+
+                              return PagedSliverList<int, JournalEntity>(
+                                state: pagingState,
+                                fetchNextPage: fetchNextPage,
+                                builderDelegate: PagedChildBuilderDelegate<JournalEntity>(
+                                  invisibleItemsThreshold: 10,
+                                  firstPageProgressIndicatorBuilder: (_) =>
+                                      const TaskListSpinner(),
+                                  newPageProgressIndicatorBuilder: (_) =>
+                                      const TaskListSpinner(inline: true),
+                                  // Retrying re-requests the page that
+                                  // failed, first or later.
+                                  firstPageErrorIndicatorBuilder: (_) =>
+                                      TaskListErrorState(
+                                        onRetry: fetchNextPage,
+                                      ),
+                                  newPageErrorIndicatorBuilder: (_) =>
+                                      TaskListErrorState(
+                                        onRetry: fetchNextPage,
+                                      ),
+                                  // The sliver has no horizontal inset, so
+                                  // this indicator must bring its own — a
+                                  // message long enough to wrap (long
+                                  // locale, large text scale) otherwise
+                                  // renders flush against the screen edge.
+                                  noItemsFoundIndicatorBuilder: (context) =>
+                                      Padding(
+                                        padding: EdgeInsets.only(
+                                          top: context
+                                              .designTokens
+                                              .spacing
+                                              .step9,
+                                        ),
+                                        child: TaskListEmptyState(
+                                          query: state.match,
+                                          filtersActive:
+                                              filtersActive &&
+                                              !onlyAutoCategory,
+                                          pullRequestSearch:
+                                              pullRequestSearchRef(
+                                                state.match,
+                                              ) !=
+                                              null,
+                                          onClearSearch: () =>
+                                              controller.setSearchString(''),
+                                          onClearFilters: () =>
+                                              _clearAll(controller, false),
+                                        ),
+                                      ),
+                                  itemBuilder: (context, item, index) {
+                                    if (item is! Task) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    final entryIndex =
+                                        entryIndexByTaskId[item.meta.id];
+                                    if (entryIndex == null) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    final entry = entries[entryIndex];
+
+                                    final distance = state.showDistances
+                                        ? state.vectorSearchDistances[item
+                                              .meta
+                                              .id]
+                                        : null;
+
+                                    return KeyedSubtree(
+                                      key: ValueKey(item.meta.id),
+                                      child: DetailContentWidth(
+                                        // Room for the density toggle in
+                                        // the gutter; the item insets its
+                                        // card back by the same amount.
+                                        endBleed: entryIndex == 0
+                                            ? tabHeaderTrailingBleed(
+                                                context.designTokens,
+                                              )
+                                            : 0,
+                                        child: TaskBrowseListItem(
+                                          entry: entry,
+                                          searchHit: state
+                                              .taskSearchHits[item.meta.id],
+                                          sortOption: state.sortOption,
+                                          showCreationDate:
+                                              state.showCreationDate,
+                                          showDueDate: state.showDueDate,
+                                          showCoverArt: true,
+                                          // When the user has narrowed the list
+                                          // to a single status via the filter,
+                                          // every row would carry the same
+                                          // chip — drop it. With 0 (no filter)
+                                          // or 2+ statuses selected the chip
+                                          // disambiguates rows, and so it does
+                                          // in a search, which reaches every
+                                          // status (ADR 0149).
+                                          showStatus:
+                                              state.match.trim().isNotEmpty ||
+                                              state
+                                                      .selectedTaskStatuses
+                                                      .length !=
+                                                  1,
+                                          compact: compactList,
+                                          // The density toggle rides the
+                                          // first section-header line so
+                                          // it costs the header no row of
+                                          // its own.
+                                          sectionHeaderTrailing: entryIndex == 0
+                                              ? const _TaskListDensityToggle()
+                                              : null,
+                                          vectorDistance: distance,
+                                          previousTaskIdInSection:
+                                              entryIndex > 0 &&
+                                                  !entry.isFirstInSection
+                                              ? entries[entryIndex - 1]
+                                                    .task
+                                                    .meta
+                                                    .id
+                                              : null,
+                                          nextTaskIdInSection:
+                                              !entry.isLastInSection &&
+                                                  entryIndex <
+                                                      entries.length - 1
+                                              ? entries[entryIndex + 1]
+                                                    .task
+                                                    .meta
+                                                    .id
+                                              : null,
+                                          selectedTaskId: activeTaskId,
+                                          hoveredTaskIdNotifier:
+                                              _hoveredTaskIdNotifier,
+                                          // openTask, not a beam: the
+                                          // desktop URL keeps the task a
+                                          // linked task was opened from, so
+                                          // beaming to it is a no-op.
+                                          onTap: () => ref
+                                              .read(navServiceProvider)
+                                              .openTask(item.meta.id),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              );
+                            },
+                          )
+                        else
+                          const SliverToBoxAdapter(
+                            child: TaskListSpinner(),
+                          ),
+                        // Clears everything floating over the foot of the
+                        // list: whatever the search field stands on (the
+                        // launcher row with any activity island, or the
+                        // Add-task pill), the field at the ambient text
+                        // scale, and one gap above it.
+                        SliverToBoxAdapter(
+                          child: SizedBox(
+                            height:
+                                searchBottom +
+                                MediaQuery.textScalerOf(
+                                  context,
+                                ).scale(TapTargets.minimum) +
+                                searchGap,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              Expanded(
-                child: RefreshIndicator(
-                  // Keep the current page's items visible while re-fetching
-                  // so pull-to-refresh swaps the list atomically instead of
-                  // blanking it mid-animation.
-                  onRefresh: () =>
-                      controller.refreshQuery(preserveVisibleItems: true),
-                  child: NotificationListener<ScrollMetricsNotification>(
-                    // Content can shrink without any gesture (a filter narrowing
-                    // the list); if it can no longer scroll, the collapse
-                    // controller must re-expand the header itself.
-                    onNotification: (notification) {
-                      widget.collapseController.handleContentDimensionsChanged(
-                        maxScrollExtent: notification.metrics.maxScrollExtent,
-                        pixels: notification.metrics.pixels,
-                      );
-                      return false;
-                    },
-                    child: NotificationListener<ScrollNotification>(
-                      // The scrollable's own notifications — not the
-                      // [ScrollController] listener — are the authoritative
-                      // scroll signal: they fire for every input path (touch
-                      // drag, trackpad, wheel, scrollbar jump, keyboard) and
-                      // survive a controller that is momentarily detached or
-                      // attached to a rebuilt viewport. depth 0 keeps nested
-                      // horizontal scrollers inside rows from driving the
-                      // header.
-                      onNotification: (notification) {
-                        if (notification.depth == 0 &&
-                            notification is ScrollUpdateNotification) {
-                          _feedScroll(
-                            pixels: notification.metrics.pixels,
-                            maxScrollExtent:
-                                notification.metrics.maxScrollExtent,
-                          );
-                        }
-                        return false;
-                      },
-                      child: CustomScrollView(
-                        scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        controller: _scrollController,
-                        slivers: [
-                          if (state.pagingController
-                              case final pagingController?)
-                            PagingListener<int, JournalEntity>(
-                              key: const ValueKey('tasks-tab-paged-list'),
-                              controller: pagingController,
-                              builder: (context, pagingState, fetchNextPage) {
-                                final entries = buildTaskBrowseEntries(
-                                  items:
-                                      pagingState.items ??
-                                      const <JournalEntity>[],
-                                  sortOption: state.sortOption,
-                                  now: clock.now(),
-                                  hasNextPage: pagingState.hasNextPage,
-                                  // While a search is typed its word matches
-                                  // stand in one section, best match first,
-                                  // and what meaning added in the next.
-                                  searchResults: state.match.trim().isNotEmpty,
-                                  relatedByMeaning: state.relatedByMeaningIds,
-                                );
-                                final entryIndexByTaskId = <String, int>{
-                                  for (var i = 0; i < entries.length; i++)
-                                    entries[i].task.meta.id: i,
-                                };
-
-                                return PagedSliverList<int, JournalEntity>(
-                                  state: pagingState,
-                                  fetchNextPage: fetchNextPage,
-                                  builderDelegate: PagedChildBuilderDelegate<JournalEntity>(
-                                    invisibleItemsThreshold: 10,
-                                    firstPageProgressIndicatorBuilder: (_) =>
-                                        const TaskListSpinner(),
-                                    newPageProgressIndicatorBuilder: (_) =>
-                                        const TaskListSpinner(inline: true),
-                                    // Retrying re-requests the page that
-                                    // failed, first or later.
-                                    firstPageErrorIndicatorBuilder: (_) =>
-                                        TaskListErrorState(
-                                          onRetry: fetchNextPage,
-                                        ),
-                                    newPageErrorIndicatorBuilder: (_) =>
-                                        TaskListErrorState(
-                                          onRetry: fetchNextPage,
-                                        ),
-                                    // The sliver has no horizontal inset, so
-                                    // this indicator must bring its own — a
-                                    // message long enough to wrap (long
-                                    // locale, large text scale) otherwise
-                                    // renders flush against the screen edge.
-                                    noItemsFoundIndicatorBuilder: (context) =>
-                                        Padding(
-                                          padding: EdgeInsets.only(
-                                            top: context
-                                                .designTokens
-                                                .spacing
-                                                .step9,
-                                          ),
-                                          child: TaskListEmptyState(
-                                            query: state.match,
-                                            filtersActive:
-                                                filtersActive &&
-                                                !onlyAutoCategory,
-                                            pullRequestSearch:
-                                                pullRequestSearchRef(
-                                                  state.match,
-                                                ) !=
-                                                null,
-                                            onClearSearch: () =>
-                                                controller.setSearchString(''),
-                                            onClearFilters: () =>
-                                                _clearAll(controller, false),
-                                          ),
-                                        ),
-                                    itemBuilder: (context, item, index) {
-                                      if (item is! Task) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      final entryIndex =
-                                          entryIndexByTaskId[item.meta.id];
-                                      if (entryIndex == null) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      final entry = entries[entryIndex];
-
-                                      final distance = state.showDistances
-                                          ? state.vectorSearchDistances[item
-                                                .meta
-                                                .id]
-                                          : null;
-
-                                      return KeyedSubtree(
-                                        key: ValueKey(item.meta.id),
-                                        child: DetailContentWidth(
-                                          // Room for the density toggle in
-                                          // the gutter; the item insets its
-                                          // card back by the same amount.
-                                          endBleed: entryIndex == 0
-                                              ? tabHeaderTrailingBleed(
-                                                  context.designTokens,
-                                                )
-                                              : 0,
-                                          child: TaskBrowseListItem(
-                                            entry: entry,
-                                            searchHit: state
-                                                .taskSearchHits[item.meta.id],
-                                            sortOption: state.sortOption,
-                                            showCreationDate:
-                                                state.showCreationDate,
-                                            showDueDate: state.showDueDate,
-                                            showCoverArt: true,
-                                            // When the user has narrowed the list
-                                            // to a single status via the filter,
-                                            // every row would carry the same
-                                            // chip — drop it. With 0 (no filter)
-                                            // or 2+ statuses selected the chip
-                                            // disambiguates rows, and so it does
-                                            // in a search, which reaches every
-                                            // status (ADR 0149).
-                                            showStatus:
-                                                state.match.trim().isNotEmpty ||
-                                                state
-                                                        .selectedTaskStatuses
-                                                        .length !=
-                                                    1,
-                                            compact: compactList,
-                                            // The density toggle rides the
-                                            // first section-header line so
-                                            // it costs the header no row of
-                                            // its own.
-                                            sectionHeaderTrailing:
-                                                entryIndex == 0
-                                                ? const _TaskListDensityToggle()
-                                                : null,
-                                            vectorDistance: distance,
-                                            previousTaskIdInSection:
-                                                entryIndex > 0 &&
-                                                    !entry.isFirstInSection
-                                                ? entries[entryIndex - 1]
-                                                      .task
-                                                      .meta
-                                                      .id
-                                                : null,
-                                            nextTaskIdInSection:
-                                                !entry.isLastInSection &&
-                                                    entryIndex <
-                                                        entries.length - 1
-                                                ? entries[entryIndex + 1]
-                                                      .task
-                                                      .meta
-                                                      .id
-                                                : null,
-                                            selectedTaskId: activeTaskId,
-                                            hoveredTaskIdNotifier:
-                                                _hoveredTaskIdNotifier,
-                                            // openTask, not a beam: the
-                                            // desktop URL keeps the task a
-                                            // linked task was opened from, so
-                                            // beaming to it is a no-op.
-                                            onTap: () => ref
-                                                .read(navServiceProvider)
-                                                .openTask(item.meta.id),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                );
-                              },
-                            )
-                          else
-                            const SliverToBoxAdapter(
-                              child: TaskListSpinner(),
-                            ),
-                          const SliverToBoxAdapter(
-                            child: SizedBox(height: 120),
-                          ),
-                        ],
-                      ),
+              ],
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: searchBottom,
+              // Always mounted, so a focus request (the glyph, Primary+F)
+              // has a field to land on; hidden it takes no taps and no
+              // semantics. It rises half its height while fading in over
+              // MotionDurations.short4 (200 ms).
+              child: IgnorePointer(
+                ignoring: !searchVisible,
+                child: ExcludeSemantics(
+                  excluding: !searchVisible,
+                  child: AnimatedSlide(
+                    offset: searchVisible ? Offset.zero : const Offset(0, 0.5),
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : MotionDurations.short4,
+                    curve: MotionCurves.emphasizedDecelerate,
+                    child: AnimatedOpacity(
+                      opacity: searchVisible ? 1 : 0,
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : MotionDurations.short4,
+                      curve: MotionCurves.standard,
+                      child: DetailContentWidth(child: search),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

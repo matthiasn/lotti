@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:lotti/features/design_system/components/glass_action_bar.dart';
+import 'package:lotti/features/design_system/components/glass_chip_surface.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +29,7 @@ class DesignSystemSearch extends StatefulWidget {
     this.autofocus = false,
     this.initialText,
     this.enabled = true,
+    this.glass = false,
     this.semanticsLabel,
     this.onChanged,
     this.onSubmitted,
@@ -49,6 +52,13 @@ class DesignSystemSearch extends StatefulWidget {
   final bool autofocus;
   final String? initialText;
   final bool enabled;
+
+  /// Renders the shell as floating glass — for a field that sits over
+  /// scrolling content rather than on a surface: the page is blurred behind
+  /// it ([DsGlassChipSurface]), the fill is the see-through
+  /// [dsGlassCardFill] and the outline the glass hairline
+  /// ([dsGlassChipBorder]).
+  final bool glass;
   final String? semanticsLabel;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -134,16 +144,21 @@ class _DesignSystemSearchState extends State<DesignSystemSearch> {
       spec.minHeight,
       math.max(spec.iconSize, scaledTextHeight) + preservedVerticalSpace,
     );
-    return DecoratedBox(
+    final radius = BorderRadius.circular(spec.borderRadius);
+    final shell = DecoratedBox(
       key: const Key('design-system-search-shell'),
       decoration: BoxDecoration(
         // An elevation-aware translucent overlay rather than an absolute
         // background level: this keeps the field a touch LIGHTER than whatever
         // surface it sits on in dark mode (instead of a dark sunken hole on an
         // elevated surface), and a subtle inset in light mode.
-        color: tokens.colors.surface.enabled,
-        borderRadius: BorderRadius.circular(spec.borderRadius),
-        border: Border.all(color: tokens.colors.decorative.level01),
+        color: widget.glass
+            ? dsGlassCardFill(tokens)
+            : tokens.colors.surface.enabled,
+        borderRadius: radius,
+        border: widget.glass
+            ? dsGlassChipBorder(tokens)
+            : Border.all(color: tokens.colors.decorative.level01),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: minHeight),
@@ -247,6 +262,9 @@ class _DesignSystemSearchState extends State<DesignSystemSearch> {
         ),
       ),
     );
+    return widget.glass
+        ? DsGlassChipSurface(radius: radius, blurred: true, child: shell)
+        : shell;
   }
 
   void _handleControllerChanged() {

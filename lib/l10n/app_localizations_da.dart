@@ -18526,14 +18526,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get tasksCompactHeaderExpandHint => 'Vis søgning og filtre';
-
-  @override
-  String tasksCompactSearchContext(String query) {
-    return '»$query«';
-  }
-
-  @override
   String get tasksDueViewDueToday => 'Forfalder i dag';
 
   @override
