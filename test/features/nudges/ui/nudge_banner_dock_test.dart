@@ -543,15 +543,23 @@ void main() {
     expect(find.text('Move more'), findsOneWidget);
     final shortHeight = tester.getSize(tenant).height;
 
-    await pumpDock(tester, [
-      entry(
-        id: 'long',
-        headline:
-            'A headline that runs far past the width of a small phone and '
-            'would have wrapped onto three lines in the old card',
-      ),
-    ]);
+    // Through the notifier: a second pumpDock would keep the scope, and
+    // with it the short headline.
+    const longHeadline =
+        'A headline that runs far past the width of a small phone and '
+        'would have wrapped onto three lines in the old card';
+    notifier(tester).entries = [entry(id: 'long', headline: longHeadline)];
+    await tester.pump();
+    await settleTransition(tester);
     expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widget<NudgeBannerAnimatedText>(
+            find.byType(NudgeBannerAnimatedText),
+          )
+          .text,
+      longHeadline,
+    );
     expect(tester.getSize(tenant).height, shortHeight);
     await tester.pumpWidget(const SizedBox.shrink());
   });

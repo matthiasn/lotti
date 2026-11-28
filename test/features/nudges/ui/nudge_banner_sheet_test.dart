@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -57,16 +59,19 @@ void main() {
   late MockNudgeInteractions interactions;
   late List<String> navigated;
   late ValueNotifier<bool> hostMounted;
+  late ValueNotifier<bool> privateShown;
 
   setUp(() {
     interactions = MockNudgeInteractions();
     navigated = [];
     hostMounted = ValueNotifier(true);
+    privateShown = ValueNotifier(false);
     beamToNamedOverride = navigated.add;
   });
   tearDown(() {
     beamToNamedOverride = null;
     hostMounted.dispose();
+    privateShown.dispose();
   });
 
   Future<void> openSheet(
@@ -74,6 +79,7 @@ void main() {
     NudgeBannerEntry entry, {
     bool showPrivate = false,
   }) async {
+    privateShown.value = showPrivate;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(
@@ -96,9 +102,18 @@ void main() {
         ),
         overrides: [
           nudgeInteractionsProvider.overrideWithValue(interactions),
-          configFlagProvider.overrideWith(
-            (ref, flag) => Stream.value(flag == privateFlag && showPrivate),
-          ),
+          configFlagProvider.overrideWith((ref, flag) {
+            if (flag != privateFlag) return Stream.value(false);
+            final controller = StreamController<bool>()
+              ..add(privateShown.value);
+            void emit() => controller.add(privateShown.value);
+            privateShown.addListener(emit);
+            ref.onDispose(() {
+              privateShown.removeListener(emit);
+              controller.close();
+            });
+            return controller.stream;
+          }),
         ],
       ),
     );
@@ -156,6 +171,12 @@ void main() {
 
     expect(find.text('Did the physio clear the ridge?'), findsOneWidget);
     expect(find.text('One more walk keeps the week moving.'), findsNothing);
+
+    // Hiding private entries takes the private words off the open sheet.
+    privateShown.value = false;
+    await tester.pumpAndSettle();
+    expect(find.text('Did the physio clear the ridge?'), findsNothing);
+    expect(find.text('One more walk keeps the week moving.'), findsOneWidget);
   });
 
   testWidgets('Snooze hands over to the snooze sheet without navigating', (

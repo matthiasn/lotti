@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -32,14 +33,9 @@ Future<void> showNudgeBannerSheet(
   NudgeBannerEntry entry,
 ) async {
   final tokens = context.designTokens;
-  final messages = context.messages;
-  final brief = nudgeDisplayBrief(
-    entry.nudge,
-    showPrivate: ref.read(configFlagProvider(privateFlag)).value ?? false,
-  );
   final style = nudgeBannerStyle(
-    tone: brief.tone,
-    accent: brief.accent,
+    tone: entry.nudge.brief.tone,
+    accent: entry.nudge.brief.accent,
     colors: tokens.colors,
     brightness: Theme.of(context).brightness,
   );
@@ -51,77 +47,17 @@ Future<void> showNudgeBannerSheet(
       child: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.all(tokens.spacing.cardPadding),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  NudgeBannerPersonaChip.forStyle(
-                    monogram: NudgeBannerPersonaChip.monogramFor(
-                      entry.subjectTitle,
-                    ),
-                    style: style,
-                  ),
-                  SizedBox(width: tokens.spacing.step3),
-                  Expanded(
-                    child: Text(
-                      entry.subjectTitle,
-                      style: tokens.typography.styles.others.caption.copyWith(
-                        color: tokens.colors.text.mediumEmphasis,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: tokens.spacing.step3),
-              Text(
-                brief.headline,
-                style: tokens.typography.styles.subtitle.subtitle1.copyWith(
-                  color: tokens.colors.text.highEmphasis,
-                ),
-              ),
-              if (brief.tagline != null) ...[
-                SizedBox(height: tokens.spacing.step1),
-                Text(
-                  brief.tagline!,
-                  style: tokens.typography.styles.body.bodyMedium.copyWith(
-                    color: tokens.colors.text.mediumEmphasis,
-                  ),
-                ),
-              ],
-              SizedBox(height: tokens.spacing.step5),
-              DesignSystemButton(
-                label: brief.cta ?? messages.frontDoorOpen,
-                fullWidth: true,
-                size: DesignSystemButtonSize.medium,
-                onPressed: () => Navigator.of(
-                  sheetContext,
-                ).pop(_NudgeBannerSheetAction.open),
-              ),
-              SizedBox(height: tokens.spacing.step2),
-              DesignSystemButton(
-                label: messages.nudgeBannerSnoozeLabel,
-                leadingIcon: LottiIcons.snooze,
-                variant: DesignSystemButtonVariant.secondary,
-                fullWidth: true,
-                size: DesignSystemButtonSize.medium,
-                onPressed: () => Navigator.of(
-                  sheetContext,
-                ).pop(_NudgeBannerSheetAction.snooze),
-              ),
-              if (NudgeInteractions.ratingDue(entry.nudge)) ...[
-                SizedBox(height: tokens.spacing.step2),
-                DesignSystemButton(
-                  label: messages.nudgeBannerRateLabel,
-                  leadingIcon: LottiIcons.star,
-                  variant: DesignSystemButtonVariant.quiet,
-                  onPressed: () => Navigator.of(
-                    sheetContext,
-                  ).pop(_NudgeBannerSheetAction.rate),
-                ),
-              ],
-            ],
+          // Watched, not read once: private words leave an open sheet the
+          // moment private entries are hidden.
+          child: Consumer(
+            builder: (context, ref, _) {
+              final brief = nudgeDisplayBrief(
+                entry.nudge,
+                showPrivate:
+                    ref.watch(configFlagProvider(privateFlag)).value ?? false,
+              );
+              return _sheetBody(sheetContext, entry, brief, style);
+            },
           ),
         ),
       ),
@@ -136,4 +72,86 @@ Future<void> showNudgeBannerSheet(
     case _NudgeBannerSheetAction.rate:
       await showNudgeBannerRatingSheet(context, ref, entry);
   }
+}
+
+Widget _sheetBody(
+  BuildContext sheetContext,
+  NudgeBannerEntry entry,
+  NudgeBrief brief,
+  NudgeBannerStyle style,
+) {
+  final tokens = sheetContext.designTokens;
+  final messages = sheetContext.messages;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          NudgeBannerPersonaChip.forStyle(
+            monogram: NudgeBannerPersonaChip.monogramFor(
+              entry.subjectTitle,
+            ),
+            style: style,
+          ),
+          SizedBox(width: tokens.spacing.step3),
+          Expanded(
+            child: Text(
+              entry.subjectTitle,
+              style: tokens.typography.styles.others.caption.copyWith(
+                color: tokens.colors.text.mediumEmphasis,
+              ),
+            ),
+          ),
+        ],
+      ),
+      SizedBox(height: tokens.spacing.step3),
+      Text(
+        brief.headline,
+        style: tokens.typography.styles.subtitle.subtitle1.copyWith(
+          color: tokens.colors.text.highEmphasis,
+        ),
+      ),
+      if (brief.tagline != null) ...[
+        SizedBox(height: tokens.spacing.step1),
+        Text(
+          brief.tagline!,
+          style: tokens.typography.styles.body.bodyMedium.copyWith(
+            color: tokens.colors.text.mediumEmphasis,
+          ),
+        ),
+      ],
+      SizedBox(height: tokens.spacing.step5),
+      DesignSystemButton(
+        label: brief.cta ?? messages.frontDoorOpen,
+        fullWidth: true,
+        size: DesignSystemButtonSize.medium,
+        onPressed: () => Navigator.of(
+          sheetContext,
+        ).pop(_NudgeBannerSheetAction.open),
+      ),
+      SizedBox(height: tokens.spacing.step2),
+      DesignSystemButton(
+        label: messages.nudgeBannerSnoozeLabel,
+        leadingIcon: LottiIcons.snooze,
+        variant: DesignSystemButtonVariant.secondary,
+        fullWidth: true,
+        size: DesignSystemButtonSize.medium,
+        onPressed: () => Navigator.of(
+          sheetContext,
+        ).pop(_NudgeBannerSheetAction.snooze),
+      ),
+      if (NudgeInteractions.ratingDue(entry.nudge)) ...[
+        SizedBox(height: tokens.spacing.step2),
+        DesignSystemButton(
+          label: messages.nudgeBannerRateLabel,
+          leadingIcon: LottiIcons.star,
+          variant: DesignSystemButtonVariant.quiet,
+          onPressed: () => Navigator.of(
+            sheetContext,
+          ).pop(_NudgeBannerSheetAction.rate),
+        ),
+      ],
+    ],
+  );
 }
