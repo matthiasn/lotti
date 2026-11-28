@@ -909,11 +909,20 @@ shard compiles its part and Flutter's `--tags glados` keeps only the property
 tests. The two shards' Glados work is balanced only as far as the source sizes
 are.
 
-The runner generates a sorted optimized bundle
-plus `test/.test_targets.json`. A suite with library metadata (`@Tags`,
+The runner generates sorted optimized bundles
+plus `test/.test_targets.json`. `--bundles=N` (the runner's own flag, never
+passed to Flutter) splits a shard's bundled suites over N bundles, balanced by
+source size like the shards, and Flutter runs them side by side up to its
+`--concurrency`. With one bundle every test of a shard runs in a single isolate,
+one after another; on one shard of the standard lane, three bundles took a local
+run from 118 to 72 seconds with the same tests passing. CI runs three bundles at
+`--concurrency=3`, and the full-suite `make` targets run `TEST_BUNDLES` (six) at
+Flutter's default concurrency. Each bundle is a separate isolate, so state a
+test leaks reaches fewer neighbours, but a leak's victim can still be in the
+same bundle. A suite with library metadata (`@Tags`,
 `@Timeout`, `@TestOn`, `@Skip`, and other annotations) runs as a standalone file
 so the test runner receives the original metadata. Opting out of optimization
-never opts out of execution. Both generated files are ignored by Git.
+never opts out of execution. The generated files are ignored by Git.
 For a shared timeout that does not require isolation, pass a common
 `Timeout` to each test (as in `database/labels_performance_test.dart`).
 Test-level timeouts survive both standalone and bundled execution without
@@ -998,7 +1007,8 @@ To reproduce one standard CI shard without replacing an existing coverage report
 
 ```bash
 fvm dart run tool/ci/run_tests.dart --exclude-tags 'glados || performance || eval-live' \
-  --total-shards=10 --shard-index=0 --test-randomize-ordering-seed=0 --no-pub
+  --total-shards=10 --shard-index=0 --bundles=3 --concurrency=3 \
+  --test-randomize-ordering-seed=0 --no-pub
 ```
 
 Replace the shard index and seed with the values from the failing job. No global
