@@ -117,6 +117,25 @@ class TestModelPullEndpoint:
         assert "status" in data
         assert data["status"] == "success"
 
+    @pytest.mark.parametrize("stream", [True, False])
+    def test_model_pull_failure_hides_exception_text(self, client, monkeypatch, stream):
+        """A failed download reports a fixed message, never the exception text."""
+        import main
+
+        async def failing_download():
+            raise RuntimeError("secret /home/user/.cache token=abc")
+            yield  # pragma: no cover - makes this an async generator
+
+        monkeypatch.setattr(main.model_manager, "is_model_available", lambda: False)
+        monkeypatch.setattr(main.model_manager, "download_model", failing_download)
+        response = client.post(
+            "/v1/models/pull",
+            json={"model_name": "mistralai/Voxtral-Mini-3B-2507", "stream": stream},
+        )
+        assert "Model download failed" in response.text
+        assert "secret" not in response.text
+        assert response.status_code == (200 if stream else 500)
+
 
 class TestModelLoadEndpoint:
     """Tests for model load endpoint."""

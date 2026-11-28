@@ -980,9 +980,10 @@ async def pull_model(
             async for progress in model_manager.download_model():
                 yield f"data: {json.dumps(progress)}\n\n"
 
-        except Exception as e:
-            logger.error(f"Model pull error: {e}")
-            yield f"data: {json.dumps({'status': 'error', 'error': str(e)})}\n\n"
+        except Exception:
+            # The exception text stays in the server log; clients get a fixed message.
+            logger.exception("Model pull error")
+            yield f"data: {json.dumps({'status': 'error', 'error': 'Model download failed'})}\n\n"
 
     if request.stream:
         return StreamingResponse(generate(), media_type="text/event-stream")
@@ -995,8 +996,9 @@ async def pull_model(
                 pass
 
             return {"status": "success", "message": "Model downloaded"}
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+        except Exception:
+            logger.exception("Model pull error")
+            raise HTTPException(status_code=500, detail="Model download failed")
 
 
 @app.get("/v1/models")

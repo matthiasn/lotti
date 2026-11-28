@@ -187,7 +187,6 @@ class BillingRelay:
         with self.lock, self.ledger.open("a", encoding="utf-8") as output:
             # Provider payloads are reduced to validated numeric billing fields
             # and a fixed enum before this deliberate accounting sink.
-            # codeql[py/clear-text-storage-sensitive-data]
             output.write(json.dumps(record, ensure_ascii=False) + "\n")
             output.flush()
 
