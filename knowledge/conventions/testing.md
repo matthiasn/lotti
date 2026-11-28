@@ -3,15 +3,15 @@ type: Convention
 title: Testing conventions
 description: "The rules that keep a single-threaded CI lane green — fake time, centralized mocks, teardown discipline, and tagged property tests."
 resource: ../../test/README.md
-tags: [convention, testing, fake-time, glados, ci]
+tags: [convention, testing, fake-time, glados, ci, mutation-testing]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-25T15:00:00Z }
-stale_after: 2026-12-25
+generated: { by: claude-code/opus-5.5, at: 2026-11-28T18:00:00Z }
+stale_after: 2027-05-28
 sources:
   - id: test-readme
     resource: ../../test/README.md
     title: Test guidelines
-    last_modified: 2026-08-05
+    last_modified: 2026-11-28
   - id: agents-md
     resource: ../../AGENTS.md
     title: Repository guidelines
@@ -139,6 +139,9 @@ repo:
   stale-while-revalidate assertion can pass without the fix.
 - Clamped or fixed-height scenarios assert nothing about the thing under test.
 
+For a whole suite, mutation testing is that same check at scale: break the
+source one mutant at a time and see which tests notice (below).
+
 # Property-based tests
 
 Glados property tests are expected for pure and logic-heavy code, not just
@@ -147,6 +150,47 @@ examples — and **tagging is mandatory**. `dart_test.yaml` declares `glados`,
 exclude the slow ones and CI can run them on their own step.
 
 An untagged property test lands in the fast lane and slows every run.
+
+# Mutation testing
+
+**Line coverage says a line ran; it does not say any test would notice the line
+being wrong.** Mutation testing changes the source in one place at a time — a
+`>=` to `>`, a `true` to `false`, a call removed — runs the file's tests, and
+reports each change no test caught as a *survivor*. A file at full line coverage
+here let 22 of 50 mutants through: a getter that every test executed and none
+asserted.
+
+Use it **per file, by hand, to find specific gaps**:
+
+- before and after rewriting a suite, to show the rewrite lost nothing;
+- when a source file's tests feel thin, to find what they miss;
+- to show each test of a suite can fail at all (the per-test check in
+  [`test/README.md`](../../test/README.md#mutation-testing-with-dart_mutant)).
+
+**Not as a CI gate and not over the whole repository.** A widget file loses
+points for every padding value and widget key no test asserts, and a log line is
+a mutant too: a raw score mostly measures noise. At roughly three seconds per
+mutant a single file takes minutes, so a run is a deliberate step, not a lane.
+
+**Read the survivors, not the score.** Each survivor is one of:
+
+| Kind | Example | What to do |
+|------|---------|------------|
+| A real gap | `>=` → `>` on a threshold; a whole getter untested | Write the test that fails on it |
+| Equivalent | an initial value the first use overwrites; an early return that builds the same value as the long path | Nothing; say so if it is not obvious |
+| Noise | log and trace strings, widget padding, elevation, keys | Nothing |
+| Covered elsewhere | behaviour a different test file exercises | Nothing; the tool runs the mirrored test file only |
+
+An equivalent mutant in production code can also mean the code is redundant:
+remove it rather than test it.
+
+The tool is **`dart_mutant`**. It builds mutants from the syntax tree, drops the
+ones that do not compile before running anything, compiles a file's tests once
+with every mutant built in, and picks the tests by the one-test-file-per-source
+rule this repository already follows. `mutation_test`, which mutates by text
+rule, also runs here but is about four times slower and misses most of what
+`dart_mutant` finds. How to run it, including why it cannot be a dev dependency,
+is in [`test/README.md`](../../test/README.md#mutation-testing-with-dart_mutant).
 
 # Time-driven UI
 
