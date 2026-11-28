@@ -58,6 +58,9 @@ project agent is attached — a summary and health read that the agent maintains
   date* with *Update now* and a countdown to that slot, the list marks such
   projects and can filter to them, and agent internals set how often the slot
   comes round (hourly to daily).
+- **Opens a project as soon as it is made.** Saving the create form on the
+  Projects page opens the new project, the way a tap on its row would; a
+  cancelled or failed save stays on the list.
 - **Gives a new project's agent the category's profile.** The agent created
   with a project uses the category's default inference profile. When the
   category names none, the agent falls back to the template's profile or

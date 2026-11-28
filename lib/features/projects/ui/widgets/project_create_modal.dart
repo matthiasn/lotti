@@ -165,10 +165,8 @@ class _ProjectCreateFormState extends ConsumerState<ProjectCreateForm> {
           categoryProfileId: categoryProfileId,
         );
 
-        // The freshly-created project appears in the projects list
-        // immediately on close (the list watches `projectsOverviewProvider`),
-        // which is enough confirmation on its own. The created project is
-        // returned to the caller for any follow-up (e.g. navigation).
+        // The created project is returned to the caller, which decides the
+        // follow-up: the Projects page opens it (`createProjectAndOpen`).
         //
         // Guard on `mounted`: if the user dismissed the modal while the create
         // was in-flight, the agent was still provisioned above, but popping a
