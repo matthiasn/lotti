@@ -47,8 +47,14 @@ abstract final class TaskDueViewsStripKeys {
 /// - **Counts that cannot lie.** The number is what tapping would list
 ///   ([taskDueViewCountsProvider]); stale-while-revalidate keeps it steady
 ///   through background refreshes instead of flashing.
+///
+/// [leading] shares the lane: the task list passes its *Filters* chip, so
+/// the chip and the views sit on one line while they fit and wrap only when
+/// they do not. With a [leading] the lane is always rendered.
 class TaskDueViewsStrip extends ConsumerWidget {
-  const TaskDueViewsStrip({super.key});
+  const TaskDueViewsStrip({this.leading, super.key});
+
+  final Widget? leading;
 
   /// Display order: the most urgent first, where the eye lands.
   static const List<TaskDueFilter> views = [
@@ -68,7 +74,7 @@ class TaskDueViewsStrip extends ConsumerWidget {
       for (final view in views)
         if (view == active || (counts != null && counts.of(view) > 0)) view,
     ];
-    if (shown.isEmpty) {
+    if (shown.isEmpty && leading == null) {
       return const SizedBox.shrink(key: TaskDueViewsStripKeys.root);
     }
 
@@ -85,7 +91,9 @@ class TaskDueViewsStrip extends ConsumerWidget {
             child: Wrap(
               spacing: tokens.spacing.step3,
               runSpacing: tokens.spacing.step3,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                ?leading,
                 for (final view in shown)
                   _DueViewPill(
                     key: TaskDueViewsStripKeys.view(view),

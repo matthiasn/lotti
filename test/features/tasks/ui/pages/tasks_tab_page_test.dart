@@ -469,8 +469,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
+    await tester.tap(find.byKey(tasksSearchToggleKey));
+    await tester.pump();
     await tester.enterText(find.byType(TextField), 'fish feeder');
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(fakeRecents.noted, [(RecentSearchSurface.tasks, 'fish feeder')]);
     expect(fakeRecents.recorded, isEmpty);
 
@@ -2582,45 +2585,135 @@ void main() {
       expect(chipRect(tester).top, restingChipTop);
     });
 
+    final search = find.byType(DesignSystemSearch);
+    final searchToggle = find.byKey(tasksSearchToggleKey);
+    double searchOpacity(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(of: search, matching: find.byType(AnimatedOpacity)),
+        )
+        .opacity;
+    bool searchFocused(WidgetTester tester) =>
+        tester.widget<DesignSystemSearch>(search).focusNode!.hasFocus;
+
+    Future<void> settleSearch(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
     testWidgets(
-      'search is a glass field at the foot of the pane that stays put and '
-      'keeps its text while the list scrolls under it',
+      'search stays behind its glyph: absent at rest, glass at the foot of '
+      'the pane once tapped, and put away by a second tap',
       (tester) async {
         await pumpLongList(
           tester,
           mediaQueryData: const MediaQueryData(size: Size(390, 844)),
         );
 
-        final search = find.byType(DesignSystemSearch);
-        expect(tester.widget<DesignSystemSearch>(search).glass, isTrue);
+        // At rest the list has its foot to itself.
+        expect(searchOpacity(tester), 0);
+        expect(find.byType(TextField).hitTestable(), findsNothing);
         expect(
-          find.descendant(of: search, matching: find.byType(BackdropFilter)),
-          findsOneWidget,
-        );
-        // Nothing of it remains in the header.
-        expect(
-          tester.getRect(search).top,
-          greaterThan(chipRect(tester).bottom),
+          tester.widget<TabHeaderIconButton>(searchToggle).active,
+          isFalse,
         );
 
-        // One step above the launcher's row.
+        await tester.tap(searchToggle);
+        await settleSearch(tester);
+
+        expect(searchFocused(tester), isTrue);
+        expect(searchOpacity(tester), 1);
+        expect(find.byType(TextField).hitTestable(), findsOneWidget);
+        expect(tester.widget<DesignSystemSearch>(search).glass, isTrue);
+        // One step above the launcher's row, nowhere near the header.
         final context = tester.element(search);
-        final resting = tester.getRect(search);
         expect(
-          844 - resting.bottom,
+          844 - tester.getRect(search).bottom,
           DesignSystemBottomNavigationBar.occupiedHeight(context) +
               context.designTokens.spacing.step2,
         );
+        expect(tester.getRect(search).top, greaterThan(422));
 
         await tester.enterText(find.byType(TextField), 'needle');
-        await tester.pump();
-        await scrollLanesAway(tester);
-
-        expect(tester.getRect(search), resting);
-        expect(find.text('needle').hitTestable(), findsOneWidget);
         expect(fakeController.searchStringCalls, contains('needle'));
+
+        await tester.tap(searchToggle);
+        await settleSearch(tester);
+        expect(searchFocused(tester), isFalse);
+        // The fake controller keeps `match` empty, so nothing holds the
+        // field open once focus is gone.
+        expect(searchOpacity(tester), 0);
+        expect(find.byType(TextField).hitTestable(), findsNothing);
       },
     );
+
+    testWidgets('dragging the list puts an empty search field away', (
+      tester,
+    ) async {
+      await pumpLongList(tester);
+      await tester.tap(searchToggle);
+      await settleSearch(tester);
+      expect(searchOpacity(tester), 1);
+
+      await scrollLanesAway(tester);
+
+      expect(searchFocused(tester), isFalse);
+      expect(searchOpacity(tester), 0);
+    });
+
+    testWidgets(
+      'a typed query keeps the field on screen without focus and tints '
+      'the glyph',
+      (tester) async {
+        await tester.pumpWidget(
+          buildSubject(state: longListState().copyWith(match: 'needle')),
+        );
+        await settleSearch(tester);
+
+        expect(searchFocused(tester), isFalse);
+        expect(searchOpacity(tester), 1);
+        expect(find.text('needle').hitTestable(), findsOneWidget);
+        expect(
+          tester.widget<TabHeaderIconButton>(searchToggle).active,
+          isTrue,
+        );
+
+        // Scrolling does not take a query off the screen.
+        final resting = tester.getRect(search);
+        await scrollLanesAway(tester);
+        expect(searchOpacity(tester), 1);
+        expect(tester.getRect(search), resting);
+
+        // Its glyph hands the field focus rather than hiding it.
+        await tester.tap(searchToggle);
+        await settleSearch(tester);
+        expect(searchFocused(tester), isTrue);
+      },
+    );
+
+    testWidgets('with reduced motion the search field appears at once', (
+      tester,
+    ) async {
+      await pumpLongList(
+        tester,
+        mediaQueryData: const MediaQueryData(
+          size: Size(390, 844),
+          disableAnimations: true,
+        ),
+      );
+      await tester.tap(searchToggle);
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<AnimatedSlide>(
+              find.ancestor(of: search, matching: find.byType(AnimatedSlide)),
+            )
+            .duration,
+        Duration.zero,
+      );
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    });
 
     testWidgets('on desktop the search sits one step above the Add-task '
         'pill, with the row to itself', (tester) async {
@@ -2628,17 +2721,18 @@ void main() {
         buildSubject(state: longListState(), desktop: true),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(searchToggle);
+      await settleSearch(tester);
 
-      final search = tester.getRect(find.byType(DesignSystemSearch));
+      final searchRect = tester.getRect(search);
       final fab = tester.getRect(
         find.byType(DesignSystemFloatingActionButton),
       );
       final tokens = tester
           .element(find.byType(DesignSystemSearch))
           .designTokens;
-      expect(fab.top - search.bottom, tokens.spacing.step3);
-      expect(search.right, greaterThan(fab.left));
+      expect(fab.top - searchRect.bottom, tokens.spacing.step3);
+      expect(searchRect.right, greaterThan(fab.left));
     });
 
     testWidgets(

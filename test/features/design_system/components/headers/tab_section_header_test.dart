@@ -275,4 +275,29 @@ void main() {
       },
     );
   });
+
+  testWidgets('the title row seats an action just before its trailing slot', (
+    tester,
+  ) async {
+    const actionKey = Key('title-action');
+    const trailingKey = Key('title-trailing');
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        const TabSectionTitleRow(
+          title: 'Tasks',
+          titleAction: SizedBox.square(key: actionKey, dimension: 40),
+          titleTrailing: SizedBox.square(key: trailingKey, dimension: 36),
+        ),
+      ),
+    );
+
+    final action = tester.getRect(find.byKey(actionKey));
+    final trailing = tester.getRect(find.byKey(trailingKey));
+    expect(action.right, lessThanOrEqualTo(trailing.left));
+    expect(action.center.dy, trailing.center.dy);
+    expect(
+      tester.getRect(find.text('Tasks')).right,
+      lessThanOrEqualTo(action.left),
+    );
+  });
 }

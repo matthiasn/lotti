@@ -18,11 +18,21 @@ Future<FakeJournalPageController> _pumpStrip(
   WidgetTester tester, {
   required TaskDueViewCounts? counts,
   TaskDueFilter active = TaskDueFilter.all,
+  Widget? leading,
+  double? width,
 }) async {
   final page = FakeJournalPageController(JournalPageState(dueFilter: active));
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
-      const Scaffold(body: TaskDueViewsStrip()),
+      Scaffold(
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: TaskDueViewsStrip(leading: leading),
+          ),
+        ),
+      ),
       overrides: <Override>[
         journalPageControllerProvider(true).overrideWith(() => page),
         taskDueViewCountsProvider.overrideWith(
@@ -60,6 +70,64 @@ void main() {
     expect(_view(TaskDueFilter.overdue), findsNothing);
     expect(_view(TaskDueFilter.dueToday), findsNothing);
     expect(tester.getSize(find.byKey(TaskDueViewsStripKeys.root)), Size.zero);
+  });
+
+  group('a leading chip shares the lane', () {
+    const leadingKey = Key('leading-chip');
+    const leading = SizedBox(key: leadingKey, width: 90, height: 24);
+
+    testWidgets('on one line with the views while they fit, centred on '
+        'them and one step3 apart', (tester) async {
+      await _pumpStrip(
+        tester,
+        counts: const TaskDueViewCounts(overdue: 1, dueToday: 2),
+        leading: leading,
+        width: 600,
+      );
+
+      final chip = tester.getRect(find.byKey(leadingKey));
+      final overdue = tester.getRect(_view(TaskDueFilter.overdue));
+      final dueToday = tester.getRect(_view(TaskDueFilter.dueToday));
+      final tokens = tester.element(find.byKey(leadingKey)).designTokens;
+
+      expect(overdue.center.dy, moreOrLessEquals(chip.center.dy, epsilon: 0.5));
+      expect(dueToday.center.dy, overdue.center.dy);
+      expect(overdue.left - chip.right, tokens.spacing.step3);
+      expect(dueToday.left, greaterThan(overdue.right));
+    });
+
+    testWidgets('and the views wrap under it when the pane is too narrow', (
+      tester,
+    ) async {
+      await _pumpStrip(
+        tester,
+        counts: const TaskDueViewCounts(overdue: 1, dueToday: 2),
+        leading: leading,
+        width: 190,
+      );
+
+      final chip = tester.getRect(find.byKey(leadingKey));
+      expect(
+        tester.getRect(_view(TaskDueFilter.overdue)).top,
+        greaterThanOrEqualTo(chip.bottom),
+      );
+    });
+
+    testWidgets('and stands alone when no view has tasks', (tester) async {
+      await _pumpStrip(
+        tester,
+        counts: TaskDueViewCounts.zero,
+        leading: leading,
+        width: 600,
+      );
+
+      expect(find.byKey(leadingKey), findsOneWidget);
+      expect(find.byType(DsPill), findsNothing);
+      expect(
+        tester.getSize(find.byKey(TaskDueViewsStripKeys.root)).height,
+        greaterThan(24),
+      );
+    });
   });
 
   testWidgets('renders nothing while the first counts load', (tester) async {

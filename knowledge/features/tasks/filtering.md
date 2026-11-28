@@ -57,7 +57,8 @@ the filter entry is a *Filters* `DesignSystemChip` (`TabSectionFiltersChip`)
 leading the chip lane, selected while any clause narrows the list.
 `TabSectionHeader` stacks the title row, the field and that chip for Projects,
 Logbook and Events; Tasks composes the same title row and chip itself, because
-its search field floats at the foot of the pane (below).
+its search field floats at the foot of the pane behind a glyph, and its chip
+shares a lane with the due views (below).
 
 The Filters chip opens **one** adaptive `showDesignSystemFilterModal` route — a
 bottom sheet on compact layouts, a dialog on wide. The overview and its status,
@@ -422,17 +423,21 @@ The redesigned browse page preserves the existing non-filter behaviour:
 pull-to-refresh, the create-task FAB
 and auto-assign flow, and `/tasks/:taskId` navigation on row selection.
 
-# The header floats, the search sits at the foot
+# The header floats, the search waits behind its glyph
 
 The task list's header has two states on every layout, and the scroll position
 moves between them rather than a timer:
 
-- **Compact** — `TabSectionTitleRow` alone: the title, the notification bell,
-  and a suffix naming what narrows the list. It sits above the scroll view and
-  never moves.
-- **Expanded** — the title row plus the filter lanes: the *Filters* chip, the
-  mobile saved-filter rail, the due-date smart views and the active-filter chip
-  row.
+- **Compact** — `TabSectionTitleRow` alone: the title, a suffix naming what
+  narrows the list, the search glyph and the notification bell. It sits above
+  the scroll view and never moves.
+- **Expanded** — the title row plus the filter lanes: the mobile saved-filter
+  rail, one lane holding the *Filters* chip and the due-date smart views, and
+  the active-filter chip row.
+
+The *Filters* chip is the `leading` of `TaskDueViewsStrip`, so it and the
+*Overdue* / *Due today* pills are one `Wrap`: on one line while they fit, the
+pills wrapping under the chip only when the pane is too narrow.
 
 The lanes are the scroll view's first sliver, a `SliverFloatingHeader`: they
 leave with a downward scroll and come back with any upward one, 1:1 with the
@@ -448,13 +453,14 @@ cannot: the lanes wrap and come and go with the filter state.
 flowchart TB
   Title["TabSectionTitleRow — static, above the scroll view"]
   subgraph Scroll[CustomScrollView]
-    Lanes["SliverFloatingHeader — Filters chip, saved-filter rail, due views, clause chips"]
+    Lanes["SliverFloatingHeader — saved-filter rail, Filters chip + due views, clause chips"]
     Line["PinnedHeaderSliver — seat hairline"]
     List[PagedSliverList of tasks]
     Lanes --> Line --> List
   end
   Title --> Scroll
-  Search["DesignSystemSearch(glass) — Positioned over the foot of the pane"]
+  Search["DesignSystemSearch(glass) — over the foot of the pane, while focused or holding a query"]
+  Title -- search glyph focuses --> Search
   Scroll -. scrolls under .-> Search
 ```
 
@@ -463,20 +469,35 @@ sliver paints at the overlap its predecessor leaves, so the line rides the
 lanes' bottom edge while they show and rests under the title row once they are
 gone: both states end in one line that never pops in or out.
 
-**Search floats at the foot of the pane.** The field is
-`DesignSystemSearch(glass: true)` — a backdrop blur behind `dsGlassCardFill`
-and the glass hairline — positioned over the list one step above the mobile
-launcher's row
-(`DesignSystemBottomNavigationBar.occupiedHeight`), or above the *Add a task*
-pill on desktop. It is always mounted and always on screen, so Primary+F is a
-plain focus request, and the list ends in a spacer that lets the last row
-scroll clear of it.
+**Search waits behind its glyph and floats at the foot of the pane.** The
+field is `DesignSystemSearch(glass: true)` — a backdrop blur behind
+`dsGlassCardFill` and the glass hairline — positioned over the list one step
+above the mobile launcher's row
+(`DesignSystemBottomNavigationBar.occupiedHeight`, so just above the
+keyboard), or above the *Add a task* pill on desktop. It shows on one rule:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Hidden
+    Hidden --> Shown: search glyph tapped, or Primary+F (field takes focus)
+    Shown --> Hidden: focus lost while the query is empty (glyph tapped again, list dragged)
+    Shown --> Shown: focus lost while a query is typed
+    Hidden --> Shown: a query arrives without focus (restored state, Recents)
+```
+
+That is `searchFocusNode.hasFocus || state.match.isNotEmpty`, read in the
+page's build — no flag of its own — so a typed query can never be hidden. The
+field stays mounted while hidden (no taps, no semantics), which is what lets
+the glyph and Primary+F be plain focus requests; it rises and fades in over
+`MotionDurations.short4`. The glyph wears the activated treatment while a
+query narrows the list, the scroll view dismisses the keyboard on drag, and
+the list ends in a spacer that lets the last row scroll clear of the field.
 
 The title suffix states *what* narrows the list while the lanes are off
 screen: an active saved view shows its **name** (`Tasks · Errands`, mirroring
 the lanes, which suppress clause chips for a resolved saved view); an ad-hoc
 filter is a localized clause count (`Tasks · 4 filters`). A typed query needs
-no echo — the field showing it never leaves the screen.
+no echo — the field holding it stays on screen.
 
 The chip row itself never echoes the *default* open-work status
 set — an unfiltered list renders zero chips, keeping the chip count and the

@@ -31,9 +31,10 @@ project, and relationships to other tasks.
   device.
 - **Finds the right tasks fast.** Filter by status, priority, label, category or
   project; sort by due date, priority or creation; search by text or by meaning.
-  The search field floats as glass at the foot of the list, under the thumb
-  and always on screen; the filter lanes slide away with a scroll down and
-  come back with any scroll up, leaving just the title while reading.
+  Search opens from a glyph beside the title and floats as glass at the foot
+  of the list, staying for as long as a query is typed; the filter lanes
+  slide away with a scroll down and come back with any scroll up, leaving
+  just the title while reading.
 - **Shows what is burning first.** Above the list, on every layout, an
   *Overdue* and a *Due today* view each narrow whatever the list shows to just
   those open tasks, with their counts; a view with nothing in it is not shown.

@@ -60,6 +60,9 @@ import 'package:material_ui/material_ui.dart';
 part 'tasks_tab_page_active_filters_part.dart';
 part 'tasks_tab_page_chrome_part.dart';
 
+/// The search glyph in the task list's title row, for tests.
+const Key tasksSearchToggleKey = ValueKey('tasks-search-toggle');
+
 /// Signature for the create-task action invoked by the [TasksTabPage] FAB.
 typedef TasksTabCreateTaskCallback =
     Future<void> Function(
@@ -287,10 +290,16 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
   void initState() {
     super.initState();
     _scrollController.addListener(getIt<UserActivityService>().updateActivity);
+    widget.searchFocusNode.addListener(_onSearchFocusChanged);
   }
+
+  /// The search field shows while it has focus or text, so focus alone
+  /// rebuilds the page.
+  void _onSearchFocusChanged() => setState(() {});
 
   @override
   void dispose() {
+    widget.searchFocusNode.removeListener(_onSearchFocusChanged);
     _scrollController
       ..removeListener(getIt<UserActivityService>().updateActivity)
       ..dispose();
@@ -360,8 +369,23 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
     // The compact state of the header: this row alone stays put above the
     // scroll view. Its top inset (spacing.step3, 8 px) lives in
     // [TabSectionTitleRow].
+    // Search is behind its glyph: the field appears while it has focus or
+    // holds a query — a typed search is never hidden — and the glyph wears
+    // the activated treatment for as long as a query narrows the list.
+    final searchFocus = widget.searchFocusNode;
+    final searchVisible = searchFocus.hasFocus || state.match.isNotEmpty;
     final titleRow = TabSectionTitleRow(
       title: context.messages.navTabTitleTasks,
+      titleAction: TabHeaderIconButton(
+        key: tasksSearchToggleKey,
+        icon: LottiIcons.search,
+        tooltip: context.messages.searchTasksHint,
+        active: state.match.isNotEmpty,
+        // Tapping it with the field open and empty puts the field away.
+        onPressed: searchFocus.hasFocus
+            ? searchFocus.unfocus
+            : searchFocus.requestFocus,
+      ),
       titleTrailing: const NotificationBell(),
       titleSuffix: titleSuffix == null
           ? null
@@ -384,31 +408,32 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // spacing.step2 (4 px): the title row already carries ~10 px of
-          // slack under its glyphs, so the chip sits one clear step below.
-          SizedBox(height: tokens.spacing.step2),
-          TabSectionFiltersChip(
-            filterTooltip: context.messages.tasksFilterTitle,
-            filtersActive: filtersActive,
-            onFilterPressed: () =>
-                showTaskFilterModal(context, showTasks: true),
-          ),
           // Desktop saved filters live under Tasks in the global sidebar.
           // Mobile retains the compact task-pane switcher because it has no
           // persistent navigation sidebar.
           if (!isDesktopLayout(context)) const SavedTaskFilterRail(),
-          // Above the clause chips, on every layout: what is burning is read
-          // before how the list is narrowed.
-          const TaskDueViewsStrip(),
+          // One lane, on every layout: the Filters chip, then what is
+          // burning (Overdue, Due today) beside it while they fit. The lane
+          // brings its own spacing.step2 (4 px) above and below; the title
+          // row already carries ~10 px of slack under its glyphs.
+          TaskDueViewsStrip(
+            leading: TabSectionFiltersChip(
+              filterTooltip: context.messages.tasksFilterTitle,
+              filtersActive: filtersActive,
+              onFilterPressed: () =>
+                  showTaskFilterModal(context, showTasks: true),
+            ),
+          ),
           const _TasksTabActiveFilters(),
         ],
       ),
     );
 
-    // Search floats as glass over the foot of the list, under the thumb and
-    // always on screen — one step above the launcher's row on a phone, and
-    // above the Add-task pill (TapTargets.minimum tall, spacing.step4 off the
-    // pane's bottom edge) on desktop. It keeps the row to itself.
+    // While shown, search floats as glass over the foot of the list — one
+    // step above the launcher's row on a phone (and so just above the
+    // keyboard), above the Add-task pill (TapTargets.minimum tall,
+    // spacing.step4 off the pane's bottom edge) on desktop. It keeps the row
+    // to itself.
     final searchGap = tokens.spacing.step3;
     final searchBottom = mobileNavigationLauncherOwnsPageActions(context)
         ? DesignSystemBottomNavigationBar.occupiedHeight(context) +
@@ -456,6 +481,10 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
                       scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
                       physics: const AlwaysScrollableScrollPhysics(),
                       controller: _scrollController,
+                      // Dragging the list puts the keyboard away, and with
+                      // it an empty search field.
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
                       slivers: [
                         // Floating + snap, at the lanes' own height: they
                         // leave and return 1:1 with the scroll, and a
@@ -677,7 +706,31 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
               left: 0,
               right: 0,
               bottom: searchBottom,
-              child: DetailContentWidth(child: search),
+              // Always mounted, so a focus request (the glyph, Primary+F)
+              // has a field to land on; hidden it takes no taps and no
+              // semantics. It rises half its height while fading in over
+              // MotionDurations.short4 (200 ms).
+              child: IgnorePointer(
+                ignoring: !searchVisible,
+                child: ExcludeSemantics(
+                  excluding: !searchVisible,
+                  child: AnimatedSlide(
+                    offset: searchVisible ? Offset.zero : const Offset(0, 0.5),
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : MotionDurations.short4,
+                    curve: MotionCurves.emphasizedDecelerate,
+                    child: AnimatedOpacity(
+                      opacity: searchVisible ? 1 : 0,
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : MotionDurations.short4,
+                      curve: MotionCurves.standard,
+                      child: DetailContentWidth(child: search),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),

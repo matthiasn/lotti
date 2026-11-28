@@ -147,11 +147,18 @@ class TabSectionHeader extends StatelessWidget {
           ),
         ),
         SizedBox(height: tokens.spacing.step3),
-        TabSectionFiltersChip(
-          filterTooltip: filterTooltip,
-          filtersActive: filtersActive,
-          onFilterPressed: onFilterPressed,
+        // The filter entry leads the chip lane under the field.
+        DetailContentWidth(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TabSectionFiltersChip(
+              filterTooltip: filterTooltip,
+              filtersActive: filtersActive,
+              onFilterPressed: onFilterPressed,
+            ),
+          ),
         ),
+        SizedBox(height: tokens.spacing.step3),
       ],
     );
   }
@@ -167,6 +174,7 @@ class TabSectionTitleRow extends StatelessWidget {
   const TabSectionTitleRow({
     required this.title,
     this.titleLeading,
+    this.titleAction,
     this.titleTrailing,
     this.titleSuffix,
     super.key,
@@ -174,6 +182,10 @@ class TabSectionTitleRow extends StatelessWidget {
 
   final String title;
   final Widget? titleLeading;
+
+  /// A second control, just before the trailing slot — Tasks puts the
+  /// search toggle here, beside the bell.
+  final Widget? titleAction;
 
   /// The control in the row's square trailing slot — the tab pages pass the
   /// notification bell. The slot keeps its size when empty.
@@ -219,6 +231,7 @@ class TabSectionTitleRow extends StatelessWidget {
                 ],
               ),
             ),
+            ?titleAction,
             // Every header row terminates in the SAME square slot, so the
             // trailing controls share one optical right edge instead of
             // ending at whatever inset each control's own padding
@@ -235,7 +248,7 @@ class TabSectionTitleRow extends StatelessWidget {
 }
 
 /// The *Filters* chip that leads a tab header's chip lane, selected while
-/// any filter narrows the list, with the lane's `spacing.step3` below it.
+/// any filter narrows the list.
 class TabSectionFiltersChip extends StatelessWidget {
   const TabSectionFiltersChip({
     required this.filterTooltip,
@@ -254,22 +267,14 @@ class TabSectionFiltersChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: context.designTokens.spacing.step3),
-      child: DetailContentWidth(
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: DesignSystemChip(
-            key: tabSectionHeaderFiltersKey,
-            label: context.messages.designSystemTabHeaderFiltersLabel,
-            semanticsLabel: filterTooltip,
-            leadingIcon: LottiIcons.filter,
-            selected: filtersActive,
-            size: DesignSystemChipSize.compactPill,
-            onPressed: onFilterPressed,
-          ),
-        ),
-      ),
+    return DesignSystemChip(
+      key: tabSectionHeaderFiltersKey,
+      label: context.messages.designSystemTabHeaderFiltersLabel,
+      semanticsLabel: filterTooltip,
+      leadingIcon: LottiIcons.filter,
+      selected: filtersActive,
+      size: DesignSystemChipSize.compactPill,
+      onPressed: onFilterPressed,
     );
   }
 }
