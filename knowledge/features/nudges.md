@@ -322,9 +322,13 @@ everything that can be done with it:
 
 - the way forward as the primary button, labelled with the banner's own CTA
   words, or a plain Open when the brief has none;
-- Snooze, full width, directly beneath it;
-- Rate, quiet but as wide as the two above it, only while
-  `NudgeInteractions.ratingDue`.
+- Snooze, outlined, beside it;
+- Rate, quiet, only while `NudgeInteractions.ratingDue`.
+
+They are one left-aligned `Wrap` of buttons that hug their labels on padded
+tap targets, like the snooze sheet's choices: three full-width slabs gave a
+short prompt the weight of a form, most of all in a desktop-wide sheet. Fill
+carries the order — filled, outlined, quiet.
 
 Each button closes the sheet with its choice, and the choice then runs
 through the shared entry points in `ui/nudge_banner_actions.dart`

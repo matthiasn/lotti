@@ -18,9 +18,9 @@ enum _NudgeBannerSheetAction { open, snooze, rate }
 /// Opens the larger view of [entry]: the shell strip shows one line of a
 /// banner, this sheet shows all of it — whose it is (unless the headline
 /// already opens with the name), the whole headline and tagline — and carries everything that can be done with it. The way forward
-/// (the banner's own CTA words, or a plain Open) is the primary; Snooze sits
-/// right under it at full width; Rate shows only while this activation still
-/// awaits its one rating.
+/// (the banner's own CTA words, or a plain Open) is the primary, Snooze sits
+/// beside it and Rate shows only while this activation still awaits its one
+/// rating — one row of buttons that hug their labels.
 ///
 /// Each action closes this sheet first and then runs through the same entry
 /// points every other banner surface uses ([openNudgeBanner],
@@ -125,39 +125,43 @@ Widget _sheetBody(
         ),
       ],
       SizedBox(height: tokens.spacing.step5),
-      DesignSystemButton(
-        label: brief.cta ?? messages.frontDoorOpen,
-        fullWidth: true,
-        size: DesignSystemButtonSize.medium,
-        onPressed: () => Navigator.of(
-          sheetContext,
-        ).pop(_NudgeBannerSheetAction.open),
+      // One row of buttons that hug their labels, as the snooze sheet's
+      // choices do: three full-width slabs gave a short prompt the weight of
+      // a form, most of all in a desktop-wide sheet. Weight carries the
+      // order instead — filled, outlined, quiet.
+      Wrap(
+        spacing: tokens.spacing.step2,
+        runSpacing: tokens.spacing.step2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          DesignSystemButton(
+            label: brief.cta ?? messages.frontDoorOpen,
+            tapTargetSize: MaterialTapTargetSize.padded,
+            onPressed: () => Navigator.of(
+              sheetContext,
+            ).pop(_NudgeBannerSheetAction.open),
+          ),
+          DesignSystemButton(
+            label: messages.nudgeBannerSnoozeLabel,
+            leadingIcon: LottiIcons.snooze,
+            variant: DesignSystemButtonVariant.secondary,
+            tapTargetSize: MaterialTapTargetSize.padded,
+            onPressed: () => Navigator.of(
+              sheetContext,
+            ).pop(_NudgeBannerSheetAction.snooze),
+          ),
+          if (NudgeInteractions.ratingDue(entry.nudge))
+            DesignSystemButton(
+              label: messages.nudgeBannerRateLabel,
+              leadingIcon: LottiIcons.star,
+              variant: DesignSystemButtonVariant.quiet,
+              tapTargetSize: MaterialTapTargetSize.padded,
+              onPressed: () => Navigator.of(
+                sheetContext,
+              ).pop(_NudgeBannerSheetAction.rate),
+            ),
+        ],
       ),
-      SizedBox(height: tokens.spacing.step2),
-      DesignSystemButton(
-        label: messages.nudgeBannerSnoozeLabel,
-        leadingIcon: LottiIcons.snooze,
-        variant: DesignSystemButtonVariant.secondary,
-        fullWidth: true,
-        size: DesignSystemButtonSize.medium,
-        onPressed: () => Navigator.of(
-          sheetContext,
-        ).pop(_NudgeBannerSheetAction.snooze),
-      ),
-      if (NudgeInteractions.ratingDue(entry.nudge)) ...[
-        SizedBox(height: tokens.spacing.step2),
-        DesignSystemButton(
-          label: messages.nudgeBannerRateLabel,
-          leadingIcon: LottiIcons.star,
-          variant: DesignSystemButtonVariant.quiet,
-          // The width of the two above it: hugging its label it hung off
-          // their leading edge like a stray link.
-          fullWidth: true,
-          onPressed: () => Navigator.of(
-            sheetContext,
-          ).pop(_NudgeBannerSheetAction.rate),
-        ),
-      ],
     ],
   );
 }
