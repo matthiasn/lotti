@@ -30,18 +30,11 @@ part of 'beamer_app.dart';
 /// whether a banner speaks — if they did, the lane would strip the shell's top
 /// padding for a banner that never rendered.
 class _NudgeBannerTopLane extends ConsumerWidget {
-  const _NudgeBannerTopLane({
-    required this.surface,
-    required this.compact,
-    required this.child,
-  });
+  const _NudgeBannerTopLane({required this.surface, required this.child});
 
   /// The banner surface of the active tab, or null on a tab no banner kind
   /// speaks on (settings, dashboards, …).
   final NudgeBannerSurface? surface;
-
-  /// Phone layout for the dock; see [NudgeBannerDock.compact].
-  final bool compact;
 
   final Widget child;
 
@@ -77,7 +70,7 @@ class _NudgeBannerTopLane extends ConsumerWidget {
           SafeArea(
             top: speaking,
             bottom: false,
-            child: NudgeBannerDock(compact: compact, surface: dockSurface),
+            child: NudgeBannerDock(surface: dockSurface),
           ),
         Expanded(
           child: MediaQuery.removePadding(

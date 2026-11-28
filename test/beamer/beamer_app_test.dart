@@ -5301,6 +5301,93 @@ void main() {
     );
   });
 
+  group('AppScreen phone banner lane', () {
+    testWidgets(
+      'the banner strip sits below the status bar while it speaks, and is '
+      'gone — never slid up under the status bar — the moment it stops',
+      (tester) async {
+        final mockNavService = MockNavService();
+        await _stubNavService(
+          mockNavService,
+          indexStream: Stream.value(0),
+          isProjectsEnabled: () => true,
+          isDailyOsEnabled: () => true,
+          isHabitsEnabled: () => true,
+          isDashboardsEnabled: () => true,
+        );
+        await _registerAppScreenGetIt(mockNavService);
+        addTearDown(tearDownTestGetIt);
+        const statusBar = 47.0;
+        tester.view.padding = const FakeViewPadding(top: statusBar);
+        tester.view.viewPadding = const FakeViewPadding(top: statusBar);
+        addTearDown(tester.view.resetPadding);
+        addTearDown(tester.view.resetViewPadding);
+
+        final nudge = NudgeEntityView.of(
+          AgentDomainEntity.goalNudge(
+            id: 'goal-banner',
+            agentId: 'goal-walk',
+            status: NudgeStatus.active,
+            brief: const NudgeBrief(
+              headline: 'One more walk keeps the week moving.',
+              tone: NudgeTone.nudge,
+              animation: NudgeBannerAnimation.steady,
+            ),
+            briefDigest: 'goal-banner',
+            createdAt: DateTime.utc(2026, 8, 11),
+            updatedAt: DateTime.utc(2026, 8, 11),
+            vectorClock: null,
+          ),
+        )!;
+
+        await _pumpAppScreen(
+          tester,
+          navService: mockNavService,
+          extraOverrides: [
+            nudgeBannerSourcesProvider.overrideWithValue([
+              activeGoalNudgesProvider,
+            ]),
+            activeGoalNudgesProvider.overrideWith(
+              (ref) async => [
+                (
+                  nudge: nudge,
+                  subjectTitle: 'Walk',
+                  kind: NudgeBannerKind.goal,
+                  tapRoute: '/goals/details/goal-walk',
+                ),
+              ],
+            ),
+            nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
+          ],
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+
+        final frame = find.byKey(const ValueKey('nudge-banner-dock-frame'));
+        expect(tester.getRect(frame).top, greaterThan(statusBar));
+        // A strip, not a card: one tap-target row plus its margin.
+        expect(
+          tester.getRect(find.byType(NudgeBannerDock)).height,
+          lessThan(80),
+        );
+
+        // The last banner is snoozed on this device.
+        ProviderScope.containerOf(
+              tester.element(find.byType(NudgeBannerDock)),
+            )
+            .read(locallySnoozedNudgeDeadlinesProvider.notifier)
+            .add('goal-banner', nudge.activationCount, DateTime(2100));
+        await tester.pump();
+        // The lane hands the inset back to the page at once, so a strip
+        // still on screen mid-collapse would now be under the status bar.
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(frame, findsNothing);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      },
+    );
+  });
+
   group('AppScreen desktop sidebar toggle-collapsed', () {
     testWidgets(
       'tapping toggle-collapsed button calls toggleSidebarCollapsed',

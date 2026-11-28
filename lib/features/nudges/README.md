@@ -24,9 +24,11 @@ what its banners advertise).
   active-banner provider per kind, merged in `app_bootstrap.dart` — the
   `agentWakeRunnersProvider` pattern), the merged `activeNudgeBannersProvider`
   the dock watches, local snooze suppression, and the exposure flush.
-- `ui/` — the shell dock (rotating tenants, top-of-shell banner lane,
-  per-surface filtering), the banner style/animated-text/persona-chip/CTA
-  primitives, and the snooze/rating sheets.
+- `ui/` — the shell dock (a one-line strip per banner, rotating tenants,
+  top-of-shell banner lane, per-surface filtering), the larger view a tap on
+  the strip opens (the whole banner with its open, snooze and rate actions),
+  the banner style/animated-text/persona-chip/CTA primitives, and the
+  snooze/rating sheets.
 
 This module never imports a producing feature. Both current producers
 register their source in `app_bootstrap.dart`: goals contributes

@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The monogram identity chip: a letter on a tinted [fill] wash. Typography
 /// and colour only — no faces, no imagery (ADR 0058 holds even for
-/// identity). Shared by the banner card, the dock and the agents list; the
+/// identity). Shared by the banner card, the dock's strip, the banner's
+/// larger view and the agents list; the
 /// caller supplies the wash (an accent on banners, the health hue on the
 /// list row).
 class NudgeBannerPersonaChip extends StatelessWidget {
@@ -62,8 +63,9 @@ class NudgeBannerPersonaChip extends StatelessWidget {
 /// primary at a glance and keeps figure-ground on the light theme's paler
 /// wash. Its pointer target is the same [TapTargets.minimum] floor the
 /// quiet pair stands on, with the visible pill centred in it — the
-/// design-system button's padded-target pattern. Shared by the banner card
-/// and the dock.
+/// design-system button's padded-target pattern. Used by the goal banner
+/// card; the shell strip has no buttons, and its larger view uses the
+/// design-system primary instead.
 class NudgeBannerCtaPill extends StatelessWidget {
   const NudgeBannerCtaPill({
     required this.label,
