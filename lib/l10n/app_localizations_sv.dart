@@ -14112,22 +14112,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get recordingReceiptOpen => 'Öppna';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Sparad · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Sparad · $time · transkriberas';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Ångra';
-
-  @override
   String recordingStripBackTo(String subject) {
     return 'Tillbaka till $subject';
   }

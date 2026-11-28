@@ -14281,22 +14281,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get recordingReceiptOpen => 'Abrir';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Guardado · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Guardado · $time · transcribiendo';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Deshacer';
-
-  @override
   String recordingStripBackTo(String subject) {
     return 'Volver a $subject';
   }

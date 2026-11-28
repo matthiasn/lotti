@@ -2528,7 +2528,7 @@ flowchart LR
     G -- "BasicLink\n(goal → entry)" --> K
   end
   SHEET["About this goal sheet\ntext or dictation"] --> C
-  REC["recording strip, no parent\ncommitted after its receipt\nthen attachCharterRecording\nthen transcription"] --> C
+  REC["recording strip, no parent\nsaved at Stop\nthen attachCharterRecording\nthen transcription"] --> C
   G -. "outgoing links only" .-> READERS["check-in readers:\ntimeline, checkInSources,\ncheck-in minutes"]
   C --> CL["JournalDb.charterLinksToGoal\n(to_id, type)"]
   CL --> SEL["goalCharterSelection\nwritten order, 1,200 tokens"]
@@ -2557,8 +2557,7 @@ flowchart LR
   only to a take it started — the goal chat shares that recorder. A
   recording made from the card (`recordGoalCharterEntry`) is a take on the
   recording strip (`RecordingSession.start`) with **no parent**, and the
-  user stays on the goal; its id arrives only once the take is committed
-  — its receipt gone without an Undo, so an undone take is never linked —
+  user stays on the goal; its id arrives once the take is saved at Stop,
   then it is linked by `GoalRepository.attachCharterRecording` and transcribed by
   the caller, since the recorder's own automation keys on a parent. A
   recording whose link is refused or throws **stays in the journal**,

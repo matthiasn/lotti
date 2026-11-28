@@ -5991,10 +5991,6 @@
       }
     }
   },
-  "recordingReceiptOpen": "Openen",
-  "recordingReceiptSaved": "Opgeslagen · {time}",
-  "recordingReceiptTranscribing": "Opgeslagen · {time} · wordt getranscribeerd",
-  "recordingReceiptUndo": "Ongedaan maken",
   "recordingStripBackTo": "Terug naar {subject}",
   "recordingStripFoldRecorder": "Recorder inklappen",
   "recordingStripOpenRecorder": "Recorder openen",

@@ -5,10 +5,8 @@ import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/state/recording_tray_controller.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_receipt.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_tray.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,26 +22,19 @@ enum RecordingStripContent {
   /// The full recorder, opened over the take or for a failed start.
   tray,
 
-  /// The receipt of a take just saved.
-  receipt,
-
-  /// A take being stopped and saved: the strip's place held, inert, until
-  /// its receipt is up.
+  /// A take on the strip being stopped and saved: the strip's place held,
+  /// inert, until it is saved.
   saving,
 }
 
 /// What the strip's place shows now — the one rule the layer draws and the
 /// shell reserves room by.
 ///
-/// The receipt first, while it lasts; then the strip's place held while a
-/// take is saved; then the tray, when it is open over a
+/// The strip's place held while a take on it is saved first; then the tray, when it is open over a
 /// take or for a failure; then the strip, while a take runs that nothing
 /// draws in place — no check-in, and no home of its subject on screen
 /// ([takeAwayFromHome]).
 final recordingStripContentProvider = Provider<RecordingStripContent>((ref) {
-  if (ref.watch(recordingReceiptControllerProvider) != null) {
-    return RecordingStripContent.receipt;
-  }
   if (ref.watch(recordingSavingProvider)) return RecordingStripContent.saving;
   // A recorder that could not be built counts as nothing recording, so it
   // never takes the shell down.
@@ -56,21 +47,20 @@ final recordingStripContentProvider = Provider<RecordingStripContent>((ref) {
 }, name: 'recordingStripContentProvider');
 
 /// The shell's one entry point to the recording strip: it shows the strip,
-/// its tray or its receipt in the strip's place, or nothing, arriving and
+/// or its tray in the strip's place, or nothing, arriving and
 /// leaving in the motion tokens' rhythm — at once under reduced motion.
 ///
 /// The shell puts it on the bottom edge — of the phone shell, or of the
 /// desktop content column — and pads the pages by [lift]. The strip, and
 /// the place it holds while its take saves, run edge to edge with the
-/// bottom safe area inside them, like a sticky action bar. The tray and the
-/// receipt are cards: inset by the gutter, above the safe area, capped at
-/// the prose measure and centred, so on a wide window they read as part of
-/// the page rather than a bar across it. The tray folds when a text field
+/// bottom safe area inside them, like a sticky action bar. The tray is a
+/// card: inset by the gutter, above the safe area, capped at the prose
+/// measure and centred, so on a wide window it reads as part of the page
+/// rather than a bar across it. The tray folds when a text field
 /// takes the focus, so it never stands over the field being typed in.
 ///
 /// [showsTake] false leaves the running take to someone else — the desktop
-/// sidebar's activity — and draws only what opens over it: the tray and the
-/// receipt.
+/// sidebar's activity — and draws only what opens over it: the tray.
 class RecordingStripLayer extends ConsumerStatefulWidget {
   const RecordingStripLayer({this.showsTake = true, super.key});
 
@@ -93,7 +83,7 @@ class RecordingStripLayer extends ConsumerStatefulWidget {
   );
 
   /// What the strip's place shows of [content] when the running take is
-  /// drawn elsewhere ([showsTake] false): the tray and the receipt only.
+  /// drawn elsewhere ([showsTake] false): the tray only.
   static RecordingStripContent visible(
     RecordingStripContent content, {
     required bool showsTake,
@@ -113,7 +103,7 @@ class RecordingStripLayer extends ConsumerStatefulWidget {
         RecordingStripContent.none => 0,
         RecordingStripContent.strip ||
         RecordingStripContent.saving => RecordingStrip.extent(context),
-        RecordingStripContent.tray || RecordingStripContent.receipt =>
+        RecordingStripContent.tray =>
           bottomOffset(context) + RecordingStrip.height(context) + gap(context),
       };
 
@@ -179,7 +169,6 @@ class _RecordingStripLayerState extends ConsumerState<RecordingStripLayer> {
       ref.watch(recordingStripContentProvider),
       showsTake: widget.showsTake,
     );
-    final receipt = ref.watch(recordingReceiptControllerProvider);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : RecordingStripLayer.motion;
@@ -206,11 +195,6 @@ class _RecordingStripLayerState extends ConsumerState<RecordingStripLayer> {
           ),
         ),
       ),
-      RecordingStripContent.receipt => _card(
-        context,
-        key: ValueKey('recording-strip-content-receipt-${receipt!.entryId}'),
-        child: RecordingReceiptRow(receipt: receipt),
-      ),
     };
     // Its own Material: the shell puts the strip above the Scaffold, where
     // text would otherwise fall back to the debug underline.
@@ -225,8 +209,8 @@ class _RecordingStripLayerState extends ConsumerState<RecordingStripLayer> {
           alignment: Alignment.bottomCenter,
           children: [...previous, ?current],
         ),
-        // Inert until it has fully risen: the receipt arrives where Stop
-        // just was, and a second tap meant for Stop must not land on Undo.
+        // Inert until it has fully risen: a second tap meant for what was
+        // there must not land on what replaced it.
         transitionBuilder: (child, animation) => AnimatedBuilder(
           animation: animation,
           builder: (context, child) => IgnorePointer(

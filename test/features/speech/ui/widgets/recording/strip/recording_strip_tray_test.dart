@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/features/speech/state/recording_start_guard.dart';
 import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
@@ -126,21 +125,17 @@ void main() {
     expect(bench.recorder.resumeCalls, 1);
   });
 
-  testWidgets('Stop saves the take and puts up its receipt', (tester) async {
+  testWidgets('Stop saves the take and folds the tray', (tester) async {
     await pump(tester);
     await tester.tap(key(RecordingTransportControls.stopKey));
     await tester.pump();
     await tester.pump();
 
-    expect(bench.recorder.stopDeferrals, [true]);
-    final receipts = container(tester).read(
-      recordingReceiptControllerProvider.notifier,
-    );
+    expect(bench.recorder.stopCalls, 1);
     expect(
-      container(tester).read(recordingReceiptControllerProvider),
-      isNotNull,
+      container(tester).read(recordingTrayControllerProvider).open,
+      isFalse,
     );
-    receipts.commit();
   });
 
   group('discard', () {
@@ -211,16 +206,9 @@ void main() {
       await tester.pump();
       expect(bench.recorder.stopCalls, 1);
       expect(
-        container(tester).read(recordingReceiptControllerProvider),
-        isNotNull,
-      );
-      expect(
         container(tester).read(recordingTrayControllerProvider).open,
         isFalse,
       );
-      container(
-        tester,
-      ).read(recordingReceiptControllerProvider.notifier).commit();
     });
 
     testWidgets('a start that failed shows its card', (tester) async {
@@ -246,8 +234,6 @@ void main() {
     bench.recorder.stopGate!.complete();
     await tester.pump();
     await tester.pump();
-    container(
-      tester,
-    ).read(recordingReceiptControllerProvider.notifier).commit();
+    expect(bench.recorder.stopCalls, 1);
   });
 }

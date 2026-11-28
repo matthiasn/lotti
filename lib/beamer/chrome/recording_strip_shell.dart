@@ -17,8 +17,8 @@ import 'package:material_ui/material_ui.dart';
 /// bottom safe area needs no change of its own.
 ///
 /// [showsTake] false leaves the running take to the desktop sidebar's
-/// activity, which carries it while the sidebar is open; the receipt and
-/// the tray still show here. The strip ignores the keyboard: it stays at the
+/// activity, which carries it while the sidebar is open; the tray still
+/// shows here. The strip ignores the keyboard: it stays at the
 /// bottom edge under an open keyboard rather than riding on top of it.
 /// [omitAudio] leaves it out altogether, on a build with no recorder
 /// (Flatpak).

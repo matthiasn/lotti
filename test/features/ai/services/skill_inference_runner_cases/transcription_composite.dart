@@ -1,8 +1,8 @@
 part of '../skill_inference_runner_test.dart';
 
 /// The composite step: a speech-to-text engine's transcript in a task's
-/// context is held back, corrected against the speech dictionary by the
-/// summary call, and written once.
+/// context is written at once, raw, then replaced by its correction against
+/// the speech dictionary from the summary call — unless edited in between.
 extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
   void registerTranscriptionComposite() {
     group('composite transcription', () {
@@ -226,43 +226,49 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
         },
       ];
 
-      test('holds the transcript back and writes it corrected, once', () async {
-        await stubRun(dictionary: [kubernetes]);
-        stubSummary(firstOccurrence);
+      test(
+        'writes the raw transcript at once, then the corrected one',
+        () async {
+          await stubRun(dictionary: [kubernetes]);
+          stubSummary(firstOccurrence);
 
-        await runner.runTranscription(
-          audioEntryId: 'audio-1',
-          automationResult: transcriptionFor(transcriptionProvider: whisper()),
-          linkedTaskId: 'task-1',
-        );
-
-        // The transcript is saved with no text, and the text is written
-        // once — corrected, the second occurrence left as heard.
-        expect(textWrites, [null, corrected]);
-        // Both writes apply only to the version they were built on, so an
-        // edit stored in between refuses them (TranscriptionRun.tla,
-        // GuardedFill).
-        expect(
-          verify(
-            () => mockJournalRepo.updateJournalEntity(
-              any(),
-              onlyIfUnchanged: captureAny(named: 'onlyIfUnchanged'),
+          await runner.runTranscription(
+            audioEntryId: 'audio-1',
+            automationResult: transcriptionFor(
+              transcriptionProvider: whisper(),
             ),
-          ).captured,
-          [true, true],
-        );
-        verify(
-          () => mockSpeechDictionaryRepository.learnMisheardForms([
-            (from: 'Cuban Eddies', to: 'Kubernetes'),
-          ]),
-        ).called(1);
-        final prompt = lastSummaryCall!.positionalArguments.first as String;
-        expect(prompt, contains('**Speech Dictionary:**'));
-        expect(
-          prompt,
-          contains('- Kubernetes (misheard before as: Cooper Netties)'),
-        );
-      });
+            linkedTaskId: 'task-1',
+          );
+
+          // The transcript is saved with its raw text, so the reader has it
+          // while the summary runs; the correction then replaces it, the
+          // second occurrence left as heard.
+          expect(textWrites, [raw, corrected]);
+          // Both writes apply only to the version they were built on, so an
+          // edit stored in between refuses them (TranscriptionRun.tla,
+          // GuardedFill).
+          expect(
+            verify(
+              () => mockJournalRepo.updateJournalEntity(
+                any(),
+                onlyIfUnchanged: captureAny(named: 'onlyIfUnchanged'),
+              ),
+            ).captured,
+            [true, true],
+          );
+          verify(
+            () => mockSpeechDictionaryRepository.learnMisheardForms([
+              (from: 'Cuban Eddies', to: 'Kubernetes'),
+            ]),
+          ).called(1);
+          final prompt = lastSummaryCall!.positionalArguments.first as String;
+          expect(prompt, contains('**Speech Dictionary:**'));
+          expect(
+            prompt,
+            contains('- Kubernetes (misheard before as: Cooper Netties)'),
+          );
+        },
+      );
 
       test('a re-transcription corrects the new transcript and replaces the '
           'old text', () async {
@@ -291,9 +297,9 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
           linkedTaskId: 'task-1',
         );
 
-        // The old text is kept while held, then replaced by the corrected
-        // new transcript — what the model was shown.
-        expect(textWrites, ['An older take.', corrected]);
+        // The old text is replaced by the new raw transcript, then by its
+        // correction — what the model was shown.
+        expect(textWrites, [raw, corrected]);
         final prompt = lastSummaryCall!.positionalArguments.first as String;
         expect(prompt, contains(raw));
         expect(prompt, isNot(contains('An older take.')));
@@ -312,7 +318,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
           linkedTaskId: 'task-1',
         );
 
-        expect(textWrites, [null, corrected]);
+        expect(textWrites, [raw, corrected]);
         verify(
           () => mockLoggingService.error(
             LogDomain.ai,
@@ -445,7 +451,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
         );
 
         expect(lastSummaryCall, isNotNull);
-        expect(textWrites, [null]);
+        expect(textWrites, [raw]);
         verifyNever(
           () => mockAiInputRepo.createAiResponseEntry(
             id: any(named: 'id'),
@@ -457,7 +463,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
         );
       });
 
-      test('writes the raw transcript when the summary fails', () async {
+      test('keeps the raw transcript when the summary fails', () async {
         await stubRun(dictionary: [kubernetes]);
         stubSummary(null);
 
@@ -467,7 +473,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
           linkedTaskId: 'task-1',
         );
 
-        expect(textWrites, [null, raw]);
+        expect(textWrites, [raw]);
         verifyNever(
           () => mockSpeechDictionaryRepository.learnMisheardForms(any()),
         );
@@ -487,6 +493,42 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
         );
 
         // Only the transcript's own write: the corrected text never lands.
+        expect(textWrites, [raw]);
+      });
+
+      test('keeps an edit made while the engine listened — one that cleared '
+          'the text, too — through the correction', () async {
+        await stubRun(dictionary: [kubernetes]);
+        stubSummary(firstOccurrence);
+        // A re-transcription: the run's first read sees the older text;
+        // every later one sees it cleared, then whatever was written.
+        var reads = 0;
+        var current = makeAudioEntity();
+        when(() => mockAiInputRepo.getEntity('audio-1')).thenAnswer(
+          (_) async => reads++ == 0
+              ? makeAudioEntity(plainText: 'An older take.')
+              : current,
+        );
+        when(
+          () => mockJournalRepo.updateJournalEntity(
+            any(),
+            onlyIfUnchanged: any(named: 'onlyIfUnchanged'),
+          ),
+        ).thenAnswer((invocation) async {
+          current = invocation.positionalArguments.first as JournalAudio;
+          textWrites.add(current.entryText?.plainText);
+          return true;
+        });
+
+        await runner.runTranscription(
+          audioEntryId: 'audio-1',
+          automationResult: transcriptionFor(transcriptionProvider: whisper()),
+          linkedTaskId: 'task-1',
+        );
+
+        // The transcript joins the history under the edit, and the
+        // correction that follows does not fill the cleared text either.
+        expect(lastSummaryCall, isNotNull);
         expect(textWrites, [null]);
       });
 
@@ -507,7 +549,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
           linkedTaskId: 'task-1',
         );
 
-        expect(textWrites, [null, 'Deploy to Kubernetes.']);
+        expect(textWrites, [short, 'Deploy to Kubernetes.']);
       });
 
       test('a multimodal model writes its text at once and its summary '
@@ -543,7 +585,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
           linkedTaskId: 'task-1',
         );
 
-        expect(textWrites, [null, corrected]);
+        expect(textWrites, [raw, corrected]);
       });
 
       // The category automates speech recognition in the task context and
@@ -565,7 +607,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
             linkedTaskId: 'task-1',
           );
 
-          expect(textWrites, [null, corrected]);
+          expect(textWrites, [raw, corrected]);
           expect(lastSummaryCall, isNotNull);
           final response =
               verify(
@@ -628,7 +670,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
               linkedTaskId: 'task-1',
             );
 
-            expect(textWrites, [null, corrected]);
+            expect(textWrites, [raw, corrected]);
             expect(lastSummaryCall!.namedArguments[#model], 'post-native');
             expect(
               (lastSummaryCall!.namedArguments[#provider]
@@ -667,7 +709,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
             linkedTaskId: 'task-1',
           );
 
-          expect(textWrites, [null, corrected]);
+          expect(textWrites, [raw, corrected]);
           expect(
             lastSummaryCall!.namedArguments[#model],
             'models/gemini-flash',
@@ -696,7 +738,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
             linkedTaskId: 'task-1',
           );
 
-          expect(textWrites, [null, corrected]);
+          expect(textWrites, [raw, corrected]);
           expect(lastSummaryCall!.namedArguments[#model], 'post-native');
         },
       );
@@ -723,7 +765,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
               linkedTaskId: 'task-1',
             );
 
-            expect(textWrites, [null, raw]);
+            expect(textWrites, [raw]);
             expect(lastSummaryCall, isNull);
             verifyNever(
               () => mockAiInputRepo.createAiResponseEntry(
@@ -783,7 +825,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
             knownTerms: const ['Kubernetes'],
           );
 
-          expect(textWrites, [null, corrected]);
+          expect(textWrites, [raw, corrected]);
           final prompt = lastSummaryCall!.positionalArguments.first as String;
           expect(prompt, contains('**Person Context:**'));
           expect(prompt, contains('"name": "Fallback Person"'));
@@ -812,7 +854,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
               linkedTaskId: 'task-1',
             );
 
-            expect(textWrites, [null, corrected]);
+            expect(textWrites, [raw, corrected]);
             expect(lastSummaryCall, isNotNull);
           },
         );
@@ -843,7 +885,8 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
       test('a summary of a recording left without text fills it', () async {
         await stubRun(dictionary: [kubernetes]);
         stubSummary(firstOccurrence);
-        // A held transcription whose composite step never finished.
+        // A transcription whose composite step never finished, from before
+        // its raw text was written at once.
         final held = makeAudioEntity().copyWith(
           data: makeAudioEntity().data.copyWith(
             transcripts: [
@@ -888,6 +931,58 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
         );
 
         expect(textWrites, [corrected]);
+      });
+
+      test('a failed summary of a recording left without text still '
+          'fills it, with the raw transcript', () async {
+        await stubRun(dictionary: [kubernetes]);
+        stubSummary(null);
+        // A transcription whose composite step never finished, from before
+        // its raw text was written at once.
+        final held = makeAudioEntity().copyWith(
+          data: makeAudioEntity().data.copyWith(
+            transcripts: [
+              AudioTranscript(
+                created: DateTime(2024),
+                library: 'whisper',
+                model: 'whisper-large-v3',
+                detectedLanguage: '-',
+                transcript: raw,
+              ),
+            ],
+          ),
+        );
+        when(
+          () => mockAiInputRepo.getEntity('audio-1'),
+        ).thenAnswer((_) async => held);
+        when(
+          () => mockJournalRepo.updateJournalEntity(
+            any(),
+            onlyIfUnchanged: any(named: 'onlyIfUnchanged'),
+          ),
+        ).thenAnswer((invocation) async {
+          textWrites.add(
+            (invocation.positionalArguments.first as JournalAudio)
+                .entryText
+                ?.plainText,
+          );
+          return true;
+        });
+
+        await runner.runAudioSummary(
+          audioEntryId: 'audio-1',
+          automationResult: AutomationResult(
+            handled: true,
+            skill: findBuiltInSkill(skillAudioSummaryId),
+            resolvedProfile: ResolvedProfile(
+              thinkingModelId: 'models/gemini-flash',
+              thinkingProvider: testInferenceProvider(id: 'p-flash'),
+            ),
+          ),
+          linkedTaskId: 'task-1',
+        );
+
+        expect(textWrites, [raw]);
       });
     });
   }

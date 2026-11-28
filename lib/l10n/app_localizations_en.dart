@@ -14023,22 +14023,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recordingReceiptOpen => 'Open';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Saved · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Saved · $time · transcribing';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Undo';
-
-  @override
   String recordingStripBackTo(String subject) {
     return 'Back to $subject';
   }

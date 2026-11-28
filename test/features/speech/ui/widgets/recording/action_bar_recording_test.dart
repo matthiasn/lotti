@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
@@ -191,18 +192,30 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('Stop saves the take and puts up its receipt', (tester) async {
+    testWidgets('Stop saves the take; nothing takes the place of the strip '
+        'the bar never showed, so the page is not pushed up', (tester) async {
       await pump(tester);
       await bench.startTake(tester);
       await land(tester);
+      bench.recorder.stopGate = Completer<void>();
       await tester.tap(stop());
+      await tester.pump();
+
+      // Mid-save: no held strip under a bar that drew the take itself.
+      final shell = container(tester);
+      expect(
+        shell.read(recordingStripContentProvider),
+        RecordingStripContent.none,
+      );
+      bench.recorder.stopGate!.complete();
       await tester.pump();
       await tester.pump();
 
-      expect(bench.recorder.stopDeferrals, [true]);
-      final receipts = container(tester);
-      expect(receipts.read(recordingReceiptControllerProvider), isNotNull);
-      receipts.read(recordingReceiptControllerProvider.notifier).commit();
+      expect(bench.recorder.stopCalls, 1);
+      expect(
+        shell.read(recordingStripContentProvider),
+        RecordingStripContent.none,
+      );
     });
 
     testWidgets('paused, Stop steps back to the neutral fill', (

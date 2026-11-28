@@ -14127,22 +14127,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get recordingReceiptOpen => 'Openen';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Opgeslagen · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Opgeslagen · $time · wordt getranscribeerd';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Ongedaan maken';
-
-  @override
   String recordingStripBackTo(String subject) {
     return 'Terug naar $subject';
   }

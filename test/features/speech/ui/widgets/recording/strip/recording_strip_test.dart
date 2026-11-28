@@ -7,7 +7,6 @@ import 'package:lotti/features/design_system/components/glass_chip_surface.dart'
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
@@ -234,21 +233,13 @@ void main() {
     });
   });
 
-  testWidgets('Stop saves the take and puts up its receipt', (tester) async {
+  testWidgets('Stop saves the take', (tester) async {
     await pump(tester);
     await tester.tap(stop());
     await tester.pump();
     await tester.pump();
 
-    expect(bench.recorder.stopDeferrals, [true]);
-    final receipt = containerOf(
-      tester,
-    ).read(recordingReceiptControllerProvider);
-    expect(receipt?.entryId, 'audio-1');
-    // Commit it so no timer outlives the test.
-    containerOf(
-      tester,
-    ).read(recordingReceiptControllerProvider.notifier).commit();
+    expect(bench.recorder.stopCalls, 1);
   });
 
   testWidgets('Stop is one button named Stop whose value is the time in '
@@ -433,8 +424,7 @@ void main() {
       expect(tester.getSize(strip()).width, 390);
     });
 
-    testWidgets('surface() draws a card as a full capsule; a radius rounds '
-        'it less', (tester) async {
+    testWidgets('surface() rounds the card by its radius', (tester) async {
       late BuildContext context;
       await bench.pump(
         tester,
@@ -447,14 +437,6 @@ void main() {
       );
       BorderRadius? radiusOf(Widget surface) =>
           (surface as DsGlassChipSurface).radius;
-      final capsule = RecordingStrip.surface(
-        context,
-        child: const SizedBox.shrink(),
-      );
-      expect(
-        radiusOf(capsule),
-        BorderRadius.circular(RecordingStrip.height(context) / 2),
-      );
       final rounded = RecordingStrip.surface(
         context,
         radius: 12,

@@ -1,7 +1,8 @@
 part of 'skill_inference_runner.dart';
 
-/// The text a recording had when its transcription started: what the
-/// transcript's text replaces, unless the recording was edited since.
+/// The text a corrected transcript replaces — the raw transcript just
+/// written, or an empty text awaiting one — unless the recording was edited
+/// since.
 typedef _HeldText = ({EntryText? textAtStart});
 
 /// The summary of a recording, and the composite step that corrects its
@@ -32,8 +33,8 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
     final profile = automationResult.resolvedProfile;
     if (profile == null) return null;
     // A summary needs a post-processing model that can call its tool; with
-    // none, no summary is scheduled and the transcript is written at once
-    // instead of held for a call that `_summarizeRecording` would skip. A
+    // none, no summary is scheduled and no correction follows the written
+    // transcript for a call that `_summarizeRecording` would skip. A
     // post-processing model that does not resolve here is not judged by the
     // thinking model it would otherwise fall back to: the summary is still
     // scheduled, so its run reports the missing model.
@@ -114,11 +115,12 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
   ///
   /// The same call reports where the transcript misheard a dictionary term
   /// ([recordingSummaryTool]). With [heldText] — a transcription by a
-  /// speech-to-text engine whose text was held back for this step, or a
-  /// recording whose text is still empty — the corrections are applied to
-  /// the transcript, learned as misheard spellings, and the result becomes
-  /// the recording's text unless it was edited since; if the summary fails or
-  /// is skipped, the raw transcript does. Without it the corrections are
+  /// speech-to-text engine whose raw text was written for this step to
+  /// correct, or a recording whose text is still empty — the corrections are
+  /// applied to the transcript, learned as misheard spellings, and the result
+  /// replaces the recording's text unless it was edited since; if the summary
+  /// fails or is skipped, an empty text gets the raw transcript and a written
+  /// one stays as it is. Without it the corrections are
   /// ignored: the text came from a model that read the dictionary itself.
   /// [fillEmptyText] treats a recording that has a transcript but no text
   /// yet as held — the state a composite step that never finished leaves.
@@ -196,7 +198,7 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
     // resolve leaves the target empty — the thinking slot it otherwise falls
     // back to is required. Fail where the user sees it, through the status
     // tracking, instead of quietly running on the model they chose another
-    // one over; a held transcript is still written, uncorrected.
+    // one over; the written transcript stays, uncorrected.
     if (provider == null || modelId == null) {
       await _withStatusTracking(
         entityId: audioEntryId,
@@ -241,10 +243,9 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         }
 
         // An edit wins over the raw transcript, the precedence every other
-        // consumer uses — except for a held transcript: its text is still the
-        // one the recording had before (empty, or the text a
-        // re-transcription replaces), and the correction is of the newest
-        // transcript.
+        // consumer uses — except when correcting: the recording's text is
+        // the raw transcript just written (or still empty), and the
+        // correction is of the newest transcript.
         final entryContent = correct
             ? _latestTranscriptText(entity) ?? _resolveEntryContent(entity)
             : _resolveEntryContent(entity);
@@ -484,10 +485,10 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
     }
   }
 
-  /// Sets the recording's text to [correctedText], or to its latest
-  /// transcript when there is none — the text a held transcription leaves
-  /// for this moment — unless the text is no longer [textAtStart]: an edit
-  /// made since, here or on another device, wins.
+  /// Sets the recording's text to [correctedText] — or, when there is none,
+  /// fills a text still empty with its latest transcript — unless the text
+  /// is no longer [textAtStart]: an edit made since, here or on another
+  /// device, wins.
   ///
   /// The write is guarded on the re-read's version, like the transcript's
   /// own ([_saveTranscript]), and a refused write is re-read and retried. A
@@ -508,7 +509,11 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
               domainLogger: _loggingService,
             );
         if (current == null || current.entryText != textAtStart) return;
-        final text = correctedText ?? _latestTranscriptText(current);
+        final text =
+            correctedText ??
+            (_textAwaitsTranscript(current)
+                ? _latestTranscriptText(current)
+                : null);
         if (text == null) return;
         final written = await _journalRepository.updateJournalEntity(
           current.copyWith(
@@ -547,8 +552,8 @@ String? _latestTranscriptText(JournalAudio audio) {
 }
 
 /// Whether a recording's text is still waiting for its transcript: it has a
-/// transcript but no text, as a held transcription leaves it until its
-/// summary step writes one.
+/// transcript but no text, as a composite step that never finished — or one
+/// from before its raw text was written at once — leaves it.
 bool _textAwaitsTranscript(JournalAudio audio) =>
     (audio.entryText?.plainText.trim().isEmpty ?? true) &&
     _latestTranscriptText(audio) != null;

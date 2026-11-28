@@ -9221,32 +9221,6 @@
       }
     }
   },
-  "recordingReceiptOpen": "Open",
-  "@recordingReceiptOpen": {
-    "description": "Takes the user to what the recording was saved to."
-  },
-  "recordingReceiptSaved": "Saved · {time}",
-  "@recordingReceiptSaved": {
-    "description": "The receipt's caption over what the recording was saved to: that it was saved, and its length.",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "recordingReceiptTranscribing": "Saved · {time} · transcribing",
-  "@recordingReceiptTranscribing": {
-    "description": "The receipt's caption when a transcript is on its way: saved, its length, and that it is being transcribed.",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "recordingReceiptUndo": "Undo",
-  "@recordingReceiptUndo": {
-    "description": "Deletes the recording just saved."
-  },
   "recordingStripBackTo": "Back to {subject}",
   "@recordingStripBackTo": {
     "description": "Screen-reader label of the recording strip's way back to the page the take started on.",

@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/chrome/recording_strip_shell.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_layer.dart';
@@ -104,19 +103,19 @@ void main() {
     expect(_Page.viewPadding!.bottom, extent);
   });
 
-  testWidgets("a receipt lifts the page by its card's lift", (tester) async {
+  testWidgets('a saved take gives the page its own inset back at once — no '
+      'card lifts it after Stop', (tester) async {
     await pump(tester);
     await bench.startTake(tester);
     final container = ProviderScope.containerOf(shellContext(tester));
     await container.read(recordingSessionProvider).stop();
     await tester.pump();
 
-    final lift = RecordingStripLayer.lift(
-      shellContext(tester),
-      RecordingStripContent.receipt,
+    expect(
+      container.read(recordingStripContentProvider),
+      RecordingStripContent.none,
     );
-    expect(_Page.padding!.bottom, lift);
-    container.read(recordingReceiptControllerProvider.notifier).commit();
+    expect(_Page.padding!.bottom, phoneMediaQueryData.padding.bottom);
   });
 
   testWidgets('a take shown elsewhere (showsTake false) draws no strip and '

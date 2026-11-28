@@ -512,112 +512,15 @@ void main() {
         });
       });
 
-      group('deferred automation (the commit moment)', () {
-        List<String> triggeredIds() => verify(
+      group('automatic prompts at Stop', () {
+        void verifyNoPrompt() => verifyNever(
           () => mockTrigger.triggerAutomaticPrompts(
-            captureAny(),
+            any(),
             linkedSubjectId: any(named: 'linkedSubjectId'),
           ),
-        ).captured.cast<String>();
+        );
 
-        test('stop(deferAutomation: true) fires no prompt on stop', () async {
-          final controller = container.read(
-            audioRecorderControllerProvider.notifier,
-          );
-          await controller.record(linkedId: 'linked-task-id');
-          final id = await controller.stop(deferAutomation: true);
-
-          expect(id, 'round-trip-entry-id');
-          verifyNever(
-            () => mockTrigger.triggerAutomaticPrompts(
-              any(),
-              linkedSubjectId: any(named: 'linkedSubjectId'),
-            ),
-          );
-        });
-
-        test('commitAutomation fires the deferred prompt once, for the '
-            "take's subject", () async {
-          final controller = container.read(
-            audioRecorderControllerProvider.notifier,
-          );
-          await controller.record(linkedId: 'linked-task-id');
-          final id = (await controller.stop(deferAutomation: true))!;
-
-          controller.commitAutomation(id);
-          await pumpEventQueue();
-          controller.commitAutomation(id);
-          await pumpEventQueue();
-
-          verify(
-            () => mockTrigger.triggerAutomaticPrompts(
-              id,
-              linkedSubjectId: 'linked-task-id',
-            ),
-          ).called(1);
-        });
-
-        test('dropAutomation forgets the prompt: a later commit fires '
-            'nothing', () async {
-          final controller = container.read(
-            audioRecorderControllerProvider.notifier,
-          );
-          await controller.record(linkedId: 'linked-task-id');
-          final id = (await controller.stop(deferAutomation: true))!;
-
-          controller
-            ..dropAutomation(id)
-            ..commitAutomation(id);
-          await pumpEventQueue();
-
-          verifyNever(
-            () => mockTrigger.triggerAutomaticPrompts(
-              any(),
-              linkedSubjectId: any(named: 'linkedSubjectId'),
-            ),
-          );
-        });
-
-        test('a take the caller transcribes owes nothing to commit', () async {
-          final controller = container.read(
-            audioRecorderControllerProvider.notifier,
-          );
-          await controller.record(
-            linkedId: 'linked-task-id',
-            transcriptionHandledByCaller: true,
-          );
-          final id = (await controller.stop(deferAutomation: true))!;
-
-          controller.commitAutomation(id);
-          await pumpEventQueue();
-
-          verifyNever(
-            () => mockTrigger.triggerAutomaticPrompts(
-              any(),
-              linkedSubjectId: any(named: 'linkedSubjectId'),
-            ),
-          );
-        });
-
-        test('a voice note with no subject owes nothing to commit', () async {
-          final controller = container.read(
-            audioRecorderControllerProvider.notifier,
-          );
-          await controller.record();
-          final id = (await controller.stop(deferAutomation: true))!;
-
-          controller.commitAutomation(id);
-          await pumpEventQueue();
-
-          verifyNever(
-            () => mockTrigger.triggerAutomaticPrompts(
-              any(),
-              linkedSubjectId: any(named: 'linkedSubjectId'),
-            ),
-          );
-        });
-
-        test('a stop that does not defer still fires at once', () async {
+        test("Stop fires the take's prompt at once, for its subject", () async {
           final controller = container.read(
             audioRecorderControllerProvider.notifier,
           );
@@ -625,7 +528,37 @@ void main() {
           final id = await controller.stop();
           await pumpEventQueue();
 
-          expect(triggeredIds(), [id]);
+          verify(
+            () => mockTrigger.triggerAutomaticPrompts(
+              id!,
+              linkedSubjectId: 'linked-task-id',
+            ),
+          ).called(1);
+        });
+
+        test('a take the caller transcribes fires nothing', () async {
+          final controller = container.read(
+            audioRecorderControllerProvider.notifier,
+          );
+          await controller.record(
+            linkedId: 'linked-task-id',
+            transcriptionHandledByCaller: true,
+          );
+          await controller.stop();
+          await pumpEventQueue();
+
+          verifyNoPrompt();
+        });
+
+        test('a voice note with no subject fires nothing', () async {
+          final controller = container.read(
+            audioRecorderControllerProvider.notifier,
+          );
+          await controller.record();
+          await controller.stop();
+          await pumpEventQueue();
+
+          verifyNoPrompt();
         });
       });
     });

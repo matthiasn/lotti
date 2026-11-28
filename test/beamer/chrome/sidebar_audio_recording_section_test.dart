@@ -4,7 +4,6 @@ import 'package:lotti/beamer/chrome/sidebar_audio_recording_section.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
-import 'package:lotti/features/speech/state/recording_receipt_controller.dart';
 import 'package:lotti/widgets/misc/sidebar_live_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -35,10 +34,6 @@ void main() {
   Finder card() => find.byKey(SidebarAudioRecordingSection.cardKey);
   SidebarLiveCard liveCard(WidgetTester tester) =>
       tester.widget<SidebarLiveCard>(card());
-  ProviderContainer containerOf(WidgetTester tester) =>
-      ProviderScope.containerOf(
-        tester.element(find.byType(SidebarAudioRecordingSection)),
-      );
 
   testWidgets('shows nothing while nothing records', (tester) async {
     await pump(tester);
@@ -134,7 +129,7 @@ void main() {
     expect(liveCard(tester).onTap, isNull);
   });
 
-  testWidgets('Stop saves the take and puts up its receipt', (tester) async {
+  testWidgets('Stop saves the take, and its card leaves', (tester) async {
     await pump(tester);
     await bench.startTake(tester);
     await tester.pump(SidebarAudioRecordingSection.animationDuration);
@@ -143,13 +138,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(bench.recorder.stopDeferrals, [true]);
-    final container = containerOf(tester);
-    expect(
-      container.read(recordingReceiptControllerProvider)?.entryId,
-      'audio-1',
-    );
-    container.read(recordingReceiptControllerProvider.notifier).commit();
+    expect(bench.recorder.stopCalls, 1);
     // The stopped take's card fades out, then leaves.
     await tester.pump(SidebarAudioRecordingSection.animationDuration);
     await tester.pump(SidebarAudioRecordingSection.animationDuration);

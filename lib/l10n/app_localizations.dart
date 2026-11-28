@@ -23491,30 +23491,6 @@ abstract class AppLocalizations {
   /// **'Retry failed: {reason}'**
   String queueSkippedRetryAllError(String reason);
 
-  /// Takes the user to what the recording was saved to.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get recordingReceiptOpen;
-
-  /// The receipt's caption over what the recording was saved to: that it was saved, and its length.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved · {time}'**
-  String recordingReceiptSaved(String time);
-
-  /// The receipt's caption when a transcript is on its way: saved, its length, and that it is being transcribed.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved · {time} · transcribing'**
-  String recordingReceiptTranscribing(String time);
-
-  /// Deletes the recording just saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get recordingReceiptUndo;
-
   /// Screen-reader label of the recording strip's way back to the page the take started on.
   ///
   /// In en, this message translates to:

@@ -22,15 +22,8 @@ import 'package:material_ui/material_ui.dart';
 /// and a footer in the recorder's small voice. Nothing else: the level line
 /// is the only picture of the voice, here and in every dictation field.
 
-/// The one small voice every line of words on the recorder speaks in — an
-/// option, a failure.
-TextStyle recordingCaptionStyle(DsTokens tokens) =>
-    tokens.typography.styles.others.caption.copyWith(
-      color: tokens.colors.text.mediumEmphasis,
-    );
-
-/// The main line on the recording strip, its tray and its receipt — what a
-/// take is for — one step above [recordingCaptionStyle].
+/// The main line on the recording strip and its tray — what a
+/// take is for.
 TextStyle recordingTitleStyle(DsTokens tokens) =>
     tokens.typography.styles.body.bodySmall.copyWith(
       color: tokens.colors.text.highEmphasis,

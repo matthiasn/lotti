@@ -14294,22 +14294,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get recordingReceiptOpen => 'Otevřít';
-
-  @override
-  String recordingReceiptSaved(String time) {
-    return 'Uloženo · $time';
-  }
-
-  @override
-  String recordingReceiptTranscribing(String time) {
-    return 'Uloženo · $time · přepisuje se';
-  }
-
-  @override
-  String get recordingReceiptUndo => 'Zpět';
-
-  @override
   String recordingStripBackTo(String subject) {
     return 'Zpět na $subject';
   }

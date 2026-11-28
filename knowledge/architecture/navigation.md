@@ -738,7 +738,7 @@ the content column beside the rail, so the strip sits under the page being
 read rather than across the rail. It is the **one thing on the bottom edge**:
 the strip runs flush along it, edge to edge, its glass reaching into the
 bottom safe area, on every page, so Stop is always in the same place, and
-everything above it moves up instead. The tray and the receipt are cards
+everything above it moves up instead. The tray is a card
 above the safe area (`RecordingStripLayer.bottomOffset`: the safe area,
 never less than `spacing.step3`).
 
@@ -746,7 +746,7 @@ never less than `spacing.step3`).
 shell gets `showsTake: isCollapsed || lockdown.isActive`: while the rail is
 open, a running take lives in its activity disclosure (the
 [recording card](../features/speech/recording-ui.md#on-a-wide-window-the-sidebar)),
-and the shell draws only the tray and the receipt. A collapsed rail, or
+and the shell draws only the tray. A collapsed rail, or
 lockdown, which drops the disclosure, gives the take back to the strip.
 
 **The lift is an inset, not a per-page rule.** While the strip's place shows

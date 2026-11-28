@@ -36,6 +36,8 @@
 (*   Summary     _runFollowUpSummary                                      *)
 (*   FillRead /  _writeTranscriptText: with Held, the text the composite  *)
 (*   FillWrite   step writes once the summary corrected the transcript    *)
+(*               (abstracted: the corrected text is the transcript's own  *)
+(*               value, so only the write and its guards are modelled)    *)
 (*   Return      the caller after the call: the agent nudge, onError      *)
 (*   WaiterSees  the check-in waiter re-reading on a notification         *)
 (*   PeerEdit    a synced edit of the recording from another device       *)
@@ -62,12 +64,17 @@
 (*                      text is still what it was at the run's first read *)
 (*   GuardedFill        the held text's write applies only to the version *)
 (*                      it re-read                                         *)
+(*   RawFirst           a held run's transcript writes its raw text at    *)
+(*                      once, so the reader has words while the summary   *)
+(*                      runs; the corrected text then replaces it only    *)
+(*                      while the text is still what that write left       *)
 (*                                                                         *)
-(* Held is the composite step: a speech-to-text engine's transcript      *)
-(* joins the history without touching the text, and the text is written   *)
-(* after the post-processing has corrected it -- for every such           *)
+(* Held is the composite step: a speech-to-text engine's transcript is    *)
+(* corrected by the post-processing that follows it -- for every such     *)
 (* transcription, whatever the recording belongs to, so a check-in's      *)
-(* Waiter waits through the fill too.                                     *)
+(* Waiter waits through the fill too. Without RawFirst the transcript     *)
+(* joins the history without touching the text, which is written only    *)
+(* after the correction.                                                  *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets
 
@@ -76,7 +83,7 @@ CONSTANTS N, Nudger, Waiter,
           MaxAttempts,
           CheckWrite, RetryConflict, SettleOnOutcome, SingleFlight,
           KeepConcurrentEdit, GuardedWrite, IdempotentRetry,
-          Held, KeepEditOverHeld, GuardedFill
+          Held, KeepEditOverHeld, GuardedFill, RawFirst
 
 Runs == 1..N
 ASSUME Nudger \in Runs /\ Waiter \in Runs /\ MaxAttempts >= 1
@@ -236,7 +243,7 @@ Store(r) ==
     /\ persisted' = persisted \cup {r}
     /\ appends' = [appends EXCEPT ![r] = @ + 1]
     /\ ver' = ver + 1
-    /\ text' = IF Held THEN text ELSE NewText(r)
+    /\ text' = IF Held /\ ~RawFirst THEN text ELSE NewText(r)
     \* The stored text is an edit made after this run's first read, and the
     \* write replaces it.
     /\ editLost' = (editLost \/ (IsEdit(text) /\ text > firstEdits[r]
@@ -324,12 +331,19 @@ FillRead(r) ==
                    summarized, nudged, waiter, editLost, peerEdits, userEdits,
                    inferFails, throws>>
 
-(* The held text: skipped when the recording was edited since the run's   *)
-(* first read, refused when the row moved since the re-read (and re-read, *)
-(* up to MaxAttempts), else written.                                      *)
+(* The text the corrected text may replace: with RawFirst, the raw text   *)
+(* the run's own write stored -- or, where that write kept an edit, the    *)
+(* text at the first read, which the edit no longer is.                    *)
+FillBase(r) ==
+    IF RawFirst /\ NewText(r) = Transcript(r) THEN Transcript(r)
+    ELSE firstText[r]
+
+(* The held text: skipped when the recording was edited since FillBase,   *)
+(* refused when the row moved since the re-read (and re-read, up to        *)
+(* MaxAttempts), else written.                                            *)
 FillWrite(r) ==
     /\ pc[r] = "fillwrite"
-    /\ IF KeepEditOverHeld /\ fillText[r] # firstText[r]
+    /\ IF KeepEditOverHeld /\ fillText[r] # FillBase(r)
        THEN /\ pc' = [pc EXCEPT ![r] = "return"]
             /\ UNCHANGED <<text, ver, editLost, fillTries>>
        ELSE IF GuardedFill /\ ver # fillVer[r]
@@ -490,6 +504,13 @@ HeldTextLands ==
     \A r \in Runs :
       (Held /\ Owns(r) /\ pc[r] = "done" /\ outcome[r] = "ok")
         => text # 0 \/ fillTries[r] >= MaxAttempts
+
+(* A held run that saved its transcript gives the recording words before *)
+(* its summary runs, not after: the transcript, or an edit kept over it.  *)
+TextBeforeSummary ==
+    \A r \in Runs :
+      (Held /\ Owns(r) /\ pc[r] = "summary" /\ outcome[r] = "ok")
+        => text # 0
 
 (* Every request ends, succeeded or visibly failed. *)
 EveryRequestSettles ==
