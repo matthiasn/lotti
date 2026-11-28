@@ -959,7 +959,9 @@ is a guess, not a bound: it is exact once the end is laid out and within a
 few rows' height before, and a row that grows for good, its words arriving,
 counts at its earlier height. The heights belong to the width and text scale
 they were measured at, and are forgotten when either changes: every row is a
-different height then.
+different height then. A row that is open at that moment is measured open —
+its folded height at the new width is not known until it is folded — so it
+weighs on the guess, as one row among those measured, until then.
 
 The page sets four type sizes: the title for the name (23), `heading3` for
 the one headline the brief card leads with (20), 16 for section and card

@@ -11,7 +11,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// Heights hold for the layout they were measured under: at another width
 /// or text scale every row is a different height, so the first measurement
-/// under a new [measure] `layout` forgets the ones before it.
+/// under a new [measure] `layout` forgets the ones before it. A row open at
+/// that moment is then measured open, until it is folded again.
 class TimelineSlotExtents {
   final _leanest = <Key, double>{};
   double _sum = 0;
