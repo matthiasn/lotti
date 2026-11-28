@@ -745,8 +745,8 @@ pullRequestRefreshControllerProvider = NotifierProvider.autoDispose
 class PullRequestRefreshController extends Notifier<PullRequestRefreshState> {
   PullRequestRefreshController(this._entryId);
 
-  /// How old a snapshot may be before opening its task refreshes it.
-  static const staleAfter = Duration(minutes: 5);
+  /// How often a pull request in view is read from GitHub at most.
+  static const refreshAtMostEvery = Duration(minutes: 1);
 
   final String _entryId;
 
@@ -775,13 +775,17 @@ class PullRequestRefreshController extends Notifier<PullRequestRefreshState> {
     };
   }
 
-  /// Refreshes [entry] when what it shows is older than [staleAfter] and
-  /// nothing has been tried since this controller was created.
+  /// Refreshes [entry] as its row comes into view — unless one is running,
+  /// what it shows was observed less than [refreshAtMostEvery] ago, or this
+  /// device read it from GitHub that recently, for any caller. However often
+  /// the user comes back to the task, GitHub is asked once a minute at most.
   Future<void> refreshIfStale(PullRequestEntry entry) async {
-    if (state.refreshing || state.failure != null) return;
-    final shown = state.latest(entry.data.snapshot);
-    if (shown != null &&
-        clock.now().difference(shown.observedAt) < staleAfter) {
+    if (state.refreshing) return;
+    final now = clock.now();
+    bool recent(DateTime? at) =>
+        at != null && now.difference(at) < refreshAtMostEvery;
+    if (recent(state.latest(entry.data.snapshot)?.observedAt) ||
+        recent(ref.read(pullRequestServiceProvider).lastReadAt(_entryId))) {
       return;
     }
     await refresh(entry);

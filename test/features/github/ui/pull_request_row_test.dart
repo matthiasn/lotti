@@ -28,6 +28,13 @@ import '../pull_request_fixtures.dart';
 void main() {
   final messages = AppLocalizationsEn();
   final now = prFixtureEpoch.add(const Duration(minutes: 3));
+  const running = PullRequestChecks(
+    rollup: PullRequestCheckRollup.pending,
+    total: 33,
+    passed: 31,
+    pending: 2,
+  );
+  final inProgress = prSnapshot().copyWith(checks: running);
 
   List<String> words(
     PullRequestSnapshot? snapshot, {
@@ -190,7 +197,7 @@ void main() {
       'a draft, with checks running and a review requested: "blocked" is '
       'not shown, since it only repeats the missing review or check',
       () {
-        final snapshot = prSnapshot().copyWith(
+        final snapshot = inProgress.copyWith(
           draft: true,
           mergeability: PullRequestMergeability.blocked,
           reviews: const PullRequestReviews(
@@ -200,7 +207,7 @@ void main() {
         expect(words(snapshot), [
           'Draft',
           '3 min ago',
-          'Checks running',
+          '31 of 33 checks completed',
           'Review requested',
         ]);
       },
@@ -327,9 +334,9 @@ void main() {
       'a snapshot stored before it carried the opening shows no age until '
       'its next refresh',
       () {
-        expect(words(prSnapshot().copyWith(createdAt: null)), [
+        expect(words(inProgress.copyWith(createdAt: null)), [
           'Open',
-          'Checks running',
+          '31 of 33 checks completed',
         ]);
         expect(words(prSnapshot(status: PullRequestStatus.merged)), [
           'Merged',
@@ -438,6 +445,9 @@ void main() {
     setUp(() {
       service = MockPullRequestService();
       repository = MockPullRequestRepository();
+      // Read on this device at `now`: a row in view leaves it alone for a
+      // minute. The tests of the throttle say otherwise.
+      when(() => service.lastReadAt(any())).thenReturn(now);
     });
 
     Future<void> pump(
@@ -532,14 +542,15 @@ void main() {
     );
 
     testWidgets(
-      'shows number, title and status, and leaves a fresh pull request alone',
+      'shows number, title and status with how many checks completed, and '
+      'leaves a pull request read this minute alone',
       (tester) async {
-        final entry = prEntry(clock: {'a': 1}, snapshot: prSnapshot());
+        final entry = prEntry(clock: {'a': 1}, snapshot: inProgress);
         await withClock(Clock.fixed(now), () => pump(tester, entry));
 
         expect(find.text('#42 Track pull requests'), findsOneWidget);
         expect(
-          find.textContaining('Checks running', findRichText: true),
+          find.textContaining('31 of 33 checks completed', findRichText: true),
           findsOneWidget,
         );
         expect(
@@ -604,6 +615,65 @@ void main() {
           find.textContaining('just now', findRichText: true),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'a row coming back into view refreshes once a minute has passed since '
+      'the last read, and not before',
+      (tester) async {
+        final entry = prEntry(clock: {'a': 1}, snapshot: inProgress);
+        when(() => service.refresh(entry)).thenAnswer(
+          (_) async => PullRequestRefreshed(inProgress),
+        );
+        // The shell hides an inactive tab by turning its tickers off.
+        final onScreen = ValueNotifier(true);
+        addTearDown(onScreen.dispose);
+        Future<void> leaveAndComeBack(DateTime at) => withClock(
+          Clock.fixed(at),
+          () async {
+            onScreen.value = false;
+            await tester.pump();
+            await tester.pump();
+            onScreen.value = true;
+            await tester.pump();
+            await tester.pump();
+          },
+        );
+
+        await withClock(Clock.fixed(now), () async {
+          await tester.pumpWidget(
+            makeTestableWidgetWithScaffold(
+              ValueListenableBuilder<bool>(
+                valueListenable: onScreen,
+                builder: (_, enabled, child) =>
+                    TickerMode(enabled: enabled, child: child!),
+                child: PullRequestRow(taskId: 'task-1', entry: entry),
+              ),
+              overrides: [
+                pullRequestServiceProvider.overrideWithValue(service),
+                pullRequestRepositoryProvider.overrideWithValue(repository),
+                pullRequestHoldersProvider.overrideWith(
+                  (ref, pr) => Stream.value(const {'task-1'}),
+                ),
+                pullRequestSummaryProvider.overrideWith(
+                  (ref, id) => Stream.value(null),
+                ),
+              ],
+            ),
+          );
+          await tester.pump();
+          await tester.pump();
+        });
+        verifyNever(() => service.refresh(any()));
+
+        // Back after 59 seconds: still within the minute.
+        await leaveAndComeBack(now.add(const Duration(seconds: 59)));
+        verifyNever(() => service.refresh(any()));
+
+        // Back after a minute: read again.
+        await leaveAndComeBack(now.add(const Duration(minutes: 1)));
+        verify(() => service.refresh(entry)).called(1);
       },
     );
 
@@ -739,7 +809,7 @@ void main() {
       (tester) async {
         final entry = prEntry(
           clock: {'a': 1},
-          snapshot: prSnapshot().copyWith(additions: 444, deletions: 221),
+          snapshot: inProgress.copyWith(additions: 444, deletions: 221),
         );
         await withClock(
           Clock.fixed(now),
@@ -763,7 +833,8 @@ void main() {
           // Each dot bound to the part it introduces, and the size to
           // itself: a wrapping line never ends on a dot or splits the size.
           // The size ends the first line; checks and reviews start the next.
-          'Open ·\u00A03 min ago ·\u00A0+444\u00A0−221\nChecks running',
+          'Open ·\u00A03 min ago ·\u00A0+444\u00A0−221\n'
+          '31 of 33 checks completed',
         );
         expect(
           find.textContaining(
@@ -777,14 +848,14 @@ void main() {
     );
 
     testWidgets('no subtitle before a summary is written', (tester) async {
-      final entry = prEntry(clock: {'a': 1}, snapshot: prSnapshot());
+      final entry = prEntry(clock: {'a': 1}, snapshot: inProgress);
       await withClock(Clock.fixed(now), () => pump(tester, entry));
 
       final line = tester
           .widgetList<RichText>(find.byType(RichText))
           .map((r) => r.text.toPlainText(includeSemanticsLabels: false))
           .firstWhere((text) => text.contains('Open'));
-      expect(line, 'Open ·\u00A03 min ago ·\u00A0Checks running');
+      expect(line, 'Open ·\u00A03 min ago ·\u00A031 of 33 checks completed');
     });
 
     testWidgets('the menu opens the pull request on GitHub', (tester) async {
@@ -830,6 +901,8 @@ void main() {
       'its reference',
       (tester) async {
         final entry = prEntry(clock: {'a': 1});
+        // Never read on this device: coming into view reads it.
+        when(() => service.lastReadAt(any())).thenReturn(null);
         when(() => service.refresh(entry)).thenAnswer(
           (_) async =>
               const PullRequestRefreshFailed(GitHubFailureKind.offline),

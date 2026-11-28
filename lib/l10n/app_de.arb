@@ -3314,7 +3314,7 @@
   },
   "githubChecksHidden": "CI evtl. unvollständig: Der Token kann keine Checks lesen",
   "githubChecksPassing": "Checks bestanden",
-  "githubChecksPending": "Checks laufen",
+  "githubChecksProgress": "{total, plural, =1{{completed} von 1 Check abgeschlossen} other{{completed} von {total} Checks abgeschlossen}}",
   "githubConnectButton": "Verbinden",
   "githubConnectedAs": "Verbunden als @{login}",
   "@githubConnectedAs": {

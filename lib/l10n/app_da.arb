@@ -3639,7 +3639,7 @@
   },
   "githubChecksHidden": "CI kan være ufuldstændig: tokenet kan ikke læse tjek",
   "githubChecksPassing": "Tjek bestået",
-  "githubChecksPending": "Tjek kører",
+  "githubChecksProgress": "{total, plural, =1{{completed} af 1 tjek fuldført} other{{completed} af {total} tjek fuldført}}",
   "githubConnectButton": "Forbind",
   "githubConnectedAs": "Forbundet som @{login}",
   "@githubConnectedAs": {

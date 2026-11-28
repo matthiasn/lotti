@@ -4281,13 +4281,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vis Events-funktionen for at oprette, spore og administrere begivenheder i din journal.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Opgavedokumenter';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Opgaver kan indeholde Markdown-dokumenter; opgavens agent og chat skriver og reviderer dem, når du beder om det. Eksperimentelt.';
-
-  @override
   String get configFlagEnableForkHealing => 'Agent gaffel-helbredelse';
 
   @override
@@ -4353,6 +4346,13 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Spørg om en hurtig sessionsvurdering, når du stopper en timer.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Opgavedokumenter';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Opgaver kan indeholde Markdown-dokumenter; opgavens agent og chat skriver og reviderer dem, når du beder om det. Eksperimentelt.';
 
   @override
   String get configFlagEnableTooltip => 'Aktivér tooltips';
@@ -7991,7 +7991,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get githubChecksPassing => 'Tjek bestået';
 
   @override
-  String get githubChecksPending => 'Tjek kører';
+  String githubChecksProgress(int completed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$completed af $total tjek fuldført',
+      one: '$completed af 1 tjek fuldført',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get githubConnectButton => 'Forbind';

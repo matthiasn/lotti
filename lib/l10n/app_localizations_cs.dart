@@ -4330,13 +4330,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazit funkci Události pro vytváření, sledování a správu událostí ve vašem deníku.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Dokumenty úkolů';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Úkoly mohou obsahovat dokumenty v Markdownu; agent úkolu a chat úkolu je píšou a upravují, když o to požádáš. Experimentální.';
-
-  @override
   String get configFlagEnableForkHealing => 'Slučování větví agenta';
 
   @override
@@ -4402,6 +4395,13 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Po zastavení časovače zobrazit rychlé hodnocení relace.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Dokumenty úkolů';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Úkoly mohou obsahovat dokumenty v Markdownu; agent úkolu a chat úkolu je píšou a upravují, když o to požádáš. Experimentální.';
 
   @override
   String get configFlagEnableTooltip => 'Povolit nápovědy';
@@ -8097,7 +8097,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get githubChecksPassing => 'Kontroly prošly';
 
   @override
-  String get githubChecksPending => 'Kontroly běží';
+  String githubChecksProgress(int completed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Dokončeno $completed z $total kontrol',
+      few: 'Dokončeno $completed z $total kontrol',
+      one: 'Dokončeno $completed z 1 kontroly',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get githubConnectButton => 'Připojit';

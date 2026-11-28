@@ -3638,7 +3638,7 @@
   },
   "githubChecksHidden": "CI is mogelijk onvolledig: het token kan geen checks lezen",
   "githubChecksPassing": "Checks geslaagd",
-  "githubChecksPending": "Checks lopen",
+  "githubChecksProgress": "{total, plural, =1{{completed} van 1 check voltooid} other{{completed} van {total} checks voltooid}}",
   "githubConnectButton": "Verbinden",
   "githubConnectedAs": "Verbonden als @{login}",
   "@githubConnectedAs": {

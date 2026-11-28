@@ -4341,13 +4341,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher la fonctionnalité Événements pour créer, suivre et gérer des événements dans ton journal.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Documents de tâche';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Les tâches peuvent contenir des documents Markdown ; l’agent de la tâche et son chat les rédigent et les révisent quand tu le demandes. Expérimental.';
-
-  @override
   String get configFlagEnableForkHealing =>
       'Réparation des bifurcations d’agent';
 
@@ -4415,6 +4408,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Proposer une évaluation rapide de session à l\'arrêt d\'un minuteur.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Documents de tâche';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Les tâches peuvent contenir des documents Markdown ; l’agent de la tâche et son chat les rédigent et les révisent quand tu le demandes. Expérimental.';
 
   @override
   String get configFlagEnableTooltip => 'Activer les info-bulles';
@@ -8119,7 +8119,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get githubChecksPassing => 'Vérifications réussies';
 
   @override
-  String get githubChecksPending => 'Vérifications en cours';
+  String githubChecksProgress(int completed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$completed vérifications sur $total terminées',
+      one: '$completed vérification sur 1 terminée',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get githubConnectButton => 'Connecter';

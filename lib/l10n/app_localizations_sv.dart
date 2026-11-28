@@ -4287,13 +4287,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa funktionen Händelser för att skapa, följa och hantera händelser i din journal.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Uppgiftsdokument';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Uppgifter kan innehålla Markdown-dokument; uppgiftens agent och chatt skriver och reviderar dem när du ber om det. Experimentellt.';
-
-  @override
   String get configFlagEnableForkHealing => 'Agentgaffelläkning';
 
   @override
@@ -4359,6 +4352,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Be om en snabb sessionsbedömning när du stoppar en timer.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Uppgiftsdokument';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Uppgifter kan innehålla Markdown-dokument; uppgiftens agent och chatt skriver och reviderar dem när du ber om det. Experimentellt.';
 
   @override
   String get configFlagEnableTooltip => 'Aktivera verktygstips';
@@ -8006,7 +8006,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get githubChecksPassing => 'Kontroller godkända';
 
   @override
-  String get githubChecksPending => 'Kontroller körs';
+  String githubChecksProgress(int completed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$completed av $total kontroller klara',
+      one: '$completed av 1 kontroll klar',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get githubConnectButton => 'Anslut';

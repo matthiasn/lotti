@@ -3314,7 +3314,7 @@
   },
   "githubChecksHidden": "CI poate fi incompletă: tokenul nu poate citi verificările",
   "githubChecksPassing": "Verificări reușite",
-  "githubChecksPending": "Verificări în curs",
+  "githubChecksProgress": "{total, plural, =1{{completed} din 1 verificare finalizată} few{{completed} din {total} verificări finalizate} other{{completed} din {total} de verificări finalizate}}",
   "githubConnectButton": "Conectați",
   "githubConnectedAs": "Conectat ca @{login}",
   "@githubConnectedAs": {

@@ -16,7 +16,10 @@ items are done.
   It syncs like any entry, so a device without a token still shows what a
   device with one last saw, labelled with its age.
 - **Refreshes it whenever it enters a task context** — a coding prompt or a
-  task-agent wake — and when the user asks. A failed refresh writes nothing,
+  task-agent wake — when its row comes into view, once a minute at most, and
+  when the user asks. While checks run, the row says how many completed.
+  Only a failing check is news that wakes the task agent; one more passing
+  check is not. A failed refresh writes nothing,
   and the context then says the status could not be refreshed.
 - **Grounds checklist suggestions** in a pull request that was just refreshed.
   The agent proposes them through the existing checklist tool and the user
