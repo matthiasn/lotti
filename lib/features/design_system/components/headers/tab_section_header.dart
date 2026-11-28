@@ -151,10 +151,14 @@ class TabSectionHeader extends StatelessWidget {
         DetailContentWidth(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TabSectionFiltersChip(
-              filterTooltip: filterTooltip,
-              filtersActive: filtersActive,
-              onFilterPressed: onFilterPressed,
+            child: DesignSystemChip(
+              key: tabSectionHeaderFiltersKey,
+              label: context.messages.designSystemTabHeaderFiltersLabel,
+              semanticsLabel: filterTooltip,
+              leadingIcon: LottiIcons.filter,
+              selected: filtersActive,
+              size: DesignSystemChipSize.compactPill,
+              onPressed: onFilterPressed,
             ),
           ),
         ),
@@ -243,38 +247,6 @@ class TabSectionTitleRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// The *Filters* chip that leads a tab header's chip lane, selected while
-/// any filter narrows the list.
-class TabSectionFiltersChip extends StatelessWidget {
-  const TabSectionFiltersChip({
-    required this.filterTooltip,
-    required this.onFilterPressed,
-    this.filtersActive = false,
-    super.key,
-  });
-
-  final String filterTooltip;
-  final VoidCallback onFilterPressed;
-
-  /// Whether any list filter is currently narrowing the results: neutral at
-  /// rest, accent with a tonal fill while active — so an invisibly filtered
-  /// list can't masquerade as the full feed.
-  final bool filtersActive;
-
-  @override
-  Widget build(BuildContext context) {
-    return DesignSystemChip(
-      key: tabSectionHeaderFiltersKey,
-      label: context.messages.designSystemTabHeaderFiltersLabel,
-      semanticsLabel: filterTooltip,
-      leadingIcon: LottiIcons.filter,
-      selected: filtersActive,
-      size: DesignSystemChipSize.compactPill,
-      onPressed: onFilterPressed,
     );
   }
 }

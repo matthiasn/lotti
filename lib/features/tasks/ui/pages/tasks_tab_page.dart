@@ -15,6 +15,7 @@ import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_palette.dart';
@@ -416,16 +417,15 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
           // Mobile retains the compact task-pane switcher because it has no
           // persistent navigation sidebar.
           if (!isDesktopLayout(context)) const SavedTaskFilterRail(),
-          // One lane, on every layout: the Filters chip, then what is
-          // burning (Overdue, Due today) beside it while they fit. The lane
+          // One lane, on every layout: Filters, then what is burning
+          // (Overdue, Due today) beside it while they fit — all three the
+          // same DsPill, so one height (28 px) and one baseline. The lane
           // brings its own spacing.step2 (4 px) above and below; the title
           // row already carries ~10 px of slack under its glyphs.
           TaskDueViewsStrip(
-            leading: TabSectionFiltersChip(
-              filterTooltip: context.messages.tasksFilterTitle,
-              filtersActive: filtersActive,
-              onFilterPressed: () =>
-                  showTaskFilterModal(context, showTasks: true),
+            leading: _TasksFiltersPill(
+              active: filtersActive,
+              onTap: () => showTaskFilterModal(context, showTasks: true),
             ),
           ),
           const _TasksTabActiveFilters(),

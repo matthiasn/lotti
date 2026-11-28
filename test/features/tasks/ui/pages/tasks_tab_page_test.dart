@@ -20,6 +20,7 @@ import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/components/search/design_system_search.dart';
@@ -667,6 +668,11 @@ void main() {
       tester.getTopLeft(find.byKey(tabSectionHeaderFiltersKey)).dy -
           tester.getBottomLeft(titleRow).dy,
       tokens.spacing.step2,
+    );
+    // Filters is the same pill as the due views beside it: one height.
+    expect(
+      tester.getSize(find.byKey(tabSectionHeaderFiltersKey)).height,
+      DsPill.height,
     );
   });
 
@@ -2236,9 +2242,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(
-        tester
-            .widget<TabSectionFiltersChip>(find.byType(TabSectionFiltersChip))
-            .filtersActive,
+        tester.widget<DsPill>(find.byKey(tabSectionHeaderFiltersKey)).selected,
         isFalse,
       );
     },
@@ -2260,9 +2264,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(
-        tester
-            .widget<TabSectionFiltersChip>(find.byType(TabSectionFiltersChip))
-            .filtersActive,
+        tester.widget<DsPill>(find.byKey(tabSectionHeaderFiltersKey)).selected,
         isTrue,
       );
     },

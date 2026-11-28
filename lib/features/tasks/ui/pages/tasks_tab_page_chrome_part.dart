@@ -89,3 +89,42 @@ class _TaskListDensityToggle extends ConsumerWidget {
     );
   }
 }
+
+/// The task list's *Filters* entry, drawn as the [DsPill] its lane-mates
+/// (the Overdue / Due today views) are, so the three share one height and
+/// one label size. Selected while any clause narrows the list.
+class _TasksFiltersPill extends StatelessWidget {
+  const _TasksFiltersPill({required this.active, required this.onTap});
+
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: active,
+      label: context.messages.tasksFilterTitle,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: DsPill(
+          key: tabSectionHeaderFiltersKey,
+          variant: DsPillVariant.filled,
+          selected: active,
+          leading: Icon(
+            LottiIcons.filter,
+            // The due pills' glyph size, so the lane has one icon scale.
+            size: tokens.spacing.step4,
+            color: active
+                ? tokens.colors.interactive.enabled
+                : tokens.colors.text.mediumEmphasis,
+          ),
+          label: context.messages.designSystemTabHeaderFiltersLabel,
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+}

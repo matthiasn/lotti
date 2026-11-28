@@ -53,12 +53,12 @@ buckets; creation-date sort produces creation-day buckets.
 # The filter modal
 
 **Search keeps its row to itself.** Nothing sits in or beside a search field;
-the filter entry is a *Filters* `DesignSystemChip` (`TabSectionFiltersChip`)
-leading the chip lane, selected while any clause narrows the list.
-`TabSectionHeader` stacks the title row, the field and that chip for Projects,
-Logbook and Events; Tasks composes the same title row and chip itself, because
-its search field floats at the foot of the pane behind a glyph, and its chip
-shares a lane with the due views (below).
+the filter entry is a *Filters* control leading the chip lane, selected while
+any clause narrows the list. `TabSectionHeader` stacks the title row, the
+field and a *Filters* `DesignSystemChip` for Projects, Logbook and Events;
+Tasks composes the same title row itself, because its search field floats at
+the foot of the pane behind a glyph, and its *Filters* entry shares a lane
+with the due views (below).
 
 The Filters chip opens **one** adaptive `showDesignSystemFilterModal` route — a
 bottom sheet on compact layouts, a dialog on wide. The overview and its status,
@@ -435,9 +435,11 @@ moves between them rather than a timer:
   rail, one lane holding the *Filters* chip and the due-date smart views, and
   the active-filter chip row.
 
-The *Filters* chip is the `leading` of `TaskDueViewsStrip`, so it and the
-*Overdue* / *Due today* pills are one `Wrap`: on one line while they fit, the
-pills wrapping under the chip only when the pane is too narrow.
+*Filters* is the `leading` of `TaskDueViewsStrip`, so it and the *Overdue* /
+*Due today* pills are one `Wrap`: on one line while they fit, the pills
+wrapping under it only when the pane is too narrow. In this lane it is drawn
+as a `DsPill`, the component the due views are, so the three share one height
+and label size — a `DesignSystemChip` beside them is a visibly shorter pill.
 
 The lanes are the scroll view's first sliver, a `SliverFloatingHeader`: they
 leave with a downward scroll and come back with any upward one, 1:1 with the
