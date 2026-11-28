@@ -265,6 +265,17 @@ three-tone scale to one neutral. It stays a token-styled `Container`, taking
 `radii.m` and `decorative.level02` by hand. Reach for the section card when the
 grouping is structural; keep a container when the fill is information.
 
+**A section card's title sits `step4` under its top edge**, whatever sits
+beside it. A title row with no controls is the title under `step4` of
+padding; one carrying a button or menu is `DesignSystemSectionCard.titleRowHeight`
+tall — the title's `subtitle2` line with `step4` above and below — with its
+controls centred on that line and capped at that height. The line is measured
+at the reader's text scale, and a title that can wrap (the To-dos title while
+it is edited) takes the height as a floor, so a row grows rather than crops. Centring the title
+in a row as tall as its controls instead put it 8pt lower beside a 36pt
+button and 14pt lower beside a 48pt menu, so the To-dos, linked-tasks and
+pull-request cards on a task each headed at a different depth.
+
 **A short list read as one thing is a `DsRowsCard`**: its rows on one
 borderless `background.level02` card at `radii.l`, a `DesignSystemDivider`
 between each two and none outside. The card is a `Material`, so a row's ink

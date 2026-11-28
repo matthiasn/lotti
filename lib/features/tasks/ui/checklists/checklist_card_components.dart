@@ -1,5 +1,6 @@
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -59,6 +60,7 @@ class Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    final rowHeight = DesignSystemSectionCard.titleRowHeight(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,15 +75,19 @@ class Header extends StatelessWidget {
             // expanded (step3) and collapsed (step1) made the header row's
             // box jump by the difference the instant a toggle started, while
             // the strip below was still animating — the accordion header must
-            // stay pinned in the same spot regardless of state.
+            // stay pinned in the same spot regardless of state. No top inset:
+            // the section card's title-row height holds the title step4 under
+            // the card's edge, as on the linked-tasks and pull-request cards,
+            // with the chevron and menu centred on its line.
             padding: EdgeInsets.only(
               left: tokens.spacing.step5,
               right: tokens.spacing.step3,
-              top: tokens.spacing.step1,
               bottom: tokens.spacing.step3,
             ),
+            // A floor, not a fixed height: the title field it swaps to for
+            // editing may wrap and must grow the row rather than clip.
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: tokens.spacing.step8),
+              constraints: BoxConstraints(minHeight: rowHeight),
               child: Row(
                 children: [
                   Expanded(
@@ -111,18 +117,23 @@ class Header extends StatelessWidget {
                   ),
                   SizedBox(width: tokens.spacing.step3),
                   // Chevron — collapsed points right, expanded points down.
-                  AnimatedRotation(
-                    turns: isExpanded ? 0.0 : -0.25,
-                    duration: chevronDuration,
-                    child: IconButton(
-                      tooltip: isExpanded
-                          ? context.messages.checklistCollapseTooltip
-                          : context.messages.checklistExpandTooltip,
-                      onPressed: onToggleExpand,
-                      icon: Icon(
-                        LottiIcons.expand,
-                        size: 24,
-                        color: tokens.colors.text.lowEmphasis,
+                  // Capped at the row's floor, so a 48pt button cannot lift
+                  // the row and push the title below step4.
+                  SizedBox(
+                    height: rowHeight,
+                    child: AnimatedRotation(
+                      turns: isExpanded ? 0.0 : -0.25,
+                      duration: chevronDuration,
+                      child: IconButton(
+                        tooltip: isExpanded
+                            ? context.messages.checklistCollapseTooltip
+                            : context.messages.checklistExpandTooltip,
+                        onPressed: onToggleExpand,
+                        icon: Icon(
+                          LottiIcons.expand,
+                          size: 24,
+                          color: tokens.colors.text.lowEmphasis,
+                        ),
                       ),
                     ),
                   ),
@@ -131,10 +142,13 @@ class Header extends StatelessWidget {
                       onExportMarkdown != null ||
                       onShareMarkdown != null) ...[
                     SizedBox(width: tokens.spacing.step3),
-                    _HeaderMenu(
-                      onDelete: onDelete,
-                      onExportMarkdown: onExportMarkdown,
-                      onShareMarkdown: onShareMarkdown,
+                    SizedBox(
+                      height: rowHeight,
+                      child: _HeaderMenu(
+                        onDelete: onDelete,
+                        onExportMarkdown: onExportMarkdown,
+                        onShareMarkdown: onShareMarkdown,
+                      ),
                     ),
                   ],
                 ],
@@ -352,10 +366,10 @@ class _TitleText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: tokens.typography.styles.subtitle.subtitle1.copyWith(
+      // The heading style the linked-tasks and pull-request cards use, so
+      // the three titles share a line box and sit at the same depth.
+      style: tokens.typography.styles.subtitle.subtitle2.copyWith(
         color: tokens.colors.text.highEmphasis,
-        fontWeight: FontWeight.w600,
-        fontSize: 14,
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

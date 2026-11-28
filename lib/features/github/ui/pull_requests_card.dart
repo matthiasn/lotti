@@ -33,9 +33,9 @@ class PullRequestsCard extends StatelessWidget {
   }
 }
 
-/// [rows] inside a [PullRequestsCard], inset so each row's rounded hover
-/// fill floats inside the card's edge instead of running square into it,
-/// with a hairline between rows.
+/// [rows] inside a [PullRequestsCard], edge to edge with a hairline between
+/// them, as the linked-tasks card lays out its rows: a row's hover fill runs
+/// the card's full width, square, and covers the hairline beside it.
 class PullRequestRowList extends StatelessWidget {
   const PullRequestRowList({required this.rows, super.key});
 
@@ -43,29 +43,14 @@ class PullRequestRowList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: tokens.spacing.step2,
-        right: tokens.spacing.step2,
-        bottom: tokens.spacing.step2,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            // The linked-tasks card's separator, spanning the width a row's
-            // hover fill does; held a step off the rows so a fill's rounded
-            // corners never butt against it.
-            if (i > 0)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: tokens.spacing.step1),
-                child: const DesignSystemDivider(),
-              ),
-            rows[i],
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) const DesignSystemDivider(),
+          rows[i],
         ],
-      ),
+      ],
     );
   }
 }

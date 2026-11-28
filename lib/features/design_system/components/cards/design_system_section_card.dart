@@ -39,6 +39,22 @@ class DesignSystemSectionCard extends StatelessWidget {
     border: Border.all(color: tokens.colors.decorative.level01),
   );
 
+  /// The height of a section card's title row when it carries controls: the
+  /// title's line with `step4` above and below it, flush with the card's top.
+  ///
+  /// A row without controls is just the title under `step4` of padding; this
+  /// keeps the title at that same `step4` when a button or menu sits beside
+  /// it. Centred in a row of their own height, a 36pt button pushed the
+  /// title 8pt lower and a 48pt menu 14pt, so every card's heading sat at a
+  /// different depth. Controls are centred on the title's line and capped at
+  /// this height. The line is measured at the reader's text scale, so a
+  /// larger text size grows the row rather than cropping the title.
+  static double titleRowHeight(BuildContext context) =>
+      context.designTokens.spacing.step4 * 2 +
+      MediaQuery.textScalerOf(
+        context,
+      ).scale(context.designTokens.typography.lineHeight.subtitle2);
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;

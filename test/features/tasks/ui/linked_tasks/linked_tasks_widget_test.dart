@@ -429,6 +429,29 @@ void main() {
     );
 
     testWidgets(
+      'with links, the title sits step4 under the card edge, as it does on '
+      'the empty card: the Link button and menu beside it do not push it '
+      'down',
+      (tester) async {
+        await pumpWidget(
+          tester,
+          incoming: [],
+          outgoing: [buildTask(id: 'task-2', title: 'Linked task')],
+        );
+        expect(find.byType(LinkedTaskRow), findsOneWidget);
+
+        final card = tester.getRect(find.byType(DecoratedBox).first);
+        final title = tester.getRect(
+          find.byKey(const ValueKey('linked-tasks-card-title')),
+        );
+        final tokens = tester
+            .element(find.byType(LinkedTasksWidget))
+            .designTokens;
+        expect(title.top - card.top, tokens.spacing.step4);
+      },
+    );
+
+    testWidgets(
       'with no links it still renders a header carrying the link action — '
       'otherwise the feature has no reachable entry point at all',
       (tester) async {

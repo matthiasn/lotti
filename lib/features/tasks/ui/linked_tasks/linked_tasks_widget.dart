@@ -5,6 +5,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
@@ -304,11 +305,13 @@ class _LinkedTasksHeader extends ConsumerWidget {
       color: tokens.colors.text.highEmphasis,
     );
 
+    final hasControls = hasLinkedTasks || manageMode;
+
     // Quiet target: the header is a card title, not a button, so no hover
     // fill — the disclosure chevron brightens on hover/focus/press instead.
     return DsQuietInk(
       onTap: onToggleExpanded,
-      builder: (context, highlighted) => Padding(
+      builder: (context, highlighted) => Container(
         // Asymmetric, because what sits above and below the header is not
         // symmetric. Only this padding separates the title from the card's top
         // edge, while everything below it — an empty-state action, a section
@@ -322,11 +325,18 @@ class _LinkedTasksHeader extends ConsumerWidget {
         // step4 above and nothing below inverts that to 12pt / 10pt — the
         // title now sits nearest the thing it names, and its distance from the
         // card's top edge matches the Todos card above it on the same screen.
+        //
+        // With its controls the row is the card's title-row height instead,
+        // which holds the title at that same step4: centred in a row as tall
+        // as the 48pt menu, it sat 14pt lower than on the empty card.
         padding: EdgeInsets.only(
           left: tokens.spacing.step5,
           right: tokens.spacing.step5,
-          top: tokens.spacing.step4,
+          top: hasControls ? 0 : tokens.spacing.step4,
         ),
+        height: hasControls
+            ? DesignSystemSectionCard.titleRowHeight(context)
+            : null,
         child: LayoutBuilder(
           builder: (context, constraints) {
             // The action gives up its word before the card gives up its name.

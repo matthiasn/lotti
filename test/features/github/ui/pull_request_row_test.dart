@@ -8,6 +8,7 @@ import 'package:lotti/classes/github/pull_request_ref.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
+import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/github/api/github_client.dart';
 import 'package:lotti/features/github/domain/open_pull_request.dart';
 import 'package:lotti/features/github/domain/pull_request_summary.dart';
@@ -467,6 +468,20 @@ void main() {
       await tester.pump();
       await tester.pump();
     }
+
+    testWidgets(
+      'the hover fill is square, as on the linked-tasks rows, so it runs '
+      'into the card edge and over the hairline beside it',
+      (tester) async {
+        final entry = prEntry(clock: {'a': 1}, snapshot: prSnapshot());
+        await withClock(Clock.fixed(now), () => pump(tester, entry));
+
+        final item = tester.widget<DesignSystemListItem>(
+          find.byKey(ValueKey('pull-request-row-${entry.id}')),
+        );
+        expect(item.borderRadius, isNull);
+      },
+    );
 
     testWidgets(
       'Refresh from the menu shows its progress in the menu slot, and the '

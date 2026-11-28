@@ -74,6 +74,24 @@ void main() {
   group('ChecklistCard', () {
     // ── Expansion ────────────────────────────────────────────────────────────
 
+    testWidgets(
+      'the title sits step4 under the card edge, as on the linked-tasks and '
+      'pull-request cards, with the chevron and menu beside it',
+      (tester) async {
+        await _pump(tester, initiallyExpanded: true, onDelete: () {});
+
+        final card = tester.getRect(find.byType(ChecklistCard));
+        final title = tester.getRect(find.text('My Checklist'));
+        final tokens = tester.element(find.byType(ChecklistCard)).designTokens;
+        expect(title.top - card.top, tokens.spacing.step4);
+        expect(
+          title.height,
+          tokens.typography.lineHeight.subtitle2,
+          reason: 'the heading style the other two cards use',
+        );
+      },
+    );
+
     testWidgets('renders title and chevron in expanded state', (tester) async {
       await _pump(tester, initiallyExpanded: true);
 
@@ -542,6 +560,32 @@ void main() {
       // The add-item field is no longer a TitleTextField.
       expect(find.byType(TitleTextField), findsOneWidget);
     });
+
+    testWidgets(
+      'a title that wraps while being edited grows the header instead of '
+      'overflowing it',
+      (tester) async {
+        await _pump(tester, title: 'Editable', initiallyExpanded: true);
+        await tester.tap(find.text('Editable'));
+        await tester.pump();
+
+        await tester.enterText(
+          find.byType(TitleTextField),
+          List.filled(40, 'penguins waddle').join(' '),
+        );
+        await tester.pump();
+
+        final tokens = tester.element(find.byType(ChecklistCard)).designTokens;
+        final field = tester.getRect(find.byType(TitleTextField));
+        expect(
+          field.height,
+          greaterThan(
+            tokens.spacing.step4 * 2 + tokens.typography.lineHeight.subtitle2,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('onTitleSave is called when title edit is submitted', (
       tester,
