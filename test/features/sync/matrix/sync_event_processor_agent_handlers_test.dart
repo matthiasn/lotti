@@ -3467,6 +3467,43 @@ void main() {
           ).called(1);
         });
 
+        test('a link from no known host records no receipt', () async {
+          final proc = receiptProcessor();
+          final link = AgentLink.basic(
+            id: 'link-hostless',
+            fromId: 'agent-1',
+            toId: 'state-1',
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: const VectorClock({'host-A': 2}),
+          );
+          when(() => event.text).thenReturn(
+            encodeMessage(
+              SyncMessage.agentLink(
+                agentLink: link,
+                status: SyncEntryStatus.update,
+              ),
+            ),
+          );
+
+          await proc.process(envelope: event, journalDb: journalDb);
+
+          expect(
+            await device.repository.getLinkByIdIncludingDeleted(link.id),
+            link,
+          );
+          verifyNever(
+            () => mockSeqService.recordReceivedEntry(
+              entryId: any(named: 'entryId'),
+              vectorClock: any(named: 'vectorClock'),
+              originatingHostId: any(named: 'originatingHostId'),
+              coveredVectorClocks: any(named: 'coveredVectorClocks'),
+              payloadType: any(named: 'payloadType'),
+              jsonPath: any(named: 'jsonPath'),
+            ),
+          );
+        });
+
         test('a link without a vector clock records no receipt', () async {
           final proc = receiptProcessor();
           final link = AgentLink.basic(
@@ -5140,6 +5177,12 @@ void main() {
                       (s) => s.matchEntityIds,
                       'matchEntityIds',
                       {'task-42'},
+                    )
+                    .having((s) => s.id, 'id', 'agent-1_task_task-42')
+                    .having(
+                      (s) => s.deferPropagatedMatches,
+                      'deferPropagatedMatches',
+                      isFalse,
                     ),
               ),
             ),
