@@ -2747,20 +2747,32 @@ void main() {
     });
 
     testWidgets(
-      'the last task scrolls clear of the floating search field, at large '
-      'text too',
+      'the last task scrolls clear of the floating search field, also with '
+      'an activity island lifting the field above the launcher row',
       (tester) async {
         // A query keeps the field on screen through the drag.
+        fakeController = FakeJournalPageController(
+          longListState().copyWith(match: 'needle'),
+        );
         await tester.pumpWidget(
-          buildSubject(
-            state: longListState().copyWith(match: 'needle'),
-            mediaQueryData: const MediaQueryData(
-              size: Size(390, 844),
-              textScaler: TextScaler.linear(2),
+          makeTestableWidgetNoScroll(
+            // What the shell publishes while a timer floats above the bar.
+            const DesignSystemBottomNavigationOverlayHeight(
+              height: 120,
+              child: TasksTabPage(),
             ),
+            mediaQueryData: const MediaQueryData(size: Size(390, 844)),
+            overrides: withServiceOverrides(pageOverrides()),
           ),
         );
         await settleSearch(tester);
+        final context = tester.element(search);
+        expect(
+          844 - tester.getRect(search).bottom,
+          MobileNavigationLauncher.barHeight(context) +
+              120 +
+              context.designTokens.spacing.step2,
+        );
         expect(searchOpacity(tester), 1);
         await tester.drag(
           find.byType(CustomScrollView),
