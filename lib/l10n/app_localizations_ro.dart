@@ -18736,14 +18736,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get tasksCompactHeaderExpandHint => 'Afișați căutarea și filtrele';
-
-  @override
-  String tasksCompactSearchContext(String query) {
-    return '„$query”';
-  }
-
-  @override
   String get tasksDueViewDueToday => 'Scadente astăzi';
 
   @override

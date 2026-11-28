@@ -7661,8 +7661,6 @@
   "tasksAgentFilterNoAgent": "Ingen agent",
   "tasksAgentFilterTitle": "Agent",
   "tasksCompactFilterCount": "{count, plural, one {{count} filter} other {{count} filtre}}",
-  "tasksCompactHeaderExpandHint": "Vis søgning og filtre",
-  "tasksCompactSearchContext": "»{query}«",
   "tasksDueViewDueToday": "Forfalder i dag",
   "tasksDueViewOverdue": "Forfaldne",
   "tasksDueViewsSemantics": "Visninger efter forfaldsdato",

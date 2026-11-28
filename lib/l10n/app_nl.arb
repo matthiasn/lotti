@@ -7660,8 +7660,6 @@
   "tasksAgentFilterNoAgent": "Geen agent",
   "tasksAgentFilterTitle": "Agent",
   "tasksCompactFilterCount": "{count, plural, one {{count} filter} other {{count} filters}}",
-  "tasksCompactHeaderExpandHint": "Zoeken en filters tonen",
-  "tasksCompactSearchContext": "‘{query}’",
   "tasksDueViewDueToday": "Vervalt vandaag",
   "tasksDueViewOverdue": "Te laat",
   "tasksDueViewsSemantics": "Weergaven op vervaldatum",

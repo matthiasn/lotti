@@ -108,8 +108,7 @@ class TabSectionHeader extends StatelessWidget {
   final Widget? titleLeading;
   final FocusNode? searchFocusNode;
 
-  /// Optional inline suffix rendered after [title] — used by Tasks to show
-  /// "Tasks · {savedFilterName}" when a saved filter is active.
+  /// Optional inline suffix rendered after [title].
   final Widget? titleSuffix;
 
   /// Whether any list filter is currently narrowing the results.
@@ -122,93 +121,154 @@ class TabSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final isCompact = MediaQuery.sizeOf(context).width < 600;
-    final topPadding = isCompact
-        ? tokens.spacing.step5 + tokens.spacing.step2
-        : tokens.spacing.step3;
-    final highText = tokens.colors.text.highEmphasis;
-    final trailingBleed = tabHeaderTrailingBleed(tokens);
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TabSectionTitleRow(
+          title: title,
+          titleLeading: titleLeading,
+          titleTrailing: titleTrailing,
+          titleSuffix: titleSuffix,
+        ),
+        SizedBox(height: tokens.spacing.step5),
+        // The search field keeps the row to itself: nothing in or beside
+        // it takes its width.
+        DetailContentWidth(
+          endBleed: tabHeaderTrailingBleed(tokens),
+          child: DesignSystemSearch(
+            focusNode: searchFocusNode,
+            hintText: searchHint,
+            size: DesignSystemSearchSize.small,
+            initialText: query,
+            onChanged: onSearchChanged,
+            onClear: onSearchCleared,
+            onSearchPressed: onSearchPressed,
+          ),
+        ),
+        SizedBox(height: tokens.spacing.step3),
+        TabSectionFiltersChip(
+          filterTooltip: filterTooltip,
+          filtersActive: filtersActive,
+          onFilterPressed: onFilterPressed,
+        ),
+      ],
+    );
+  }
+}
+
+/// A tab header's title row: the title (with optional leading control and
+/// inline suffix) and the square trailing slot.
+///
+/// Sits `spacing.step3` (8 px) below the status bar on every width. Phones
+/// used to add 20 px here; with the title already centred in a 48 px row
+/// that left some 30 px of blank above the glyphs.
+class TabSectionTitleRow extends StatelessWidget {
+  const TabSectionTitleRow({
+    required this.title,
+    this.titleLeading,
+    this.titleTrailing,
+    this.titleSuffix,
+    super.key,
+  });
+
+  final String title;
+  final Widget? titleLeading;
+
+  /// The control in the row's square trailing slot — the tab pages pass the
+  /// notification bell. The slot keeps its size when empty.
+  final Widget? titleTrailing;
+
+  /// Optional inline suffix rendered after [title] — Tasks names what
+  /// narrows its list here ("Tasks · Errands").
+  final Widget? titleSuffix;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
     return Padding(
-      padding: EdgeInsets.only(top: topPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DetailContentWidth(
-            endBleed: trailingBleed,
-            child: Row(
-              children: [
-                if (titleLeading != null) ...[
-                  SizedBox.square(
-                    dimension: TapTargets.minimum,
-                    child: Center(child: titleLeading),
-                  ),
-                  SizedBox(width: tokens.spacing.step3),
-                ],
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tokens.typography.styles.heading.heading3
-                              .copyWith(color: highText),
-                        ),
+      padding: EdgeInsets.only(top: tokens.spacing.step3),
+      child: DetailContentWidth(
+        endBleed: tabHeaderTrailingBleed(tokens),
+        child: Row(
+          children: [
+            if (titleLeading != null) ...[
+              SizedBox.square(
+                dimension: TapTargets.minimum,
+                child: Center(child: titleLeading),
+              ),
+              SizedBox(width: tokens.spacing.step3),
+            ],
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tokens.typography.styles.heading.heading3.copyWith(
+                        color: tokens.colors.text.highEmphasis,
                       ),
-                      if (titleSuffix != null) ...[
-                        SizedBox(width: tokens.spacing.step3),
-                        Flexible(child: titleSuffix!),
-                      ],
-                    ],
+                    ),
                   ),
-                ),
-                // Both header rows terminate in the SAME square slot, so the
-                // bell and the funnel share one optical right edge instead of
-                // ending at whatever inset each control's own padding
-                // happens to produce.
-                SizedBox.square(
-                  dimension: TapTargets.minimum,
-                  child: Center(child: titleTrailing),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: tokens.spacing.step5),
-          // The search field keeps the row to itself: nothing in or beside
-          // it takes its width.
-          DetailContentWidth(
-            endBleed: trailingBleed,
-            child: DesignSystemSearch(
-              focusNode: searchFocusNode,
-              hintText: searchHint,
-              size: DesignSystemSearchSize.small,
-              initialText: query,
-              onChanged: onSearchChanged,
-              onClear: onSearchCleared,
-              onSearchPressed: onSearchPressed,
-            ),
-          ),
-          SizedBox(height: tokens.spacing.step3),
-          // The filter entry leads the chip lane under the field, selected
-          // while any filter narrows the list.
-          DetailContentWidth(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: DesignSystemChip(
-                key: tabSectionHeaderFiltersKey,
-                label: context.messages.designSystemTabHeaderFiltersLabel,
-                semanticsLabel: filterTooltip,
-                leadingIcon: LottiIcons.filter,
-                selected: filtersActive,
-                size: DesignSystemChipSize.compactPill,
-                onPressed: onFilterPressed,
+                  if (titleSuffix != null) ...[
+                    SizedBox(width: tokens.spacing.step3),
+                    Flexible(child: titleSuffix!),
+                  ],
+                ],
               ),
             ),
+            // Every header row terminates in the SAME square slot, so the
+            // trailing controls share one optical right edge instead of
+            // ending at whatever inset each control's own padding
+            // happens to produce.
+            SizedBox.square(
+              dimension: TapTargets.minimum,
+              child: Center(child: titleTrailing),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The *Filters* chip that leads a tab header's chip lane, selected while
+/// any filter narrows the list, with the lane's `spacing.step3` below it.
+class TabSectionFiltersChip extends StatelessWidget {
+  const TabSectionFiltersChip({
+    required this.filterTooltip,
+    required this.onFilterPressed,
+    this.filtersActive = false,
+    super.key,
+  });
+
+  final String filterTooltip;
+  final VoidCallback onFilterPressed;
+
+  /// Whether any list filter is currently narrowing the results: neutral at
+  /// rest, accent with a tonal fill while active — so an invisibly filtered
+  /// list can't masquerade as the full feed.
+  final bool filtersActive;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: context.designTokens.spacing.step3),
+      child: DetailContentWidth(
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: DesignSystemChip(
+            key: tabSectionHeaderFiltersKey,
+            label: context.messages.designSystemTabHeaderFiltersLabel,
+            semanticsLabel: filterTooltip,
+            leadingIcon: LottiIcons.filter,
+            selected: filtersActive,
+            size: DesignSystemChipSize.compactPill,
+            onPressed: onFilterPressed,
           ),
-          SizedBox(height: tokens.spacing.step3),
-        ],
+        ),
       ),
     );
   }

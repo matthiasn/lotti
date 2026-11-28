@@ -683,7 +683,11 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
                         padding: EdgeInsets.only(
                           left: context.designTokens.spacing.step5,
                           right: context.designTokens.spacing.step5,
-                          top: context.designTokens.spacing.step4,
+                          // spacing.step2 (4 px), down from step4 (12 px):
+                          // the header adds its own step2 and the crumb its
+                          // step1, so the breadcrumb sits 10 px under the
+                          // app bar instead of 18.
+                          top: context.designTokens.spacing.step2,
                         ),
                         child: TaskForm(
                           taskId: widget.taskId,

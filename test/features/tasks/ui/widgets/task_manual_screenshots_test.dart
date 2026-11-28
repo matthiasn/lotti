@@ -406,6 +406,8 @@ void main() {
     when(() => navService.desktopSelectedTaskId).thenReturn(selectedTaskId);
     when(() => navService.desktopTaskDetailStack).thenReturn(detailStack);
     when(() => navService.isDesktopMode).thenReturn(true);
+    when(() => navService.activeRouteChanges).thenReturn(selectedTaskId);
+    when(() => navService.activeRoute).thenReturn('/tasks');
     when(timeService.getStream).thenAnswer((_) => const Stream.empty());
     when(() => timeService.linkedFrom).thenReturn(null);
     when(
@@ -919,17 +921,7 @@ void main() {
           surface: const TasksRootPage(),
         );
 
-        // The collapsing header keeps both states in the tree at once, so the
-        // same filter icon exists twice: once in the expanded header a reader
-        // sees, once in the compact bar behind `IgnorePointer`. Scope to the
-        // expanded header and take no `.first` — an ambiguous finder here
-        // silently tapped the unhittable copy instead of failing.
-        await tester.tap(
-          find.descendant(
-            of: find.byType(TabSectionHeader),
-            matching: find.byIcon(LottiIcons.filter),
-          ),
-        );
+        await tester.tap(find.byKey(tabSectionHeaderFiltersKey));
         await settleFrames(tester, 6);
         final messages = AppLocalizations.of(
           tester.element(find.byType(TasksRootPage)),

@@ -790,6 +790,12 @@ match and **dropping an open-state signal to win a cosmetic match would be a bad
 trade**; and its *height* is content-driven, since it stacks a label above its
 value where a search field holds one line.
 
+That treatment is for a field **on a surface**. A search field that floats over
+scrolling content — the task list's, at the foot of its pane — passes
+`glass: true` instead: `DsGlassChipSurface` blurs the page behind it, the fill
+is `dsGlassCardFill` and the outline `dsGlassChipBorder`, the same glass the
+floating chips and cards wear. Radius and metrics are unchanged.
+
 **The two drifted apart precisely because nothing enforced the match.** The
 pairing is now pinned in `design_system_dropdown_test.dart`, which renders both in
 one tree and asserts fill, border and radius agree — against each other *and*

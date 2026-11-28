@@ -31,10 +31,9 @@ project, and relationships to other tasks.
   device.
 - **Finds the right tasks fast.** Filter by status, priority, label, category or
   project; sort by due date, priority or creation; search by text or by meaning.
-  In narrow panes — a phone, or a desktop split view's list pane — the
-  search-and-filter header folds into a slim bar while scrolling down the list
-  and returns on a deliberate scroll back up, so small screens show tasks
-  rather than chrome.
+  The search field floats as glass at the foot of the list, under the thumb
+  and always on screen; the filter lanes slide away with a scroll down and
+  come back with any scroll up, leaving just the title while reading.
 - **Shows what is burning first.** Above the list, on every layout, an
   *Overdue* and a *Due today* view each narrow whatever the list shows to just
   those open tasks, with their counts; a view with nothing in it is not shown.
@@ -47,7 +46,7 @@ project, and relationships to other tasks.
   Daily OS feature flag is enabled — the Tasks tab docks the Daily OS
   day-view column (planned vs recorded time for today) on its right edge —
   owned by `lib/features/daily_os_next/`, see its README.
-- **Reads at two densities.** A toggle below the search-and-filter row switches
+- **Reads at two densities.** A toggle below the filter lanes switches
   the list between full cards (time, category, status) and a terse title-only
   line per task. The choice persists across restarts
   (`state/task_list_density_controller.dart`) and is deliberately not part of

@@ -7011,8 +7011,6 @@
   "tasksAgentFilterNoAgent": "Sans agent",
   "tasksAgentFilterTitle": "Agent",
   "tasksCompactFilterCount": "{count, plural, one {{count} filtre} other {{count} filtres}}",
-  "tasksCompactHeaderExpandHint": "Afficher la recherche et les filtres",
-  "tasksCompactSearchContext": "« {query} »",
   "tasksDueViewDueToday": "Échéance aujourd’hui",
   "tasksDueViewOverdue": "En retard",
   "tasksDueViewsSemantics": "Vues par échéance",

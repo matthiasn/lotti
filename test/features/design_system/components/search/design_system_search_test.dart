@@ -1,6 +1,7 @@
 import 'dart:ui' show BoxHeightStyle, TextLeadingDistribution;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/search/design_system_search.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -10,6 +11,69 @@ import '../../../../widget_test_utils.dart';
 
 void main() {
   group('DesignSystemSearch', () {
+    for (final glass in [true, false]) {
+      testWidgets(
+        glass
+            ? 'glass: blurs the page behind a see-through fill and a glass '
+                  'hairline, clipped to the field radius'
+            : 'on a surface: the opaque wash and outline, no backdrop blur',
+        (tester) async {
+          await tester.pumpWidget(
+            makeTestableWidgetWithScaffold(
+              SizedBox(
+                width: 244,
+                child: DesignSystemSearch(
+                  hintText: 'Find entries',
+                  size: DesignSystemSearchSize.small,
+                  glass: glass,
+                ),
+              ),
+              theme: DesignSystemTheme.dark(),
+            ),
+          );
+
+          final search = find.byType(DesignSystemSearch);
+          final tokens = tester.element(search).designTokens;
+          final shell =
+              tester
+                      .widget<DecoratedBox>(
+                        find.byKey(const Key('design-system-search-shell')),
+                      )
+                      .decoration
+                  as BoxDecoration;
+          final blur = find.descendant(
+            of: search,
+            matching: find.byType(BackdropFilter),
+          );
+
+          if (!glass) {
+            expect(blur, findsNothing);
+            expect(shell.color, tokens.colors.surface.enabled);
+            expect(
+              shell.border,
+              Border.all(color: tokens.colors.decorative.level01),
+            );
+            return;
+          }
+          expect(blur, findsOneWidget);
+          expect(shell.color, dsGlassCardFill(tokens));
+          expect(shell.color!.a, lessThan(0.5));
+          expect(shell.border, dsGlassChipBorder(tokens));
+          expect(
+            tester
+                .widget<ClipRRect>(
+                  find.ancestor(of: blur, matching: find.byType(ClipRRect)),
+                )
+                .borderRadius,
+            BorderRadius.circular(tokens.radii.l),
+          );
+          // The field still types through the glass.
+          await tester.enterText(find.byType(TextField), 'Lotti');
+          expect(find.text('Lotti'), findsOneWidget);
+        },
+      );
+    }
+
     testWidgets(
       'labels the editable field and clear action for screen readers',
       (

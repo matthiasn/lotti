@@ -7018,8 +7018,6 @@
   "tasksAgentFilterNoAgent": "Bez agenta",
   "tasksAgentFilterTitle": "Agent",
   "tasksCompactFilterCount": "{count, plural, one {{count} filtr} few {{count} filtry} other {{count} filtrů}}",
-  "tasksCompactHeaderExpandHint": "Zobrazit hledání a filtry",
-  "tasksCompactSearchContext": "„{query}“",
   "tasksDueViewDueToday": "Dnes splatné",
   "tasksDueViewOverdue": "Po splatnosti",
   "tasksDueViewsSemantics": "Zobrazení podle termínu",

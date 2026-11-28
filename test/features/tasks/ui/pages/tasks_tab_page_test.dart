@@ -22,7 +22,7 @@ import 'package:lotti/features/design_system/components/chips/active_filter_chip
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
-import 'package:lotti/features/design_system/theme/breakpoints.dart';
+import 'package:lotti/features/design_system/components/search/design_system_search.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
 import 'package:lotti/features/journal/state/journal_page_scope.dart';
@@ -38,13 +38,13 @@ import 'package:lotti/features/tasks/state/task_due_views_provider.dart';
 import 'package:lotti/features/tasks/state/task_list_density_controller.dart';
 import 'package:lotti/features/tasks/ui/pages/tasks_tab_page.dart';
 import 'package:lotti/features/tasks/ui/saved_filters/mobile/saved_task_filter_rail.dart';
-import 'package:lotti/features/tasks/ui/widgets/collapsing_task_list_header.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_browse_list_item_rows.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_due_views_strip.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_list_states.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -474,10 +474,8 @@ void main() {
     expect(fakeRecents.noted, [(RecentSearchSurface.tasks, 'fish feeder')]);
     expect(fakeRecents.recorded, isEmpty);
 
-    // Scoped to the expanded header: the collapsed bar keeps an offstage
-    // search glyph of its own.
     Finder inHeader(IconData icon) => find.descendant(
-      of: find.byType(TabSectionHeader),
+      of: find.byType(DesignSystemSearch),
       matching: find.byIcon(icon),
     );
 
@@ -504,14 +502,7 @@ void main() {
     await tester.pump();
     expect(fakeController.searchStringCalls, contains('agentic'));
 
-    // The compact bar keeps an (offstage) filter icon of its own, so scope
-    // the tap to the expanded header's button.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(TabSectionHeader),
-        matching: find.byIcon(LottiIcons.filter),
-      ),
-    );
+    await tester.tap(find.byKey(tabSectionHeaderFiltersKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Filter tasks'), findsOneWidget);
@@ -643,7 +634,8 @@ void main() {
     expect(find.byType(TaskListSpinner), findsOneWidget);
   });
 
-  testWidgets('renders compact header padding at narrow width', (
+  testWidgets('the title sits one step3 under the status bar at phone '
+      'width, with no search field between it and the Filters chip', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -655,14 +647,23 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Header should still render at compact width (the collapsed bar keeps
-    // an offstage 'Tasks' title of its own, so scope to the visible header).
+    final titleRow = find.byType(TabSectionTitleRow);
+    final tokens = tester.element(titleRow).designTokens;
+    // The row is the 48 px slot plus its top inset — 8 px, where phones
+    // used to get 20.
+    expect(tester.getTopLeft(titleRow).dy, 0);
     expect(
-      find.descendant(
-        of: find.byType(TabSectionHeader),
-        matching: find.text('Tasks'),
-      ),
+      tester.getSize(titleRow).height,
+      TapTargets.minimum + tokens.spacing.step3,
+    );
+    expect(
+      find.descendant(of: titleRow, matching: find.text('Tasks')),
       findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.byKey(tabSectionHeaderFiltersKey)).dy -
+          tester.getBottomLeft(titleRow).dy,
+      tokens.spacing.step2,
     );
   });
 
@@ -882,7 +883,7 @@ void main() {
           findsNothing,
         );
         // The page itself is untouched — only the action moved.
-        expect(find.byType(TabSectionHeader), findsWidgets);
+        expect(find.byType(TabSectionTitleRow), findsOneWidget);
       },
     );
 
@@ -1194,7 +1195,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      final headerFinder = find.byType(TabSectionHeader);
+      final headerFinder = find.byType(TabSectionTitleRow);
       final refreshFinder = find.byType(RefreshIndicator);
       final scrollFinder = find.byType(CustomScrollView);
 
@@ -1684,15 +1685,6 @@ void main() {
       // The mobile rail collapses to nothing — no Filters button — and the old
       // "· {name}" header suffix is gone for good.
       expect(find.byKey(SavedTaskFilterRailKeys.savedButton), findsNothing);
-      // No "· {name}" suffix in the expanded header title (the collapsed
-      // compact bar legitimately uses a middot for its context run).
-      expect(
-        find.descendant(
-          of: find.byType(TabSectionHeader),
-          matching: find.textContaining('· '),
-        ),
-        findsNothing,
-      );
     });
 
     testWidgets('surfaces the active saved filter name in the rail', (
@@ -2242,7 +2234,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(
         tester
-            .widget<TabSectionHeader>(find.byType(TabSectionHeader))
+            .widget<TabSectionFiltersChip>(find.byType(TabSectionFiltersChip))
             .filtersActive,
         isFalse,
       );
@@ -2266,7 +2258,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(
         tester
-            .widget<TabSectionHeader>(find.byType(TabSectionHeader))
+            .widget<TabSectionFiltersChip>(find.byType(TabSectionFiltersChip))
             .filtersActive,
         isTrue,
       );
@@ -2280,12 +2272,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Pull the wired callbacks straight off the header to avoid
+      // Pull the wired callbacks straight off the field to avoid
       // flakiness from the search bar's internal show-clear-when-non-empty
       // state. Each callback should land in setSearchString.
-      tester.widget<TabSectionHeader>(find.byType(TabSectionHeader))
-        ..onSearchPressed('agentic')
-        ..onSearchCleared();
+      tester.widget<DesignSystemSearch>(find.byType(DesignSystemSearch))
+        ..onSearchPressed!('agentic')
+        ..onClear!();
       await tester.pump();
 
       expect(
@@ -2422,7 +2414,7 @@ void main() {
     },
   );
 
-  group('collapsing header', () {
+  group('floating filter lanes and glass search', () {
     late PagingController<int, JournalEntity> longListController;
 
     setUp(() {
@@ -2463,464 +2455,256 @@ void main() {
       );
     }
 
-    CrossFadeState crossFadeState(WidgetTester tester) => tester
-        .widget<AnimatedCrossFade>(
-          find.byKey(CollapsingTaskListHeaderKeys.root),
-        )
-        .crossFadeState;
+    Rect chipRect(WidgetTester tester) =>
+        tester.getRect(find.byKey(tabSectionHeaderFiltersKey));
+    double titleBottom(WidgetTester tester) =>
+        tester.getRect(find.byType(TabSectionTitleRow)).bottom;
+    Rect hairlineRect(WidgetTester tester) => tester.getRect(
+      find.descendant(
+        of: find.byType(PinnedHeaderSliver),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    double scrollOffset(WidgetTester tester) => tester
+        .widget<CustomScrollView>(find.byType(CustomScrollView))
+        .controller!
+        .offset;
 
-    Future<void> pumpCollapsed(WidgetTester tester) async {
-      await tester.pumpWidget(buildSubject(state: longListState()));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      await tester.drag(
-        find.byType(CustomScrollView),
-        const Offset(0, -400),
+    Future<void> pumpLongList(
+      WidgetTester tester, {
+      MediaQueryData? mediaQueryData,
+    }) async {
+      await tester.pumpWidget(
+        buildSubject(state: longListState(), mediaQueryData: mediaQueryData),
       );
-      // One pump to start the cross-fade, one to run it to completion.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    testWidgets('scrolling down collapses the header to the compact bar', (
-      tester,
-    ) async {
-      await pumpCollapsed(tester);
+    Future<void> scrollLanesAway(WidgetTester tester) async {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
 
-      expect(crossFadeState(tester), CrossFadeState.showSecond);
-      // The compact bar is a fraction of the expanded header's height, so
-      // the collapse reclaims real list space.
-      final compactHeight = tester
-          .getSize(find.byKey(CollapsingTaskListHeaderKeys.root))
-          .height;
-      expect(compactHeight, lessThan(64));
-    });
+    /// Drags the list back down by [reveal] px past the touch slop and
+    /// leaves the finger on the glass.
+    Future<TestGesture> dragBack(WidgetTester tester, double reveal) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(CustomScrollView)),
+      );
+      // The drag starts where the slop is crossed, so only the second move
+      // scrolls.
+      await gesture.moveBy(const Offset(0, kTouchSlop + 1));
+      await gesture.moveBy(Offset(0, reveal));
+      await tester.pump();
+      return gesture;
+    }
 
     testWidgets(
-      'mouse-wheel scrolling (PointerScrollEvent) collapses and restores '
-      'the header — the desktop input path, not just touch drags',
+      'scrolling down slides the lanes away under the title row, and the '
+      'seat hairline moves up to rest under the title',
       (tester) async {
-        await tester.pumpWidget(buildSubject(state: longListState()));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await pumpLongList(tester);
 
-        final center = tester.getCenter(find.byType(CustomScrollView));
-        final testPointer = TestPointer(1, PointerDeviceKind.mouse)
-          ..hover(center);
-        // Three wheel notches down.
-        for (var i = 0; i < 3; i++) {
-          await tester.sendEventToBinding(
-            testPointer.scroll(const Offset(0, 120)),
-          );
-          await tester.pump();
-        }
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(crossFadeState(tester), CrossFadeState.showSecond);
+        final restingTitleBottom = titleBottom(tester);
+        expect(chipRect(tester).top, greaterThanOrEqualTo(restingTitleBottom));
+        // At rest the hairline closes the lanes, below the chip.
+        expect(hairlineRect(tester).top, greaterThan(chipRect(tester).bottom));
 
-        // One deliberate notch up restores.
-        await tester.sendEventToBinding(
-          testPointer.scroll(const Offset(0, -120)),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(crossFadeState(tester), CrossFadeState.showFirst);
+        await scrollLanesAway(tester);
+
+        // The lanes are off stage: the viewport paints none of them …
+        expect(find.byKey(tabSectionHeaderFiltersKey), findsNothing);
+        // … the title row has not moved …
+        expect(titleBottom(tester), restingTitleBottom);
+        expect(find.text('Tasks').hitTestable(), findsOneWidget);
+        // … and the hairline now seats the title against the list.
+        expect(hairlineRect(tester).top, restingTitleBottom);
       },
     );
 
-    testWidgets('scrolling back up restores the full header', (tester) async {
-      await pumpCollapsed(tester);
-
-      await tester.drag(
-        find.byType(CustomScrollView),
-        const Offset(0, 100),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(crossFadeState(tester), CrossFadeState.showFirst);
-      expect(find.byType(TabSectionHeader), findsOneWidget);
-    });
-
-    testWidgets('typed search input survives a collapse/expand round trip', (
-      tester,
-    ) async {
-      await tester.pumpWidget(buildSubject(state: longListState()));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      await tester.enterText(find.byType(TextField), 'migration');
-      // Drop focus so the focus pin doesn't (correctly) block the collapse.
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pump();
-
-      await tester.drag(
-        find.byType(CustomScrollView),
-        const Offset(0, -400),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(crossFadeState(tester), CrossFadeState.showSecond);
-
-      await tester.drag(
-        find.byType(CustomScrollView),
-        const Offset(0, 100),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(crossFadeState(tester), CrossFadeState.showFirst);
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).controller?.text,
-        'migration',
-      );
-    });
-
-    testWidgets('compact search affordance re-expands and focuses the field', (
-      tester,
-    ) async {
-      await pumpCollapsed(tester);
-
-      await tester.tap(
-        find.byKey(CollapsingTaskListHeaderKeys.compactSearchButton),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(crossFadeState(tester), CrossFadeState.showFirst);
-      expect(
-        FocusManager.instance.primaryFocus?.debugLabel,
-        'tasks-search',
-      );
-    });
-
     testWidgets(
-      'an ad-hoc filtered collapsed header NAMES its narrowing — one '
-      'localized clause count in the title context, and nothing numeric on '
-      'the funnel to double-encode or collide with it',
+      'an upward scroll mid-list brings the lanes back with the finger, and '
+      'letting go half-way snaps them fully open over the list',
       (tester) async {
-        final filteredState = JournalPageState(
-          match: '',
-          showTasks: true,
-          pagingController: longListController,
-          taskStatuses: const ['OPEN', 'IN PROGRESS'],
-          selectedTaskStatuses: const {'OPEN'},
-          selectedCategoryIds: const {'cat-1'},
-          selectedPriorities: const {'P0'},
-          selectedEntryTypes: const ['Task'],
-          fullTextMatches: const <String>{},
-        );
-        await tester.pumpWidget(buildSubject(state: filteredState));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await pumpLongList(tester);
+        final restingChipTop = chipRect(tester).top;
+        await scrollLanesAway(tester);
 
-        await tester.drag(
-          find.byType(CustomScrollView),
-          const Offset(0, -400),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(crossFadeState(tester), CrossFadeState.showSecond);
-
-        // 1 status (deviating) + 1 category + 1 priority = 3 clauses.
+        final gesture = await dragBack(tester, 10);
+        // Scroll-linked: only as much of the lanes as the finger travelled.
+        expect(chipRect(tester).top, lessThan(restingChipTop));
+        expect(hairlineRect(tester).top, greaterThan(titleBottom(tester)));
         expect(
-          find.descendant(
-            of: find.byKey(CollapsingTaskListHeaderKeys.compactBar),
-            matching: find.textContaining('3 filters', findRichText: true),
-          ),
+          hairlineRect(tester).top - titleBottom(tester),
+          moreOrLessEquals(10, epsilon: 0.5),
+        );
+
+        final offsetAtRelease = scrollOffset(tester);
+        await gesture.up();
+        await tester.pump();
+        // Half-way through the 250 ms snap the lanes are still travelling.
+        await tester.pump(const Duration(milliseconds: 125));
+        expect(chipRect(tester).top, lessThan(restingChipTop));
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(chipRect(tester).top, restingChipTop);
+        expect(
+          find.byKey(tabSectionHeaderFiltersKey).hitTestable(),
           findsOneWidget,
         );
-        expect(
-          find.descendant(
-            of: find.byKey(CollapsingTaskListHeaderKeys.compactFilterButton),
-            matching: find.text('3'),
-          ),
-          findsNothing,
-        );
+        // Overlay snap: the list itself did not move to make room.
+        expect(scrollOffset(tester), offsetAtRelease);
+        expect(offsetAtRelease, greaterThan(300));
       },
     );
 
-    testWidgets('compact title tap re-expands the header', (tester) async {
-      await pumpCollapsed(tester);
-
-      await tester.tap(
-        find.byKey(CollapsingTaskListHeaderKeys.compactTitle),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(crossFadeState(tester), CrossFadeState.showFirst);
-    });
-
-    testWidgets('compact filter affordance opens the filter modal directly', (
+    testWidgets('with reduced motion the released lanes land at once', (
       tester,
     ) async {
-      await pumpCollapsed(tester);
+      await pumpLongList(
+        tester,
+        mediaQueryData: const MediaQueryData(
+          size: Size(390, 844),
+          disableAnimations: true,
+        ),
+      );
+      final restingChipTop = chipRect(tester).top;
+      await scrollLanesAway(tester);
 
-      await tester.tap(
-        find.byKey(CollapsingTaskListHeaderKeys.compactFilterButton),
+      final gesture = await dragBack(tester, 10);
+      expect(chipRect(tester).top, lessThan(restingChipTop));
+      await gesture.up();
+      await tester.pump();
+      await tester.pump();
+
+      expect(chipRect(tester).top, restingChipTop);
+    });
+
+    testWidgets(
+      'search is a glass field at the foot of the pane that stays put and '
+      'keeps its text while the list scrolls under it',
+      (tester) async {
+        await pumpLongList(
+          tester,
+          mediaQueryData: const MediaQueryData(size: Size(390, 844)),
+        );
+
+        final search = find.byType(DesignSystemSearch);
+        expect(tester.widget<DesignSystemSearch>(search).glass, isTrue);
+        expect(
+          find.descendant(of: search, matching: find.byType(BackdropFilter)),
+          findsOneWidget,
+        );
+        // Nothing of it remains in the header.
+        expect(
+          tester.getRect(search).top,
+          greaterThan(chipRect(tester).bottom),
+        );
+
+        // One step above the launcher's row.
+        final context = tester.element(search);
+        final resting = tester.getRect(search);
+        expect(
+          844 - resting.bottom,
+          DesignSystemBottomNavigationBar.occupiedHeight(context) +
+              context.designTokens.spacing.step2,
+        );
+
+        await tester.enterText(find.byType(TextField), 'needle');
+        await tester.pump();
+        await scrollLanesAway(tester);
+
+        expect(tester.getRect(search), resting);
+        expect(find.text('needle').hitTestable(), findsOneWidget);
+        expect(fakeController.searchStringCalls, contains('needle'));
+      },
+    );
+
+    testWidgets('on desktop the search sits one step above the Add-task '
+        'pill, with the row to itself', (tester) async {
+      await tester.pumpWidget(
+        buildSubject(state: longListState(), desktop: true),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Filter tasks'), findsOneWidget);
-      // Opening filters does not expand the header behind the sheet.
-      expect(crossFadeState(tester), CrossFadeState.showSecond);
+      final search = tester.getRect(find.byType(DesignSystemSearch));
+      final fab = tester.getRect(
+        find.byType(DesignSystemFloatingActionButton),
+      );
+      final tokens = tester
+          .element(find.byType(DesignSystemSearch))
+          .designTokens;
+      expect(fab.top - search.bottom, tokens.spacing.step3);
+      expect(search.right, greaterThan(fab.left));
     });
 
     testWidgets(
-      'dismissing the compact filter modal without changing the filter shape '
-      'leaves the header collapsed — the scroll position keeps its context',
+      'the last task scrolls clear of the floating search field',
       (tester) async {
-        await pumpCollapsed(tester);
-
-        await tester.tap(
-          find.byKey(CollapsingTaskListHeaderKeys.compactFilterButton),
+        await pumpLongList(
+          tester,
+          mediaQueryData: const MediaQueryData(size: Size(390, 844)),
         );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('Filter tasks'), findsOneWidget);
-
-        // Close it the way a back gesture would, with nothing changed.
-        tester.state<NavigatorState>(find.byType(Navigator).last).pop();
-        await tester.pumpAndSettle();
-
-        expect(find.text('Filter tasks'), findsNothing);
-        expect(crossFadeState(tester), CrossFadeState.showSecond);
-      },
-    );
-
-    testWidgets(
-      'a collapse releases the search field: a focused field scrolled off '
-      'screen would keep an invisible caret and swallow typing',
-      (tester) async {
-        await tester.pumpWidget(buildSubject(state: longListState()));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        await tester.tap(find.byType(TextField).first);
-        await tester.pump();
-        expect(
-          tester
-              .widget<TextField>(find.byType(TextField).first)
-              .focusNode
-              ?.hasFocus,
-          isTrue,
-        );
-
         await tester.drag(
           find.byType(CustomScrollView),
-          const Offset(0, -400),
+          const Offset(0, -20000),
         );
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 300));
 
-        expect(crossFadeState(tester), CrossFadeState.showSecond);
         expect(
-          tester
-              .widget<TextField>(find.byType(TextField).first)
-              .focusNode
-              ?.hasFocus,
-          isFalse,
+          tester.getRect(find.text('Scrollable task 19')).bottom,
+          lessThan(tester.getRect(find.byType(DesignSystemSearch)).top),
         );
       },
     );
 
-    testWidgets('a short list keeps the header expanded', (tester) async {
-      await tester.pumpWidget(buildSubject(state: state()));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+    Finder titleSuffix() => find.descendant(
+      of: find.byType(TabSectionTitleRow),
+      matching: find.textContaining('· '),
+    );
 
-      await tester.drag(
-        find.byType(CustomScrollView),
-        const Offset(0, -400),
+    testWidgets('the title counts ad-hoc clauses, and says nothing on an '
+        'unnarrowed list', (tester) async {
+      await pumpLongList(tester);
+      final messages = AppLocalizations.of(
+        tester.element(find.byType(TasksTabPage)),
+      )!;
+      final count = taskFilterNarrowingClauseCount(
+        liveTasksFilterFor(longListState()),
       );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      expect(count, greaterThan(0));
+      expect(
+        tester.widget<Text>(titleSuffix()).data,
+        '· ${messages.tasksCompactFilterCount(count)}',
+      );
+      // Still there with the lanes off screen — the reason it exists.
+      await scrollLanesAway(tester);
+      expect(titleSuffix().hitTestable(), findsOneWidget);
 
-      expect(crossFadeState(tester), CrossFadeState.showFirst);
-    });
-
-    testWidgets('desktop layout keeps the static header (no collapse)', (
-      tester,
-    ) async {
-      final selectedNotifier = ValueNotifier<String?>(null);
-      addTearDown(selectedNotifier.dispose);
-      when(
-        () => mockNavService.desktopSelectedTaskId,
-      ).thenReturn(selectedNotifier);
-
-      // The gate reads the real pane width via LayoutBuilder, so the
-      // desktop scenario needs a desktop-sized VIEW, not just a MediaQuery.
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
+      await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         buildSubject(
-          state: longListState(),
-          mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
+          state: JournalPageState(
+            match: '',
+            showTasks: true,
+            pagingController: longListController,
+            taskStatuses: const ['OPEN', 'IN PROGRESS'],
+            selectedTaskStatuses: defaultSelectedTaskStatuses,
+            selectedEntryTypes: const ['Task'],
+            fullTextMatches: const <String>{},
+          ),
         ),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(
-        find.byKey(CollapsingTaskListHeaderKeys.root),
-        findsNothing,
-      );
-      expect(find.byType(TabSectionHeader), findsOneWidget);
-
-      // Scrolling a static-header pane must not accumulate collapse state
-      // behind it: the search field is still on screen (so unfocusing it
-      // would be inexplicable), and a later narrowing would otherwise snap
-      // the header shut with no gesture from the user.
-      final searchField = tester.widget<TextField>(
-        find.byType(TextField).first,
-      );
-      searchField.focusNode?.requestFocus();
-      await tester.pump();
-
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(searchField.focusNode?.hasFocus, isTrue);
-      expect(find.byType(TabSectionHeader), findsOneWidget);
+      expect(titleSuffix(), findsNothing);
     });
 
     testWidgets(
-      'a narrow desktop split-view list pane collapses like a phone: the '
-      'gate is the pane width, not the window width',
-      (tester) async {
-        final selectedNotifier = ValueNotifier<String?>(null);
-        addTearDown(selectedNotifier.dispose);
-        when(
-          () => mockNavService.desktopSelectedTaskId,
-        ).thenReturn(selectedNotifier);
-
-        fakeController = FakeJournalPageController(longListState());
-        // A desktop-sized window (1280) hosting the page in a ~400px pane,
-        // exactly the split-view shape TasksRootPage produces.
-        await tester.pumpWidget(
-          makeTestableWidgetNoScroll(
-            const AppCommandHost(
-              handlers: {},
-              platform: TargetPlatform.windows,
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: SizedBox(
-                  width: 400,
-                  child: TasksTabPage(),
-                ),
-              ),
-            ),
-            mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
-            overrides: [
-              ...getItServiceOverrides(),
-              journalPageScopeProvider.overrideWithValue(true),
-              journalPageControllerProvider(
-                true,
-              ).overrideWith(() => fakeController),
-              taskAgentServiceProvider.overrideWithValue(
-                MockTaskAgentService(),
-              ),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(
-          find.byKey(CollapsingTaskListHeaderKeys.root),
-          findsOneWidget,
-        );
-
-        await tester.drag(
-          find.byType(CustomScrollView),
-          const Offset(0, -400),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(crossFadeState(tester), CrossFadeState.showSecond);
-      },
-    );
-
-    testWidgets(
-      'widening a collapsed pane into the static header clears the collapse, '
-      'so narrowing it again shows the expanded header',
-      (tester) async {
-        final selectedNotifier = ValueNotifier<String?>(null);
-        addTearDown(selectedNotifier.dispose);
-        when(
-          () => mockNavService.desktopSelectedTaskId,
-        ).thenReturn(selectedNotifier);
-        tester.view.physicalSize = const Size(1280, 800);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
-
-        final paneWidth = ValueNotifier<double>(400);
-        addTearDown(paneWidth.dispose);
-
-        fakeController = FakeJournalPageController(longListState());
-        await tester.pumpWidget(
-          makeTestableWidgetNoScroll(
-            AppCommandHost(
-              handlers: const {},
-              platform: TargetPlatform.windows,
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: ValueListenableBuilder<double>(
-                  valueListenable: paneWidth,
-                  builder: (context, width, child) =>
-                      SizedBox(width: width, child: child),
-                  child: const TasksTabPage(),
-                ),
-              ),
-            ),
-            mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
-            overrides: [
-              ...getItServiceOverrides(),
-              journalPageScopeProvider.overrideWithValue(true),
-              journalPageControllerProvider(
-                true,
-              ).overrideWith(() => fakeController),
-              taskAgentServiceProvider.overrideWithValue(
-                MockTaskAgentService(),
-              ),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        await tester.drag(
-          find.byType(CustomScrollView),
-          const Offset(0, -400),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(crossFadeState(tester), CrossFadeState.showSecond);
-
-        // Widen past the desktop breakpoint: the static header takes over.
-        paneWidth.value = kDesktopBreakpoint + 40;
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(find.byKey(CollapsingTaskListHeaderKeys.root), findsNothing);
-
-        // Narrow again without scrolling: no stale collapsed flag may spring
-        // the header shut on the user.
-        paneWidth.value = 400;
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(crossFadeState(tester), CrossFadeState.showFirst);
-      },
-    );
-
-    testWidgets(
-      'an active saved view collapses to its NAME, not a clause-count '
-      "badge, matching the expanded header's suppressed chip row",
+      'an active saved view puts its NAME in the title, not a clause count',
       (tester) async {
         fakeController = FakeJournalPageController(longListState());
         await tester.pumpWidget(
@@ -2962,30 +2746,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
-        await tester.drag(
-          find.byType(CustomScrollView),
-          const Offset(0, -400),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(crossFadeState(tester), CrossFadeState.showSecond);
-
-        // The saved view's name is the collapsed representation…
-        expect(
-          find.descendant(
-            of: find.byKey(CollapsingTaskListHeaderKeys.compactBar),
-            matching: find.textContaining('Deep Work', findRichText: true),
-          ),
-          findsOneWidget,
-        );
-        // …and nothing numeric competes with it on the funnel.
-        expect(
-          find.descendant(
-            of: find.byKey(CollapsingTaskListHeaderKeys.compactFilterButton),
-            matching: find.byType(Badge),
-          ),
-          findsNothing,
-        );
+        expect(tester.widget<Text>(titleSuffix()).data, '· Deep Work');
       },
     );
   });
@@ -2994,7 +2755,7 @@ void main() {
     const toggleKey = Key('tasks_list_density_toggle');
 
     testWidgets(
-      'rides the first section-header line, below the filter row',
+      'rides the first section-header line, below the filter lanes',
       (tester) async {
         await tester.pumpWidget(buildSubject(state: state()));
         await tester.pump();
@@ -3002,10 +2763,13 @@ void main() {
         final toggle = find.byKey(toggleKey);
         expect(toggle, findsOneWidget);
 
-        // Below the filter row: the toggle starts under the search field
-        // that anchors it…
-        final searchTop = tester.getTopLeft(find.byType(TextField).first).dy;
-        expect(tester.getTopLeft(toggle).dy, greaterThan(searchTop));
+        // Below the filter lanes: the toggle starts under the Filters chip…
+        expect(
+          tester.getTopLeft(toggle).dy,
+          greaterThan(
+            tester.getBottomLeft(find.byKey(tabSectionHeaderFiltersKey)).dy,
+          ),
+        );
 
         // …and shares the section-header line with the task count instead
         // of costing the header a row of its own.
