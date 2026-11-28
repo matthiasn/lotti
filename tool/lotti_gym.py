@@ -50,7 +50,6 @@ def atomic_json(path, value):
     temporary = path.with_name(path.name + ".tmp")
     # Connection credentials are excluded before manifests, checkpoints and
     # aggregate summaries reach this deliberate local artifact sink.
-    # codeql[py/clear-text-storage-sensitive-data]
     temporary.write_text(
         json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
@@ -1236,7 +1235,6 @@ def main(argv=None):
             cost_label = "Run spend so far" if summary["verdict"] == "incomplete" else "Run price"
             # These fields are validated numeric billing aggregates and public
             # request counts, so printing them cannot disclose provider content.
-            # codeql[py/clear-text-logging-sensitive-data]
             print(
                 f"{cost_label} (EUR equivalent): {cost['totalCostEur']}"
                 if cost["complete"] else

@@ -107,7 +107,6 @@ def record_history(root, record):
         temporary = root / "build/lotti_gym_history.jsonl.tmp"
         # history_record projects only public aggregate fields; its tests reject
         # private source fields before this deliberate checked-in ledger sink.
-        # codeql[py/clear-text-storage-sensitive-data]
         temporary.write_text("".join(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n" for row in rows))
         temporary.replace(path)
 
