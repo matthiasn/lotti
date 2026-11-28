@@ -327,6 +327,22 @@ void main() {
       expect(provider.policy, ResizeImagePolicy.fit);
     });
 
+    // Each axis rounds to the nearest pixel and is held to [1, 10000] on its
+    // own: one fraction below and one above a half, per axis.
+    for (final (bounds, width, height) in const [
+      (Size(12.4, 12.6), 12, 13),
+      (Size(12.6, 12.4), 13, 12),
+      (Size(0.2, 1000000000), 1, 10000),
+      (Size(1000000000, 0.2), 10000, 1),
+    ]) {
+      test('$bounds decodes at $width x $height', () {
+        final provider =
+            boundedFileImage('/p/a.jpg', bounds: bounds, devicePixelRatio: 1)
+                as ResizeImage;
+        expect((provider.width, provider.height), (width, height));
+      });
+    }
+
     // Zero and negative, on each axis: the guard is `<= 0`, not `== 0`.
     for (final bounds in const [
       Size(0, 96),

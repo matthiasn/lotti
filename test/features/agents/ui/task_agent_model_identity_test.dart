@@ -93,7 +93,34 @@ void main() {
     expect(data.presentation, TaskAgentIdentityPresentation.currentOnly);
     expect(data.currentRoute, route);
     expect(data.reportRoute, isNull);
+    expect(data.reportAttributionUnavailable, isFalse);
   });
+
+  test('without alwaysNameProvider the narrowest tier is the model alone', () {
+    expect(
+      inferenceRouteIdentityTiers(route, viaLabel: 'via').last,
+      route.modelName,
+    );
+  });
+
+  test(
+    'a blank publisher is left out rather than shown as an empty segment',
+    () {
+      final blank = InferenceRouteSnapshot(
+        providerModelId: route.providerModelId,
+        modelName: 'Custom Model',
+        publisherName: '   ',
+        servingProviderType: route.servingProviderType,
+        servingProviderName: 'OpenRouter',
+        runtimeSettings: const {},
+      );
+
+      expect(
+        formatInferenceRouteIdentity(blank, viaLabel: 'via'),
+        'Custom Model · via OpenRouter',
+      );
+    },
+  );
 
   test('equivalent report and setup collapse to one identity row', () {
     final data = TaskAgentModelIdentityViewData.fromResolution(

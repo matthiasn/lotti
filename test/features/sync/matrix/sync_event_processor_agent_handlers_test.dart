@@ -991,6 +991,66 @@ void main() {
       },
     );
 
+    test(
+      'an older-client rewrite keeps the budget and interval it does carry, '
+      'and takes the rest from the local row',
+      () async {
+        final local = makeTestIdentity(
+          id: 'agent-partial-rewrite',
+          agentId: 'agent-partial-rewrite',
+          config: const AgentConfig(
+            automaticUpdatesEnabled: false,
+            maxWakesPerDay: 3,
+            updateIntervalMinutes: 60,
+            inferenceSetup: AgentInferenceSetup(
+              mode: AgentInferenceSetupMode.disabled,
+              origin: AgentInferenceSetupOrigin.user,
+            ),
+          ),
+          updatedAt: DateTime(2024, 3, 15),
+        );
+        await device.repository.upsertEntity(local);
+        // Knows the budget and interval, not the newer setup fields.
+        final incoming = local.copyWith(
+          config: const AgentConfig(
+            maxWakesPerDay: 5,
+            updateIntervalMinutes: 120,
+          ),
+          updatedAt: DateTime(2024, 3, 16),
+        );
+
+        await receiveEntity(incoming);
+
+        final applied =
+            (await device.repository.getEntity(incoming.id))!
+                as AgentIdentityEntity;
+        expect(applied.config.maxWakesPerDay, 5);
+        expect(applied.config.updateIntervalMinutes, 120);
+        expect(applied.config.automaticUpdatesEnabled, isFalse);
+        expect(applied.config.inferenceSetup, local.config.inferenceSetup);
+      },
+    );
+
+    test('only task and project agents are overlaid: a goal agent rewrite is '
+        'applied as sent', () async {
+      final local = makeTestIdentity(
+        id: 'goal-rewrite',
+        agentId: 'goal-rewrite',
+        kind: 'goal_agent',
+        config: const AgentConfig(maxWakesPerDay: 3),
+        updatedAt: DateTime(2024, 3, 15),
+      );
+      await device.repository.upsertEntity(local);
+      final incoming = local.copyWith(
+        config: const AgentConfig(),
+        updatedAt: DateTime(2024, 3, 16),
+      );
+
+      await receiveEntity(incoming);
+
+      expect(await device.repository.getEntity(incoming.id), incoming);
+    });
+
     test('explicit incoming setup fields win over local values', () async {
       final local =
           AgentDomainEntity.agent(
@@ -2000,6 +2060,31 @@ void main() {
         expect(applied['agent-new']!.config, const AgentConfig());
       },
     );
+
+    test('an agent state is announced under its agent alone, not under the '
+        "agent's tasks — only reports refresh task views", () async {
+      await device.repository.upsertLink(
+        AgentLink.agentTask(
+          id: 'agent-task-link-state',
+          fromId: 'agent-1',
+          toId: 'task-1',
+          createdAt: DateTime(2024, 3, 15),
+          updatedAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+        ),
+      );
+
+      await receiveEntity(
+        makeTestState(id: 'state-announce', agentId: 'agent-1'),
+      );
+
+      verify(
+        () => updateNotifications.notify(
+          {'agent-1', 'AGENT_CHANGED'},
+          fromSync: true,
+        ),
+      ).called(1);
+    });
 
     test('processes agent report head entity', () async {
       final entity = AgentDomainEntity.agentReportHead(
@@ -3275,6 +3360,189 @@ void main() {
         );
       });
 
+      group('receipts', () {
+        SyncEventProcessor receiptProcessor() {
+          when(
+            () => mockSeqService.recordReceivedEntry(
+              entryId: any(named: 'entryId'),
+              vectorClock: any(named: 'vectorClock'),
+              originatingHostId: any(named: 'originatingHostId'),
+              coveredVectorClocks: any(named: 'coveredVectorClocks'),
+              payloadType: any(named: 'payloadType'),
+              jsonPath: any(named: 'jsonPath'),
+            ),
+          ).thenAnswer((_) async => []);
+          return SyncEventProcessor(
+            loggingService: loggingService,
+            updateNotifications: updateNotifications,
+            aiConfigRepository: aiConfigRepository,
+            savedTaskFiltersRepository: savedTaskFiltersRepository,
+            settingsDb: settingsDb,
+            journalEntityLoader: journalEntityLoader,
+            sequenceLogService: mockSeqService,
+          )..agentRepository = device.repository;
+        }
+
+        Future<void> forgetAgent(String id) async {
+          await device.repository.upsertEntity(
+            makeTestIdentity(id: id, agentId: id),
+          );
+          await device.repository.hardDeleteAgent(id);
+        }
+
+        test('an entity refused because its agent was deleted still records '
+            'its receipt, so backfill stops asking for it', () async {
+          await forgetAgent('agent-gone');
+          const vc = VectorClock({'host-A': 3});
+          final proc = receiptProcessor();
+          when(() => event.text).thenReturn(
+            encodeMessage(
+              SyncMessage.agentEntity(
+                agentEntity: makeTestState(
+                  id: 'state-gone',
+                  agentId: 'agent-gone',
+                  vectorClock: vc,
+                ),
+                status: SyncEntryStatus.update,
+                originatingHostId: 'host-A',
+              ),
+            ),
+          );
+
+          await proc.process(envelope: event, journalDb: journalDb);
+
+          expect(
+            await device.repository.getEntityIncludingDeleted('state-gone'),
+            isNull,
+          );
+          verify(
+            () => mockSeqService.recordReceivedEntry(
+              entryId: 'state-gone',
+              vectorClock: vc,
+              originatingHostId: 'host-A',
+              coveredVectorClocks: null,
+              payloadType: SyncSequencePayloadType.agentEntity,
+              jsonPath: any(named: 'jsonPath'),
+            ),
+          ).called(1);
+        });
+
+        test('a link refused because its agent was deleted still records '
+            'its receipt', () async {
+          await forgetAgent('agent-gone');
+          const vc = VectorClock({'host-A': 4});
+          final proc = receiptProcessor();
+          when(() => event.text).thenReturn(
+            encodeMessage(
+              SyncMessage.agentLink(
+                agentLink: AgentLink.agentTask(
+                  id: 'link-gone',
+                  fromId: 'agent-gone',
+                  toId: 'task-1',
+                  createdAt: DateTime(2024, 3, 15),
+                  updatedAt: DateTime(2024, 3, 15),
+                  vectorClock: vc,
+                ),
+                status: SyncEntryStatus.update,
+                originatingHostId: 'host-A',
+              ),
+            ),
+          );
+
+          await proc.process(envelope: event, journalDb: journalDb);
+
+          expect(
+            await device.repository.getLinkByIdIncludingDeleted('link-gone'),
+            isNull,
+          );
+          verify(
+            () => mockSeqService.recordReceivedEntry(
+              entryId: 'link-gone',
+              vectorClock: vc,
+              originatingHostId: 'host-A',
+              coveredVectorClocks: null,
+              payloadType: SyncSequencePayloadType.agentLink,
+              jsonPath: any(named: 'jsonPath'),
+            ),
+          ).called(1);
+        });
+
+        test('a link from no known host records no receipt', () async {
+          final proc = receiptProcessor();
+          final link = AgentLink.basic(
+            id: 'link-hostless',
+            fromId: 'agent-1',
+            toId: 'state-1',
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: const VectorClock({'host-A': 2}),
+          );
+          when(() => event.text).thenReturn(
+            encodeMessage(
+              SyncMessage.agentLink(
+                agentLink: link,
+                status: SyncEntryStatus.update,
+              ),
+            ),
+          );
+
+          await proc.process(envelope: event, journalDb: journalDb);
+
+          expect(
+            await device.repository.getLinkByIdIncludingDeleted(link.id),
+            link,
+          );
+          verifyNever(
+            () => mockSeqService.recordReceivedEntry(
+              entryId: any(named: 'entryId'),
+              vectorClock: any(named: 'vectorClock'),
+              originatingHostId: any(named: 'originatingHostId'),
+              coveredVectorClocks: any(named: 'coveredVectorClocks'),
+              payloadType: any(named: 'payloadType'),
+              jsonPath: any(named: 'jsonPath'),
+            ),
+          );
+        });
+
+        test('a link without a vector clock records no receipt', () async {
+          final proc = receiptProcessor();
+          final link = AgentLink.basic(
+            id: 'link-unclocked',
+            fromId: 'agent-1',
+            toId: 'state-1',
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+          );
+          when(() => event.text).thenReturn(
+            encodeMessage(
+              SyncMessage.agentLink(
+                agentLink: link,
+                status: SyncEntryStatus.update,
+                originatingHostId: 'host-A',
+              ),
+            ),
+          );
+
+          await proc.process(envelope: event, journalDb: journalDb);
+
+          expect(
+            await device.repository.getLinkByIdIncludingDeleted(link.id),
+            link,
+          );
+          verifyNever(
+            () => mockSeqService.recordReceivedEntry(
+              entryId: any(named: 'entryId'),
+              vectorClock: any(named: 'vectorClock'),
+              originatingHostId: any(named: 'originatingHostId'),
+              coveredVectorClocks: any(named: 'coveredVectorClocks'),
+              payloadType: any(named: 'payloadType'),
+              jsonPath: any(named: 'jsonPath'),
+            ),
+          );
+        });
+      });
+
       test('skips sequence log when originatingHostId is null', () async {
         const vc = VectorClock({'host-A': 10});
         final entity = AgentDomainEntity.agent(
@@ -3940,17 +4208,63 @@ void main() {
         verifyNever(
           () => mockOrchestrator.disableAutomaticUpdatesRuntime(any()),
         );
-        verify(
-          () => mockOrchestrator.addSubscription(
-            any(
-              that: isA<AgentSubscription>().having(
-                (s) => s.agentId,
-                'agentId',
-                'agent-active',
-              ),
+        final subscription =
+            verify(
+                  () => mockOrchestrator.addSubscription(captureAny()),
+                ).captured.single
+                as AgentSubscription;
+        expect(subscription.id, 'agent-active_task_task-42');
+        expect(subscription.agentId, 'agent-active');
+        expect(subscription.matchEntityIds, {'task-42'});
+        expect(subscription.deferPropagatedMatches, isFalse);
+      });
+
+      test('an active task agent whose inference is off loses its '
+          'subscriptions and automation, but is not halted', () async {
+        final entity = makeTestIdentity(
+          id: 'agent-off',
+          agentId: 'agent-off',
+          config: const AgentConfig(
+            inferenceSetup: AgentInferenceSetup(
+              mode: AgentInferenceSetupMode.disabled,
+              origin: AgentInferenceSetupOrigin.user,
             ),
           ),
+        );
+
+        await receiveEntity(entity);
+
+        verify(
+          () => mockOrchestrator.removeSubscriptions('agent-off'),
         ).called(1);
+        verify(
+          () => mockOrchestrator.disableAutomaticUpdatesRuntime('agent-off'),
+        ).called(1);
+        verifyNever(() => mockOrchestrator.haltAgent(any()));
+      });
+
+      test('a written entity that is not an agent state cancels no pending '
+          'automatic wakes', () async {
+        when(
+          () => mockOrchestrator.cancelPendingAutomaticWakes(any()),
+        ).thenReturn(null);
+
+        await receiveEntity(
+          AgentDomainEntity.agentReportHead(
+            id: 'head-no-cancel',
+            agentId: 'agent-1',
+            scope: 'current',
+            reportId: 'report-1',
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+          ),
+        );
+
+        expect(
+          await device.repository.getEntity('head-no-cancel'),
+          isNotNull,
+        );
+        verifyNever(() => mockOrchestrator.cancelPendingAutomaticWakes(any()));
       });
 
       test('a retried identity whose first apply committed still restores '
@@ -4863,6 +5177,12 @@ void main() {
                       (s) => s.matchEntityIds,
                       'matchEntityIds',
                       {'task-42'},
+                    )
+                    .having((s) => s.id, 'id', 'agent-1_task_task-42')
+                    .having(
+                      (s) => s.deferPropagatedMatches,
+                      'deferPropagatedMatches',
+                      isFalse,
                     ),
               ),
             ),
@@ -5644,6 +5964,44 @@ void main() {
         expect(file.existsSync(), isFalse);
       });
 
+      test('a link about an agent this device deleted is refused, and the '
+          'JSON it brought is removed', () async {
+        await device.repository.upsertEntity(
+          makeTestIdentity(id: 'agent-gone', agentId: 'agent-gone'),
+        );
+        await device.repository.hardDeleteAgent('agent-gone');
+        final link = AgentLink.agentTask(
+          id: 'link-gone-file',
+          fromId: 'agent-gone',
+          toId: 'task-1',
+          createdAt: DateTime(2024, 3, 15),
+          updatedAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+        );
+        const relativePath = '/agent_links/link-gone-file.json';
+        final file = File(
+          path.join(tempDir.path, stripLeadingSlashes(relativePath)),
+        );
+        file.parent.createSync(recursive: true);
+        file.writeAsStringSync(jsonEncode(link.toJson()));
+        when(() => event.text).thenReturn(
+          encodeMessage(
+            const SyncMessage.agentLink(
+              status: SyncEntryStatus.update,
+              jsonPath: relativePath,
+            ),
+          ),
+        );
+
+        await processor.process(envelope: event, journalDb: journalDb);
+
+        expect(
+          await device.repository.getLinkByIdIncludingDeleted(link.id),
+          isNull,
+        );
+        expect(file.existsSync(), isFalse);
+      });
+
       test(
         'a JSON file that cannot be removed is logged, and the write is '
         'still refused',
@@ -6394,6 +6752,15 @@ void main() {
               ),
             ).called(1);
             verify(linkDescriptorEvent.downloadAndDecryptAttachment).called(1);
+            expect(
+              File(
+                path.join(tempDir.path, 'agent_links', 'link-desc.json'),
+              ).existsSync(),
+              isFalse,
+              reason:
+                  'an exact attachment is applied from its descriptor and '
+                  'never written to disk, where a later envelope would read it',
+            );
           },
         );
 

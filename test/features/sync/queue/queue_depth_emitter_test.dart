@@ -178,6 +178,58 @@ void main() {
     });
   });
 
+  group('emission lifecycle', () {
+    test('each finished emission lets the next schedule emit', () {
+      fakeAsync((async) {
+        final bench = _EmitterBench(initial: _stats(total: 1));
+
+        bench.emitter.schedule();
+        async.flushMicrotasks();
+        bench.current = _stats(total: 5);
+        bench.emitter.schedule();
+        async.flushMicrotasks();
+
+        expect(bench.emissions.map((s) => s.total), [1, 5]);
+        unawaited(bench.close());
+        async.flushMicrotasks();
+      });
+    });
+
+    test('a schedule after a finished hold emits at once', () {
+      fakeAsync((async) {
+        final bench = _EmitterBench(initial: _stats(total: 3));
+
+        unawaited(bench.emitter.holdDuring(() async {}));
+        async.flushMicrotasks();
+        bench.emitter.schedule();
+        async.flushMicrotasks();
+
+        expect(bench.emissions.single.total, 3);
+        unawaited(bench.close());
+        async.flushMicrotasks();
+      });
+    });
+
+    test('disposing inside a hold loads no stats when the hold ends', () {
+      fakeAsync((async) {
+        final bench = _EmitterBench();
+
+        unawaited(
+          bench.emitter.holdDuring(() async {
+            bench.emitter.schedule();
+            await bench.emitter.dispose();
+          }),
+        );
+        async.flushMicrotasks();
+
+        expect(bench.loadCalls, 0);
+        expect(bench.emissions, isEmpty);
+        unawaited(bench.subscription.cancel());
+        async.flushMicrotasks();
+      });
+    });
+  });
+
   group('holdDuring', () {
     test(
       'holds back schedules inside the body and fires exactly one '
