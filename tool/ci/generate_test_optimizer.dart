@@ -9,9 +9,15 @@ const _outputRelativePath = 'test/.test_optimizer.dart';
 const testTargetsRelativePath = 'test/.test_targets.json';
 
 /// Generates a stable bundle containing only the selected shard’s test files.
+///
+/// With [includedSuiteTags] (a run selecting tests by tag), a suite is left out
+/// when neither it nor any file it reaches through relative imports, exports
+/// and parts under `test/` mentions one of those tags: such a suite cannot
+/// declare a test with the tag, so compiling it would only slow the run.
 Future<File> generateTestOptimizer({
   required String packageRoot,
   Set<String> excludedSuiteTags = const {},
+  Set<String> includedSuiteTags = const {},
   int totalShards = 1,
   int shardIndex = 0,
 }) async {
@@ -29,6 +35,7 @@ Future<File> generateTestOptimizer({
   final testPaths = <String>[];
   final standalonePaths = <String>[];
   final sizes = <String, int>{};
+  final mentions = _TagMentions(testDirectory.path, includedSuiteTags);
   for (final entity in testDirectory.listSync(recursive: true)) {
     if (entity is! File || !entity.path.endsWith('_test.dart')) continue;
     final contents = await entity.readAsString();
@@ -41,6 +48,9 @@ Future<File> generateTestOptimizer({
     if (libraries.any(
       (directive) => _isExcluded(directive, excludedSuiteTags),
     )) {
+      continue;
+    }
+    if (includedSuiteTags.isNotEmpty && !mentions.reach(entity.path)) {
       continue;
     }
     final relative = path
@@ -85,6 +95,49 @@ Future<File> generateTestOptimizer({
     jsonEncode([_outputRelativePath, ...standalonePaths]),
   );
   return output;
+}
+
+/// Which files under the test directory contain one of the tags as text, or
+/// reach such a file through relative imports, exports and parts.
+///
+/// Text, not a parsed tag: a mention in a comment keeps a suite in, which costs
+/// a compilation but never a test. Package imports lead into `lib/`, which
+/// declares no tests, and are not followed. Every file is read once, and the
+/// answer is the set of files that reach a mention, walked backwards from the
+/// mentions so a cycle cannot hide one.
+class _TagMentions {
+  _TagMentions(String testRoot, Set<String> tags) {
+    if (tags.isEmpty) return;
+    final importers = <String, Set<String>>{};
+    final pending = <String>[];
+    for (final entity in Directory(testRoot).listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final file = path.normalize(entity.path);
+      final contents = entity.readAsStringSync();
+      if (tags.any(contents.contains)) pending.add(file);
+      for (final match in _directive.allMatches(contents)) {
+        final uri = match.group(2)!;
+        if (uri.contains(':')) continue;
+        final target = path.normalize(path.join(path.dirname(file), uri));
+        if (!path.isWithin(testRoot, target)) continue;
+        importers.putIfAbsent(target, () => <String>{}).add(file);
+      }
+    }
+    while (pending.isNotEmpty) {
+      final file = pending.removeLast();
+      if (!_reaching.add(file)) continue;
+      pending.addAll(importers[file] ?? const <String>{});
+    }
+  }
+
+  static final _directive = RegExp(
+    r'''^\s*(?:import|export|part)\s+(['"])(.+?)\1''',
+    multiLine: true,
+  );
+
+  final _reaching = <String>{};
+
+  bool reach(String file) => _reaching.contains(path.normalize(file));
 }
 
 // Only inherited literal tags can prove that every test is excluded. Unknown

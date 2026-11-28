@@ -28,19 +28,26 @@ void main() {
       },
     );
   }
-  for (final (arguments, excluded, status) in [
-    (['--exclude-tags', 'glados || performance', '--no-pub'], true, 0),
-    (['--exclude-tags= performance || eval-live '], true, 17),
-    (['--exclude-tags', 'glados', '--exclude-tags=performance'], true, 0),
-    (['--tags', 'performance'], false, 0),
-    (['--tags=glados'], false, 0),
-    (['--total-shards=1', '--shard-index=0'], false, 0),
-    (['--total-shards', '1', '--shard-index', '0'], false, 0),
-    (['--exclude-tags', 'performance && slow'], false, 0),
-    (['--exclude-tags', '!slow'], false, 0),
-    (['--exclude-tags', '(performance || slow)'], false, 0),
-    (['--exclude-tags'], false, 17),
-    (['--', '--exclude-tags=performance'], false, 17),
+  const both = ['test/mixed_test.dart', 'test/tagged_test.dart'];
+  const mixed = ['test/mixed_test.dart'];
+  for (final (arguments, standalone, status) in [
+    (['--exclude-tags', 'glados || performance', '--no-pub'], mixed, 0),
+    (['--exclude-tags= performance || eval-live '], mixed, 17),
+    (['--exclude-tags', 'glados', '--exclude-tags=performance'], mixed, 0),
+    // A selected tag compiles only suites that mention it.
+    (['--tags', 'performance'], ['test/tagged_test.dart'], 0),
+    (['--tags=glados'], mixed, 0),
+    (['--tags', 'glados || performance'], both, 0),
+    // Flutter requires every --tags given; and only disjunctions are safe.
+    (['--tags', 'glados', '--tags', 'performance'], both, 0),
+    (['--tags', 'glados && performance'], both, 0),
+    (['--total-shards=1', '--shard-index=0'], both, 0),
+    (['--total-shards', '1', '--shard-index', '0'], both, 0),
+    (['--exclude-tags', 'performance && slow'], both, 0),
+    (['--exclude-tags', '!slow'], both, 0),
+    (['--exclude-tags', '(performance || slow)'], both, 0),
+    (['--exclude-tags'], both, 17),
+    (['--', '--exclude-tags=performance'], both, 17),
   ]) {
     test(
       'selects suites for $arguments and preserves exit status $status',
@@ -81,8 +88,7 @@ exit $status
             'test',
             if (!arguments.first.startsWith('--total-shards')) ...arguments,
             'test/.test_optimizer.dart',
-            'test/mixed_test.dart',
-            if (!excluded) 'test/tagged_test.dart',
+            ...standalone,
           ],
         );
         expect(

@@ -16,7 +16,8 @@ Future<int> runTestSuites(
   final preparation = Stopwatch()..start();
   await generateTestOptimizer(
     packageRoot: packageRoot,
-    excludedSuiteTags: _excludedSuiteTags(arguments),
+    excludedSuiteTags: _suiteTags(arguments, '--exclude-tags'),
+    includedSuiteTags: _suiteTags(arguments, '--tags'),
     totalShards: selection.total,
     shardIndex: selection.index,
   );
@@ -81,27 +82,30 @@ Future<int> runTestSuites(
   );
 }
 
-// Positive disjunctions are safe to apply before discovering child-test tags:
-// adding tags cannot make them false. Leave all other expressions to Flutter.
-Set<String> _excludedSuiteTags(List<String> arguments) {
-  final tags = <String>{};
-  final disjunction = RegExp(
-    r'^[a-zA-Z_][a-zA-Z0-9_-]*(\s*\|\|\s*[a-zA-Z_][a-zA-Z0-9_-]*)*$',
-  );
+// Positive disjunctions are safe to apply before discovering child-test tags.
+// Excluded: adding tags cannot make them false. Included: a suite with no
+// mention of any of them cannot hold a matching test. Leave every other
+// expression to Flutter, and an include given twice too: Flutter requires both.
+Set<String> _suiteTags(List<String> arguments, String flag) {
+  final expressions = <String>[];
   for (var index = 0; index < arguments.length; index++) {
     final argument = arguments[index];
     if (argument == '--') break;
-    String? expression;
-    if (argument.startsWith('--exclude-tags=')) {
-      expression = argument.substring('--exclude-tags='.length);
-    } else if (argument == '--exclude-tags' && index + 1 < arguments.length) {
-      expression = arguments[++index];
-    }
-    if (expression != null && disjunction.hasMatch(expression.trim())) {
-      tags.addAll(expression.split('||').map((tag) => tag.trim()));
+    if (argument.startsWith('$flag=')) {
+      expressions.add(argument.substring(flag.length + 1));
+    } else if (argument == flag && index + 1 < arguments.length) {
+      expressions.add(arguments[++index]);
     }
   }
-  return tags;
+  final disjunction = RegExp(
+    r'^[a-zA-Z_][a-zA-Z0-9_-]*(\s*\|\|\s*[a-zA-Z_][a-zA-Z0-9_-]*)*$',
+  );
+  if (flag == '--tags' && expressions.length != 1) return const {};
+  return {
+    for (final expression in expressions)
+      if (disjunction.hasMatch(expression.trim()))
+        ...expression.split('||').map((tag) => tag.trim()),
+  };
 }
 
 /// Runs with the Flutter SDK containing the Dart executable that launched us.
