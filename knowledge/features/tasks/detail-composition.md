@@ -622,8 +622,8 @@ three region-adapter modes over one `ViewportStableScrollController`:
 | Adapter | Behaviour |
 |---------|-----------|
 | `ViewportStableAnimatedSize` | Animates generated entry text and nested AI-response height, arming only when the region is fully above the viewport |
-| `ViewportStableSizeReporter` | No motion — used by the header band and the AI card band while a suggestion-resolution hold is armed, because their content already owns its own animations. Whichever edge the page pins lies *below* both bands, so their deltas are absorbed unconditionally |
-| `ViewportStableSizeReporter(offscreenOnly: true)` | Wraps the checklist, linked-tasks, pull-request and documents bands, reporting only while the page armed the hold with `includeOffscreenRegions` — i.e. while the card is fully above the viewport and `_belowCardAnchor` pins the linked-entries seam. While the card is visible, a checklist or linked task growing *below* it is the visible reflow — new content appearing, only what lies under it moving |
+| `ViewportStableSizeReporter` | No motion — used by the header band and the AI card band, because their content already owns its own animations. **Fully above the viewport, it absorbs every height change by itself, with no hold armed.** Still in view, it reports only while a suggestion-resolution hold is armed; whichever edge the page pins lies *below* both bands, so their deltas are then absorbed unconditionally |
+| `ViewportStableSizeReporter(offscreenOnly: true)` | Wraps the checklist, linked-tasks, pull-request and documents bands, absorbing by itself once the band is fully above the viewport, and while still in view reporting only while the page armed the hold with `includeOffscreenRegions` — i.e. while the card is fully above the viewport and `_belowCardAnchor` pins the linked-entries seam. While the card is visible, a checklist or linked task growing *below* it is the visible reflow — new content appearing, only what lies under it moving |
 
 The animated adapter measures its bottom edge in the containing viewport's own
 coordinate space. It does not traverse route transforms above that viewport:
@@ -633,10 +633,22 @@ region. Measuring globally at that point asserts before the route can lay out.
 Detached or unsized regions/viewports do not arm a hold; subsequent off-screen
 resizes retain the usual pre-paint correction.
 
-The offscreen-only reporters **deliberately do not compute the offscreen
-predicate themselves**: the page has to pick a matching `ScrollAnchor` from the
-same answer, and two mechanisms deciding independently would disagree over the
-padding between their reference points and then fight each frame.
+**A band nobody can see never moves the page.** Each reporter measures its own
+bottom edge when a relayout is requested and, if the band sits fully above the
+viewport, takes the delta out of the scroll offset in that same layout pass.
+That does not depend on the page having heard about the cause. It used to: the
+page armed a timed hold when the open-proposal *count* changed, so a summary
+rewritten by an agent wake, an unmet-request callout or the history band
+resized the card with nothing armed, and the single box sliver shoved
+everything under it (2026-11-28).
+
+For a band still **in view** the reporters deliberately do not decide for
+themselves: there the page has to pick a matching `ScrollAnchor` from the same
+answer, and two mechanisms deciding independently would disagree over the
+padding between their reference points and then fight each frame. A user's
+scroll releases those holds, but not the above-viewport rule — an off-screen
+collapse still running after a drag is taken out of the offset, so the content
+follows the finger and nothing else.
 
 ## Which edge holds
 
@@ -665,9 +677,9 @@ edge (`_cardRegionBottomGlobal`), so the decision and the point held can never
 disagree.
 
 **Card fully above the viewport — the seam below the work bands.** The user is
-reading the linked entries; the card, the checklist and the linked-tasks bands
-all report so the correction lands pre-paint, and `_belowCardAnchor` catches
-whatever slips past.
+reading the linked entries; the card absorbs its own change, a checklist or
+linked-tasks band still straddling the viewport top reports through the armed
+hold, and `_belowCardAnchor` catches whatever slips past.
 
 The two anchors are never armed together: they sit either side of the work
 bands, so the correction that holds one moves the other by exactly those bands'

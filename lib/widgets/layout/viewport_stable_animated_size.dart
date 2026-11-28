@@ -353,18 +353,25 @@ class TaskScrollStabilityScope extends InheritedWidget {
 
 /// Reports this region's height changes to the task-details scroll controller.
 ///
-/// The reporter adds no animation of its own. While the controller is
-/// explicitly held, every measured height delta is consumed from the
-/// viewport's layout cycle before paint. This is intended for regions such as
-/// checklists that already animate their inserted rows but can receive several
-/// asynchronous mutations from one user action.
+/// The reporter adds no animation of its own. A height change is consumed from
+/// the viewport's layout cycle, before paint, in two cases:
+///
+/// * **The region is fully above the viewport** — always, with no hold armed.
+///   Nobody can see it change, so whatever changed it (a rewritten summary, a
+///   proposal landing, a synced title) must not move what is on screen. This
+///   used to depend on the page arming a hold for each cause it knew about,
+///   and every cause it did not know about yanked the page.
+/// * **The page armed an explicit hold** — for regions still in view, where
+///   only the page knows which edge the user is watching. This is intended
+///   for regions such as checklists that already animate their inserted rows
+///   but can receive several asynchronous mutations from one user action.
 ///
 /// Outside [TaskScrollStabilityScope] this is a direct pass-through.
 ///
 /// Nest these only deliberately: two reporters over the same subtree both
 /// accumulate into the same pending delta, and so does a
 /// [ViewportStableAnimatedSize] wrapped inside one. Each band gets exactly one.
-class ViewportStableSizeReporter extends StatelessWidget {
+class ViewportStableSizeReporter extends StatefulWidget {
   const ViewportStableSizeReporter({
     required this.child,
     this.offscreenOnly = false,
@@ -373,10 +380,10 @@ class ViewportStableSizeReporter extends StatelessWidget {
 
   final Widget child;
 
-  /// Report this region's deltas only while the page armed its hold with
-  /// [ViewportStableScrollController.hold]'s `includeOffscreenRegions` — i.e.
-  /// only while the page has determined that this region is scrolled fully
-  /// above the viewport.
+  /// While this region is in view, report its deltas only while the page armed
+  /// its hold with [ViewportStableScrollController.hold]'s
+  /// `includeOffscreenRegions` — i.e. only while the page has determined that
+  /// the AI card above it is scrolled fully above the viewport.
   ///
   /// Regions the user can see must never be compensated this way: a checklist
   /// item landing in a *visible* checklist band is new content appearing, and
@@ -387,19 +394,67 @@ class ViewportStableSizeReporter extends StatelessWidget {
   final bool offscreenOnly;
 
   @override
-  Widget build(BuildContext context) {
-    final controller = TaskScrollStabilityScope.maybeControllerOf(context);
-    if (controller is! ViewportStableScrollController) return child;
-    return _LayoutInvalidationReporter(
-      onWillLayout: _noop,
-      onHeightDelta: offscreenOnly
-          ? controller._reportOffscreenRegionExtentDelta
-          : controller._reportExplicitExtentDelta,
-      child: child,
-    );
+  State<ViewportStableSizeReporter> createState() =>
+      _ViewportStableSizeReporterState();
+}
+
+class _ViewportStableSizeReporterState
+    extends State<ViewportStableSizeReporter> {
+  /// Whether the region was fully above the viewport when its pending relayout
+  /// was requested. Measured before the layout, not after: compensated, the
+  /// region's bottom edge stays where it was, so that is the edge to ask.
+  bool _isAboveViewport = false;
+
+  void _holdIfFullyAboveViewport(
+    ViewportStableScrollController controller,
+    RenderBox region,
+  ) {
+    final bottom = _bottomInViewport(region);
+    _isAboveViewport = bottom != null && bottom <= 0;
+    // Only has to outlive the frame this relayout lands in; a region that
+    // keeps resizing (a row easing open) re-arms on every frame.
+    if (_isAboveViewport) controller._holdAnimatedSize(MotionDurations.short2);
   }
 
-  static void _noop() {}
+  @override
+  Widget build(BuildContext context) {
+    final controller = TaskScrollStabilityScope.maybeControllerOf(context);
+    if (controller is! ViewportStableScrollController) return widget.child;
+    return _LayoutInvalidationReporter(
+      onWillLayout: (region) => _holdIfFullyAboveViewport(controller, region),
+      onHeightDelta: (delta) {
+        if (_isAboveViewport) {
+          controller._reportExtentDelta(delta);
+        } else if (widget.offscreenOnly) {
+          controller._reportOffscreenRegionExtentDelta(delta);
+        } else {
+          controller._reportExplicitExtentDelta(delta);
+        }
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// The bottom edge of [renderObject] in its viewport's coordinates, so a value
+/// at or below zero means the region is fully above what the viewport shows.
+///
+/// Measures only inside the viewport. During route reattachment, ancestors
+/// above it (notably Cupertino's FractionalTranslation) may not have a size
+/// yet, even though the retained region and viewport have both been laid out.
+double? _bottomInViewport(RenderObject? renderObject) {
+  if (renderObject is! RenderBox ||
+      !renderObject.attached ||
+      !renderObject.hasSize) {
+    return null;
+  }
+  final RenderObject? viewport = RenderAbstractViewport.maybeOf(renderObject);
+  if (viewport is! RenderBox || !viewport.attached || !viewport.hasSize) {
+    return null;
+  }
+  return renderObject
+      .localToGlobal(Offset(0, renderObject.size.height), ancestor: viewport)
+      .dy;
 }
 
 /// Smoothly follows child height changes while keeping later visible content
@@ -443,31 +498,9 @@ class _ViewportStableAnimatedSizeState
     _holdIfFullyAboveViewport();
   }
 
-  /// Measures only inside the viewport. During route reattachment, ancestors
-  /// above it (notably Cupertino's FractionalTranslation) may not have a size
-  /// yet, even though the retained region and viewport have both been laid out.
-  double? _bottomInViewport() {
-    final renderObject = context.findRenderObject();
-    if (renderObject is! RenderBox ||
-        !renderObject.attached ||
-        !renderObject.hasSize) {
-      return null;
-    }
-    final RenderObject? viewport = RenderAbstractViewport.maybeOf(renderObject);
-    if (viewport is! RenderBox || !viewport.attached || !viewport.hasSize) {
-      return null;
-    }
-    return renderObject
-        .localToGlobal(
-          Offset(0, renderObject.size.height),
-          ancestor: viewport,
-        )
-        .dy;
-  }
-
   void _holdIfFullyAboveViewport() {
     _shouldReportHeightDelta = false;
-    final bottom = _bottomInViewport();
+    final bottom = _bottomInViewport(context.findRenderObject());
     if (bottom == null) return;
     final controller = _controller;
     if (bottom <= 0 && controller is ViewportStableScrollController) {
@@ -481,7 +514,7 @@ class _ViewportStableAnimatedSizeState
     if (_controller == null) return widget.child;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return _LayoutInvalidationReporter(
-      onWillLayout: _holdIfFullyAboveViewport,
+      onWillLayout: (_) => _holdIfFullyAboveViewport(),
       onHeightDelta: (delta) {
         final controller = _controller;
         if (_shouldReportHeightDelta &&
@@ -512,7 +545,11 @@ class _LayoutInvalidationReporter extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  final VoidCallback onWillLayout;
+  /// Called with the region's own render box before it is laid out again.
+  /// The box is handed over rather than looked up through an element: a
+  /// relayout can be requested while the element is inactive (a band being
+  /// reparented), where the lookup asserts.
+  final ValueChanged<RenderBox> onWillLayout;
   final ValueChanged<double> onHeightDelta;
 
   @override
@@ -540,14 +577,14 @@ class _RenderLayoutInvalidationReporter extends RenderProxyBox {
     required this.onHeightDelta,
   });
 
-  VoidCallback onWillLayout;
+  ValueChanged<RenderBox> onWillLayout;
   ValueChanged<double> onHeightDelta;
   bool _hasLaidOut = false;
   double? _previousHeight;
 
   @override
   void markNeedsLayout() {
-    if (_hasLaidOut) onWillLayout();
+    if (_hasLaidOut) onWillLayout(this);
     super.markNeedsLayout();
   }
 

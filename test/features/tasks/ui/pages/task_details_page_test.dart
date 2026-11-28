@@ -12,6 +12,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
@@ -67,6 +68,7 @@ import '../../../../helpers/task_progress_test_controller.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/entity_factories.dart';
 import '../../../agents/ui/evolution/widgets/evolution_recorder_test_utils.dart';
 import 'task_details_page_test_helpers.dart';
 
@@ -1749,6 +1751,60 @@ void main() {
       },
     );
 
+    testWidgets(
+      'a summary rewritten while the card is off-screen leaves the visible '
+      'content where it is — no proposal changed, so the page armed nothing',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        var tldr = 'Short.';
+        final container = ProviderContainer(
+          overrides: withServiceOverrides([
+            ...hTaskDetailsPageOverrides(),
+            ...hLinkedEntriesOverrides(),
+            ...hControllableSuggestionOverrides(
+              report: () => makeTestReport(tldr: tldr),
+            ),
+          ]),
+        );
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: makeTestableWidget2(TaskDetailsPage(taskId: testTask.id)),
+          ),
+        );
+
+        await scrollCardOffScreen(tester);
+        final card = find.byType(AiSummaryCard, skipOffstage: false);
+        final cardHeight = tester.getSize(card).height;
+        final entriesTop = tester
+            .getTopLeft(find.byType(LinkedEntriesWithTimer))
+            .dy;
+
+        // An agent wake rewrites the summary; the proposals are untouched.
+        tldr = List.filled(30, 'The summary now says a good deal more.').join(
+          ' ',
+        );
+        container.invalidate(agentReportProvider);
+        for (var frame = 0; frame < 8; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(
+            tester.getTopLeft(find.byType(LinkedEntriesWithTimer)).dy,
+            closeTo(entriesTop, 1),
+            reason: 'below-card entries moved on frame $frame',
+          );
+        }
+
+        // The card really did grow, out of sight.
+        expect(tester.getSize(card).height, greaterThan(cardHeight + 50));
+        expect(tester.takeException(), isNull);
+        container.dispose();
+      },
+    );
+
     testWidgets('a user scroll during the resolve window releases the hold', (
       tester,
     ) async {
@@ -1771,13 +1827,15 @@ void main() {
         ),
       );
 
-      final position = await scrollCardOffScreen(tester);
+      await scrollCardOffScreen(tester);
 
       // Arm the hold, then scroll deliberately: stabilization must never fight
       // input, however long its window still had to run.
       container.read(controllableOpenSuggestionCountProvider.notifier).set(1);
       await tester.pump();
-      final offsetBefore = position.pixels;
+      final entriesTopBefore = tester
+          .getTopLeft(find.byType(LinkedEntriesWithTimer))
+          .dy;
 
       await tester.drag(
         find.byType(CustomScrollView),
@@ -1785,7 +1843,13 @@ void main() {
       );
       await tester.pump();
 
-      expect(position.pixels, greaterThan(offsetBefore));
+      // The content follows the finger. The offset itself is no measure of
+      // that: the card is still collapsing out of sight above, and that
+      // shrink is taken out of the offset so it cannot move the page.
+      expect(
+        tester.getTopLeft(find.byType(LinkedEntriesWithTimer)).dy,
+        closeTo(entriesTopBefore - 120, 1),
+      );
       expect(tester.takeException(), isNull);
       container.dispose();
     });
