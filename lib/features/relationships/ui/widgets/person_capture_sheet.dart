@@ -216,6 +216,7 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
 
   Future<void> _file(PersonCaptureReview review) async {
     final failed = context.messages.relationshipCaptureFileFailed;
+    final unsorted = ref.read(unsortedCapturesProvider.notifier);
     setState(() {
       _filing = true;
       _error = null;
@@ -235,6 +236,12 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
       // known to be filed, so everything stays in review.
       _log(error, stackTrace);
       remaining = review.accepted;
+    }
+    // Something was filed: a later re-sort of the whole recording would
+    // propose it again and file it twice, so the person page stops offering
+    // one. What is left stays in this review.
+    if (remaining.length < review.accepted.length) {
+      await unsorted.remove(review.audioId);
     }
     if (!mounted) return;
     setState(() {

@@ -98,8 +98,8 @@ void main() {
     });
   }
 
-  test('a settings write that fails is logged, never thrown, and the mark '
-      'is still held for this run', () async {
+  test('a settings write that fails is logged, never thrown, and changes '
+      'nothing, so the offer can be answered again', () async {
     final failing = MockSettingsDb();
     when(() => failing.itemByKey(any())).thenAnswer((_) async => null);
     when(
@@ -112,7 +112,7 @@ void main() {
         .read(unsortedCapturesProvider.notifier)
         .add(audioId: 'audio-1', relationshipId: 'pip');
 
-    expect(container.read(unsortedCapturesProvider).value, {'audio-1': 'pip'});
+    expect(container.read(unsortedCapturesProvider).value, isEmpty);
     expectLogged('the unsorted-capture marks could not be saved');
   });
 }

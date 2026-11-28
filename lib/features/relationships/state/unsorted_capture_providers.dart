@@ -22,9 +22,9 @@ const unsortedCapturesKey = 'RELATIONSHIP_UNSORTED_CAPTURES';
 /// mid-sort stayed a plain voice note and no check-in was ever offered for
 /// it.
 ///
-/// Never throws: a settings read or write that fails is logged, and the
-/// marks stay in memory for this run — so callers may leave the returned
-/// futures unawaited.
+/// Never throws: a settings read or write that fails is logged and changes
+/// nothing, so the offer stays as it was and can be answered again — and
+/// callers may leave the returned futures unawaited.
 // shortcut: a marker whose voice note or person was deleted is never pruned
 // (one short settings row); prune on read if the map ever grows.
 class UnsortedCaptures extends AsyncNotifier<Map<String, String>> {
@@ -58,11 +58,13 @@ class UnsortedCaptures extends AsyncNotifier<Map<String, String>> {
   }
 
   Future<void> _write(Map<String, String> next) async {
-    state = AsyncData(next);
     try {
       await ref
           .read(settingsDbProvider)
           .saveSettingsItem(unsortedCapturesKey, jsonEncode(next));
+      // Published only once stored: a mark shown gone must be gone after a
+      // restart too.
+      state = AsyncData(next);
     } catch (error, stackTrace) {
       _log(error, stackTrace, 'the unsorted-capture marks could not be saved');
     }

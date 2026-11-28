@@ -14630,7 +14630,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String relationshipCaptureUnsortedTitle(String name) {
-    return 'Roztřídit, co jsi řekl o osobě $name?';
+    return 'Roztřídit, co jsi řekl/a o osobě $name?';
   }
 
   @override

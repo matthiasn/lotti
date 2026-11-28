@@ -446,6 +446,9 @@ void main() {
     expect(find.text('Send the draft'), findsOneWidget);
     expect(find.text('Talked about the launch.'), findsNothing);
     expect(find.text('File 1 item'), findsOneWidget);
+    // The check-in is filed: a re-sort of the whole recording would file it
+    // twice, so the person page no longer offers one.
+    expect(marked(), isEmpty);
   });
 
   testWidgets('a filing that throws leaves the sheet usable, everything '
@@ -464,6 +467,8 @@ void main() {
     expect(find.text('File 2 items'), findsOneWidget);
     expect(button(tester, 'person-capture-file').onPressed, isNotNull);
     expect(button(tester, 'person-capture-keep').onPressed, isNotNull);
+    // Nothing is known to be filed, so the sort stays offered.
+    expect(marked(), {'audio-1': 'pip'});
   });
 
   testWidgets('Keep as a voice note closes without filing', (tester) async {

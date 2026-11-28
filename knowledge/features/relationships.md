@@ -2964,8 +2964,12 @@ stateDiagram-v2
   ([`UnsortedCaptures`](../../lib/features/relationships/state/unsorted_capture_providers.dart),
   `{audioId: personId}` in `settings.sqlite`, device-local like the post-call
   marker) and clears the mark on an ending the user saw: filed, *Keep as a
-  voice note*, nothing to file, nothing to transcribe or sort with. Words
-  that never came and a failed sort keep it, since both may yet work. While
+  voice note*, nothing to file, nothing to transcribe or sort with — and as
+  soon as any item is filed, since a re-sort of the whole recording would
+  file it twice (what is left stays in the open review). Words that never
+  came and a failed sort keep it, since both may yet work. A mark changes
+  only once settings stored it, so a failed write leaves the offer to
+  answer again. While
   marked, and once the voice note has words, the person's page shows
   [`UnsortedCaptureOffer`](../../lib/features/relationships/ui/widgets/unsorted_capture_offer.dart)
   under the post-call offer — *Sort this* reopens the sheet on sorting, *Keep
