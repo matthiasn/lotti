@@ -84,8 +84,9 @@ Future<int> runTestSuites(
 
 // Positive disjunctions are safe to apply before discovering child-test tags.
 // Excluded: adding tags cannot make them false. Included: a suite with no
-// mention of any of them cannot hold a matching test. Leave every other
-// expression to Flutter, and an include given twice too: Flutter requires both.
+// mention of any of them cannot hold a matching test — and when --tags is
+// given twice Flutter requires both, which a suite mentioning neither cannot
+// meet either. Leave every other expression to Flutter.
 Set<String> _suiteTags(List<String> arguments, String flag) {
   final expressions = <String>[];
   for (var index = 0; index < arguments.length; index++) {
@@ -100,7 +101,6 @@ Set<String> _suiteTags(List<String> arguments, String flag) {
   final disjunction = RegExp(
     r'^[a-zA-Z_][a-zA-Z0-9_-]*(\s*\|\|\s*[a-zA-Z_][a-zA-Z0-9_-]*)*$',
   );
-  if (flag == '--tags' && expressions.length != 1) return const {};
   return {
     for (final expression in expressions)
       if (disjunction.hasMatch(expression.trim()))

@@ -101,10 +101,11 @@ Future<File> generateTestOptimizer({
 /// reach such a file through relative imports, exports and parts.
 ///
 /// Text, not a parsed tag: a mention in a comment keeps a suite in, which costs
-/// a compilation but never a test. Package imports lead into `lib/`, which
-/// declares no tests, and are not followed. Every file is read once, and the
-/// answer is the set of files that reach a mention, walked backwards from the
-/// mentions so a cycle cannot hide one.
+/// a compilation but never a test. Only files under the test directory are
+/// read, so a package import, or a path out of it into `lib/` — which declares
+/// no tests — leads nowhere. Every file is read once, and the answer is the
+/// set of files that reach a mention, walked backwards from the mentions so a
+/// cycle cannot hide one.
 class _TagMentions {
   _TagMentions(String testRoot, Set<String> tags) {
     if (tags.isEmpty) return;
@@ -116,10 +117,9 @@ class _TagMentions {
       final contents = entity.readAsStringSync();
       if (tags.any(contents.contains)) pending.add(file);
       for (final match in _directive.allMatches(contents)) {
-        final uri = match.group(2)!;
-        if (uri.contains(':')) continue;
-        final target = path.normalize(path.join(path.dirname(file), uri));
-        if (!path.isWithin(testRoot, target)) continue;
+        final target = path.normalize(
+          path.join(path.dirname(file), match.group(2)),
+        );
         importers.putIfAbsent(target, () => <String>{}).add(file);
       }
     }

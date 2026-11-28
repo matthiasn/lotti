@@ -38,8 +38,9 @@ void main() {
     (['--tags', 'performance'], ['test/tagged_test.dart'], 0),
     (['--tags=glados'], mixed, 0),
     (['--tags', 'glados || performance'], both, 0),
-    // Flutter requires every --tags given; and only disjunctions are safe.
+    // Flutter requires every --tags given: a suite mentioning one may match.
     (['--tags', 'glados', '--tags', 'performance'], both, 0),
+    // Only a disjunction of names is applied; the rest is left to Flutter.
     (['--tags', 'glados && performance'], both, 0),
     (['--total-shards=1', '--shard-index=0'], both, 0),
     (['--total-shards', '1', '--shard-index', '0'], both, 0),
