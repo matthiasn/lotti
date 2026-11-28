@@ -14510,6 +14510,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String relationshipCaptureUnsortedTitle(String name) {
+    return 'Sortieren, was du über $name gesagt hast?';
+  }
+
+  @override
   String get relationshipChatAgentName => 'Briefing-Agent';
 
   @override

@@ -14433,6 +14433,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String relationshipCaptureUnsortedTitle(String name) {
+    return 'Sortera det du sa om $name?';
+  }
+
+  @override
   String get relationshipChatAgentName => 'Briefingagent';
 
   @override

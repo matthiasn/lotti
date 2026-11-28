@@ -18,6 +18,7 @@ import 'package:lotti/features/relationships/service/person_capture_filer.dart';
 import 'package:lotti/features/relationships/service/person_capture_sort_tool.dart';
 import 'package:lotti/features/relationships/service/person_capture_sorter.dart';
 import 'package:lotti/features/relationships/state/person_capture_providers.dart';
+import 'package:lotti/features/relationships/state/unsorted_capture_providers.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_capture_sheet.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
@@ -106,6 +107,16 @@ void main() {
   late PersonCaptureModel? sortModel;
   late FutureOr<List<ChatCompletionMessageToolCall>> Function() answer;
   late List<String> prompts;
+  late Map<String, String> settings;
+  late MockSettingsDb settingsDb;
+
+  /// What the person page will offer to sort after this run, as stored.
+  Map<String, String> marked() {
+    final raw = settings[unsortedCapturesKey];
+    return raw == null
+        ? const {}
+        : Map<String, String>.from(jsonDecode(raw) as Map);
+  }
 
   ChatCompletionMessageToolCall call(
     List<Map<String, Object?>> items, {
@@ -141,6 +152,18 @@ void main() {
     filer = _FakeFiler();
     sortModel = model;
     prompts = [];
+    settings = {};
+    settingsDb = MockSettingsDb();
+    when(() => settingsDb.itemByKey(any())).thenAnswer(
+      (invocation) async => settings[invocation.positionalArguments.first],
+    );
+    when(() => settingsDb.saveSettingsItem(any(), any())).thenAnswer((
+      invocation,
+    ) async {
+      settings[invocation.positionalArguments[0] as String] =
+          invocation.positionalArguments[1] as String;
+      return 1;
+    });
     answer = () => [call(twoItems)];
     when(
       () => timeline.addToTimeline(
@@ -212,6 +235,7 @@ void main() {
           personCaptureSorterProvider.overrideWithValue(sorter),
           personCaptureFilerProvider.overrideWithValue(filer),
           domainLoggerProvider.overrideWithValue(logger),
+          settingsDbProvider.overrideWithValue(settingsDb),
         ],
       ),
     );
@@ -286,6 +310,9 @@ void main() {
     expect(find.text('Add a task'), findsOneWidget);
     expect(find.text('Send the draft'), findsOneWidget);
     expect(find.text('File 2 items'), findsOneWidget);
+    // The review lives only in this sheet: until it ends, an app closed
+    // here leaves the person page offering the sort.
+    expect(marked(), {'audio-1': 'pip'});
   });
 
   testWidgets("the sort's one line is saved as the voice note's summary "
@@ -357,6 +384,7 @@ void main() {
     );
     expect(find.text("Here's what I heard"), findsNothing);
     expect(recorder.inlineHostVisibleLog.last, isFalse);
+    expect(marked(), isEmpty);
   });
 
   testWidgets('an item edited in review is filed as edited', (tester) async {
@@ -418,6 +446,9 @@ void main() {
     expect(find.text('Send the draft'), findsOneWidget);
     expect(find.text('Talked about the launch.'), findsNothing);
     expect(find.text('File 1 item'), findsOneWidget);
+    // The check-in is filed: a re-sort of the whole recording would file it
+    // twice, so the person page no longer offers one.
+    expect(marked(), isEmpty);
   });
 
   testWidgets('a filing that throws leaves the sheet usable, everything '
@@ -436,6 +467,8 @@ void main() {
     expect(find.text('File 2 items'), findsOneWidget);
     expect(button(tester, 'person-capture-file').onPressed, isNotNull);
     expect(button(tester, 'person-capture-keep').onPressed, isNotNull);
+    // Nothing is known to be filed, so the sort stays offered.
+    expect(marked(), {'audio-1': 'pip'});
   });
 
   testWidgets('Keep as a voice note closes without filing', (tester) async {
@@ -447,36 +480,43 @@ void main() {
 
     expect(filer.calls, isEmpty);
     expect(find.text("Here's what I heard"), findsNothing);
+    expect(marked(), isEmpty);
   });
 
-  for (final (name, setUpCase, copy) in <(String, void Function(), String)>[
-    (
-      'nothing can transcribe',
-      () => transcription.canTranscribeResult = false,
-      'Saved as a voice note. Nothing can transcribe it yet.',
-    ),
-    (
-      'no words came',
-      () => transcription.transcript = '  ',
-      'Saved as a voice note. No words came through.',
-    ),
-    (
-      'no model can sort',
-      () => sortModel = null,
-      'Saved as a voice note, with its words. No model can sort it.',
-    ),
-    (
-      'the sort fails',
-      () => answer = () => throw StateError('offline'),
-      'Saved as a voice note, with its words. Sorting did not work — use '
-          'Sort this on its row to try again.',
-    ),
-    (
-      'nothing is filed separately',
-      () => answer = () => [call(const [])],
-      'Saved as a voice note — nothing in it to file on its own.',
-    ),
-  ]) {
+  for (final (name, setUpCase, copy, stillOffered)
+      in <(String, void Function(), String, bool)>[
+        (
+          'nothing can transcribe',
+          () => transcription.canTranscribeResult = false,
+          'Saved as a voice note. Nothing can transcribe it yet.',
+          false,
+        ),
+        (
+          'no words came',
+          () => transcription.transcript = '  ',
+          'Saved as a voice note. No words came through.',
+          true,
+        ),
+        (
+          'no model can sort',
+          () => sortModel = null,
+          'Saved as a voice note, with its words. No model can sort it.',
+          false,
+        ),
+        (
+          'the sort fails',
+          () => answer = () => throw StateError('offline'),
+          'Saved as a voice note, with its words. Sorting did not work — use '
+              'Sort this on its row to try again.',
+          true,
+        ),
+        (
+          'nothing is filed separately',
+          () => answer = () => [call(const [])],
+          'Saved as a voice note — nothing in it to file on its own.',
+          false,
+        ),
+      ]) {
     testWidgets('when $name, it says the capture stayed a voice note, and '
         'Done closes', (tester) async {
       setUpCase();
@@ -493,6 +533,9 @@ void main() {
       await tapKey(tester, 'person-capture-done');
       await settle(tester);
       expect(find.text(copy), findsNothing);
+      // Words that may yet come, or a sort that may yet work, keep the
+      // person page offering it; an ending that cannot change stops asking.
+      expect(marked(), stillOffered ? {'audio-1': 'pip'} : isEmpty);
     });
   }
 
@@ -546,6 +589,7 @@ void main() {
     );
     expect(transcription.transcribeCalls, isEmpty);
     expect(prompts, isEmpty);
+    expect(marked(), isEmpty);
     await tapKey(tester, 'person-capture-done');
     await settle(tester);
     expect(find.text('Speak about Pip'), findsNothing);
@@ -633,9 +677,12 @@ void main() {
     expect(find.text('Speak about Pip'), findsNothing);
   });
 
-  testWidgets('Sort this opens straight on sorting the voice note it is on', (
-    tester,
-  ) async {
+  testWidgets('Sort this opens straight on sorting the voice note it is on, '
+      'and filing it stops the page offering it', (tester) async {
+    settings[unsortedCapturesKey] = jsonEncode({
+      'audio-9': 'pip',
+      'audio-other': 'bo',
+    });
     await open(
       tester,
       sortAgain: (audioId: 'audio-9', transcript: 'Old words.'),
@@ -647,5 +694,21 @@ void main() {
     await tapKey(tester, 'person-capture-file');
     await settle(tester);
     expect(filer.calls.single.audioId, 'audio-9');
+    expect(marked(), {'audio-other': 'bo'});
+  });
+
+  testWidgets('a sheet dismissed in review leaves the sort offered', (
+    tester,
+  ) async {
+    await open(tester);
+    await stop(tester);
+    expect(find.text("Here's what I heard"), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await settle(tester);
+
+    expect(find.text("Here's what I heard"), findsNothing);
+    expect(filer.calls, isEmpty);
+    expect(marked(), {'audio-1': 'pip'});
   });
 }

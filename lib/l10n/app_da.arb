@@ -6081,6 +6081,7 @@
   "relationshipCaptureSorting": "Sorterer det, du sagde…",
   "relationshipCaptureTask": "Tilføj en opgave",
   "relationshipCaptureTitle": "Tal om {name}",
+  "relationshipCaptureUnsortedTitle": "Sortér det, du sagde om {name}?",
   "relationshipChatAgentName": "Briefingagent",
   "relationshipChatAgentSubtitle": "Kender dine check-ins, ikke kontaktvejene",
   "relationshipChatAgentTitle": "{name} · briefingagent",

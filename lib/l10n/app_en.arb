@@ -9563,6 +9563,15 @@
       }
     }
   },
+  "relationshipCaptureUnsortedTitle": "Sort what you said about {name}?",
+  "@relationshipCaptureUnsortedTitle": {
+    "description": "Heading of the card on a person's page offering to sort a voice note recorded about them whose sort was cut short (the app was closed or the sheet dismissed before its review); {name} is their nickname or name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "relationshipChatAgentName": "Briefing agent",
   "relationshipChatAgentSubtitle": "Knows your check-ins, not the channels",
   "relationshipChatAgentTitle": "{name} · briefing agent",

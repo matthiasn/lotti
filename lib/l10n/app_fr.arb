@@ -5491,6 +5491,7 @@
   "relationshipCaptureSorting": "Je trie ce que tu as dit…",
   "relationshipCaptureTask": "Ajouter une tâche",
   "relationshipCaptureTitle": "Parle de {name}",
+  "relationshipCaptureUnsortedTitle": "Trier ce que tu as dit sur {name} ?",
   "relationshipChatAgentName": "Agent de briefing",
   "relationshipChatAgentSubtitle": "Connaît tes points de contact, pas les coordonnées",
   "relationshipChatAgentTitle": "{name} · agent de briefing",

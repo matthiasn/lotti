@@ -23947,6 +23947,12 @@ abstract class AppLocalizations {
   /// **'Speak about {name}'**
   String relationshipCaptureTitle(String name);
 
+  /// Heading of the card on a person's page offering to sort a voice note recorded about them whose sort was cut short (the app was closed or the sheet dismissed before its review); {name} is their nickname or name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort what you said about {name}?'**
+  String relationshipCaptureUnsortedTitle(String name);
+
   /// No description provided for @relationshipChatAgentName.
   ///
   /// In en, this message translates to:

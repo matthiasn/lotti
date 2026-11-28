@@ -5491,6 +5491,7 @@
   "relationshipCaptureSorting": "Se sortează ce ați spus…",
   "relationshipCaptureTask": "Adăugați o sarcină",
   "relationshipCaptureTitle": "Vorbiți despre {name}",
+  "relationshipCaptureUnsortedTitle": "Sortați ce ați spus despre {name}?",
   "relationshipChatAgentName": "Agent de briefing",
   "relationshipChatAgentSubtitle": "Cunoaște check-in-urile dvs., nu canalele de contact",
   "relationshipChatAgentTitle": "{name} · agent de briefing",

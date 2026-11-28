@@ -6080,6 +6080,7 @@
   "relationshipCaptureSorting": "A organizar o que disseste…",
   "relationshipCaptureTask": "Adicionar uma tarefa",
   "relationshipCaptureTitle": "Fala sobre {name}",
+  "relationshipCaptureUnsortedTitle": "Organizar o que disseste sobre {name}?",
   "relationshipChatAgentName": "Agente de resumos",
   "relationshipChatAgentSubtitle": "Conhece os teus contactos, não os canais",
   "relationshipChatAgentTitle": "{name} · agente de resumos",

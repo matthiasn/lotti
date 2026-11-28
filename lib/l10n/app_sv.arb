@@ -6081,6 +6081,7 @@
   "relationshipCaptureSorting": "Sorterar det du sa…",
   "relationshipCaptureTask": "Lägg till en uppgift",
   "relationshipCaptureTitle": "Prata om {name}",
+  "relationshipCaptureUnsortedTitle": "Sortera det du sa om {name}?",
   "relationshipChatAgentName": "Briefingagent",
   "relationshipChatAgentSubtitle": "Känner dina avstämningar, inte kontaktvägarna",
   "relationshipChatAgentTitle": "{name} · briefingagent",

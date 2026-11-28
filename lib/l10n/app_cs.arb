@@ -5498,6 +5498,7 @@
   "relationshipCaptureSorting": "Třídím, co jsi řekl/a…",
   "relationshipCaptureTask": "Přidat úkol",
   "relationshipCaptureTitle": "Mluv o osobě {name}",
+  "relationshipCaptureUnsortedTitle": "Roztřídit, co jsi řekl/a o osobě {name}?",
   "relationshipChatAgentName": "Briefingový agent",
   "relationshipChatAgentSubtitle": "Zná tvé check-iny, ne kontaktní údaje",
   "relationshipChatAgentTitle": "{name} · briefingový agent",
