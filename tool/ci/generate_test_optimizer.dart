@@ -8,7 +8,11 @@ import 'package:path/path.dart' as path;
 const _outputRelativePath = 'test/.test_optimizer.dart';
 const testTargetsRelativePath = 'test/.test_targets.json';
 
-/// Generates a stable bundle containing only the selected shard’s test files.
+/// Generates stable bundles containing only the selected shard’s test files.
+///
+/// The shard's bundled suites are split over [bundleCount] bundles, balanced
+/// by source size like the shards, so `flutter test --concurrency` can run them
+/// side by side. The first bundle keeps its old name; the returned file is it.
 ///
 /// With [includedSuiteTags] (a run selecting tests by tag), a suite is left out
 /// when neither it nor any file it reaches through relative imports, exports
@@ -20,10 +24,12 @@ Future<File> generateTestOptimizer({
   Set<String> includedSuiteTags = const {},
   int totalShards = 1,
   int shardIndex = 0,
+  int bundleCount = 1,
 }) async {
   if (totalShards < 1 || shardIndex < 0 || shardIndex >= totalShards) {
     throw ArgumentError('Invalid shard $shardIndex of $totalShards');
   }
+  if (bundleCount < 1) throw ArgumentError('Invalid bundle count $bundleCount');
   final testDirectory = Directory(path.join(packageRoot, 'test'));
   if (!testDirectory.existsSync()) {
     throw FileSystemException(
@@ -85,16 +91,47 @@ Future<File> generateTestOptimizer({
     if (shard == shardIndex) selected.add(candidate);
   }
   testPaths.removeWhere((file) => !selected.contains('test/$file'));
-  standalonePaths.removeWhere((file) => !selected.contains(file));
-  testPaths.sort();
-  standalonePaths.sort();
+  standalonePaths
+    ..removeWhere((file) => !selected.contains(file))
+    ..sort();
 
-  final output = File(path.join(packageRoot, _outputRelativePath));
-  await output.writeAsString(_renderBundle(testPaths));
+  // The same greedy split again, over this shard's bundled suites.
+  final bundled = testPaths.toSet();
+  final bundles = List.generate(bundleCount, (_) => <String>[]);
+  final bundleLoads = List<int>.filled(bundleCount, 0);
+  for (final candidate in candidates) {
+    final relative = candidate.substring('test/'.length);
+    if (!bundled.contains(relative)) continue;
+    var bundle = 0;
+    for (var index = 1; index < bundleCount; index++) {
+      if (bundleLoads[index] < bundleLoads[bundle]) bundle = index;
+    }
+    bundleLoads[bundle] += sizes[candidate]!;
+    bundles[bundle].add(relative);
+  }
+
+  // Bundles a run with more of them left behind would be stale; remove them.
+  for (final entity in testDirectory.listSync()) {
+    if (entity is File &&
+        RegExp(r'\.test_optimizer_\d+\.dart$').hasMatch(entity.path)) {
+      entity.deleteSync();
+    }
+  }
+  final bundlePaths = <String>[];
+  for (var index = 0; index < bundleCount; index++) {
+    if (index > 0 && bundles[index].isEmpty) continue;
+    final relative = index == 0
+        ? _outputRelativePath
+        : 'test/.test_optimizer_$index.dart';
+    await File(
+      path.join(packageRoot, relative),
+    ).writeAsString(_renderBundle(bundles[index]..sort()));
+    bundlePaths.add(relative);
+  }
   await File(path.join(packageRoot, testTargetsRelativePath)).writeAsString(
-    jsonEncode([_outputRelativePath, ...standalonePaths]),
+    jsonEncode([...bundlePaths, ...standalonePaths]),
   );
-  return output;
+  return File(path.join(packageRoot, _outputRelativePath));
 }
 
 /// Which files under the test directory contain one of the tags as text, or

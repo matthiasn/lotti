@@ -44,6 +44,9 @@ void main() {
     (['--tags', 'glados && performance'], both, 0),
     (['--total-shards=1', '--shard-index=0'], both, 0),
     (['--total-shards', '1', '--shard-index', '0'], both, 0),
+    // The runner's own flag: consumed, never forwarded to Flutter.
+    (['--bundles=2'], both, 0),
+    (['--bundles', '2'], both, 0),
     (['--exclude-tags', 'performance && slow'], both, 0),
     (['--exclude-tags', '!slow'], both, 0),
     (['--exclude-tags', '(performance || slow)'], both, 0),
@@ -87,7 +90,9 @@ exit $status
           await File(path.join(root.path, 'arguments.txt')).readAsLines(),
           [
             'test',
-            if (!arguments.first.startsWith('--total-shards')) ...arguments,
+            if (!arguments.first.startsWith('--total-shards') &&
+                !arguments.first.startsWith('--bundles'))
+              ...arguments,
             'test/.test_optimizer.dart',
             ...standalone,
           ],

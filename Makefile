@@ -33,19 +33,24 @@ MANUAL_CAPTURE_DIR ?= $(abspath build/manual_capture)/$(MANUAL_VERSION)
 MANUAL_MEDIA_DIR ?= $(abspath build/manual_media)
 PEOPLE_INVENTORY_DIR ?= $(abspath build/people_inventory)
 
+# The full-suite targets split the run into this many bundles, which Flutter
+# runs side by side (its --concurrency defaults to the core count less two).
+# One bundle runs every test in a single isolate, one after another.
+TEST_BUNDLES ?= 6
+
 .PHONY: test
 test:
-	$(DART_CMD) run tool/ci/run_tests.dart --coverage --exclude-tags "performance || eval-live"
+	$(DART_CMD) run tool/ci/run_tests.dart --coverage --bundles=$(TEST_BUNDLES) --exclude-tags "performance || eval-live"
 
 .PHONY: test_standard
 test_standard:
 	rm -rf coverage
-	$(DART_CMD) run tool/ci/run_tests.dart --coverage --exclude-tags "glados || performance || eval-live"
+	$(DART_CMD) run tool/ci/run_tests.dart --coverage --bundles=$(TEST_BUNDLES) --exclude-tags "glados || performance || eval-live"
 
 .PHONY: test_glados
 test_glados:
 	rm -rf coverage
-	$(DART_CMD) run tool/ci/run_tests.dart --coverage --tags glados --exclude-tags eval-live
+	$(DART_CMD) run tool/ci/run_tests.dart --coverage --bundles=$(TEST_BUNDLES) --tags glados --exclude-tags eval-live
 
 .PHONY: test_performance test_policy_check
 test_performance:

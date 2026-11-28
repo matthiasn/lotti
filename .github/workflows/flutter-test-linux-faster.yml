@@ -84,6 +84,8 @@ jobs:
             --exclude-tags 'glados || performance || eval-live' \
             --total-shards=10 \
             --shard-index=${{ matrix.shard_index }} \
+            --bundles=3 \
+            --concurrency=3 \
             --test-randomize-ordering-seed="$TEST_ORDER_SEED" \
             --file-reporter=json:reports/tests.json \
             --no-pub
@@ -152,6 +154,8 @@ jobs:
             --exclude-tags 'eval-live' \
             --total-shards=2 \
             --shard-index=${{ matrix.shard_index }} \
+            --bundles=3 \
+            --concurrency=3 \
             --test-randomize-ordering-seed="$TEST_ORDER_SEED" \
             --file-reporter=json:reports/tests.json
       - name: Summarize test results
