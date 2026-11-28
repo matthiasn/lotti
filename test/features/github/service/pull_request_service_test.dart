@@ -385,6 +385,26 @@ void main() {
       },
     );
 
+    test(
+      'keeps what the last successful read observed, written or not; a '
+      'failure leaves it',
+      () async {
+        final observed = prSnapshot(second: 30);
+        answers(observed);
+        when(
+          () => repository.persistObservation(entry.id, observed),
+        ).thenAnswer((_) async => false);
+        expect(service.lastObservation(entry.id), isNull);
+
+        await service.refresh(entry);
+        expect(service.lastObservation(entry.id), observed);
+
+        fails(const GitHubException(GitHubFailureKind.offline));
+        await service.refresh(entry);
+        expect(service.lastObservation(entry.id), observed);
+      },
+    );
+
     test('an empty token counts as none', () async {
       when(tokens.readToken).thenAnswer((_) async => '');
 

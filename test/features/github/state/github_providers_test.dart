@@ -1683,6 +1683,16 @@ void main() {
 
       verify(() => service.refresh(unobserved)).called(1);
     });
+
+    test('a controller made again — the task reopened within the minute — '
+        'shows what the last read saw, though it was never written', () {
+      final unwritten = prSnapshot(second: 50);
+      when(() => service.lastObservation(entry.id)).thenReturn(unwritten);
+      final c = container();
+
+      expect(stateIn(c).observation, unwritten);
+      expect(stateIn(c).latest(entry.data.snapshot), unwritten);
+    });
   });
 
   test('taskPullRequestsProvider shows a duplicate pull request once', () {

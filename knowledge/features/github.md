@@ -659,7 +659,9 @@ back in the foreground, or the row scrolled on screen (`OnScreenTickerMode`)
 — refreshes it, once a minute at most: not while what it shows was observed
 less than a minute ago, nor while this device read it from GitHub that
 recently for any caller (`PullRequestService.lastReadAt`, kept until the app
-restarts, so leaving and reopening the task does not read it again); each row's menu also offers Refresh, whose progress takes
+restarts, so leaving and reopening the task does not read it again — the
+service keeps the last read's observation beside it, which a reopened row
+shows, written or not); each row's menu also offers Refresh, whose progress takes
 the menu's own slot, so the row never reflows, and whose failure is told in
 a toast. A refresh that GitHub answers but that need not be written
 still updates what the row shows. The task's linked-entries history leaves

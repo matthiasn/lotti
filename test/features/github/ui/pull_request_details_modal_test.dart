@@ -38,6 +38,8 @@ void main() {
   );
 
   late MockPullRequestSummarizer summarizer;
+  // The refresh controller starts from the service's last observation.
+  final service = MockPullRequestService();
 
   setUpAll(() {
     registerFallbackValue(FakeLaunchOptions());
@@ -65,6 +67,7 @@ void main() {
               (ref, id) => Stream.value(summarized),
             ),
             pullRequestSummarizerProvider.overrideWithValue(summarizer),
+            pullRequestServiceProvider.overrideWithValue(service),
             pullRequestAutomaticSummaryBlockerProvider.overrideWith(
               (ref, id) => Stream.value(blocker),
             ),
@@ -142,6 +145,7 @@ void main() {
               (ref, id) => Stream.value(summary),
             ),
             pullRequestSummarizerProvider.overrideWithValue(summarizer),
+            pullRequestServiceProvider.overrideWithValue(service),
             pullRequestAutomaticSummaryBlockerProvider.overrideWith(
               (ref, id) => Stream.value(null),
             ),
@@ -369,6 +373,7 @@ void main() {
               (ref, id) => Stream.value(summary),
             ),
             pullRequestSummarizerProvider.overrideWithValue(summarizer),
+            pullRequestServiceProvider.overrideWithValue(service),
             pullRequestHoldersProvider.overrideWith(
               (ref, pr) => Stream.value(const {taskId}),
             ),
@@ -422,6 +427,7 @@ void main() {
               (ref, id) => Stream.value(summary),
             ),
             pullRequestSummarizerProvider.overrideWithValue(summarizer),
+            pullRequestServiceProvider.overrideWithValue(service),
             pullRequestHoldersProvider.overrideWith(
               (ref, pr) => Stream.value(const {taskId}),
             ),
@@ -476,6 +482,7 @@ void main() {
                   (ref, id) => Stream.value(summary),
                 ),
                 pullRequestSummarizerProvider.overrideWithValue(summarizer),
+                pullRequestServiceProvider.overrideWithValue(service),
                 pullRequestHoldersProvider.overrideWith(
                   (ref, pr) => Stream.value(const {taskId}),
                 ),

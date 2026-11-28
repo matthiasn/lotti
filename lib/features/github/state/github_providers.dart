@@ -751,7 +751,11 @@ class PullRequestRefreshController extends Notifier<PullRequestRefreshState> {
   final String _entryId;
 
   @override
-  PullRequestRefreshState build() => const PullRequestRefreshState();
+  PullRequestRefreshState build() => PullRequestRefreshState(
+    // A row back within the throttle shows what the last read saw, though
+    // an unwritten one never reached the entry.
+    observation: ref.read(pullRequestServiceProvider).lastObservation(_entryId),
+  );
 
   /// Refreshes [entry] now, unless a refresh is already running.
   Future<void> refresh(PullRequestEntry entry) async {
