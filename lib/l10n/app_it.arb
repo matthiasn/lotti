@@ -6085,6 +6085,7 @@
   "relationshipCaptureSorting": "Ordino quello che hai detto…",
   "relationshipCaptureTask": "Aggiungi un'attività",
   "relationshipCaptureTitle": "Parla di {name}",
+  "relationshipCaptureUnsortedTitle": "Ordinare ciò che hai detto su {name}?",
   "relationshipChatAgentName": "Agente di briefing",
   "relationshipChatAgentSubtitle": "Conosce i tuoi contatti, non i recapiti",
   "relationshipChatAgentTitle": "{name} · agente di briefing",

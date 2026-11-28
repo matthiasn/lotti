@@ -6084,6 +6084,7 @@
   "relationshipCaptureSorting": "Ik sorteer wat je zei…",
   "relationshipCaptureTask": "Een taak toevoegen",
   "relationshipCaptureTitle": "Praat over {name}",
+  "relationshipCaptureUnsortedTitle": "Sorteren wat je over {name} zei?",
   "relationshipChatAgentName": "Briefingagent",
   "relationshipChatAgentSubtitle": "Kent je check-ins, niet de contactgegevens",
   "relationshipChatAgentTitle": "{name} · briefingagent",

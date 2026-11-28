@@ -5495,6 +5495,7 @@
   "relationshipCaptureSorting": "Ordenando lo que dijiste…",
   "relationshipCaptureTask": "Añadir una tarea",
   "relationshipCaptureTitle": "Habla sobre {name}",
+  "relationshipCaptureUnsortedTitle": "¿Ordenar lo que dijiste sobre {name}?",
   "relationshipChatAgentName": "Agente de resúmenes",
   "relationshipChatAgentSubtitle": "Conoce tus contactos, no los canales",
   "relationshipChatAgentTitle": "{name} · agente de resúmenes",

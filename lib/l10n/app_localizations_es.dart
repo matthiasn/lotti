@@ -4329,13 +4329,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrar la función de eventos para crear, rastrear y gestionar eventos en tu diario.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Documentos de tareas';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Las tareas pueden contener documentos Markdown; el agente de la tarea y su chat los escriben y revisan cuando lo pides. Experimental.';
-
-  @override
   String get configFlagEnableForkHealing =>
       'Reparación de bifurcaciones del agente';
 
@@ -4403,6 +4396,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Solicitar una calificación rápida de sesión al detener un temporizador.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Documentos de tareas';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Las tareas pueden contener documentos Markdown; el agente de la tarea y su chat los escriben y revisan cuando lo pides. Experimental.';
 
   @override
   String get configFlagEnableTooltip =>
@@ -14608,6 +14608,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String relationshipCaptureTitle(String name) {
     return 'Habla sobre $name';
+  }
+
+  @override
+  String relationshipCaptureUnsortedTitle(String name) {
+    return '¿Ordenar lo que dijiste sobre $name?';
   }
 
   @override

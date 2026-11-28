@@ -2957,6 +2957,20 @@ stateDiagram-v2
   link — since a retry would write it twice; those misses are logged.
 - **Sort this.** A voice note on the timeline with words carries *Sort this*,
   which opens the same sheet straight on sorting those words.
+- **Cut short.** The words, the sort and the review live only in the sheet,
+  so a capture the app was closed on — or the sheet swiped away — before an
+  ending stayed a plain voice note, and no check-in was offered for it again.
+  The sheet now marks the voice note as it lands on the timeline
+  ([`UnsortedCaptures`](../../lib/features/relationships/state/unsorted_capture_providers.dart),
+  `{audioId: personId}` in `settings.sqlite`, device-local like the post-call
+  marker) and clears the mark on an ending the user saw: filed, *Keep as a
+  voice note*, nothing to file, nothing to transcribe or sort with. Words
+  that never came and a failed sort keep it, since both may yet work. While
+  marked, and once the voice note has words, the person's page shows
+  [`UnsortedCaptureOffer`](../../lib/features/relationships/ui/widgets/unsorted_capture_offer.dart)
+  under the post-call offer — *Sort this* reopens the sheet on sorting, *Keep
+  as a voice note* drops the mark. A recording killed before its words stays
+  on the row's *Retry*; the offer appears when they land.
 
 The post-call offer keeps the composer: it knows the call it is about, its
 kind and its minutes, and a sort would only guess them.

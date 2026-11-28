@@ -7248,18 +7248,6 @@ abstract class AppLocalizations {
   /// **'Show the Events feature to create, track, and manage events in your journal.'**
   String get configFlagEnableEventsDescription;
 
-  /// No description provided for @configFlagEnableTaskDocuments.
-  ///
-  /// In en, this message translates to:
-  /// **'Task documents'**
-  String get configFlagEnableTaskDocuments;
-
-  /// No description provided for @configFlagEnableTaskDocumentsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Tasks can hold markdown documents, and the task agent and the task\'s chat write and revise them when you ask. Experimental.'**
-  String get configFlagEnableTaskDocumentsDescription;
-
   /// No description provided for @configFlagEnableForkHealing.
   ///
   /// In en, this message translates to:
@@ -7373,6 +7361,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prompt for a quick session rating when you stop a timer.'**
   String get configFlagEnableSessionRatingsDescription;
+
+  /// No description provided for @configFlagEnableTaskDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Task documents'**
+  String get configFlagEnableTaskDocuments;
+
+  /// No description provided for @configFlagEnableTaskDocumentsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks can hold markdown documents, and the task agent and the task\'s chat write and revise them when you ask. Experimental.'**
+  String get configFlagEnableTaskDocumentsDescription;
 
   /// No description provided for @configFlagEnableTooltip.
   ///
@@ -23970,6 +23970,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speak about {name}'**
   String relationshipCaptureTitle(String name);
+
+  /// Heading of the card on a person's page offering to sort a voice note recorded about them whose sort was cut short (the app was closed or the sheet dismissed before its review); {name} is their nickname or name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort what you said about {name}?'**
+  String relationshipCaptureUnsortedTitle(String name);
 
   /// No description provided for @relationshipChatAgentName.
   ///

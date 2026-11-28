@@ -4287,13 +4287,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa funktionen Händelser för att skapa, följa och hantera händelser i din journal.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Uppgiftsdokument';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Uppgifter kan innehålla Markdown-dokument; uppgiftens agent och chatt skriver och reviderar dem när du ber om det. Experimentellt.';
-
-  @override
   String get configFlagEnableForkHealing => 'Agentgaffelläkning';
 
   @override
@@ -4359,6 +4352,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Be om en snabb sessionsbedömning när du stoppar en timer.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Uppgiftsdokument';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Uppgifter kan innehålla Markdown-dokument; uppgiftens agent och chatt skriver och reviderar dem när du ber om det. Experimentellt.';
 
   @override
   String get configFlagEnableTooltip => 'Aktivera verktygstips';
@@ -14438,6 +14438,11 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String relationshipCaptureTitle(String name) {
     return 'Prata om $name';
+  }
+
+  @override
+  String relationshipCaptureUnsortedTitle(String name) {
+    return 'Sortera det du sa om $name?';
   }
 
   @override

@@ -4304,13 +4304,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Toon de functie Evenementen om gebeurtenissen aan te maken, te volgen en te beheren in uw journal.';
 
   @override
-  String get configFlagEnableTaskDocuments => 'Taakdocumenten';
-
-  @override
-  String get configFlagEnableTaskDocumentsDescription =>
-      'Taken kunnen Markdown-documenten bevatten; de taakagent en de chat van de taak schrijven en herzien ze wanneer je erom vraagt. Experimenteel.';
-
-  @override
   String get configFlagEnableForkHealing => 'Agent vork genezing';
 
   @override
@@ -4377,6 +4370,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get configFlagEnableSessionRatingsDescription =>
       'Vraag om een snelle sessie rating wanneer u een timer stopt.';
+
+  @override
+  String get configFlagEnableTaskDocuments => 'Taakdocumenten';
+
+  @override
+  String get configFlagEnableTaskDocumentsDescription =>
+      'Taken kunnen Markdown-documenten bevatten; de taakagent en de chat van de taak schrijven en herzien ze wanneer je erom vraagt. Experimenteel.';
 
   @override
   String get configFlagEnableTooltip => 'Hulpballonnen inschakelen';
@@ -14452,6 +14452,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String relationshipCaptureTitle(String name) {
     return 'Praat over $name';
+  }
+
+  @override
+  String relationshipCaptureUnsortedTitle(String name) {
+    return 'Sorteren wat je over $name zei?';
   }
 
   @override

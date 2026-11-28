@@ -14,6 +14,7 @@ import 'package:lotti/features/relationships/model/person_name.dart';
 import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
 import 'package:lotti/features/relationships/service/check_in_transcription_service.dart';
 import 'package:lotti/features/relationships/state/person_capture_providers.dart';
+import 'package:lotti/features/relationships/state/unsorted_capture_providers.dart';
 import 'package:lotti/features/relationships/ui/widgets/check_in_detail_view.dart';
 import 'package:lotti/features/relationships/ui/widgets/check_in_inline_recorder.dart';
 import 'package:lotti/features/relationships/ui/widgets/check_in_speech_state.dart';
@@ -113,6 +114,19 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
   void _go(PersonCaptureEvent event) {
     if (!mounted) return;
     setState(() => _phase = personCaptureNext(_phase, event));
+    // An ending the user saw answers the person page's offer to sort the
+    // voice note; words that never came or a failed sort leave it asking.
+    final ended = switch (_phase) {
+      PersonCaptureFiled(:final audioId) => audioId,
+      PersonCaptureVoiceNote(:final audioId, :final reason)
+          when reason != PersonCaptureKept.noWords &&
+              reason != PersonCaptureKept.sortFailed =>
+        audioId,
+      _ => null,
+    };
+    if (ended != null) {
+      unawaited(ref.read(unsortedCapturesProvider.notifier).remove(ended));
+    }
     if (_phase case PersonCaptureDiscarded() || PersonCaptureFiled()) {
       Navigator.of(context).pop();
     }
@@ -121,6 +135,7 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
   Future<void> _onRecorded(String audioId, Duration _) async {
     final transcription = ref.read(checkInTranscriptionServiceProvider);
     final timeline = ref.read(personTimelineRepositoryProvider);
+    final unsorted = ref.read(unsortedCapturesProvider.notifier);
     // From here on the capture is a voice note on the person's timeline,
     // whatever happens to the sheet.
     var placed = false;
@@ -130,6 +145,14 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
         entryId: audioId,
       );
       if (!placed) _log('the voice note could not be put on the timeline');
+      // Before the words and the sort, which live only in this sheet: an
+      // app closed from here on leaves the person page offering the sort.
+      if (placed) {
+        await unsorted.add(
+          audioId: audioId,
+          relationshipId: widget.person.meta.id,
+        );
+      }
     } catch (error, stackTrace) {
       _log(error, stackTrace);
     }

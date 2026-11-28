@@ -40,6 +40,7 @@ import 'package:lotti/features/relationships/ui/widgets/post_interaction_prompt.
 import 'package:lotti/features/relationships/ui/widgets/relationship_action_bar.dart';
 import 'package:lotti/features/relationships/ui/widgets/relationship_briefing_card.dart';
 import 'package:lotti/features/relationships/ui/widgets/relationship_chat_sheet.dart';
+import 'package:lotti/features/relationships/ui/widgets/unsorted_capture_offer.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -427,6 +428,16 @@ class _RelationshipDetailsPageState
       PostInteractionPrompt(
         key: const ValueKey('person-block-post-call'),
         relationshipId: relationshipId,
+        bottomGap: blockGap,
+      ),
+      // A spoken capture the app was closed on before its review: offered
+      // again here, where it was recorded.
+      UnsortedCaptureOffer(
+        key: const ValueKey('person-block-unsorted-capture'),
+        relationshipId: relationshipId,
+        personName: personName,
+        entries: detail.timelineEntries,
+        onSort: actions.sortVoiceNote,
         bottomGap: blockGap,
       ),
     ];
