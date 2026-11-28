@@ -155,6 +155,12 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
   bool _hovered = false;
   bool _touched = false;
 
+  /// The larger view is up: the banner the user is reading must still be
+  /// the one in the band when they close it.
+  bool _sheetOpen = false;
+
+  bool get _paused => _hovered || _touched || _sheetOpen;
+
   @override
   void initState() {
     super.initState();
@@ -192,8 +198,7 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
     _backgrounded = backgrounded;
     if (backgrounded) {
       _tenure.stop();
-    } else if (!_hovered &&
-        !_touched &&
+    } else if (!_paused &&
         _visible(ref.read(activeNudgeBannersProvider)).length > 1) {
       _tenure.forward();
     }
@@ -229,7 +234,7 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
 
   void _restartTenure(int tenantCount) {
     _tenure.reset();
-    if (tenantCount > 1 && !_hovered && !_touched && !_backgrounded) {
+    if (tenantCount > 1 && !_paused && !_backgrounded) {
       _tenure.forward();
     }
   }
@@ -307,20 +312,21 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
     return null;
   }
 
-  /// Pauses the rotation while the pointer rests on the dock or a finger
-  /// holds it, and hands the banner a whole new tenure on release.
+  /// Pauses the rotation while the pointer rests on the dock, a finger
+  /// holds it or its larger view is open, and hands the banner a whole new
+  /// tenure on release.
   ///
   /// The countdown is rewound, not frozen: a hairline stuck part-way told
   /// nobody the rotation had stopped, and resuming it there let the dock
   /// advance a moment after the pointer left — taking the banner away just
   /// as the user turned to act on it. An empty hairline is the visible
   /// pause, and the time to read starts over when it ends.
-  void _setPaused({bool? hovered, bool? touched}) {
-    final wasPaused = _hovered || _touched;
+  void _setPaused({bool? hovered, bool? touched, bool? sheetOpen}) {
+    final wasPaused = _paused;
     _hovered = hovered ?? _hovered;
     _touched = touched ?? _touched;
-    final paused = _hovered || _touched;
-    if (paused == wasPaused) return;
+    _sheetOpen = sheetOpen ?? _sheetOpen;
+    if (_paused == wasPaused) return;
     _restartTenure(_visible(ref.read(activeNudgeBannersProvider)).length);
   }
 
@@ -445,7 +451,11 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
       child: _DockTenant(
         entry: current,
         style: style,
-        onOpen: () => showNudgeBannerSheet(context, ref, current),
+        onOpen: () async {
+          _setPaused(sheetOpen: true);
+          await showNudgeBannerSheet(context, ref, current);
+          if (mounted) _setPaused(sheetOpen: false);
+        },
       ),
     );
 
@@ -494,7 +504,7 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
                 child: CustomPaint(
                   painter: _TenurePainter(
                     progress: _tenure,
-                    color: style.accent.withValues(
+                    color: tokens.colors.text.highEmphasis.withValues(
                       alpha: SurfaceAlphas.muted,
                     ),
                   ),
@@ -537,7 +547,9 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
                   _DockPager(
                     entries: entries,
                     currentId: current.nudge.id,
-                    accent: style.accent,
+                    // Neutral, like the hairline: the rotation is chrome,
+                    // and the chip is the band's one accent.
+                    accent: tokens.colors.text.highEmphasis,
                     onSelect: _show,
                   ),
               ],
@@ -685,9 +697,16 @@ class _TenurePainter extends CustomPainter {
 
 /// One tenant of the dock: the persona chip, the subject's name over ONE
 /// line of the headline, and a chevron — the same row at every width. A
-/// headline that already opens with the subject's name (a relationship
-/// reminder's usually does) stands alone: the name twice cost a phone strip
-/// most of its one line. A
+/// headline that already opens with the subject's name stands alone
+/// ([nudgeHeadlineNamesSubject]): the name twice cost a phone strip most of
+/// its one line.
+///
+/// The headline is set in the agent's ink (`aiCard.accent`, the violet of
+/// the one-liners in the task rows below) at body weight: in the neutral
+/// high-emphasis ink it read as one more task title, and as a second page
+/// heading above the real one. The chevron follows the text instead of the
+/// far edge, so on a wide window the cue stays beside the sentence it
+/// belongs to; the whole row is still the target. A
 /// headline that does not fit ends in an ellipsis; the larger view shows the
 /// rest.
 ///
@@ -717,6 +736,7 @@ class _DockTenant extends ConsumerWidget {
       nudgeId: entry.nudge.id,
       child: Semantics(
         container: true,
+        button: true,
         label: switch (entry.kind) {
           NudgeBannerKind.goal => context.messages.goalBannerSemanticLabel(
             entry.subjectTitle,
@@ -757,13 +777,14 @@ class _DockTenant extends ConsumerWidget {
                     ),
                   ),
                   SizedBox(width: tokens.spacing.step3),
-                  Expanded(
+                  Flexible(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (!brief.headline.toLowerCase().startsWith(
-                          entry.subjectTitle.toLowerCase(),
+                        if (!nudgeHeadlineNamesSubject(
+                          brief.headline,
+                          entry.subjectTitle,
                         ))
                           ExcludeSemantics(
                             child: Text(
@@ -780,10 +801,8 @@ class _DockTenant extends ConsumerWidget {
                           text: brief.headline,
                           animation: brief.animation,
                           maxLines: 1,
-                          style: tokens.typography.styles.subtitle.subtitle2
-                              .copyWith(
-                                color: tokens.colors.text.highEmphasis,
-                              ),
+                          style: tokens.typography.styles.body.bodySmall
+                              .copyWith(color: tokens.colors.aiCard.accent),
                         ),
                       ],
                     ),

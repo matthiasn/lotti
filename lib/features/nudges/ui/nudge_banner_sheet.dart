@@ -16,8 +16,8 @@ import 'package:material_ui/material_ui.dart';
 enum _NudgeBannerSheetAction { open, snooze, rate }
 
 /// Opens the larger view of [entry]: the shell strip shows one line of a
-/// banner, this sheet shows all of it — whose it is, the whole headline and
-/// tagline — and carries everything that can be done with it. The way forward
+/// banner, this sheet shows all of it — whose it is (unless the headline
+/// already opens with the name), the whole headline and tagline — and carries everything that can be done with it. The way forward
 /// (the banner's own CTA words, or a plain Open) is the primary; Snooze sits
 /// right under it at full width; Rate shows only while this activation still
 /// awaits its one rating.
@@ -86,26 +86,29 @@ Widget _sheetBody(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Row(
-        children: [
-          NudgeBannerPersonaChip.forStyle(
-            monogram: NudgeBannerPersonaChip.monogramFor(
-              entry.subjectTitle,
+      // A headline that opens with the subject's name is its own byline.
+      if (!nudgeHeadlineNamesSubject(brief.headline, entry.subjectTitle)) ...[
+        Row(
+          children: [
+            NudgeBannerPersonaChip.forStyle(
+              monogram: NudgeBannerPersonaChip.monogramFor(
+                entry.subjectTitle,
+              ),
+              style: style,
             ),
-            style: style,
-          ),
-          SizedBox(width: tokens.spacing.step3),
-          Expanded(
-            child: Text(
-              entry.subjectTitle,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: tokens.colors.text.mediumEmphasis,
+            SizedBox(width: tokens.spacing.step3),
+            Expanded(
+              child: Text(
+                entry.subjectTitle,
+                style: tokens.typography.styles.others.caption.copyWith(
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-      SizedBox(height: tokens.spacing.step3),
+          ],
+        ),
+        SizedBox(height: tokens.spacing.step3),
+      ],
       Text(
         brief.headline,
         style: tokens.typography.styles.subtitle.subtitle1.copyWith(
@@ -147,6 +150,9 @@ Widget _sheetBody(
           label: messages.nudgeBannerRateLabel,
           leadingIcon: LottiIcons.star,
           variant: DesignSystemButtonVariant.quiet,
+          // The width of the two above it: hugging its label it hung off
+          // their leading edge like a stray link.
+          fullWidth: true,
           onPressed: () => Navigator.of(
             sheetContext,
           ).pop(_NudgeBannerSheetAction.rate),

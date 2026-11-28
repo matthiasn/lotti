@@ -286,16 +286,28 @@ In the shell a banner is **a band of chrome, not a card**: `_DockTenant` is
 one row at every width — the persona chip, the subject's name over ONE line
 of the headline (`NudgeBannerAnimatedText` with `maxLines: 1`, so a long
 headline ends in an ellipsis), and a chevron — on a `TapTargets.minimum`
-floor. A headline that already opens with the subject's name stands alone;
-the name twice cost a phone strip most of its line. It carries no buttons.
+floor. A headline that already opens with the subject's name stands alone
+(`nudgeHeadlineNamesSubject`, shared with the larger view); the name twice
+cost a phone strip most of its line. It carries no buttons.
+
+The headline is set in **the agent's ink** — `aiCard.accent`, the violet of
+the agent one-liners in the task rows beneath — at `body.bodySmall`. In the
+neutral high-emphasis ink at subtitle weight it read as one more task title,
+and as a second page heading above the real one; the Two Voices rule is what
+tells a reader an agent wrote this line. The chevron follows the text rather
+than the far edge (the copy column is `Flexible`, not `Expanded`), so on a
+wide window the cue stays beside its sentence; the whole row is still the
+target, and its semantics node is a button.
 
 The band is full-bleed and square, with no fill, border or radius of its own.
 The lane paints `background.level01` — the page level of the surfaces beneath
 — behind it and behind the status-bar inset above it, and the dock closes
 with a bottom hairline in `decorative.level01`, the one the page headers use.
 Its side padding is the pages' `step5` gutter, so the chip lines up with the
-page title below. The persona chip is the only place the banner's accent
-shows. A rounded, tinted card here sat one tonal step off the header under it
+page title below. The persona chip is the only place the banner's register
+accent shows: the tenure hairline and the pagination dots are neutral ink at
+the same alphas, since a row with an amber chip, violet text and amber dots
+said three things in colour. A rounded, tinted card here sat one tonal step off the header under it
 and floated in a band nothing painted; it read as a notification laid over
 the app rather than a row of it. The card it replaced showed the CTA, Rate and Snooze
 inline and took about a fifth of a phone's height above every page it spoke
@@ -304,21 +316,24 @@ on.
 The whole row is a quiet doorway (`DsQuietInk`): no hover wash, the chevron
 lifts to high emphasis under the pointer or keyboard focus. A tap opens the
 **larger view**, `showNudgeBannerSheet` (`ui/nudge_banner_sheet.dart`), a
-modal bottom sheet with the whole banner — whose it is, the full headline,
-the tagline — and everything that can be done with it:
+modal bottom sheet with the whole banner — whose it is (left out when the
+headline opens with the name), the full headline, the tagline — and
+everything that can be done with it:
 
 - the way forward as the primary button, labelled with the banner's own CTA
   words, or a plain Open when the brief has none;
 - Snooze, full width, directly beneath it;
-- Rate, quiet, only while `NudgeInteractions.ratingDue`.
+- Rate, quiet but as wide as the two above it, only while
+  `NudgeInteractions.ratingDue`.
 
 Each button closes the sheet with its choice, and the choice then runs
 through the shared entry points in `ui/nudge_banner_actions.dart`
 (`openNudgeBanner`, `showNudgeBannerSnoozeSheet`,
 `showNudgeBannerRatingSheet`) — the sheet adds no write path of its own. If
 the dock was unmounted while the sheet was up (a tab switch), nothing runs.
-The sheet shows the entry it was opened for; the rotation moving on behind it
-does not change what its buttons act on.
+The rotation holds while the sheet is open (`_sheetOpen`, a third pause
+beside hover and touch) and starts a whole new tenure when it closes, so the
+banner in the band is still the one that was read.
 
 A hold on the strip pauses the rotation and its release is not a tap: the row
 owns the long press, so a touch user does not open the sheet by letting go.
