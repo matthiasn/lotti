@@ -4,6 +4,123 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.111]
+
+### Added
+
+- **Task documents, behind a switch.** Everything below is off until you
+  turn on "Task documents" in Settings → Advanced → Config Flags.
+- **Tasks can hold documents.** "Write a document" in a task's Add sheet
+  creates a markdown document on the task, such as a client one-pager, a
+  meeting summary or a follow-up email. The task's new Documents section
+  lists each one with its version and when it was last written. Open one to
+  read it, edit it, copy its markdown out to paste elsewhere, or delete it.
+  Every save keeps the earlier text as a version: History lists them, and
+  any older one can be restored. An edit never silently overwrites a newer
+  version saved meanwhile — on another device, or by the agent: the editor
+  says the document changed, and saving again keeps your text while the
+  other version stays in History.
+- **The task agent writes documents when you ask.** Say in a voice note or
+  a note that you want a document — "a one-pager with the next steps from
+  today's meeting" — or ask for changes to one, and the agent writes it
+  from what the task holds. The new text is the document straight away,
+  with nothing to confirm; it is told to write only when you ask, and it
+  never replaces a change you made after it last read the document.
+- **Ask for a document in the task's chat.** Ask the chat for a document,
+  or for changes to one, and it is written as soon as the chat answers. A
+  document's page opens the task's chat beside it.
+- **See what the agent changed, and go back.** A version the agent wrote
+  says so, on the task and on the document's page. "Review changes" lays it
+  beside the version before it, paragraph by paragraph, with what was
+  added, removed and rewritten marked, down to the words a rewritten
+  paragraph changed — or one under the other on a narrower window. "Go back
+  to v…" restores the earlier text, and nothing is lost either way: every
+  version stays in History, where any two that follow each other can be
+  compared the same way.
+
+### Changed
+
+- **A recording's words show as soon as they are transcribed; a summary,
+  where one is made, follows as its own entry.** The transcript used to wait
+  for the summary and the dictionary correction, so on a slow connection both
+  appeared together, late. The raw words now land first, a correction replaces
+  any misheard term a moment later, and a summary arrives as a separate entry.
+- **Stop saves a recording and starts transcribing it at once.** The
+  five-second *Saved · Undo · Open* card after Stop is gone, and with it the
+  wait before transcription began. A recording is deleted the way any entry
+  is.
+- **Task search opens from a glyph and floats at the foot of the list; the
+  header glides instead of jumping.** Tapping the search glyph beside the
+  Tasks title brings up a glass search field over the bottom of the list,
+  just above the keyboard. It stays for as long as a search is typed and
+  steps aside when it is empty and you go back to the list. The filters above
+  the list slide away as you scroll down and follow your finger back on any
+  scroll up, rather than switching between two headers in one step; the title
+  stays and names the saved view or the number of filters narrowing the list.
+- **A shorter task list header.** *Filters* shares one line with *Overdue*
+  and *Due today* when they fit, and Tasks, Projects, Logbook and Events
+  start closer to the status bar on a phone. A task's category and project
+  line sits closer to the bar above it.
+- **Banners from your goals and people are now a slim strip instead of a
+  large card.** At the top of Tasks, the day, Habits and People a banner used
+  to take about a fifth of a phone screen, with its button, Rate and Snooze
+  all inline. It is now one row across the top, on the same background as
+  the page under it: who it is from, one line of what it says, and a chevron.
+  The line is in the violet your agents write in, so it does not pass for a
+  task. Tap it to see the whole banner, with the way forward, Snooze and Rate
+  as full-size buttons; the banners stop rotating while you read.
+- **Pull request checks show their progress.** While checks run, a task's
+  pull request says how many have completed, such as "31 of 33 checks
+  completed", instead of only that they are running.
+- **Pull requests refresh when you come back to a task.** A pull request
+  row is read from GitHub again whenever it comes into view, at most once a
+  minute, however often you return.
+- **Only a failing check wakes the task agent.** A check that passes no
+  longer has the agent write a new report; a check that fails still does.
+- **A new project opens as soon as you create it.** Saving the New project
+  form on the Projects page now takes you straight to that project, instead of
+  leaving you on the list to find it. Cancelling stays on the list.
+
+### Fixed
+
+- **A task's action bar no longer jumps up when you stop a recording.** While
+  the take was saved, and for the five seconds after, the page was padded for a
+  bar that the task page never showed, so the sticky bar grew and dropped back
+  as Stop flew home into the mic.
+- **A snoozed banner no longer slides up under the status bar on its way
+  out.** On a phone the last banner used to jump to the very top of the
+  screen, behind the clock and the notch, while it collapsed. It now simply
+  goes.
+- **A task no longer jumps under you while its agent works further up the
+  page.** With the AI summary scrolled out of sight, anything that resized it —
+  a rewritten summary after a dictation, a note that a request could not be
+  met — pushed whatever you were reading down or pulled it up. The page only
+  held still when the number of proposals changed. It now holds still for any
+  change to a section you cannot see.
+- **A recording in a task's log no longer blinks out and back while it is
+  being transcribed.** Its card was rebuilt from scratch on every write to the
+  recording — the transcript, the correction, the summary — which also folded
+  a card you had opened. The card now updates in place.
+- **A task's pull requests now highlight like its linked tasks.** Pointing at a
+  pull request lit up a rounded patch inset from the card's edges, with the
+  line between rows still showing through. The highlight now runs the card's
+  full width, square, and covers that line, as it does on linked tasks. The
+  companion's pull request cards match.
+- **The To-dos, Linked tasks and Pull requests headings sit at the same
+  height.** A button or menu beside a heading pushed it lower, so each card
+  started its heading at a different distance from its top edge. All three now
+  sit as close to the edge as the Linked tasks heading did.
+- **Scrolling back up a person's history redrew rows you had just seen.** The
+  page kept only what was on screen, so every row was built again on the way
+  back up, its photos loading a second time. It now keeps a couple of screens
+  either side ready, and the way back up shows the rows as you left them.
+- **A person's history seemed many times longer than it is once a recording's
+  words were opened.** With *Show more* open on a long recording, the page
+  worked out its length from that one tall row: the scrollbar thumb shrank and
+  jumped whenever the row was on screen — most of all when scrolling back up to
+  it — and dragging the thumb or jumping to the end overshot. The history now
+  keeps a steady length however many rows are opened.
+
 ## [1.1.110]
 
 ### Changed
