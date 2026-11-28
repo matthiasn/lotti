@@ -635,8 +635,8 @@ void main() {
     expect(find.text('Walk'), findsOneWidget);
   });
 
-  testWidgets('the tenant fills the banner frame, with the chevron on its '
-      'trailing edge', (tester) async {
+  testWidgets('the tenant fills the banner frame, and the chevron follows the '
+      'text instead of the far edge', (tester) async {
     await pumpDock(tester, [
       entry(id: 'wide', headline: 'Ghost feet detected', cta: 'Go touch grass'),
     ]);
@@ -648,11 +648,58 @@ void main() {
     expect(tenantRect.center.dx, frameRect.center.dx);
     expect(tenantRect.width, closeTo(frameRect.width, 2));
     final chevron = tester.getRect(find.byIcon(LottiIcons.chevronRight));
-    expect(frameRect.right - chevron.right, lessThan(20));
+    final text = tester.getRect(find.text('Ghost feet detected'));
+    expect(chevron.left - text.right, inInclusiveRange(0, 12));
     expect(
-      chevron.left,
-      greaterThan(tester.getRect(find.text('Ghost feet detected')).right),
+      frameRect.right - chevron.right,
+      greaterThan(200),
+      reason: 'on a wide host the cue stays beside its sentence',
     );
+  });
+
+  testWidgets("the headline is in the agent's ink at body weight, and the "
+      'band announces itself as a button', (tester) async {
+    await pumpDock(tester, [entry(id: 'a', headline: 'First voice')]);
+    final tokens = tester.element(tenant).designTokens;
+    final style = tester
+        .widget<NudgeBannerAnimatedText>(find.byType(NudgeBannerAnimatedText))
+        .style;
+    expect(style.color, tokens.colors.aiCard.accent);
+    expect(
+      style.fontWeight,
+      tokens.typography.styles.body.bodySmall.fontWeight,
+    );
+    expect(
+      tester.getSemantics(tenant),
+      isSemantics(isButton: true),
+    );
+  });
+
+  testWidgets('the rotation holds while the larger view is open and starts a '
+      'whole new tenure when it closes', (tester) async {
+    await pumpDock(tester, [
+      entry(id: 'a', headline: 'First voice'),
+      entry(id: 'b', headline: 'Second voice'),
+    ]);
+    await openSheet(tester);
+    await tester.pump(nudgeBannerDockTenure * 2);
+    await settleTransition(tester);
+    expect(
+      find.descendant(of: tenant, matching: find.text('First voice')),
+      findsOneWidget,
+      reason: 'the banner being read is still the one in the band',
+    );
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Snooze'), findsNothing);
+    await tester.pump(nudgeBannerDockTenure - const Duration(seconds: 1));
+    await settleTransition(tester);
+    expect(find.text('Second voice'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await settleTransition(tester);
+    expect(find.text('Second voice'), findsOneWidget);
   });
 
   testWidgets('two tenants rotate round-robin on the tenure clock, and '
@@ -1415,6 +1462,18 @@ void main() {
     final queued = dots.last;
     expect(current.border, isNull);
     expect(current.color!.a, closeTo(SurfaceAlphas.linework, 0.01));
+    // Neutral ink, not the banner's register hue: the chip is the band's
+    // one accent.
+    expect(
+      current.color!.withValues(alpha: 1),
+      tester
+          .element(find.byType(NudgeBannerDock))
+          .designTokens
+          .colors
+          .text
+          .highEmphasis
+          .withValues(alpha: 1),
+    );
     expect(queued.color, isNull, reason: 'a ring, not a fainter disc');
     final ring = (queued.border! as Border).top;
     expect(ring.width, BorderWidths.hairline);

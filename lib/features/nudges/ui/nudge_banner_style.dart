@@ -20,7 +20,7 @@ typedef NudgeBannerStyle = ({
 ///
 /// **The register tints the default accent** (handover, "register → accent
 /// mapping"): doing well reads green-family before a word of the copy is
-/// read, a restart reads calm teal (a beginning, never a verdict), urgency
+/// read, a restart reads the agent's violet (a beginning, never a verdict), urgency
 /// reads ember, and roast gets its lime. The model's `calm`/`ember`/`neon`
 /// picks ride that register default — they are the same three families —
 /// while the two *energy variants*, `tide` and `aurora`, deliberately
@@ -33,7 +33,7 @@ NudgeBannerStyle nudgeBannerStyle({
 }) {
   final registerHue = switch (tone) {
     // A beginning, not a verdict: the established "an agent wrote this"
-    // teal — the warmest register belongs to the emptiest window.
+    // violet — the warmest register belongs to the emptiest window.
     NudgeTone.encourage => colors.aiCard.accent,
     // Green at a glance — doing well must be visible pre-reading.
     NudgeTone.celebrate => colors.alert.success.defaultColor,

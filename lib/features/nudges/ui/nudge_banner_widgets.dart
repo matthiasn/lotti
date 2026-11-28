@@ -2,6 +2,13 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_style.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Whether [headline] already opens with [subjectTitle], as a relationship
+/// reminder's usually does. A surface that would print the subject's name
+/// right above such a headline leaves the name out instead of saying it
+/// twice.
+bool nudgeHeadlineNamesSubject(String headline, String subjectTitle) =>
+    headline.toLowerCase().startsWith(subjectTitle.toLowerCase());
+
 /// The monogram identity chip: a letter on a tinted [fill] wash. Typography
 /// and colour only — no faces, no imagery (ADR 0058 holds even for
 /// identity). Shared by the banner card, the dock's strip, the banner's

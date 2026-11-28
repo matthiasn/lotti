@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/nudges/logic/nudge_private_copy.dart';
 import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
@@ -28,6 +30,7 @@ void main() {
   NudgeBannerEntry entry({
     String? cta,
     String? tagline,
+    String subjectTitle = 'Move more',
     List<NudgeRating> ratings = const [],
     Map<String, String> provenance = const {},
   }) => (
@@ -51,7 +54,7 @@ void main() {
         vectorClock: null,
       ),
     )!,
-    subjectTitle: 'Move more',
+    subjectTitle: subjectTitle,
     kind: NudgeBannerKind.goal,
     tapRoute: '/goals/details/goal-1',
   );
@@ -136,6 +139,31 @@ void main() {
     expect(find.text('Open'), findsNothing);
     expect(find.text('Snooze'), findsOneWidget);
     expect(find.text('Rate'), findsOneWidget);
+  });
+
+  testWidgets('a headline that opens with the subject is its own byline; the '
+      'actions are one row of buttons that hug their labels', (tester) async {
+    await openSheet(tester, entry(subjectTitle: 'One'));
+
+    expect(find.text('One'), findsNothing);
+    expect(find.text('One more walk keeps the week moving.'), findsOneWidget);
+    Rect buttonOf(String label) => tester.getRect(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.byType(DesignSystemButton),
+      ),
+    );
+    final open = buttonOf('Open');
+    final snooze = buttonOf('Snooze');
+    final rate = buttonOf('Rate');
+    expect(snooze.center.dy, open.center.dy);
+    expect(rate.center.dy, open.center.dy);
+    expect(open.right, lessThanOrEqualTo(snooze.left));
+    expect(snooze.right, lessThanOrEqualTo(rate.left));
+    final sheetWidth = tester.getSize(find.byType(BottomSheet)).width;
+    expect(rate.right, lessThan(sheetWidth * 0.8));
+    // Compact pills, full-size targets.
+    expect(open.height, greaterThanOrEqualTo(TapTargets.minimum));
   });
 
   testWidgets('a banner without CTA words still gets a way forward, and one '
