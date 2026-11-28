@@ -12,6 +12,7 @@ import 'package:lotti/features/knowledge_graph/state/task_graph_provider.dart';
 import 'package:lotti/features/knowledge_graph/ui/task_knowledge_graph_page.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/tasks/ui/task_compact_app_bar.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_detail_back_leading.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/services/editor_state_service.dart';
@@ -332,6 +333,52 @@ void main() {
 
       final appBar = tester.widget<SliverAppBar>(find.byType(SliverAppBar));
       expect(appBar.leadingWidth, 100);
+    });
+
+    testWidgets(
+      'on desktop the leading slot is as wide as the back and list toggle '
+      'cluster',
+      (tester) async {
+        useDesktopSurface(tester);
+        final task = buildTask();
+
+        await tester.pumpWidget(buildTestWidget(task));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final appBar = tester.widget<SliverAppBar>(find.byType(SliverAppBar));
+        expect(
+          appBar.leadingWidth,
+          TaskDetailDesktopLeading.widthFor(
+            tester.element(find.byType(SliverAppBar)),
+          ),
+        );
+        expect(appBar.leadingWidth, isNot(100));
+      },
+    );
+
+    testWidgets('the persistent title is centred and kept to one line', (
+      tester,
+    ) async {
+      final task = buildTask();
+      await tester.pumpWidget(
+        buildTestWidget(
+          task,
+          overrides: [
+            taskAppBarControllerProvider(task.id).overrideWith(
+              () => _FixedOffsetController(200),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final appBar = tester.widget<SliverAppBar>(find.byType(SliverAppBar));
+      expect(appBar.centerTitle, isTrue);
+      final title = tester.widget<Text>(find.text('Test Task'));
+      expect(title.maxLines, 1);
+      expect(title.overflow, TextOverflow.ellipsis);
     });
 
     testWidgets('does not automatically imply leading', (tester) async {

@@ -304,6 +304,112 @@ void main() {
     },
   );
 
+  group('the alert a pending suggestion raises', () {
+    const pending = ChangeItem(
+      toolName: 'update_task_estimate',
+      args: {'minutes': 30},
+      humanSummary: 'Set estimate',
+    );
+
+    void taskIs(String title) {
+      final task = project_test.makeTestTask(id: 'task-alert', title: title);
+      when(() => journalDb.journalEntityById('task-alert')).thenAnswer(
+        (_) async => task.copyWith(
+          meta: task.meta.copyWith(categoryId: 'category-work'),
+        ),
+      );
+    }
+
+    test('carries the task category', () async {
+      taskIs('Plan the offsite');
+
+      await service.syncAfterUserDecision(
+        makeTestChangeSet(
+          id: 'cs-alert',
+          taskId: 'task-alert',
+          items: const [pending],
+        ),
+      );
+
+      verify(
+        () => notificationRepository.createTaskSuggestion(
+          linkedTaskId: 'task-alert',
+          suggestionCount: 1,
+          title: any(named: 'title'),
+          body: 'Plan the offsite',
+          category: 'category-work',
+          reuseOpenRow: true,
+          idSeed: 'cs-alert',
+        ),
+      ).called(1);
+    });
+
+    test('a task title of only spaces gets the fallback body', () async {
+      taskIs('   ');
+
+      await service.syncAfterUserDecision(
+        makeTestChangeSet(
+          id: 'cs-alert',
+          taskId: 'task-alert',
+          items: const [pending],
+        ),
+      );
+
+      verify(
+        () => notificationRepository.createTaskSuggestion(
+          linkedTaskId: 'task-alert',
+          suggestionCount: 1,
+          title: any(named: 'title'),
+          body: 'Open the task to review.',
+          category: 'category-work',
+          reuseOpenRow: true,
+          idSeed: 'cs-alert',
+        ),
+      ).called(1);
+    });
+
+    test('the end of a wake raises a fresh alert instead of updating the '
+        'open one', () async {
+      taskIs('Plan the offsite');
+      when(
+        () => notificationRepository.createTaskSuggestion(
+          linkedTaskId: any(named: 'linkedTaskId'),
+          suggestionCount: any(named: 'suggestionCount'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          scheduledFor: any(named: 'scheduledFor'),
+          category: any(named: 'category'),
+          // The point of the test: a fresh alert, not the default.
+          // ignore: avoid_redundant_argument_values
+          reuseOpenRow: false,
+          idSeed: any(named: 'idSeed'),
+        ),
+      ).thenAnswer((_) async => null);
+
+      await service.notifyTaskNeedsAttention(
+        makeTestChangeSet(
+          id: 'cs-alert',
+          taskId: 'task-alert',
+          items: const [pending],
+        ),
+      );
+
+      verify(
+        () => notificationRepository.createTaskSuggestion(
+          linkedTaskId: 'task-alert',
+          suggestionCount: 1,
+          title: any(named: 'title'),
+          body: 'Plan the offsite',
+          category: 'category-work',
+          // The point of the test: a fresh alert, not the default.
+          // ignore: avoid_redundant_argument_values
+          reuseOpenRow: false,
+          idSeed: 'cs-alert',
+        ),
+      ).called(1);
+    });
+  });
+
   test(
     'uses fallback body and no category when task metadata is unavailable',
     () async {
