@@ -2732,7 +2732,10 @@ void main() {
           .element(find.byType(DesignSystemSearch))
           .designTokens;
       expect(fab.top - searchRect.bottom, tokens.spacing.step3);
-      expect(searchRect.right, greaterThan(fab.left));
+      // Stacked above the pill on the title's own gutter, not squeezed in
+      // beside it.
+      expect(searchRect.left, tester.getRect(find.text('Tasks')).left);
+      expect(searchRect.bottom, lessThan(fab.top));
     });
 
     testWidgets(
