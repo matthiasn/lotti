@@ -388,7 +388,6 @@ class _PullRequestRowState extends ConsumerState<PullRequestRow> {
           entry: entry,
         ),
       ),
-      borderRadius: BorderRadius.circular(tokens.radii.m),
       titleContent: PullRequestTitle(
         number: snapshot == null ? null : entry.data.number,
         title: snapshot?.title ?? title,

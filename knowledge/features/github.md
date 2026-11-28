@@ -521,9 +521,11 @@ turned on again.
 # In the task
 
 `TaskPullRequestsSection` shows the task's pull requests in their own card
-(`PullRequestsCard`, the rows inset with a hairline between them by
-`PullRequestRowList` — the same card the companion's chat draws a pull
-request in, under its task: see [front agent](front_agent.md)),
+(`PullRequestsCard`, the rows edge to edge with a hairline between them by
+`PullRequestRowList`, as the linked-tasks card lays out its rows, so a
+row's square hover fill spans the card and covers the hairline beside it —
+the same card the companion's chat draws a pull request in, under its task:
+see [front agent](front_agent.md)),
 directly after its linked tasks, once the task tracks pull requests or while
 one is linked (`taskShowsPullRequestsProvider`, next section). Each row
 leads with its state's glyph (`PullRequestGlyph`: open and draft neutral,

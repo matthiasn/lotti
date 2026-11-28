@@ -35,6 +35,40 @@ void main() {
     );
   });
 
+  testWidgets('rows run the full width with the hairline flush between '
+      'them, so a hover fill reaches both card edges and covers the '
+      'hairline', (tester) async {
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        // Hosted as the card hosts it: in a stretched column.
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PullRequestRowList(
+              rows: [
+                SizedBox(key: ValueKey('r1'), height: 40),
+                SizedBox(key: ValueKey('r2'), height: 40),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final list = tester.getRect(find.byType(PullRequestRowList));
+    final first = tester.getRect(find.byKey(const ValueKey('r1')));
+    final divider = tester.getRect(find.byType(DesignSystemDivider));
+    final second = tester.getRect(find.byKey(const ValueKey('r2')));
+
+    for (final row in [first, second]) {
+      expect([row.left, row.right], [list.left, list.right]);
+    }
+    expect(first.top, list.top);
+    expect(divider.top, first.bottom);
+    expect(second.top, divider.bottom);
+    expect(second.bottom, list.bottom);
+  });
+
   testWidgets('one row needs no hairline', (tester) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(

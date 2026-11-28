@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/pull_request_data.dart';
+import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/front_agent/model/front_pull_requests.dart';
@@ -84,31 +85,24 @@ class _TaskPullRequests extends ConsumerWidget {
     }
     return PullRequestsCard(
       children: [
-        Padding(
-          padding: EdgeInsets.only(
-            left: tokens.spacing.step2,
-            right: tokens.spacing.step2,
-            top: tokens.spacing.step2,
+        DesignSystemListItem(
+          key: FrontPullRequestCardsKeys.task(taskId),
+          title: task?.data.title ?? '',
+          titleMaxLines: 2,
+          size: DesignSystemListItemSize.small,
+          leading: Icon(
+            LottiIcons.checkboxChecked,
+            size: IconSizes.m,
+            color: tokens.colors.text.mediumEmphasis,
           ),
-          child: DesignSystemListItem(
-            key: FrontPullRequestCardsKeys.task(taskId),
-            title: task?.data.title ?? '',
-            titleMaxLines: 2,
-            size: DesignSystemListItemSize.small,
-            borderRadius: BorderRadius.circular(tokens.radii.m),
-            leading: Icon(
-              LottiIcons.checkboxChecked,
-              size: IconSizes.m,
-              color: tokens.colors.text.mediumEmphasis,
-            ),
-            trailing: Icon(
-              LottiIcons.chevronRight,
-              size: IconSizes.m,
-              color: tokens.colors.text.lowEmphasis,
-            ),
-            onTap: () => onOpenTask(taskId),
+          trailing: Icon(
+            LottiIcons.chevronRight,
+            size: IconSizes.m,
+            color: tokens.colors.text.lowEmphasis,
           ),
+          onTap: () => onOpenTask(taskId),
         ),
+        const DesignSystemDivider(),
         PullRequestRowList(
           rows: [
             for (final entry in entries)

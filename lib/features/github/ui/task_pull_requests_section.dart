@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
@@ -32,18 +33,18 @@ class TaskPullRequestsSection extends ConsumerWidget {
       padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
       child: PullRequestsCard(
         children: [
-          Padding(
-            // On the rows' content edges: their inset, their padding and
-            // the focus border they reserve, so the title starts over the
-            // row text and the + centres over the rows' menus.
+          Container(
+            // On the rows' content edges: their padding and the focus border
+            // they reserve, so the title starts over the row text and the +
+            // centres over the rows' menus.
             padding: EdgeInsets.only(
-              left: tokens.spacing.step2 + tokens.spacing.step5,
-              right:
-                  tokens.spacing.step2 +
-                  tokens.spacing.step5 +
-                  tokens.spacing.step1,
-              top: tokens.spacing.step4,
+              left: tokens.spacing.step5,
+              right: tokens.spacing.step5 + tokens.spacing.step1,
+              top: entries.isEmpty ? tokens.spacing.step4 : 0,
             ),
+            height: entries.isEmpty
+                ? null
+                : DesignSystemSectionCard.titleRowHeight(context),
             child: Row(
               children: [
                 Expanded(
