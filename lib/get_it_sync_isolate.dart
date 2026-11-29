@@ -107,6 +107,8 @@ Future<_SyncCore> _composeIsolateSyncCore({
     attachmentIndex: attachmentIndex,
     descriptorRecovery: IsolateDescriptorRecovery(syncService),
     attachmentFetcher: IsolateAttachmentFetcher(syncService),
+    // The apply step does not wait for the relay to the worker's counters;
+    // the proxy logs every failure of it, so none is lost.
   )..applyObserver = syncService.reportApplyDiagnostics;
 
   final applyLoop = IsolateApplyLoop(

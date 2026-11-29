@@ -25,6 +25,8 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
+import 'package:lotti/database/journal_db/config_flags.dart'
+    show retiredConfigFlags;
 import 'package:lotti/database/journal_update_result.dart';
 import 'package:lotti/database/notifications_db.dart';
 import 'package:lotti/database/settings_db.dart';

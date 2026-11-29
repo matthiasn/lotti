@@ -626,24 +626,51 @@ void main() {
       },
     );
 
-    test(
-      'an apply outcome is relayed to the worker without waiting on it',
-      () async {
-        final diagnostics = SyncApplyDiagnostics(
-          eventId: r'$e',
-          payloadType: 'entryLink',
-          conflictStatus: 'none',
-          applied: false,
-        );
+    test('an apply outcome is relayed to the worker', () async {
+      final diagnostics = SyncApplyDiagnostics(
+        eventId: r'$e',
+        payloadType: 'entryLink',
+        conflictStatus: 'none',
+        applied: false,
+      );
 
-        // Fire-and-forget: the call returns before the worker answers.
-        service.reportApplyDiagnostics(diagnostics);
-        await pumpEventQueue();
+      await service.reportApplyDiagnostics(diagnostics);
 
-        final relayed = sent.whereType<SyncIsolateApplyReported>().single;
-        expect(relayed.diagnostics, same(diagnostics));
-      },
-    );
+      final relayed = sent.whereType<SyncIsolateApplyReported>().single;
+      expect(relayed.diagnostics, same(diagnostics));
+    });
+
+    test('a relay that fails is logged, never thrown into the apply step '
+        'that does not wait for it', () async {
+      final failure = StateError('port closed');
+      hostAnswers(
+        (c) => c is SyncIsolateApplyReported
+            ? throw failure
+            : c is SyncIsolateGetSnapshot
+            ? snapshot
+            : null,
+      );
+
+      await expectLater(
+        service.reportApplyDiagnostics(
+          SyncApplyDiagnostics(
+            eventId: r'$e',
+            payloadType: 'journalEntity',
+            conflictStatus: 'none',
+            applied: true,
+          ),
+        ),
+        completes,
+      );
+      verify(
+        () => logger.error(
+          LogDomain.sync,
+          failure,
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: 'isolate.proxy.applyReported',
+        ),
+      ).called(1);
+    });
 
     test('connectivity is forwarded as online or offline', () async {
       connectivity

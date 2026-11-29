@@ -127,6 +127,10 @@ extension SyncEventProcessorApply on SyncEventProcessor {
         :final status,
         :final updatedAt,
       ):
+        // An older peer still holds flags this build retired; applying one
+        // would bring back the row the start deleted, and answering it would
+        // send it on.
+        if (retiredConfigFlags.contains(name)) return null;
         final configFlag = ConfigFlag(
           name: name,
           description: description,

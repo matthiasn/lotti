@@ -595,11 +595,22 @@ class IsolateSyncService implements SyncService {
   /// The UI isolate wrote the journal: rows waiting for a base may apply.
   Future<void> journalChanged() => _notify(const SyncIsolateJournalChanged());
 
-  /// The apply step's observer: relays one outcome to the worker, whose
-  /// pipeline keeps the DB-apply counters the Matrix Stats panel shows.
-  /// Fire-and-forget — the apply path never waits on diagnostics.
-  void reportApplyDiagnostics(SyncApplyDiagnostics diagnostics) =>
-      unawaited(_notify(SyncIsolateApplyReported(diagnostics)));
+  /// Relays one apply outcome to the worker, whose pipeline keeps the
+  /// DB-apply counters the Matrix Stats panel shows. Never fails: every
+  /// error is logged here, so the apply step can use it as its observer
+  /// without waiting on the port.
+  Future<void> reportApplyDiagnostics(SyncApplyDiagnostics diagnostics) async {
+    try {
+      await _notify(SyncIsolateApplyReported(diagnostics));
+    } catch (error, stackTrace) {
+      _logger.error(
+        LogDomain.sync,
+        error,
+        stackTrace: stackTrace,
+        subDomain: '$_subDomain.applyReported',
+      );
+    }
+  }
 }
 
 /// The producer side of the pipeline over the proxy.

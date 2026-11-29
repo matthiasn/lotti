@@ -1427,6 +1427,31 @@ void main() {
       ).thenAnswer((_) async => stored);
     });
 
+    test(
+      'a flag this build retired, sent by an older peer, is not brought back',
+      () async {
+        when(() => event.text).thenReturn(
+          encodeMessage(
+            const SyncMessage.configFlag(
+              name: 'use_isolate_sync',
+              description: 'Start the sync isolate?',
+              status: true,
+            ),
+          ),
+        );
+
+        await processor.process(envelope: event, journalDb: journalDb);
+
+        verifyNever(
+          () => journalDb.applyConfigFlagVersion(
+            any(),
+            updatedAt: any(named: 'updatedAt'),
+          ),
+        );
+        verifyNever(() => effects.apply(any()));
+      },
+    );
+
     test('a flag that changed applies its effects to this device', () async {
       when(() => event.text).thenReturn(encodeMessage(flipped(status: false)));
 
