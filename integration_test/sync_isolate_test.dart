@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lotti/database/database.dart';
-import 'package:lotti/database/journal_db/config_flags.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/sync/isolate/sync_isolate_host.dart';
 import 'package:lotti/features/sync/isolate/sync_isolate_host_services.dart';
@@ -12,7 +11,6 @@ import 'package:lotti/features/sync/isolate/sync_isolate_protocol.dart';
 import 'package:lotti/features/sync/isolate/sync_isolate_startup.dart';
 import 'package:lotti/features/sync/queue/inbound_event_queue.dart';
 import 'package:lotti/features/sync/queue/inbound_queue_settlement.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 
@@ -20,15 +18,14 @@ import '../test/database/test_utils.dart';
 import '../test/features/sync/queue/test_utils.dart';
 import '../test/mocks/mocks.dart';
 
-/// The sync isolate in a real app build (ADR 0142), from the flag a fresh
-/// install seeds to a worker answering inside the running engine.
+/// The sync isolate in a real app build (ADR 0142): a worker answering
+/// inside the running engine.
 ///
 /// Unit tests spawn the worker on the Dart VM; this runs it in the compiled
 /// app, which is where a stray platform-channel call or an isolate the
 /// engine will not start would show — and, with the stack hosted, where the
-/// worker's own vodozemac and SDK database are proven to open. The
-/// two-device suite the isolated stack is specified by is the docker suite's
-/// device helper under both flag states (ADR 0046 on the removed actor).
+/// worker's own vodozemac and SDK database are proven to open. The two-device
+/// behaviour is the docker suite's (`helpers/sync_test_helpers.dart`).
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerJournalDbTestFallbacks);
@@ -47,7 +44,6 @@ void main() {
       documentsDirectoryProvider: () async => tempDir,
       tempDirectoryProvider: () async => tempDir,
     );
-    await initConfigFlags(journalDb, inMemoryDatabase: true);
     logger = MockDomainLogger();
     when(
       () => logger.log(
@@ -76,10 +72,9 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  Future<SyncIsolateHost?> register({bool hostMatrixStack = false}) =>
-      registerSyncIsolateIfEnabled(
+  Future<SyncIsolateHost> register({bool hostMatrixStack = false}) =>
+      registerSyncIsolate(
         getIt: services,
-        journalDb: journalDb,
         syncDatabase: syncDb,
         documentsDirectory: tempDir,
         temporaryDirectory: () async => tempDir,
@@ -95,29 +90,14 @@ void main() {
             : null,
       );
 
-  testWidgets('a fresh install leaves the sync isolate off', (tester) async {
-    final host = await register();
-
-    expect(host, isNull);
-    expect(services.isRegistered<SyncIsolateHost>(), isFalse);
-  });
-
-  testWidgets('turned on, the worker starts in the app and answers until '
+  testWidgets('the worker starts in the app and answers until '
       'it is disposed', (tester) async {
-    await journalDb.upsertConfigFlag(
-      const ConfigFlag(
-        name: useIsolateSyncFlag,
-        description: 'Start the sync isolate?',
-        status: true,
-      ),
-    );
-
     final host = await register();
     await tester.runAsync(
-      () => host!.states.firstWhere((s) => s == SyncIsolateState.running),
+      () => host.states.firstWhere((s) => s == SyncIsolateState.running),
     );
 
-    final health = await tester.runAsync(host!.ping);
+    final health = await tester.runAsync(host.ping);
     expect(health!.handled, 1);
     verifyNever(
       () => logger.error(
@@ -133,19 +113,12 @@ void main() {
     expect(host.state, SyncIsolateState.disposed);
   });
 
-  testWidgets("turned on, the worker owns the inbound queue in the app's own "
+  testWidgets("the worker owns the inbound queue in the app's own "
       'sync.sqlite: it leases what the UI isolate enqueued and its settlement '
       "reaches the UI isolate's Drift streams", (tester) async {
-    await journalDb.upsertConfigFlag(
-      const ConfigFlag(
-        name: useIsolateSyncFlag,
-        description: 'Start the sync isolate?',
-        status: true,
-      ),
-    );
     final host = await register();
     await tester.runAsync(
-      () => host!.states.firstWhere((s) => s == SyncIsolateState.running),
+      () => host.states.firstWhere((s) => s == SyncIsolateState.running),
     );
     final queue = InboundQueue(
       trust: AdmittingSyncEventTrust(),
@@ -172,7 +145,7 @@ void main() {
           originTsMs: 1,
         ),
       );
-      final leased = await host!.lease(maxBatch: 1);
+      final leased = await host.lease(maxBatch: 1);
       expect(leased.single.eventId, r'$in-app');
       final applied = await host.settle([
         InboundEntryOutcome(leased.single, ApplyOutcome.applied),
@@ -185,21 +158,13 @@ void main() {
     await tester.runAsync(services.reset);
   });
 
-  testWidgets('turned on with the stack hosted, the worker composes the Matrix '
+  testWidgets('with the stack hosted, the worker composes the Matrix '
       'client in the app — its own crypto and SDK database — reports the stack '
       'ready and answers a snapshot for a device that is not logged in', (
     tester,
   ) async {
-    await journalDb.upsertConfigFlag(
-      const ConfigFlag(
-        name: useIsolateSyncFlag,
-        description: 'Start the sync isolate?',
-        status: true,
-      ),
-    );
-
     final host = await register(hostMatrixStack: true);
-    final stackReady = host!.events
+    final stackReady = host.events
         .where((event) => event is SyncIsolateStackChanged)
         .cast<SyncIsolateStackChanged>()
         .first;

@@ -37,9 +37,13 @@ smaller identity and otherwise keeps the peer's request back. The test checks
 that both devices end up verified with the same emoji, that only the larger
 identity withdrew its request, and that the peer sees that request cancelled.
 Without the yield, both devices keep the other's request back and the test
-times out. The script runs it a second time on two more fresh accounts with
-`SYNC_STACK_IN_ISOLATE=true`: the second device's Matrix stack then runs in
-the sync isolate (ADR 0142), so the same ceremony is proven across the port.
+times out. The second device's Matrix stack runs in the sync isolate, as in
+the app (ADR 0142), so the ceremony is proven across the port.
+
+The devices in these suites that the test drives through the SDK client run
+the same split in the test's own isolate: the producer-only stack the worker
+composes, drained by `helpers/portless_apply_loop.dart` — the app's apply
+loop with the port collapsed.
 
 ### 2. Sync Resilience Tests (`sync_resilience_test.dart`)
 
@@ -192,8 +196,7 @@ project root.
    ./run_matrix_tests.sh
    ```
    This runs `sync_isolate_test.dart`, `matrix_service_test.dart`, then
-   `verification_crossing_test.dart` twice: in-process, and with the second
-   device's sync stack hosted in the sync isolate (`SYNC_STACK_IN_ISOLATE=true`).
+   `verification_crossing_test.dart`.
 
 3. **Run the resilience tests:**
    ```shell
