@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.114]
+
+### Changed
+
+- **A goal's agent now checks its own notes about you against what you
+  actually said.** It condenses its notes month by month, and until now a
+  note it got wrong — a misheard name, a habit it guessed from one evening —
+  was condensed as written and kept for good. Each month's summary is now
+  written against your check-ins of that month, so where your words say
+  otherwise, your words win. Older months are re-checked once, and the
+  running month is kept up as you go.
+
+### Fixed
+
+- **Stopping a recording on a task no longer jumps.** The AI bars for the
+  transcription used to grow in above the task bar while Stop was still flying
+  back into the microphone, pushing it as it went. Stop now lands first, and
+  the bars grow in after it. Stop also flies home now when the task was
+  opened while the recording was already running, where it used to snap back.
+- **A task's documents now highlight like its linked tasks and pull requests.**
+  Pointing at a document lit up a rounded patch inset from the card's edges,
+  and the lines between documents stopped short of them. The highlight and the
+  lines now run the card's full width, square, and the Documents heading sits
+  as close to the card's top edge as the other cards' headings.
+
 ## [1.1.113]
 
 ### Changed
