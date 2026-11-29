@@ -286,41 +286,46 @@ void main() {
         'shutdown waits for it'
         '${disposalFails ? ' — a disposal failing late is logged, the rest '
                   'still closes' : ''}',
-        () async {
-          final gate = Completer<void>();
-          final applyLoop = MockIsolateApplyLoop();
-          when(applyLoop.dispose).thenAnswer((_) => gate.future);
-          final outbox = MockOutboxService();
-          when(outbox.dispose).thenAnswer((_) async {});
-          final journalDb = MockJournalDb();
-          when(() => journalDb.customStatement(any())).thenAnswer((_) async {});
-          when(journalDb.close).thenAnswer((_) async {});
-          testGetIt
-            ..registerSingleton<IsolateApplyLoop>(applyLoop)
-            ..registerSingleton<OutboxService>(outbox)
-            ..registerSingleton<JournalDb>(journalDb);
+        () {
+          fakeAsync((async) {
+            final gate = Completer<void>();
+            final applyLoop = MockIsolateApplyLoop();
+            when(applyLoop.dispose).thenAnswer((_) => gate.future);
+            final outbox = MockOutboxService();
+            when(outbox.dispose).thenAnswer((_) async {});
+            final journalDb = MockJournalDb();
+            when(
+              () => journalDb.customStatement(any()),
+            ).thenAnswer((_) async {});
+            when(journalDb.close).thenAnswer((_) async {});
+            testGetIt
+              ..registerSingleton<IsolateApplyLoop>(applyLoop)
+              ..registerSingleton<OutboxService>(outbox)
+              ..registerSingleton<JournalDb>(journalDb);
 
-          var done = false;
-          final disposing = disposer.disposeAll().then((_) => done = true);
-          await pumpEventQueue();
-          verify(applyLoop.dispose).called(1);
-          expect(done, isFalse);
-          verifyNever(outbox.dispose);
-          verifyNever(journalDb.close);
+            var done = false;
+            unawaited(disposer.disposeAll().then((_) => done = true));
+            async.flushMicrotasks();
+            verify(applyLoop.dispose).called(1);
+            expect(done, isFalse);
+            verifyNever(outbox.dispose);
+            verifyNever(journalDb.close);
 
-          if (disposalFails) {
-            gate.completeError(StateError('batch failed to settle'));
-          } else {
-            gate.complete();
-          }
-          await disposing;
+            if (disposalFails) {
+              gate.completeError(StateError('batch failed to settle'));
+            } else {
+              gate.complete();
+            }
+            async.flushMicrotasks();
 
-          verify(outbox.dispose).called(1);
-          verify(journalDb.close).called(1);
-          expect(
-            loggedErrors.map((e) => e.service),
-            disposalFails ? ['IsolateApplyLoop'] : isEmpty,
-          );
+            expect(done, isTrue);
+            verify(outbox.dispose).called(1);
+            verify(journalDb.close).called(1);
+            expect(
+              loggedErrors.map((e) => e.service),
+              disposalFails ? ['IsolateApplyLoop'] : isEmpty,
+            );
+          });
         },
       );
     }
