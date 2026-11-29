@@ -384,8 +384,10 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
 
 /// The hits production's recall would return for [request]: by id when ids
 /// are given, otherwise every entry whose words contain each query term
-/// (case-insensitive) — `AgentLogCompactor.searchLog`'s rule, which matches
-/// the entry's text only, never its date — newest first, at most the limit.
+/// (case-insensitive) and that falls in the `from`/`to` period when one is
+/// given — `AgentLogCompactor.searchLog`'s rule, which matches the entry's
+/// text, never a date written in the query — newest first, at most the limit.
+/// A period alone lists it.
 ///
 /// Without this a search for anything found the scenario's entry, so a query
 /// production answers with "No memory entries match" scored as a recall.
@@ -398,11 +400,19 @@ List<MemoryLogHit> goalAgentEvalMemoryMatches(
       .split(RegExp(r'\s+'))
       .where((term) => term.isNotEmpty)
       .toList();
+  final from = request.from;
+  final before = switch (request.to) {
+    final to? => DateTime(to.year, to.month, to.day + 1),
+    null => null,
+  };
   final matching = [
     for (final hit in corpus)
       if (request.ids.isNotEmpty
           ? request.ids.contains(hit.contentEntryId)
-          : terms.isNotEmpty && terms.every(hit.text.toLowerCase().contains))
+          : (terms.isNotEmpty || from != null || before != null) &&
+                (from == null || !hit.at.isBefore(from)) &&
+                (before == null || hit.at.isBefore(before)) &&
+                terms.every(hit.text.toLowerCase().contains))
         hit,
   ]..sort((a, b) => b.at.compareTo(a.at));
   return matching.take(request.limit).toList();

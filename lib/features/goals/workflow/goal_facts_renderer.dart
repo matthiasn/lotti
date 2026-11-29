@@ -82,6 +82,7 @@ class GoalFactsRenderer {
     List<String> unansweredUserMessages = const [],
     List<Map<String, Object>> recentDialogue = const [],
     List<Map<String, Object?>> userVoice = const [],
+    Map<String, Object?>? userVoiceHistory,
     Map<String, String> criterionNames = const {},
     bool dailyBriefing = false,
     int newCheckInsSinceLastReport = 0,
@@ -295,6 +296,7 @@ class GoalFactsRenderer {
       // notes, this is the person talking.
       if (userVoice.isNotEmpty)
         'userVoice': {
+          'history': ?userVoiceHistory,
           'entries': userVoice,
           'interpretationPolicy': goalUserVoiceInterpretationPolicy,
         },

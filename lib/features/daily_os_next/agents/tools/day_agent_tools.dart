@@ -43,9 +43,10 @@ final dayAgentTools = <AgentToolDefinition>[
         'Recall specific past detail from your memory. With `query`, searches '
         'the full capture-and-observation log across every day — including '
         'detail folded out of the current summary — for entries containing all '
-        'the given keywords. With `ids`, pulls up specific entries by id, e.g. '
+        'the given keywords. With `from`/`to`, only entries in that period, '
+        'with or without keywords. With `ids`, pulls up specific entries by id, e.g. '
         'to follow a [[relation:id]] link surfaced in a prior result. Provide '
-        'either `query` or `ids`.',
+        '`query`, a period, or `ids`.',
     parameters: memorySearchParameters,
   ),
   const AgentToolDefinition(

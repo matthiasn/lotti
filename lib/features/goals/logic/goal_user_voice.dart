@@ -48,6 +48,23 @@ List<Map<String, Object?>> goalUserVoiceEntries(
   ];
 }
 
+/// The index line of the `userVoice` block: how many check-ins the goal has
+/// and the local days they span, so the agent knows what lies beyond the
+/// entries it was shown and which period a recall can ask for. Null without
+/// check-ins.
+Map<String, Object?>? goalUserVoiceHistory(List<GoalCheckInSummary> summaries) {
+  if (summaries.isEmpty) return null;
+  final days = [
+    for (final summary in summaries)
+      summary.recordedAt.toLocal().toIso8601String().substring(0, 10),
+  ]..sort();
+  return {
+    'checkIns': summaries.length,
+    'firstLocalDay': days.first,
+    'lastLocalDay': days.last,
+  };
+}
+
 /// The policy line that rides with the block.
 ///
 /// Without it a cheerful check-in reads as evidence, and a model asked to

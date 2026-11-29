@@ -1400,6 +1400,11 @@ void main() {
     expect(sentFacts, isNot(contains('Skipped the lunch walk.')));
     expect(sentFacts, contains('userVoice'));
     expect(sentFacts, contains('walk after lunch tomorrow'));
+    // The block says how far back the check-ins go — what a recall can
+    // ask for beyond the entries shown.
+    expect(sentFacts, contains('"history": {'));
+    expect(sentFacts, contains('"checkIns": 1'));
+    expect(sentFacts, contains('"firstLocalDay": "'));
   });
 
   group('criterion names', () {

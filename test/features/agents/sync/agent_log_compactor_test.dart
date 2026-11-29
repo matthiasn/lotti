@@ -1062,6 +1062,56 @@ void main() {
       expect(capped.map((h) => h.contentEntryId), ['e3']);
     });
 
+    test('a period keeps entries from its start up to, not including, its '
+        'end — with keywords or alone', () async {
+      // Each wake captures everything still linked: leaving a source out
+      // would retract it.
+      final sources = [
+        src('e1', 'morning gym session', day: 1),
+        src('e2', 'gym membership renewal', day: 2),
+        src('e3', 'evening gym plan', day: 3),
+        src('e4', 'call the dentist', day: 3),
+      ];
+      await captureAll(sources.sublist(0, 1), 1);
+      await captureAll(sources.sublist(0, 2), 2);
+      await captureAll(sources, 3);
+
+      Future<List<String>> ids({
+        String query = '',
+        DateTime? from,
+        DateTime? before,
+      }) async => [
+        for (final hit in await compactor.searchLog(
+          _agentId,
+          query: query,
+          from: from,
+          before: before,
+        ))
+          hit.contentEntryId,
+      ];
+
+      expect(await ids(query: 'gym', from: DateTime.utc(2024, 3, 2)), [
+        'e3',
+        'e2',
+      ]);
+      expect(await ids(query: 'gym', before: DateTime.utc(2024, 3, 3)), [
+        'e2',
+        'e1',
+      ]);
+      expect(
+        await ids(
+          from: DateTime.utc(2024, 3, 2),
+          before: DateTime.utc(2024, 3, 3),
+        ),
+        ['e2'],
+      );
+      expect(
+        (await ids(from: DateTime.utc(2024, 3, 3))).toSet(),
+        {'e3', 'e4'},
+      );
+      expect(await ids(from: DateTime.utc(2024, 3, 4)), isEmpty);
+    });
+
     test('empty and no-match queries return nothing', () async {
       await captureAll([src('e1', 'alpha', day: 1)], 10);
       expect(await compactor.searchLog(_agentId, query: '   '), isEmpty);

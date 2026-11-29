@@ -2642,6 +2642,16 @@ sequenceDiagram
     M->>S: the calls the wake still needs
 ```
 
+- **A date goes in the period, never in the words.** Keywords match an
+  entry's text, so "March ice shelf" finds nothing written in March unless
+  it says so. `from` / `to` take local days (`YYYY-MM-DD`, both inclusive)
+  with keywords or alone — a period alone reads what was said then. A bound
+  that is not a date is dropped, and the result names the period it searched.
+- **The wake says how far back there is to recall.** `userVoice.history`
+  (`goalUserVoiceHistory`, `goals/logic/goal_user_voice.dart`) carries the
+  number of check-ins and the first and last local day they span, ahead of
+  the entries: the block shows a slice, and without the span the agent
+  cannot tell a short history from a long one it should search.
 - **One helper, two agents.** The tool's schema, parsing and rendering are
   `lib/features/agents/memory/memory_search.dart`, shared with the day
   agent's `search_memory`; the goal supplies its corpus

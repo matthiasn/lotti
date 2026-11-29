@@ -9,8 +9,8 @@ import 'package:lotti/features/agents/memory/memory_links.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 
-/// The parameters a memory-search tool declares: `query` keywords, or `ids`
-/// to pull up, and a `limit`.
+/// The parameters a memory-search tool declares: `query` keywords and/or a
+/// `from`/`to` period, or `ids` to pull up, and a `limit`.
 const Map<String, Object?> memorySearchParameters = {
   'type': 'object',
   'properties': {
@@ -23,7 +23,19 @@ const Map<String, Object?> memorySearchParameters = {
       'items': {'type': 'string'},
       'description':
           'Specific entry ids to pull up (e.g. to follow a '
-          '[[relation:id]] link). Provide query or ids.',
+          '[[relation:id]] link). Provide query, a period, or ids.',
+    },
+    'from': {
+      'type': 'string',
+      'description':
+          'Only entries on or after this local day (YYYY-MM-DD). With or '
+          'without query.',
+    },
+    'to': {
+      'type': 'string',
+      'description':
+          'Only entries on or before this local day (YYYY-MM-DD). With or '
+          'without query.',
     },
     'limit': {
       'type': 'integer',
@@ -37,16 +49,25 @@ const Map<String, Object?> memorySearchParameters = {
 
 /// What the model answers when it asked for nothing.
 const memorySearchMissingTermsError =
-    'Error: provide "query" keywords or "ids" to recall.';
+    'Error: provide "query" keywords, a "from"/"to" period (YYYY-MM-DD), or '
+    '"ids" to recall.';
 
 /// What the model answers when the search itself failed.
 const memorySearchFailedError = 'Error: memory search failed.';
 
-/// One parsed memory search: ids to pull up, or a keyword `query`.
-typedef MemorySearchRequest = ({String query, Set<String> ids, int limit});
+/// One parsed memory search: ids to pull up, or a keyword `query` and/or a
+/// period — `from` and `to` are local days, both inclusive.
+typedef MemorySearchRequest = ({
+  String query,
+  Set<String> ids,
+  int limit,
+  DateTime? from,
+  DateTime? to,
+});
 
-/// Parses a memory-search tool call, or null when it names neither keywords
-/// nor ids. A `limit` outside 1–20 is clamped. A missing or non-integer one
+/// Parses a memory-search tool call, or null when it names neither keywords,
+/// a period, nor ids. A `from`/`to` that is not a date is dropped — the
+/// result names the period actually searched. A `limit` outside 1–20 is clamped. A missing or non-integer one
 /// defaults to 8 for keywords, and to every id asked for (at most 20) for
 /// ids — pulling up three named entries returns all three. Tolerant of blank
 /// and non-string ids.
@@ -60,18 +81,30 @@ MemorySearchRequest? parseMemorySearchRequest(Map<String, dynamic> args) {
       : const <String>{};
   final rawQuery = args['query'];
   final query = rawQuery is String ? rawQuery.trim() : '';
-  if (ids.isEmpty && query.isEmpty) return null;
+  final from = _localDay(args['from']);
+  final to = _localDay(args['to']);
+  if (ids.isEmpty && query.isEmpty && from == null && to == null) return null;
   final rawLimit = args['limit'];
   final limit = rawLimit is int
       ? rawLimit.clamp(1, 20)
       : ids.isNotEmpty
       ? ids.length.clamp(1, 20)
       : 8;
-  return (query: query, ids: ids, limit: limit);
+  return (query: query, ids: ids, limit: limit, from: from, to: to);
 }
 
+DateTime? _localDay(Object? raw) {
+  final parsed = raw is String ? DateTime.tryParse(raw.trim()) : null;
+  return parsed == null
+      ? null
+      : DateTime(parsed.year, parsed.month, parsed.day);
+}
+
+String _day(DateTime day) => day.toIso8601String().substring(0, 10);
+
 /// Runs [request] over [compactor]'s view of [agentId]'s log: ids are pulled
-/// up directly, otherwise every keyword must appear. Newest first.
+/// up directly, otherwise every keyword must appear, within the period when
+/// one is given. Newest first.
 Future<List<MemoryLogHit>> runMemorySearch(
   AgentLogCompactor compactor,
   String agentId,
@@ -88,6 +121,13 @@ Future<List<MemoryLogHit>> runMemorySearch(
         agentId,
         query: request.query,
         limit: request.limit,
+        from: request.from,
+        // Inclusive day → exclusive instant. Calendar arithmetic, so a DST
+        // day is still one day.
+        before: switch (request.to) {
+          final to? => DateTime(to.year, to.month, to.day + 1),
+          null => null,
+        },
         extraKnownIds: extraKnownIds,
       );
 
@@ -111,9 +151,16 @@ String formatMemorySearchResult(
   int? totalTokenBudget,
 }) {
   final ids = request.ids;
+  final period = [
+    if (request.from case final from?) 'from ${_day(from)}',
+    if (request.to case final to?) 'to ${_day(to)}',
+  ].join(' ');
   final subject = ids.isNotEmpty
       ? 'ids ${ids.join(', ')}'
-      : '"${request.query}"';
+      : [
+          if (request.query.isNotEmpty) '"${request.query}"',
+          if (period.isNotEmpty) period,
+        ].join(' ');
   if (hits.isEmpty) return 'No memory entries match $subject.';
 
   final lines = <String>[];
