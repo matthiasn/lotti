@@ -299,13 +299,26 @@ hosts `TaskActionBar`'s actions. While a take linked to the task runs
 (`isActiveSessionFor`) and the task's page is the one on screen
 (`NavService.activeRoute` is its `route`), the bar's microphone leaves the
 row of actions and becomes the round Stop at the end of a recording row
-under them: the live dot, the level over all the room left, the running
+beside them or under them: the live dot, the level over all the room left, the running
 time as words (`formatElapsed`, whole seconds), pause
 (`RecordingPauseRing`, shared with the strip) and Stop
 (`RecordingStopButton`: the alert disc with the stop square, neutral while
 paused; it carries the time for a screen reader as its value). There is no
-border around the row, the bar's glass is around it, and on a wide window
-it is capped at the prose measure, centred.
+border around the row, the bar's glass is around it.
+
+**Beside the actions when there is room.**
+[`ActionBarRecordingLayout`](../../../lib/features/speech/ui/widgets/recording/action_bar_recording_layout.dart)
+lays the actions out at their own width first. When the room left beside
+them is at least `kActionBarRecordingRowMinWidth` (280: the row's fixed
+parts, about 190, plus about 90 of level), the row shares their line and
+takes that room, up to `kActionBarRecordingRowMaxWidth` (360, a phone's width of row), the whole line centred;
+the bar's `between` slot then sits under the line. Otherwise the row wraps
+under the actions (and `between`) across the bar, capped at that same
+width and centred. The rule is the room the actions leave, not a window
+breakpoint, because the level has no width of its own (it draws over
+whatever room it gets) and the actions differ per bar: on a phone it always
+wraps, the event bar goes inline from about 480 wide, the task bar from
+about 670.
 
 **The mic flies.** When the take arrives, a disc leaves from where the mic
 was and lands where Stop now is, turning from the accent ring and glyph
@@ -425,7 +438,7 @@ settings* goes through, on every surface.
 |---------|-------|
 | Recording strip | Edge-to-edge glass along the bottom: the leading glyph (↩ back / the live dot), the bars filling the row, pause, and the Stop pill carrying the running time — no words — on every page where no check-in or the take's own task draws it; on a wide window only while the sidebar is collapsed. Its body takes the user back. Not on Flatpak |
 | Strip tray | The subject's title by the way back, the level line, and discard ✕ · pause · Stop across its width — or a failure card |
-| Task and entry action bars (tasks, logbook entries, events) | The mic becomes the round Stop at the end of a recording row under the actions — the live dot, the level, the time as words, pause, Stop — flying down when the take starts and back when it ends; the bar never moves for the save |
+| Task and entry action bars (tasks, logbook entries, events) | The mic becomes the round Stop at the end of a recording row beside the actions when the bar has the room, under them when not — the live dot, the level, the time as words, pause, Stop — flying there when the take starts and back when it ends; the bar never moves for the save |
 | Desktop sidebar activity | A red mic metric with the time, folded; unfolded, the recording card — subject, time, Stop — whose body takes the user back. Not on Flatpak |
 | Goal check-in sheet | `InlineRecorder` under the sheet's title — the goal's name — and the agent's question — no status line: the red Stop pill carrying the running time says it is recording |
 | Check-in page dock | The stage embedded in place by `CheckInInlineRecorder` (the person's wrapper over `InlineRecorder`), with its own status line in the stage's notice slot (`showStatus`: `● Recording` / `Paused` in the composer header's grammar, a live region), since no header above it says so |

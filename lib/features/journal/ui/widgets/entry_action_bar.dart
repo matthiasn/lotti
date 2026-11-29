@@ -28,7 +28,8 @@ import 'package:material_ui/material_ui.dart';
 /// * **Record a voice note** — the shared [GlassRecordButton]: the
 ///   accent-ringed mic that is a peer of the primary rather than a quiet
 ///   utility, exactly as on the task bar. While a take for this entry runs,
-///   the mic moves down into the bar's recording row ([ActionBarRecording]):
+///   the mic moves into the bar's recording row ([ActionBarRecording]), on
+///   the actions' line when the bar has the room and under it when not:
 ///   the live dot, the level, the running time, pause and a round Stop — on
 ///   every screen size, never a modal.
 /// * **Add linked entry** — the plus. Opens the Add sheet for the long tail

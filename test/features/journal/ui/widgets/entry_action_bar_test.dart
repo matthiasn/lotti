@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/goal_criterion.dart';
+import 'package:lotti/classes/goal_data.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
@@ -384,8 +387,12 @@ void main() {
 
     // The task bar's recording row, on every screen size: no modal, no
     // strip — the bar is the entry's recording home while it is on screen.
-    testWidgets('a take for this entry moves the mic into the recording row '
-        'under the actions: Stop and the running time', (tester) async {
+    testWidgets('a take for this entry moves the mic into the recording row: '
+        'Stop and the running time, under the actions on a phone', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpBar(
         tester,
         recorderState: AudioRecorderState(
@@ -417,6 +424,61 @@ void main() {
           tester.getRect(find.byKey(EntryActionBar.addTaskKey)).bottom,
         ),
       );
+    });
+
+    testWidgets('on a wide bar the recording row sits beside the actions, '
+        'on the same line', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpBar(
+        tester,
+        recorderState: AudioRecorderState(
+          status: AudioRecorderStatus.recording,
+          progress: const Duration(seconds: 25),
+          dBFS: -100,
+          inlineHostVisible: false,
+          linkedId: _entry.meta.id,
+        ),
+      );
+
+      final band = tester.getRect(find.byKey(ActionBarRecording.bandKey));
+      final plus = tester.getRect(find.byKey(EntryActionBar.addKey));
+      expect(band.left, greaterThan(plus.right));
+      expect(band.center.dy, moreOrLessEquals(plus.center.dy, epsilon: 1));
+    });
+
+    // A goal has no page by its entry id, so its entry page at
+    // `/journal/<id>` is where its bar holds a take.
+    testWidgets('a goal entry holds its take at /journal/<id>', (
+      tester,
+    ) async {
+      final goal = GoalEntry(
+        meta: _entry.meta,
+        data: const GoalData(
+          title: 'Walk more',
+          statement: 'Walk on five days a week.',
+          criteria: GoalCriterion.habit(
+            criterionId: 'walk-daily',
+            habitId: 'habit-walk',
+            targetCount: 5,
+            window: GoalWindow.rollingDays(count: 7),
+          ),
+          specVersion: 1,
+          specVersionId: 'agent-1:spec-v1',
+        ),
+      );
+      await pumpBar(
+        tester,
+        entry: goal,
+        recorderState: AudioRecorderState(
+          status: AudioRecorderStatus.recording,
+          progress: const Duration(seconds: 3),
+          dBFS: -100,
+          inlineHostVisible: false,
+          linkedId: goal.meta.id,
+        ),
+      );
+      expect(find.byKey(ActionBarRecording.bandKey), findsOneWidget);
     });
 
     // An entry shown inside an event lives at the event's nested route; the

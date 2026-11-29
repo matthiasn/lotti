@@ -33,9 +33,10 @@ import 'package:material_ui/material_ui.dart';
 ///   labeled "Add" trigger, which opens the create-entry sheet for the long
 ///   tail (linked task / event / paste image / capture screenshot — the
 ///   latter desktop-only inside that sheet)
-/// * while a take for this task runs, its recording row at the bar's foot
+/// * while a take for this task runs, its recording row
 ///   ([ActionBarRecording]): the live dot, the level, the running time,
-///   pause, and a round Stop — the mic, moved down from the row above
+///   pause, and a round Stop — the mic, moved out of the actions; beside
+///   them when the bar has the room, under them when not
 ///
 /// The capture actions use a [Wrap] with width-based priority drop: on
 /// narrow viewports the lower-priority trailing icons (image, then
@@ -286,8 +287,8 @@ class _TaskActionBarState extends ConsumerState<TaskActionBar> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // The mic is the bar's while nothing records for this task;
-            // while a take does, it has moved down and become the Stop of
-            // the recording row under the actions.
+            // while a take does, it has become the Stop of the recording
+            // row beside the actions, or under them on a narrow bar.
             ActionBarRecording(
               linkedId: widget.task.meta.id,
               route: '/tasks/${widget.task.meta.id}',

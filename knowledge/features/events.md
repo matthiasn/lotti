@@ -440,7 +440,8 @@ trailing `SliverPadding`, exactly as `EntryDetailsPage` does. Left to right:
 * **Record** — the shared `GlassRecordButton`
   ([recording UI](speech/recording-ui.md)), wrapped in the task bar's
   `ActionBarRecording`: while a take linked to *this* event runs, the mic
-  moves into the recording row under the actions (live dot, level, time,
+  moves into the recording row, beside the actions on a wide bar and under
+  them on a narrow one (live dot, level, time,
   pause, Stop) on every screen size — no modal, no strip. A recording made
   here is the event's voice memo.
 * **Plus** — the Add sheet (`CreateEntryModal`) with `linkedFromId` set to the

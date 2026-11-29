@@ -101,6 +101,17 @@ const kRowInlineControlMinWidth = 496.0;
 /// title its measure.
 const kInlineTargetInputWidth = 320.0;
 
+/// The narrowest a sticky action bar's recording row may be and still share
+/// the actions' line: its fixed parts (dot, time, pause, Stop and their
+/// gaps, about 190) plus about 90 of level, so the line still reads. Below it the
+/// row wraps under the actions.
+const kActionBarRecordingRowMinWidth = 280.0;
+
+/// The widest a sticky action bar's recording row grows, beside the actions
+/// or under them: a phone's width of it, centred, rather than a level line
+/// stretched across a desktop bar.
+const kActionBarRecordingRowMaxWidth = 360.0;
+
 /// The habit editor's desktop side panel: two phone-width columns
 /// (`kActionListContentMaxWidth` each, less the gutter between them) so the
 /// whole form is on screen without scrolling. Like [kAgentChatSheetWidth], a
