@@ -15,6 +15,7 @@ import 'package:lotti/classes/goal_trigger_tokens.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
@@ -32,6 +33,7 @@ import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/runtime/goal_wake_facts.dart';
 import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_strategy.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_workflow.dart';
@@ -2980,8 +2982,8 @@ void main() {
     var liveCheckIns = 0;
     // What the wake asked of the observation digests, and what it was given.
     bool? observationInference;
-    GoalCheckInWeight? observationWeight;
-    List<GoalCheckInSource>? observationCheckIns;
+    String? observationSystemMessage;
+    List<ObservationEvidence>? observationCheckIns;
     const julyDigest = (
       month: '2026-07',
       notes: 6,
@@ -2992,28 +2994,28 @@ void main() {
       String? pendingUserMessage,
     }) async {
       observationInference = null;
-      observationWeight = null;
+      observationSystemMessage = null;
       observationCheckIns = null;
-      final observationDigests = MockGoalObservationDigestService();
+      final observationDigests = MockObservationDigestService();
       when(
         () => observationDigests.digests(
           agentId: agentId,
           recalled: any(named: 'recalled'),
           shownVerbatim: any(named: 'shownVerbatim'),
-          goalStatement: any(named: 'goalStatement'),
+          subject: any(named: 'subject'),
+          systemMessage: any(named: 'systemMessage'),
           model: 'glm-5.2',
           provider: any(named: 'provider'),
           allowInference: any(named: 'allowInference'),
-          weight: any(named: 'weight'),
           checkIns: any(named: 'checkIns'),
         ),
       ).thenAnswer((invocation) async {
         observationCheckIns =
-            invocation.namedArguments[#checkIns] as List<GoalCheckInSource>;
+            invocation.namedArguments[#checkIns] as List<ObservationEvidence>;
         observationInference =
             invocation.namedArguments[#allowInference] as bool;
-        observationWeight =
-            invocation.namedArguments[#weight] as GoalCheckInWeight;
+        observationSystemMessage =
+            invocation.namedArguments[#systemMessage] as String;
         return (shown: [julyDigest], monthsNotShown: ['2026-03', '2026-02']);
       });
       when(() => digestService.observationDigests).thenReturn(
@@ -3097,7 +3099,10 @@ void main() {
       // Its own older notes come in as month digests, written on the same
       // wakes, under the goal's weight.
       expect(observationInference, isTrue);
-      expect(observationWeight, GoalCheckInWeight.context);
+      expect(
+        observationSystemMessage,
+        goalObservationDigestSystemMessage(GoalCheckInWeight.context),
+      );
       // And against the person's own words, which is what checks them.
       expect(observationCheckIns, isNotEmpty);
       expect(facts, contains('"observationDigests"'));

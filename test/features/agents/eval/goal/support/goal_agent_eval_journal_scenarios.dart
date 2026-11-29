@@ -15,6 +15,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
 import 'package:lotti/features/goals/evaluation/goal_progress_evaluator.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
@@ -140,7 +141,7 @@ String buildJournalFacts({
   List<String> unansweredUserMessages = const [],
   List<GoalCheckInSummary>? checkIns,
   List<DateTime> earlierCheckIns = const [],
-  List<GoalObservationDigestFact> observationDigests = const [],
+  List<ObservationDigestFact> observationDigests = const [],
   List<String> observationDigestMonthsNotShown = const [],
 }) {
   final now = journalEvalReference;

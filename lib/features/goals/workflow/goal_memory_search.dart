@@ -1,10 +1,11 @@
 import 'package:lotti/features/agents/memory/memory_search.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/projection/input_events.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/service/goal_chat_history_service.dart';
-import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// How much of one recalled entry a keyword search shows: a long check-in is
@@ -75,7 +76,7 @@ typedef GoalMemorySearcher =
 List<InputEvent> goalMemoryEvents({
   required List<GoalCheckInSource> checkIns,
   required List<GoalChatHistoryEntry> dialogue,
-  Iterable<GoalObservationDigest> digests = const [],
+  Iterable<ObservationDigest> digests = const [],
   String agentId = '',
 }) => [
   for (final digest in digests)
@@ -180,7 +181,11 @@ class GoalMemorySearch {
     );
     final digests = await _read(
       'observation digests',
-      () => readGoalObservationDigests(_syncService.repository, agentId),
+      () => readObservationDigests(
+        _syncService.repository,
+        agentId,
+        goalObservationDigestKind,
+      ),
     );
     try {
       final compactor = AgentLogCompactor(

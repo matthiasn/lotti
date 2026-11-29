@@ -7,6 +7,7 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/nudge_models.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/goals/evaluation/goal_evaluation.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
@@ -53,19 +54,6 @@ typedef GoalObservationFact = ({
   bool critical,
 });
 
-/// One finished month of the agent's older observations, condensed
-/// (`GoalObservationDigestService`): the month as `YYYY-MM`, how many notes
-/// it stands for, and the digest.
-typedef GoalObservationDigestFact = ({String month, int notes, String text});
-
-/// The month digests one wake reads: those `shown` within its budget, newest
-/// first, and the `monthsNotShown` (`YYYY-MM`, newest first) it has no room
-/// for — reachable by recall alone (ADR 0169).
-typedef GoalObservationDigestSelection = ({
-  List<GoalObservationDigestFact> shown,
-  List<String> monthsNotShown,
-});
-
 /// Renders the deterministic FACTS block for one Phase B wake.
 ///
 /// The output shape is EXACTLY the one the eval fixtures validated
@@ -86,7 +74,7 @@ class GoalFactsRenderer {
     required List<GoalNudgeEntity> nudges,
     required DateTime evaluationReference,
     List<GoalObservationFact> observations = const [],
-    List<GoalObservationDigestFact> observationDigests = const [],
+    List<ObservationDigestFact> observationDigests = const [],
     List<String> observationDigestMonthsNotShown = const [],
     List<String> unansweredUserMessages = const [],
     List<Map<String, Object>> recentDialogue = const [],

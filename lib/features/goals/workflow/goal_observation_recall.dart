@@ -11,6 +11,7 @@ library;
 
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/goals/workflow/goal_facts_renderer.dart';
@@ -30,14 +31,14 @@ const goalObservationMemoryWindow = 1000;
 /// has no room for.
 typedef GoalObservationMemory = ({
   List<GoalObservationFact> recent,
-  List<GoalObservationDigestFact> digests,
+  List<ObservationDigestFact> digests,
   List<String> digestMonthsNotShown,
 });
 
 /// Writes and picks the month digests of a wake, given its observation
 /// window (newest first) and the ids it already shows verbatim.
 typedef GoalObservationDigester =
-    Future<GoalObservationDigestSelection> Function(
+    Future<ObservationDigestSelection> Function(
       List<RecalledObservation> recalled,
       Set<String> shownVerbatim,
     );

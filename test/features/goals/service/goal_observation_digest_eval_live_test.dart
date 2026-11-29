@@ -2,7 +2,7 @@
 /// production prompt, on a real model, correct the agent's notes against what
 /// the person said — and leave alone what their words do not touch?
 ///
-/// Five cases through the real `GoalObservationDigestService`:
+/// Five cases through the real `ObservationDigestService`:
 ///
 /// - `clean_month` — two notes the month's words contradict, with and
 ///   without the words.
@@ -43,12 +43,13 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
-import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest.dart';
 import 'package:lotti/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -349,7 +350,7 @@ void main() {
 
       // The store, as the service reads and writes it: at most one digest a
       // month, the one a call just wrote.
-      final stored = <String, GoalObservationDigest>{};
+      final stored = <String, ObservationDigest>{};
       final repository = MockAgentRepository();
       final sync = MockAgentSyncService();
       String payloadId(String month) =>
@@ -392,7 +393,7 @@ void main() {
       when(() => sync.upsertEntity(any())).thenAnswer((invocation) async {
         final entity = invocation.positionalArguments.first;
         if (entity is AgentMessagePayloadEntity) {
-          final digest = GoalObservationDigest.fromContent(entity.content);
+          final digest = ObservationDigest.fromContent(entity.content);
           if (digest != null) stored[digest.month] = digest;
         }
       });
@@ -412,14 +413,15 @@ void main() {
           '${invocation.positionalArguments[1]}',
         );
       });
-      final service = GoalObservationDigestService(
+      final service = ObservationDigestService(
         inferenceRepository: cloud.read(),
         repository: repository,
         syncService: sync,
+        kind: goalObservationDigestKind,
         domainLogger: logger,
         maxDigestTokens:
             int.tryParse(env['GOAL_DIGEST_EVAL_MAX_TOKENS'] ?? '') ??
-            goalObservationDigestMaxTokens,
+            observationDigestMaxTokens,
       );
 
       /// One digest of [month], as production gets it: a call that fails
@@ -442,12 +444,16 @@ void main() {
               agentId: _agentId,
               recalled: notes,
               shownVerbatim: const {},
-              goalStatement: 'Journal ten minutes a day about the colony move.',
+              subject: goalObservationDigestSubject(
+                'Journal ten minutes a day about the colony move.',
+              ),
+              systemMessage: goalObservationDigestSystemMessage(
+                GoalCheckInWeight.substance,
+              ),
               model: model,
               provider: provider,
               allowInference: true,
-              weight: GoalCheckInWeight.substance,
-              checkIns: checkIns,
+              checkIns: checkIns.map(goalObservationEvidence).toList(),
             ),
           );
           if (!identical(stored[month], before)) {
@@ -498,7 +504,7 @@ void main() {
         if (wanted('pruned_rewrite')) {
           stored
             ..clear()
-            ..['2026-07'] = GoalObservationDigest(
+            ..['2026-07'] = ObservationDigest(
               month: '2026-07',
               noteIds: const ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'],
               text: _prunedEarlier,

@@ -36,6 +36,7 @@ import 'package:lotti/database/onboarding_metrics_db.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_service.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/query/query_answer_builder.dart';
 import 'package:lotti/features/agents/query/query_chat_action_service.dart';
 import 'package:lotti/features/agents/query/query_chat_store.dart';
@@ -156,7 +157,6 @@ import 'package:lotti/features/goals/service/goal_checkin_digest_service.dart';
 import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
-import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
 import 'package:lotti/features/habits/repository/habits_repository.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_notifier.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_service.dart';
@@ -1241,8 +1241,8 @@ class MockGoalCheckInCompactor extends Mock implements GoalCheckInCompactor {}
 class MockGoalCheckInDigestService extends Mock
     implements GoalCheckInDigestService {}
 
-class MockGoalObservationDigestService extends Mock
-    implements GoalObservationDigestService {}
+class MockObservationDigestService extends Mock
+    implements ObservationDigestService {}
 
 class MockAgentRepository extends Mock implements AgentRepository {
   /// The stored-version read (`getEntityIncludingDeleted`, which the sync
