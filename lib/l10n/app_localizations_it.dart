@@ -4446,14 +4446,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Abilita questo per rivendere automaticamente gli upload di allegati falliti quando la connessione viene ripristinata.';
 
   @override
-  String get configFlagUseIsolateSync =>
-      'Processo di sincronizzazione in background';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Sperimentale: esegue la sincronizzazione – client Matrix, recupero, download degli allegati e invio – in un processo in background invece che nell\'interfaccia, che si limita ad applicare ciò che arriva. Ha effetto dopo un riavvio.';
-
-  @override
   String get conflictApplyButton => 'Applica';
 
   @override

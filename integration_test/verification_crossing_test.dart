@@ -46,11 +46,12 @@ import 'matrix_test_room.dart';
 /// handoff as one step; here it is a timer stop, a cancel round trip and an
 /// accept, racing the peer's own traffic.
 ///
-/// With `SYNC_STACK_IN_ISOLATE=true` the second device runs its Matrix stack
-/// in the sync isolate (ADR 0142, step 4b): the same ceremony then crosses
-/// the port on one side, through the same plain service API. The first
-/// device stays in-process because the suite invites by SDK room, which the
-/// app never does and the service does not offer.
+/// The second device runs its Matrix stack in the sync isolate, as the app
+/// does (ADR 0142): the ceremony crosses the port on that side, through the
+/// plain service API. The first device runs the same producer-only stack in
+/// the test's isolate (`createSyncTestDevice` without `hostStack`) because
+/// the suite invites by SDK room, which the app never does and the service
+/// does not offer.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -68,9 +69,6 @@ void main() {
     final user2 = const String.fromEnvironment('TEST_USER2').isNotEmpty
         ? const String.fromEnvironment('TEST_USER2')
         : Platform.environment['TEST_USER2'] ?? '';
-    final secondStackHosted =
-        const bool.fromEnvironment('SYNC_STACK_IN_ISOLATE') ||
-        Platform.environment['SYNC_STACK_IN_ISOLATE'] == 'true';
     final skipReason = user1.isEmpty || user2.isEmpty
         ? 'Missing TEST_USER1/TEST_USER2. Run via run_matrix_tests.sh'
         : null;
@@ -222,7 +220,7 @@ void main() {
         final bob = (await startDevice(
           'CrossingBob',
           user2,
-          hostStack: secondStackHosted,
+          hostStack: true,
         )).service;
         await inviteToTestSyncRoom(alice, userId: user2);
         await waitSeconds(5);

@@ -3040,8 +3040,6 @@
   "configFlagRecordLocationDescription": "Automatically record your location with new entries. This helps with location-based organization and search.",
   "configFlagResendAttachments": "Resend attachments",
   "configFlagResendAttachmentsDescription": "Enable this to automatically resend failed attachment uploads when the connection is restored.",
-  "configFlagUseIsolateSync": "Background sync worker",
-  "configFlagUseIsolateSyncDescription": "Experimental: runs sync — the Matrix client, catch-up, attachment downloads and sending — in a background worker instead of on the interface, which only applies what arrives. Takes effect after a restart.",
   "conflictApplyButton": "Apply",
   "conflictApplyFailedTitle": "Couldn't apply resolution",
   "conflictBannerAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",

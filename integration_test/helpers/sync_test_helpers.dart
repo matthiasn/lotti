@@ -53,6 +53,7 @@ import 'package:lotti/utils/file_utils.dart';
 import 'package:matrix/encryption/utils/key_verification.dart';
 import 'package:uuid/uuid.dart';
 
+import 'portless_apply_loop.dart';
 import 'toxiproxy_controller.dart';
 
 const uuid = Uuid();
@@ -203,6 +204,7 @@ class SyncTestDevice {
     required JournalDb journalDb,
     required SyncDatabase syncDb,
     required String hostId,
+    Future<void> Function()? stopApply,
     Future<void> Function()? disposeStack,
   }) : this._(
          service,
@@ -211,6 +213,7 @@ class SyncTestDevice {
          journalDb,
          syncDb,
          hostId,
+         stopApply,
          disposeStack,
        );
 
@@ -221,21 +224,23 @@ class SyncTestDevice {
     this.journalDb,
     this.syncDb,
     this.hostId,
+    this._stopApply,
     this._disposeStack,
   );
 
-  /// What the app talks to: `MatrixService` in-process, or the proxy of a
-  /// stack the sync isolate hosts.
+  /// What the app talks to: the proxy of a stack the sync isolate hosts,
+  /// or — for a stack in the test's own isolate — its `MatrixService`.
   final SyncService service;
   final MatrixOutboxService outbox;
   final BackfillRequestService backfill;
   final JournalDb journalDb;
   final SyncDatabase syncDb;
   final String hostId;
+  final Future<void> Function()? _stopApply;
   final Future<void> Function()? _disposeStack;
 
-  /// The in-process service, for suites that drive the SDK directly. A
-  /// device whose stack the worker hosts has none — use [service].
+  /// The stack's service when it runs in the test's isolate, for suites that
+  /// drive the SDK directly. A hosted device has none — use [service].
   MatrixService get matrixService => service as MatrixService;
 
   Future<void> dispose() async {
@@ -243,6 +248,9 @@ class SyncTestDevice {
     try {
       await outbox.dispose();
     } finally {
+      // The apply loop leases from the queue the service's coordinator
+      // disposes, so it stops first.
+      await _stopApply?.call();
       await service.dispose();
       await _disposeStack?.call();
     }
@@ -329,18 +337,18 @@ Future<bool> verifyTestEnvironment() async {
 
 /// Creates a device with the production queue, outbox and backfill services.
 ///
-/// The Phase-2 `InboundQueue` pipeline is wired up alongside the
-/// service — a dedicated SyncDatabase + SyncSequenceLogService +
-/// MatrixSessionManager + SyncRoomManager are built here and the
-/// coordinator is passed in as the only inbound path. The caller owns and
-/// closes the supplied databases after disposing the service. Both the loader
-/// and the ingestor resolve attachments in the supplied device directory.
+/// With [hostStack] the device is the app's composition (ADR 0142): the
+/// sync isolate hosts the client, admission, ingestion and the sender, this
+/// side keeps the apply loop, the outbox and backfill, and [gateway] is not
+/// needed. The worker opens its own connection to `sync.sqlite` in
+/// [documentsDirectory], so [syncDb] must be that file.
 ///
-/// With [hostStack] the device is the flag-on composition instead (ADR 0142,
-/// step 4b): the sync isolate hosts the client, admission, ingestion and the
-/// sender, this side keeps the apply loop, the outbox and backfill, and
-/// [gateway] is not needed. The worker opens its own connection to
-/// `sync.sqlite` in [documentsDirectory], so [syncDb] must be that file.
+/// Without it the same split runs in the test's own isolate, for suites
+/// that drive the SDK client over [gateway] directly: the producer-only
+/// stack the worker composes (`SyncIsolateStack`), drained by a
+/// [PortlessApplyLoop]. The caller owns and closes the supplied databases
+/// after disposing the device. Both the loader and the ingestor resolve
+/// attachments in the supplied device directory.
 Future<SyncTestDevice> createSyncTestDevice({
   required MatrixConfig config,
   required MatrixSyncGateway? gateway,
@@ -466,35 +474,36 @@ Future<SyncTestDevice> createSyncTestDevice({
   final queueCoordinator = QueuePipelineCoordinator(
     syncDb: syncDb,
     settingsDb: settingsDb,
-    journalDb: journalDb,
     sessionManager: sessionManager,
     roomManager: roomManager,
-    eventProcessor: eventProcessor,
-    sequenceLogService: sequenceLogService,
-    activityGate: activityGate,
     logging: loggingService,
     syncEventTrust: syncEventTrust,
     attachmentIndex: sharedAttachmentIndex,
-    updateNotifications: updateNotifications,
     attachmentIngestor: queueAttachmentIngestor,
   );
 
   final matrixService = MatrixService(
-    matrixConfig: config,
     gateway: matrixGateway,
     loggingService: loggingService,
-    activityGate: activityGate,
     messageSender: messageSender,
     settingsDb: settingsDb,
-    eventProcessor: eventProcessor,
-    secureStorage: secureStorage,
-    deviceDisplayName: deviceName,
-    ownsActivityGate: true,
     collectSyncMetrics: collectSyncMetrics,
     roomManager: roomManager,
     sessionManager: sessionManager,
     queueCoordinator: queueCoordinator,
+    connectivityStream: const Stream<List<ConnectivityResult>>.empty(),
   );
+  eventProcessor.applyObserver = matrixService.reportApplyDiagnostics;
+  final applyLoop = PortlessApplyLoop(
+    coordinator: queueCoordinator,
+    processor: eventProcessor,
+    journalDb: journalDb,
+    sequenceLogService: sequenceLogService,
+    logging: loggingService,
+    updateNotifications: updateNotifications,
+    activityGate: activityGate,
+  );
+  await applyLoop.start();
   await journalDb.upsertConfigFlag(
     const ConfigFlag(
       name: enableMatrixFlag,
@@ -548,6 +557,10 @@ Future<SyncTestDevice> createSyncTestDevice({
     journalDb: journalDb,
     syncDb: syncDb,
     hostId: (await vectorClockService.getHost())!,
+    stopApply: () async {
+      await applyLoop.stop();
+      await activityGate.dispose();
+    },
   );
 }
 
@@ -645,7 +658,7 @@ Future<SyncTestDevice> _createHostedSyncTestDevice({
       SavedTaskFiltersPersistence(settingsDb, domainLogger: loggingService),
       updateNotifications,
     ),
-  );
+  )..applyObserver = service.reportApplyDiagnostics;
   final applyLoop = IsolateApplyLoop(
     host: host,
     queue: inboundQueue,
@@ -716,6 +729,7 @@ Future<SyncTestDevice> _createHostedSyncTestDevice({
       await applyLoop.dispose();
       await inboundQueue.dispose();
       await host.dispose();
+      await activityGate.dispose();
     },
   );
 }

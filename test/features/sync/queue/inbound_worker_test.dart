@@ -16,6 +16,7 @@ import 'package:matrix/matrix.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
+import 'local_inbound_queue_gateway.dart';
 import 'test_utils.dart';
 
 class _MockActivityGate extends Mock implements UserActivityGate {}
@@ -188,13 +189,15 @@ void main() {
     SyncCostMeter? costMeter,
   }) {
     return InboundWorker(
-      queue: queue,
+      gateway: LocalInboundQueueGateway(
+        queue,
+        initialBackoff: const Duration(milliseconds: 10),
+        maxBackoff: const Duration(milliseconds: 100),
+        maxAttempts: 4,
+      ),
       sequenceLogService: sequenceLog,
       apply: apply,
       logging: logging,
-      initialBackoff: const Duration(milliseconds: 10),
-      maxBackoff: const Duration(milliseconds: 100),
-      maxAttempts: 4,
       costMeter: costMeter,
     );
   }
@@ -708,13 +711,15 @@ void main() {
 
           var applyCalls = 0;
           final worker = InboundWorker(
-            queue: localQueue,
+            gateway: LocalInboundQueueGateway(
+              localQueue,
+              initialBackoff: const Duration(milliseconds: 10),
+              maxBackoff: const Duration(milliseconds: 100),
+              maxAttempts: 4,
+            ),
             sequenceLogService: localSequenceLog,
             apply: (entry) async => scenario.outcomeAt(applyCalls++),
             logging: localLogging,
-            initialBackoff: const Duration(milliseconds: 10),
-            maxBackoff: const Duration(milliseconds: 100),
-            maxAttempts: 4,
           );
           final expected = _ExpectedWorkerLifecycle(
             enqueuedAt: virtualNow,
@@ -822,7 +827,10 @@ void main() {
         var attempt = 0;
         final appliedDone = Completer<void>();
         final worker = InboundWorker(
-          queue: queue,
+          gateway: LocalInboundQueueGateway(
+            queue,
+            initialBackoff: const Duration(milliseconds: 10),
+          ),
           sequenceLogService: sequenceLog,
           apply: (_) async {
             attempt++;
@@ -831,7 +839,6 @@ void main() {
             return ApplyOutcome.applied;
           },
           logging: logging,
-          initialBackoff: const Duration(milliseconds: 10),
           // idleTick is deliberately long so a regression (idleTick
           // wins the race) would show up as a hard test timeout; the
           // ready-timestamp path must steer the loop well under it.
@@ -858,7 +865,7 @@ void main() {
         final applied = <String>[];
         final appliedDone = Completer<void>();
         final worker = InboundWorker(
-          queue: queue,
+          gateway: LocalInboundQueueGateway(queue),
           sequenceLogService: sequenceLog,
           apply: (entry) async {
             applied.add(entry.eventId);
@@ -926,7 +933,7 @@ void main() {
           when(() => flakyQueue.commitApplied(entry)).thenAnswer((_) async {});
           final applied = <String>[];
           final worker = InboundWorker(
-            queue: flakyQueue,
+            gateway: LocalInboundQueueGateway(flakyQueue),
             sequenceLogService: sequenceLog,
             apply: (e) async {
               applied.add(e.eventId);
@@ -975,7 +982,7 @@ void main() {
             () => brokenQueue.peekBatchReady(maxBatch: any(named: 'maxBatch')),
           ).thenThrow(StateError('peek boom'));
           final worker = InboundWorker(
-            queue: brokenQueue,
+            gateway: LocalInboundQueueGateway(brokenQueue),
             sequenceLogService: sequenceLog,
             apply: (_) async => ApplyOutcome.applied,
             logging: logging,
@@ -1005,7 +1012,7 @@ void main() {
           waitCalls++;
         });
         final worker = InboundWorker(
-          queue: queue,
+          gateway: LocalInboundQueueGateway(queue),
           sequenceLogService: sequenceLog,
           apply: (_) async => ApplyOutcome.applied,
           logging: logging,
@@ -1039,7 +1046,12 @@ void main() {
         final prepareInvocations = <List<String>>[];
         final applyInvocations = <String>[];
         final worker = InboundWorker(
-          queue: queue,
+          gateway: LocalInboundQueueGateway(
+            queue,
+            initialBackoff: const Duration(milliseconds: 10),
+            maxBackoff: const Duration(milliseconds: 100),
+            maxAttempts: 4,
+          ),
           sequenceLogService: sequenceLog,
           apply: (entry) async {
             applyInvocations.add(entry.eventId);
@@ -1053,9 +1065,6 @@ void main() {
             prepareInvocations.add([for (final e in entries) e.eventId]);
           },
           logging: logging,
-          initialBackoff: const Duration(milliseconds: 10),
-          maxBackoff: const Duration(milliseconds: 100),
-          maxAttempts: 4,
         );
 
         final appliedCount = await worker.drainToCompletion();
@@ -1082,7 +1091,12 @@ void main() {
 
         final applied = <String>[];
         final worker = InboundWorker(
-          queue: queue,
+          gateway: LocalInboundQueueGateway(
+            queue,
+            initialBackoff: const Duration(milliseconds: 10),
+            maxBackoff: const Duration(milliseconds: 100),
+            maxAttempts: 4,
+          ),
           sequenceLogService: sequenceLog,
           apply: (entry) async {
             applied.add(entry.eventId);
@@ -1092,9 +1106,6 @@ void main() {
             throw StateError('prepareBatch boom');
           },
           logging: logging,
-          initialBackoff: const Duration(milliseconds: 10),
-          maxBackoff: const Duration(milliseconds: 100),
-          maxAttempts: 4,
         );
 
         final appliedCount = await worker.drainToCompletion();

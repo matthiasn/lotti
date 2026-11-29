@@ -18,11 +18,11 @@ import 'package:lotti/features/sync/matrix/sync_event_trust.dart';
 import 'package:lotti/features/sync/queue/bridge_coordinator.dart';
 import 'package:lotti/features/sync/queue/inbound_event_queue.dart';
 import 'package:lotti/features/sync/queue/inbound_queue_gateway.dart';
-import 'package:lotti/features/sync/queue/inbound_queue_settlement.dart';
+import 'package:lotti/features/sync/queue/inbound_worker.dart';
+import 'package:lotti/features/sync/queue/queue_apply_adapter.dart';
 import 'package:lotti/features/sync/queue/queue_pipeline_coordinator.dart';
 import 'package:lotti/features/sync/sequence/sync_sequence_log_service.dart';
 import 'package:lotti/features/sync/tuning.dart';
-import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:matrix/matrix.dart';
 import 'package:matrix/src/utils/cached_stream_controller.dart';
@@ -30,6 +30,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import 'local_inbound_queue_gateway.dart';
 import 'test_utils.dart';
 
 part 'queue_pipeline_coordinator_cases/bridge_recovery.dart';
@@ -65,7 +66,7 @@ void main() {
     ..registerQueueFacade()
     ..registerSyncSignalErrors()
     ..registerPendingShutdownAndDefaultLifecycle()
-    ..registerStartupRecoveryAndDrainDeadlines()
+    ..registerStartupRecovery()
     ..registerBridgeRecovery()
     ..registerResurrection()
     ..registerAttachmentIngestor()

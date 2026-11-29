@@ -66,6 +66,7 @@ import 'package:uuid/uuid.dart';
 import '../test/mocks/mocks.dart';
 import '../test/test_resources/test_audio_data.dart';
 import '../test/utils/utils.dart';
+import 'helpers/portless_apply_loop.dart';
 import 'matrix_test_room.dart';
 
 const _uuid = Uuid();
@@ -362,16 +363,11 @@ Future<MatrixService> _createMatrixService({
   var queueCoordinator = QueuePipelineCoordinator(
     syncDb: syncDb,
     settingsDb: settingsDb,
-    journalDb: journalDb,
     sessionManager: sessionManager,
     roomManager: roomManager,
-    eventProcessor: eventProcessor,
-    sequenceLogService: sequenceLogService,
-    activityGate: activityGate,
     logging: loggingService,
     syncEventTrust: syncEventTrust,
     attachmentIndex: sharedAttachmentIndex,
-    updateNotifications: updateNotifications,
     attachmentIngestor: queueAttachmentIngestor,
   );
   if (onCoordinatorBuilt != null) {
@@ -379,23 +375,46 @@ Future<MatrixService> _createMatrixService({
   }
 
   final service = MatrixService(
-    matrixConfig: config,
     gateway: gateway,
     loggingService: loggingService,
-    activityGate: activityGate,
     messageSender: messageSender,
     settingsDb: settingsDb,
-    eventProcessor: eventProcessor,
-    secureStorage: secureStorage,
-    deviceDisplayName: deviceName,
-    ownsActivityGate: true,
     collectSyncMetrics: true,
     roomManager: roomManager,
     sessionManager: sessionManager,
     queueCoordinator: queueCoordinator,
+    connectivityStream: const Stream<List<ConnectivityResult>>.empty(),
   );
+  eventProcessor.applyObserver = service.reportApplyDiagnostics;
+  final applyLoop = PortlessApplyLoop(
+    coordinator: queueCoordinator,
+    processor: eventProcessor,
+    journalDb: journalDb,
+    sequenceLogService: sequenceLogService,
+    logging: loggingService,
+    updateNotifications: updateNotifications,
+    activityGate: activityGate,
+  );
+  await applyLoop.start();
   _eventProcessors[service] = eventProcessor;
+  _applyTeardowns[service] = () async {
+    await applyLoop.stop();
+    await activityGate.dispose();
+  };
   return service;
+}
+
+/// Each device's apply loop and activity gate, stopped by [_disposeDevice].
+final _applyTeardowns = Expando<Future<void> Function()>(
+  'matrixIntegrationApplyTeardown',
+);
+
+/// Disposes a device built by [_createMatrixService]: its apply loop first —
+/// it leases from the queue the service's coordinator disposes — then the
+/// service.
+Future<void> _disposeDevice(MatrixService service) async {
+  await _applyTeardowns[service]?.call();
+  await service.dispose();
 }
 
 /// Domain logger that echoes sync-pipeline lines to test stdout.
@@ -725,14 +744,14 @@ void main() {
       }
       if (aliceInitialized) {
         try {
-          await alice.dispose();
+          await _disposeDevice(alice);
         } catch (e) {
           debugPrint('Error disposing Alice: $e');
         }
       }
       if (bobInitialized) {
         try {
-          await bob.dispose();
+          await _disposeDevice(bob);
         } catch (e) {
           debugPrint('Error disposing Bob: $e');
         }
@@ -1129,7 +1148,7 @@ void main() {
           // state that survives this point.
           await bobOutbox.service.dispose();
           bobOutboxInitialized = false;
-          await bob.dispose();
+          await _disposeDevice(bob);
           bobInitialized = false;
           final persistedMarker = await (bobSyncDb.select(
             bobSyncDb.queueMarkers,
@@ -1222,7 +1241,7 @@ void main() {
           );
 
           expect(bobImageFile.existsSync(), isFalse);
-          await bob.dispose();
+          await _disposeDevice(bob);
           bobInitialized = false;
           bob = await _createBobService(
             documentsDirectory: bobDocumentsDirectory,
@@ -1320,7 +1339,7 @@ void main() {
         debugPrint('\n--- Phase 1: Bob goes offline (full dispose)');
         await bobOutbox.service.dispose();
         bobOutboxInitialized = false;
-        await bob.dispose();
+        await _disposeDevice(bob);
         bobInitialized = false;
         debugPrint('Bob disposed');
 
@@ -1518,26 +1537,18 @@ void main() {
         // so Bob should receive exactly n new entries.
         expect(newEntries, n);
 
-        // Diagnostics only — deliberately not asserted on.
-        //
-        // The assertions that used to live here read `failures == 0` and
-        // `circuitOpens == 0` on counters nothing ever incremented, so they
-        // passed unconditionally. Replacing them with `dbApplied >= n` looked
-        // right and was equally wrong: this harness leaves
-        // `SyncEventProcessor.applyObserver` unwired, so every counter in the
-        // snapshot reads 0 here even on a run that converges correctly.
-        // Production wires the observer in `MatrixService`; see `get_it`.
-        //
-        // The real convergence check is `expect(newEntries, n)` above, which
-        // counts rows in Bob's database rather than trusting a counter.
-        if (metrics != null) {
-          debugPrint('  dbApplied: ${metrics.dbApplied}');
-          debugPrint(
-            '  dbIgnoredByVectorClock: ${metrics.dbIgnoredByVectorClock}',
-          );
-          debugPrint('  conflictsCreated: ${metrics.conflictsCreated}');
-          debugPrint('  queueAbandoned: ${metrics.queueAbandoned}');
-        }
+        // The convergence check is `expect(newEntries, n)` above, which
+        // counts rows in Bob's database. The DB-apply counter backs it: the
+        // harness wires `SyncEventProcessor.applyObserver` to the service as
+        // the app composition does, so every applied entry is counted.
+        expect(metrics, isNotNull);
+        expect(metrics!.dbApplied, greaterThanOrEqualTo(n));
+        debugPrint(
+          '  dbApplied: ${metrics.dbApplied} '
+          'dbIgnoredByVectorClock: ${metrics.dbIgnoredByVectorClock} '
+          'conflictsCreated: ${metrics.conflictsCreated} '
+          'queueAbandoned: ${metrics.queueAbandoned}',
+        );
 
         // Bring Alice back online for clean teardown
         alice.client.backgroundSync = true;
@@ -1591,7 +1602,7 @@ void main() {
           await bobOutbox.service.dispose();
           bobOutboxInitialized = false;
         }
-        await bob.dispose();
+        await _disposeDevice(bob);
         bobInitialized = false;
 
         // Phase 2: stage the full local backlog while sync is disabled, then
@@ -1895,7 +1906,7 @@ void main() {
           isTrue,
           reason: 'both blobs must reach Bob before the repair scenario starts',
         );
-        await bob.dispose();
+        await _disposeDevice(bob);
         bobInitialized = false;
         await bobImageFile.delete();
         await bobAudioFile.delete();

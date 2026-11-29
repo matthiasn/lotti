@@ -8,6 +8,8 @@ import 'package:lotti/beamer/beamer_app.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/sync_db.dart';
+import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_trigger_service.dart';
+import 'package:lotti/features/onboarding/state/onboarding_trigger_service.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/sync/matrix/key_verification_runner.dart';
 import 'package:lotti/features/sync/models/sync_login_state.dart';
@@ -25,6 +27,7 @@ import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/package_info.dart';
 import '../helpers/service_overrides.dart';
 import '../helpers/stub_audio_recorder_controller.dart';
 import '../mocks/mocks.dart';
@@ -237,6 +240,13 @@ Future<void> _pumpToastApp(
         shouldAutoShowWhatsNewProvider.overrideWith(
           (ref) async => false,
         ),
+        // Once What's New has nothing unseen the app auto-shows the
+        // first-run welcome, a modal with a Scaffold of its own that would
+        // display every snack bar a second time.
+        shouldAutoShowOnboardingProvider.overrideWith((ref) async => false),
+        shouldAutoShowDailyOsOnboardingProvider.overrideWith(
+          (ref) async => false,
+        ),
       ],
     ),
   );
@@ -271,6 +281,10 @@ void main() {
     TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
       ..physicalSize = const Size(800, 1200)
       ..devicePixelRatio = 1.0;
+    // Pinned per test: `PackageInfo` caches the first platform answer for
+    // the whole isolate, so in a bundled run the app version would depend on
+    // which file ran first.
+    mockPackageInfo();
   });
   tearDown(() async {
     TestWidgetsFlutterBinding.instance.platformDispatcher.views.first.reset();

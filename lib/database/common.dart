@@ -273,10 +273,16 @@ Future<void> backupBeforeMigration(
 /// more frequent checkpoints. Slow-query executor timings do not isolate
 /// checkpoint work from queueing, transport, or application suspension;
 /// they cannot establish the cause of historical multi-minute stalls.
-void _setupDatabase(Database database) {
+///
+/// `busy_timeout` comes first: switching to WAL needs a lock, and a second
+/// connection opening the file at the same moment — the sync isolate's and
+/// the UI isolate's own `sync.sqlite` at startup — must wait for it rather
+/// than fail with `database is locked`.
+@visibleForTesting
+void setupDatabase(Database database) {
   database
-    ..execute('PRAGMA journal_mode = WAL;')
     ..execute('PRAGMA busy_timeout = 5000;')
+    ..execute('PRAGMA journal_mode = WAL;')
     ..execute('PRAGMA synchronous = NORMAL;')
     ..execute('PRAGMA wal_autocheckpoint = 200;');
 }
@@ -390,10 +396,10 @@ LazyDatabase openDbConnection(
     final executor = background
         ? NativeDatabase.createInBackground(
             file,
-            setup: _setupDatabase,
+            setup: setupDatabase,
             readPool: readPool,
           )
-        : NativeDatabase(file, setup: _setupDatabase);
+        : NativeDatabase(file, setup: setupDatabase);
 
     return executor.interceptWith(
       SlowQueryInterceptor(

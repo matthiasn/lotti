@@ -9,6 +9,7 @@ import 'package:lotti/features/sync/sequence/sync_sequence_log_service.dart';
 import 'package:lotti/features/sync/tuning.dart';
 import 'package:lotti/features/user_activity/state/user_activity_gate.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:meta/meta.dart';
 
 export 'package:lotti/features/sync/queue/inbound_queue_settlement.dart'
     show ApplyOutcome, InboundEntryOutcome, undecodableReason;
@@ -52,36 +53,19 @@ const _logSub = 'queue.worker';
 ///    through the gateway, whose owner commits, retries or abandons each
 ///    entry ([InboundQueueSettlement]).
 ///
-/// The gateway is the queue's owner: the UI isolate's own [InboundQueue] by
-/// default, or the sync isolate when `use_isolate_sync` is on (ADR 0142).
-/// The retry parameters shape the default, in-process owner's settlement
-/// and are ignored when a gateway is given.
+/// The gateway is the queue's owner, the sync isolate, reached through its
+/// host (ADR 0142): it leases, and records each acknowledged outcome.
 class InboundWorker {
   InboundWorker({
-    required InboundQueue queue,
     required this._sequenceLogService,
     required this._apply,
     required this._logging,
-    InboundQueueGateway? gateway,
+    required this._gateway,
     this._prepareBatch,
     this._activityGate,
     this._idleTick = const Duration(seconds: 5),
-    Duration initialBackoff = const Duration(milliseconds: 500),
-    Duration maxBackoff = const Duration(seconds: 30),
-    int maxAttempts = 10,
     SyncCostMeter? costMeter,
-  }) : _costMeter = costMeter ?? SyncCostMeter.inert(),
-       _gateway =
-           gateway ??
-           LocalInboundQueueGateway(
-             queue: queue,
-             settlement: InboundQueueSettlement(
-               queue: queue,
-               initialBackoff: initialBackoff,
-               maxBackoff: maxBackoff,
-               maxAttempts: maxAttempts,
-             ),
-           );
+  }) : _costMeter = costMeter ?? SyncCostMeter.inert();
 
   final InboundQueueGateway _gateway;
   final SyncCostMeter _costMeter;
@@ -116,16 +100,12 @@ class InboundWorker {
     await _loopCompleted?.future;
   }
 
-  /// Drains every entry that is ready at call time, then returns.
+  /// Drains every entry that is ready at call time, then returns how many
+  /// applied: one deterministic pass of the batch logic [start]'s loop runs.
   ///
-  /// Does not subscribe to the gateway's changes and does not
-  /// sleep for rows with a future `nextDueAt` or an unexpired lease —
-  /// those are the caller's problem to re-drive. Used by the Phase-1
-  /// worker tests and any future flag-off drain that wants a blocking
-  /// "best effort once" pass. A flag-off transition that needs a true
-  /// wait-until-empty contract should layer that on top of this method
-  /// (repeatedly call after elapsing backoffs), not hide the wait
-  /// inside this primitive.
+  /// Does not subscribe to the gateway's changes and does not sleep for
+  /// rows with a future `nextDueAt` or an unexpired lease.
+  @visibleForTesting
   Future<int> drainToCompletion() async {
     var applied = 0;
     while (true) {

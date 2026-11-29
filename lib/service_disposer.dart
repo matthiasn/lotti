@@ -20,6 +20,7 @@ import 'package:lotti/features/habits/service/habit_auto_completion_notifier.dar
 import 'package:lotti/features/habits/service/habit_auto_completion_service.dart';
 import 'package:lotti/features/sync/backfill/backfill_request_service.dart';
 import 'package:lotti/features/sync/backfill/sync_recovery_service.dart';
+import 'package:lotti/features/sync/isolate/isolate_apply_loop.dart';
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/service_disposal_failure.dart';
@@ -110,15 +111,23 @@ class ServiceDisposer {
       'EmbeddingService',
     );
 
+    // The UI isolate's apply loop: a batch it already leased finishes and
+    // settles while the journal, the outbox it can answer through and the
+    // sync isolate's host are all still open; no new lease starts after.
+    await _disposeAsyncSafely<IsolateApplyLoop>(
+      (loop) => loop.dispose(),
+      'IsolateApplyLoop',
+      timeout: null,
+    );
+
     // 2. Dispose OutboxService (depends on the sync service).
     await _disposeAsyncSafely<OutboxService>(
       (s) => s.dispose(),
       'OutboxService',
     );
 
-    // 3. Dispose the sync service: in-process it owns the sync engine, its
-    // streams and the FFI database; the isolate proxy its subscriptions, and
-    // the worker goes with the host when getIt resets.
+    // 3. Dispose the sync service: the isolate proxy and its
+    // subscriptions; the worker goes with the host when getIt resets.
     await _disposeAsyncSafely<SyncService>(
       (s) => s.dispose(),
       'MatrixService',

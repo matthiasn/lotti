@@ -13,6 +13,8 @@ import 'package:lotti/features/sync/matrix/consts.dart';
 import 'package:lotti/features/sync/matrix/pipeline/attachment_index.dart';
 import 'package:lotti/features/sync/matrix/pipeline/sync_metrics.dart';
 import 'package:lotti/features/sync/matrix/stats.dart';
+import 'package:lotti/features/sync/matrix/sync_event_processor.dart'
+    show SyncApplyDiagnostics;
 import 'package:lotti/features/sync/model/sync_message_too_large_exception.dart';
 import 'package:lotti/features/sync/models/sync_device_info.dart';
 import 'package:lotti/features/sync/models/sync_login_state.dart';
@@ -387,6 +389,10 @@ class IsolateSyncService implements SyncService {
     await _notify(const SyncIsolateConfigure(null));
   }
 
+  /// Changes the password on the server through the worker, then persists
+  /// it to the keychain. If persisting fails the server password is changed
+  /// back, so the stored credentials still log in, and the persist error is
+  /// rethrown.
   @override
   Future<void> changePassword({
     required String oldPassword,
@@ -398,9 +404,38 @@ class IsolateSyncService implements SyncService {
         newPassword: newPassword,
       ),
     );
-    final config = await loadConfig();
-    if (config != null) {
-      await setConfig(config.copyWith(password: newPassword));
+    MatrixConfig? previous;
+    try {
+      previous = await loadConfig();
+      if (previous != null) {
+        await setConfig(previous.copyWith(password: newPassword));
+      }
+    } catch (persistError, persistStack) {
+      // The keychain still holds the old password: put the server back to
+      // it, or the next start could not log in. Both failures are logged.
+      if (previous != null) _config = previous;
+      _logger.error(
+        LogDomain.sync,
+        persistError,
+        stackTrace: persistStack,
+        subDomain: '$_subDomain.changePassword.persist',
+      );
+      try {
+        await command(
+          SyncIsolateChangePassword(
+            oldPassword: newPassword,
+            newPassword: oldPassword,
+          ),
+        );
+      } catch (rollbackError, rollbackStack) {
+        _logger.error(
+          LogDomain.sync,
+          rollbackError,
+          stackTrace: rollbackStack,
+          subDomain: '$_subDomain.changePassword.rollback',
+        );
+      }
+      rethrow;
     }
   }
 
@@ -519,8 +554,8 @@ class IsolateSyncService implements SyncService {
     final sent =
         (await command(SyncIsolateSendMessage(syncMessage, roomId: myRoomId)))!
             as bool;
-    // In-process the sender runs this hook once the server accepted the
-    // event; a true reply is that acceptance.
+    // The hook runs once the server accepted the event; a true reply is
+    // that acceptance.
     if (sent) await onSyncMessageSent?.call(syncMessage);
     return sent;
   }
@@ -559,6 +594,23 @@ class IsolateSyncService implements SyncService {
 
   /// The UI isolate wrote the journal: rows waiting for a base may apply.
   Future<void> journalChanged() => _notify(const SyncIsolateJournalChanged());
+
+  /// Relays one apply outcome to the worker, whose pipeline keeps the
+  /// DB-apply counters the Matrix Stats panel shows. Never fails: every
+  /// error is logged here, so the apply step can use it as its observer
+  /// without waiting on the port.
+  Future<void> reportApplyDiagnostics(SyncApplyDiagnostics diagnostics) async {
+    try {
+      await _notify(SyncIsolateApplyReported(diagnostics));
+    } catch (error, stackTrace) {
+      _logger.error(
+        LogDomain.sync,
+        error,
+        stackTrace: stackTrace,
+        subDomain: '$_subDomain.applyReported',
+      );
+    }
+  }
 }
 
 /// The producer side of the pipeline over the proxy.

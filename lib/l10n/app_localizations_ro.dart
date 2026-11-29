@@ -4461,13 +4461,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activați această opțiune pentru a retrimite automat încărcările de atașamente eșuate atunci când conexiunea este restabilită.';
 
   @override
-  String get configFlagUseIsolateSync => 'Proces de sincronizare în fundal';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Experimental: rulează sincronizarea – clientul Matrix, recuperarea, descărcarea atașamentelor și trimiterea – într-un proces în fundal, nu în interfață, care doar aplică ce sosește. Intră în vigoare după o repornire.';
-
-  @override
   String get conflictApplyButton => 'Aplicați';
 
   @override

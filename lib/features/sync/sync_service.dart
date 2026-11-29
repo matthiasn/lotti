@@ -24,10 +24,10 @@ class SyncReauthRequiredException implements Exception {
 ///
 /// Everything above the sync feature — the settings pages, the device and
 /// verification sheets, the outbox, the onboarding and provisioning flows —
-/// talks to sync through this and never sees the Matrix SDK. In-process the
-/// implementation is `MatrixService`, which owns the client; with
-/// `use_isolate_sync` on it is answered from the sync isolate instead, which
-/// is why nothing here is an SDK object: every value crosses a port.
+/// talks to sync through this and never sees the Matrix SDK. The UI isolate
+/// holds `IsolateSyncService`, answered from the sync isolate, where
+/// `MatrixService` owns the client — which is why nothing here is an SDK
+/// object: every value crosses a port.
 abstract interface class SyncService {
   /// Connects the stored session and starts the receive pipeline. Called once
   /// at startup, tracked as a startup task.
@@ -176,7 +176,7 @@ abstract interface class SyncService {
   InboundQueue get inboundQueue;
 
   /// The producer side of that queue — bridge walks, gap recovery, the
-  /// user's retry — wherever it runs: in-process it is the coordinator, in
-  /// the isolate a set of commands.
+  /// user's retry: the coordinator in the sync isolate, reached as
+  /// commands.
   SyncQueueControl get queueControl;
 }

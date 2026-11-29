@@ -13,8 +13,9 @@ import 'package:lotti/features/sync/isolate/sync_isolate_worker.dart';
 import 'package:lotti/features/sync/queue/inbound_event_queue.dart';
 import 'package:lotti/features/sync/queue/inbound_queue_settlement.dart';
 import 'package:lotti/services/logging_domains.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
 
 import '../../../mocks/mocks.dart';
 import '../queue/test_utils.dart';
@@ -56,14 +57,12 @@ Future<void> _echoesBoot(SyncIsolateBoot boot) async {
 }
 
 void main() {
-  late MockJournalDb journalDb;
   late MockDomainLogger logger;
   late GetIt getIt;
   late Directory tempDir;
   late SyncDatabase syncDb;
 
   setUp(() async {
-    journalDb = MockJournalDb();
     logger = MockDomainLogger();
     getIt = GetIt.asNewInstance();
     tempDir = await Directory.systemTemp.createTemp('sync_isolate_startup');
@@ -97,16 +96,15 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  Future<SyncIsolateHost?> register({
+  Future<SyncIsolateHost> register({
     SyncIsolateEntry? entry,
     SyncIsolateHostServices? services,
     bool hostMatrixStack = false,
     MatrixConfig? matrixConfig,
     String deviceDisplayName = 'lotti',
     bool collectSyncMetrics = false,
-  }) => registerSyncIsolateIfEnabled(
+  }) => registerSyncIsolate(
     getIt: getIt,
-    journalDb: journalDb,
     syncDatabase: syncDb,
     documentsDirectory: tempDir,
     temporaryDirectory: () async => tempDir,
@@ -119,36 +117,13 @@ void main() {
     collectSyncMetrics: collectSyncMetrics,
   );
 
-  void flag({required bool on}) => when(
-    () => journalDb.getConfigFlag(useIsolateSyncFlag),
-  ).thenAnswer((_) async => on);
-
-  test('with the flag off nothing is constructed or registered', () async {
-    flag(on: false);
-
-    final host = await register();
-
-    expect(host, isNull);
-    expect(getIt.isRegistered<SyncIsolateHost>(), isFalse);
-    verifyNever(
-      () => logger.log(
-        any(),
-        any(),
-        subDomain: 'isolate',
-        level: any(named: 'level'),
-      ),
-    );
-  });
-
-  test('with the flag on the host is registered, started, and disposed '
+  test('the host is registered, started, and disposed '
       'with the rest of getIt', () async {
-    flag(on: true);
-
     final host = await register();
 
     expect(getIt<SyncIsolateHost>(), same(host));
     // Started, not awaited: registration returned before the worker was up.
-    expect(host!.state, SyncIsolateState.starting);
+    expect(host.state, SyncIsolateState.starting);
     await host.states.firstWhere((s) => s == SyncIsolateState.running);
     expect((await host.ping()).handled, 1);
 
@@ -158,7 +133,6 @@ void main() {
 
   test('the stack parameters travel in the boot and the host services '
       "answer the worker's questions", () async {
-    flag(on: true);
     final settings = MockSettingsDb();
     when(
       () => settings.itemByKey('answered-by'),
@@ -182,7 +156,7 @@ void main() {
       deviceDisplayName: 'Test box',
       collectSyncMetrics: true,
     );
-    final events = await host!.events.take(3).toList();
+    final events = await host.events.take(3).toList();
 
     final session = events[0] as SyncIsolateSessionChanged;
     expect(session.isLoggedIn, isTrue, reason: 'hostMatrixStack');
@@ -200,12 +174,27 @@ void main() {
     );
   });
 
-  test('a worker that cannot start does not fail registration', () async {
-    flag(on: true);
+  test("the UI isolate's connection has created the schema before the worker "
+      'is spawned, so the two never create it at once', () async {
+    final file = File(p.join(tempDir.path, syncDbFileName));
+    expect(file.existsSync(), isFalse);
 
+    // A worker that never touches the database: whatever schema the file
+    // holds once registration returns was written by this side.
+    await register(entry: _exitsBeforeHandshake);
+
+    final raw = sqlite3.open(file.path);
+    addTearDown(raw.close);
+    expect(
+      raw.select('PRAGMA user_version').single.values.single,
+      syncDb.schemaVersion,
+    );
+  });
+
+  test('a worker that cannot start does not fail registration', () async {
     final host = await register(entry: _exitsBeforeHandshake);
 
-    await host!.states.firstWhere((s) => s == SyncIsolateState.restarting);
+    await host.states.firstWhere((s) => s == SyncIsolateState.restarting);
     verify(
       () => logger.error(
         LogDomain.sync,
@@ -220,9 +209,8 @@ void main() {
   test(
     "what the worker writes reaches the UI isolate's Drift streams",
     () async {
-      flag(on: true);
       final host = await register();
-      await host!.states.firstWhere((s) => s == SyncIsolateState.running);
+      await host.states.firstWhere((s) => s == SyncIsolateState.running);
       final queue = InboundQueue(
         trust: AdmittingSyncEventTrust(),
         db: syncDb,

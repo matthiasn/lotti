@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
-import 'package:lotti/database/database.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/database/sync_key_value_store.dart';
 import 'package:lotti/features/sync/instrumentation/sync_cost_meter.dart';
@@ -14,23 +13,17 @@ import 'package:lotti/features/sync/matrix/pipeline/catch_up_strategy.dart';
 import 'package:lotti/features/sync/matrix/pipeline/matrix_event_classifier.dart';
 import 'package:lotti/features/sync/matrix/sent_event_registry.dart';
 import 'package:lotti/features/sync/matrix/session_manager.dart';
-import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
 import 'package:lotti/features/sync/matrix/sync_event_trust.dart';
 import 'package:lotti/features/sync/matrix/sync_room_manager.dart';
 import 'package:lotti/features/sync/queue/attachment_aware_bootstrap_sink.dart';
 import 'package:lotti/features/sync/queue/bootstrap_sink.dart';
 import 'package:lotti/features/sync/queue/bridge_coordinator.dart';
 import 'package:lotti/features/sync/queue/inbound_event_queue.dart';
-import 'package:lotti/features/sync/queue/inbound_queue_gateway.dart';
 import 'package:lotti/features/sync/queue/inbound_worker.dart';
-import 'package:lotti/features/sync/queue/queue_apply_adapter.dart';
 import 'package:lotti/features/sync/queue/queue_bootstrap_sinks.dart';
 import 'package:lotti/features/sync/queue/queue_marker_seeder.dart';
 import 'package:lotti/features/sync/queue/sync_queue_control.dart';
-import 'package:lotti/features/sync/sequence/sync_sequence_log_service.dart';
 import 'package:lotti/features/sync/tuning.dart';
-import 'package:lotti/features/user_activity/state/user_activity_gate.dart';
-import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:matrix/matrix.dart';
 import 'package:meta/meta.dart';
@@ -41,9 +34,11 @@ part 'queue_response_admission.dart';
 
 const _logSub = 'queue.coordinator';
 
-/// Top-level owner of the queue pipeline. Wires `InboundQueue`,
-/// `InboundWorker`, and `BridgeCoordinator` into a single start/stop
-/// lifecycle that `MatrixService` manages.
+/// Top-level owner of the producer side of the queue pipeline, in the sync
+/// isolate (ADR 0142). Wires `InboundQueue` admission and
+/// `BridgeCoordinator` into a single start/stop lifecycle that
+/// `MatrixService` manages; the UI isolate's `IsolateApplyLoop` drains the
+/// queue it fills.
 ///
 /// Responsibilities:
 /// - Process descriptors and ciphertext from `timelineEvents` immediately;
@@ -54,27 +49,19 @@ const _logSub = 'queue.coordinator';
 /// - Seed `queue_markers` from the legacy `settings_db` on first start
 ///   so the queue resumes wherever the legacy pipeline stopped.
 /// - Drain stranded rows whenever the current room changes (F6).
-/// - Expose the queue (for UI depth signals) and the worker (for
-///   drain-before-disable on flag-off).
+/// - Expose the queue (for depth signals).
 class QueuePipelineCoordinator implements SyncQueueControl {
   QueuePipelineCoordinator({
     required SyncDatabase syncDb,
     required SyncKeyValueStore settingsDb,
     required this._sessionManager,
     required this._roomManager,
-    required this._activityGate,
     required DomainLogger logging,
     required SyncEventTrust syncEventTrust,
-    JournalDb? journalDb,
-    SyncEventProcessor? eventProcessor,
-    this._sequenceLogService,
     this._attachmentIndex,
-    this._updateNotifications,
     this._attachmentIngestor,
     this._sentEventRegistry,
     InboundQueue? queueOverride,
-    InboundQueueGateway Function(InboundQueue queue)? queueGateway,
-    InboundWorker? workerOverride,
     BridgeCoordinator? bridgeOverride,
     QueueMarkerSeeder? seederOverride,
     SyncCostMeter? costMeter,
@@ -93,35 +80,6 @@ class QueuePipelineCoordinator implements SyncQueueControl {
              settingsDb: settingsDb,
              logging: logging,
            ) {
-    // The apply side is optional: the sync isolate runs admission and the
-    // bridge only, and the UI isolate drains the queue it fills (ADR 0142).
-    final sequenceLogService = _sequenceLogService;
-    if (workerOverride != null) {
-      _worker = workerOverride;
-    } else if (eventProcessor != null &&
-        journalDb != null &&
-        sequenceLogService != null) {
-      final applyAdapter = QueueApplyAdapter(
-        processor: eventProcessor,
-        journalDb: journalDb,
-        logging: logging,
-        hasOlderActiveEntry: _queue.hasOlderActiveEntry,
-      );
-      _worker = InboundWorker(
-        queue: _queue,
-        // With `use_isolate_sync` on, the sync isolate owns the queue's
-        // leases and settlements (ADR 0142); in-process, the queue itself.
-        gateway: queueGateway?.call(_queue),
-        sequenceLogService: sequenceLogService,
-        apply: applyAdapter.bind(),
-        prepareBatch: applyAdapter.bindPrepareBatch(),
-        logging: _logging,
-        activityGate: _activityGate,
-        costMeter: _costMeter,
-      );
-    } else {
-      _worker = null;
-    }
     _bridge =
         bridgeOverride ??
         BridgeCoordinator(
@@ -136,19 +94,16 @@ class QueuePipelineCoordinator implements SyncQueueControl {
         );
   }
 
-  /// Times the live admission and timeline paths, and the worker and bridge
-  /// built here, for the sync cost summary (ADR 0142).
+  /// Times the live admission and timeline paths, and the bridge built
+  /// here, for the sync cost summary (ADR 0142).
   final SyncCostMeter _costMeter;
   final SyncDatabase _syncDb;
   final SyncKeyValueStore _settingsDb;
   final MatrixSessionManager _sessionManager;
   final SyncRoomManager _roomManager;
-  final SyncSequenceLogService? _sequenceLogService;
-  final UserActivityGate? _activityGate;
   final DomainLogger _logging;
   final SyncEventTrust _syncEventTrust;
   final AttachmentIndex? _attachmentIndex;
-  final UpdateNotifications? _updateNotifications;
   final AttachmentIngestor? _attachmentIngestor;
   final SentEventRegistry? _sentEventRegistry;
 
@@ -161,10 +116,6 @@ class QueuePipelineCoordinator implements SyncQueueControl {
   static const Duration _suppressionLogInterval = Duration(seconds: 30);
   final InboundQueue _queue;
   final QueueMarkerSeeder _seeder;
-
-  /// The apply loop, or null for a producer-only coordinator: the sync
-  /// isolate admits and bridges, the UI isolate applies (ADR 0142).
-  late final InboundWorker? _worker;
   late final BridgeCoordinator _bridge;
 
   // These subscriptions are assigned in [QueueLifecycle.startImpl] and
@@ -178,8 +129,6 @@ class QueuePipelineCoordinator implements SyncQueueControl {
   Future<void> _syncAdmissionTail = Future<void>.value();
   // ignore: cancel_subscriptions
   StreamSubscription<String>? _attachmentPathSub;
-  // ignore: cancel_subscriptions
-  StreamSubscription<Set<String>>? _journalUpdateSub;
   bool _started = false;
 
   /// Accumulates `pathRecorded` paths between flushes of
@@ -325,8 +274,7 @@ class QueuePipelineCoordinator implements SyncQueueControl {
 
   /// Fires once [start] has finished — the stranded rows of an earlier room
   /// pruned, the live subscription and the bridge attached. The sync isolate
-  /// opens leases to the UI isolate on it (ADR 0142); in-process the apply
-  /// worker is simply started last.
+  /// opens leases to the UI isolate on it (ADR 0142).
   void Function()? onStarted;
 
   /// Callback that fires when a bridge walk starts; see
@@ -378,44 +326,16 @@ class QueuePipelineCoordinator implements SyncQueueControl {
 
   Future<void> start() => startImpl();
 
-  /// Upper bound on how long [stop] waits for `drainFirst` to empty the
-  /// queue before tearing down anyway. A retriable row with a long backoff
-  /// must not block shutdown indefinitely on a user-visible path (flag-off,
-  /// logout), while a cold-start catch-up still needs enough headroom to
-  /// finish under normal load.
-  static const Duration drainUntilEmptyTimeout = Duration(seconds: 30);
-
-  /// Drains the queue until every persisted row has applied (or has
-  /// been permanently skipped), or the [timeout] elapses.
+  /// Stops every collaborator in the reverse order they were started. Rows
+  /// still in the queue stay persisted for the next start: they are the UI
+  /// isolate's to apply, not this coordinator's.
   ///
-  /// Unlike [InboundWorker.drainToCompletion], this sleeps through retry
-  /// leases: the F7 contract of
-  /// `stop(drainFirst: true)` is "don't strand rows on restart", so a
-  /// single ready-at-call-time pass is not enough. Rows with a future
-  /// `nextDueAt`/`leaseUntil` and rows the worker is currently looping
-  /// through a `noRoom` retry on survive a single `drainToCompletion()` —
-  /// this loop closes that gap by sleeping until the next ready timestamp
-  /// and re-peeking until the queue is empty or time runs out.
-  Future<void> drainUntilEmpty({Duration? timeout}) =>
-      drainUntilEmptyImpl(timeout: timeout);
-
-  /// Stops every collaborator in the reverse order they were started.
-  /// If [drainFirst] is true (the flag-off flow), the coordinator waits
-  /// until the persisted queue is empty (bounded by
-  /// [drainUntilEmptyTimeout]) before tearing down — this closes the F7
-  /// data-loss hole the design review flagged. Unlike the legacy
-  /// "drain ready rows once" primitive, rows with future retry leases,
-  /// decryption-pending rows, and rows stuck in the noRoom loop are all
-  /// waited out up to the timeout.
-  ///
-  /// Every teardown step is wrapped in its own try/catch so a throw
-  /// from one stage cannot orphan the stages that follow. `_started`
-  /// is flipped only after the full best-effort cleanup so a thrown
-  /// teardown leaves the coordinator in a state a caller can retry
-  /// `stop()` against, rather than a half-dismantled one where the
-  /// second `stop()` is a no-op.
-  Future<void> stop({bool drainFirst = false}) =>
-      stopImpl(drainFirst: drainFirst);
+  /// Every teardown step is wrapped in its own try/catch so a throw from
+  /// one stage, logged, cannot orphan the stages that follow: teardown is
+  /// best effort. `_started` clears once every stage has run, whatever
+  /// failed, so the coordinator can be started again and a second `stop()`
+  /// is a no-op — a stage that failed is not retried.
+  Future<void> stop() => stopImpl();
 
   Future<void> _handleLiveEvent(Event event) async {
     final currentRoomId = _roomManager.currentRoomId;

@@ -15,6 +15,8 @@ import 'package:lotti/features/sync/matrix/pipeline/attachment_descriptor.dart';
 import 'package:lotti/features/sync/matrix/pipeline/attachment_index.dart';
 import 'package:lotti/features/sync/matrix/pipeline/sync_metrics.dart';
 import 'package:lotti/features/sync/matrix/stats.dart';
+import 'package:lotti/features/sync/matrix/sync_event_processor.dart'
+    show SyncApplyDiagnostics;
 import 'package:lotti/features/sync/model/sync_message_too_large_exception.dart';
 import 'package:lotti/features/sync/models/sync_login_state.dart';
 import 'package:lotti/features/sync/models/sync_verification.dart';
@@ -408,6 +410,83 @@ void main() {
         ),
       ).called(1);
     });
+
+    test(
+      'a keychain that refuses the new password puts the server back to '
+      'the old one, keeps the old config and rethrows',
+      () async {
+        when(
+          () => storage.read(key: matrixConfigKey),
+        ).thenAnswer((_) async => jsonEncode(config));
+        final persistError = StateError('keychain locked');
+        when(
+          () => storage.write(
+            key: matrixConfigKey,
+            value: any(named: 'value'),
+          ),
+        ).thenThrow(persistError);
+        hostAnswers((c) => c is SyncIsolateGetSnapshot ? snapshot : null);
+
+        await expectLater(
+          service.changePassword(oldPassword: 'pw', newPassword: 'new'),
+          throwsA(same(persistError)),
+        );
+
+        final changes = sent.whereType<SyncIsolateChangePassword>().toList();
+        expect(changes, hasLength(2));
+        expect(changes.last.oldPassword, 'new');
+        expect(changes.last.newPassword, 'pw');
+        expect(await service.loadConfig(), config);
+        verify(
+          () => logger.error(
+            LogDomain.sync,
+            persistError,
+            stackTrace: any(named: 'stackTrace'),
+            subDomain: 'isolate.proxy.changePassword.persist',
+          ),
+        ).called(1);
+      },
+    );
+
+    test('a failed rollback is logged too, and the persist error still '
+        'surfaces', () async {
+      when(
+        () => storage.read(key: matrixConfigKey),
+      ).thenAnswer((_) async => jsonEncode(config));
+      when(
+        () => storage.write(
+          key: matrixConfigKey,
+          value: any(named: 'value'),
+        ),
+      ).thenThrow(StateError('keychain locked'));
+      var changes = 0;
+      final rollbackError = StateError('server gone');
+      hostAnswers((command) {
+        if (command is SyncIsolateChangePassword && ++changes == 2) {
+          throw rollbackError;
+        }
+        return command is SyncIsolateGetSnapshot ? snapshot : null;
+      });
+
+      await expectLater(
+        service.changePassword(oldPassword: 'pw', newPassword: 'new'),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            'keychain locked',
+          ),
+        ),
+      );
+      verify(
+        () => logger.error(
+          LogDomain.sync,
+          rollbackError,
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: 'isolate.proxy.changePassword.rollback',
+        ),
+      ).called(1);
+    });
   });
 
   group('commands', () {
@@ -546,6 +625,52 @@ void main() {
         ]);
       },
     );
+
+    test('an apply outcome is relayed to the worker', () async {
+      final diagnostics = SyncApplyDiagnostics(
+        eventId: r'$e',
+        payloadType: 'entryLink',
+        conflictStatus: 'none',
+        applied: false,
+      );
+
+      await service.reportApplyDiagnostics(diagnostics);
+
+      final relayed = sent.whereType<SyncIsolateApplyReported>().single;
+      expect(relayed.diagnostics, same(diagnostics));
+    });
+
+    test('a relay that fails is logged, never thrown into the apply step '
+        'that does not wait for it', () async {
+      final failure = StateError('port closed');
+      hostAnswers(
+        (c) => c is SyncIsolateApplyReported
+            ? throw failure
+            : c is SyncIsolateGetSnapshot
+            ? snapshot
+            : null,
+      );
+
+      await expectLater(
+        service.reportApplyDiagnostics(
+          SyncApplyDiagnostics(
+            eventId: r'$e',
+            payloadType: 'journalEntity',
+            conflictStatus: 'none',
+            applied: true,
+          ),
+        ),
+        completes,
+      );
+      verify(
+        () => logger.error(
+          LogDomain.sync,
+          failure,
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: 'isolate.proxy.applyReported',
+        ),
+      ).called(1);
+    });
 
     test('connectivity is forwarded as online or offline', () async {
       connectivity

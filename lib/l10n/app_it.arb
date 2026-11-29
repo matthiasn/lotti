@@ -2025,8 +2025,6 @@
   "configFlagRecordLocationDescription": "Registra automaticamente la tua posizione con nuove voci. Questo aiuta con l'organizzazione basata sulla posizione e la ricerca.",
   "configFlagResendAttachments": "Rispondere agli allegati",
   "configFlagResendAttachmentsDescription": "Abilita questo per rivendere automaticamente gli upload di allegati falliti quando la connessione viene ripristinata.",
-  "configFlagUseIsolateSync": "Processo di sincronizzazione in background",
-  "configFlagUseIsolateSyncDescription": "Sperimentale: esegue la sincronizzazione – client Matrix, recupero, download degli allegati e invio – in un processo in background invece che nell'interfaccia, che si limita ad applicare ciò che arriva. Ha effetto dopo un riavvio.",
   "conflictApplyButton": "Applica",
   "conflictApplyFailedTitle": "Non è possibile applicare la risoluzione",
   "conflictBannerAgoDays": "{count, plural, =1{1 giorno fa} other{{count} giorni fa}}",

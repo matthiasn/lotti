@@ -25,6 +25,8 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
+import 'package:lotti/database/journal_db/config_flags.dart'
+    show retiredConfigFlags;
 import 'package:lotti/database/journal_update_result.dart';
 import 'package:lotti/database/notifications_db.dart';
 import 'package:lotti/database/settings_db.dart';
@@ -343,12 +345,10 @@ class SyncEventProcessor {
   /// every device ranks first. Null when agents are off.
   Future<void> Function(String taskId)? retireSupersededTaskAgents;
 
+  /// Receives every apply outcome for the Matrix Stats counters; the
+  /// composition relays it to the sync isolate's pipeline. Null in tests
+  /// that do not observe it, which also skips the diagnostics-only reads.
   void Function(SyncApplyDiagnostics diag)? applyObserver;
-
-  /// Startup timestamp - events with backfill requests older than this
-  /// are skipped to prevent re-processing on every restart.
-  /// Set this to the read marker timestamp at app startup.
-  num? startupTimestamp;
 
   void _trace(String message, {String? subDomain}) {
     final sub = subDomain ?? 'processor';

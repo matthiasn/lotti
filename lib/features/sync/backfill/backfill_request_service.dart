@@ -145,7 +145,7 @@ class BackfillRequestService {
 
   /// True once we have observed a non-empty inbound queue. The drain
   /// signal only matters when there was something to drain — without
-  /// this latch a flag-on cold start with an already-empty queue would
+  /// this latch a cold start with an already-empty queue would
   /// fire `nudgeAfterDrain` for every depth tick.
   bool _queueHadWork = false;
   StreamSubscription<QueueDepthSignal>? _depthSubscription;

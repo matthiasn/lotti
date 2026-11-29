@@ -58,7 +58,8 @@ import 'package:lotti/features/profiles/repository/profile_registry.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/runtime/relationship_runtime_maintenance.dart';
 import 'package:lotti/features/relationships/state/relationship_nudge_providers.dart';
-import 'package:lotti/features/sync/matrix/matrix_service.dart';
+import 'package:lotti/features/sync/isolate/isolate_sync_service.dart';
+import 'package:lotti/features/sync/isolate/sync_isolate_host.dart';
 import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
 import 'package:lotti/features/sync/outbox/inert_outbox_service.dart';
 import 'package:lotti/features/sync/outbox/outbox_service.dart';
@@ -84,6 +85,7 @@ import 'features/github/in_memory_keychain.dart';
 import 'features/lockdown/lockdown_test_utils.dart';
 import 'helpers/db_settle.dart';
 import 'helpers/entity_factories.dart';
+import 'helpers/package_info.dart';
 import 'helpers/service_overrides.dart';
 import 'mocks/mocks.dart';
 import 'widget_test_utils.dart';
@@ -146,6 +148,9 @@ void main() {
     await getIt.reset();
     osRoot = Directory.systemTemp.createTempSync('lotti_boot_');
     keychainReads = 0;
+    // A real profile reads its sync credentials at boot (the worker is
+    // composed with them), and the keychain options name the package.
+    mockPackageInfo();
     mockChannels();
   });
 
@@ -305,15 +310,12 @@ void main() {
       expect(context.isGuest, isFalse);
       expect(getIt<Directory>().path, osRoot.path);
 
-      // The full Matrix stack exists in a real profile...
+      // The full Matrix stack exists in a real profile, in the sync isolate:
+      // the UI isolate holds its proxy and the host that supervises it...
       expect(getIt.isRegistered<SyncService>(), isTrue);
-      expect(getIt<SyncService>(), isA<MatrixService>());
+      expect(getIt<SyncService>(), isA<IsolateSyncService>());
+      expect(getIt.isRegistered<SyncIsolateHost>(), isTrue);
       expect(getIt<OutboxService>(), isA<MatrixOutboxService>());
-      // ...its session store lives under the real root...
-      expect(
-        File(p.join(osRoot.path, 'matrix', 'lotti_sync.db')).existsSync(),
-        isTrue,
-      );
       // ...and the bridge carries the Matrix override too.
       expect(
         buildProviderOverrides(context).map((override) => override.origin),
@@ -409,6 +411,39 @@ void main() {
     });
 
     test(
+      'a keychain that cannot be read fails sync, not the start: the real '
+      'profile boots and the sync service is registered',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel(
+                'plugins.it_nomads.com/flutter_secure_storage',
+              ),
+              (MethodCall call) async {
+                if (call.method == 'read' || call.method == 'readAll') {
+                  keychainReads++;
+                  throw PlatformException(code: 'locked');
+                }
+                return null;
+              },
+            );
+        registerProcessLogging();
+        final lifecycleHolder = AppLifecycleHolder();
+        addTearDown(lifecycleHolder.dispose);
+
+        await bootstrapProfileServices(
+          await resolveActiveProfile(),
+          lifecycleHolder: lifecycleHolder,
+          restoreWindow: false,
+          registerLateAndOptional: false,
+        );
+
+        expect(getIt<SyncService>(), isA<IsolateSyncService>());
+        expect(getIt<JournalDb>(), isNotNull);
+      },
+    );
+
+    test(
       'a burn broadcast against a dead sync database is contained and does '
       'not fail the release',
       () async {
@@ -491,7 +526,7 @@ void main() {
           restoreWindow: false,
         );
         // Late services ran too: settle the tracked startup work
-        // (MatrixService.init against the mocked keychain — no config, no
+        // (the sync service's init against the mocked keychain — no config, no
         // session — and the sequence-log migration).
         await getIt<StartupTasks>().settle();
 

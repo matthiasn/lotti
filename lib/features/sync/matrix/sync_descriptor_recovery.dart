@@ -10,9 +10,9 @@ import 'package:lotti/services/domain_logging.dart';
 /// missing from the in-memory index after a restart or a missed file event.
 /// What comes back is already vetted — only a descriptor encrypted by a
 /// trusted device may name a payload's JSON — so the apply step holds no SDK
-/// event and no trust policy of its own, and the recovery can be answered by
-/// whichever isolate holds the Matrix client: in-process by
-/// [TrustedDescriptorRecovery], from the sync isolate over a request.
+/// event and no trust policy of its own: the sync isolate, which holds the
+/// Matrix client, answers it with [TrustedDescriptorRecovery] over a
+/// request.
 abstract interface class SyncDescriptorRecovery {
   /// The trusted descriptor [eventId] of [roomId], or null when nothing
   /// usable was found: the room is unknown here, the event is missing or

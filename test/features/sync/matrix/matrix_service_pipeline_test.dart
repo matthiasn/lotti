@@ -36,12 +36,9 @@ void main() {
   late MockMatrixSyncGateway gateway;
   late MockDomainLogger logging;
   late MockSettingsDb settingsDb;
-  late MockSyncEventProcessor eventProcessor;
-  late MockSecureStorage secureStorage;
   late MockMatrixMessageSender messageSender;
   late MockSyncRoomManager roomManager;
   late MockMatrixSessionManager sessionManager;
-  late MockUserActivityGate activityGate;
   late MockMatrixStreamConsumer pipeline;
   late MockQueuePipelineCoordinator coordinator;
   late MockMatrixClient client;
@@ -50,9 +47,7 @@ void main() {
     final c = MockQueuePipelineCoordinator();
     when(c.start).thenAnswer((_) async {});
     when(() => c.isRunning).thenReturn(false);
-    when(
-      () => c.stop(drainFirst: any(named: 'drainFirst')),
-    ).thenAnswer((_) async {});
+    when(c.stop).thenAnswer((_) async {});
     when(c.triggerBridge).thenAnswer((_) async {});
     when(() => c.onRoomChanged(any())).thenAnswer((_) async {});
     return c;
@@ -75,23 +70,18 @@ void main() {
     when(() => pipeline.diagnosticsStrings()).thenReturn(diagnostics);
     when(() => pipeline.recordConnectivitySignal()).thenReturn(null);
 
-    when(() => eventProcessor.applyObserver = any()).thenReturn(null);
     when(() => sessionManager.client).thenReturn(client);
     when(() => sessionManager.dispose()).thenAnswer((_) async {});
     when(() => roomManager.saveRoomId(any())).thenAnswer((_) async {});
     when(() => roomManager.dispose()).thenAnswer((_) async {});
-    when(() => activityGate.dispose()).thenAnswer((_) async {});
 
     coordinator = queueCoordinator ?? buildDefaultCoordinator();
 
     return MatrixService(
       gateway: gateway,
       loggingService: logging,
-      activityGate: activityGate,
       messageSender: messageSender,
       settingsDb: settingsDb,
-      eventProcessor: eventProcessor,
-      secureStorage: secureStorage,
       queueCoordinator: coordinator,
       collectSyncMetrics: collectMetrics,
       roomManager: roomManager,
@@ -105,12 +95,9 @@ void main() {
     gateway = MockMatrixSyncGateway();
     logging = MockDomainLogger();
     settingsDb = MockSettingsDb();
-    eventProcessor = MockSyncEventProcessor();
-    secureStorage = MockSecureStorage();
     messageSender = MockMatrixMessageSender();
     roomManager = MockSyncRoomManager();
     sessionManager = MockMatrixSessionManager();
-    activityGate = MockUserActivityGate();
     pipeline = MockMatrixStreamConsumer();
     client = MockMatrixClient();
   });
@@ -322,46 +309,49 @@ void main() {
     });
   });
 
-  test(
-    'dispose releases owned dependencies and drains the coordinator',
-    () async {
-      final coord = buildDefaultCoordinator();
-      when(() => coord.isRunning).thenReturn(true);
-      final service = createService(queueCoordinator: coord);
+  for (final stopFails in [false, true]) {
+    test(
+      'dispose stops the coordinator before the session and room managers '
+      'go, and finishes only once that stop has'
+      '${stopFails ? ' — a stop failing late is logged and shutdown goes on' : ''}',
+      () async {
+        final coord = buildDefaultCoordinator();
+        when(() => coord.isRunning).thenReturn(true);
+        final stopGate = Completer<void>();
+        when(coord.stop).thenAnswer((_) => stopGate.future);
+        final service = createService(queueCoordinator: coord);
 
-      await service.dispose();
+        var disposed = false;
+        final disposing = service.dispose().then((_) => disposed = true);
+        await pumpEventQueue();
+        verify(coord.stop).called(1);
+        expect(disposed, isFalse);
+        verifyNever(() => sessionManager.dispose());
+        verifyNever(() => roomManager.dispose());
 
-      verify(() => coord.stop(drainFirst: true)).called(1);
-      verify(() => sessionManager.dispose()).called(1);
-      verify(() => roomManager.dispose()).called(1);
-    },
-  );
+        if (stopFails) {
+          stopGate.completeError(StateError('stop failed'));
+        } else {
+          stopGate.complete();
+        }
+        await disposing;
 
-  test(
-    'dispose logs and continues when coordinator.stop throws — a drain '
-    'failure must not prevent the rest of shutdown from running',
-    () async {
-      final coord = buildDefaultCoordinator();
-      when(() => coord.isRunning).thenReturn(true);
-      when(
-        () => coord.stop(drainFirst: any(named: 'drainFirst')),
-      ).thenThrow(StateError('drain failed'));
-      final service = createService(queueCoordinator: coord);
-
-      await service.dispose();
-
-      verify(
-        () => logging.error(
+        verify(() => sessionManager.dispose()).called(1);
+        verify(() => roomManager.dispose()).called(1);
+        void loggedStopFailure() => logging.error(
           any<LogDomain>(),
           any<Object>(),
           stackTrace: any<StackTrace>(named: 'stackTrace'),
           subDomain: 'queue.dispose',
-        ),
-      ).called(1);
-      verify(() => sessionManager.dispose()).called(1);
-      verify(() => roomManager.dispose()).called(1);
-    },
-  );
+        );
+        if (stopFails) {
+          verify(loggedStopFailure).called(1);
+        } else {
+          verifyNever(loggedStopFailure);
+        }
+      },
+    );
+  }
 
   group('getSyncMetrics queue overlay', () {
     test(

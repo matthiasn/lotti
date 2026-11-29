@@ -201,6 +201,7 @@ import 'package:lotti/features/sync/deep_backfill/deep_backfill_service.dart';
 import 'package:lotti/features/sync/embedding_vectors/embedding_vectors_sync.dart';
 import 'package:lotti/features/sync/gateway/matrix_sdk_gateway.dart';
 import 'package:lotti/features/sync/gateway/matrix_sync_gateway.dart';
+import 'package:lotti/features/sync/isolate/isolate_apply_loop.dart';
 import 'package:lotti/features/sync/isolate/isolate_sync_service.dart';
 import 'package:lotti/features/sync/isolate/sync_isolate_host.dart';
 import 'package:lotti/features/sync/matrix/key_verification_runner.dart';
@@ -1741,6 +1742,8 @@ class MockInboundQueue extends Mock implements InboundQueue {}
 class MockSyncIsolateHost extends Mock implements SyncIsolateHost {}
 
 class MockIsolateSyncService extends Mock implements IsolateSyncService {}
+
+class MockIsolateApplyLoop extends Mock implements IsolateApplyLoop {}
 
 class MockSyncEventTrust extends Mock implements SyncEventTrust {}
 

@@ -14,15 +14,12 @@ import 'package:lotti/features/user_activity/state/user_activity_gate.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 
-/// The UI isolate's half of the inbound pipeline when the sync isolate hosts
-/// the stack (ADR 0142, step 4b): the apply loop — `InboundWorker` leasing
-/// and settling through the host, applying with `SyncEventProcessor` behind
-/// the activity gate — and the one producer-side nudge this isolate still
-/// owns, telling the worker the journal changed so rows abandoned for a
-/// missing base are re-armed.
-///
-/// In-process the coordinator owns both; here the coordinator runs in the
-/// worker without an apply loop, and this is what it left behind.
+/// The UI isolate's half of the inbound pipeline (ADR 0142): the apply
+/// loop — `InboundWorker` leasing and settling through the host, applying
+/// with `SyncEventProcessor` behind the activity gate — and the one
+/// producer-side nudge this isolate owns, telling the worker the journal
+/// changed so rows abandoned for a missing base are re-armed. The
+/// coordinator runs in the worker without an apply loop.
 class IsolateApplyLoop {
   IsolateApplyLoop({
     required SyncIsolateHost host,
@@ -66,7 +63,6 @@ class IsolateApplyLoop {
       hasOlderActiveEntry: queue.hasOlderActiveEntry,
     );
     return InboundWorker(
-      queue: queue,
       gateway: IsolateInboundQueueGateway(host: host, localQueue: queue),
       sequenceLogService: sequenceLogService,
       apply: applyAdapter.bind(),

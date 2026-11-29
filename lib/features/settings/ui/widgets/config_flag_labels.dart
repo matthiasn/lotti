@@ -72,8 +72,6 @@ abstract final class ConfigFlagLabels {
         return LottiIcons.description;
       case enableForkHealingFlag:
         return LottiIcons.merge;
-      case useIsolateSyncFlag:
-        return LottiIcons.memory;
       default:
         return LottiIcons.settings;
     }
@@ -127,8 +125,6 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableTaskDocuments;
       case enableForkHealingFlag:
         return context.messages.configFlagEnableForkHealing;
-      case useIsolateSyncFlag:
-        return context.messages.configFlagUseIsolateSync;
       default:
         return flag.name;
     }
@@ -182,8 +178,6 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableTaskDocumentsDescription;
       case enableForkHealingFlag:
         return context.messages.configFlagEnableForkHealingDescription;
-      case useIsolateSyncFlag:
-        return context.messages.configFlagUseIsolateSyncDescription;
       default:
         return flag.description;
     }

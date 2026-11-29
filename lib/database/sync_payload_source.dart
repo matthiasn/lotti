@@ -5,9 +5,8 @@ import 'package:lotti/classes/vector_clock.dart';
 /// rows behind queued entries, a concurrent version an entry keeps as an open
 /// conflict, and the resend-attachments flag (ADR 0142).
 ///
-/// In-process the source is `JournalDb`, which implements this. In the sync
-/// isolate, which owns no journal connection, it is answered by the UI
-/// isolate over the port — the sender's logic is the same on both sides.
+/// `JournalDb` implements this on the UI isolate; the sync isolate, which
+/// owns no journal connection, has it answered from there over the port.
 abstract interface class SyncPayloadSource {
   /// The journal rows for [ids], deleted ones included, keyed by id.
   Future<Map<String, JournalEntity>> journalEntityMapForIdsIncludingDeleted(

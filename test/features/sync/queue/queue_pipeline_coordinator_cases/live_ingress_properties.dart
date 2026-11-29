@@ -204,9 +204,6 @@ class _GladosBench {
     ).thenAnswer((_) async => 1);
     when(() => seeder.seedIfAbsent(any())).thenAnswer((_) async => true);
     when(() => queue.pruneStrandedEntries(any())).thenAnswer((_) async => 0);
-    when(worker.start).thenAnswer((_) async {});
-    when(worker.stop).thenAnswer((_) async {});
-    when(worker.drainToCompletion).thenAnswer((_) async => 0);
     when(bridge.start).thenReturn(null);
     when(bridge.stop).thenAnswer((_) async {});
     when(bridge.bridgeNow).thenAnswer((_) async {});
@@ -266,35 +263,26 @@ class _GladosBench {
     ).thenAnswer((_) async {});
   }
 
-  /// Shared placeholder databases for the coordinator's required
-  /// constructor args. The Glados properties mock the queue/worker, so these
-  /// are never written - sharing one pair across every generated
-  /// run avoids ~5-10ms of Drift in-memory setup per run. Closed once via
-  /// [closeSharedDbs] in the file's tearDownAll.
+  /// Shared placeholder database for the coordinator's required constructor
+  /// arg. The Glados properties mock the queue, so it is never written —
+  /// sharing one across every generated run avoids ~5-10ms of Drift
+  /// in-memory setup per run. Closed once via [closeSharedDbs] in the file's
+  /// tearDownAll.
   static SyncDatabase? _sharedSyncDb;
-  static JournalDb? _sharedJournalDb;
 
   static Future<void> closeSharedDbs() async {
     await _sharedSyncDb?.close();
     _sharedSyncDb = null;
-    await _sharedJournalDb?.close();
-    _sharedJournalDb = null;
   }
 
   final SyncDatabase syncDb = _sharedSyncDb ??= SyncDatabase(
     inMemoryDatabase: true,
   );
-  final JournalDb journalDb = _sharedJournalDb ??= JournalDb(
-    inMemoryDatabase: true,
-  );
   final settingsDb = MockSettingsDb();
   final sessionManager = MockMatrixSessionManager();
   final roomManager = MockSyncRoomManager();
-  final processor = MockSyncEventProcessor();
-  final sequenceLog = MockSyncSequenceLogService();
   final logging = MockDomainLogger();
   final queue = MockInboundQueue();
-  final worker = MockInboundWorker();
   final bridge = MockBridgeCoordinator();
   final seeder = MockQueueMarkerSeeder();
   final client = MockMatrixClient();
@@ -307,25 +295,18 @@ class _GladosBench {
     AttachmentIngestor? attachmentIngestor,
     SentEventRegistry? sentEventRegistry,
     AttachmentIndex? attachmentIndex,
-    UpdateNotifications? updateNotifications,
   }) {
     return QueuePipelineCoordinator(
       syncEventTrust: AdmittingSyncEventTrust(),
       syncDb: syncDb,
       settingsDb: settingsDb,
-      journalDb: journalDb,
       sessionManager: sessionManager,
       roomManager: roomManager,
-      eventProcessor: processor,
-      sequenceLogService: sequenceLog,
-      activityGate: null,
       logging: logging,
       attachmentIndex: attachmentIndex,
-      updateNotifications: updateNotifications,
       attachmentIngestor: attachmentIngestor,
       sentEventRegistry: sentEventRegistry,
       queueOverride: queue,
-      workerOverride: worker,
       bridgeOverride: bridge,
       seederOverride: seeder,
     );

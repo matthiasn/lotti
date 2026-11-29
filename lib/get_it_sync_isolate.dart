@@ -1,7 +1,6 @@
 part of 'get_it.dart';
 
-/// The composition with `use_isolate_sync` on (ADR 0142, step 4b): the sync
-/// isolate hosts the Matrix client, admission, the bridge, ingestion and the
+/// The sync composition (ADR 0142): the sync isolate hosts the Matrix client, admission, the bridge, ingestion and the
 /// sender; this isolate keeps the apply step, its own read connection to the
 /// queue, a mirror of the attachment index, and talks to sync through
 /// [IsolateSyncService]. Nothing here constructs a client — the SDK database
@@ -24,18 +23,28 @@ Future<_SyncCore> _composeIsolateSyncCore({
   required ConsumptionRepository consumptionRepository,
   required bool collectSyncMetrics,
 }) async {
-  // What the worker cannot reach itself: the keychain and device info are
-  // plugins, so the credentials and the display name a fresh login
-  // registers travel in its boot config; the UI-owned reads it makes while
-  // running are answered by the host services.
-  final matrixConfig = await readStoredMatrixConfig(secureStorage);
-  final deviceDisplayName = await createMatrixDeviceName();
+  // What the worker cannot reach itself: device info is a plugin, so the
+  // display name a fresh login registers travels in its boot config; the
+  // UI-owned reads it makes while running are answered by the host services.
+  // The credentials do not: the proxy's `init`, a tracked startup task, reads
+  // the keychain and configures the worker, so a keychain that cannot be read
+  // fails sync, not the app's start. Neither does a device-info failure.
+  final deviceDisplayName = await createMatrixDeviceName().catchError(
+    (Object error, StackTrace stackTrace) {
+      domainLogger.error(
+        LogDomain.sync,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'isolate.deviceName',
+      );
+      return Platform.operatingSystem;
+    },
+  );
   final localVcDominanceCheck = AgentVcDominanceCheck(
     agentDb: getIt<AgentDatabase>(),
   );
-  final host = (await registerSyncIsolateIfEnabled(
+  final host = await registerSyncIsolate(
     getIt: getIt,
-    journalDb: journalDb,
     syncDatabase: syncDatabase,
     documentsDirectory: documentsDirectory,
     temporaryDirectory: getTemporaryDirectory,
@@ -47,10 +56,9 @@ Future<_SyncCore> _composeIsolateSyncCore({
       localVcDominance: localVcDominanceCheck.check,
     ),
     hostMatrixStack: true,
-    matrixConfig: matrixConfig,
     deviceDisplayName: deviceDisplayName,
     collectSyncMetrics: collectSyncMetrics,
-  ))!;
+  );
 
   // The UI isolate's cost meter measures the apply step and the recovery
   // pass; the worker has its own for the SDK and admission.
@@ -99,7 +107,9 @@ Future<_SyncCore> _composeIsolateSyncCore({
     attachmentIndex: attachmentIndex,
     descriptorRecovery: IsolateDescriptorRecovery(syncService),
     attachmentFetcher: IsolateAttachmentFetcher(syncService),
-  );
+    // The apply step does not wait for the relay to the worker's counters;
+    // the proxy logs every failure of it, so none is lost.
+  )..applyObserver = syncService.reportApplyDiagnostics;
 
   final applyLoop = IsolateApplyLoop(
     host: host,

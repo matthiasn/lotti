@@ -2,9 +2,9 @@
 /// id, the legacy last-read marker, the megolm rotation marker — as a store
 /// the stack can hold without holding `SettingsDb` (ADR 0142).
 ///
-/// In-process the store is `SettingsDb` itself, which implements this. In
-/// the sync isolate, which owns no settings connection, it is answered by
-/// the UI isolate over the port; the key names stay the same on both sides.
+/// `SettingsDb` implements this on the UI isolate; the sync isolate, which
+/// owns no settings connection, has it answered from there over the port,
+/// under the same key names.
 abstract interface class SyncKeyValueStore {
   /// The value stored under [key], or null.
   Future<String?> itemByKey(String key);

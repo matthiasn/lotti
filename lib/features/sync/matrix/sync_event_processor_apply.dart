@@ -127,6 +127,10 @@ extension SyncEventProcessorApply on SyncEventProcessor {
         :final status,
         :final updatedAt,
       ):
+        // An older peer still holds flags this build retired; applying one
+        // would bring back the row the start deleted, and answering it would
+        // send it on.
+        if (retiredConfigFlags.contains(name)) return null;
         final configFlag = ConfigFlag(
           name: name,
           description: description,
@@ -413,12 +417,17 @@ extension SyncEventProcessorApply on SyncEventProcessor {
         // receive transaction; a snapshot taken before them would be stale.
         await _outboxBundleUnpacker.apply(
           bundle: bundle,
-          applyChild: (child) => _applyMessage(
-            prepared: child,
-            journalDb: journalDb,
-            // Bundles have no outer transaction. Complete each child's
-            // effects now; a later child's failure must not discard them.
-          ),
+          applyChild: (child) async {
+            final diag = await _applyMessage(
+              prepared: child,
+              journalDb: journalDb,
+              // Bundles have no outer transaction. Complete each child's
+              // effects now; a later child's failure must not discard them.
+            );
+            // Each child is one applied entry for the Matrix Stats counters;
+            // the bundle itself returns none.
+            if (diag != null) applyObserver?.call(diag);
+          },
         );
         return null;
       case SyncSyncNodeProfile(:final profile):

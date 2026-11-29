@@ -52,10 +52,8 @@ final class InboundEntryOutcome {
 /// Turns apply outcomes into the queue's next state: `applied`, a retry on
 /// the reason's backoff ladder, or `abandoned` once a budget is spent.
 ///
-/// This is the rule book both queue owners share — the UI isolate's
-/// `InboundWorker` when sync runs in-process, and the sync isolate when it
-/// owns the queue (ADR 0142) — so an acknowledgement means the same thing
-/// whichever side records it.
+/// The sync isolate, the queue's owner, records every acknowledgement the UI
+/// isolate's apply loop sends through this rule book (ADR 0142).
 class InboundQueueSettlement {
   InboundQueueSettlement({
     required this._queue,

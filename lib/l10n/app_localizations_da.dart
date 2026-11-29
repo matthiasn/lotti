@@ -4390,13 +4390,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Aktivér dette for automatisk at sende mislykkede vedhæftede uploads igen, når forbindelsen genoprettes.';
 
   @override
-  String get configFlagUseIsolateSync => 'Synkroniseringsproces i baggrunden';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Eksperimentel: kører synkroniseringen – Matrix-klienten, indhentning, download af vedhæftninger og afsendelse – i en baggrundsproces i stedet for i brugerfladen, som kun anvender det, der kommer ind. Træder i kraft efter en genstart.';
-
-  @override
   String get conflictApplyButton => 'Anvend';
 
   @override

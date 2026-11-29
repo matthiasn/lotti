@@ -4396,13 +4396,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Aktivera detta för att automatiskt skicka om misslyckade bilagor när anslutningen återställs.';
 
   @override
-  String get configFlagUseIsolateSync => 'Synkroniseringsprocess i bakgrunden';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Experimentell: kör synkroniseringen – Matrix-klienten, ikappkörningen, bilagenedladdningar och sändning – i en bakgrundsprocess i stället för i gränssnittet, som bara tillämpar det som kommer in. Gäller efter en omstart.';
-
-  @override
   String get conflictApplyButton => 'Tillämpa';
 
   @override

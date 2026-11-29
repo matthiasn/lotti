@@ -4415,14 +4415,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Schakel dit in om mislukte bijlageuploads automatisch opnieuw te verzenden wanneer de verbinding hersteld is.';
 
   @override
-  String get configFlagUseIsolateSync =>
-      'Synchronisatieproces op de achtergrond';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Experimenteel: voert de synchronisatie – de Matrix-client, het inhalen, het downloaden van bijlagen en het verzenden – uit in een achtergrondproces in plaats van in de interface, die alleen nog toepast wat binnenkomt. Werkt na een herstart.';
-
-  @override
   String get conflictApplyButton => 'Toepassen';
 
   @override

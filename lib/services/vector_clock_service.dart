@@ -169,8 +169,8 @@ typedef VcBurnHandler = Future<void> Function(String hostId, int counter);
 const int firstVectorClockCounter = 1;
 
 /// Where a sync message's originating host id comes from: this device's
-/// vector-clock host. In-process it is [VectorClockService]; in the sync
-/// isolate the UI isolate answers it over the port (ADR 0142).
+/// vector-clock host. On the UI isolate it is [VectorClockService], which
+/// answers the sync isolate's questions over the port (ADR 0142).
 abstract interface class SyncHostIdSource {
   /// This device's host id, or null before one was assigned.
   Future<String?> getHost();

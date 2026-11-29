@@ -5,7 +5,6 @@ import 'package:lotti/classes/config.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/database/sync_key_value_store.dart';
 import 'package:lotti/features/sync/gateway/matrix_sync_gateway.dart';
-import 'package:lotti/features/sync/matrix/config.dart';
 import 'package:lotti/features/sync/matrix/key_verification_runner.dart';
 import 'package:lotti/features/sync/matrix/matrix_message_sender.dart';
 import 'package:lotti/features/sync/matrix/matrix_service_ops.dart';
@@ -25,9 +24,7 @@ import 'package:lotti/features/sync/queue/queue_pipeline_coordinator.dart';
 import 'package:lotti/features/sync/queue/sync_queue_control.dart';
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/features/sync/tuning.dart';
-import 'package:lotti/features/user_activity/state/user_activity_gate.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/services/secure_storage.dart';
 import 'package:lotti/utils/platform.dart' show isTestEnv;
 import 'package:matrix/encryption/utils/key_verification.dart';
 import 'package:matrix/matrix.dart';
@@ -40,8 +37,8 @@ import 'package:meta/meta.dart';
 /// (`MatrixStreamConsumer`) that performs catch-up and live ingestion.
 ///
 /// Pipeline highlights
-/// - Wires `SyncEventProcessor.applyObserver` to surface DB-apply diagnostics
-///   into the pipeline’s typed metrics.
+/// - Folds the UI isolate's DB-apply outcomes, relayed over the port
+///   (`reportApplyDiagnostics`), into the pipeline’s typed metrics.
 /// - Proactively triggers a `forceRescan(includeCatchUp=true)` shortly after
 ///   startup to avoid gaps if the consumer starts before the room is fully
 ///   ready or network is flaky.
@@ -60,49 +57,20 @@ class MatrixService implements SyncService {
     required this._messageSender,
     required this._settingsDb,
     required this._queueCoordinator,
-    this._activityGate,
-    this._eventProcessor,
-    this._secureStorage,
+    required this._roomManager,
+    required this._sessionManager,
+    required this.connectivityStream,
     bool collectSyncMetrics = false,
-    this._ownsActivityGate = false,
-    MatrixConfig? matrixConfig,
-    String? deviceDisplayName,
-    SyncRoomManager? roomManager,
-    MatrixSessionManager? sessionManager,
     SyncLifecycleCoordinator? lifecycleCoordinator,
     SyncEngine? syncEngine,
     // Test-only seam to inject a pipeline instance
     @visibleForTesting MatrixStreamConsumer? pipelineOverride,
-    // Optional seam to inject connectivity changes (for tests)
-    this.connectivityStream,
   }) : _collectSyncMetrics = collectSyncMetrics,
        keyVerificationController =
            StreamController<KeyVerificationRunner>.broadcast(),
        messageCountsController = StreamController<MatrixStats>.broadcast(),
        incomingKeyVerificationController =
            StreamController<KeyVerification>.broadcast() {
-    _roomManager =
-        roomManager ??
-        sessionManager?.roomManager ??
-        SyncRoomManager(
-          gateway: _gateway,
-          settingsDb: _settingsDb,
-          loggingService: _loggingService,
-        );
-    _sessionManager =
-        sessionManager ??
-        MatrixSessionManager(
-          gateway: _gateway,
-          roomManager: _roomManager,
-          loggingService: _loggingService,
-        );
-
-    if (sessionManager == null && matrixConfig != null) {
-      _sessionManager.matrixConfig = matrixConfig;
-    }
-    if (sessionManager == null && deviceDisplayName != null) {
-      _sessionManager.deviceDisplayName = deviceDisplayName;
-    }
     if (syncEngine != null) {
       if (lifecycleCoordinator != null &&
           !identical(
@@ -136,7 +104,6 @@ class MatrixService implements SyncService {
               roomManager: _roomManager,
               loggingService: _loggingService,
               settingsDb: _settingsDb,
-              eventProcessor: _eventProcessor,
               collectMetrics: collectSyncMetrics,
             );
         coordinator = SyncLifecycleCoordinator(
@@ -148,10 +115,6 @@ class MatrixService implements SyncService {
         );
       }
       _pipeline = pipeline;
-
-      if (pipeline != null) {
-        _eventProcessor?.applyObserver = pipeline.reportDbApplyDiagnostics;
-      }
 
       _syncEngine = SyncEngine(
         sessionManager: _sessionManager,
@@ -175,23 +138,22 @@ class MatrixService implements SyncService {
     // `limited=true` reconnect trigger). A session that never connected —
     // a start without network — is connected now rather than at its next
     // scheduled attempt.
-    _connectivitySubscription =
-        (connectivityStream ?? Connectivity().onConnectivityChanged).listen((
-          List<ConnectivityResult> result,
-        ) {
-          if ({
-            ConnectivityResult.wifi,
-            ConnectivityResult.mobile,
-            ConnectivityResult.ethernet,
-          }.intersection(result.toSet()).isNotEmpty) {
-            _pipeline?.recordConnectivitySignal();
-            if (_reconnectTimer != null) {
-              _reconnectTimer!.cancel();
-              _reconnectTimer = null;
-              _reconnecting = _connectUntilConnected();
-            }
-          }
-        });
+    _connectivitySubscription = connectivityStream.listen((
+      List<ConnectivityResult> result,
+    ) {
+      if ({
+        ConnectivityResult.wifi,
+        ConnectivityResult.mobile,
+        ConnectivityResult.ethernet,
+      }.intersection(result.toSet()).isNotEmpty) {
+        _pipeline?.recordConnectivitySignal();
+        if (_reconnectTimer != null) {
+          _reconnectTimer!.cancel();
+          _reconnectTimer = null;
+          _reconnecting = _connectUntilConnected();
+        }
+      }
+    });
 
     _ops = MatrixServiceOps(
       gateway: _gateway,
@@ -227,22 +189,8 @@ class MatrixService implements SyncService {
 
   final MatrixSyncGateway _gateway;
   final DomainLogger _loggingService;
-
-  /// Disposed with the service when it owns it; null in the sync isolate,
-  /// where nothing waits for the user (ADR 0142).
-  final UserActivityGate? _activityGate;
   final MatrixMessageSender _messageSender;
   final SyncKeyValueStore _settingsDb;
-
-  /// The UI isolate's apply step, for the pipeline's startup marker and
-  /// its apply diagnostics; null in the sync isolate, which runs none.
-  final SyncEventProcessor? _eventProcessor;
-
-  /// The keychain the credentials live in. Null in the sync isolate —
-  /// secure storage is a plugin — where the host hands the config over and
-  /// [loadConfig], [setConfig] and [deleteConfig] act on the session only.
-  final SecureStorage? _secureStorage;
-  final bool _ownsActivityGate;
   final bool _collectSyncMetrics;
   final QueuePipelineCoordinator _queueCoordinator;
 
@@ -252,15 +200,22 @@ class MatrixService implements SyncService {
   @override
   SyncQueueControl get queueControl => _queueCoordinator;
 
-  late final SyncRoomManager _roomManager;
-  late final MatrixSessionManager _sessionManager;
+  final SyncRoomManager _roomManager;
+  final MatrixSessionManager _sessionManager;
   late final SyncEngine _syncEngine;
   MatrixStreamConsumer? _pipeline;
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   StreamSubscription<KeyVerification>? _keyVerificationRequestSubscription;
-  // Optional seam for tests to inject a connectivity stream.
-  final Stream<List<ConnectivityResult>>? connectivityStream;
+
+  /// Connectivity changes, relayed by the sync isolate's host: the
+  /// connectivity plugin only answers on the UI isolate.
+  final Stream<List<ConnectivityResult>> connectivityStream;
+
+  /// Folds one apply outcome from the UI isolate's apply step into the
+  /// pipeline's DB-apply counters and ignored-event diagnostics.
+  void reportApplyDiagnostics(SyncApplyDiagnostics diagnostics) =>
+      _pipeline?.reportDbApplyDiagnostics(diagnostics);
 
   Client get client => _sessionManager.client;
 
@@ -757,7 +712,7 @@ class MatrixService implements SyncService {
     // `commitApplied` can still advance markers.
     if (_queueCoordinator.isRunning) {
       try {
-        await _queueCoordinator.stop(drainFirst: true);
+        await _queueCoordinator.stop();
       } catch (error, stackTrace) {
         _loggingService.error(
           LogDomain.sync,
@@ -771,36 +726,24 @@ class MatrixService implements SyncService {
     // Dispose in reverse construction order: pipeline/session depend on the room manager.
     await _sessionManager.dispose();
     await _roomManager.dispose();
-    if (_ownsActivityGate) {
-      await _activityGate?.dispose();
-    }
   }
 
+  /// The session's configuration. The keychain is a plugin the sync isolate
+  /// cannot reach: the host persists credentials, and the config here is the
+  /// one it handed over or the one [setConfig] last set.
   @override
-  Future<MatrixConfig?> loadConfig() {
-    final storage = _secureStorage;
-    if (storage == null) return Future.value(_sessionManager.matrixConfig);
-    return loadMatrixConfig(session: _sessionManager, storage: storage);
-  }
+  Future<MatrixConfig?> loadConfig() =>
+      Future.value(_sessionManager.matrixConfig);
 
   @override
   Future<void> deleteConfig() async {
-    final storage = _secureStorage;
-    if (storage == null) {
-      _sessionManager.matrixConfig = null;
-      await _sessionManager.logout();
-      return;
-    }
-    await deleteMatrixConfig(session: _sessionManager, storage: storage);
+    _sessionManager.matrixConfig = null;
+    await _sessionManager.logout();
   }
 
-  /// Changes the password for the currently logged-in user and updates
-  /// the stored configuration.
-  ///
-  /// If the password change succeeds on the server but persisting the new
-  /// config fails, attempts to rollback the server-side password. Both the
-  /// original persist error and any rollback failure are logged as critical
-  /// via `DomainLogger.error`.
+  /// Changes the password for the logged-in user on the server and in the
+  /// session's config. The UI isolate's proxy persists it to the keychain,
+  /// and changes it back here if that fails.
   @override
   Future<void> changePassword({
     required String oldPassword,
@@ -810,44 +753,16 @@ class MatrixService implements SyncService {
       oldPassword: oldPassword,
       newPassword: newPassword,
     );
-    try {
-      final config = await loadConfig();
-      if (config != null) {
-        await setConfig(config.copyWith(password: newPassword));
-      }
-    } catch (persistError, persistStack) {
-      _loggingService.error(
-        LogDomain.sync,
-        persistError,
-        stackTrace: persistStack,
-        subDomain: 'changePassword.persist',
-      );
-      // Attempt to rollback the server-side password change.
-      try {
-        await _gateway.changePassword(
-          oldPassword: newPassword,
-          newPassword: oldPassword,
-        );
-      } catch (rollbackError, rollbackStack) {
-        _loggingService.error(
-          LogDomain.sync,
-          rollbackError,
-          stackTrace: rollbackStack,
-          subDomain: 'changePassword.rollback',
-        );
-      }
-      rethrow;
+    final config = _sessionManager.matrixConfig;
+    if (config != null) {
+      _sessionManager.matrixConfig = config.copyWith(password: newPassword);
     }
   }
 
   @override
   Future<void> setConfig(MatrixConfig config) {
-    final storage = _secureStorage;
-    if (storage == null) {
-      _sessionManager.matrixConfig = config;
-      return Future.value();
-    }
-    return setMatrixConfig(config, session: _sessionManager, storage: storage);
+    _sessionManager.matrixConfig = config;
+    return Future.value();
   }
 
   // Room, device-verification and diagnostics operations. These thin

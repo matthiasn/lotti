@@ -61,15 +61,10 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           syncEventTrust: AdmittingSyncEventTrust(),
           syncDb: syncDb,
           settingsDb: settingsDb,
-          journalDb: journalDb,
           sessionManager: sessionManager,
           roomManager: roomManager,
-          eventProcessor: processor,
-          sequenceLogService: sequenceLog,
-          activityGate: null,
           logging: logging,
           queueOverride: realQueue,
-          workerOverride: worker,
           bridgeOverride: bridge,
           seederOverride: seeder,
         );
@@ -691,9 +686,6 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           expect(stopDone, isTrue);
           expect(coordinator.gapRecoveryInFlight, isFalse);
           expect(coordinator.isRunning, isFalse);
-          // Teardown reached the post-gap-recovery stages: the worker was
-          // stopped only after the recovery walk settled.
-          verify(() => worker.stop()).called(1);
         },
       );
     });

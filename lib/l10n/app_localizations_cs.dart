@@ -4439,13 +4439,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Povolte toto nastavení pro automatické opětovné odeslání neúspěšného nahrávání příloh po obnovení připojení.';
 
   @override
-  String get configFlagUseIsolateSync => 'Synchronizační proces na pozadí';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Experimentální: spouští synchronizaci – klienta Matrix, dohánění, stahování příloh a odesílání – v procesu na pozadí místo v rozhraní, které jen použije, co dorazí. Projeví se po restartu.';
-
-  @override
   String get conflictApplyButton => 'Použít';
 
   @override

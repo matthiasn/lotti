@@ -2024,8 +2024,6 @@
   "configFlagRecordLocationDescription": "Automatisch uw locatie registreren met nieuwe items. Dit helpt bij locatie-gebaseerde organisatie en zoeken.",
   "configFlagResendAttachments": "Bijlages opnieuw versturen",
   "configFlagResendAttachmentsDescription": "Schakel dit in om mislukte bijlageuploads automatisch opnieuw te verzenden wanneer de verbinding hersteld is.",
-  "configFlagUseIsolateSync": "Synchronisatieproces op de achtergrond",
-  "configFlagUseIsolateSyncDescription": "Experimenteel: voert de synchronisatie – de Matrix-client, het inhalen, het downloaden van bijlagen en het verzenden – uit in een achtergrondproces in plaats van in de interface, die alleen nog toepast wat binnenkomt. Werkt na een herstart.",
   "conflictApplyButton": "Toepassen",
   "conflictApplyFailedTitle": "Kon resolutie niet toepassen",
   "conflictBannerAgoDays": "{count, plural, =1{1 dag geleden} other{{count} dagen geleden}}",

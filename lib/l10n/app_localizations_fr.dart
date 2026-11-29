@@ -4453,14 +4453,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Active cette option pour renvoyer automatiquement les téléchargements de pièces jointes ayant échoué lorsque la connexion est rétablie.';
 
   @override
-  String get configFlagUseIsolateSync =>
-      'Processus de synchronisation en arrière-plan';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Expérimental : exécute la synchronisation – client Matrix, rattrapage, téléchargement des pièces jointes et envoi – dans un processus d’arrière-plan plutôt que dans l’interface, qui ne fait plus qu’appliquer ce qui arrive. Prend effet après un redémarrage.';
-
-  @override
   String get conflictApplyButton => 'Appliquer';
 
   @override
