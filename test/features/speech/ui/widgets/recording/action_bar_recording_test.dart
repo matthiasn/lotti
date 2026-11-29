@@ -312,6 +312,26 @@ void main() {
       expect(tester.widget<Opacity>(_opacityOver(mic())).opacity, 1);
     });
 
+    testWidgets('Stop flies home from a take the page opened on, which '
+        'never flew down', (tester) async {
+      await pump(tester, builder: noMic);
+      await bench.startTake(tester);
+      await pump(tester);
+      expect(band(), findsOneWidget);
+      expect(flight(), findsNothing);
+
+      await bench.recorder.stop();
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(ActionBarRecording.flight ~/ 2);
+      expect(flight(), findsOneWidget);
+      expect(band(), findsOneWidget);
+
+      await land(tester);
+      expect(flight(), findsNothing);
+      expect(band(), findsNothing);
+    });
+
     testWidgets('holds what sits above the actions while Stop flies home, '
         'and only then', (tester) async {
       final holds = <bool>[];
@@ -340,6 +360,39 @@ void main() {
       await land(tester);
       expect(flight(), findsNothing);
       expect(holds.last, isFalse);
+    });
+
+    testWidgets('the AI bars a stop sets off grow in only once Stop has '
+        'landed', (tester) async {
+      const bars = ValueKey('bars');
+      final running = ValueNotifier(false);
+      addTearDown(running.dispose);
+      await pump(
+        tester,
+        above: ValueListenableBuilder<bool>(
+          valueListenable: running,
+          builder: (context, isRunning, _) => AiThinkingShaderPresence(
+            isRunning: isRunning,
+            indicatorKey: bars,
+          ),
+        ),
+      );
+      await bench.startTake(tester);
+      await land(tester);
+
+      // The stop starts the take's transcription in the same frame.
+      await bench.recorder.stop();
+      running.value = true;
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(ActionBarRecording.flight ~/ 2);
+      expect(flight(), findsOneWidget);
+      expect(find.byKey(bars), findsNothing);
+
+      await land(tester);
+      expect(flight(), findsNothing);
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(bars), findsOneWidget);
     });
 
     testWidgets('does not fly under reduced motion', (tester) async {

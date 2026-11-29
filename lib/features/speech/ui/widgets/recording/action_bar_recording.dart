@@ -144,8 +144,12 @@ class _ActionBarRecordingState extends ConsumerState<ActionBarRecording>
     super.dispose();
   }
 
+  /// Ends a flight once it reaches where it was going — not when a flight
+  /// home from a take that never flew down jumps the controller to Stop.
   void _landed(AnimationStatus status) {
-    if (status.isCompleted || status.isDismissed) {
+    final towardStop = _towardStop;
+    if (towardStop == null) return;
+    if (towardStop ? status.isCompleted : status.isDismissed) {
       setState(() => _towardStop = null);
     }
   }

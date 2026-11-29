@@ -238,13 +238,17 @@ class _AiThinkingShaderPresenceState extends State<AiThinkingShaderPresence>
     }
   }
 
+  /// Reads the [AiRunningHold] above; true when it has just lifted.
+  bool _readHold() {
+    final wasHeld = _held;
+    _held = AiRunningHold.of(context);
+    return wasHeld && !_held;
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final held = AiRunningHold.of(context);
-    if (held == _held) return;
-    _held = held;
-    if (!held) _syncPresence(widget.isRunning);
+    if (_readHold()) _syncPresence(widget.isRunning);
   }
 
   @override
@@ -253,7 +257,9 @@ class _AiThinkingShaderPresenceState extends State<AiThinkingShaderPresence>
     if (widget.transitionDuration != oldWidget.transitionDuration) {
       _presenceController.duration = widget.transitionDuration;
     }
-    if (widget.isRunning != oldWidget.isRunning) {
+    // Read here too: a hold that comes in the same frame as the run would
+    // otherwise reach didChangeDependencies only after the bars set off.
+    if (_readHold() || widget.isRunning != oldWidget.isRunning) {
       _syncPresence(widget.isRunning);
     }
   }

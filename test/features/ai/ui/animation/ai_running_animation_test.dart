@@ -526,6 +526,19 @@ void main() {
       expect(find.byKey(key), findsOneWidget);
     });
 
+    testWidgets('a hold that comes in the same frame as the run holds it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(held(held: false, isRunning: false));
+      await tester.pumpWidget(held(held: true, isRunning: true));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsNothing);
+
+      await tester.pumpWidget(held(held: false, isRunning: true));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsOneWidget);
+    });
+
     testWidgets('a hold leaves bars already in, and a run that ended while '
         'held never enters', (tester) async {
       await tester.pumpWidget(held(held: false, isRunning: true));

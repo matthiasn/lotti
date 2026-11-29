@@ -315,6 +315,9 @@ flies back up into the mic, the curve mirrored, while the row fades out.
 Whatever sits `above` the actions — the task bar's AI-running bars — is under
 an `AiRunningHold` from the frame the take ends until Stop lands, so the
 transcription the stop starts grows its bars after the flight, not during it.
+A flight ends only on reaching where it was going: a page opened on a running
+take never flew down, so the flight home starts by jumping the controller to
+Stop, and that jump is not a landing.
 Where it leaves from is still laid out from the last frame; where it lands
 is measured after the next one, so the real mic and Stop stay hidden until
 the disc lands. Under reduced motion, or where the bar has no mic to leave

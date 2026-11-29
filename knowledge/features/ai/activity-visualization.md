@@ -153,6 +153,10 @@ if the run is still going. Bars entering or visible are not touched. The one
 host is `ActionBarRecording`, which holds whatever sits `above` its actions —
 `TaskActionBar`'s `topSlot` — while Stop flies back into the mic, so the
 transcription a stopped take sets off grows its bars only once Stop has landed.
+The presence reads the hold in `didUpdateWidget` as well as in
+`didChangeDependencies`: Flutter calls the first one first, and a hold that comes
+in the same frame as the run — as it does on a stop — would otherwise be seen
+only after the bars had set off.
 
 # Failures are separate from the lifecycle
 
