@@ -392,6 +392,42 @@ void main() {
     expect(diags.last.skipReason, JournalUpdateSkipReason.olderOrEqual);
   });
 
+  test('each entry a bundle applies reaches the apply observer', () async {
+    final vc = fallbackJournalEntity.meta.vectorClock!;
+    final child = SyncMessage.journalEntity(
+      id: fallbackJournalEntity.meta.id,
+      jsonPath: '/entity.json',
+      vectorClock: vc,
+      status: SyncEntryStatus.initial,
+    );
+    when(() => event.text).thenReturn(
+      encodeMessage(
+        SyncOutboxBundle(children: [child], originatingHostId: 'host-peer'),
+      ),
+    );
+    when(() => event.eventId).thenReturn('bundle-event');
+    when(() => event.originServerTs).thenReturn(DateTime(2024, 3, 15));
+    when(
+      () => journalEntityLoader.load(
+        jsonPath: '/entity.json',
+        incomingVectorClock: vc,
+      ),
+    ).thenAnswer((_) async => fallbackJournalEntity);
+    when(
+      () => journalDb.updateJournalEntity(fallbackJournalEntity),
+    ).thenAnswer((_) async => JournalUpdateResult.applied());
+    final diags = <SyncApplyDiagnostics>[];
+    processor.applyObserver = diags.add;
+
+    await processor.process(envelope: event, journalDb: journalDb);
+
+    verify(
+      () => journalDb.updateJournalEntity(fallbackJournalEntity),
+    ).called(1);
+    expect(diags, hasLength(1));
+    expect(diags.single.applied, isTrue);
+  });
+
   test(
     'duplicate entity records in sequence log when sequenceLogService is set',
     () async {
