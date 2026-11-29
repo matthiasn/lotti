@@ -5,8 +5,8 @@ import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
-import 'package:lotti/features/speech/state/recorder_controller.dart';
-import 'package:lotti/features/speech/state/recorder_state.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,9 +19,12 @@ import 'package:material_ui/material_ui.dart';
 /// project and categorized like it, so it lands in the project's timeline
 /// and its agent's log. Left to right:
 ///
-/// * **Record audio** — the one filled shape: a voice note is the quickest
-///   way to tell a project what happened. It takes the alert fill while a
-///   recording linked to this project is in progress.
+/// * **Record a voice note** — the shared [GlassRecordButton], first because
+///   a voice note is the quickest way to tell a project what happened. While
+///   a take linked to the project runs, the mic becomes the Stop of the
+///   bar's recording row ([ActionBarRecording]) — beside the buttons when
+///   the bar has the room, under them when not — exactly as on a task's,
+///   an event's and an entry's bar.
 /// * **Write a note** — makes a note linked to the project and opens it, so
 ///   the writing starts at once rather than on an empty card below the fold.
 /// * **Import an image**.
@@ -31,15 +34,16 @@ import 'package:material_ui/material_ui.dart';
 ///   one of the project's tasks — those are added from the tasks panel.
 ///
 /// The host page must use `Scaffold.extendBody: true` so the content paints
-/// behind the strip, and keep its last content clear of it. The row is a
-/// [Wrap], so large text folds the chips onto another line.
+/// behind the strip, and keep its last content clear of it. The four round
+/// buttons fit any phone; the row is a [Wrap], so large text folds them
+/// onto another line.
 class ProjectActionBar extends ConsumerWidget {
   const ProjectActionBar({required this.project, super.key});
 
   /// The project whose page hosts the bar.
   final ProjectEntry project;
 
-  /// Stable test key for the Record audio pill.
+  /// Stable test key for the record button.
   @visibleForTesting
   static const Key audioKey = ValueKey('project-action-bar-audio');
 
@@ -55,17 +59,6 @@ class ProjectActionBar extends ConsumerWidget {
   @visibleForTesting
   static const Key addKey = ValueKey('project-action-bar-add');
 
-  /// Inner row widths below which a round button gives way, so the row stays
-  /// one line: the image first, then the note — both stay in the Add sheet.
-  /// Priced for the widest translated pill (French), 48 px buttons and
-  /// `step4` gaps; the recording pill and the plus always stay.
-  @visibleForTesting
-  static const double minWidthForImageButton = 430;
-
-  /// See [minWidthForImageButton].
-  @visibleForTesting
-  static const double minWidthForNoteButton = 370;
-
   String get _id => project.meta.id;
   String? get _categoryId => project.meta.categoryId;
 
@@ -75,11 +68,6 @@ class ProjectActionBar extends ConsumerWidget {
     final spacing = tokens.spacing;
     final messages = context.messages;
     final creation = ref.read(entryCreationServiceProvider);
-    final recording = ref.watch(
-      audioRecorderControllerProvider.select(
-        (state) => state.isActiveSessionFor(_id),
-      ),
-    );
     // The glass reaches into the home-indicator inset; the row sits above.
     final safeBottomInset = MediaQuery.paddingOf(context).bottom;
 
@@ -91,57 +79,49 @@ class ProjectActionBar extends ConsumerWidget {
           spacing.step5,
           spacing.step4 + safeBottomInset,
         ),
-        child: LayoutBuilder(
-          builder: (context, constraints) => Wrap(
+        child: ActionBarRecording(
+          linkedId: _id,
+          route: '/projects/$_id',
+          mic: GlassRecordButton(
+            key: audioKey,
+            linkedId: _id,
+            onPressed: () => creation.startRecording(
+              linkedId: _id,
+              categoryId: _categoryId,
+            ),
+          ),
+          actions: (context, mic) => Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: spacing.step4,
             runSpacing: spacing.step4,
             children: [
-              DsGlassPill(
-                key: audioKey,
-                icon: LottiIcons.mic,
-                label: messages.taskFirstRunRecordAudio,
-                semanticLabel: recording
-                    ? messages.taskActionBarAudioRecordingActive
-                    : messages.taskFirstRunRecordAudio,
-                fillColor: recording
-                    ? tokens.colors.alert.error.defaultColor
-                    : tokens.colors.interactive.enabled,
-                // The ink for both fills: the accent and the alert.
-                foregroundColor: tokens.colors.text.onInteractiveAlert,
-                onTap: () => creation.startRecording(
-                  linkedId: _id,
-                  categoryId: _categoryId,
-                ),
-              ),
-              if (constraints.maxWidth >= minWidthForNoteButton)
-                DsGlassRoundButton(
-                  key: noteKey,
-                  icon: LottiIcons.note,
-                  semanticLabel: messages.taskFirstRunWriteNote,
-                  onPressed: () async {
-                    final note = await creation.createTextEntry(
-                      linkedId: _id,
-                      categoryId: _categoryId,
-                    );
-                    if (note != null) beamToNamed('/journal/${note.meta.id}');
-                  },
-                ),
-              if (constraints.maxWidth >= minWidthForImageButton)
-                DsGlassRoundButton(
-                  key: imageKey,
-                  icon: LottiIcons.image,
-                  semanticLabel: messages.addActionImportImage,
-                  onPressed: () => creation.importImage(
-                    context,
+              ?mic,
+              DsGlassRoundButton(
+                key: noteKey,
+                icon: LottiIcons.note,
+                semanticLabel: messages.taskFirstRunWriteNote,
+                onPressed: () async {
+                  final note = await creation.createTextEntry(
                     linkedId: _id,
                     categoryId: _categoryId,
-                    analysisTrigger: ref.read(
-                      automaticImageAnalysisTriggerProvider,
-                    ),
+                  );
+                  if (note != null) beamToNamed('/journal/${note.meta.id}');
+                },
+              ),
+              DsGlassRoundButton(
+                key: imageKey,
+                icon: LottiIcons.image,
+                semanticLabel: messages.addActionImportImage,
+                onPressed: () => creation.importImage(
+                  context,
+                  linkedId: _id,
+                  categoryId: _categoryId,
+                  analysisTrigger: ref.read(
+                    automaticImageAnalysisTriggerProvider,
                   ),
                 ),
+              ),
               DsGlassRoundButton(
                 key: addKey,
                 icon: LottiIcons.add,
