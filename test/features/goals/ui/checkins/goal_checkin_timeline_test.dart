@@ -7,6 +7,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -709,18 +710,11 @@ void main() {
     // has to stay navigable. Sentence case, never upper case.
     expect(find.text('Today'), findsNothing);
     expect(find.text('Yesterday'), findsNothing);
-    expect(
-      tester
-          .widget<DesignSystemTimelineSectionHeader>(
-            find.byType(DesignSystemTimelineSectionHeader),
-          )
-          .label,
-      'Saturday, August 15',
-    );
+    expect(find.text('Saturday, August 15'), findsOneWidget);
   });
 
-  testWidgets('beats are grouped under a section header per day, the '
-      "person timeline's", (tester) async {
+  testWidgets('each day is a card of its own: the day, how many check-ins '
+      "it holds, and the person timeline's rows", (tester) async {
     await pump(tester, [
       GoalAudioCheckIn(audio('today', today, transcript: 'today note')),
       GoalAudioCheckIn(
@@ -730,24 +724,46 @@ void main() {
           transcript: 'yesterday note',
         ),
       ),
+      GoalAudioCheckIn(
+        audio(
+          'yesterday-2',
+          today.subtract(const Duration(days: 1, hours: 1)),
+          transcript: 'another yesterday note',
+        ),
+      ),
     ]);
 
+    final cards = find.byType(DesignSystemSectionCard);
+    expect(cards, findsNWidgets(2));
+    // Keyed by the calendar day, not its label: Today turns into Yesterday
+    // at midnight, and the card must survive that as the same card.
+    final day = DateTime(today.year, today.month, today.day);
     expect(
-      tester
-          .widgetList<DesignSystemTimelineSectionHeader>(
-            find.byType(DesignSystemTimelineSectionHeader),
-          )
-          .map((h) => h.label),
-      ['Today', 'Yesterday'],
+      find.byKey(ValueKey('goal-checkin-day-${day.toIso8601String()}')),
+      findsOneWidget,
     );
-    // The last row of a day ends its rail there.
+    Finder inCard(int index, Finder finder) =>
+        find.descendant(of: cards.at(index), matching: finder);
+    expect(inCard(0, find.text('Today')), findsOneWidget);
+    expect(inCard(0, find.text('1 check-in')), findsOneWidget);
     expect(
-      tester
-          .widget<DesignSystemTimelineRow>(
-            find.byKey(const ValueKey('goal-checkin-row-today')),
-          )
-          .last,
-      isTrue,
+      inCard(0, find.byKey(const ValueKey('goal-checkin-row-today'))),
+      findsOneWidget,
     );
+    expect(inCard(1, find.text('Yesterday')), findsOneWidget);
+    expect(inCard(1, find.text('2 check-ins')), findsOneWidget);
+    expect(
+      inCard(1, find.byKey(const ValueKey('goal-checkin-row-yesterday'))),
+      findsOneWidget,
+    );
+    // The last row of a day ends its rail there; an earlier one runs on.
+    bool last(String id) => tester
+        .widget<DesignSystemTimelineRow>(
+          find.byKey(ValueKey('goal-checkin-row-$id')),
+        )
+        .last;
+    expect(last('today'), isTrue);
+    expect(last('yesterday'), isFalse);
+    expect(last('yesterday-2'), isTrue);
   });
 }

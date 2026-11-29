@@ -45,15 +45,18 @@ List<GoalTimelineItem> goalTimelineItems({
 }
 
 /// One labelled run of items per local calendar day, in the order [items]
-/// arrived.
+/// arrived, with the day itself — a stable identity, where the label changes
+/// when the day turns.
 ///
 /// The label is produced by [labelForDay] so this stays locale-agnostic; the
-/// caller decides whether a day reads as "TODAY" or "FRIDAY · 15 AUG".
-List<({String label, List<GoalTimelineItem> items})> groupGoalItemsByDay(
+/// caller decides whether a day reads as "Today" or "Friday, August 15".
+List<({DateTime day, String label, List<GoalTimelineItem> items})>
+groupGoalItemsByDay(
   List<GoalTimelineItem> items, {
   required String Function(DateTime day) labelForDay,
 }) {
-  final groups = <({String label, List<GoalTimelineItem> items})>[];
+  final groups =
+      <({DateTime day, String label, List<GoalTimelineItem> items})>[];
   DateTime? currentDay;
 
   for (final item in items) {
@@ -61,7 +64,11 @@ List<({String label, List<GoalTimelineItem> items})> groupGoalItemsByDay(
     final day = DateTime(local.year, local.month, local.day);
     if (currentDay == null || day != currentDay) {
       currentDay = day;
-      groups.add((label: labelForDay(day), items: <GoalTimelineItem>[]));
+      groups.add((
+        day: day,
+        label: labelForDay(day),
+        items: <GoalTimelineItem>[],
+      ));
     }
     groups.last.items.add(item);
   }

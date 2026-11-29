@@ -42,7 +42,7 @@ final audioRecorderControllerProvider =
 /// Whether a take linked to the subject with this id is recording or
 /// paused.
 ///
-/// For a page that shows it — a goal's or a person's *Speak* pill turning to
+/// For a page that shows it — a person's *Speak* pill turning to
 /// the recording red — without standing the recorder up just to ask: a
 /// recorder nobody has built is not recording. The recording strip shows
 /// the take too, but the pill is the sign on the page itself, where the

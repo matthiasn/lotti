@@ -43,9 +43,7 @@ import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/navigation/resizable_divider.dart';
-import 'package:lotti/features/design_system/components/speak_add_action_bar.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -61,6 +59,7 @@ import 'package:lotti/features/goals/state/goal_timeline_rail_width_controller.d
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
+import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
 import 'package:lotti/features/goals/ui/goal_banner_card.dart';
@@ -78,7 +77,6 @@ import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/nudges/state/nudge_banner_providers.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_exposure_tracker.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/entry_category_move.dart';
@@ -344,7 +342,7 @@ void main() {
           )
           .bottom,
       lessThanOrEqualTo(
-        tester.getRect(find.byType(DesignSystemSpeakAddBar)).top,
+        tester.getRect(find.byType(GoalActionBar)).top,
       ),
     );
     // One doorway to the conversation — no second button at the page's foot.
@@ -508,6 +506,7 @@ void main() {
         entitiesCacheServiceProvider.overrideWithValue(cache),
         entryCategoryMoveProvider.overrideWithValue(move),
         goalEntryIdProvider('goal-1').overrideWithValue('goal-row-1'),
+        audioRecorderControllerProvider.overrideWith(() => recorder),
         goalCategoryIdProvider('goal-1').overrideWith((ref) async {
           categoryReads++;
           return 'cat-fit';
@@ -622,6 +621,7 @@ void main() {
             entitiesCacheServiceProvider.overrideWithValue(cache),
             entryCategoryMoveProvider.overrideWithValue(move),
             goalEntryIdProvider('goal-1').overrideWithValue('goal-row-1'),
+            audioRecorderControllerProvider.overrideWith(() => recorder),
             goalCategoryIdProvider(
               'goal-1',
             ).overrideWith((ref) async => 'cat-fit'),
@@ -2599,8 +2599,8 @@ void main() {
     );
     expect(appBarTitle().opacity, 0);
 
-    // Capture is the docked bar's, never an app-bar mic: its + offers the
-    // written check-in, which opens the sheet with the text field up.
+    // Capture is the docked bar's, never an app-bar mic: its write button
+    // opens the sheet with the text field up.
     expect(
       find.descendant(
         of: find.byType(AppBar),
@@ -2608,22 +2608,15 @@ void main() {
       ),
       findsNothing,
     );
-    await tester.tap(find.byKey(const ValueKey('goal-action-add')));
+    await tester.tap(find.byKey(GoalActionBar.writeKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('goal-create-writeCheckIn')));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<GoalCheckInComposer>(find.byType(GoalCheckInComposer))
-          .start,
-      GoalCheckInStart.writing,
-    );
+    expect(find.byType(GoalCheckInComposer), findsOneWidget);
     Navigator.of(tester.element(find.byType(GoalCheckInComposer))).pop();
     await tester.pumpAndSettle();
 
     // The same + logs today's habits, and reflects on today — each opening
     // once the menu is gone, never stacked on it.
-    await tester.tap(find.byKey(const ValueKey('goal-action-add')));
+    await tester.tap(find.byKey(GoalActionBar.addKey));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('goal-create-logToday')));
     await tester.pumpAndSettle();
@@ -2639,7 +2632,7 @@ void main() {
     // carries the later clock.
     final nextDay = DateTime(2026, 8, 12, 0, 5);
     await withClock(Clock.fixed(nextDay), () async {
-      await tester.tap(find.byKey(const ValueKey('goal-action-add')));
+      await tester.tap(find.byKey(GoalActionBar.addKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('goal-create-reflectToday')));
       await tester.pumpAndSettle();
@@ -2654,10 +2647,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Dismissed without a choice, the menu opens nothing.
-    await tester.tap(find.byKey(const ValueKey('goal-action-add')));
+    await tester.tap(find.byKey(GoalActionBar.addKey));
     await tester.pumpAndSettle();
     Navigator.of(
-      tester.element(find.byKey(const ValueKey('goal-create-writeCheckIn'))),
+      tester.element(find.byKey(const ValueKey('goal-create-reflectToday'))),
     ).pop();
     await tester.pumpAndSettle();
     expect(find.byType(GoalCheckInComposer), findsNothing);
@@ -2831,20 +2824,12 @@ void main() {
     expect(find.byType(GoalCheckInComposer), findsOneWidget);
     expect(navigated, isEmpty);
 
-    // A banner brought the user here, so the mic is not turned on for them.
-    expect(
-      tester
-          .widget<GoalCheckInComposer>(find.byType(GoalCheckInComposer))
-          .start,
-      GoalCheckInStart.idle,
-    );
-
     // Dismiss the composer before continuing.
     Navigator.of(tester.element(find.byType(GoalCheckInComposer))).pop();
     await tester.pumpAndSettle();
 
     // With no habit to tick off, the + does not offer to log one.
-    await tester.tap(find.byKey(const ValueKey('goal-action-add')));
+    await tester.tap(find.byKey(GoalActionBar.addKey));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('goal-create-logToday')), findsNothing);
     expect(
@@ -2852,7 +2837,7 @@ void main() {
       findsOneWidget,
     );
     Navigator.of(
-      tester.element(find.byKey(const ValueKey('goal-create-writeCheckIn'))),
+      tester.element(find.byKey(const ValueKey('goal-create-reflectToday'))),
     ).pop();
     await tester.pumpAndSettle();
 
@@ -3494,8 +3479,8 @@ void main() {
       greaterThan(kGoalTimelineRailMinWidth),
     );
     // The capture bar docks under the dashboard column it adds to: it ends
-    // where the rail begins, and its pills are centred on the cards.
-    final bar = tester.getRect(find.byType(DesignSystemSpeakAddBar));
+    // where the rail begins, and its buttons are centred on the cards.
+    final bar = tester.getRect(find.byType(GoalActionBar));
     expect(
       bar.right,
       lessThanOrEqualTo(
@@ -3683,7 +3668,7 @@ void main() {
     expect(find.byType(GoalAgentChatPane), findsNothing);
     expect(find.text('Talk to agent'), findsNothing);
     // A dormant goal takes nothing new: no capture bar.
-    expect(find.byType(DesignSystemSpeakAddBar), findsNothing);
+    expect(find.byType(GoalActionBar), findsNothing);
     expect(find.text('Update now'), findsNothing);
     expect(find.byType(PopupMenuButton<HabitCompletionType>), findsNothing);
     expect(find.byType(ChangeSetSummaryCard), findsNothing);
@@ -4740,6 +4725,12 @@ void main() {
   testWidgets('the inline check-ins card reaches the full timeline', (
     tester,
   ) async {
+    // The goal's page is the one on screen, so its bar holds the take.
+    final nav = MockNavService();
+    final active = ValueNotifier<String>('/goals/details/goal-1');
+    addTearDown(active.dispose);
+    when(() => nav.activeRoute).thenAnswer((_) => active.value);
+    when(() => nav.activeRouteChanges).thenReturn(active);
     // Phone-sized on purpose: the card previews three beats inline here,
     // whereas a wide window hoists the whole rail and needs no way through.
     const phoneSize = Size(390, 1400);
@@ -4774,6 +4765,7 @@ void main() {
         const GoalAgentDetailPage(agentId: 'goal-1'),
         mediaQueryData: const MediaQueryData(size: phoneSize),
         overrides: [
+          navServiceProvider.overrideWithValue(nav),
           habitsControllerProvider.overrideWith(
             () => FakeHabitsController(
               HabitsState.initial(now: DateTime(2026, 8, 11)),
@@ -4818,42 +4810,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(navigated, ['/goals/details/goal-1/timeline']);
 
-    // Nothing is recording yet.
-    DsGlassPill speakPill() => tester.widget<DsGlassPill>(
-      find.byKey(const ValueKey('goal-action-speak')),
-    );
-    expect(speakPill().label, 'Speak');
-
-    // Speak is one tap from a live mic: the check-in opens already
-    // recording against the goal's row. A live take never settles.
-    await tester.tap(find.byKey(const ValueKey('goal-action-speak')));
-    await pumpFrames(tester);
-    expect(
-      tester
-          .widget<GoalCheckInComposer>(find.byType(GoalCheckInComposer))
-          .start,
-      GoalCheckInStart.speaking,
-    );
-    expect(recorder.recordCalls, [
-      (linkedId: 'goal-entry-1', handledByCaller: false),
-    ]);
-
-    // Dismissed mid-take, the take runs on — and on a phone this page has
-    // no recording indicator, so the pill is what says so, in the red.
-    Navigator.of(tester.element(find.byType(GoalCheckInComposer))).pop();
+    // The mic records in the bar itself: no sheet, the take linked to the
+    // goal's row.
+    await tester.tap(find.byKey(GoalActionBar.micKey));
     await pumpFrames(tester);
     expect(find.byType(GoalCheckInComposer), findsNothing);
-    final tokens = tester
-        .element(find.byKey(const ValueKey('goal-action-speak')))
-        .designTokens;
-    expect(speakPill().label, 'Recording');
-    expect(speakPill().fillColor, tokens.colors.alert.error.defaultColor);
-
-    // Stopped from anywhere, the pill is Speak again.
+    expect(recorder.recordCalls.map((call) => call.linkedId), [
+      'goal-entry-1',
+    ]);
     await recorder.stop();
     await pumpFrames(tester);
-    expect(speakPill().label, 'Speak');
-    expect(speakPill().fillColor, tokens.colors.interactive.enabled);
   });
 
   testWidgets('desktop still offers the drawer while health is erroring — '
@@ -5178,8 +5144,8 @@ void main() {
     );
   });
 
-  testWidgets("the check-in composer arrives with the standing read's "
-      'one-liner prepared', (tester) async {
+  testWidgets("the agent's open question rides the bar, and the standing "
+      "read's summary is never repeated there", (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -5245,6 +5211,14 @@ void main() {
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
+          goalOpenQuestionProvider('goal-1').overrideWithValue(
+            AgentChatMessage(
+              id: 'question-1',
+              role: AgentChatRole.agent,
+              text: 'Did the Thursday walk happen?',
+              createdAt: DateTime(2026, 8, 16, 7),
+            ),
+          ),
           agentReportProvider('goal-1').overrideWith((ref) async => report),
           goalCaptureTargetProvider(
             'goal-1',
@@ -5256,25 +5230,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('goal-action-speak')));
-    await pumpFrames(tester);
-
-    // The question stays in view while the answer is being recorded.
-    expect(find.byType(InlineRecorder), findsOneWidget);
+    // The agent's question rides the bar, in view before and while the
+    // answer is recorded, with no sheet in the way. The read card's summary
+    // stays on the card alone.
     expect(
-      tester
-          .widget<GoalCheckInComposer>(
-            find.byType(GoalCheckInComposer),
-          )
-          .preparedLine,
-      'One walk short of the week.',
+      find.descendant(
+        of: find.byType(GoalActionBar),
+        matching: find.text('Did the Thursday walk happen?'),
+      ),
+      findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byType(GoalCheckInComposer),
+        of: find.byType(GoalActionBar),
         matching: find.text('One walk short of the week.'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
   });
 

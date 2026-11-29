@@ -74,24 +74,24 @@ sources:
     last_modified: 2026-10-18
   - id: checkin-sheet
     resource: ../../lib/features/goals/ui/checkins/goal_checkin_composer.dart
-    title: GoalCheckInComposer — the one-sheet check-in, recording on open
-    last_modified: 2026-11-22
+    title: GoalCheckInComposer — the written check-in sheet
+    last_modified: 2026-11-29
   - id: checkins-section
     resource: ../../lib/features/goals/ui/checkins/goal_checkins_section.dart
     title: GoalCheckInsSection — the page's check-ins, heading and rail preview
-    last_modified: 2026-11-22
+    last_modified: 2026-11-29
   - id: goal-create-menu
     resource: ../../lib/features/goals/ui/goal_create_menu.dart
     title: showGoalCreateMenu — the bar's + menu
-    last_modified: 2026-11-22
-  - id: speak-add-bar
-    resource: ../../lib/features/design_system/components/speak_add_action_bar.dart
-    title: DesignSystemSpeakAddBar — the docked Speak and + Add bar
-    last_modified: 2026-11-22
-  - id: inline-recorder
-    resource: ../../lib/features/speech/ui/widgets/recording/inline_recorder.dart
-    title: InlineRecorder — the app's recorder, embedded and started on mount
-    last_modified: 2026-11-22
+    last_modified: 2026-11-29
+  - id: goal-action-bar
+    resource: ../../lib/features/goals/ui/goal_action_bar.dart
+    title: GoalActionBar — mic, write and + on the shared recording row, with the agent's question
+    last_modified: 2026-11-29
+  - id: action-bar-recording
+    resource: ../../lib/features/speech/ui/widgets/recording/action_bar_recording.dart
+    title: ActionBarRecording — the sticky bars' recording row
+    last_modified: 2026-11-29
   - id: checkin-duration
     resource: ../../lib/features/goals/ui/checkins/goal_checkin_duration.dart
     title: A check-in's time — label, picker, beat chip
@@ -1512,7 +1512,7 @@ handler would retract it; that wiring is a follow-up.
   Show more — with the hover fill suppressed
   (`DesignSystemButton.suppressHoverFill`): a pill fading in mid-paragraph
   reads as a phantom button, and the accent ink already says it is an action.
-  "Ask why" is gone: the page already offers *Speak* for a check-in and a
+  "Ask why" is gone: the page already offers its bar's mic for a check-in and a
   chat doorway, so a third entrance set mid-paragraph was the least
   discoverable of the three. The automation band drops the settled
   "Updates on changes" caption
@@ -2194,96 +2194,71 @@ Invariants worth not breaking:
   state with the latest durable audio-transcription attribution, so the failure
   and Retry action survive provider disposal and app restart.
 
-## Saying something: the Speak bar and the check-in sheet
+## Saying something: the goal bar and the written check-in
 
-**One capture control, in thumb reach.** An active goal's page docks
-[`DesignSystemSpeakAddBar`](../../lib/features/design_system/components/speak_add_action_bar.dart)
-— the bar the person page docks — under its dashboard column: *Speak* and
-*+ Add*. The column is its own `Scaffold` (`extendBody`), so beside the
-desktop rail the bar sits under the cards it adds to and never covers the
-rail; the list reads the bar's reserved height back as its bottom inset
-(`MediaQuery.paddingOf`), which is what lets the last card scroll clear of
-the glass. A dormant goal takes nothing new and has no bar. While a take
-linked to the goal row is recording or paused the *Speak* pill reads
-*Recording* in the recorder's red (`subjectTakeLiveProvider`): a sheet
-dismissed mid-take leaves the take running on the recording strip below,
-and the same tap goes back to that take. There is no mic
-in the app bar, no plus in the check-ins heading and no button in the empty
-rail: three doors to one sheet were one too many twice over. The timeline
-route (`GoalTimelinePage`) keeps a single app-bar mic, which is the same
-*Speak*.
+**The bar every subject page docks.** An active goal's page docks
+[`GoalActionBar`](../../lib/features/goals/ui/goal_action_bar.dart) under its
+dashboard column — the glass strip and round buttons of a task's, an event's,
+an entry's and a project's bar. The column is its own `Scaffold`
+(`extendBody`), so beside the desktop rail the bar sits under the cards it
+adds to and never covers the rail; the list reads the bar's reserved height
+back as its bottom inset (`MediaQuery.paddingOf`), which is what lets the
+last card scroll clear of the glass. A dormant goal takes nothing new and has
+no bar. The check-in history route (`GoalTimelinePage`) docks the same bar
+without its **+**, and hides the app's bottom navigation as the detail page
+does, so recording and writing stay one tap away from a long history. Left
+to right:
 
-- **Speak** opens the check-in sheet already recording.
-- **+ Add** ([`showGoalCreateMenu`](../../lib/features/goals/ui/goal_create_menu.dart))
-  offers *Write a check-in*, *Log today* when the goal has a habit to tick
-  off, and *Reflect on today* when there is a day to judge. It returns the
-  choice and the page opens the flow once the menu is gone, so no sheet
-  stacks on another.
-- A **banner's CTA** on a goal with nothing to tick off opens the sheet at
-  rest: a banner must not turn the microphone on for the user.
+- **The mic** — the shared
+  [`GlassRecordButton`](../../lib/features/speech/ui/widgets/recording/glass_record_button.dart).
+  It records in place: the take is linked to the goal row from
+  `goalCaptureTargetProvider` — the bar waits for it rather than link to a
+  derived id whose row is not written yet, and says *This goal's page didn't
+  load.* when there is none — and filed in the goal's category, through
+  `EntryCreationService.startRecording`, as every other bar starts one. While
+  the take runs, [`ActionBarRecording`](../../lib/features/speech/ui/widgets/recording/action_bar_recording.dart)
+  turns the mic into the Stop of the bar's recording row — the live dot, the
+  level, the running time, pause — beside the buttons when the bar has the
+  room, under them when not ([Recording UI](speech/recording-ui.md)). With no
+  goal row reachable at all (the journal stack is down) there is no mic.
+- **Write a check-in** — opens the written check-in sheet.
+- **+** ([`showGoalCreateMenu`](../../lib/features/goals/ui/goal_create_menu.dart))
+  offers *Log today* when the goal has a habit to tick off and *Reflect on
+  today* when there is a day to judge; with neither there is no **+**. The
+  page opens the chosen flow once the menu is gone, so no sheet stacks on
+  another.
+- A **banner's CTA** on a goal with nothing to tick off opens the written
+  check-in: a banner must not turn the microphone on for the user.
 
-**The sheet** ([`GoalCheckInComposer`](../../lib/features/goals/ui/checkins/goal_checkin_composer.dart),
+**The agent's question rides the bar.** Over the strip, in the agent's violet
+card (`aiCardDecoration`), floats the goal agent's open question
+(`goalOpenQuestionProvider`): the latest `ask_goal_question`
+([ADR 0146](../../docs/adr/0146-a-goal-agent-asks-and-keeps-what-matters.md))
+in the goal chat, while nothing the user said came after it — no chat turn,
+no check-in linked to the goal. It sits on the bar's top edge, so it stays
+above the bar however tall the recording row makes it, and the user answers
+it the way they check in. Its close button puts it away while the page is
+open; a new question shows again. It is never the read card's summary, which
+the page already shows.
+
+**The written check-in** ([`GoalCheckInComposer`](../../lib/features/goals/ui/checkins/goal_checkin_composer.dart),
 opened through `DsActionModal` — a sheet on a phone, a dialog on a wide
-window) is titled with the goal's own name and keeps the agent's question in
-view — the question alone, in the agent's violet card (`aiCardDecoration`),
-with no line saying who prepared it — while the user answers it. The sheet
-carries nothing else over the recorder: no second title, no hint. It records with the shared
-[`InlineRecorder`](../../lib/features/speech/ui/widgets/recording/inline_recorder.dart)
-— the recorder a person's check-in uses — linked to the goal row from
-`goalCaptureTargetProvider` and filed in the goal's category; it waits for
-both before it starts, and never records with no row to link to. The take is
-handed to the recorder's own automation (`transcriptionHandledByCaller:
-false`), so it is transcribed under the goal's automatic-updates switch
-whether it is stopped in the sheet or, after the sheet was dismissed
-mid-take, from the [recording strip](speech/recording-ui.md#the-recording-strip)
-— `show` hands the take to the strip
-(`setInlineHostVisible(visible: false)`) when the sheet goes.
-
-```mermaid
-stateDiagram-v2
-    [*] --> speaking: opened from Speak
-    [*] --> idle: opened from a banner
-    [*] --> writing: opened from + Add
-    speaking --> [*]: Stop — saved, "Check-in saved"
-    speaking --> idle: Discard (confirmed)
-    speaking --> idle: could not record — callout names why
-    speaking --> idle: goal row could not be read
-    idle --> speaking: Speak
-    idle --> writing: Write instead
-    writing --> speaking: Speak instead
-    writing --> [*]: Save check-in
-    idle --> [*]: Close
-```
-
-**A recorder that cannot record says why.** `InlineRecorder` reports one of
-four `InlineRecordingFailure`s and the sheet returns to rest under a
-[`RecordingFailureCallout`](../../lib/features/speech/ui/widgets/recording/recording_failure_callout.dart)
-(the card the recording strip's tray opens on, with this sheet's own words
-and *Write instead*): a refused microphone offers *Open settings*
-(`appSettingsOpenerProvider`); a take that did not start or was not saved
-names itself; and a recording already running elsewhere offers *Stop that
-recording*, which calls the recorder's `stop` — saving that take under the
-subject it was started for — after which *Speak* records. The sheet has to
-offer it: while the sheet is up its recorder hides the recording strip, so
-there is nowhere else on that screen to stop a take from. *Write instead* is in every callout, and the
-sheet's own *Speak* is the retry. A goal row that could not be read
-(`goalCaptureTargetProvider` in error) rests the sheet under *This goal's
-page didn't load.* with *Try again*, never an endless spinner, and a retry
-that lands does not turn the microphone on by itself. While a written
-check-in is saving, *Speak instead* and the time controls wait, so nothing
-opens over the save or starts behind it. **A running
-take is never taken over:** `AudioRecorderController.record` is a toggle that
-stops whatever is running and files it under the new subject, so
-`InlineRecorder` refuses to start while another subject's take is live
-(`recorderBusy`) instead of calling it.
+window) is titled with the goal's own name and opens ready to write: the text
+field, and the time the check-in counts for, running from the moment the
+sheet opens, pausable and settable by hand. It saves to the goal row from
+`goalCaptureTargetProvider` in the goal's category, and waits for both: a
+goal row that could not be read says *This goal's page didn't load.* with
+*Try again*, never an endless spinner. While it saves, the time controls
+wait, so no picker opens over the save; a failed save keeps the sheet open
+with the text intact.
 
 ## The check-in rail, and where a goal is filed
 
-The page's check-ins are a section, not a card
-([`GoalCheckInsSection`](../../lib/features/goals/ui/checkins/goal_checkins_section.dart)):
-a heading carrying the count, on the rows' own left edge as the person
-timeline's is, over a three-beat preview with *See all check-ins* on a
-phone, and the whole loaded history in the desktop rail.
+The page's check-ins
+([`GoalCheckInsSection`](../../lib/features/goals/ui/checkins/goal_checkins_section.dart))
+are a heading carrying the count, on the page itself and flush with the cards
+below it, over a three-beat preview with *See all check-ins* on a phone, and
+the whole loaded history in the desktop rail.
 
 **How wide the rail is.** Beside a desktop pane of at least
 `kGoalTimelineRailFoldWidth` + `kGoalTimelineRailMinWidth` the rail stands to
@@ -2297,10 +2272,13 @@ app's other side panes; the width (`goalTimelineRailWidthProvider`,
 persisted under `PANE_WIDTH_GOAL_TIMELINE_RAIL`, from 360 up to 800, and
 never leaves the dashboard less than its fold width.
 
-The rail (`GoalCheckInTimeline`) draws the person timeline's rows — the design
-system's `DesignSystemTimelineRow` under a `DesignSystemTimelineSectionHeader`
-per day (*Today*, *Yesterday*, then the date; sentence case, never upper case)
-— so a goal's check-ins and a person's look alike. Each row is a neutral tile
+The rail (`GoalCheckInTimeline`) draws one card per day — the task page's
+section material, `DesignSystemSectionCard` — headed by the day on a line of
+its own (*Today*, *Yesterday*, then the date; sentence case, never upper case,
+cut short rather than wrapped) and how many check-ins it holds. Inside it the
+person timeline's rows — the design system's `DesignSystemTimelineRow`, their
+rail ending with the day — so a goal's check-ins and a person's rows look
+alike. Each row is a neutral tile
 (mic, note, or the day's verdict glyph), the time and kind on one caption line,
 and in its body:
 
@@ -2327,7 +2305,7 @@ links, each linked entry and the assessments: while any is on its way the rail
 shows a quiet spinner, a failed read says *Your check-ins didn't load.* with
 *Try again*, and only a settled empty history shows the invitation
 (with the person timeline's empty glyph, not the slashed mic) — words alone,
-with no button: making a check-in is the page bar's *Speak*. An entry that
+with no button: making a check-in is the page bar's. An entry that
 resolved to nothing does not hold the rail.
 
 **A goal is filed in a category.** The goal page names it above the title

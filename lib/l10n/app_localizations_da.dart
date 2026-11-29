@@ -8316,9 +8316,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get githubUnlinkPullRequest => 'Fjern pull request';
 
   @override
-  String get goalAddAction => 'Tilføj';
-
-  @override
   String get goalAddMenuTitle => 'Føj til dette mål';
 
   @override
@@ -8527,10 +8524,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goalCheckInKindVoice => 'Stemme-check-in';
 
   @override
-  String get goalCheckInMicrophoneDeniedBody =>
-      'Slå den til for Lotti i systemindstillingerne, og tryk så på Tal. Intet blev optaget.';
-
-  @override
   String goalCheckInMinutes(int count) {
     return '$count min';
   }
@@ -8545,9 +8538,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalCheckInSave => 'Gem check-in';
-
-  @override
-  String get goalCheckInSaved => 'Check-in gemt';
 
   @override
   String get goalCheckInsEmptyInvitation =>
@@ -8574,9 +8564,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalCheckInsLoadFailed => 'Dine check-ins blev ikke indlæst.';
-
-  @override
-  String get goalCheckInSpeakInstead => 'Tal i stedet';
 
   @override
   String get goalCheckInsSeeAll => 'Se alle check-ins';
@@ -8615,9 +8602,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalCheckInUnderAMinute => '< 1 min';
-
-  @override
-  String get goalCheckInWriteInstead => 'Skriv i stedet';
 
   @override
   String get goalCheckInWritePlaceholder => 'Hvad sker der?';
@@ -8680,6 +8664,17 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get goalCreateValidationMissing =>
       'Giv målet et navn og mindst ét kriterium.';
+
+  @override
+  String goalDayCheckInCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count check-ins',
+      one: '1 check-in',
+    );
+    return '$_temp0';
+  }
 
   @override
   String goalDaysToRecover(int count) {
@@ -9368,6 +9363,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goalQuestionBannerHeadline => 'Din agent har et spørgsmål';
 
   @override
+  String get goalQuestionDismiss => 'Luk spørgsmålet';
+
+  @override
   String get goalRecordOfferConflict =>
       'Du har allerede logget dette målbare på en af ​​disse dage. Spørg, hvad der skal opbevares, før du optager noget.';
 
@@ -9460,9 +9458,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalsLoadFailed => 'Dine mål blev ikke indlæst.';
-
-  @override
-  String get goalSpeak => 'Tal';
 
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {

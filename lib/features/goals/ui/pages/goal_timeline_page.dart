@@ -3,7 +3,6 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
@@ -11,12 +10,12 @@ import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_timeline.dart';
+import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
 import 'package:lotti/features/goals/ui/pages/goal_page_state.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/goal_routes.dart';
-import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The phone's full check-in history — everything the inline card previews.
@@ -72,13 +71,21 @@ class GoalTimelinePage extends ConsumerWidget {
       context,
       agentId: agentId,
       goalTitle: title,
-      // One tap and it is listening, as the goal page's Speak is.
-      start: GoalCheckInStart.speaking,
       // The goal row's category, so a check-in is filed with its goal.
       categoryId: goalCategoryId,
     );
 
     return Scaffold(
+      // The goal page's own bar, so creating stays one tap away from a
+      // history that may be months long, and records the same way.
+      bottomNavigationBar: isActive
+          ? GoalActionBar(
+              agentId: agentId,
+              route: goalTimelinePath(agentId),
+              onWrite: openComposer,
+              categoryId: goalCategoryId,
+            )
+          : null,
       appBar: AppBar(
         leading: BackButton(
           onPressed: () => beamToNamed(goalDetailPath(agentId)),
@@ -89,20 +96,6 @@ class GoalTimelinePage extends ConsumerWidget {
             color: tokens.colors.text.highEmphasis,
           ),
         ),
-        actions: [
-          // Creating stays reachable without scrolling to the bottom of a
-          // history that may be months long.
-          if (isActive)
-            // The LIVE mic, as on the goal's page: `micIdle` is Lucide's
-            // slashed mic-off, which on an enabled action reads as
-            // "recording unavailable".
-            DesignSystemIconAction(
-              key: const ValueKey('goal-timeline-checkin-action'),
-              icon: LottiIcons.mic,
-              tooltip: context.messages.goalSpeak,
-              onPressed: openComposer,
-            ),
-        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -110,8 +103,7 @@ class GoalTimelinePage extends ConsumerWidget {
             tokens.spacing.step5,
             tokens.spacing.step5,
             tokens.spacing.step5,
-            tokens.spacing.step5 +
-                DesignSystemBottomNavigationBar.occupiedHeight(context),
+            tokens.spacing.step5,
           ),
           child: GoalCheckInTimeline(
             agentId: agentId,

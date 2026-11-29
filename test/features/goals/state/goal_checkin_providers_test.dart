@@ -10,11 +10,13 @@ import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_data.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/workflow/goal_question.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
@@ -357,6 +359,106 @@ void main() {
           goalCheckInEntriesProvider('agent-1'),
         ),
         isEmpty,
+      );
+    });
+  });
+
+  group('goalOpenQuestionProvider', () {
+    const hour = Duration(hours: 1);
+    final asked = DateTime(2026, 8, 18, 9);
+    const question = 'What got in the way on Thursday?';
+
+    AgentChatMessage message(
+      String id,
+      AgentChatRole role,
+      DateTime createdAt, {
+      String? operationId,
+      String text = 'words',
+    }) => AgentChatMessage(
+      id: id,
+      role: role,
+      text: text,
+      createdAt: createdAt,
+      operationId: operationId,
+    );
+
+    final asking = message(
+      'q1',
+      AgentChatRole.agent,
+      asked,
+      operationId: goalQuestionOperationId('run-1'),
+      text: question,
+    );
+
+    JournalEntry checkIn(DateTime createdAt) => JournalEntry(
+      meta: Metadata(
+        id: 'note-${createdAt.hour}',
+        createdAt: createdAt,
+        updatedAt: createdAt,
+        dateFrom: createdAt,
+        dateTo: createdAt,
+      ),
+      entryText: const EntryText(plainText: 'Stretched.'),
+    );
+
+    String? open(
+      List<AgentChatMessage> chat, {
+      List<JournalEntity> checkIns = const [],
+    }) {
+      final c = ProviderContainer(
+        overrides: [
+          agentChatProjectionProvider(
+            'agent-1',
+          ).overrideWithValue(AsyncValue.data(chat)),
+          goalCheckInEntriesProvider('agent-1').overrideWithValue(checkIns),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c.read(goalOpenQuestionProvider('agent-1'))?.text;
+    }
+
+    test('is the question while nothing the user said came after it', () {
+      expect(
+        open(
+          [
+            message('u1', AgentChatRole.user, asked.subtract(hour)),
+            asking,
+          ],
+          checkIns: [checkIn(asked.subtract(hour))],
+        ),
+        question,
+      );
+    });
+
+    test('a chat turn after it answers it', () {
+      expect(
+        open([asking, message('u2', AgentChatRole.user, asked.add(hour))]),
+        isNull,
+      );
+    });
+
+    test('a check-in after it answers it', () {
+      expect(open([asking], checkIns: [checkIn(asked.add(hour))]), isNull);
+    });
+
+    test('an ordinary reply is not a question, and no chat is no question', () {
+      expect(open([message('a1', AgentChatRole.agent, asked)]), isNull);
+      expect(open(const []), isNull);
+    });
+
+    test('only the latest question counts', () {
+      expect(
+        open([
+          message(
+            'q0',
+            AgentChatRole.agent,
+            asked.subtract(hour),
+            operationId: goalQuestionOperationId('run-0'),
+            text: 'An older question?',
+          ),
+          asking,
+        ]),
+        question,
       );
     });
   });

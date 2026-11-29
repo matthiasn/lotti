@@ -17,6 +17,7 @@ class AgentChatMessage {
     required this.text,
     required this.createdAt,
     this.runKey,
+    this.operationId,
   });
 
   final String id;
@@ -26,6 +27,10 @@ class AgentChatMessage {
 
   /// Associates attachments with the durable agent reply that produced them.
   final String? runKey;
+
+  /// What a reply answers: the user turn's id, or a marker of the agent's own
+  /// kind of message — a goal agent's question, for one.
+  final String? operationId;
 }
 
 /// Bounded, durable conversation projection. Model context and private agent
@@ -87,6 +92,7 @@ Future<List<AgentChatMessage>> agentChatProjection(
         text: text.trim(),
         createdAt: message.createdAt,
         runKey: message.metadata.runKey,
+        operationId: message.metadata.operationId,
       ),
     );
   }

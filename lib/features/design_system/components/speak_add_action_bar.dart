@@ -4,9 +4,8 @@ import 'package:lotti/features/design_system/components/layout/detail_content_wi
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The sticky bottom bar of a page about one subject the user talks about —
-/// a person, a goal: one verb to capture, by voice first, and one door to
-/// everything else.
+/// The sticky bottom bar of a person's page: one verb to capture, by voice
+/// first, and one door to everything else.
 ///
 /// * **Speak** — the filled pill, and the app's mic: one tap and the page's
 ///   recorder is listening. While a take for this page's subject is running
@@ -16,9 +15,7 @@ import 'package:material_ui/material_ui.dart';
 ///   second `⋯`: the page's `⋯` already means "manage this".
 ///
 /// The glass strip the task page docks, hugging and centred on the page's
-/// reading column, so every detail page ends the same way. The person page
-/// and the goal page share it, so the two can never drift in where the mic
-/// is or what it is called.
+/// reading column, so every detail page ends the same way.
 class DesignSystemSpeakAddBar extends StatelessWidget {
   const DesignSystemSpeakAddBar({
     required this.speakLabel,

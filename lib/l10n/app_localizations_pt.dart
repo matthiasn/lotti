@@ -8415,9 +8415,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get githubUnlinkPullRequest => 'Desvincular pull request';
 
   @override
-  String get goalAddAction => 'Adicionar';
-
-  @override
   String get goalAddMenuTitle => 'Adicionar a este objetivo';
 
   @override
@@ -8627,10 +8624,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalCheckInKindVoice => 'Registo de voz';
 
   @override
-  String get goalCheckInMicrophoneDeniedBody =>
-      'Ativa-o para a Lotti nas definições do sistema e depois toca em Falar. Nada foi gravado.';
-
-  @override
   String goalCheckInMinutes(int count) {
     return '$count min';
   }
@@ -8645,9 +8638,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalCheckInSave => 'Guardar registo';
-
-  @override
-  String get goalCheckInSaved => 'Registo guardado';
 
   @override
   String get goalCheckInsEmptyInvitation =>
@@ -8674,9 +8664,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalCheckInsLoadFailed => 'Os teus registos não foram carregados.';
-
-  @override
-  String get goalCheckInSpeakInstead => 'Falar em vez disso';
 
   @override
   String get goalCheckInsSeeAll => 'Ver todos os registos';
@@ -8714,9 +8701,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalCheckInUnderAMinute => '< 1 min';
-
-  @override
-  String get goalCheckInWriteInstead => 'Escrever em vez disso';
 
   @override
   String get goalCheckInWritePlaceholder => 'O que se passa?';
@@ -8786,6 +8770,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get goalCreateValidationMissing =>
       'Dá um nome à meta e pelo menos um critério.';
+
+  @override
+  String goalDayCheckInCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registos',
+      one: '1 registo',
+    );
+    return '$_temp0';
+  }
 
   @override
   String goalDaysToRecover(int count) {
@@ -9477,6 +9472,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalQuestionBannerHeadline => 'O teu agente tem uma pergunta';
 
   @override
+  String get goalQuestionDismiss => 'Dispensar a pergunta';
+
+  @override
   String get goalRecordOfferConflict =>
       'Você já registrou esse mensurável em um dia desses. Pergunte o que deve ser guardado antes de gravar qualquer coisa.';
 
@@ -9569,9 +9567,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalsLoadFailed => 'As tuas metas não foram carregadas.';
-
-  @override
-  String get goalSpeak => 'Falar';
 
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {

@@ -5,7 +5,6 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
-import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
@@ -90,8 +89,8 @@ void main() {
     expect(find.byIcon(LottiIcons.addCircled), findsNothing);
   });
 
-  testWidgets("a section, not a card: the heading shares the rows' left "
-      'edge and wears the page-section tier', (tester) async {
+  testWidgets('the heading sits on the page, flush with the day cards, in '
+      'the page-section tier', (tester) async {
     await pump(tester, items: [checkIn('a')]);
 
     final heading = find.byKey(const ValueKey('goal-checkins-heading'));
@@ -100,11 +99,16 @@ void main() {
       tester.widget<Text>(heading).style?.fontSize,
       tokens.typography.styles.subtitle.subtitle1.fontSize,
     );
-    expect(find.byType(DesignSystemSectionCard), findsNothing);
+    expect(
+      find.ancestor(
+        of: heading,
+        matching: find.byType(DesignSystemSectionCard),
+      ),
+      findsNothing,
+    );
     expect(
       tester.getTopLeft(heading).dx,
-      tester.getTopLeft(find.byType(DesignSystemTimelineSectionHeader)).dx +
-          tokens.spacing.step3,
+      tester.getTopLeft(find.byType(DesignSystemSectionCard)).dx,
     );
   });
 

@@ -7,8 +7,8 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The goal page's check-ins: a heading carrying the count, a bounded
-/// preview of the rail, and a way through to the rest — set on the page
-/// itself, as a person's timeline is, not boxed in a card of its own.
+/// preview of the rail — a card per day — and a way through to the rest. The
+/// heading sits on the page itself, not boxed in a card of its own.
 ///
 /// It carries no create control. Saying something about the goal is the
 /// page's *Speak* bar, always in reach; a second mic here — and a third in
@@ -45,22 +45,18 @@ class GoalCheckInsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The timeline's rows carry their own inset, for the hover wash to
-        // stand clear of the edge; the heading takes it too, as the person
-        // timeline's does, so heading and rows share one left edge.
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step3),
-          child: Text(
-            // One localized message rather than a Dart-side join: the
-            // separator and the word order are translators' business.
-            total == 0
-                ? context.messages.goalCheckInsTitle
-                : context.messages.goalCheckInsTitleWithCount(total),
-            key: const ValueKey('goal-checkins-heading'),
-            // A page section's heading, the person timeline's tier.
-            style: tokens.typography.styles.subtitle.subtitle1.copyWith(
-              color: tokens.colors.text.highEmphasis,
-            ),
+        // Flush with the day cards below, as a section heading over the task
+        // page's cards would be.
+        Text(
+          // One localized message rather than a Dart-side join: the
+          // separator and the word order are translators' business.
+          total == 0
+              ? context.messages.goalCheckInsTitle
+              : context.messages.goalCheckInsTitleWithCount(total),
+          key: const ValueKey('goal-checkins-heading'),
+          // A page section's heading, the person timeline's tier.
+          style: tokens.typography.styles.subtitle.subtitle1.copyWith(
+            color: tokens.colors.text.highEmphasis,
           ),
         ),
         SizedBox(height: tokens.spacing.step3),

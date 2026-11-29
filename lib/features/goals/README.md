@@ -122,23 +122,22 @@ outcome-menu header, and a blank habit day with a name-matching data
 observation recorded today offers a one-tap check-off.
 On the detail page the banner CTA opens a one-tap logging sheet
 (`GoalLogTodaySheet`) instead of navigating to the page it is on.
-On phones a goal's own pages — detail, chat, and the create and edit wizards —
-take the whole screen: the bottom navigation bar slides away, so the day
+On phones a goal's own pages — detail, chat, check-in history, and the create
+and edit wizards — take the whole screen: the bottom navigation bar slides away, so the day
 sheet's record button and the wizards' Continue band dock at the bottom edge
 instead of sitting under it.
-An active goal's page docks one capture bar at the bottom, the one a
-person's page has: *Speak* opens a check-in that is already recording, with
-the goal named and the agent's question still in view, and *+ Add* offers a
-written check-in, logging today and reflecting on today. A microphone that
-was refused, or a recording already running elsewhere, is said in words with
-the way forward; a running recording is never taken over. While a
-check-in is still recording behind the page, *Speak* reads *Recording* in
-red. A recording is never deleted because its transcription failed or it
+An active goal's page docks the capture bar a task's, an event's and a
+project's page have: the round mic records a check-in right in the bar — the
+mic becomes the Stop of a recording row with the level, the running time and
+pause — a pencil writes one, and *+* logs today or reflects on today. The
+agent's open question floats over the bar in its violet until the user
+answers it, by checking in or in the chat. The check-in history carries the
+same bar. A recording is never deleted because its transcription failed or it
 could not be attached to the goal: it is saved to the journal, and the
 message says so. Should the journal itself refuse a dictated take, its audio
 file is left on the device rather than deleted, and the message then says
 only that transcribing failed. The check-ins sit
-on the page as a section under the read.
+on the page as a section under the read, one card per day.
 Asking the agent in chat to change its report — shorter, sectioned, less
 repetitive — rewrites the standing report itself rather than only answering in
 chat, and an explicit refusal to change it is respected.
@@ -323,9 +322,9 @@ the plan of record is
 
 **Check-ins** are the free-form counterpart to the daily reflection: the user
 telling the goal what is actually going on, in their own words, whenever it is
-worth saying. Audio first — one tap into the shared recorder from the goal's
-app-bar mic, its Check-ins header, or a banner whose CTA asks for one — with
-"write instead" as the typed fallback. A check-in is an ordinary journal entry
+worth saying. Audio first — one tap on the goal bar's mic records in place,
+in the bar's own recording row — with the bar's pencil, or a banner whose CTA
+asks for a check-in, opening the written one. A check-in is an ordinary journal entry
 linked to the goal, so it inherits sync, privacy, categories, export and
 transcription rather than owning any of them, and the recording is saved
 before it is transcribed so nothing is lost waiting for words. The transcript
@@ -333,14 +332,15 @@ is asked for by the recorder's own stop path, not by this feature: the
 app-wide post-recording automation gates on the linked subject's category,
 and a goal has none, so for a goal-linked recording it falls back to the goal
 agent's automatic-updates switch as the consent signal. That happens wherever
-the recording ends — the sheet's stop button, the sidebar's, or the floating
-indicator's — which is why it cannot live in the composer that opened the
+the recording ends — the bar's Stop, the sidebar's, or the floating
+indicator's — which is why it cannot live in the bar that started the
 recorder. When the switch is off the decline is recorded rather than skipped,
 so the beat offers Retry instead of looking like it is still being
 transcribed. Tapping a beat opens the journal entry behind it.
 
-They appear as dated rows on the goal's timeline — the design system's
-`DesignSystemTimelineRow`, the same row People and Events use — merged with the standing daily
+They appear as dated rows on the goal's timeline, one card per day — the
+design system's `DesignSystemTimelineRow`, the same row People and Events use —
+merged with the standing daily
 reflections so both halves of "what I've said about this goal" read as one
 story. The rail is the reflections' only surface — the dashboard renders no
 separate history card — and each reflection is one tight row: the verdict

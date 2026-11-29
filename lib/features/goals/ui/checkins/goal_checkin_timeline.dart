@@ -10,6 +10,7 @@ import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
@@ -38,7 +39,8 @@ import 'package:material_ui/material_ui.dart';
 /// (`goalTimelineItems`, `groupGoalItemsByDay`), and this draws their output
 /// with the design system's timeline rows — the person timeline's anatomy —
 /// and the shared transcript and fold, so a goal's check-ins and a person's
-/// look alike.
+/// look alike. Each day is a section card of its own, as a task page's
+/// sections are.
 class GoalCheckInTimeline extends ConsumerStatefulWidget {
   const GoalCheckInTimeline({
     required this.agentId,
@@ -133,20 +135,37 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
       labelForDay: (day) => _dayLabel(context, day),
     );
 
-    // The person timeline's own anatomy — section headers, a tile on a
-    // rail, a caption meta line, the body, a trailing control — so a goal's
-    // check-ins and a person's read as one kind of history.
+    // One card per day, in the task page's section material, holding the
+    // person timeline's own rows — tile on a rail, caption meta line, body,
+    // trailing control — so a goal's check-ins and a person's read as one
+    // kind of history while a day reads as one unit.
     final rows = <Widget>[
-      for (final group in groups) ...[
-        DesignSystemTimelineSectionHeader(label: group.label),
-        for (final (index, item) in group.items.indexed)
-          _row(
-            context,
-            item,
-            locale,
-            last: index == group.items.length - 1,
+      for (final (groupIndex, group) in groups.indexed)
+        Padding(
+          // The calendar day, not its label: Today becomes Yesterday at
+          // midnight, and the card must stay the same card.
+          key: ValueKey('goal-checkin-day-${group.day.toIso8601String()}'),
+          padding: EdgeInsets.only(
+            top: groupIndex == 0 ? 0 : context.designTokens.spacing.step3,
           ),
-      ],
+          child: DesignSystemSectionCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _DayHeader(label: group.label, count: group.items.length),
+                for (final (index, item) in group.items.indexed)
+                  _row(
+                    context,
+                    item,
+                    locale,
+                    last: index == group.items.length - 1,
+                  ),
+              ],
+            ),
+          ),
+        ),
     ];
     // After the rows, because building them is what discovers the deadline.
     // Arming only changes a timer, so it is safe from inside build.
@@ -361,6 +380,57 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
   }
 }
 
+/// A day card's header: the day on a line of its own — cut short, never
+/// wrapped, however long the locale writes it — and under it how many
+/// check-ins the day holds, over a hairline.
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.label, required this.count});
+
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return Semantics(
+      header: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: tokens.colors.decorative.level01),
+          ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: tokens.spacing.cardPadding,
+            vertical: tokens.spacing.step4,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+                  color: tokens.colors.text.highEmphasis,
+                ),
+              ),
+              Text(
+                context.messages.goalDayCheckInCount(count),
+                style: tokens.typography.styles.others.caption.copyWith(
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _VerdictPill extends StatelessWidget {
   const _VerdictPill({required this.rating});
 
@@ -398,7 +468,7 @@ class _VerdictPill extends StatelessWidget {
 
 /// An invitation, not an apology: the empty rail says what a check-in is
 /// for — in the design system's empty state, as the person timeline's is.
-/// It carries no button: the page's *Speak* bar is the way to make one.
+/// It carries no button: the page's action bar is the way to make one.
 class _Empty extends StatelessWidget {
   const _Empty();
 

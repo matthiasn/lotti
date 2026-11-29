@@ -3,22 +3,13 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/entry_text.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
-import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
-import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
-import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_duration.dart';
-import 'package:lotti/features/speech/state/app_settings_opener.dart';
-import 'package:lotti/features/speech/state/recorder_controller.dart';
-import 'package:lotti/features/speech/state/recording_start_guard.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/recording_failure_callout.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,50 +25,20 @@ typedef GoalCheckInTextSaver =
       String? categoryId,
     });
 
-/// How the check-in sheet opens.
-enum GoalCheckInStart {
-  /// Already recording: the user pressed *Speak*.
-  speaking,
-
-  /// With the text field up: the user chose to write.
-  writing,
-
-  /// Neither yet — a banner brought the user here, and turning the mic on
-  /// for them would be a surprise. *Speak* is one tap away.
-  idle,
-}
-
-/// The anytime check-in, in one sheet: it opens already listening, with the
-/// agent's question still in view while the user answers it.
+/// The written check-in, in one sheet: the text field and the time the
+/// check-in counts for, running from the moment the sheet opens.
 ///
-/// A check-in used to take three taps and two stacked sheets — the mic, then
-/// *Record a check-in*, then *Record* on a second sheet that covered the
-/// question and named neither the goal nor what was being recorded. It now
-/// records with the shared [InlineRecorder], the recorder a person's
-/// check-in uses, so the two look and behave alike:
+/// Speaking needs no sheet: the goal's action bar records in place, as a
+/// task's, an event's and a project's do, and the agent's question rides
+/// that bar. This sheet is the bar's *Write a check-in*, and the answer to a
+/// banner that asks the user to say something.
 ///
-/// - **Speaking** — the recorder, started on open. Stop saves the take,
-///   linked to the goal, and closes the sheet; Discard returns to the sheet
-///   at rest. A sheet dismissed mid-take leaves the take running behind the
-///   app's recording indicator, where stopping it saves and transcribes it.
-/// - **At rest** — one *Speak* button and *Write instead*, after a discard,
-///   a failure, or when opened from a banner.
-/// - **Writing** — the text field and the time the check-in counts for.
-///
-/// A recorder that could not record says why in a callout with the way
-/// forward: *Open settings* for a refused microphone, *Try again* otherwise,
-/// and *Write instead* always — never a red line under a glowing orb.
-///
-/// Deliberately a lighter sheet rather than a mode of the day reflection.
-/// The reflection is a judgement about a finished day; a check-in is a
-/// moment. The agent's line is read from what the last wake already
-/// authored, so opening this costs no inference.
+/// It saves to the goal row from [goalCaptureTargetProvider], never to the
+/// derived id; a goal row that could not be read says so, with *Try again*.
 class GoalCheckInComposer extends ConsumerStatefulWidget {
   const GoalCheckInComposer({
     required this.agentId,
     required this.goalTitle,
-    this.start = GoalCheckInStart.idle,
-    this.preparedLine,
     this.categoryId,
     this.saveText = saveCheckInText,
     this.pickDuration = showGoalCheckInDurationPicker,
@@ -95,70 +56,37 @@ class GoalCheckInComposer extends ConsumerStatefulWidget {
 
   final String agentId;
   final String goalTitle;
-  final GoalCheckInStart start;
-
-  /// One agent-authored sentence to reflect on. Absent is normal and fine —
-  /// the composer's job is capture, and the prompt is additive.
-  final String? preparedLine;
 
   /// The goal's category, when the host already has it; otherwise the
   /// composer reads it from the goal row before it writes anything.
   final String? categoryId;
 
   /// Opens the composer as the app's action sheet — a sheet on a phone, a
-  /// dialog on a wide window, as the person's *Speak* sheet is.
+  /// dialog on a wide window.
   static Future<void> show(
     BuildContext context, {
     required String agentId,
     required String goalTitle,
-    GoalCheckInStart start = GoalCheckInStart.idle,
-    String? preparedLine,
     String? categoryId,
-  }) async {
-    final container = ProviderScope.containerOf(context, listen: false);
-    try {
-      await DsActionModal.show<void>(
-        context: context,
-        // The goal's own name: the recorder is never anonymous, and no
-        // second line has to say what the sheet is about.
-        title: goalTitle,
-        builder: (_) => GoalCheckInComposer(
-          agentId: agentId,
-          goalTitle: goalTitle,
-          start: start,
-          preparedLine: preparedLine,
-          categoryId: categoryId,
-        ),
-      );
-    } finally {
-      // The recorder hides the recording strip while it is up; a sheet gone
-      // mid-take hands the take to the strip, for it to be stopped there.
-      // Only where a recorder exists: a written check-in never made one.
-      if (container.read(audioRecorderControllerProvider.exists)) {
-        container
-            .read(audioRecorderControllerProvider.notifier)
-            .setInlineHostVisible(visible: false);
-      }
-    }
-  }
+  }) => DsActionModal.show<void>(
+    context: context,
+    // The goal's own name: no second line has to say what the sheet is for.
+    title: goalTitle,
+    builder: (_) => GoalCheckInComposer(
+      agentId: agentId,
+      goalTitle: goalTitle,
+      categoryId: categoryId,
+    ),
+  );
 
   @override
   ConsumerState<GoalCheckInComposer> createState() =>
       _GoalCheckInComposerState();
 }
 
-enum _Mode { speaking, idle, writing }
-
 class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
   final _text = TextEditingController();
-  late _Mode _mode = switch (widget.start) {
-    GoalCheckInStart.speaking => _Mode.speaking,
-    GoalCheckInStart.writing => _Mode.writing,
-    GoalCheckInStart.idle => _Mode.idle,
-  };
-  InlineRecordingFailure? _failure;
   var _saving = false;
-  var _stopping = false;
 
   /// The writing session: when it began, the time counted before the current
   /// run, and when the current run started (null while paused). A check-in is
@@ -178,7 +106,7 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
   @override
   void initState() {
     super.initState();
-    if (_mode == _Mode.writing) _startWriting();
+    _startWriting();
   }
 
   Duration get _timeSpent {
@@ -230,53 +158,6 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
     super.dispose();
   }
 
-  void _speak() => setState(() {
-    _pause();
-    _failure = null;
-    _mode = _Mode.speaking;
-  });
-
-  void _write() => setState(() {
-    _failure = null;
-    _mode = _Mode.writing;
-    _startWriting();
-  });
-
-  /// The take is saved and linked the moment the recorder stops, and its
-  /// words follow from the recorder's own automation — which also covers a
-  /// take stopped from the recording strip after this sheet is gone. So
-  /// the sheet's job is done: it says so and closes.
-  void _onRecorded(String _, Duration _) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final saved = context.messages.goalCheckInSaved;
-    Navigator.of(context).pop();
-    messenger?.showDesignSystemToast(
-      tone: DesignSystemToastTone.success,
-      title: saved,
-    );
-  }
-
-  /// Stops the take running elsewhere in the app. `stop` saves it under
-  /// the subject it was started for — unlike `record`, which would file it
-  /// under this goal — so nothing is lost and nothing is misfiled. On a
-  /// phone this is the only place to do it: a goal's page slides the app's
-  /// own recording indicator away with the navigation bar.
-  Future<void> _stopRunning() async {
-    if (_stopping) return;
-    setState(() => _stopping = true);
-    String? saved;
-    try {
-      saved = await ref.read(audioRecorderControllerProvider.notifier).stop();
-    } finally {
-      if (mounted) {
-        setState(() {
-          _stopping = false;
-          _failure = saved == null ? InlineRecordingFailure.notSaved : null;
-        });
-      }
-    }
-  }
-
   Future<void> _saveText(String goalEntryId, String? categoryId) async {
     final text = _text.text.trim();
     if (text.isEmpty || _saving) return;
@@ -302,38 +183,24 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
     final tokens = context.designTokens;
     final messages = context.messages;
     // The capture target, not the derived id: linking to a row that does not
-    // exist yet saves the recording and silently drops the link.
+    // exist yet saves the check-in and silently drops the link.
     final target = ref.watch(goalCaptureTargetProvider(widget.agentId));
     final goalEntryId = target.value;
     // The category a check-in is filed in: the host's, or the goal row's. A
-    // composer opened while that lookup is still loading waits for it, or
-    // the check-in would be filed uncategorized.
+    // save waits for it, or the check-in would be filed uncategorized.
     final category = ref.watch(goalCategoryIdProvider(widget.agentId));
     final categoryId = widget.categoryId ?? category.value;
     // Settled either way: a lookup that failed files the check-in
     // uncategorized rather than holding the sheet for ever.
     final categoryReady =
         widget.categoryId != null || category.hasValue || category.hasError;
-    final ready = target.hasValue && categoryReady;
     // The error before the loading flag: a Riverpod retry is both at once.
     final targetFailed = target.hasError && !target.hasValue;
-    // A goal row that could not be read rests the sheet, so a retry that
-    // lands later never turns the mic on under an error.
-    ref.listen(goalCaptureTargetProvider(widget.agentId), (_, next) {
-      if (next.hasError && !next.hasValue && _mode == _Mode.speaking) {
-        setState(() => _mode = _Mode.idle);
-      }
-    });
-    final failure = _failure;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.preparedLine case final line?) ...[
-          _PreparedCard(line: line),
-          SizedBox(height: tokens.spacing.step5),
-        ],
         if (targetFailed) ...[
           DesignSystemInlineCallout(
             key: const ValueKey('goal-checkin-target-failed'),
@@ -357,174 +224,51 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
           ),
           SizedBox(height: tokens.spacing.step5),
         ],
-        if (failure != null) ...[
-          RecordingFailureCallout(
-            failure: failure,
-            stopping: _stopping,
-            onOpenSettings: () => ref.read(appSettingsOpenerProvider)(),
-            onStopRunning: _stopRunning,
-            // This sheet's own words: writing always works here.
-            bodyOf: (failure) => switch (failure) {
-              InlineRecordingFailure.microphoneDenied =>
-                messages.goalCheckInMicrophoneDeniedBody,
-              InlineRecordingFailure.startFailed =>
-                messages.checkInRecordingFailedBody,
-              InlineRecordingFailure.notSaved =>
-                messages.checkInRecordingNotSavedBody,
-              InlineRecordingFailure.recorderBusy => null,
-            },
-            leadingAction: DesignSystemButton(
-              key: const ValueKey('goal-checkin-failure-write'),
-              label: messages.goalCheckInWriteInstead,
-              variant: DesignSystemButtonVariant.quiet,
-              size: DesignSystemButtonSize.medium,
-              tapTargetSize: MaterialTapTargetSize.padded,
-              onPressed: _write,
-            ),
-          ),
-          SizedBox(height: tokens.spacing.step5),
-        ],
-        switch (_mode) {
-          _Mode.speaking when !ready && !targetFailed => Padding(
-            padding: EdgeInsets.symmetric(vertical: tokens.spacing.step6),
-            child: Center(
-              child: DesignSystemSpinner(
-                semanticsLabel: messages.commonLoading,
-              ),
-            ),
-          ),
-          // No goal row to record into: the sheet rests, its Speak disabled.
-          _Mode.speaking when goalEntryId == null => const _SpeakButton(
-            onPressed: null,
-          ),
-          _Mode.speaking => InlineRecorder(
-            linkedId: goalEntryId,
-            categoryId: categoryId,
-            // The recorder's own automation transcribes a goal's take, under
-            // the goal's automatic-updates switch.
-            transcriptionHandledByCaller: false,
-            // This surface's own words: the audio goes, the check-in stays.
-            discardMessage: messages.checkInDiscardRecordingBody,
-            onRecorded: _onRecorded,
-            onDiscarded: () => setState(() => _mode = _Mode.idle),
-            onFailed: (failure) => setState(() {
-              _failure = failure;
-              _mode = _Mode.idle;
-            }),
-          ),
-          _Mode.idle => _SpeakButton(
-            onPressed: goalEntryId == null ? null : _speak,
-          ),
-          _Mode.writing => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _SessionRow(
-                timeSpent: _timeSpent,
-                running: _running,
-                edited: _override != null,
-                // A picker opened over a pending save would be what the
-                // save's pop closes, leaving the saved text to be sent
-                // twice.
-                enabled: !_saving,
-                onPause: () => setState(_pause),
-                onResume: () => setState(_resume),
-                onEdit: _editTime,
-              ),
-              SizedBox(height: tokens.spacing.step3),
-              DesignSystemTextarea(
-                controller: _text,
-                label: messages.goalCheckInWritePlaceholder,
-                growWithContent: true,
-              ),
-            ],
-          ),
-        },
-        // While a take is running the recorder's own row is the only set of
-        // controls: Discard, Stop, Pause. Everything else waits.
-        if (_mode != _Mode.speaking || !ready || goalEntryId == null) ...[
-          SizedBox(height: tokens.spacing.step5),
-          Row(
-            children: [
-              // A failure's callout already offers *Write instead*; a second
-              // copy under it would be the same button twice.
-              if (failure == null || _mode == _Mode.writing) ...[
-                Expanded(
-                  child: DesignSystemButton(
-                    key: const ValueKey('goal-checkin-mode-toggle'),
-                    label: _mode == _Mode.writing
-                        ? messages.goalCheckInSpeakInstead
-                        : messages.goalCheckInWriteInstead,
-                    leadingIcon: _mode == _Mode.writing
-                        ? LottiIcons.mic
-                        : LottiIcons.edit,
-                    variant: DesignSystemButtonVariant.secondary,
-                    // Not while a save is pending: the save closes the
-                    // sheet, and a take started now would run on without
-                    // its controls.
-                    onPressed: _mode == _Mode.writing
-                        ? (goalEntryId == null || _saving ? null : _speak)
-                        : _write,
-                  ),
-                ),
-                SizedBox(width: tokens.spacing.step3),
-              ],
-              Expanded(
-                // One label, one meaning: writing, the sole primary commits;
-                // at rest Speak is the only primary and this is a plain way
-                // out.
-                child: _mode == _Mode.writing
-                    ? DesignSystemButton(
-                        key: const ValueKey('goal-checkin-save'),
-                        label: messages.goalCheckInSave,
-                        isLoading: _saving,
-                        // Never save without a capture target: with none
-                        // resolved, popping discarded what the user had just
-                        // typed without a word. Nor before the category has
-                        // read: the note would be filed uncategorized for
-                        // good.
-                        onPressed: goalEntryId == null || !categoryReady
-                            ? null
-                            : () => _saveText(goalEntryId, categoryId),
-                      )
-                    : DesignSystemButton(
-                        label: messages.goalCheckInClose,
-                        variant: DesignSystemButtonVariant.tertiary,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// The agent's opening question, in the agent's own card — its violet, so
-/// the user is never answering a prompt that looks like their own words
-/// (the Two Voices rule). The question alone: who prepared it is the card's
-/// colour, not another line of copy over the recorder.
-class _PreparedCard extends StatelessWidget {
-  const _PreparedCard({required this.line});
-
-  final String line;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return DecoratedBox(
-      key: const ValueKey('goal-checkin-prepared'),
-      decoration: aiCardDecoration(context),
-      child: Padding(
-        padding: EdgeInsets.all(tokens.spacing.cardPadding),
-        child: Text(
-          line,
-          style: tokens.typography.styles.body.bodyMedium.copyWith(
-            color: tokens.colors.text.highEmphasis,
-          ),
+        _SessionRow(
+          timeSpent: _timeSpent,
+          running: _running,
+          edited: _override != null,
+          // A picker opened over a pending save would be what the save's pop
+          // closes, leaving the saved text to be sent twice.
+          enabled: !_saving,
+          onPause: () => setState(_pause),
+          onResume: () => setState(_resume),
+          onEdit: _editTime,
         ),
-      ),
+        SizedBox(height: tokens.spacing.step3),
+        DesignSystemTextarea(
+          controller: _text,
+          label: messages.goalCheckInWritePlaceholder,
+          growWithContent: true,
+        ),
+        SizedBox(height: tokens.spacing.step5),
+        Row(
+          children: [
+            Expanded(
+              child: DesignSystemButton(
+                label: messages.goalCheckInClose,
+                variant: DesignSystemButtonVariant.tertiary,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            SizedBox(width: tokens.spacing.step3),
+            Expanded(
+              child: DesignSystemButton(
+                key: const ValueKey('goal-checkin-save'),
+                label: messages.goalCheckInSave,
+                isLoading: _saving,
+                // Never save without a capture target: with none resolved,
+                // popping discarded what the user had just typed without a
+                // word. Nor before the category has read: the note would be
+                // filed uncategorized for good.
+                onPressed: goalEntryId == null || !categoryReady
+                    ? null
+                    : () => _saveText(goalEntryId, categoryId),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -611,26 +355,6 @@ class _SessionRow extends StatelessWidget {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds % 60;
     return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
-}
-
-/// The sheet's primary action at rest: the app's one voice verb, on the
-/// design system's large button.
-class _SpeakButton extends StatelessWidget {
-  const _SpeakButton({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return DesignSystemButton(
-      key: const ValueKey('goal-checkin-record'),
-      label: context.messages.goalSpeak,
-      leadingIcon: LottiIcons.mic,
-      onPressed: onPressed,
-      fullWidth: true,
-      size: DesignSystemButtonSize.large,
-    );
   }
 }
 

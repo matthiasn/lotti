@@ -3769,33 +3769,42 @@ void main() {
       );
     });
 
-    test('detail, chat, edit and create hide the bar; unknown sub-routes '
-        'keep it', () {
-      expect(
-        goalsRouteHidesBottomNav(goalsLocationFor('/goals/details/goal-1')),
-        isTrue,
-      );
-      expect(
-        goalsRouteHidesBottomNav(
-          goalsLocationFor('/goals/details/goal-1/chat'),
-        ),
-        isTrue,
-      );
-      expect(
-        goalsRouteHidesBottomNav(
-          goalsLocationFor('/goals/details/goal-1/edit'),
-        ),
-        isTrue,
-      );
-      expect(
-        goalsRouteHidesBottomNav(goalsLocationFor('/goals/create')),
-        isTrue,
-      );
-      expect(
-        goalsRouteHidesBottomNav(goalsLocationFor('/goals/settings')),
-        isFalse,
-      );
-    });
+    test(
+      'detail, chat, timeline, edit and create hide the bar; unknown sub-routes '
+      'keep it',
+      () {
+        expect(
+          goalsRouteHidesBottomNav(goalsLocationFor('/goals/details/goal-1')),
+          isTrue,
+        );
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor('/goals/details/goal-1/chat'),
+          ),
+          isTrue,
+        );
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor('/goals/details/goal-1/edit'),
+          ),
+          isTrue,
+        );
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor('/goals/details/goal-1/timeline'),
+          ),
+          isTrue,
+        );
+        expect(
+          goalsRouteHidesBottomNav(goalsLocationFor('/goals/create')),
+          isTrue,
+        );
+        expect(
+          goalsRouteHidesBottomNav(goalsLocationFor('/goals/settings')),
+          isFalse,
+        );
+      },
+    );
   });
 
   group('habitsRouteHidesBottomNav', () {
