@@ -12,6 +12,7 @@ import 'package:lotti/features/agents/projection/compaction_summary.dart';
 import 'package:lotti/features/agents/projection/decision_events.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/projection/input_events.dart';
+import 'package:lotti/features/agents/projection/summary_sections.dart';
 import 'package:lotti/features/agents/sync/agent_input_capture_service.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
@@ -1019,6 +1020,140 @@ void main() {
         );
       },
     );
+  });
+
+  group('summary sections (ADR 0174)', () {
+    String words(int count, String word) => List.filled(count, word).join(' ');
+
+    Future<Map<String, Object?>> activePayload() async {
+      final active = (await activeView()).checkpoint!;
+      return ((await repo.getEntity(active.contentDigest))!
+              as AgentMessagePayloadEntity)
+          .content;
+    }
+
+    test('a section past its limit is frozen; later folds carry it '
+        'untouched, hand the model only the open section, and the prompt '
+        'reads the sections under their days', () async {
+      final priors = <String?>[];
+      var call = 0;
+      Future<String?> fold(int day) => compactor.maybeCompact(
+        agentId: _agentId,
+        budget: 0,
+        at: DateTime.utc(2024, 3, day),
+        summarize: ({required sources, priorSummary}) async {
+          priors.add(priorSummary);
+          call++;
+          // The first fold overfills a section; the second starts the next.
+          return call == 1
+              ? words(summarySectionFreezeWords + 1, 'early')
+              : 'Late facts.';
+        },
+      );
+
+      await captureAll([
+        src('e1', 'alpha', day: 1),
+        src('e2', 'beta', day: 2),
+      ], 10);
+      await fold(11); // folds e1; tail = [e2]
+
+      final first = await activePayload();
+      final frozen = (first[SummarySections.frozenKey]! as List).single as Map;
+      // Dated by when the entry entered the log — the 10th — not by when it
+      // was written, the 1st: the day a period search would find it under.
+      expect(frozen['from'], DateTime.utc(2024, 3, 10).toIso8601String());
+      expect(frozen['to'], DateTime.utc(2024, 3, 10).toIso8601String());
+      expect(first[SummarySections.openKey], isEmpty);
+      // A single frozen section and nothing open: its text under its day.
+      expect(first['summaryText'], startsWith('[2024-03-10]\nearly early'));
+
+      await captureAll([
+        src('e1', 'alpha', day: 1),
+        src('e2', 'beta', day: 2),
+        src('e3', 'gamma', day: 3),
+      ], 12);
+      await fold(13); // folds e2; tail = [e3]
+
+      // The frozen section was never handed back to the model.
+      expect(priors, [null, null]);
+      final second = await activePayload();
+      expect(
+        second[SummarySections.frozenKey],
+        first[SummarySections.frozenKey],
+      );
+      expect(second[SummarySections.openKey], 'Late facts.');
+      expect(
+        second[SummarySections.openFromKey],
+        DateTime.utc(2024, 3, 10).toIso8601String(),
+      );
+
+      // The section's day is one a recall can ask for: the entry it covers
+      // is found under it, and not under the day it was written.
+      final byCaptureDay = await compactor.searchLog(
+        _agentId,
+        query: 'alpha',
+        from: DateTime.utc(2024, 3, 10),
+        before: DateTime.utc(2024, 3, 11),
+      );
+      expect(byCaptureDay.single.contentEntryId, 'e1');
+      expect(
+        await compactor.searchLog(
+          _agentId,
+          query: 'alpha',
+          from: DateTime.utc(2024, 3),
+          before: DateTime.utc(2024, 3, 2),
+        ),
+        isEmpty,
+      );
+
+      final context = await compactor.assembleContext(_agentId);
+      expect(
+        context.indexOf('[2024-03-10]'),
+        lessThan(context.indexOf('[since 2024-03-10]\nLate facts.')),
+      );
+      expect(context, contains('gamma'));
+    });
+
+    test('a checkpoint written before sections is taken as one open '
+        'section: its text is handed to the next fold as before', () async {
+      await captureAll([
+        src('e1', 'alpha', day: 1),
+        src('e2', 'beta', day: 2),
+      ], 10);
+      await compact(budget: 0); // 'SUMMARY(1)', tail = [e2]
+
+      // Strip the section fields, as a build before ADR 0174 stored it.
+      final payload = (await activePayload()).map(MapEntry.new)
+        ..remove(SummarySections.frozenKey)
+        ..remove(SummarySections.openKey)
+        ..remove(SummarySections.openFromKey);
+      final summary = summaryMessages().single;
+      await sync.upsertEntity(
+        AgentDomainEntity.agentMessagePayload(
+          id: 'legacy-payload',
+          agentId: _agentId,
+          createdAt: DateTime.utc(2024, 3, 10),
+          vectorClock: null,
+          content: payload,
+        ),
+      );
+      await sync.upsertEntity(
+        summary.copyWith(contentEntryId: 'legacy-payload'),
+      );
+
+      await captureAll([
+        src('e1', 'alpha', day: 1),
+        src('e2', 'beta', day: 2),
+        src('e3', 'gamma', day: 3),
+      ], 12);
+      await compact(budget: 0, day: 13);
+
+      expect(summarizeCalls.last.prior, 'SUMMARY(1)');
+      final upgraded = await activePayload();
+      expect(upgraded[SummarySections.frozenKey], isEmpty);
+      expect(upgraded[SummarySections.openKey], 'SUMMARY(1)');
+      expect(upgraded['summaryText'], 'SUMMARY(1)');
+    });
   });
 
   group('searchLog (recall)', () {

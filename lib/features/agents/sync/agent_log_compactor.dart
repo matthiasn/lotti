@@ -10,6 +10,7 @@ import 'package:lotti/features/agents/projection/compaction_summary.dart';
 import 'package:lotti/features/agents/projection/content_digest.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/projection/input_events.dart';
+import 'package:lotti/features/agents/projection/summary_sections.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
@@ -192,6 +193,20 @@ class AgentLogCompactor {
   /// tagged with their type so both the prompt tail and the summarizer's fold
   /// input render them as observation-tagged lines (inline events already
   /// carry their type).
+  /// The sections [active] stores, to be extended by the next fold; none
+  /// when there is no checkpoint, and a checkpoint written before sections
+  /// existed is one open section of its whole text.
+  Future<SummarySections> _sectionsOf(SummaryCheckpoint? active) async {
+    if (active == null) return const SummarySections();
+    final payload = await _repository.getEntity(active.contentDigest);
+    return payload is AgentMessagePayloadEntity
+        ? SummarySections.fromPayload(
+            payload.content,
+            summaryText: active.summaryText,
+          )
+        : SummarySections.legacy(active.summaryText);
+  }
+
   static RenderedSource _toRenderedSource(
     InputEvent event,
     Map<String, Object?> content,
@@ -617,12 +632,20 @@ class AgentLogCompactor {
             ContentDigest.of(loaded.content),
     };
 
-    final summaryText = await summarize(
+    // The summary is sections (ADR 0174): the prior checkpoint's frozen
+    // ones are carried over as they are, and only its open section is handed
+    // to the model with the folded entries.
+    final sections = await foldIntoSections(
+      prior: await _sectionsOf(view.active),
       sources: [
         for (final loaded in folded)
-          _toRenderedSource(loaded.event, loaded.content),
+          (
+            source: _toRenderedSource(loaded.event, loaded.content),
+            // The time recall filters a period by, not when it was written.
+            at: loaded.event.position.at,
+          ),
       ],
-      priorSummary: view.active?.summaryText,
+      write: summarize,
     );
 
     final payloadContent = <String, Object?>{
@@ -632,7 +655,9 @@ class AgentLogCompactor {
         'key': cutoff.key,
       },
       'coveredSources': coveredSources,
-      'summaryText': summaryText,
+      // What a prompt shows — and all a build from before sections reads.
+      'summaryText': renderSummarySections(sections),
+      ...sections.toPayload(),
     };
     final payloadId = ContentDigest.of(payloadContent);
     final summaryId = _uuid.v4();
