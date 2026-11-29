@@ -518,6 +518,114 @@ void main() {
       ).called(1);
     });
 
+    test('a clockless link embedded in an entry asks the next start to stamp '
+        'it', () async {
+      final legacy = EntryLink.basic(
+        id: 'legacy-embedded',
+        fromId: 'entry-id',
+        toId: 'other',
+        createdAt: DateTime(2025),
+        updatedAt: DateTime(2025),
+        vectorClock: null,
+      );
+      when(() => journalDb.upsertEntryLink(legacy)).thenAnswer((_) async => 1);
+      when(
+        () => journalEntityLoader.load(
+          jsonPath: '/entry.json',
+          incomingVectorClock: any(named: 'incomingVectorClock'),
+        ),
+      ).thenAnswer((_) async => fallbackJournalEntity);
+      when(
+        () => journalDb.journalEntityByIdIncludingDeleted(any()),
+      ).thenAnswer((_) async => null);
+      when(() => event.text).thenReturn(
+        encodeMessage(
+          SyncMessage.journalEntity(
+            id: 'entry-id',
+            jsonPath: '/entry.json',
+            vectorClock: const VectorClock({'host': 1}),
+            status: SyncEntryStatus.update,
+            entryLinks: [legacy],
+          ),
+        ),
+      );
+
+      await processor.process(envelope: event, journalDb: journalDb);
+
+      verify(
+        () => settingsDb.saveSettingsItem(
+          clocklessRepairSettingsKey,
+          any(that: startsWith('pending:')),
+        ),
+      ).called(1);
+    });
+
+    test('a clocked link embedded in an entry asks for no repair', () async {
+      final clocked = EntryLink.basic(
+        id: 'clocked-embedded',
+        fromId: 'entry-id',
+        toId: 'other',
+        createdAt: DateTime(2025),
+        updatedAt: DateTime(2025),
+        vectorClock: const VectorClock({'host': 2}),
+      );
+      when(() => journalDb.upsertEntryLink(clocked)).thenAnswer((_) async => 1);
+      when(
+        () => journalEntityLoader.load(
+          jsonPath: '/entry.json',
+          incomingVectorClock: any(named: 'incomingVectorClock'),
+        ),
+      ).thenAnswer((_) async => fallbackJournalEntity);
+      when(
+        () => journalDb.journalEntityByIdIncludingDeleted(any()),
+      ).thenAnswer((_) async => null);
+      when(() => event.text).thenReturn(
+        encodeMessage(
+          SyncMessage.journalEntity(
+            id: 'entry-id',
+            jsonPath: '/entry.json',
+            vectorClock: const VectorClock({'host': 2}),
+            status: SyncEntryStatus.update,
+            entryLinks: [clocked],
+          ),
+        ),
+      );
+
+      await processor.process(envelope: event, journalDb: journalDb);
+
+      verify(() => journalDb.upsertEntryLink(clocked)).called(1);
+      verifyNever(
+        () => settingsDb.saveSettingsItem(clocklessRepairSettingsKey, any()),
+      );
+    });
+
+    test('a clockless link the journal kept as it was asks for no repair: '
+        'only a stored clockless row needs stamping', () async {
+      final legacy = EntryLink.basic(
+        id: 'legacy-kept',
+        fromId: 'a',
+        toId: 'b',
+        createdAt: DateTime(2025),
+        updatedAt: DateTime(2025),
+        vectorClock: null,
+      );
+      when(() => journalDb.upsertEntryLink(legacy)).thenAnswer((_) async => 0);
+      when(() => event.text).thenReturn(
+        encodeMessage(
+          SyncMessage.entryLink(
+            entryLink: legacy,
+            status: SyncEntryStatus.initial,
+          ),
+        ),
+      );
+
+      await processor.process(envelope: event, journalDb: journalDb);
+
+      verifyNever(
+        () => settingsDb.saveSettingsItem(clocklessRepairSettingsKey, any()),
+      );
+    });
+
     group('a late copy of an entry an old build purged (ADR 0131)', () {
       late MockPurgedEntryGuard guard;
       final link = EntryLink.basic(
@@ -566,8 +674,7 @@ void main() {
         verify(() => journalDb.upsertEntryLink(link)).called(1);
       });
 
-      test('a copy the guard does not recognise, or an entry still held, is '
-          'stored as before', () async {
+      test('a copy the guard does not recognise is stored as before', () async {
         when(
           () => guard.isStaleCopyOfPurged(
             entryId: any(named: 'entryId'),
@@ -576,17 +683,43 @@ void main() {
         ).thenAnswer((_) async => false);
 
         await processor.process(envelope: event, journalDb: journalDb);
+
         verify(
           () => journalDb.updateJournalEntity(any<JournalEntity>()),
         ).called(1);
+      });
 
+      test('an entry still held here is stored as before, without asking the '
+          'guard — even one that would call it a purged copy', () async {
+        when(
+          () => guard.isStaleCopyOfPurged(
+            entryId: any(named: 'entryId'),
+            incoming: any(named: 'incoming'),
+          ),
+        ).thenAnswer((_) async => true);
         when(
           () => journalDb.journalEntityByIdIncludingDeleted(any()),
         ).thenAnswer((_) async => fallbackJournalEntity);
+
         await processor.process(envelope: event, journalDb: journalDb);
+
         verify(
           () => journalDb.updateJournalEntity(any<JournalEntity>()),
         ).called(1);
+        verifyNever(
+          () => guard.isStaleCopyOfPurged(
+            entryId: any(named: 'entryId'),
+            incoming: any(named: 'incoming'),
+          ),
+        );
+        verifyNever(
+          () => loggingService.error(
+            any<LogDomain>(),
+            any<Object>(),
+            stackTrace: any<StackTrace?>(named: 'stackTrace'),
+            subDomain: 'apply.purgedEntry',
+          ),
+        );
       });
 
       test('a guard that fails lets the copy through and logs', () async {
@@ -1631,6 +1764,53 @@ void main() {
   });
 
   group('_maybeSkipSupersededStaleDescriptor error paths -', () {
+    // The stored row is testTextEntry, clocked {'a': 11}. Only a version it
+    // dominates or equals may be skipped; any other incoming version waits
+    // for its attachment, or it would be lost (marked processed, never
+    // applied).
+    for (final (name, incoming, stored) in <(String, VectorClock?, bool)>[
+      ('a newer version', const VectorClock({'a': 12}), true),
+      ('a concurrent version', const VectorClock({'b': 1}), true),
+      (
+        'a version of an entry not stored here',
+        const VectorClock({'a': 1}),
+        false,
+      ),
+      ('an unclocked version', null, true),
+    ]) {
+      test('$name whose attachment is not readable yet is retried, not '
+          'skipped', () async {
+        final entryId = fallbackJournalEntity.meta.id;
+        when(() => event.text).thenReturn(
+          encodeMessage(
+            SyncMessage.journalEntity(
+              id: entryId,
+              jsonPath: '/entity.json',
+              vectorClock: incoming,
+              status: SyncEntryStatus.update,
+            ),
+          ),
+        );
+        when(
+          () => journalEntityLoader.load(
+            jsonPath: '/entity.json',
+            incomingVectorClock: any(named: 'incomingVectorClock'),
+          ),
+        ).thenThrow(
+          const FileSystemException('stale attachment json after refresh'),
+        );
+        when(
+          () => journalDb.journalEntityByIdIncludingDeleted(entryId),
+        ).thenAnswer((_) async => stored ? fallbackJournalEntity : null);
+
+        await expectLater(
+          processor.process(envelope: event, journalDb: journalDb),
+          throwsA(isA<FileSystemException>()),
+        );
+        verifyNever(() => journalDb.updateJournalEntity(any()));
+      });
+    }
+
     test(
       'logs an incomparable clock and rethrows the stale-descriptor error '
       'instead of skipping',

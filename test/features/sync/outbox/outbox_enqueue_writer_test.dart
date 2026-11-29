@@ -29,8 +29,10 @@ import 'package:path/path.dart' as p;
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/agent_test_device.dart';
+import '../../ai/test_utils.dart';
 import '../../ai_consumption/test_utils.dart';
 
 part 'outbox_model_conformance.dart';
@@ -666,6 +668,122 @@ void main() {
         );
       },
     );
+
+    test(
+      'stamps originating host and covers the current clock on agent links',
+      () async {
+        final bench = _WriterBench();
+        const vc = VectorClock({'host-A': 4});
+        const priorCovered = VectorClock({'host-B': 1});
+        final msg =
+            SyncMessage.agentLink(
+                  agentLink: AgentLink.basic(
+                    id: 'agent-link-1',
+                    fromId: 'agent-1',
+                    toId: 'state-1',
+                    createdAt: DateTime(2024, 3, 15),
+                    updatedAt: DateTime(2024, 3, 15),
+                    vectorClock: vc,
+                  ),
+                  status: SyncEntryStatus.update,
+                  coveredVectorClocks: const [priorCovered],
+                )
+                as SyncAgentLink;
+
+        final prepared =
+            await bench.writer.prepareMessage(msg, 'host-A') as SyncAgentLink;
+
+        // Without both, a receiver can record no receipt for the link, and
+        // backfill cannot tell it is missing.
+        expect(prepared.originatingHostId, 'host-A');
+        expect(
+          prepared.coveredVectorClocks!.map((covered) => covered.vclock),
+          containsAll(<Map<String, int>>[
+            {'host-B': 1},
+            {'host-A': 4},
+          ]),
+        );
+      },
+    );
+
+    // A message that already names where it came from — a version relayed
+    // for another device — keeps that host, or receipts and gap detection
+    // would credit this device with the other's counters.
+    for (final (kind, message) in <(String, SyncMessage)>[
+      ('an entry link', _entryLinkMessage(originatingHostId: 'host-B')),
+      (
+        'an agent entity',
+        SyncMessage.agentEntity(
+          agentEntity: _agentEntity(),
+          status: SyncEntryStatus.update,
+          originatingHostId: 'host-B',
+        ),
+      ),
+      (
+        'an agent link',
+        SyncMessage.agentLink(
+          agentLink: AgentLink.basic(
+            id: 'agent-link-2',
+            fromId: 'agent-1',
+            toId: 'state-1',
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+          ),
+          status: SyncEntryStatus.update,
+          originatingHostId: 'host-B',
+        ),
+      ),
+      (
+        'an entity definition',
+        SyncMessage.entityDefinition(
+          entityDefinition: measurableWater,
+          status: SyncEntryStatus.update,
+          originatingHostId: 'host-B',
+        ),
+      ),
+      (
+        'an AI config',
+        SyncMessage.aiConfig(
+          aiConfig: AiTestDataFactory.createTestProvider(),
+          status: SyncEntryStatus.update,
+          originatingHostId: 'host-B',
+        ),
+      ),
+    ]) {
+      test('keeps an existing originating host on $kind', () async {
+        final bench = _WriterBench();
+
+        final prepared = await bench.writer.prepareMessage(message, 'host-A');
+
+        expect(
+          prepared.mapOrNull(
+            entryLink: (m) => m.originatingHostId,
+            agentEntity: (m) => m.originatingHostId,
+            agentLink: (m) => m.originatingHostId,
+            entityDefinition: (m) => m.originatingHostId,
+            aiConfig: (m) => m.originatingHostId,
+          ),
+          'host-B',
+        );
+      });
+    }
+
+    test('stamps this host on an AI config that names none', () async {
+      final bench = _WriterBench();
+
+      final prepared =
+          await bench.writer.prepareMessage(
+                SyncMessage.aiConfig(
+                  aiConfig: AiTestDataFactory.createTestProvider(),
+                  status: SyncEntryStatus.update,
+                ),
+                'host-A',
+              )
+              as SyncAiConfig;
+
+      expect(prepared.originatingHostId, 'host-A');
+    });
 
     test('keeps an existing originating host on config flags', () async {
       final bench = _WriterBench();

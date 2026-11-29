@@ -30,9 +30,11 @@ mixin _JournalDbEntityOps
   Future<int> upsertJournalDbEntity(JournalDbEntity entry) async {
     return transaction(() async {
       await into(journal).insertOnConflictUpdate(entry);
-      // insertOnConflictUpdate overwrites every column including project_id
-      // (which is not in the serialized payload). Restore it from linked_entries
-      // so the denormalized column stays consistent after any upsert.
+      // project_id is not in the serialized payload. A link can be stored
+      // before its entry — sync delivers them independently, and
+      // linked_entries has no foreign key — and the link's own project_id
+      // update then finds no row, so derive the column from linked_entries
+      // on every upsert.
       await customStatement(
         'UPDATE journal SET project_id = ($_projectIdSubquery) WHERE id = ?',
         [entry.id],

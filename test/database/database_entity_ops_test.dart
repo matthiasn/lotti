@@ -7,6 +7,8 @@ import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/pull_request_data.dart';
@@ -705,8 +707,31 @@ void main() {
         );
       }
 
+      Future<List<String>> labeledIds(String journalId) async => [
+        for (final row
+            in await db!
+                .customSelect(
+                  'SELECT label_id FROM labeled WHERE journal_id = ?',
+                  variables: [Variable.withString(journalId)],
+                )
+                .get())
+          row.read<String>('label_id'),
+      ];
+
       Future<JournalEntity> purgeDeletedTask() async {
+        await db!.upsertLabelDefinition(
+          LabelDefinition(
+            id: 'label-1',
+            createdAt: deletedAt,
+            updatedAt: deletedAt,
+            name: 'Label',
+            color: '#30A46C',
+            vectorClock: null,
+          ),
+        );
         await db!.updateJournalEntity(deletedTask());
+        // The deleted row still carries its label until the purge.
+        expect(await labeledIds('purged-task'), ['label-1']);
         await withClock(
           Clock.fixed(purgedAt),
           () => db!.purgeDeleted(backup: false).drain<void>(),
@@ -727,13 +752,7 @@ void main() {
         expect(tombstone.meta.dateFrom, task.meta.dateFrom);
         expect(tombstone.meta.labelIds, isNull);
         expect(tombstone.meta.categoryId, isNull);
-        final labeled = await db!
-            .customSelect(
-              'SELECT label_id FROM labeled WHERE journal_id = ?',
-              variables: [Variable.withString('purged-task')],
-            )
-            .get();
-        expect(labeled, isEmpty);
+        expect(await labeledIds('purged-task'), isEmpty);
         final row = await db!.entityByIdIncludingDeleted('purged-task');
         expect(row!.deleted, isTrue);
         expect(row.task, isFalse);
@@ -1062,6 +1081,104 @@ void main() {
           }
         },
       );
+
+      test('an applied update re-indexes the labels it carries', () async {
+        for (final id in ['label-a', 'label-b']) {
+          await db!.upsertLabelDefinition(
+            LabelDefinition(
+              id: id,
+              createdAt: DateTime(2024, 3, 15),
+              updatedAt: DateTime(2024, 3, 15),
+              name: id,
+              color: '#30A46C',
+              vectorClock: null,
+            ),
+          );
+        }
+        final entry = createJournalEntry('Labelled', labelIds: ['label-a']);
+        await db!.updateJournalEntity(entry);
+        final updated = entry.copyWith(
+          meta: entry.meta.copyWith(
+            labelIds: const ['label-b'],
+            updatedAt: DateTime(2024, 3, 15, 11),
+          ),
+        );
+
+        expect((await db!.updateJournalEntity(updated)).applied, isTrue);
+
+        final labeled = await db!
+            .customSelect(
+              'SELECT label_id FROM labeled WHERE journal_id = ?',
+              variables: [Variable.withString(entry.meta.id)],
+            )
+            .get();
+        expect(labeled.map((row) => row.read<String>('label_id')), [
+          'label-b',
+        ]);
+      });
+
+      test("an entry stored after its project link arrived takes the link's "
+          'project', () async {
+        // Sync delivers a link and its entry independently, link first here.
+        await db!.upsertEntryLink(
+          EntryLink.project(
+            id: 'early-project-link',
+            fromId: 'project-1',
+            toId: 'late-entry',
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+          ),
+        );
+
+        await db!.updateJournalEntity(
+          createJournalEntry('Arrived late', id: 'late-entry'),
+        );
+
+        final row = await db!
+            .customSelect(
+              'SELECT project_id FROM journal WHERE id = ?',
+              variables: [Variable.withString('late-entry')],
+            )
+            .getSingle();
+        expect(row.read<String?>('project_id'), 'project-1');
+      });
+
+      test("an update keeps the entry's project, which the payload does not "
+          'carry', () async {
+        final project = createJournalEntry('Project', id: 'project-1');
+        final entry = createJournalEntry('In a project', id: 'in-project');
+        await db!.updateJournalEntity(project);
+        await db!.updateJournalEntity(entry);
+        await db!.upsertEntryLink(
+          EntryLink.project(
+            id: 'project-link',
+            fromId: 'project-1',
+            toId: 'in-project',
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+          ),
+        );
+        Future<String?> projectId() async =>
+            (await db!
+                    .customSelect(
+                      'SELECT project_id FROM journal WHERE id = ?',
+                      variables: [Variable.withString('in-project')],
+                    )
+                    .getSingle())
+                .read<String?>('project_id');
+        expect(await projectId(), 'project-1');
+
+        await db!.updateJournalEntity(
+          entry.copyWith(
+            meta: entry.meta.copyWith(updatedAt: DateTime(2024, 3, 15, 12)),
+            entryText: const EntryText(plainText: 'Edited'),
+          ),
+        );
+
+        expect(await projectId(), 'project-1');
+      });
 
       test('updateJournalEntity updates existing entity', () async {
         final entry = createJournalEntry('Original text');
