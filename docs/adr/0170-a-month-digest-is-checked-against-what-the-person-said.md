@@ -37,8 +37,9 @@ unless a late note synced in.
 
 1. **The digest call reads the month's own words as evidence.** The
    check-ins and substantive chat turns `_reconcileCheckIns` already holds,
-   those recorded in the digest's month, oldest first, each cut to 300 tokens
-   within 4,000. Their full text, not the compacted summary: a summary is the
+   those recorded in the digest's month, oldest first, within 6,000 tokens
+   shared evenly — at most 300 a check-in, never less than 40 — so a busy
+   month is read in part rather than its newest not at all. Their full text, not the compacted summary: a summary is the
    model's reading too.
 2. **Evidence corrects; it does not add.** A claim their words contradict is
    written as what they said, as the plain fact; repeated notes are said
@@ -58,10 +59,18 @@ unless a late note synced in.
    A finished month is written whether shown or not, as before.
 5. **The cadence and the caps are unchanged.** Only on automatic wakes, at
    most two months a wake, newest first, with the wake's own model.
+6. **The earlier digest is folded in only for notes that are gone.** With
+   every note of the month still listed, the digest is written from the
+   notes; its earlier text reaches the call only when it holds notes pruned
+   since. A running month's digest therefore never drifts from one rewrite
+   to the next. A month with no notes left is the earlier digest written
+   again, changed only where the person's words contradict it.
+7. **The stored text is bounded apart from the completion.** 400 tokens of
+   text, whatever the call was allowed to spend.
 
 ## Consequences
 
-- A digest call grows by up to 4,000 input tokens. A goal with history
+- A digest call grows by up to 6,000 input tokens. A goal with history
   rewrites each stored month once, two a wake.
 - The person's words in full reach a one-shot inference call they did not
   reach before, on the provider the goal's profile names. A wake's own
@@ -70,7 +79,11 @@ unless a late note synced in.
 - A wrong note the wake still shows verbatim is not corrected: the digest
   replaces a note only once it scrolls out of the newest twelve. Correcting a
   note in place needs the agent to supersede it, which this does not add.
-- The check is keyed on a check-in's id. Words edited after the check do not
-  check the month again.
+- The check is keyed on a check-in's id and a hash of its words, so a
+  transcript corrected afterwards checks its month again.
+- The cap on the digest call's completion is 4,000 tokens, not the 400 the
+  other digest calls use: a model that reasons before it answers spends the
+  cap on the reasoning first. At 400 and at 1,200 Mistral Large 4 returned no
+  text for the check; the 120-word limit in the prompt bounds the digest.
 - The prune guarantee of ADR 0156 holds: a note is pruned only when a digest
   lists it, and a rewrite never shrinks `noteIds`.

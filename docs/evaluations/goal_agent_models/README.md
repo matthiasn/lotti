@@ -1114,32 +1114,74 @@ span more than one recall's budget.
 ## The month digest checked against the person's words — 2026-11-29
 
 ADR 0170: the digest of a month of the agent's notes is written against that
-month's check-ins. One month, five notes — two contradicted by what the
-person said, one repeating a wrong one, one supported, one their words do
-not touch — and four check-ins, one about something no note mentions.
-Through the production `GoalObservationDigestService`, `glm-5.3`, substance
-weight, three samples each way
-(`test/features/goals/service/goal_observation_digest_eval_live_test.dart`):
+month's check-ins. Five cases through the production
+`GoalObservationDigestService`, substance weight, three samples each, on
+`glm-5.3` and `deepseek-v4.1-flash-1017` (Melious) and `mistral-large-4-0`
+(Mistral):
 
-| Arm | Wrong claims corrected | Correct notes kept | Added from evidence |
-| --- | ---: | ---: | ---: |
-| Notes alone (before) | 0 of 6 | 6 of 6 | 0 of 3 |
-| Notes and the month's words, first prompt | 6 of 6 | 6 of 6 | 3 of 3 |
-| Notes and the month's words, shipped prompt | 6 of 6 | 6 of 6 | 0 of 3 |
+```sh
+GOAL_DIGEST_EVAL_API_KEY=... scripts/goal_digest_eval.sh glm-5.3
+GOAL_DIGEST_EVAL_API_KEY=... scripts/goal_digest_eval.sh mistral-large-4-0 mistral
+```
 
-Written from the notes alone, every digest repeated both wrong claims —
-"mornings confirmed twice as their best writing time", "Partner is Pim". The
-first checking prompt corrected both in every sample but narrated the
-mistake ("my notes said mornings were best, but…") and carried the unrelated
-remark into the digest. The shipped prompt asks for the plain fact and says
-their words are kept elsewhere: three of three state evenings and the right
-name, keep both sound notes, and leave the unrelated remark out. All three
-kept "Pip (often misspelled Pim)" — the person's own complaint, not the
-note's error.
+The harness is
+`test/features/goals/service/goal_observation_digest_eval_live_test.dart`.
+It gives each digest three wakes, as production would, counts the calls that
+returned nothing, and scores keyword checks; the digests are in the JSON it
+writes and were read for every figure below.
 
-Not measured: other models, a month with more check-ins than the 4,000-token
-evidence budget holds, and a rewrite from an earlier digest whose notes are
-pruned.
+| Case | What it asks | glm-5.3 | DeepSeek Flash v4.1 | Mistral Large 4 |
+| --- | --- | ---: | ---: | ---: |
+| `clean_month`, notes alone | two wrong claims corrected | 0 of 6 | 0 of 6 | 0 of 6 |
+| `clean_month`, checked | two wrong claims corrected; two sound notes kept; nothing added | 3 of 3 | 3 of 3 | 3 of 3 |
+| `pruned_rewrite` | an old digest whose notes are pruned: one sentence corrected, five kept, nothing added | 3 of 3 | 3 of 3 | 3 of 3 |
+| `repeated_rewrites` | four early facts survive ten rewrites of the running month | 3 of 3 | 3 of 3 | 3 of 3 |
+| `no_false_correction` | a habit that changed stays a change; an opinion they quoted and rejected stays not theirs | 3 of 3 | 3 of 3 | 3 of 3 |
+| `talkative_month` | a contradiction in the last of thirty long check-ins is caught | 3 of 3 | 3 of 3 | 3 of 3 |
+| `talkative_month` | …and stated as the plain fact | 0 of 3 | 3 of 3 | 3 of 3 |
+| Calls that returned nothing | | 0 of 48 | 0 of 48 | 0 of 48 |
+
+Written from the notes alone, every model repeated both wrong claims in every
+sample. Written against the month's words, every model corrected both.
+
+What the run changed before it passed:
+
+- **The completion cap.** At the 400 tokens the digest calls shared, Mistral
+  Large 4 returned no text — it reasons before it answers, and the reasoning
+  is counted against the cap (a direct probe: 650 to 1,400 reasoning tokens
+  for this prompt, about 200 for a two-sentence summary). It still returned
+  nothing at 1,200. DeepSeek failed now and then at 400. The cap is 4,000;
+  the stored text has its own bound of 400 tokens. A failed call shows as the
+  "not yet digested" placeholder, so on Large 4 nothing would have been
+  digested.
+- **An old digest picked up a stray remark.** Rewritten from its own text and
+  the month's words with no notes left, `glm-5.3` and DeepSeek both appended
+  "nothing new, just tired" in three of three. That case now says to write
+  the earlier digest again, changing only what the words contradict: three of
+  three on every model, the other five sentences word for word.
+- **A running month's digest grew.** Folding the earlier text into every
+  rewrite, `glm-5.3` reached 178 words against a limit of 120 after ten
+  rewrites, a line per note. The earlier text is now folded in only for notes
+  that are gone; with every note listed the digest is written from the
+  notes. Ten rewrites and one fresh write are then the same call: 97 to 119
+  words across the three models.
+- **Evidence was read oldest first.** In a talkative month the newest
+  check-ins were the ones left out. The budget is shared evenly now, which
+  is what `talkative_month` holds.
+
+Known and left: on `talkative_month`, `glm-5.3` gets the correction right but
+writes it as "I noted they write most easily in the mornings, but on 07-30
+they said mornings never work" in three of three, where the prompt asks for
+the plain fact. The other two models state it plainly.
+
+Seen and not explained: on an earlier prompt, Mistral Large 4 returned no
+text once each at caps of 4,000 and 8,000 through the app, while the same
+kind of prompt sent to its API directly answered six of six at 4,000. It did
+not recur in the 48 calls of the final run.
+
+Not measured: more than three samples, a month whose notes outnumber the
+word limit, and the same completion cap on the check-in summary (500) and
+check-in digest (400) calls, which reason less but share the pattern.
 
 ## Cost and latency
 
