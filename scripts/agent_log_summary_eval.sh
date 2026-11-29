@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs the live check of the agent log summary over a long-running log on one
 # model and prints, fold by fold, whether the summarizer took the fold, how
-# long the summary is, and how many of each earlier fold's ten decisions it
-# still names.
+# many sections are frozen, how long the summary a wake is shown is beside
+# all of it, and how many of the planted decisions it holds and shows.
 #
 # Usage:
 #   scripts/agent_log_summary_eval.sh <model> [provider_type] [folds]
@@ -55,9 +55,11 @@ print(f"{data['model']} ({data['provider']}), completion cap "
       f"{data['maxSummaryTokens']}")
 for row in data['folds']:
     state = f"REFUSED ({row['refused']})" if 'refused' in row else 'ok'
-    kept = row['keptPerFold']
-    print(f"  fold {row['fold']:2d} {state:<44s} {row['words']:5d}w "
-          f"kept {sum(kept)}/{10 * (row['fold'] + 1)} {kept}")
+    total = 10 * (row['fold'] + 1)
+    print(f"  fold {row['fold']:2d} {state:<44s} "
+          f"{row['frozenSections']} frozen, shown {row['shownWords']:5d}w of "
+          f"{row['storedWords']:5d}w; decisions held {sum(row['keptPerFold'])}"
+          f"/{total}, shown {sum(row['shownPerFold'])}/{total}")
 PY
 
 echo "Folds: $OUT_DIR/folds.json"

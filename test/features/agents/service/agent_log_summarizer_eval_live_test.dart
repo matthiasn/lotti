@@ -6,8 +6,10 @@
 /// again — what a fold drops is gone from the agent's view. This drives the
 /// real summarizer through twelve folds of about ten thousand tokens of
 /// ordinary entries, with ten decisions planted in each, every one carrying a
-/// word found nowhere else, and counts after every fold how many of each
-/// earlier fold's decisions the summary still names.
+/// word found nowhere else, folding them into sections as production does
+/// (ADR 0174). After every fold it counts how many of each earlier fold's
+/// decisions the summary still holds, and how many of those a wake is
+/// shown.
 ///
 /// A fold the summarizer refuses — no text, a completion cut at its cap, a
 /// collapsed summary — is handled as production handles it: nothing is
@@ -37,6 +39,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
+import 'package:lotti/features/agents/projection/summary_sections.dart';
 import 'package:lotti/features/agents/service/agent_log_llm_summarizer.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -240,6 +243,9 @@ List<int> _kept(String summary, int upTo) {
   ];
 }
 
+int _wordCount(String text) =>
+    text.trim().isEmpty ? 0 : text.trim().split(RegExp(r'\s+')).length;
+
 void main() {
   test(
     'decisions survive the folds of a long-running log',
@@ -288,7 +294,9 @@ void main() {
             );
 
       final rows = <Map<String, Object?>>[];
-      String? summary;
+      // The summary as production keeps it (ADR 0174): frozen sections the
+      // model never sees again, and one open section each fold extends.
+      var sections = const SummarySections();
       // Entries of folds the summarizer refused: still in the tail, so the
       // next fold takes them too.
       var waiting = <RenderedSource>[];
@@ -297,11 +305,15 @@ void main() {
         final watch = Stopwatch()..start();
         String? refused;
         try {
-          summary = await summarizer.summarize(
+          sections = await foldIntoSections(
+            prior: sections,
             sources: sources,
-            model: model,
-            provider: provider,
-            priorSummary: summary,
+            write: ({required sources, priorSummary}) => summarizer.summarize(
+              sources: sources,
+              model: model,
+              provider: provider,
+              priorSummary: priorSummary,
+            ),
           );
           waiting = [];
           // The summarizer's own refusals are StateErrors, which production
@@ -311,19 +323,33 @@ void main() {
           refused = error.message;
           waiting = sources;
         }
-        final kept = summary == null ? <int>[] : _kept(summary, fold);
+        // Two questions: is the decision still in the summary at all, and is
+        // it in what a wake is shown.
+        final stored = [
+          for (final section in sections.frozen) section.text,
+          sections.open,
+        ].join('\n');
+        final shown = renderSummarySections(sections);
+        final kept = _kept(stored, fold);
+        final keptShown = _kept(shown, fold);
         rows.add({
           'fold': fold,
           'seconds': watch.elapsed.inSeconds,
           'refused': ?refused,
-          'words': summary?.split(RegExp(r'\s+')).length ?? 0,
+          'frozenSections': sections.frozen.length,
+          'storedWords': _wordCount(stored),
+          'shownWords': _wordCount(shown),
           'keptPerFold': kept,
-          'summary': summary,
+          'shownPerFold': keptShown,
+          'shown': shown,
         });
         stdout.writeln(
           '[summary-eval] $model fold $fold '
           '${refused == null ? 'ok' : 'REFUSED ($refused)'} '
-          '${watch.elapsed.inSeconds}s ${rows.last['words']}w kept=$kept',
+          '${watch.elapsed.inSeconds}s '
+          'sections=${sections.frozen.length} '
+          'shown=${rows.last['shownWords']}w '
+          'stored=$kept shown=$keptShown',
         );
       }
 

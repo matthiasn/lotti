@@ -248,6 +248,45 @@ in the summary prose and are never reloaded.
   compaction this wake") rather than persisting an empty checkpoint that would
   erase folded memory.
 
+## The summary is sections
+
+A checkpoint's text is not one running summary but **sections** (ADR 0174,
+`lib/features/agents/projection/summary_sections.dart`): frozen ones, oldest
+first, and one open section.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open: first fold writes it from the folded entries
+    Open --> Open: a later fold rewrites it with the next entries
+    Open --> Frozen: past 600 words — stamped with the days it covers
+    Frozen --> Frozen: carried to the next checkpoint by code, never rewritten
+    Frozen --> [*]: checkpoint invalidated by a late arrival — rebuilt from the log
+```
+
+- **`foldIntoSections`** hands the model only the open section and the folded
+  entries, a batch of at most `summaryFoldBatchTokens` (12,000) at a time,
+  and freezes the open section once it passes `summarySectionFreezeWords`
+  (600). A frozen section is never sent to a model again, so the failures a
+  rewrite of everything had — a cut, a collapse, a text that grows with the
+  log — cannot reach it. A fold costs the same however old the log is.
+- **`renderSummarySections`** is the text a prompt shows, stored as the
+  checkpoint's `summaryText`: the newest frozen sections that fit
+  `summaryShownSectionTokens` (3,000) — the newest always — then the open
+  one, each under the days it covers. When older sections do not fit, one
+  line ahead of them says how many there are, what days they cover, and that
+  `search_memory` reaches everything in them.
+- **With nothing frozen the summary is its open text alone**, byte for byte
+  the single running summary it was; a log changes shape only once it has
+  outgrown one section.
+- **The payload stores the structure** (`summarySections`, `summaryOpen`,
+  `summaryOpenFrom`) beside `summaryText`. A build from before sections reads
+  `summaryText` as it always has; a checkpoint from before sections is one
+  open section of its whole text, frozen by the fold that takes it past the
+  limit.
+- **Coverage is untouched.** One checkpoint still covers a log prefix up to
+  its cutoff, and `selectActiveSummary` neither knows nor cares what shape
+  the text has.
+
 ## Cadence and prefix caching
 
 `AgentLogCompactor.compactAndAssemble` uses two watermarks:

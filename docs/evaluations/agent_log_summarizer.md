@@ -64,14 +64,30 @@ Gemini and Ollama were not run. Their adapters dropped the reason a
 completion stopped; they now report a cut the same way, held by unit tests on
 each adapter, not by a live run.
 
+## 2026-11-29 — with ADR 0174: the summary as sections
+
+The same log, folded as production now folds it: frozen sections the model
+never sees again, and one open section each fold extends. Two counts a fold:
+decisions the summary still holds, and decisions in the text a wake is shown.
+
+| Model | Decisions held after 12 folds | Shown to a wake | First section frozen | Folds refused |
+| --- | ---: | ---: | --- | ---: |
+| glm-5.3 | 120 of 120 | 120 of 120 | eighth fold | 0 |
+| DeepSeek Flash v4.1 | 120 of 120 | 120 of 120 | seventh fold | 0 |
+| Mistral Large 4 | 120 of 120 | 120 of 120 | tenth fold | 0 |
+
+Each model keeps everything, and no fold rewrites more than one section. The
+shown and held counts are the same because twelve folds freeze one section,
+which fits the 3,000 tokens a wake is shown: this run does not reach the
+point where an old section leaves the prompt. That is held by
+`summary_sections_test.dart`, deterministically; a live run of it needs a
+log three or four times this long.
+
 ## What this does not settle
 
-- **The summary still grows with the log.** 56 to 97 words a fold here, and
-  nothing bounds it. At 8,000 tokens a log this busy reaches the cap after
-  some fifty folds; from then on every fold is refused and nothing more is
-  compacted. That is visible rather than silent, and it is not a fix. A
-  bounded summary — frozen pieces, an index, and recall for the rest, as the
-  goal agents' digests have — is the work this leaves.
+- **Sections leaving the prompt.** Once they do, a decision in one is in the
+  agent's view only if it searches (ADR 0173). Whether the models then search
+  when they should has not been run.
 - One sample a cell, two for DeepSeek. The 2,048 failures repeated in every
   run; their exact fold did not.
 - No model was run past twelve folds.
