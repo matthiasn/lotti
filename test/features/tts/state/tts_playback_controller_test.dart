@@ -141,12 +141,23 @@ void main() {
       return cloud.growing.last;
     }
 
-    /// Pumps until [status] is reached. Ending an utterance deletes its clip
-    /// on the real file system first, which one [pumpEventQueue] does not
-    /// wait out on a busy machine.
+    /// Completes once the controller reaches [status]. Ending an utterance
+    /// deletes its clip on the real file system first, which no number of
+    /// [pumpEventQueue] rounds is sure to wait out; the test's own timeout
+    /// catches a transition that never comes.
     Future<void> settleOn(TtsPlaybackStatus status) async {
-      for (var i = 0; i < 200 && state().status != status; i++) {
-        await pumpEventQueue();
+      if (state().status == status) return;
+      final reached = Completer<void>();
+      final subscription = h.container.listen(ttsPlaybackControllerProvider, (
+        _,
+        next,
+      ) {
+        if (next.status == status && !reached.isCompleted) reached.complete();
+      });
+      try {
+        await reached.future;
+      } finally {
+        subscription.close();
       }
     }
 
