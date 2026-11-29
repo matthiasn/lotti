@@ -721,67 +721,75 @@ void main() {
 
     test('the finish is that of the completion that supplied the text: a '
         'stream that only hit its limit does not mark a whole fallback as '
-        'cut, and a cut fallback says so', () async {
-      final provider = AiConfigInferenceProvider(
-        id: 'prov',
-        baseUrl: 'https://generativelanguage.googleapis.com',
-        apiKey: 'k',
-        name: 'Gemini',
-        createdAt: DateTime(2024),
-        inferenceProviderType: InferenceProviderType.gemini,
-      );
-      // The stream spends its limit and emits nothing, so the fallback runs.
-      final spentStream = jsonEncode({
-        'candidates': [
-          {
-            'content': {'parts': <Object?>[]},
-            'finishReason': 'MAX_TOKENS',
-          },
-        ],
-      });
-      Future<List<ChatCompletionFinishReason?>> finishes(
-        String fallbackFinish,
-      ) async {
-        final client = RoutingFakeClient(
-          streamLines: [spentStream],
-          fallbackBody: jsonEncode({
-            'candidates': [
-              {
-                'content': {
-                  'parts': [
-                    {'text': 'Fallback response'},
-                  ],
+        'cut, and a cut fallback says so', () {
+      // The fallback call arms a timeout, so the clients and the repository
+      // are built inside the fake zone and drained there.
+      fakeAsync((async) {
+        final provider = AiConfigInferenceProvider(
+          id: 'prov',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          apiKey: 'k',
+          name: 'Gemini',
+          createdAt: DateTime(2024),
+          inferenceProviderType: InferenceProviderType.gemini,
+        );
+        // The stream spends its limit and emits nothing, so the fallback
+        // runs.
+        final spentStream = jsonEncode({
+          'candidates': [
+            {
+              'content': {'parts': <Object?>[]},
+              'finishReason': 'MAX_TOKENS',
+            },
+          ],
+        });
+        List<ChatCompletionFinishReason?> finishes(String fallbackFinish) {
+          final client = RoutingFakeClient(
+            streamLines: [spentStream],
+            fallbackBody: jsonEncode({
+              'candidates': [
+                {
+                  'content': {
+                    'parts': [
+                      {'text': 'Fallback response'},
+                    ],
+                  },
+                  'finishReason': fallbackFinish,
                 },
-                'finishReason': fallbackFinish,
-              },
-            ],
-          }),
-        );
-        final events =
-            await GeminiInferenceRepository(
-                  domainLogger: MockDomainLogger(),
-                  httpClient: client,
-                )
-                .generateText(
-                  prompt: 'p',
-                  model: 'gemini-2.5-flash',
-                  temperature: 0.5,
-                  thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 0),
-                  provider: provider,
-                )
-                .toList();
-        // The text is the fallback's: the stream emitted none.
-        expect(
-          events.map((e) => e.choices?.firstOrNull?.delta?.content).nonNulls,
-          ['Fallback response'],
-        );
-        return [
-          for (final event in events) ?event.choices?.firstOrNull?.finishReason,
-        ];
-      }
+              ],
+            }),
+          );
+          List<CreateChatCompletionStreamResponse>? events;
+          GeminiInferenceRepository(
+                domainLogger: MockDomainLogger(),
+                httpClient: client,
+              )
+              .generateText(
+                prompt: 'p',
+                model: 'gemini-2.5-flash',
+                temperature: 0.5,
+                thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 0),
+                provider: provider,
+              )
+              .toList()
+              .then((e) => events = e);
+          async.flushMicrotasks();
 
-      expect(await finishes('STOP'), isEmpty);
-      expect(await finishes('MAX_TOKENS'), [ChatCompletionFinishReason.length]);
+          expect(events, isNotNull);
+          // The text is the fallback's: the stream emitted none.
+          expect(
+            events!.map((e) => e.choices?.firstOrNull?.delta?.content).nonNulls,
+            ['Fallback response'],
+          );
+          return [
+            for (final event in events!)
+              ?event.choices?.firstOrNull?.finishReason,
+          ];
+        }
+
+        expect(finishes('STOP'), isEmpty);
+        expect(finishes('MAX_TOKENS'), [ChatCompletionFinishReason.length]);
+      });
     });
 
     test('fallback emits usage from non-streaming response', () async {
@@ -851,60 +859,65 @@ void main() {
     });
 
     test('a candidate stopped at the output-token limit ends the stream '
-        'with a length finish; one that ran to its end does not', () async {
-      final provider = AiConfigInferenceProvider(
-        id: 'prov',
-        baseUrl: 'https://generativelanguage.googleapis.com',
-        apiKey: 'k',
-        name: 'Gemini',
-        createdAt: DateTime(2024),
-        inferenceProviderType: InferenceProviderType.gemini,
-      );
-      Future<List<ChatCompletionFinishReason?>> finishes(
-        String finishReason,
-      ) async {
-        final repo = GeminiInferenceRepository(
-          domainLogger: MockDomainLogger(),
-          httpClient: FakeStreamClient(200, [
-            jsonEncode({
-              'candidates': [
-                {
-                  'content': {
-                    'parts': [
-                      {'text': 'The colony moved to the nor'},
-                    ],
+        'with a length finish; one that ran to its end does not', () {
+      fakeAsync((async) {
+        final provider = AiConfigInferenceProvider(
+          id: 'prov',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          apiKey: 'k',
+          name: 'Gemini',
+          createdAt: DateTime(2024),
+          inferenceProviderType: InferenceProviderType.gemini,
+        );
+        List<ChatCompletionFinishReason?> finishes(String finishReason) {
+          final repo = GeminiInferenceRepository(
+            domainLogger: MockDomainLogger(),
+            httpClient: FakeStreamClient(200, [
+              jsonEncode({
+                'candidates': [
+                  {
+                    'content': {
+                      'parts': [
+                        {'text': 'The colony moved to the nor'},
+                      ],
+                    },
+                    'finishReason': finishReason,
                   },
-                  'finishReason': finishReason,
-                },
-              ],
-            }),
-          ]),
-        );
-        final events = await repo
-            .generateText(
-              prompt: 'p',
-              model: 'gemini-2.5-pro',
-              temperature: 0.5,
-              thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 1),
-              provider: provider,
-            )
-            .toList();
-        expect(
-          events.first.choices!.first.delta!.content,
-          'The colony moved to the nor',
-        );
-        return [
-          for (final event in events)
-            if (event.choices?.firstOrNull case final choice?)
-              choice.finishReason,
-        ];
-      }
+                ],
+              }),
+            ]),
+          );
+          List<CreateChatCompletionStreamResponse>? events;
+          repo
+              .generateText(
+                prompt: 'p',
+                model: 'gemini-2.5-pro',
+                temperature: 0.5,
+                thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 1),
+                provider: provider,
+              )
+              .toList()
+              .then((e) => events = e);
+          async.flushMicrotasks();
 
-      expect(await finishes('MAX_TOKENS'), [
-        null,
-        ChatCompletionFinishReason.length,
-      ]);
-      expect(await finishes('STOP'), [null]);
+          expect(events, isNotNull);
+          expect(
+            events!.first.choices!.first.delta!.content,
+            'The colony moved to the nor',
+          );
+          return [
+            for (final event in events!)
+              if (event.choices?.firstOrNull case final choice?)
+                choice.finishReason,
+          ];
+        }
+
+        expect(finishes('MAX_TOKENS'), [
+          null,
+          ChatCompletionFinishReason.length,
+        ]);
+        expect(finishes('STOP'), [null]);
+      });
     });
 
     test('parses usageMetadata and emits in final chunk', () async {
