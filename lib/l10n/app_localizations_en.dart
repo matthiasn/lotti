@@ -4374,13 +4374,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable this to automatically resend failed attachment uploads when the connection is restored.';
 
   @override
-  String get configFlagUseIsolateSync => 'Background sync worker';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Experimental: runs sync — the Matrix client, catch-up, attachment downloads and sending — in a background worker instead of on the interface, which only applies what arrives. Takes effect after a restart.';
-
-  @override
   String get conflictApplyButton => 'Apply';
 
   @override

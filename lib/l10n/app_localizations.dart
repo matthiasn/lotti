@@ -7434,18 +7434,6 @@ abstract class AppLocalizations {
   /// **'Enable this to automatically resend failed attachment uploads when the connection is restored.'**
   String get configFlagResendAttachmentsDescription;
 
-  /// No description provided for @configFlagUseIsolateSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Background sync worker'**
-  String get configFlagUseIsolateSync;
-
-  /// No description provided for @configFlagUseIsolateSyncDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Experimental: runs sync — the Matrix client, catch-up, attachment downloads and sending — in a background worker instead of on the interface, which only applies what arrives. Takes effect after a restart.'**
-  String get configFlagUseIsolateSyncDescription;
-
   /// No description provided for @conflictApplyButton.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,6 @@
 part of 'get_it.dart';
 
-/// What the two sync compositions hand the shared tail of
+/// What the sync composition hands the rest of
 /// [_registerMatrixSyncStack]: the service the rest of the app talks to, the
 /// producer side of the pipeline, the UI isolate's queue connection, the
 /// attachment index the apply step reads, the apply step itself, the cost
@@ -17,8 +17,7 @@ typedef _SyncCore = ({
 });
 
 /// Registers the complete Matrix sync stack for a real profile: the client
-/// and its pipeline — in-process, or in the sync isolate when
-/// `use_isolate_sync` is on — the Matrix-backed outbox, onboarding sync,
+/// and its pipeline in the sync isolate, the Matrix-backed outbox, onboarding sync,
 /// node-profile broadcasting, VC-burn handling, backfill and media
 /// self-healing.
 ///
@@ -45,50 +44,26 @@ Future<String? Function()> _registerMatrixSyncStack({
 }) async {
   final collectSyncMetrics = await journalDb.getConfigFlag(enableLoggingFlag);
 
-  // Off by default: production sync runs in-process exactly as before. On,
-  // the worker isolate hosts the client, admission and the sender, and the
-  // UI isolate keeps the apply step and everything below (ADR 0142).
-  final useIsolate = await journalDb.getConfigFlag(useIsolateSyncFlag);
-  final _SyncCore core;
-  if (useIsolate) {
-    core = await _composeIsolateSyncCore(
-      documentsDirectory: documentsDirectory,
-      domainLogger: domainLogger,
-      userActivityGate: userActivityGate,
-      journalDb: journalDb,
-      notificationsDb: notificationsDb,
-      settingsDb: settingsDb,
-      syncDatabase: syncDatabase,
-      vectorClockService: vectorClockService,
-      secureStorage: secureStorage,
-      aiConfigRepository: aiConfigRepository,
-      savedTaskFiltersRepository: savedTaskFiltersRepository,
-      syncNodeProfileRepository: syncNodeProfileRepository,
-      syncSequenceLogService: syncSequenceLogService,
-      notificationScheduler: notificationScheduler,
-      consumptionRepository: consumptionRepository,
-      collectSyncMetrics: collectSyncMetrics,
-    );
-  } else {
-    core = await _composeInProcessSyncCore(
-      documentsDirectory: documentsDirectory,
-      domainLogger: domainLogger,
-      userActivityGate: userActivityGate,
-      journalDb: journalDb,
-      notificationsDb: notificationsDb,
-      settingsDb: settingsDb,
-      syncDatabase: syncDatabase,
-      vectorClockService: vectorClockService,
-      secureStorage: secureStorage,
-      aiConfigRepository: aiConfigRepository,
-      savedTaskFiltersRepository: savedTaskFiltersRepository,
-      syncNodeProfileRepository: syncNodeProfileRepository,
-      syncSequenceLogService: syncSequenceLogService,
-      notificationScheduler: notificationScheduler,
-      consumptionRepository: consumptionRepository,
-      collectSyncMetrics: collectSyncMetrics,
-    );
-  }
+  // The worker isolate hosts the client, admission and the sender; the UI
+  // isolate keeps the apply step and everything below (ADR 0142).
+  final core = await _composeIsolateSyncCore(
+    documentsDirectory: documentsDirectory,
+    domainLogger: domainLogger,
+    userActivityGate: userActivityGate,
+    journalDb: journalDb,
+    notificationsDb: notificationsDb,
+    settingsDb: settingsDb,
+    syncDatabase: syncDatabase,
+    vectorClockService: vectorClockService,
+    secureStorage: secureStorage,
+    aiConfigRepository: aiConfigRepository,
+    savedTaskFiltersRepository: savedTaskFiltersRepository,
+    syncNodeProfileRepository: syncNodeProfileRepository,
+    syncSequenceLogService: syncSequenceLogService,
+    notificationScheduler: notificationScheduler,
+    consumptionRepository: consumptionRepository,
+    collectSyncMetrics: collectSyncMetrics,
+  );
   final syncService = core.service;
   final syncEventProcessor = core.processor;
   final syncCostMeter = core.costMeter;
@@ -389,8 +364,9 @@ Future<String? Function()> _registerMatrixSyncStack({
   return core.ownUserId;
 }
 
-/// The apply step, built the same way on either side of the flag: only where
-/// its descriptor recovery and attachment downloads are answered differs.
+/// The apply step; its descriptor recovery and attachment downloads are
+/// answered by the sync isolate through [descriptorRecovery] and
+/// [attachmentFetcher].
 SyncEventProcessor _buildSyncEventProcessor({
   required DomainLogger domainLogger,
   required JournalDb journalDb,
@@ -452,185 +428,6 @@ SyncEventProcessor _buildSyncEventProcessor({
       create: () =>
           ChecklistRepository(journalRepository: buildJournalRepository()),
     );
-}
-
-/// The in-process composition: client, gateway, inbound queue pipeline and
-/// `MatrixService` on the UI isolate, as before the isolate rebuild.
-Future<_SyncCore> _composeInProcessSyncCore({
-  required Directory documentsDirectory,
-  required DomainLogger domainLogger,
-  required UserActivityGate userActivityGate,
-  required JournalDb journalDb,
-  required NotificationsDb notificationsDb,
-  required SettingsDb settingsDb,
-  required SyncDatabase syncDatabase,
-  required VectorClockService vectorClockService,
-  required SecureStorage secureStorage,
-  required AiConfigRepository aiConfigRepository,
-  required SavedTaskFiltersRepository savedTaskFiltersRepository,
-  required SyncNodeProfileRepository syncNodeProfileRepository,
-  required SyncSequenceLogService syncSequenceLogService,
-  required NotificationScheduler notificationScheduler,
-  required ConsumptionRepository consumptionRepository,
-  required bool collectSyncMetrics,
-}) async {
-  final client = await createMatrixClient(
-    documentsDirectory: documentsDirectory,
-  );
-
-  // What sync costs the UI isolate (ADR 0142, step 2): timeline spans always,
-  // and a minute summary in the sync log while that log is on.
-  final syncCostMeter = SyncCostMeter(logger: domainLogger)
-    ..observeSdkSync(client.onSyncStatus.stream)
-    ..start();
-  getIt.registerSingleton<SyncCostMeter>(
-    syncCostMeter,
-    dispose: (meter) => meter.dispose(),
-  );
-
-  final sentEventRegistry = SentEventRegistry();
-  final matrixGateway = MatrixSdkGateway(
-    client: client,
-    sentEventRegistry: sentEventRegistry,
-  );
-  final matrixMessageSender = MatrixMessageSender(
-    loggingService: domainLogger,
-    journalDb: journalDb,
-    documentsDirectory: documentsDirectory,
-    sentEventRegistry: sentEventRegistry,
-    vectorClockService: vectorClockService,
-    domainLogger: domainLogger,
-  );
-  // Shared in-memory index of latest attachment events keyed by relativePath.
-  // Verbose per-event logging is off in production; SDK pagination bursts
-  // would otherwise produce thousands of `attachmentIndex.*` lines in a
-  // single second. The wrapping `batch.summary` carries the aggregate.
-  final attachmentIndex = AttachmentIndex(
-    logging: domainLogger,
-    verboseLogging: false,
-  );
-
-  // One trust policy guards every inbound door: queue admission, descriptor
-  // indexing and exact-id descriptor recovery.
-  final syncEventTrust = SyncEventTrust(
-    syncDb: syncDatabase,
-    logging: domainLogger,
-  );
-
-  // The apply path knows events and attachments without a Room (ADR 0142,
-  // step 3); these two answer its lookups from the client this isolate holds.
-  final descriptorFetcher = MatrixDescriptorFetcher.forClient(client);
-  final attachmentFetcher = MatrixAttachmentFetcher(events: descriptorFetcher);
-
-  final syncEventProcessor = _buildSyncEventProcessor(
-    domainLogger: domainLogger,
-    journalDb: journalDb,
-    notificationsDb: notificationsDb,
-    settingsDb: settingsDb,
-    vectorClockService: vectorClockService,
-    secureStorage: secureStorage,
-    aiConfigRepository: aiConfigRepository,
-    savedTaskFiltersRepository: savedTaskFiltersRepository,
-    syncNodeProfileRepository: syncNodeProfileRepository,
-    syncSequenceLogService: syncSequenceLogService,
-    notificationScheduler: notificationScheduler,
-    consumptionRepository: consumptionRepository,
-    attachmentIndex: attachmentIndex,
-    descriptorRecovery: TrustedDescriptorRecovery(
-      fetcher: descriptorFetcher,
-      trust: syncEventTrust,
-      logging: domainLogger,
-    ),
-    attachmentFetcher: attachmentFetcher,
-  );
-
-  final roomManager = SyncRoomManager(
-    gateway: matrixGateway,
-    settingsDb: settingsDb,
-    loggingService: domainLogger,
-  );
-
-  // Session manager is ordinarily created inside MatrixService, but
-  // Phase 2 needs it at hand to build the QueuePipelineCoordinator
-  // before MatrixService so both end up sharing the same instance.
-  final sessionManager = MatrixSessionManager(
-    gateway: matrixGateway,
-    roomManager: roomManager,
-    loggingService: domainLogger,
-  );
-
-  // Phase-2 queue pipeline owns inbound ingestion unconditionally. The
-  // dedicated ingestor below drives attachment recording + downloads on
-  // the queue's live + bootstrap paths so descriptor JSONs land on disk
-  // before the worker tries to apply their companion sync events.
-  // `verboseLogging: false` matches the `attachmentIndex` setting above
-  // — steady-state per-event logging would flood the general log on
-  // large catch-ups.
-  final localVcDominanceCheck = AgentVcDominanceCheck(
-    agentDb: getIt<AgentDatabase>(),
-  );
-  final queueAttachmentIngestor = AttachmentIngestor(
-    documentsDirectory: documentsDirectory,
-    verboseLogging: false,
-    localVcDominates: localVcDominanceCheck.check,
-    activityGate: userActivityGate,
-  );
-  final queuePipelineCoordinator = QueuePipelineCoordinator(
-    syncDb: syncDatabase,
-    settingsDb: settingsDb,
-    journalDb: journalDb,
-    sessionManager: sessionManager,
-    roomManager: roomManager,
-    eventProcessor: syncEventProcessor,
-    sequenceLogService: syncSequenceLogService,
-    activityGate: userActivityGate,
-    logging: domainLogger,
-    syncEventTrust: syncEventTrust,
-    attachmentIndex: attachmentIndex,
-    updateNotifications: getIt<UpdateNotifications>(),
-    attachmentIngestor: queueAttachmentIngestor,
-    sentEventRegistry: sentEventRegistry,
-    costMeter: syncCostMeter,
-  );
-
-  final matrixService = MatrixService(
-    gateway: matrixGateway,
-    loggingService: domainLogger,
-    activityGate: userActivityGate,
-    messageSender: matrixMessageSender,
-    settingsDb: settingsDb,
-    eventProcessor: syncEventProcessor,
-    secureStorage: secureStorage,
-    collectSyncMetrics: collectSyncMetrics,
-    roomManager: roomManager,
-    sessionManager: sessionManager,
-    queueCoordinator: queuePipelineCoordinator,
-  );
-
-  getIt
-    ..registerSingleton<MatrixSyncGateway>(matrixGateway)
-    ..registerSingleton<MatrixMessageSender>(matrixMessageSender)
-    ..registerSingleton<SentEventRegistry>(sentEventRegistry)
-    ..registerSingleton<AttachmentIndex>(
-      attachmentIndex,
-      dispose: (index) => index.dispose(),
-    )
-    ..registerSingleton<SyncEventProcessor>(syncEventProcessor);
-
-  return (
-    service: matrixService,
-    queueControl: queuePipelineCoordinator,
-    inboundQueue: queuePipelineCoordinator.queue,
-    attachmentIndex: attachmentIndex,
-    processor: syncEventProcessor,
-    costMeter: syncCostMeter,
-    // trivial accessor thunks, consumed only during
-    // live onboarding-sync rounds against a logged-in client.
-    // coverage:ignore-start
-    ownUserId: () => client.userID,
-    ownDeviceId: () => client.deviceID,
-    // coverage:ignore-end
-  );
 }
 
 /// Registers the sync boundary for guest/demo worlds: an inert outbox and

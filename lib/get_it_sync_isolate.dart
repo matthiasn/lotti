@@ -1,7 +1,6 @@
 part of 'get_it.dart';
 
-/// The composition with `use_isolate_sync` on (ADR 0142, step 4b): the sync
-/// isolate hosts the Matrix client, admission, the bridge, ingestion and the
+/// The sync composition (ADR 0142): the sync isolate hosts the Matrix client, admission, the bridge, ingestion and the
 /// sender; this isolate keeps the apply step, its own read connection to the
 /// queue, a mirror of the attachment index, and talks to sync through
 /// [IsolateSyncService]. Nothing here constructs a client — the SDK database
@@ -33,9 +32,8 @@ Future<_SyncCore> _composeIsolateSyncCore({
   final localVcDominanceCheck = AgentVcDominanceCheck(
     agentDb: getIt<AgentDatabase>(),
   );
-  final host = (await registerSyncIsolateIfEnabled(
+  final host = await registerSyncIsolate(
     getIt: getIt,
-    journalDb: journalDb,
     syncDatabase: syncDatabase,
     documentsDirectory: documentsDirectory,
     temporaryDirectory: getTemporaryDirectory,
@@ -50,7 +48,7 @@ Future<_SyncCore> _composeIsolateSyncCore({
     matrixConfig: matrixConfig,
     deviceDisplayName: deviceDisplayName,
     collectSyncMetrics: collectSyncMetrics,
-  ))!;
+  );
 
   // The UI isolate's cost meter measures the apply step and the recovery
   // pass; the worker has its own for the SDK and admission.

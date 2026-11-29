@@ -234,16 +234,6 @@ Future<void> initConfigFlags(
     ),
   );
 
-  await db.insertFlagIfNotExists(
-    const ConfigFlag(
-      name: useIsolateSyncFlag,
-      // Off: production sync runs on the UI isolate, untouched. On, the sync
-      // isolate is started at launch (ADR 0142) — read once, at startup.
-      description: 'Start the sync isolate?',
-      status: false,
-    ),
-  );
-
   // No additional flags for label guardrails: always-on behavior.
 
   for (final flagName in retiredConfigFlags) {
@@ -284,4 +274,7 @@ const retiredConfigFlags = <String>[
   // The sidebar navigation became the only mobile navigation; the Navigate
   // grid this flag was the alternative to was removed with it.
   'enable_mobile_sidebar_navigation',
+  // Sync always runs in its worker isolate (ADR 0142); the in-process
+  // composition this flag was the alternative to was removed with it.
+  'use_isolate_sync',
 ];

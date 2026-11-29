@@ -4424,13 +4424,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aktiviere diese Option, um fehlgeschlagene Anlagen-Uploads automatisch erneut zu senden, wenn die Verbindung wiederhergestellt ist.';
 
   @override
-  String get configFlagUseIsolateSync => 'Sync-Hintergrundprozess';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Experimentell: führt die Synchronisierung – Matrix-Client, Aufholen, Anhang-Downloads und Senden – in einem Hintergrundprozess aus statt in der Oberfläche, die nur noch übernimmt, was ankommt. Wirkt nach einem Neustart.';
-
-  @override
   String get conflictApplyButton => 'Übernehmen';
 
   @override

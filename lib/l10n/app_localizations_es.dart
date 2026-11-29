@@ -4442,14 +4442,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activar para reenviar automáticamente las cargas de archivos adjuntos fallidas cuando se restablezca la conexión.';
 
   @override
-  String get configFlagUseIsolateSync =>
-      'Proceso de sincronización en segundo plano';
-
-  @override
-  String get configFlagUseIsolateSyncDescription =>
-      'Experimental: ejecuta la sincronización —el cliente de Matrix, la puesta al día, las descargas de adjuntos y el envío— en un proceso en segundo plano en lugar de en la interfaz, que solo aplica lo que llega. Se aplica tras reiniciar.';
-
-  @override
   String get conflictApplyButton => 'Aplicar';
 
   @override
