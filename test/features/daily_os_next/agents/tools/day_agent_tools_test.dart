@@ -155,7 +155,7 @@ void main() {
       expect(props.keys, containsAll(['query', 'ids', 'limit']));
       expect((props['ids'] as Map)['type'], 'array');
       expect((props['ids'] as Map)['items'], {'type': 'string'});
-      // No required key — the handler enforces "query or ids" at call time, so
+      // No required key — the handler enforces "query, a period, or ids" at call time, so
       // an ids-only recall is schema-valid.
       expect(params.containsKey('required'), isFalse);
     });

@@ -1,3 +1,5 @@
+import 'package:lotti/features/agents/memory/memory_search.dart';
+
 import 'day_agent_workflow_test_harness.dart';
 
 void main() {
@@ -75,7 +77,7 @@ void main() {
         expect(result.success, isTrue);
         expect(
           conversationRepository.toolResponses.single,
-          'Error: provide "query" keywords or "ids" to recall.',
+          memorySearchMissingTermsError,
         );
       });
 
