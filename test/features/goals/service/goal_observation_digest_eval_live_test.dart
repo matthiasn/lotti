@@ -193,10 +193,15 @@ void main() {
       stdout.writeln('[digest-eval] $path');
 
       expect(runs, hasLength(samples * 2));
+      // The service never throws: a call that failed comes back as the
+      // placeholder, which would otherwise be scored as the model's answer.
       expect(
-        runs.every((run) => (run['digest']! as String).isNotEmpty),
-        isTrue,
-        reason: 'a placeholder means the call failed',
+        runs.where(
+          (run) =>
+              run['digest'] == goalObservationDigestPlaceholder(_notes.length),
+        ),
+        isEmpty,
+        reason: 'a placeholder means the inference call failed',
       );
     },
     timeout: const Timeout(Duration(minutes: 10)),
