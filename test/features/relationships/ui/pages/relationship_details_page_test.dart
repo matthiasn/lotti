@@ -351,6 +351,96 @@ void main() {
     );
   });
 
+  testWidgets('a slow drag back up from deep in the history moves it with '
+      'the finger all the way to the top: the blocks above it were never '
+      'dropped, so none comes back at another height', (tester) async {
+    // Sixty check-ins on a phone, and a call just placed: the offer under the
+    // name reads its marker when it is built, so a rebuilt one is nothing
+    // for a moment and then a card. In a lazy list the blocks above the
+    // history were dropped a cache extent behind the reader and built again
+    // on the way back; the list corrected the scroll offset for the height
+    // that changed, which dropped them again — the history snapped back to
+    // one place for as long as the drag stayed slow.
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    when(
+      () => mockRepository.getRelationshipById('rel-1'),
+    ).thenAnswer((_) async => relationship());
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer(
+      (_) async => [
+        for (var i = 0; i < 60; i++)
+          checkIn('check-in-$i', narrative: 'What Pip said, part $i.'),
+      ],
+    );
+    await pumpPage(
+      tester,
+      overrides: [
+        pendingInteractionStoreProvider.overrideWithValue(
+          FakePendingInteractionStore((
+            relationshipId: 'rel-1',
+            interactionType: CheckInInteractionType.call,
+            startedAt: DateTime(2026, 8, 14, 10, 19),
+          )),
+        ),
+      ],
+    );
+    final offer = find.byKey(
+      const ValueKey('person-post-call-offer'),
+      skipOffstage: false,
+    );
+    expect(offer, findsOneWidget);
+    final built = tester.element(offer);
+    final scrollable = find
+        .descendant(
+          of: find.byType(CustomScrollView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+
+    // Far enough that every block above the history is past the two screens
+    // the page keeps built.
+    tester.state<ScrollableState>(scrollable).position.jumpTo(3600);
+    await tester.pump();
+    final position = tester.state<ScrollableState>(scrollable).position;
+    expect(
+      tester.getBottomLeft(offer).dy,
+      lessThan(-2500),
+      reason: 'the offer is far behind the reader',
+    );
+    expect(built.mounted, isTrue, reason: 'never dropped');
+
+    const step = 8.0;
+    final gesture = await tester.startGesture(const Offset(195, 400));
+    // Past the touch slop, so every move after it is the scroll's.
+    await gesture.moveBy(const Offset(0, 40));
+    await tester.pump(const Duration(milliseconds: 16));
+    final strays = <String>[];
+    while (position.pixels > step) {
+      final pixels = position.pixels;
+      // The offer while the history is still below the screen's top edge.
+      final onStage = find.byType(PersonTimelineRow).evaluate();
+      final tracked = onStage.isEmpty ? built : onStage.first;
+      double top() =>
+          (tracked.renderObject! as RenderBox).localToGlobal(Offset.zero).dy;
+      final before = top();
+      await gesture.moveBy(const Offset(0, step));
+      await tester.pump(const Duration(milliseconds: 16));
+      final scrolled = position.pixels - pixels;
+      final moved = top() - before;
+      if ((scrolled + step).abs() > 0.01 || (moved - step).abs() > 0.01) {
+        strays.add('at $pixels: offset $scrolled, row $moved');
+      }
+    }
+    await gesture.up();
+    await tester.pump();
+
+    expect(strays, isEmpty, reason: 'each frame is the finger, $step px');
+    expect(identical(tester.element(offer), built), isTrue);
+  });
+
   testWidgets('tapping the hero avatar opens the photo sheet', (tester) async {
     when(
       () => mockRepository.getRelationshipById('rel-1'),

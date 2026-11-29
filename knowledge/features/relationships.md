@@ -944,6 +944,18 @@ row was dropped as soon as it left the screen and built again on the way
 back up, its photos resolved and decoded again in front of the reader; now
 the rows a couple of screens behind are the same elements when they return.
 
+The blocks above the timeline — the header, the paused-reminder callout, the
+post-call offer, the unsorted-capture offer and, on a phone, the briefing — are
+one always-built box (`SliverToBoxAdapter` over a `Column`), never a lazy
+list. A list dropped them once they were a cache extent behind the reader and
+built them again, bottom-up, on the way back. Most of them read something on
+being built, so they came back at one height and settled at another; the list
+then corrected the scroll offset around its first child, which put the block
+outside the cache again — dropped, rebuilt, corrected, on every frame of a
+slow scroll up. The history snapped back to one place about a cache extent
+below the header, and only a fling got past it. Do not put a block whose
+height can change after it is built into a lazy sliver above the timeline.
+
 An opened row is also why the timeline estimates its own length. A lazy list
 guesses the rows it has not built as the average height of the rows laid out
 right now times the rows left, and a recording's opened words are twenty to
