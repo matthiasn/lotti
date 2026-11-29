@@ -977,6 +977,17 @@ void main() {
         );
       });
 
+      test('a differing copy here, with no clock to compare', () async {
+        final lines = await describe(
+          _version(entityId: 'e1', text: sent, vc: {'a': 1}),
+          local: _entry('e1', 'The text this device has'),
+        );
+        expect(
+          lines.single,
+          endsWith('the text differs and a clock is missing'),
+        );
+      });
+
       test('an older copy here', () async {
         final lines = await describe(
           _version(

@@ -162,17 +162,17 @@ class EmbeddingSyncReceiver implements SyncedEmbeddingSink {
     if (!local.exists) return 'the entry is not on this device';
     final source = register.sourceVectorClock;
     final localClock = local.vectorClock;
-    if (source == null || localClock == null) {
-      return 'the text differs and a clock is missing';
-    }
-    return switch (VectorClock.compare(localClock, source)) {
+    // A copy that moved past the source is discarded, never held.
+    return switch (source == null || localClock == null
+        ? null
+        : VectorClock.compare(localClock, source)) {
       VclockStatus.b_gt_a => 'this device has an older version of the entry',
       VclockStatus.equal =>
         'the same version of the entry hashes differently here '
             '(labels ${local.labelIds})',
       VclockStatus.concurrent =>
         'this device keeps a conflicting version of the entry',
-      VclockStatus.a_gt_b => 'the entry moved past it',
+      _ => 'the text differs and a clock is missing',
     };
   }
 
