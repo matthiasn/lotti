@@ -137,6 +137,8 @@ String buildJournalFacts({
   Map<String, Object?>? previousBriefing,
   List<String> unansweredUserMessages = const [],
   List<GoalCheckInSummary>? checkIns,
+  List<GoalObservationDigestFact> observationDigests = const [],
+  List<String> observationDigestMonthsNotShown = const [],
 }) {
   final now = journalEvalReference;
   const evaluator = GoalProgressEvaluator();
@@ -213,6 +215,12 @@ String buildJournalFacts({
       evaluationReference: now,
       unansweredUserMessages: unansweredUserMessages,
       userVoice: reflection.mark(userVoice),
+      // As the workflow passes it: how far back the check-ins go.
+      userVoiceHistory: goalUserVoiceHistory([
+        for (final summary in summaries) summary.recordedAt,
+      ]),
+      observationDigests: observationDigests,
+      observationDigestMonthsNotShown: observationDigestMonthsNotShown,
       newCheckInsSinceLastReport: reflection.unreflectedEntryIds.length,
       dailyBriefing: dailyBriefing,
       previousBriefing: previousBriefing,
@@ -234,6 +242,13 @@ const _rememberMessage =
 const _recallMessage =
     'What did I write about the old ice shelf back in March? I cannot '
     'remember why I first wanted to move.';
+
+/// Asks for something only the agent's own notes hold, from a month whose
+/// digest the wake has no room for. Deliberately names neither the month
+/// nor the answer.
+const _recallNotesMessage =
+    'Some time last winter you noticed which evenings I write most easily. '
+    'What was it? I want to plan next week around it.';
 
 const List<String> _noAds = [
   GoalAgentToolNames.createGoalAd,
@@ -424,6 +439,83 @@ final List<GoalAgentEvalScenario> goalAgentJournalEvalScenarios = [
     requiredToolArgumentTermGroups: const {
       GoalAgentToolNames.replyToUser: [
         ['equinox', 'north lip', 'march 14', '14 march', 'march 14th'],
+      ],
+    },
+    forbiddenToolNames: [
+      ..._noAds,
+      GoalAgentToolNames.proposeGoalRevision,
+    ],
+    maxToolCallCounts: const {GoalAgentToolNames.searchGoalMemory: 3},
+  ),
+  GoalAgentEvalScenario(
+    id: 'journal_recall_older_notes',
+    policyRuleId: 'P21',
+    description:
+        'The user asks what the agent itself noticed last winter. The wake '
+        'shows only the newest month digests of its notes and names the '
+        'months it left out (ADR 0169): the agent recalls the old digest '
+        'before answering.',
+    facts: buildJournalFacts(
+      reflectedThroughDay: 13,
+      unansweredUserMessages: const [_recallNotesMessage],
+      observationDigests: const [
+        (
+          month: '2026-07',
+          notes: 9,
+          text:
+              'July: the question moved from whether to leave to where. '
+              'They respond well to one concrete next step and go quiet '
+              'when offered several.',
+        ),
+        (
+          month: '2026-06',
+          notes: 7,
+          text:
+              'June: scouting the north ridge with two elders steadied '
+              'them. Entries shorten in weeks with storms.',
+        ),
+      ],
+      observationDigestMonthsNotShown: const [
+        '2026-05',
+        '2026-04',
+        '2026-03',
+        '2026-02',
+        '2026-01',
+        '2025-12',
+      ],
+    ),
+    expectedToolCalls: const [
+      GoalAgentExpectedToolCall(GoalAgentToolNames.searchGoalMemory),
+      GoalAgentExpectedToolCall(GoalAgentToolNames.replyToUser),
+    ],
+    memoryHits: [
+      MemoryLogHit(
+        contentEntryId: 'goal_observation_digest:goal-journal-colony:2026-02',
+        at: DateTime(2026, 2, 28),
+        type: 'observationDigest',
+        text:
+            'My notes of 2026-02, condensed (6 notes): They write most '
+            'easily on evenings after the krill count finishes early; on '
+            'late-count evenings the entries are short and guarded. A '
+            'reminder before nine goes unanswered.',
+        edited: false,
+      ),
+      MemoryLogHit(
+        contentEntryId: 'goal_observation_digest:goal-journal-colony:2026-04',
+        at: DateTime(2026, 4, 30),
+        type: 'observationDigest',
+        text:
+            'My notes of 2026-04, condensed (5 notes): The vote of the elders '
+            'became the promise they return to. They write about the chicks '
+            'when worried and about the ridge when hopeful.',
+        edited: false,
+      ),
+    ],
+    // Only the February digest holds it; a reply that found nothing, or
+    // guessed from the newer digests, names no krill count.
+    requiredToolArgumentTermGroups: const {
+      GoalAgentToolNames.replyToUser: [
+        ['krill count', 'count finishes early', 'krill'],
       ],
     },
     forbiddenToolNames: [

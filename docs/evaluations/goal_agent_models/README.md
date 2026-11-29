@@ -35,7 +35,7 @@ are **not comparable** — do not put them in one table.
 | Scored | tool calls attempted | entities persisted |
 | Strategy | records, accepts everything | the real `GoalAgentStrategy`, which rejects |
 | Retries | none | `_forceReport` / `_forceAd` / `_forceReply` all run |
-| Scenarios | 32, P1–P21 | 9, the rows where attempt ≠ outcome |
+| Scenarios | 34, P1–P22 | 9, the rows where attempt ≠ outcome |
 | Cost | ~1 call per case | 1–3 calls per case |
 
 Tier 1 is the workhorse: cheap, broad, and every scenario is legible. But
@@ -73,14 +73,16 @@ Five behaviours, one scenario catalog
    in the reflection (`journal_briefing_follows_commitment`, P19); a fact
    stated in chat (ADR 0141) is remembered in the user's words
    (`journal_remember_from_chat`, P20); a question about the past beyond
-   `userVoice` is a recall, not a guess (`journal_recall_older_entry`, P21);
+   `userVoice` is a recall, not a guess (`journal_recall_older_entry`, P21),
+   and so is one about the agent's own notes from a month whose digest the
+   wake has no room for (`journal_recall_older_notes`, P21, ADR 0169);
    and a wake with nothing new stays quiet even with the user's words in
    FACTS (`journal_quiet_wake_stays_quiet`, P2). Tier 1 records rather than
    rejects, so P18 measures whether the model fills the reflection **on its
    first response** — production would refuse an empty one and retry once.
 
 Every expectation derives from the policy matrix `goalAgentPolicyMatrix`
-(P1–P21) in the spec file — the single source of truth. The offline
+(P1–P22) in the spec file — the single source of truth. The offline
 self-test enforces that every policy row has a scenario and that every
 fixture number matches the REAL `GoalProgressEvaluator` + `GoalTrackPolicy`
 (`lib/features/goals/evaluation/`), so the fixtures double as the executable
@@ -1075,6 +1077,38 @@ wake and created a banner the scenario forbids.
 
 Cost: 3.27 credits for the 429 cases scored. Wall clock 2,610 s at four
 parallel processes.
+
+## Recall by period, and of the agent's own month digests — 2026-11-29
+
+Three changes to what a recall can reach, checked on `glm-5.3`, tier 1,
+temperature 0:
+
+- `search_goal_memory` takes a `from` / `to` period (#5185).
+- It reads the stored month digests of the agent's own observations
+  (ADR 0169, #5188).
+- FACTS names the digest months the wake has no room for,
+  `observationDigestsNotShown`, and how far back the check-ins go,
+  `userVoice.history` (#5189, #5185). `buildJournalFacts` now passes the
+  history line as the workflow does.
+
+| Scenario | Samples | Passed | What the model did |
+| --- | ---: | ---: | --- |
+| `journal_recall_older_entry` (before the history line) | 3 | 3 | one search each, `from 2026-03-01 to 2026-03-31` |
+| `journal_recall_older_notes` (new) | 3 | 3 | searched `2025-12-01`–`2026-02-28` and answered from the February digest; one sample tried the keyword `evening` first |
+| The other six journal scenarios, history line in FACTS | 1 each | 6 | — |
+
+The March scenario is the one the 2026-10-30 run showed searching `March ice
+shelf`, missing, and retrying without the month: with a period to put the
+date in, it no longer writes the month into the keywords.
+
+`journal_recall_older_notes` asks what the agent itself "noticed last
+winter" without naming a month or the answer. The wake shows two month
+digests and lists six months as not shown, December 2025 to May 2026; all
+three samples searched the winter months of that span. That is the
+behaviour the index line exists for, at n = 3 on one model.
+
+Not measured: other models, and a goal old enough that the months not shown
+span more than one recall's budget.
 
 ## Cost and latency
 
