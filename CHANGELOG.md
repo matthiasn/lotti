@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.112]
+
+### Added
+
+- **A goal's agent can look up what you said in a given week or month.** Its
+  recall matched words only, so asking it about "what I said in March" found
+  nothing unless a check-in happened to contain the word March. It can now
+  search a period, with or without keywords, and it knows how far back your
+  check-ins go. The Daily OS planner's recall takes a period the same way.
+
+### Fixed
+
+- **Scrolling back up a person's long history no longer snaps back to the same
+  place.** Far down the history the page dropped the blocks above it — the
+  header, the offers under the name, the briefing — and built them again as you
+  came back up. They came back at a different height than they settled at, the
+  page corrected its position for that, and the correction dropped them again:
+  below a certain speed you were returned to the same entry every time, and
+  only a fast fling got past it. Those blocks now stay built.
+- **A voice note you spoke about someone is offered for sorting again when the
+  app was closed before its review.** The words, the sort into a check-in and
+  the review only lived in the open sheet, so closing the app — or swiping
+  the sheet away — while they were still coming left a plain voice note and
+  never offered the check-in again. The person's page now asks *Sort what you
+  said about …?* until you sort it or keep it as a voice note.
+
 ## [1.1.111]
 
 ### Added
