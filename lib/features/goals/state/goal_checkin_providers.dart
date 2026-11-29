@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/goals/logic/goal_timeline_projection.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
+import 'package:lotti/features/goals/workflow/goal_question.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 
@@ -151,3 +153,32 @@ final ProviderFamily<GoalCheckInsLoad, String> goalCheckInsLoadProvider =
       }
       return GoalCheckInsLoad.settled;
     }, name: 'goalCheckInsLoadProvider');
+
+/// The agent's question still waiting for the user (ADR 0146) — its chat
+/// message, whose id tells one question from a later one in the same words —
+/// or null when it never asked, or the user has said something since:
+/// a chat turn, or a check-in linked to the goal. The goal's action bar floats
+/// it over the strip, so the user answers it the way they check in.
+final ProviderFamily<AgentChatMessage?, String> goalOpenQuestionProvider =
+    Provider.autoDispose.family<AgentChatMessage?, String>((ref, agentId) {
+      final messages =
+          ref.watch(agentChatProjectionProvider(agentId)).value ?? const [];
+      final question = messages
+          .where(
+            (message) =>
+                message.role == AgentChatRole.agent &&
+                isGoalQuestionOperationId(message.operationId),
+          )
+          .lastOrNull;
+      if (question == null) return null;
+      final asked = question.createdAt;
+      final repliedInChat = messages.any(
+        (message) =>
+            message.role == AgentChatRole.user &&
+            message.createdAt.isAfter(asked),
+      );
+      final checkedInSince = ref
+          .watch(goalCheckInEntriesProvider(agentId))
+          .any((entry) => entry.meta.createdAt.isAfter(asked));
+      return repliedInChat || checkedInSince ? null : question;
+    }, name: 'goalOpenQuestionProvider');

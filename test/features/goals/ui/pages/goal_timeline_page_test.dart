@@ -10,9 +10,7 @@ import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
@@ -20,6 +18,7 @@ import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
+import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
@@ -54,8 +53,14 @@ void main() {
           )
           as AgentIdentityEntity;
 
-  setUp(() => beamToNamedOverride = null);
-  tearDown(() => beamToNamedOverride = null);
+  setUp(() async {
+    beamToNamedOverride = null;
+    await setUpTestGetIt();
+  });
+  tearDown(() async {
+    beamToNamedOverride = null;
+    await tearDownTestGetIt();
+  });
 
   Future<void> pump(
     WidgetTester tester, {
@@ -84,6 +89,7 @@ void main() {
             goalCaptureTargetProvider(
               'agent-1',
             ).overrideWith((ref) async => 'goal-1'),
+            goalEntryIdProvider('agent-1').overrideWithValue('goal-1'),
           ],
         ),
       ),
@@ -145,43 +151,20 @@ void main() {
     expect(beamed.last, goalDetailPath('agent-1'));
   });
 
-  testWidgets('the record action is the live mic, not the slashed mic-off', (
-    tester,
-  ) async {
+  testWidgets("an active goal docks the goal's own bar: recording and "
+      'writing stay one tap away from a long history', (tester) async {
     await pump(tester);
     await tester.pumpAndSettle();
 
-    final action = tester.widget<DesignSystemIconAction>(
-      find.byKey(const ValueKey('goal-timeline-checkin-action')),
-    );
-    expect(action.icon, LottiIcons.mic);
-  });
+    final bar = tester.widget<GoalActionBar>(find.byType(GoalActionBar));
+    expect(bar.route, '/goals/details/agent-1/timeline');
+    // Nothing else to add from the history: the plus is the goal page's.
+    expect(bar.onAdd, isNull);
+    expect(find.byKey(GoalActionBar.micKey), findsOneWidget);
 
-  testWidgets('an active goal speaks without scrolling: one tap on the mic '
-      'and the check-in is already recording against the goal', (
-    tester,
-  ) async {
-    await pump(tester);
+    await tester.tap(find.byKey(GoalActionBar.writeKey));
     await tester.pumpAndSettle();
-
-    // The history may be months long; creating must stay in the app bar.
-    final action = find.byKey(const ValueKey('goal-timeline-checkin-action'));
-    expect(tester.widget<DesignSystemIconAction>(action).tooltip, 'Speak');
-    await tester.tap(action);
-    // A live take never settles: the visualizer keeps moving.
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-
-    expect(
-      tester
-          .widget<GoalCheckInComposer>(find.byType(GoalCheckInComposer))
-          .start,
-      GoalCheckInStart.speaking,
-    );
-    expect(recorder.recordCalls, [
-      (linkedId: 'goal-1', handledByCaller: false),
-    ]);
+    expect(find.byType(GoalCheckInComposer), findsOneWidget);
   });
 
   testWidgets('back returns to the goal, not to the goals list', (
@@ -205,10 +188,7 @@ void main() {
     await pump(tester, lifecycle: AgentLifecycle.dormant);
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const ValueKey('goal-timeline-checkin-action')),
-      findsNothing,
-    );
+    expect(find.byType(GoalActionBar), findsNothing);
   });
 
   testWidgets('the full history reopens a reflection through the shared '
@@ -300,6 +280,8 @@ void main() {
             goalCaptureTargetProvider(
               'agent-1',
             ).overrideWith((ref) async => 'goal-1'),
+            audioRecorderControllerProvider.overrideWith(() => recorder),
+            goalEntryIdProvider('agent-1').overrideWithValue('goal-1'),
           ],
         ),
       ),

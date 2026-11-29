@@ -36,23 +36,17 @@ void main() {
   Finder row(GoalCreateChoice choice) =>
       find.byKey(ValueKey('goal-create-${choice.name}'));
 
-  testWidgets('names what it adds to, and leads with the written check-in', (
-    tester,
-  ) async {
+  testWidgets('names what it adds to, logging before reflecting, and leaves '
+      'writing to the bar', (tester) async {
     await open(tester);
 
     expect(find.text('Add to this goal'), findsOneWidget);
-    final tops = [
-      for (final choice in [
-        GoalCreateChoice.writeCheckIn,
-        GoalCreateChoice.logToday,
-        GoalCreateChoice.reflectToday,
-      ])
-        tester.getTopLeft(row(choice)).dy,
-    ];
-    expect(tops[0], lessThan(tops[1]));
-    expect(tops[1], lessThan(tops[2]));
-    expect(find.text('Write a check-in'), findsOneWidget);
+    expect(
+      tester.getTopLeft(row(GoalCreateChoice.logToday)).dy,
+      lessThan(tester.getTopLeft(row(GoalCreateChoice.reflectToday)).dy),
+    );
+    // Writing has its own button on the goal bar.
+    expect(find.text('Write a check-in'), findsNothing);
     expect(find.text('Log today'), findsOneWidget);
     expect(find.text('Reflect on today'), findsOneWidget);
   });
@@ -71,15 +65,14 @@ void main() {
     });
   }
 
-  testWidgets('a goal with no habit and no day to judge offers the written '
-      'check-in alone; dismissed, the menu chooses nothing', (tester) async {
-    await open(tester, canReflect: false, canLogToday: false);
+  testWidgets('a goal with no habit offers reflecting alone; dismissed, the '
+      'menu chooses nothing', (tester) async {
+    await open(tester, canLogToday: false);
 
-    expect(row(GoalCreateChoice.writeCheckIn), findsOneWidget);
     expect(row(GoalCreateChoice.logToday), findsNothing);
-    expect(row(GoalCreateChoice.reflectToday), findsNothing);
+    expect(row(GoalCreateChoice.reflectToday), findsOneWidget);
 
-    Navigator.of(tester.element(row(GoalCreateChoice.writeCheckIn))).pop();
+    Navigator.of(tester.element(row(GoalCreateChoice.reflectToday))).pop();
     await tester.pumpAndSettle();
     expect(await chosen(), isNull);
   });

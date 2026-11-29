@@ -5442,10 +5442,6 @@
   "githubTrackPullRequests": "Pull request tracking",
   "githubTrackPullRequestsHint": "Adds a section for the pull requests that implement this task.",
   "githubUnlinkPullRequest": "Unlink pull request",
-  "goalAddAction": "Add",
-  "@goalAddAction": {
-    "description": "Goal page bar: opens the + menu."
-  },
   "goalAddMenuTitle": "Add to this goal",
   "@goalAddMenuTitle": {
     "description": "Goal page: title of the + menu and the + button's accessible name."
@@ -5631,10 +5627,6 @@
   "goalCheckInKindNote": "Note",
   "goalCheckInKindReflection": "Daily reflection",
   "goalCheckInKindVoice": "Voice check-in",
-  "goalCheckInMicrophoneDeniedBody": "Turn it on for Lotti in system settings, then tap Speak. Nothing was recorded.",
-  "@goalCheckInMicrophoneDeniedBody": {
-    "description": "Goal check-in sheet: the microphone was refused; names the Speak button."
-  },
   "goalCheckInMinutes": "{count} min",
   "@goalCheckInMinutes": {
     "description": "A goal check-in's time spent, in whole minutes.",
@@ -5650,10 +5642,6 @@
     "description": "Body of the goal check-in sheet's callout when another recording is already running elsewhere in the app. Sits under the title 'A recording is already running'."
   },
   "goalCheckInSave": "Save check-in",
-  "goalCheckInSaved": "Check-in saved",
-  "@goalCheckInSaved": {
-    "description": "Toast after a spoken goal check-in was saved."
-  },
   "goalCheckInsEmptyInvitation": "Tell your agent what is actually going on — thirty seconds, in your own words, whenever it is worth saying.",
   "goalCheckInSessionEdit": "Edit time",
   "@goalCheckInSessionEdit": {
@@ -5688,10 +5676,6 @@
   "goalCheckInsLoadFailed": "Your check-ins didn't load.",
   "@goalCheckInsLoadFailed": {
     "description": "A goal's check-in history could not be read."
-  },
-  "goalCheckInSpeakInstead": "Speak instead",
-  "@goalCheckInSpeakInstead": {
-    "description": "Goal check-in sheet, while typing: switches to recording."
   },
   "goalCheckInsSeeAll": "See all check-ins",
   "goalCheckInsTitle": "Check-ins",
@@ -5741,7 +5725,6 @@
   "@goalCheckInUnderAMinute": {
     "description": "A goal check-in that took only a few seconds."
   },
-  "goalCheckInWriteInstead": "Write instead",
   "goalCheckInWritePlaceholder": "What is going on?",
   "goalCoarseHealthBehind": "Behind",
   "@goalCoarseHealthBehind": {
@@ -5811,6 +5794,15 @@
   "goalCreateValidationMissing": "Give the goal a name and at least one criterion.",
   "@goalCreateValidationMissing": {
     "description": "Validation message on the goal creation form."
+  },
+  "goalDayCheckInCount": "{count, plural, =1{1 check-in} other{{count} check-ins}}",
+  "@goalDayCheckInCount": {
+    "description": "Under a day's heading in a goal's check-in history: how many check-ins that day holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "goalDaysToRecover": "{count, plural, =1{1 successful day needed to recover} other{{count} successful days needed to recover}}",
   "@goalDaysToRecover": {
@@ -6463,6 +6455,10 @@
   "goalProgressToday": "today",
   "goalQuestionBannerCta": "Answer in chat",
   "goalQuestionBannerHeadline": "Your agent has a question",
+  "goalQuestionDismiss": "Dismiss the question",
+  "@goalQuestionDismiss": {
+    "description": "Tooltip of the close button on the agent's question bubble above a goal's action bar."
+  },
   "goalRecordOfferConflict": "You already logged this measurable on one of these days. Ask what should be kept before recording anything.",
   "goalRecordOfferDeselectRow": "Deselect row",
   "goalRecordOfferDismiss": "Dismiss",
@@ -6542,10 +6538,6 @@
   "goalsLoadFailed": "Your goals didn't load.",
   "@goalsLoadFailed": {
     "description": "Goals list: the first load of the goals failed."
-  },
-  "goalSpeak": "Speak",
-  "@goalSpeak": {
-    "description": "Goal page bar and check-in sheet: starts recording a check-in."
   },
   "goalTimelineRowLabel": "{kind}, {time}. {text}",
   "@goalTimelineRowLabel": {

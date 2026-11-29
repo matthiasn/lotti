@@ -35,7 +35,6 @@ import 'package:lotti/features/design_system/components/buttons/design_system_ic
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/navigation/resizable_divider.dart';
-import 'package:lotti/features/design_system/components/speak_add_action_bar.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -54,6 +53,7 @@ import 'package:lotti/features/goals/state/goal_timeline_rail_width_controller.d
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
+import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
 import 'package:lotti/features/goals/ui/goal_agent_lifetime_pills.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
@@ -75,7 +75,6 @@ import 'package:lotti/features/nudges/state/nudge_banner_providers.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_dock.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_exposure_tracker.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_widgets.dart';
-import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
@@ -262,22 +261,14 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     day: day,
   );
 
-  /// Opens the anytime check-in sheet: already recording from the bar's
-  /// *Speak*, with the text field up from the create menu, and at rest from
-  /// a banner — which must not turn the mic on for the user.
-  void _openCheckInComposer({
-    required String goalTitle,
-    required GoalCheckInStart start,
-    String? categoryId,
-    String? preparedLine,
-  }) {
+  /// Opens the writing sheet for a check-in. Speaking needs no sheet: the
+  /// bar records in place.
+  void _openCheckInComposer({required String goalTitle, String? categoryId}) {
     GoalCheckInComposer.show(
       context,
       agentId: agentId,
       goalTitle: goalTitle,
-      start: start,
       categoryId: categoryId,
-      preparedLine: preparedLine,
     );
   }
 
@@ -288,7 +279,6 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     required GoalSpecVersionEntity? spec,
     required GoalProgressView? progress,
     required List<GoalAssessmentRecord> assessments,
-    required VoidCallback writeCheckIn,
   }) async {
     final choice = await showGoalCreateMenu(
       context: context,
@@ -297,8 +287,6 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     );
     if (choice == null || !mounted) return;
     switch (choice) {
-      case GoalCreateChoice.writeCheckIn:
-        writeCheckIn();
       case GoalCreateChoice.logToday:
         _logToday(progress!);
       case GoalCreateChoice.reflectToday:
@@ -557,14 +545,11 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
 
     // Watched, not read at tap time: an unwatched lookup is still loading.
     final goalCategoryId = ref.watch(goalCategoryIdProvider(agentId)).value;
-    void openComposer([GoalCheckInStart start = GoalCheckInStart.idle]) =>
-        _openCheckInComposer(
-          goalTitle: goalTitle,
-          start: start,
-          // The goal row's category, so a check-in is filed with its goal.
-          categoryId: goalCategoryId,
-          preparedLine: latestReport?.tldr,
-        );
+    void openComposer() => _openCheckInComposer(
+      goalTitle: goalTitle,
+      // The goal row's category, so a check-in is filed with its goal.
+      categoryId: goalCategoryId,
+    );
 
     Widget checkInsCard({int? maxBeats}) => GoalCheckInsSection(
       agentId: agentId,
@@ -604,32 +589,25 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     final desktop = isDesktopLayout(context);
     final chatAvailable = isActive;
 
-    // The page's one capture control, docked in thumb reach as the person
-    // page's is: Speak opens the check-in already listening, + holds the
-    // rest. A dormant goal takes nothing new, so it has no bar.
+    // The page's capture controls, docked in thumb reach as on a task's,
+    // an event's and a project's page. A dormant goal takes nothing new, so
+    // it has no bar.
+    final canReflect = spec != null && progress != null;
+    final canLogToday = progress != null && progress.habits.isNotEmpty;
     final bar = !isActive
         ? null
-        : DesignSystemSpeakAddBar(
-            speakKey: const ValueKey('goal-action-speak'),
-            addKey: const ValueKey('goal-action-add'),
-            speakLabel: context.messages.goalSpeak,
-            addLabel: context.messages.goalAddAction,
-            addSemanticLabel: context.messages.goalAddMenuTitle,
-            // A sheet dismissed mid-take leaves the take running; the pill
-            // says so, and tapping it goes back to that take.
-            recordingLabel: switch (ref.watch(goalEntryIdProvider(agentId))) {
-              final goalEntryId?
-                  when ref.watch(subjectTakeLiveProvider(goalEntryId)) =>
-                context.messages.checkInStatusRecording,
-              _ => null,
-            },
-            onSpeak: () => openComposer(GoalCheckInStart.speaking),
-            onAdd: () => _addToGoal(
-              spec: spec,
-              progress: progress,
-              assessments: assessments,
-              writeCheckIn: () => openComposer(GoalCheckInStart.writing),
-            ),
+        : GoalActionBar(
+            agentId: agentId,
+            route: goalDetailPath(agentId),
+            onWrite: openComposer,
+            onAdd: canReflect || canLogToday
+                ? () => _addToGoal(
+                    spec: spec,
+                    progress: progress,
+                    assessments: assessments,
+                  )
+                : null,
+            categoryId: goalCategoryId,
           );
     // The dashboard column with the bar docked under it: its own Scaffold,
     // so beside a rail the bar sits on the column it adds to and never

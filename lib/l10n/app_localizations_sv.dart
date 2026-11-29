@@ -8333,9 +8333,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get githubUnlinkPullRequest => 'Koppla bort pull request';
 
   @override
-  String get goalAddAction => 'Lägg till';
-
-  @override
   String get goalAddMenuTitle => 'Lägg till i det här målet';
 
   @override
@@ -8545,10 +8542,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalCheckInKindVoice => 'Röstavstämning';
 
   @override
-  String get goalCheckInMicrophoneDeniedBody =>
-      'Slå på den för Lotti i systeminställningarna och tryck sedan på Prata. Inget spelades in.';
-
-  @override
   String goalCheckInMinutes(int count) {
     return '$count min';
   }
@@ -8563,9 +8556,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalCheckInSave => 'Spara avstämning';
-
-  @override
-  String get goalCheckInSaved => 'Avstämning sparad';
 
   @override
   String get goalCheckInsEmptyInvitation =>
@@ -8592,9 +8582,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalCheckInsLoadFailed => 'Dina avstämningar kunde inte laddas.';
-
-  @override
-  String get goalCheckInSpeakInstead => 'Prata i stället';
 
   @override
   String get goalCheckInsSeeAll => 'Visa alla avstämningar';
@@ -8633,9 +8620,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalCheckInUnderAMinute => '< 1 min';
-
-  @override
-  String get goalCheckInWriteInstead => 'Skriv i stället';
 
   @override
   String get goalCheckInWritePlaceholder => 'Vad pågår?';
@@ -8698,6 +8682,17 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get goalCreateValidationMissing =>
       'Ge målet ett namn och minst ett kriterium.';
+
+  @override
+  String goalDayCheckInCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avstämningar',
+      one: '1 avstämning',
+    );
+    return '$_temp0';
+  }
 
   @override
   String goalDaysToRecover(int count) {
@@ -9387,6 +9382,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalQuestionBannerHeadline => 'Din agent har en fråga';
 
   @override
+  String get goalQuestionDismiss => 'Stäng frågan';
+
+  @override
   String get goalRecordOfferConflict =>
       'Du har redan loggat detta mätbara en av dessa dagar. Fråga vad som ska sparas innan du spelar in något.';
 
@@ -9480,9 +9478,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalsLoadFailed => 'Dina mål kunde inte laddas.';
-
-  @override
-  String get goalSpeak => 'Prata';
 
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {

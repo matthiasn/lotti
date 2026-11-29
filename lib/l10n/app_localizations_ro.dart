@@ -8460,9 +8460,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get githubUnlinkPullRequest => 'Dezlegați pull request-ul';
 
   @override
-  String get goalAddAction => 'Adăugați';
-
-  @override
   String get goalAddMenuTitle => 'Adăugați la acest obiectiv';
 
   @override
@@ -8674,10 +8671,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalCheckInKindVoice => 'Raportare vocală';
 
   @override
-  String get goalCheckInMicrophoneDeniedBody =>
-      'Activați-l pentru Lotti în setările de sistem, apoi atingeți Vorbiți. Nu s-a înregistrat nimic.';
-
-  @override
   String goalCheckInMinutes(int count) {
     return '$count min';
   }
@@ -8691,9 +8684,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalCheckInSave => 'Salvați raportarea';
-
-  @override
-  String get goalCheckInSaved => 'Raportare salvată';
 
   @override
   String get goalCheckInsEmptyInvitation =>
@@ -8721,9 +8711,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get goalCheckInsLoadFailed =>
       'Raportările dumneavoastră nu s-au încărcat.';
-
-  @override
-  String get goalCheckInSpeakInstead => 'Vorbiți în schimb';
 
   @override
   String get goalCheckInsSeeAll => 'Vedeți toate raportările';
@@ -8761,9 +8748,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalCheckInUnderAMinute => '< 1 min';
-
-  @override
-  String get goalCheckInWriteInstead => 'Scrieți în schimb';
 
   @override
   String get goalCheckInWritePlaceholder => 'Ce se întâmplă?';
@@ -8843,6 +8827,18 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get goalCreateValidationMissing =>
       'Dați obiectivului un nume și cel puțin un criteriu.';
+
+  @override
+  String goalDayCheckInCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de raportări',
+      few: '$count raportări',
+      one: '1 raportare',
+    );
+    return '$_temp0';
+  }
 
   @override
   String goalDaysToRecover(int count) {
@@ -9540,6 +9536,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Agentul dumneavoastră are o întrebare';
 
   @override
+  String get goalQuestionDismiss => 'Închideți întrebarea';
+
+  @override
   String get goalRecordOfferConflict =>
       'Ați înregistrat deja acest element măsurabil într-una dintre aceste zile. Întrebați ce ar trebui păstrat înainte de a înregistra ceva.';
 
@@ -9633,9 +9632,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalsLoadFailed => 'Obiectivele dumneavoastră nu s-au încărcat.';
-
-  @override
-  String get goalSpeak => 'Vorbiți';
 
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {

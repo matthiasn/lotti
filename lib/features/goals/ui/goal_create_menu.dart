@@ -5,16 +5,16 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the goal page's create menu can add.
-enum GoalCreateChoice { writeCheckIn, reflectToday, logToday }
+enum GoalCreateChoice { reflectToday, logToday }
 
 /// The goal page's create menu — the bar's **+**: everything that can be
-/// added to a goal besides speaking, each row a full phrase so none has to
-/// be decoded. A sheet on a phone and a dialog on a wide window, like the
+/// added to a goal besides speaking and writing, which have buttons of their
+/// own on the bar, each row a full phrase so none has to be decoded. A sheet on a phone and a dialog on a wide window, like the
 /// person page's and the app's other action menus.
 ///
 /// [canReflect] and [canLogToday] gate the rows that need something the
-/// goal may not have: a day to judge, a habit to tick off. Writing a
-/// check-in is always there.
+/// goal may not have: a day to judge, a habit to tick off. The bar offers
+/// the menu only when at least one of them holds.
 ///
 /// Returns the choice, or null when the menu was dismissed; the page runs
 /// the flow once the menu is gone, so no sheet ever stacks on this one.
@@ -37,13 +37,6 @@ Future<GoalCreateChoice?> showGoalCreateMenu({
           );
       return DsActionModalList(
         children: [
-          // The check-in first: saying what is going on is what the page is
-          // for, and this is the way to do it without the mic.
-          row(
-            GoalCreateChoice.writeCheckIn,
-            LottiIcons.edit,
-            messages.goalAddWriteCheckIn,
-          ),
           if (canLogToday)
             row(
               GoalCreateChoice.logToday,

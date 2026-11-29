@@ -14081,12 +14081,6 @@ abstract class AppLocalizations {
   /// **'Unlink pull request'**
   String get githubUnlinkPullRequest;
 
-  /// Goal page bar: opens the + menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get goalAddAction;
-
   /// Goal page: title of the + menu and the + button's accessible name.
   ///
   /// In en, this message translates to:
@@ -14405,12 +14399,6 @@ abstract class AppLocalizations {
   /// **'Voice check-in'**
   String get goalCheckInKindVoice;
 
-  /// Goal check-in sheet: the microphone was refused; names the Speak button.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn it on for Lotti in system settings, then tap Speak. Nothing was recorded.'**
-  String get goalCheckInMicrophoneDeniedBody;
-
   /// A goal check-in's time spent, in whole minutes.
   ///
   /// In en, this message translates to:
@@ -14434,12 +14422,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save check-in'**
   String get goalCheckInSave;
-
-  /// Toast after a spoken goal check-in was saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Check-in saved'**
-  String get goalCheckInSaved;
 
   /// No description provided for @goalCheckInsEmptyInvitation.
   ///
@@ -14482,12 +14464,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your check-ins didn\'t load.'**
   String get goalCheckInsLoadFailed;
-
-  /// Goal check-in sheet, while typing: switches to recording.
-  ///
-  /// In en, this message translates to:
-  /// **'Speak instead'**
-  String get goalCheckInSpeakInstead;
 
   /// No description provided for @goalCheckInsSeeAll.
   ///
@@ -14548,12 +14524,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'< 1 min'**
   String get goalCheckInUnderAMinute;
-
-  /// No description provided for @goalCheckInWriteInstead.
-  ///
-  /// In en, this message translates to:
-  /// **'Write instead'**
-  String get goalCheckInWriteInstead;
 
   /// No description provided for @goalCheckInWritePlaceholder.
   ///
@@ -14666,6 +14636,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Give the goal a name and at least one criterion.'**
   String get goalCreateValidationMissing;
+
+  /// Under a day's heading in a goal's check-in history: how many check-ins that day holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 check-in} other{{count} check-ins}}'**
+  String goalDayCheckInCount(int count);
 
   /// Rolling-window goal behind target: days-to-recovery (creditable days needed).
   ///
@@ -15702,6 +15678,12 @@ abstract class AppLocalizations {
   /// **'Your agent has a question'**
   String get goalQuestionBannerHeadline;
 
+  /// Tooltip of the close button on the agent's question bubble above a goal's action bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss the question'**
+  String get goalQuestionDismiss;
+
   /// No description provided for @goalRecordOfferConflict.
   ///
   /// In en, this message translates to:
@@ -15833,12 +15815,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your goals didn\'t load.'**
   String get goalsLoadFailed;
-
-  /// Goal page bar and check-in sheet: starts recording a check-in.
-  ///
-  /// In en, this message translates to:
-  /// **'Speak'**
-  String get goalSpeak;
 
   /// Screen-reader label of one goal check-in row: its kind, its time and what was said.
   ///

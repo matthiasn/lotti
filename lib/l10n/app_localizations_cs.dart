@@ -8424,9 +8424,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get githubUnlinkPullRequest => 'Odpojit pull request';
 
   @override
-  String get goalAddAction => 'Přidat';
-
-  @override
   String get goalAddMenuTitle => 'Přidat k tomuto cíli';
 
   @override
@@ -8637,10 +8634,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalCheckInKindVoice => 'Hlasové hlášení';
 
   @override
-  String get goalCheckInMicrophoneDeniedBody =>
-      'Zapni ho pro Lotti v nastavení systému a pak klepni na Mluvit. Nic se nenahrálo.';
-
-  @override
   String goalCheckInMinutes(int count) {
     return '$count min';
   }
@@ -8655,9 +8648,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalCheckInSave => 'Uložit hlášení';
-
-  @override
-  String get goalCheckInSaved => 'Hlášení uloženo';
 
   @override
   String get goalCheckInsEmptyInvitation =>
@@ -8684,9 +8674,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalCheckInsLoadFailed => 'Tvoje hlášení se nenačetla.';
-
-  @override
-  String get goalCheckInSpeakInstead => 'Mluvit místo toho';
 
   @override
   String get goalCheckInsSeeAll => 'Zobrazit všechna hlášení';
@@ -8725,9 +8712,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalCheckInUnderAMinute => '< 1 min';
-
-  @override
-  String get goalCheckInWriteInstead => 'Napsat místo toho';
 
   @override
   String get goalCheckInWritePlaceholder => 'Co se děje?';
@@ -8791,6 +8775,17 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get goalCreateValidationMissing =>
       'Pojmenuj cíl a zadej alespoň jedno kritérium.';
+
+  @override
+  String goalDayCheckInCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hlášení',
+      one: '1 hlášení',
+    );
+    return '$_temp0';
+  }
 
   @override
   String goalDaysToRecover(int count) {
@@ -9488,6 +9483,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalQuestionBannerHeadline => 'Tvůj agent má otázku';
 
   @override
+  String get goalQuestionDismiss => 'Zavřít otázku';
+
+  @override
   String get goalRecordOfferConflict =>
       'V jeden z těchto dnů už máš tuto veličinu zaznamenanou. Než něco uložíš, ujasni si, který záznam se má zachovat.';
 
@@ -9580,9 +9578,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalsLoadFailed => 'Tvoje cíle se nenačetly.';
-
-  @override
-  String get goalSpeak => 'Mluvit';
 
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {

@@ -2,8 +2,8 @@
 /// its hero "Agent's read" card: a goal at risk with a stale report, at phone
 /// and desktop widths, dark and light, with the companion on and off — a
 /// journaling goal whose structured report answers what the user said, that
-/// goal's full check-in history, and the page while a check-in take is still
-/// running behind it.
+/// goal's full check-in history, and the page while a check-in records in its
+/// bar, the agent's open question riding above it.
 ///
 /// PNGs are written to `LOTTI_SCREENSHOT_DIR`, or
 /// `screenshots/goal_agent_detail` when only `LOTTI_CAPTURE_SCREENSHOTS=true`
@@ -31,6 +31,7 @@ import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
@@ -197,6 +198,15 @@ final _journalCheckIns = <GoalTimelineItem>[
   ),
 ];
 
+/// The goal's page is the one on screen, so its bar holds the take.
+MockNavService _goalPageNav() {
+  final nav = MockNavService();
+  final active = ValueNotifier<String>('/goals/details/$_agentId');
+  when(() => nav.activeRoute).thenAnswer((_) => active.value);
+  when(() => nav.activeRouteChanges).thenReturn(active);
+  return nav;
+}
+
 Future<void> _capture(
   WidgetTester tester, {
   required ScreenshotDevice device,
@@ -336,13 +346,26 @@ Future<void> _capture(
             goalCheckInsLoadProvider(
               _agentId,
             ).overrideWithValue(GoalCheckInsLoad.settled),
-            // A check-in sheet dismissed mid-take: the take runs on.
-            if (takeRunning) ...[
-              goalEntryIdProvider(_agentId).overrideWithValue('goal-row-1'),
-              audioRecorderControllerProvider.overrideWith(
-                () => FakeAudioRecorderController(runningFor: 'goal-row-1'),
+            // The agent asked something after the last check-in: it rides
+            // the bar until the user answers.
+            goalOpenQuestionProvider(_agentId).overrideWithValue(
+              journal
+                  ? null
+                  : AgentChatMessage(
+                      id: 'question-1',
+                      role: AgentChatRole.agent,
+                      text: 'What got in the way of Thursday’s session?',
+                      createdAt: DateTime(2026, 8, 16, 7),
+                    ),
+            ),
+            goalEntryIdProvider(_agentId).overrideWithValue('goal-row-1'),
+            // At rest, or a check-in recording in the bar's own row.
+            audioRecorderControllerProvider.overrideWith(
+              () => FakeAudioRecorderController(
+                runningFor: takeRunning ? 'goal-row-1' : null,
               ),
-            ],
+            ),
+            navServiceProvider.overrideWithValue(_goalPageNav()),
           ],
         ),
       ),
@@ -350,7 +373,7 @@ Future<void> _capture(
     // She never settles: pump frames by hand.
     await settleFrames(tester, 20);
     if (takeRunning) {
-      // The recorder exists once something has opened it, as the sheet did.
+      // The recorder exists once something has opened it, as the mic did.
       ProviderScope.containerOf(
         tester.element(find.byType(GoalAgentDetailPage)),
       ).read(audioRecorderControllerProvider);
