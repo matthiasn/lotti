@@ -343,7 +343,13 @@ page survives a tap on its own tab and keeps the bottom bar docked underneath
 it. Its back chevron is live only because the back controls ask first:
 `BackWidget` and `TaskDetailDesktopLeading` pop a page `isPushedPage` reports
 — a `PageRoute` that is not a Beamer `Page` and not its navigator's first
-route — and beam back otherwise.
+route — and beam back otherwise. `BackWidget` makes one more exception: a
+Beamer page that names its own back target (`BeamPage.popToNamed`, as
+`/events/:eventId/entries/:entryId` names its event and the habits and
+settings pages name their parents) is popped too (`popsToNamedTarget`), so
+Beamer's `popToNamed` trims the history to that target. A beam back would
+walk the history instead, and after a restart that holds only the tab's root
+and the page: the entry's back would skip its event.
 
 The notification bell was the case that proved it. Its task rows went through
 `openLinkedTaskDetail`, whose mobile branch is exactly that push, and a task
