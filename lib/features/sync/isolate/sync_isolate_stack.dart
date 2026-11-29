@@ -179,7 +179,6 @@ class SyncIsolateStack {
       settingsDb: settings,
       sessionManager: sessionManager,
       roomManager: roomManager,
-      activityGate: null,
       logging: logger,
       syncEventTrust: trust,
       attachmentIndex: index,
@@ -404,6 +403,9 @@ class SyncIsolateStack {
         return service.inboundQueue.resurrectAll();
       case SyncIsolateJournalChanged():
         await service.inboundQueue.resurrectByReason('missingBase');
+        return null;
+      case SyncIsolateApplyReported(:final diagnostics):
+        service.reportApplyDiagnostics(diagnostics);
         return null;
       case SyncIsolateRecoverDescriptor(:final roomId, :final eventId):
         return _descriptorRecovery.recover(roomId: roomId, eventId: eventId);

@@ -1,6 +1,6 @@
 part of 'queue_pipeline_coordinator.dart';
 
-/// Start / drain / stop lifecycle of [QueuePipelineCoordinator]. Extracted
+/// Start / stop lifecycle of [QueuePipelineCoordinator]. Extracted
 /// into a part-file extension to keep the coordinator under the size limit;
 /// the class keeps thin public delegators so mocks keep intercepting them.
 extension QueueLifecycle on QueuePipelineCoordinator {
@@ -92,7 +92,6 @@ extension QueueLifecycle on QueuePipelineCoordinator {
         },
       );
       _bridge.start();
-      await _worker?.start();
       // An event this build could not decode before may decode now —
       // the app was updated since it arrived — so each start gives the
       // skipped ones another pass. The resurrection cap bounds an event
@@ -122,13 +121,11 @@ extension QueueLifecycle on QueuePipelineCoordinator {
           subDomain: '$_logSub.readmitUntrusted',
         );
       }
-      // Signal-driven resurrection of abandoned ledger rows. These
-      // subscriptions convert out-of-band events (attachment JSON
-      // landed, journal-db entry updated) into `resurrect*` calls so
-      // a row that was retired by the worker's retry cap becomes
-      // drainable again the instant its blocking dependency is
-      // available — no polling, no user action required for the
-      // common cases.
+      // Signal-driven resurrection of abandoned ledger rows: an attachment
+      // JSON landing becomes a `resurrect*` call so a row retired by the
+      // apply loop's retry cap becomes drainable again the instant its
+      // blocking dependency is available. Journal writes arrive from the
+      // UI isolate as `SyncIsolateJournalChanged` instead (ADR 0142).
       _attachmentPathSub = _attachmentIndex?.pathRecorded.listen(
         _onAttachmentPathRecorded,
         onError: (Object error, StackTrace stackTrace) {
@@ -137,28 +134,6 @@ extension QueueLifecycle on QueuePipelineCoordinator {
             error,
             stackTrace: stackTrace,
             subDomain: '$_logSub.pathRecorded',
-          );
-        },
-      );
-      _journalUpdateSub = _updateNotifications?.updateStream.listen(
-        (_) async {
-          try {
-            await _queue.resurrectByReason('missingBase');
-          } catch (error, stackTrace) {
-            _logging.error(
-              LogDomain.sync,
-              error,
-              stackTrace: stackTrace,
-              subDomain: '$_logSub.resurrectByReason',
-            );
-          }
-        },
-        onError: (Object error, StackTrace stackTrace) {
-          _logging.error(
-            LogDomain.sync,
-            error,
-            stackTrace: stackTrace,
-            subDomain: '$_logSub.journalUpdates',
           );
         },
       );
@@ -193,8 +168,8 @@ extension QueueLifecycle on QueuePipelineCoordinator {
       _pendingPathResurrections.clear();
       // Wait for any flush already in flight before tearing the
       // queue down further — `resurrectByPaths` opens a writer
-      // transaction and we must not race it against `_queue` /
-      // `_worker` disposal on the error path.
+      // transaction and we must not race it against `_queue` disposal on
+      // the error path.
       final pendingFlush = _attachmentPathFlushInFlight;
       _attachmentPathFlushInFlight = null;
       if (pendingFlush != null) {
@@ -204,11 +179,9 @@ extension QueueLifecycle on QueuePipelineCoordinator {
           // Already logged on the flush side.
         }
       }
-      await _journalUpdateSub?.cancel();
-      _journalUpdateSub = null;
-      // A complete response may already be admitting payloads while worker
-      // startup fails. Drain those writes after cancelling producers and
-      // before stopping the worker/bridge, just as normal shutdown does.
+      // A complete response may already be admitting payloads while startup
+      // fails. Drain those writes after cancelling producers and before
+      // stopping the bridge, just as normal shutdown does.
       try {
         await Future.wait(_inFlightEnqueues.toList());
       } catch (admissionError, admissionStack) {
@@ -224,11 +197,6 @@ extension QueueLifecycle on QueuePipelineCoordinator {
       } catch (_) {
         // Already logged on the bridge side; no recovery available.
       }
-      try {
-        await _worker?.stop();
-      } catch (_) {
-        // Same: log-and-continue so unwind always completes.
-      }
       rethrow;
     }
 
@@ -239,95 +207,8 @@ extension QueueLifecycle on QueuePipelineCoordinator {
     );
   }
 
-  /// Implementation of [QueuePipelineCoordinator.drainUntilEmpty]; see [QueueLifecycle].
-  /// Drains the queue until every persisted row has applied (or has
-  /// been permanently skipped), or the [timeout] elapses.
-  ///
-  /// Unlike [InboundWorker.drainToCompletion], this sleeps through retry
-  /// leases: the F7 contract of
-  /// `stop(drainFirst: true)` is "don't strand rows on restart", so a
-  /// single ready-at-call-time pass is not enough. Rows with a future
-  /// `nextDueAt`/`leaseUntil` and rows the worker is currently looping
-  /// through a `noRoom` retry on survive a single `drainToCompletion()` —
-  /// this loop closes that gap by sleeping until the next ready timestamp
-  /// and re-peeking until the queue is empty or time runs out.
-  Future<void> drainUntilEmptyImpl({Duration? timeout}) async {
-    final worker = _worker;
-    if (worker == null) {
-      // Producer-only: the UI isolate drains what this coordinator admits,
-      // on its own schedule; there is no apply loop here to wait for.
-      _logging.log(
-        LogDomain.sync,
-        'queue.coordinator.drainUntilEmpty.noApplyWorker',
-        subDomain: _logSub,
-      );
-      return;
-    }
-    final deadline = clock.now().add(
-      timeout ?? QueuePipelineCoordinator.drainUntilEmptyTimeout,
-    );
-    while (true) {
-      try {
-        await worker.drainToCompletion();
-      } catch (error, stackTrace) {
-        _logging.error(
-          LogDomain.sync,
-          error,
-          stackTrace: stackTrace,
-          subDomain: '$_logSub.drainUntilEmpty.drain',
-        );
-      }
-
-      final stats = await _queue.stats();
-      if (stats.total == 0) {
-        _logging.log(
-          LogDomain.sync,
-          'queue.coordinator.drainUntilEmpty.done',
-          subDomain: _logSub,
-        );
-        return;
-      }
-
-      final remaining = deadline.difference(clock.now());
-      if (!remaining.isNegative && remaining > Duration.zero) {
-        // Prefer the queue's own scheduling signal over a fixed poll.
-        final readyAtMs = await _queue.earliestReadyAt();
-        Duration wait;
-        if (readyAtMs == null) {
-          // The queue reports work but no scheduled ready time. Back off for
-          // a short tick rather than busy-looping.
-          wait = const Duration(milliseconds: 200);
-        } else {
-          final nowMs = clock.now().millisecondsSinceEpoch;
-          wait = Duration(milliseconds: math.max(0, readyAtMs - nowMs));
-        }
-        final capped = wait > remaining ? remaining : wait;
-        if (capped > Duration.zero) {
-          await Future<void>.delayed(capped);
-        }
-      }
-
-      if (!clock.now().isBefore(deadline)) {
-        _logging.log(
-          LogDomain.sync,
-          'queue.coordinator.drainUntilEmpty.timeout '
-          'remaining=${stats.total}',
-          subDomain: _logSub,
-        );
-        return;
-      }
-    }
-  }
-
   /// Implementation of [QueuePipelineCoordinator.stop]; see [QueueLifecycle].
   /// Stops every collaborator in the reverse order they were started.
-  /// If [drainFirst] is true (the flag-off flow), the coordinator waits
-  /// until the persisted queue is empty (bounded by
-  /// [drainUntilEmptyTimeout]) before tearing down — this closes the F7
-  /// data-loss hole the design review flagged. Unlike the legacy
-  /// "drain ready rows once" primitive, rows with future retry leases,
-  /// decryption-pending rows, and rows stuck in the noRoom loop are all
-  /// waited out up to the timeout.
   ///
   /// Every teardown step is wrapped in its own try/catch so a throw
   /// from one stage cannot orphan the stages that follow. `_started`
@@ -335,7 +216,7 @@ extension QueueLifecycle on QueuePipelineCoordinator {
   /// teardown leaves the coordinator in a state a caller can retry
   /// `stop()` against, rather than a half-dismantled one where the
   /// second `stop()` is a no-op.
-  Future<void> stopImpl({bool drainFirst = false}) async {
+  Future<void> stopImpl() async {
     if (!_started) return;
 
     Future<void> tryRun(
@@ -370,7 +251,7 @@ extension QueueLifecycle on QueuePipelineCoordinator {
         // drop the still-pending accumulator since the subscription is
         // gone. Any flush *already in flight* is awaited below so its
         // `resurrectByPaths` writer transaction settles before
-        // `_queue` / `_worker` disposal — otherwise teardown can race
+        // `_queue` disposal — otherwise teardown can race
         // a flush still mid-transaction and trip drift's "used after
         // close" guard.
         _attachmentPathFlushTimer?.cancel();
@@ -385,10 +266,6 @@ extension QueueLifecycle on QueuePipelineCoordinator {
           () async => pendingPathFlush,
         );
       }
-      await tryRun('journalUpdateSub', () async {
-        await _journalUpdateSub?.cancel();
-        _journalUpdateSub = null;
-      });
       // Wait for fire-and-forget enqueues spawned from the now-
       // cancelled subscription before we tear the queue down.
       if (_inFlightEnqueues.isNotEmpty) {
@@ -404,11 +281,6 @@ extension QueueLifecycle on QueuePipelineCoordinator {
         await tryRun('gapRecovery', () async => gapRecovery);
       }
 
-      if (drainFirst) {
-        await tryRun('drain', drainUntilEmpty);
-      }
-
-      await tryRun('worker', () async => _worker?.stop());
       await tryRun('queue', _queue.dispose);
     } finally {
       _started = false;
@@ -416,7 +288,7 @@ extension QueueLifecycle on QueuePipelineCoordinator {
 
     _logging.log(
       LogDomain.sync,
-      'queue.coordinator.stopped drainFirst=$drainFirst',
+      'queue.coordinator.stopped',
       subDomain: _logSub,
     );
   }

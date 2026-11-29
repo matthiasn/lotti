@@ -15,9 +15,8 @@ import 'package:lotti/services/domain_logging.dart';
 /// Encryption + diagnostics façade for the queue pipeline.
 ///
 /// Live ingestion is owned by `QueuePipelineCoordinator`. This consumer
-/// handles startup state (un-partials the sync room, seeds the
-/// `SyncEventProcessor` with the last-read timestamp so old backfill
-/// requests get skipped), keeps the `sync.limited` Phase-0 diagnostic
+/// handles startup state (un-partials the sync room, logs the last-read
+/// marker), keeps the `sync.limited` Phase-0 diagnostic
 /// attached via `MatrixStreamSignalBinder`, and surfaces metrics for the
 /// Matrix Stats UI.
 class MatrixStreamConsumer implements SyncPipeline {
@@ -26,7 +25,6 @@ class MatrixStreamConsumer implements SyncPipeline {
     required this._roomManager,
     required this._loggingService,
     required this._settingsDb,
-    this._eventProcessor,
     MetricsCounters? metricsCounters,
     bool collectMetrics = false,
   }) : _metrics = metricsCounters ?? MetricsCounters(collect: collectMetrics) {
@@ -50,10 +48,6 @@ class MatrixStreamConsumer implements SyncPipeline {
   final SyncRoomManager _roomManager;
   final DomainLogger _loggingService;
   final SyncKeyValueStore _settingsDb;
-
-  /// The apply step whose startup timestamp the last-read marker seeds;
-  /// null in the sync isolate, which runs no apply step (ADR 0142).
-  final SyncEventProcessor? _eventProcessor;
   final MetricsCounters _metrics;
 
   late final MatrixStreamProcessor _processor;
@@ -71,7 +65,6 @@ class MatrixStreamConsumer implements SyncPipeline {
     ]);
     final lastEventId = results[0];
     final lastTs = results[1] as num?;
-    _eventProcessor?.startupTimestamp = lastTs;
     _loggingService.log(
       LogDomain.sync,
       _withInstance(

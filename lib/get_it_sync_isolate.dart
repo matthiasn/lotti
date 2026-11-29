@@ -97,7 +97,7 @@ Future<_SyncCore> _composeIsolateSyncCore({
     attachmentIndex: attachmentIndex,
     descriptorRecovery: IsolateDescriptorRecovery(syncService),
     attachmentFetcher: IsolateAttachmentFetcher(syncService),
-  );
+  )..applyObserver = syncService.reportApplyDiagnostics;
 
   final applyLoop = IsolateApplyLoop(
     host: host,

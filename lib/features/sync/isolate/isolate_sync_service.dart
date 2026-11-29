@@ -13,6 +13,8 @@ import 'package:lotti/features/sync/matrix/consts.dart';
 import 'package:lotti/features/sync/matrix/pipeline/attachment_index.dart';
 import 'package:lotti/features/sync/matrix/pipeline/sync_metrics.dart';
 import 'package:lotti/features/sync/matrix/stats.dart';
+import 'package:lotti/features/sync/matrix/sync_event_processor.dart'
+    show SyncApplyDiagnostics;
 import 'package:lotti/features/sync/model/sync_message_too_large_exception.dart';
 import 'package:lotti/features/sync/models/sync_device_info.dart';
 import 'package:lotti/features/sync/models/sync_login_state.dart';
@@ -559,6 +561,12 @@ class IsolateSyncService implements SyncService {
 
   /// The UI isolate wrote the journal: rows waiting for a base may apply.
   Future<void> journalChanged() => _notify(const SyncIsolateJournalChanged());
+
+  /// The apply step's observer: relays one outcome to the worker, whose
+  /// pipeline keeps the DB-apply counters the Matrix Stats panel shows.
+  /// Fire-and-forget — the apply path never waits on diagnostics.
+  void reportApplyDiagnostics(SyncApplyDiagnostics diagnostics) =>
+      unawaited(_notify(SyncIsolateApplyReported(diagnostics)));
 }
 
 /// The producer side of the pipeline over the proxy.

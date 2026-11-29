@@ -227,6 +227,15 @@ final class SyncIsolateJournalChanged extends SyncIsolateCommand {
   const SyncIsolateJournalChanged();
 }
 
+/// The UI isolate's apply step finished one entry: [diagnostics] feeds the
+/// worker pipeline's DB-apply counters, which the Matrix Stats panel reads.
+/// Answered with `null`.
+final class SyncIsolateApplyReported extends SyncIsolateCommand {
+  const SyncIsolateApplyReported(this.diagnostics);
+
+  final SyncApplyDiagnostics diagnostics;
+}
+
 /// Recovers a descriptor the apply step's index lost, by event id, vetted by
 /// the worker's trust gate. Answered with `AttachmentDescriptor?`.
 final class SyncIsolateRecoverDescriptor extends SyncIsolateCommand {
