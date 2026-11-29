@@ -422,7 +422,7 @@ Each delegate routes into one `BeamLocation` under
 | `CalendarLocation` | `/calendar`, `/calendar/time`, `/calendar/refine/:date`, `/calendar/shutdown/:date` |
 | `ProjectsLocation` | `/projects`, `/projects/:projectId` |
 | `DashboardsLocation` | `/dashboards`, `/dashboards/impact`, `/dashboards/:dashboardId` |
-| `EventsLocation` | `/events`, `/events/:eventId` |
+| `EventsLocation` | `/events`, `/events/:eventId`, `/events/:eventId/entries/:entryId` (an entry opened from the event's timeline, stacked over it) |
 | `GoalsLocation` | `/goals`, `/goals/create`, `/goals/details/:agentId[/chat\|/edit]` |
 | `HabitsLocation` | `/habits` |
 | `SettingsLocation` | the deepest tree in the app — `/settings` plus AI, agents, sync, advanced and entity-definition subtrees |

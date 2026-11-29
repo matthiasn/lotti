@@ -702,8 +702,10 @@ void main() {
   group('a take for this task', () {
     testWidgets(
       'the mic leaves the actions: it is the round Stop at the end of the '
-      'recording row under them, the time beside it',
+      'recording row, under them on a phone, the time beside it',
       (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
         await pumpBar(
           tester,
           recorderState: _recordingRecorderState(linkedId: testTask.meta.id),
@@ -732,6 +734,21 @@ void main() {
       },
     );
 
+    testWidgets("on a desktop bar the recording row shares the actions' "
+        'line', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpBar(
+        tester,
+        recorderState: _recordingRecorderState(linkedId: testTask.meta.id),
+      );
+
+      final band = tester.getRect(find.byKey(ActionBarRecording.bandKey));
+      final more = tester.getRect(find.byKey(TaskActionBar.moreKey));
+      expect(band.left, greaterThan(more.right));
+      expect(band.center.dy, moreOrLessEquals(more.center.dy, epsilon: 1));
+    });
+
     testWidgets("another subject's take leaves the mic in place and shows "
         'no row', (tester) async {
       await pumpBar(
@@ -742,9 +759,10 @@ void main() {
       expect(find.byKey(ActionBarRecording.bandKey), findsNothing);
     });
 
-    testWidgets('the bottom slot sits between the actions and the row', (
-      tester,
-    ) async {
+    testWidgets('on a phone the bottom slot sits between the actions and '
+        'the row', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       const slot = Key('bottom-slot');
       await pumpBar(
         tester,

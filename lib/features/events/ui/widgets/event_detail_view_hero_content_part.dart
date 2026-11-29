@@ -74,7 +74,6 @@ class _HeroSliver extends StatelessWidget {
                   onTapDateTime: onTapDateTime,
                   onSetRating: onSetRating,
                   onAddCover: onAddCover,
-                  onChangeCover: onChangeCover,
                 ),
               ),
             ),
@@ -97,7 +96,6 @@ class _HeroContent extends StatelessWidget {
     this.onTapDateTime,
     this.onSetRating,
     this.onAddCover,
-    this.onChangeCover,
   });
 
   final EventCardData card;
@@ -117,7 +115,6 @@ class _HeroContent extends StatelessWidget {
   final VoidCallback? onTapDateTime;
   final ValueChanged<double>? onSetRating;
   final VoidCallback? onAddCover;
-  final VoidCallback? onChangeCover;
 
   @override
   Widget build(BuildContext context) {
@@ -139,23 +136,13 @@ class _HeroContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // One slot for the cover affordance: add a photo while there is none,
-        // or pick one while the photo behind this hero is only the newest —
-        // the default that would move with the next photo added.
+        // The cover affordance shows only while there is no cover; once one
+        // is set, changing it lives in the overflow menu.
         if (card.coverImage == null && onAddCover != null) ...[
           _CoverActionButton(
             icon: LottiIcons.addPhoto,
             label: context.messages.eventsAddCoverPhoto,
             onTap: onAddCover!,
-          ),
-          SizedBox(height: tokens.spacing.step3),
-        ] else if (card.coverImage != null &&
-            !card.coverChosen &&
-            onChangeCover != null) ...[
-          _CoverActionButton(
-            icon: LottiIcons.image,
-            label: context.messages.coverArtChipSet,
-            onTap: onChangeCover!,
           ),
           SizedBox(height: tokens.spacing.step3),
         ],
@@ -268,10 +255,9 @@ extension on _HeroContent {
   }
 }
 
-/// A labelled ghost button over the hero inviting a cover photo, shown while the
-/// The hero's one cover affordance, in the "Add cover photo" pill's shape:
-/// a glyph and a word on a dark pill, over the photo or the tinted gradient.
-/// Which action it carries follows the cover's state (none / default).
+/// The hero's one cover affordance, the "Add cover photo" pill: a glyph and
+/// a word on a dark pill over the tinted gradient, shown while the event has
+/// no cover.
 class _CoverActionButton extends StatelessWidget {
   const _CoverActionButton({
     required this.icon,

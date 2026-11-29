@@ -140,8 +140,7 @@ EventTaskRef? eventTaskRefFor(JournalEntity entity, {String? dueLabel}) {
 /// image resolution is injected via [imageProviderFor].
 ///
 /// - **Cover**: the linked image whose id matches the event's `coverArtId`
-///   (the chosen cover — `card.coverChosen`, and that photo's
-///   [EventPhoto.isCover]), else the newest linked photo as an unmarked
+///   (the chosen cover — that photo's [EventPhoto.isCover]), else the newest linked photo as an unmarked
 ///   default, else none.
 /// - **Timeline**: linked photos/notes/audio, oldest first; a photo captioned
 ///   by [imageSummaryFor] when it answers, else by its note.
@@ -189,7 +188,6 @@ EventDetailData eventDetailDataFromEntities({
     categoryName: categoryName,
     fallbackTitle: fallbackTitle,
     coverImage: cover == null ? null : imageProviderFor(cover),
-    coverChosen: chosenCoverId != null,
   );
 
   // Sort the linked entries once; the timeline, photo gallery and AI summary
@@ -288,7 +286,6 @@ EventCardData eventCardDataFromEvent(
   required String fallbackTitle,
   String? categoryName,
   ImageProvider? coverImage,
-  bool coverChosen = false,
   int photoCount = 0,
   int taskCount = 0,
 }) {
@@ -305,7 +302,6 @@ EventCardData eventCardDataFromEvent(
     categoryColor: categoryColor,
     coverImage: coverImage,
     coverCropX: event.data.coverArtCropX,
-    coverChosen: coverChosen,
     summary: (note != null && note.isNotEmpty) ? note : null,
     photoCount: photoCount,
     taskCount: taskCount,

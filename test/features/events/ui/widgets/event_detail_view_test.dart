@@ -747,60 +747,24 @@ void main() {
       expect(deletes, 1);
     });
 
-    // Until a cover is chosen, the hero photo is only the newest one and
-    // would move with the next photo added; the chip says so and opens the
-    // same picker the overflow menu does.
-    testWidgets('offers Set cover on the hero only while the cover is the '
-        'automatic default', (tester) async {
-      var picks = 0;
+    // Once there is a cover — chosen or the newest-photo default — the hero
+    // carries no cover chip: changing it lives in the overflow menu only.
+    testWidgets('the hero offers no Set cover chip once a cover is set', (
+      tester,
+    ) async {
       await pumpEventScreen(
         tester,
         EventDetailView(
           data: buildEventDetailData(
             card: buildEventCardData(coverImage: testImage()),
           ),
-          onChangeCover: () => picks++,
-        ),
-        size: _tallMobile,
-      );
-      await tester.tap(find.text('Set cover'));
-      expect(picks, 1);
-
-      // Chosen: the chip is gone, the menu item remains.
-      await pumpEventScreen(
-        tester,
-        EventDetailView(
-          data: buildEventDetailData(
-            card: buildEventCardData(
-              coverImage: testImage(),
-              coverChosen: true,
-            ),
-          ),
-          onChangeCover: () => picks++,
+          onAddCover: () {},
+          onChangeCover: () {},
         ),
         size: _tallMobile,
       );
       expect(find.text('Set cover'), findsNothing);
-
-      // No cover at all: "Add cover photo" is the affordance, not this.
-      await pumpEventScreen(
-        tester,
-        EventDetailView(data: _emptyData(), onChangeCover: () => picks++),
-        size: _tallMobile,
-      );
-      expect(find.text('Set cover'), findsNothing);
-
-      // Read-only view: nothing to open.
-      await pumpEventScreen(
-        tester,
-        EventDetailView(
-          data: buildEventDetailData(
-            card: buildEventCardData(coverImage: testImage()),
-          ),
-        ),
-        size: _tallMobile,
-      );
-      expect(find.text('Set cover'), findsNothing);
+      expect(find.text('Add cover photo'), findsNothing);
     });
 
     testWidgets('the photo grid receives the set-cover handler', (

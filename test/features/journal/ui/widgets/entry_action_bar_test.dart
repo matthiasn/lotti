@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/goal_criterion.dart';
+import 'package:lotti/classes/goal_data.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
@@ -8,7 +11,9 @@ import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_action_bar.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -40,6 +45,8 @@ final JournalEntry _entry = testTextEntry.copyWith(
 
 void main() {
   late MockEntryCreationService creationService;
+  late MockNavService navService;
+  late ValueNotifier<String> activeRoute;
 
   setUpAll(() {
     registerFallbackValue(_FakeBuildContext());
@@ -47,6 +54,12 @@ void main() {
 
   setUp(() async {
     creationService = MockEntryCreationService();
+    // The entry's own page is the one on screen, so the bar is its home.
+    navService = MockNavService();
+    activeRoute = ValueNotifier<String>('/journal/${_entry.meta.id}');
+    addTearDown(activeRoute.dispose);
+    when(() => navService.activeRoute).thenAnswer((_) => activeRoute.value);
+    when(() => navService.activeRouteChanges).thenReturn(activeRoute);
     await setUpTestGetIt();
 
     // Default stubs so every affordance completes cleanly even when a test
@@ -77,6 +90,7 @@ void main() {
   Future<void> pumpBar(
     WidgetTester tester, {
     JournalEntity? entry,
+    String? route,
     AudioRecorderState? recorderState,
     Widget? topSlot,
     Widget? bottomSlot,
@@ -88,6 +102,7 @@ void main() {
         Material(
           child: EntryActionBar(
             entry: entry ?? _entry,
+            route: route,
             topSlot: topSlot,
             bottomSlot: bottomSlot,
           ),
@@ -96,6 +111,7 @@ void main() {
         overrides: [
           ...extraOverrides,
           entryCreationServiceProvider.overrideWithValue(creationService),
+          navServiceProvider.overrideWithValue(navService),
           audioRecorderControllerProvider.overrideWith(
             () => StubAudioRecorderController(recorderState),
           ),
@@ -369,26 +385,123 @@ void main() {
       expect(find.bySemanticsLabel('Record a voice note'), findsOneWidget);
     });
 
-    testWidgets('lights up for a recording linked to this entry', (
+    // The task bar's recording row, on every screen size: no modal, no
+    // strip — the bar is the entry's recording home while it is on screen.
+    testWidgets('a take for this entry moves the mic into the recording row: '
+        'Stop and the running time, under the actions on a phone', (
       tester,
     ) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpBar(
         tester,
-        recorderState: _recorderState(
+        recorderState: AudioRecorderState(
           status: AudioRecorderStatus.recording,
+          progress: const Duration(seconds: 25),
+          dBFS: -100,
+          inlineHostVisible: false,
           linkedId: _entry.meta.id,
         ),
       );
 
-      final tokens = tester.element(find.byType(EntryActionBar)).designTokens;
+      expect(find.byKey(EntryActionBar.audioKey), findsNothing);
+      final band = find.byKey(ActionBarRecording.bandKey);
+      expect(band, findsOneWidget);
       expect(
-        micButton(tester).backgroundColor,
-        tokens.colors.alert.error.defaultColor,
-      );
-      expect(
-        find.bySemanticsLabel('Audio recording in progress'),
+        find.descendant(
+          of: band,
+          matching: find.byKey(ActionBarRecording.stopKey),
+        ),
         findsOneWidget,
       );
+      expect(
+        tester.widget<Text>(find.byKey(ActionBarRecording.timeKey)).data,
+        '00:25',
+      );
+      expect(
+        tester.getRect(band).top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byKey(EntryActionBar.addTaskKey)).bottom,
+        ),
+      );
+    });
+
+    testWidgets('on a wide bar the recording row sits beside the actions, '
+        'on the same line', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpBar(
+        tester,
+        recorderState: AudioRecorderState(
+          status: AudioRecorderStatus.recording,
+          progress: const Duration(seconds: 25),
+          dBFS: -100,
+          inlineHostVisible: false,
+          linkedId: _entry.meta.id,
+        ),
+      );
+
+      final band = tester.getRect(find.byKey(ActionBarRecording.bandKey));
+      final plus = tester.getRect(find.byKey(EntryActionBar.addKey));
+      expect(band.left, greaterThan(plus.right));
+      expect(band.center.dy, moreOrLessEquals(plus.center.dy, epsilon: 1));
+    });
+
+    // A goal has no page by its entry id, so its entry page at
+    // `/journal/<id>` is where its bar holds a take.
+    testWidgets('a goal entry holds its take at /journal/<id>', (
+      tester,
+    ) async {
+      final goal = GoalEntry(
+        meta: _entry.meta,
+        data: const GoalData(
+          title: 'Walk more',
+          statement: 'Walk on five days a week.',
+          criteria: GoalCriterion.habit(
+            criterionId: 'walk-daily',
+            habitId: 'habit-walk',
+            targetCount: 5,
+            window: GoalWindow.rollingDays(count: 7),
+          ),
+          specVersion: 1,
+          specVersionId: 'agent-1:spec-v1',
+        ),
+      );
+      await pumpBar(
+        tester,
+        entry: goal,
+        recorderState: AudioRecorderState(
+          status: AudioRecorderStatus.recording,
+          progress: const Duration(seconds: 3),
+          dBFS: -100,
+          inlineHostVisible: false,
+          linkedId: goal.meta.id,
+        ),
+      );
+      expect(find.byKey(ActionBarRecording.bandKey), findsOneWidget);
+    });
+
+    // An entry shown inside an event lives at the event's nested route; the
+    // bar must hold the take there, not at `/journal/<id>`.
+    testWidgets('holds the take at the host route it is given', (
+      tester,
+    ) async {
+      final nested = '/events/event-1/entries/${_entry.meta.id}';
+      activeRoute.value = nested;
+      final recording = AudioRecorderState(
+        status: AudioRecorderStatus.recording,
+        progress: const Duration(seconds: 3),
+        dBFS: -100,
+        inlineHostVisible: false,
+        linkedId: _entry.meta.id,
+      );
+
+      await pumpBar(tester, recorderState: recording);
+      expect(find.byKey(ActionBarRecording.bandKey), findsNothing);
+
+      await pumpBar(tester, route: nested, recorderState: recording);
+      expect(find.byKey(ActionBarRecording.bandKey), findsOneWidget);
+      expect(find.byKey(EntryActionBar.audioKey), findsNothing);
     });
 
     testWidgets('stays idle for a recording linked to another entry', (
@@ -404,9 +517,10 @@ void main() {
 
       expect(micButton(tester).backgroundColor, isNull);
       expect(find.bySemanticsLabel('Record a voice note'), findsOneWidget);
+      expect(find.byKey(ActionBarRecording.bandKey), findsNothing);
     });
 
-    testWidgets('tapping opens the recording modal linked to the entry', (
+    testWidgets('tapping starts a take linked to the entry', (
       tester,
     ) async {
       await pumpBar(tester);

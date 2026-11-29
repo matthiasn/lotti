@@ -10,6 +10,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording_layout.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
@@ -27,13 +28,14 @@ import 'package:material_ui/material_ui.dart';
 typedef ActionBarActionsBuilder =
     Widget Function(BuildContext context, Widget? mic);
 
-/// A sticky action bar's actions, and the take running for its subject at
-/// the bar's foot: the live dot, the level, the running time, pause, and a
-/// round Stop — the bar's own mic, moved down and turned into Stop.
+/// A sticky action bar's actions, and the take running for its subject in
+/// a recording row: the live dot, the level, the running time, pause, and a
+/// round Stop — the bar's own mic, moved over and turned into Stop.
 ///
 /// While a take linked to [linkedId] runs and the bar's page ([route]) is
 /// the one on screen, the mic leaves the row of [actions] and the recording
-/// row shows under it; the mic flies there, turning from the accent ring
+/// row shows beside it when the bar has the room, under it when not
+/// ([ActionBarRecordingLayout]); the mic flies there, turning from the accent ring
 /// into the red Stop, and Stop flies back into the mic when the take ends
 /// (at once under reduced motion). Whatever sits [above] the actions is
 /// under an [AiRunningHold] while Stop flies back: the AI-running bars a
@@ -83,7 +85,7 @@ class ActionBarRecording extends ConsumerStatefulWidget {
   static const Key stopKey = ValueKey('action-bar-recording-stop');
   static const Key flightKey = ValueKey('action-bar-recording-flight');
 
-  /// How long the mic takes to fly down into Stop, and back.
+  /// How long the mic takes to fly into Stop, and back.
   static const Duration flight = MotionDurations.medium4;
 
   @override
@@ -260,47 +262,47 @@ class _ActionBarRecordingState extends ConsumerState<ActionBarRecording>
               children: [
                 if (widget.above case final above?)
                   AiRunningHold(held: _towardStop == false, child: above),
-                widget.actions(
-                  context,
-                  here
-                      ? null
-                      : KeyedSubtree(
-                          key: _micKey,
-                          child: Opacity(
-                            opacity: flying ? 0 : 1,
-                            child: widget.mic,
+                ActionBarRecordingLayout(
+                  gap: context.designTokens.spacing.step4,
+                  actions: widget.actions(
+                    context,
+                    here
+                        ? null
+                        : KeyedSubtree(
+                            key: _micKey,
+                            child: Opacity(
+                              opacity: flying ? 0 : 1,
+                              child: widget.mic,
+                            ),
                           ),
-                        ),
-                ),
-                ?widget.between,
-                if (showRow)
-                  FadeTransition(
-                    key: ActionBarRecording.bandKey,
-                    // Until the flight is under way — a frame, while where
-                    // it lands is laid out — the row holds where it starts:
-                    // unseen on the way in, whole on the way out.
-                    opacity: _flight.isAnimating || !flying
-                        ? (flying
-                              ? _flight
-                              : const AlwaysStoppedAnimation<double>(1))
-                        : AlwaysStoppedAnimation<double>(
-                            _towardStop! ? 0 : 1,
-                          ),
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        top: context.designTokens.spacing.step4,
-                      ),
-                      child: _RecordingRow(
-                        stop: KeyedSubtree(
-                          key: _stopKey,
-                          child: Opacity(
-                            opacity: flying ? 0 : 1,
-                            child: const _Stop(),
-                          ),
-                        ),
-                      ),
-                    ),
                   ),
+                  between: widget.between,
+                  row: showRow
+                      ? FadeTransition(
+                          key: ActionBarRecording.bandKey,
+                          // Until the flight is under way — a frame, while
+                          // where it lands is laid out — the row holds where
+                          // it starts: unseen on the way in, whole on the way
+                          // out.
+                          opacity: _flight.isAnimating || !flying
+                              ? (flying
+                                    ? _flight
+                                    : const AlwaysStoppedAnimation<double>(1))
+                              : AlwaysStoppedAnimation<double>(
+                                  _towardStop! ? 0 : 1,
+                                ),
+                          child: _RecordingRow(
+                            stop: KeyedSubtree(
+                              key: _stopKey,
+                              child: Opacity(
+                                opacity: flying ? 0 : 1,
+                                child: const _Stop(),
+                              ),
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
               ],
             ),
             if (flying && _micRect != null && _stopRect != null)
@@ -348,11 +350,13 @@ class _RecordingRow extends ConsumerWidget {
       ),
     );
     final gap = SizedBox(width: tokens.spacing.step3);
-    // At most the prose measure wide, centred under the bar's buttons.
+    // At most kActionBarRecordingRowMaxWidth wide, centred where it sits.
     return Center(
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
+        constraints: const BoxConstraints(
+          maxWidth: kActionBarRecordingRowMaxWidth,
+        ),
         child: SizedBox(
           height: RecordingStrip.height(context),
           child: Row(

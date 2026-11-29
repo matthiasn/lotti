@@ -94,10 +94,8 @@ class EventDetailView extends StatelessWidget {
   /// Adds a cover photo (shown only while the event has no cover).
   final VoidCallback? onAddCover;
 
-  /// Changes the cover photo through the picker: offered in the overflow menu
-  /// once the event has a cover, and as a "Set cover" chip on the hero while
-  /// that cover is only the automatic default ([EventCardData.coverChosen]
-  /// false).
+  /// Changes the cover photo through the picker, offered only in the hero's
+  /// overflow menu once the event has a cover.
   final VoidCallback? onChangeCover;
 
   /// Makes the linked photo with this id the cover, from the photo gallery:

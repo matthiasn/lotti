@@ -175,6 +175,19 @@
       "status": "verified"
     },
     {
+      "id": "event-timeline-entry",
+      "title": "Entry opened from an event's timeline",
+      "kind": "route-page",
+      "source": "lib/beamer/locations/events_location.dart",
+      "sourcePattern": "'/events/:eventId/entries/:entryId'",
+      "locator": "/events/:eventId/entries/:entryId",
+      "routes": [
+        "/events/:eventId/entries/:entryId"
+      ],
+      "page": "organize-and-reflect/events",
+      "status": "documented"
+    },
+    {
       "id": "habits-today",
       "title": "Habits today",
       "kind": "route-page",

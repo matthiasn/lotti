@@ -73,7 +73,7 @@ flowchart TD
     DB --> EC
     OV -->|tap card → /events/:id| DP
     OP -->|New event → createEvent → /events/:id| DP
-    DP -->|timeline open → /journal/:id<br/>?linkedFromId=:eventId| LEGACY[Entry detail surface<br/>confirmed unlink available]
+    DP -->|timeline open → /events/:eventId/entries/:id| LEGACY[EntryDetailsPage over the event<br/>linkedFromId = event · confirmed unlink]
 ```
 
 Presentational widgets render plain view models; **pages own the glue** — they
@@ -235,12 +235,11 @@ photo then stands in as the cover — a default that moves with every newer
 photo, on the overview card and the detail hero alike (`_resolveEventCovers`
 and `eventDetailDataFromEntities` pick it the same way, so the two never
 disagree). A cover becomes *chosen* only through `coverArtId`, and the view
-model says which is which: `EventCardData.coverChosen` and, on the gallery's
-photos, `EventPhoto.isCover` (chosen only, never the default — so a `coverArtId`
+model says which is which on the gallery's photos: `EventPhoto.isCover` (chosen only, never the default — so a `coverArtId`
 pointing at an unlinked or deleted photo counts as no choice). Three surfaces
 set it, all through `EntryController.updateEventCover`: the overflow menu's
-picker (`showEventCoverPicker`), a "Set cover" chip on the hero that opens the
-same picker while the cover is only the default, and the full-screen viewer's
+picker (`showEventCoverPicker`) — the only cover control on the hero once any
+cover stands, chosen or default — and the full-screen viewer's
 "Set cover" pill for the photo in view (`EventPhotoGalleryViewer.onSetCover`,
 forwarded through `EventPhotoGrid`). The viewer sits on the root navigator
 with a snapshot of the photos, so it advances its own cover id optimistically
@@ -315,7 +314,7 @@ flowchart LR
     R --> CAP[Timeline caption]
     R --> W[Event agent wake<br/>photo digest]
     CAP -->|tap the photo| SHEET[What the photo shows<br/>the whole analysis]
-    SHEET -->|Open photo| ENTRY[/journal/:id?linkedFromId=:eventId/]
+    SHEET -->|Open photo| ENTRY[/events/:eventId/entries/:id/]
 ```
 
 **A tap on a timeline photo opens what it was seen as.** The band and its
@@ -347,9 +346,12 @@ shows the fallback while a `FileImage`'s file is missing and watches for it
 and the atomic rename sync writes with); decoding early would leave the failed load in the image
 cache under that key, where every later card for the photo would find it.
 
-Opening a timeline source preserves the event id as `linkedFromId`. Mobile
-passes it into the pushed detail page; desktop mirrors it beside the selected
-entry id into the split pane. The journal detail resolves that exact live link
+Opening a timeline source stays in the Events tab:
+`/events/<eventId>/entries/<entryId>` stacks `EntryDetailsPage` over the event
+page (`EventsLocation`, `popToNamed` the event), on every screen size, so back
+returns to the event — never to the Logbook, which a `/journal/<id>` hop would
+make the active tab. The route carries the event id, handed to the entry page
+as its `linkedFromId`. The entry detail resolves that exact live link
 and exposes the existing confirmed unlink action; once removed, the link
 notification updates the event timeline, gallery, and overview cover without
 deleting the photo entry.
@@ -436,8 +438,12 @@ trailing `SliverPadding`, exactly as `EntryDetailsPage` does. Left to right:
   task's "Linked from"), hands it the category's default agent and opens it. A
   task made here is the event's preparation or follow-up.
 * **Record** — the shared `GlassRecordButton`
-  ([recording UI](speech/recording-ui.md)), lit while a recording linked to
-  *this* event is in progress. A recording made here is the event's voice memo.
+  ([recording UI](speech/recording-ui.md)), wrapped in the task bar's
+  `ActionBarRecording`: while a take linked to *this* event runs, the mic
+  moves into the recording row, beside the actions on a wide bar and under
+  them on a narrow one (live dot, level, time,
+  pause, Stop) on every screen size — no modal, no strip. A recording made
+  here is the event's voice memo.
 * **Plus** — the Add sheet (`CreateEntryModal`) with `linkedFromId` set to the
   event, for photos, notes and the long tail.
 

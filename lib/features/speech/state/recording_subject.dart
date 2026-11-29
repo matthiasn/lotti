@@ -37,6 +37,7 @@ final FutureProviderFamily<JournalEntity?, String> recordingSubjectProvider =
 /// a goal's page is keyed by its agent.
 String? recordingSubjectRoute(JournalEntity subject) => switch (subject) {
   Task() => '/tasks/${subject.id}',
+  JournalEvent() => '/events/${subject.id}',
   ProjectEntry() => '/projects/${subject.id}',
   RelationshipEntry() => '/people/${subject.id}',
   GoalEntry() => null,

@@ -4,6 +4,8 @@ import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
+import 'package:lotti/features/speech/state/recording_subject.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,8 +27,11 @@ import 'package:material_ui/material_ui.dart';
 ///   turns into work is one tap from becoming a task.
 /// * **Record a voice note** — the shared [GlassRecordButton]: the
 ///   accent-ringed mic that is a peer of the primary rather than a quiet
-///   utility, exactly as on the task bar, wearing the alert fill while a
-///   recording linked to this entry is in progress.
+///   utility, exactly as on the task bar. While a take for this entry runs,
+///   the mic moves into the bar's recording row ([ActionBarRecording]), on
+///   the actions' line when the bar has the room and under it when not:
+///   the live dot, the level, the running time, pause and a round Stop — on
+///   every screen size, never a modal.
 /// * **Add linked entry** — the plus. Opens the Add sheet for the long tail
 ///   (note, voice note, task, timer, image…) linked to this entry, which is
 ///   precisely what the floating button it replaces did.
@@ -46,6 +51,7 @@ import 'package:material_ui/material_ui.dart';
 class EntryActionBar extends ConsumerWidget {
   const EntryActionBar({
     required this.entry,
+    this.route,
     this.topSlot,
     this.bottomSlot,
     super.key,
@@ -54,6 +60,10 @@ class EntryActionBar extends ConsumerWidget {
   /// The entry whose page hosts the bar; everything created from the bar is
   /// linked to it and inherits its category.
   final JournalEntity entry;
+
+  /// The route of the page hosting the bar, where it holds a take for
+  /// [entry]. Null means the entry's own page (`recordingSubjectRoute`).
+  final String? route;
 
   /// Optional activity area above the action row — the AI running strip. It
   /// collapses to nothing while idle.
@@ -124,48 +134,51 @@ class EntryActionBar extends ConsumerWidget {
           spacing.step5,
           spacing.step4 + safeBottomInset,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (topSlot != null)
-              KeyedSubtree(
-                key: EntryActionBar.topSlotKey,
-                child: topSlot!,
+        // The same recording row the task bar ends in: the bar is this
+        // entry's recording home while its page is on screen.
+        child: ActionBarRecording(
+          linkedId: entry.meta.id,
+          route:
+              route ??
+              recordingSubjectRoute(entry) ??
+              '/journal/${entry.meta.id}',
+          mic: GlassRecordButton(
+            key: EntryActionBar.audioKey,
+            linkedId: entry.meta.id,
+            onPressed: () => _onAudioPressed(ref),
+          ),
+          above: topSlot == null
+              ? null
+              : KeyedSubtree(key: EntryActionBar.topSlotKey, child: topSlot!),
+          between: bottomSlot,
+          actions: (context, mic) => Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: spacing.step4,
+            runSpacing: spacing.step4,
+            children: [
+              // The one filled shape on the strip. The visible word is the
+              // short verb the Tasks tab's own create chip uses; the
+              // accessible name repeats it and adds the relationship, so
+              // what is read aloud contains what is printed.
+              DsGlassPill(
+                key: EntryActionBar.addTaskKey,
+                icon: LottiIcons.addTask,
+                label: messages.addActionCreateTask,
+                semanticLabel: messages.entryActionBarAddLinkedTask,
+                fillColor: tokens.colors.interactive.enabled,
+                foregroundColor: tokens.colors.text.onInteractiveAlert,
+                onTap: () => _onAddTaskPressed(ref),
               ),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: spacing.step4,
-              runSpacing: spacing.step4,
-              children: [
-                // The one filled shape on the strip. The visible word is the
-                // short verb the Tasks tab's own create chip uses; the
-                // accessible name repeats it and adds the relationship, so
-                // what is read aloud contains what is printed.
-                DsGlassPill(
-                  key: EntryActionBar.addTaskKey,
-                  icon: LottiIcons.addTask,
-                  label: messages.addActionCreateTask,
-                  semanticLabel: messages.entryActionBarAddLinkedTask,
-                  fillColor: tokens.colors.interactive.enabled,
-                  foregroundColor: tokens.colors.text.onInteractiveAlert,
-                  onTap: () => _onAddTaskPressed(ref),
-                ),
-                GlassRecordButton(
-                  key: EntryActionBar.audioKey,
-                  linkedId: entry.meta.id,
-                  onPressed: () => _onAudioPressed(ref),
-                ),
-                DsGlassRoundButton(
-                  key: EntryActionBar.addKey,
-                  icon: LottiIcons.add,
-                  semanticLabel: messages.addLinkedEntryLabel,
-                  onPressed: () => _onAddPressed(context, ref),
-                ),
-              ],
-            ),
-            ?bottomSlot,
-          ],
+              ?mic,
+              DsGlassRoundButton(
+                key: EntryActionBar.addKey,
+                icon: LottiIcons.add,
+                semanticLabel: messages.addLinkedEntryLabel,
+                onPressed: () => _onAddPressed(context, ref),
+              ),
+            ],
+          ),
         ),
       ),
     );
