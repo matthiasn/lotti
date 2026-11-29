@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/database/logging_types.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/model/project_agent_report_contract.dart';
 import 'package:lotti/features/agents/model/report_health_band.dart';
@@ -40,6 +41,7 @@ class ProjectAgentStrategy extends ConversationStrategy
     this.projectId,
     this.currentProjectStatus,
     this.retractionService,
+    this.memoryRecall,
   });
 
   /// Sync-aware write service for persisting messages.
@@ -75,6 +77,11 @@ class ProjectAgentStrategy extends ConversationStrategy
   /// Withdraws the agent's own open proposals. `null` leaves
   /// `retract_suggestions` unwired, and a call to it reports that.
   final SuggestionRetractionService? retractionService;
+
+  /// What `search_memory` reads for this wake: the agent's own log, folded
+  /// entries included. Null leaves the tool answering that it is not
+  /// available.
+  final AgentMemoryRecall? memoryRecall;
 
   final _stagedRetractions = <StagedRetraction>[];
   final _stagedRetractionKeys = <String>{};
@@ -139,6 +146,21 @@ class ProjectAgentStrategy extends ConversationStrategy
 
       if (toolName == ProjectAgentToolNames.retractSuggestions) {
         await _handleRetractSuggestions(args, call.id, manager);
+        continue;
+      }
+
+      // Recall: every outcome is the tool's answer, so a search that found
+      // nothing or failed never fails the batch it is in.
+      if (toolName == agentMemorySearchToolName) {
+        final recall = memoryRecall;
+        manager.addToolResponse(
+          toolCallId: call.id,
+          response: recall == null
+              ? 'Memory recall is unavailable on this wake; work from the '
+                    'log.'
+              : await recall(args),
+        );
+        await recordToolResultMessage(toolName: toolName);
         continue;
       }
 

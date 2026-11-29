@@ -1,3 +1,4 @@
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/task_document_tool_definitions.dart';
 
@@ -12,6 +13,7 @@ import 'package:lotti/features/agents/tools/task_document_tool_definitions.dart'
 /// - [taskPullRequestTools] — the pull requests linked to the task.
 /// - [taskTimeTools] — time entries and running timers.
 /// - [taskPlanningTools] — attention, reporting, and observations.
+/// - [agentMemorySearchTool] — recall over the agent's own folded log.
 final taskAgentToolList = <AgentToolDefinition>[
   ...taskFieldTools,
   ...taskChecklistTools,
@@ -21,4 +23,5 @@ final taskAgentToolList = <AgentToolDefinition>[
   ...taskDocumentTools,
   ...taskTimeTools,
   ...taskPlanningTools,
+  agentMemorySearchTool,
 ];

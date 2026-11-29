@@ -13,4 +13,5 @@ const nothingAvailableFacts = TaskAgentWakeFacts(
   hasPullRequestRepository: false,
   hasLinkedPullRequests: false,
   hasRelatedTaskSearch: false,
+  hasFoldedHistory: false,
 );

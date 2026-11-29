@@ -388,6 +388,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
               hasRelatedTaskSearch: relatedTasks.canSearch,
               hasLinkedTasks: linkedTasks.taskIds.isNotEmpty,
               hasDocuments: documents.isNotEmpty,
+              hasFoldedHistory: memoryView.activeSummaryId != null,
             )
           : TaskAgentWakeFacts(
               hasPullRequestRepository: pullRequests.repository,
@@ -396,6 +397,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
               hasLinkedTasks: linkedTasks.taskIds.isNotEmpty,
               hasDocumentSource: taskDocuments != null,
               hasDocuments: documents.isNotEmpty,
+              hasFoldedHistory: memoryView.activeSummaryId != null,
             );
       final tools = _contextBuilder.buildToolDefinitions(facts: wakeFacts);
       // Names the block that changed when a wake's opening request misses
@@ -423,6 +425,14 @@ extension TaskAgentExecute on TaskAgentWorkflow {
         ledger: ledger,
         retractionService: retractionService,
         relatedTasks: relatedTasks,
+        // The log the wake assembled, verdicts included, and everything a
+        // fold has taken out of it.
+        memoryRecall: agentMemoryRecall(
+          syncService: syncService,
+          agentId: agentId,
+          logger: domainLogger,
+          inlineEvents: decisionEventsFromLedger(ledger.resolved),
+        ),
         documents: documents,
         priorObservationTexts: [
           for (final observation in journalObservations) observation.text,
@@ -746,6 +756,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
     required bool hasRelatedTaskSearch,
     required bool hasLinkedTasks,
     required bool hasDocuments,
+    required bool hasFoldedHistory,
   }) async {
     final entity = await journalDb.journalEntityById(taskId);
     final task = entity is Task ? entity : null;
@@ -775,6 +786,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       hasLinkedTasks: hasLinkedTasks,
       hasDocumentSource: taskDocuments != null,
       hasDocuments: hasDocuments,
+      hasFoldedHistory: hasFoldedHistory,
     );
   }
 

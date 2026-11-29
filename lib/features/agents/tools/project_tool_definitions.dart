@@ -2,6 +2,7 @@
 
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/project_agent_report_contract.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
@@ -286,11 +287,16 @@ const projectRetractSuggestionsTool = AgentToolDefinition(
 ///
 /// [hasOpenProposals] adds [projectRetractSuggestionsTool]; without open
 /// proposals there is nothing a retraction could target.
+/// [hasFoldedHistory] adds [agentMemorySearchTool]: until a summary has
+/// folded part of the log the whole of it is in the prompt, and a search
+/// could only return what the agent is already reading.
 List<AgentToolDefinition> projectAgentToolsFor({
   required bool hasOpenProposals,
+  bool hasFoldedHistory = false,
 }) => [
   ...projectAgentTools,
   if (hasOpenProposals) projectRetractSuggestionsTool,
+  if (hasFoldedHistory) agentMemorySearchTool,
 ];
 
 /// Project agent tools whose mutations require user confirmation.

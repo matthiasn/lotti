@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/database/logging_types.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
@@ -943,6 +944,50 @@ void main() {
 
         final deferred = strategy.extractDeferredItems().single;
         expect(deferred.containsKey('targetBase'), isFalse);
+      });
+    });
+
+    group('search_memory', () {
+      Future<String> recallWith(AgentMemoryRecall? recall) async {
+        await ProjectAgentStrategy(
+          domainLogger: MockDomainLogger(),
+          syncService: mockSyncService,
+          agentId: _agentId,
+          threadId: _threadId,
+          runKey: _runKey,
+          projectId: _projectId,
+          memoryRecall: recall,
+        ).processToolCalls(
+          toolCalls: [
+            _makeToolCall(
+              name: agentMemorySearchToolName,
+              args: {'from': '2026-03-01', 'to': '2026-03-31'},
+            ),
+          ],
+          manager: mockManager,
+        );
+        return verify(
+              () => mockManager.addToolResponse(
+                toolCallId: 'call-1',
+                response: captureAny(named: 'response'),
+              ),
+            ).captured.single
+            as String;
+      }
+
+      test('answers with what the recall returns for the arguments', () async {
+        Map<String, dynamic>? asked;
+        final response = await recallWith((args) async {
+          asked = args;
+          return 'Found 2 memory match(es) for from 2026-03-01 to 2026-03-31';
+        });
+
+        expect(asked, {'from': '2026-03-01', 'to': '2026-03-31'});
+        expect(response, startsWith('Found 2 memory match(es)'));
+      });
+
+      test('says it is unavailable on a wake with no recall wired', () async {
+        expect(await recallWith(null), contains('unavailable on this wake'));
       });
     });
 

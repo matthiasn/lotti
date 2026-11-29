@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/database/logging_types.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/pull_request_link_source.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
@@ -166,6 +167,7 @@ ChatCompletionMessageToolCall _toolCall({
   ResolveTaskMetadata? resolveTaskMetadata,
   ChecklistItemStateResolver? checklistItemStateResolver,
   RelatedTaskLookup? relatedTasks,
+  AgentMemoryRecall? memoryRecall,
   SuggestionRetractionService? retractionService,
   ExecuteToolHandler? executeToolHandler,
   ChangeSetBuilder? builder,
@@ -223,6 +225,7 @@ ChatCompletionMessageToolCall _toolCall({
     retractionService: retractionService,
     resolveTaskMetadata: resolveTaskMetadata,
     relatedTasks: relatedTasks,
+    memoryRecall: memoryRecall,
     resolveEditableTimeEntryIds: resolveEditableTimeEntryIds,
     resolveRunningTimerId: resolveRunningTimerId,
     resolveTimeEntryFields: resolveTimeEntryFields,
@@ -483,6 +486,68 @@ void main() {
         );
         return lookup;
       }
+
+      group('search_memory', () {
+        Future<String> runRecall(AgentMemoryRecall? recall) async {
+          final recallStrategy = _createStrategy(
+            executor: mockExecutor,
+            syncService: mockSyncService,
+            withChangeSetBuilder: false,
+            memoryRecall: recall,
+          ).strategy;
+
+          await recallStrategy.processToolCalls(
+            toolCalls: [
+              ChatCompletionMessageToolCall(
+                id: 'call-recall',
+                type: ChatCompletionMessageToolCallType.function,
+                function: ChatCompletionMessageFunctionCall(
+                  name: TaskAgentToolNames.searchMemory,
+                  arguments: jsonEncode({'query': 'north ridge'}),
+                ),
+              ),
+            ],
+            manager: mockManager,
+          );
+
+          // A recall is answered locally: it never reaches the executor.
+          verifyNever(
+            () => mockExecutor.execute(
+              toolName: any(named: 'toolName'),
+              args: any(named: 'args'),
+              targetEntityId: any(named: 'targetEntityId'),
+              resolveCategoryId: any(named: 'resolveCategoryId'),
+              executeHandler: any(named: 'executeHandler'),
+              readVectorClock: any(named: 'readVectorClock'),
+            ),
+          );
+          return verify(
+                () => mockManager.addToolResponse(
+                  toolCallId: 'call-recall',
+                  response: captureAny(named: 'response'),
+                ),
+              ).captured.single
+              as String;
+        }
+
+        test(
+          'answers with what the recall returns for the arguments',
+          () async {
+            Map<String, dynamic>? asked;
+            final response = await runRecall((args) async {
+              asked = args;
+              return 'Found 1 memory match(es) for "north ridge"';
+            });
+
+            expect(asked, {'query': 'north ridge'});
+            expect(response, 'Found 1 memory match(es) for "north ridge"');
+          },
+        );
+
+        test('says it is unavailable on a wake with no recall wired', () async {
+          expect(await runRecall(null), contains('unavailable on this wake'));
+        });
+      });
 
       group('find_related_tasks', () {
         test(

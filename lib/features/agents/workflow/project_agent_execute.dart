@@ -251,10 +251,18 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
           orElse: () => null,
         ),
         retractionService: retractionService,
+        // The project's captured entries and the agent's notes, with
+        // everything a fold has taken out of the prompt.
+        memoryRecall: agentMemoryRecall(
+          syncService: syncService,
+          agentId: agentId,
+          logger: domainLogger,
+        ),
       );
 
       final tools = _buildToolDefinitions(
         hasOpenProposals: ledger.open.isNotEmpty,
+        hasFoldedHistory: memoryView.activeSummaryId != null,
       );
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: this.cloudInferenceRepository,

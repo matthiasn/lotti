@@ -327,12 +327,16 @@ is listed under `## Open Proposal Guard` with its fingerprint.
   /// The tool surface for one wake.
   ///
   /// [hasOpenProposals] admits `retract_suggestions`; an agent with nothing
-  /// open has nothing it could withdraw.
+  /// open has nothing it could withdraw. [hasFoldedHistory] admits
+  /// `search_memory`; an agent whose whole log is in the prompt has nothing
+  /// to recall.
   List<ChatCompletionTool> buildToolDefinitions({
     bool hasOpenProposals = false,
+    bool hasFoldedHistory = false,
   }) {
     return projectAgentToolsFor(
       hasOpenProposals: hasOpenProposals,
+      hasFoldedHistory: hasFoldedHistory,
     ).map((tool) => tool.toChatCompletionTool()).toList();
   }
 

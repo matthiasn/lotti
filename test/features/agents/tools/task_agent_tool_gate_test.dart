@@ -32,6 +32,20 @@ void main() {
       );
     });
 
+    test('search_memory is offered only once a fold has taken history out '
+        'of the prompt', () {
+      expect(
+        visibleTaskAgentToolNames(
+          const TaskAgentWakeFacts(hasFoldedHistory: false),
+        ),
+        isNot(contains(TaskAgentToolNames.searchMemory)),
+      );
+      expect(
+        visibleTaskAgentToolNames(TaskAgentWakeFacts.permissive),
+        contains(TaskAgentToolNames.searchMemory),
+      );
+    });
+
     group('related-task tools', () {
       const drillDown = [
         TaskAgentToolNames.getTaskTldr,

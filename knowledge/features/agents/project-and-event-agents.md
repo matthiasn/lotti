@@ -378,8 +378,11 @@ rather than relegating internal navigation to the external Links block.
 
 ## Tools and recommendations
 
-Immediate local tools: `update_project_report`, `record_observations`, and —
-only on a wake that has open proposals — `retract_suggestions`.
+Immediate local tools: `update_project_report`, `record_observations`, —
+only on a wake that has open proposals — `retract_suggestions`, and — only
+once a summary checkpoint has folded part of the log — `search_memory`, the
+agent's recall over its own captured entries and observations (ADR 0173,
+[memory and compaction](memory-and-compaction.md)).
 
 Deferred mutations: `update_project_status`, `create_task`. Both are
 idempotent across devices (ADR 0097): `create_task` derives its task's id

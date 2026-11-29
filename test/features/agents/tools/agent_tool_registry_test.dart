@@ -56,8 +56,8 @@ void main() {
   });
 
   group('AgentToolRegistry.taskAgentTools', () {
-    test('contains exactly 31 tool definitions', () {
-      expect(AgentToolRegistry.taskAgentTools, hasLength(31));
+    test('contains exactly 32 tool definitions', () {
+      expect(AgentToolRegistry.taskAgentTools, hasLength(32));
     });
 
     test(
@@ -118,6 +118,14 @@ void main() {
       'all tools have object-type parameter schemas with required fields',
       () {
         for (final tool in AgentToolRegistry.taskAgentTools) {
+          // The shared recall tool takes keywords, a period or ids — any one
+          // of them — so it can name none as required; its handler refuses a
+          // call with none (`parseMemorySearchRequest`).
+          if (tool.name == TaskAgentToolNames.searchMemory) {
+            expect(tool.parameters['type'], 'object');
+            expect(tool.parameters.containsKey('required'), isFalse);
+            continue;
+          }
           expect(
             tool.parameters['type'],
             equals('object'),
