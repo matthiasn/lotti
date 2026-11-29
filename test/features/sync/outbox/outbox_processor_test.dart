@@ -14,14 +14,20 @@ import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/outbox_status.dart';
 import 'package:lotti/database/sync_db.dart';
+import 'package:lotti/features/sync/isolate/isolate_sync_service.dart';
+import 'package:lotti/features/sync/isolate/sync_isolate_host.dart';
+import 'package:lotti/features/sync/isolate/sync_isolate_protocol.dart';
+import 'package:lotti/features/sync/matrix/pipeline/attachment_index.dart';
 import 'package:lotti/features/sync/model/sync_message_too_large_exception.dart';
 import 'package:lotti/features/sync/outbox/outbox_processor.dart';
 import 'package:lotti/features/sync/outbox/outbox_repository.dart';
+import 'package:lotti/features/sync/outbox/outbox_service.dart';
 import 'package:lotti/features/sync/tuning.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../database/sync_db_test_utils.dart';
+import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 OutboxItem _item({
@@ -2642,6 +2648,131 @@ void main() {
         2,
       );
       expect(await db.getOutboxItems(), isEmpty);
+    });
+  });
+
+  // Sync runs in its worker isolate (ADR 0142): the outbox drains here and
+  // the send crosses the port through IsolateSyncService. A port failure
+  // throws instead of answering false, and must still leave the row to be
+  // sent again — never marked sent, never dropped.
+  group('the send crosses the sync isolate', () {
+    late SyncDatabase db;
+    late MockSyncIsolateHost host;
+    late IsolateSyncService service;
+    late OutboxProcessor processor;
+    late int itemId;
+    final sends = <SyncIsolateSendMessage>[];
+
+    setUpAll(registerAllFallbackValues);
+
+    setUp(() async {
+      db = SyncDatabase(inMemoryDatabase: true);
+      addTearDown(db.close);
+      itemId = await db.addOutboxItem(
+        OutboxCompanion.insert(
+          message: jsonEncode(
+            const SyncMessage.aiConfigDelete(id: 'over-the-port').toJson(),
+          ),
+          subject: 'port',
+        ),
+      );
+      host = MockSyncIsolateHost();
+      when(() => host.events).thenAnswer((_) => const Stream.empty());
+      when(() => host.states).thenAnswer((_) => const Stream.empty());
+      when(() => host.state).thenReturn(SyncIsolateState.running);
+      sends.clear();
+      final log = MockDomainLogger();
+      _stubSilentLogging(log);
+      service = IsolateSyncService(
+        host: host,
+        secureStorage: MockSecureStorage(),
+        inboundQueue: MockInboundQueue(),
+        attachmentIndex: AttachmentIndex(verboseLogging: false),
+        logger: log,
+        connectivityStream: const Stream.empty(),
+      );
+      addTearDown(service.dispose);
+      processor = OutboxProcessor(
+        repository: DatabaseOutboxRepository(db),
+        messageSender: MatrixOutboxMessageSender(service),
+        loggingService: log,
+      );
+    });
+
+    /// Answers every send with [answer], recording it; other commands get
+    /// nothing.
+    void workerAnswers(Object? Function() answer) {
+      when(() => host.send(any())).thenAnswer((invocation) async {
+        final command = invocation.positionalArguments.single;
+        if (command is! SyncIsolateSendMessage) return null;
+        sends.add(command);
+        return answer();
+      });
+    }
+
+    Future<OutboxItem> row() async =>
+        (await db.allOutboxItems).singleWhere((item) => item.id == itemId);
+
+    for (final (name, failure) in [
+      (
+        'does not answer in time',
+        const SyncIsolateFailure(SyncIsolateErrorCode.timeout, 'slow'),
+      ),
+      (
+        'exits mid-send',
+        const SyncIsolateFailure(SyncIsolateErrorCode.isolateExited, 'gone'),
+      ),
+      (
+        'is not running',
+        const SyncIsolateFailure(SyncIsolateErrorCode.notRunning, 'down'),
+      ),
+      (
+        'reports the send failed',
+        const SyncIsolateFailure(SyncIsolateErrorCode.failed, 'sdk threw'),
+      ),
+    ]) {
+      test('a worker that $name leaves the row pending, and it is sent once '
+          'the worker answers', () async {
+        workerAnswers(() => throw failure);
+
+        await processor.processQueue();
+
+        final failed = await row();
+        expect(failed.status, OutboxStatus.pending.index);
+        expect(failed.retries, 1);
+
+        workerAnswers(() => true);
+        await processor.processQueue();
+
+        expect((await row()).status, OutboxStatus.sent.index);
+        expect(sends.map((send) => send.message), [
+          const SyncMessage.aiConfigDelete(id: 'over-the-port'),
+          const SyncMessage.aiConfigDelete(id: 'over-the-port'),
+        ]);
+      });
+    }
+
+    test('a message the worker found too large is dropped for good, not '
+        'retried', () async {
+      workerAnswers(
+        () => throw const SyncIsolateFailure(
+          SyncIsolateErrorCode.failed,
+          'too large',
+          thrown: SyncIsolateThrown.messageTooLarge,
+          detail: 'bytes=70000',
+        ),
+      );
+
+      await processor.processQueue();
+
+      final dropped = await row();
+      expect(dropped.status, OutboxStatus.error.index);
+      // Past the cap, so the requeue of failed rows never revives it.
+      expect(
+        dropped.retries,
+        greaterThan(SyncTuning.outboxMaxRetriesDiagnostics),
+      );
+      expect(sends, hasLength(1));
     });
   });
 }
