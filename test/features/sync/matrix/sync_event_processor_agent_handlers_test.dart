@@ -21,6 +21,10 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/agents/agent_repo_retention.dart';
 import 'package:lotti/features/agents/state/agent_runtime_registry.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
+import 'package:lotti/features/sync/isolate/isolate_attachment_access.dart';
+import 'package:lotti/features/sync/isolate/isolate_sync_service.dart';
+import 'package:lotti/features/sync/isolate/sync_isolate_host.dart';
+import 'package:lotti/features/sync/isolate/sync_isolate_protocol.dart';
 import 'package:lotti/features/sync/matrix/sync_descriptor_fetcher.dart';
 import 'package:lotti/features/sync/matrix/sync_descriptor_recovery.dart';
 import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
@@ -6438,6 +6442,10 @@ void main() {
         late MockEvent descriptorEvent;
         late MockRoom indexRoom;
 
+        setUpAll(() {
+          registerFallbackValue(const SyncIsolateGetSnapshot());
+        });
+
         setUp(() {
           attachmentIndex = RecordedAttachmentStack(logging: loggingService);
           indexRoom = MockRoom();
@@ -6844,6 +6852,78 @@ void main() {
             expect(await device.storedRows(), before);
           },
         );
+
+        // The same resolution with the sync isolate holding the client
+        // (ADR 0142): the worker's failure crosses the port and is rethrown
+        // here, and must still read as the error it was.
+        for (final (name, failure, gone) in [
+          (
+            'media the homeserver no longer has is skipped',
+            const SyncIsolateFailure(
+              SyncIsolateErrorCode.failed,
+              'SyncIsolateDownloadAttachment: M_NOT_FOUND: Not found',
+              thrown: SyncIsolateThrown.matrix,
+              detail: 'M_NOT_FOUND',
+            ),
+            true,
+          ),
+          (
+            'a worker that does not answer in time is retried, not taken '
+                'for gone media',
+            const SyncIsolateFailure(SyncIsolateErrorCode.timeout, 'slow'),
+            false,
+          ),
+        ]) {
+          test('through the sync isolate, $name', () async {
+            final host = MockSyncIsolateHost();
+            when(() => host.events).thenAnswer((_) => const Stream.empty());
+            when(() => host.states).thenAnswer((_) => const Stream.empty());
+            when(() => host.state).thenReturn(SyncIsolateState.running);
+            when(() => host.send(any())).thenThrow(failure);
+            final service = IsolateSyncService(
+              host: host,
+              secureStorage: MockSecureStorage(),
+              inboundQueue: MockInboundQueue(),
+              attachmentIndex: attachmentIndex.index,
+              logger: loggingService,
+              connectivityStream: const Stream.empty(),
+            );
+            addTearDown(service.dispose);
+            final processor = SyncEventProcessor(
+              loggingService: loggingService,
+              updateNotifications: updateNotifications,
+              aiConfigRepository: aiConfigRepository,
+              savedTaskFiltersRepository: savedTaskFiltersRepository,
+              settingsDb: settingsDb,
+              journalEntityLoader: journalEntityLoader,
+              attachmentIndex: attachmentIndex.index,
+              attachmentFetcher: IsolateAttachmentFetcher(service),
+              descriptorRecovery: IsolateDescriptorRecovery(service),
+            )..agentRepository = device.repository;
+            attachmentIndex.record(descriptorEvent);
+            const message = SyncMessage.agentEntity(
+              status: SyncEntryStatus.update,
+              jsonPath: '/agent_entities/agent-desc.json',
+            );
+            when(() => event.text).thenReturn(encodeMessage(message));
+            final before = await device.storedRows();
+
+            if (gone) {
+              expect(await processor.prepare(envelope: event), isNull);
+            } else {
+              await expectLater(
+                processor.prepare(envelope: event),
+                throwsA(isA<FileSystemException>()),
+              );
+            }
+
+            final download =
+                verify(() => host.send(captureAny())).captured.single
+                    as SyncIsolateDownloadAttachment;
+            expect(download.descriptor.eventId, 'desc-event-id');
+            expect(await device.storedRows(), before);
+          });
+        }
 
         test(
           'keeps other homeserver errors retryable',
