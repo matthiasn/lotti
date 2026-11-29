@@ -259,7 +259,6 @@ void main() {
       );
       final applied = <String>[];
       final worker = InboundWorker(
-        queue: localQueue,
         gateway: IsolateInboundQueueGateway(host: host, localQueue: localQueue),
         sequenceLogService: sequence,
         apply: (entry) async {

@@ -15,18 +15,21 @@ void main() {
     mockSecureStorage = MockSecureStorage();
   });
 
-  test('readStoredMatrixConfig decodes the config the keychain holds', () async {
-    const config = MatrixConfig(
-      homeServer: 'https://example.org',
-      user: '@user:example.org',
-      password: 'pw',
-    );
-    when(
-      () => mockSecureStorage.read(key: matrixConfigKey),
-    ).thenAnswer((_) async => jsonEncode(config));
+  test(
+    'readStoredMatrixConfig decodes the config the keychain holds',
+    () async {
+      const config = MatrixConfig(
+        homeServer: 'https://example.org',
+        user: '@user:example.org',
+        password: 'pw',
+      );
+      when(
+        () => mockSecureStorage.read(key: matrixConfigKey),
+      ).thenAnswer((_) async => jsonEncode(config));
 
-    expect(await readStoredMatrixConfig(mockSecureStorage), equals(config));
-  });
+      expect(await readStoredMatrixConfig(mockSecureStorage), equals(config));
+    },
+  );
 
   test('readStoredMatrixConfig returns null when nothing is stored', () async {
     when(

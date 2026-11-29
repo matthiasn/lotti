@@ -13,14 +13,6 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 
-class _MockSyncEventProcessor extends Mock implements SyncEventProcessor {
-  num? _ts;
-  @override
-  num? get startupTimestamp => _ts;
-  @override
-  set startupTimestamp(num? value) => _ts = value;
-}
-
 class _FakeRoom extends Fake implements Room {}
 
 class _FakeClient extends Fake implements Client {}
@@ -123,7 +115,6 @@ void main() {
   late MockSyncRoomManager room;
   late MockDomainLogger logging;
   late MockSettingsDb settings;
-  late _MockSyncEventProcessor processor;
   late CachedStreamController<SyncUpdate> onSyncCtl;
   late MockMatrixClient client;
 
@@ -132,7 +123,6 @@ void main() {
     room = MockSyncRoomManager();
     logging = MockDomainLogger();
     settings = MockSettingsDb();
-    processor = _MockSyncEventProcessor();
     client = MockMatrixClient();
     onSyncCtl = CachedStreamController<SyncUpdate>();
 
@@ -163,25 +153,24 @@ void main() {
     roomManager: room,
     loggingService: logging,
     settingsDb: settings,
-    eventProcessor: processor,
   );
 
   group('MatrixStreamConsumer.initialize', () {
-    test('seeds eventProcessor.startupTimestamp from SettingsDb', () async {
-      final consumer = build();
-      await consumer.initialize();
-      expect(processor.startupTimestamp, 1700000000);
-      verify(() => room.initialize()).called(1);
-    });
-
-    test('parses missing startup timestamp as null', () async {
+    test('a missing startup timestamp is logged as null', () async {
       when(
         () => settings.itemByKey(lastReadMatrixEventTs),
       ).thenAnswer((_) async => null);
 
       final consumer = build();
       await consumer.initialize();
-      expect(processor.startupTimestamp, isNull);
+      verify(() => room.initialize()).called(1);
+      verify(
+        () => logging.log(
+          any<LogDomain>(),
+          any<String>(that: contains('ts=null')),
+          subDomain: 'startup.marker',
+        ),
+      ).called(1);
     });
 
     test('initialize is idempotent', () async {
@@ -296,7 +285,6 @@ void main() {
       final localRoom = MockSyncRoomManager();
       final localLogging = MockDomainLogger();
       final localSettings = MockSettingsDb();
-      final localProcessor = _MockSyncEventProcessor();
       final localClient = MockMatrixClient();
       final localOnSyncCtl = CachedStreamController<SyncUpdate>();
       var currentRoomReads = 0;
@@ -346,7 +334,6 @@ void main() {
         roomManager: localRoom,
         loggingService: localLogging,
         settingsDb: localSettings,
-        eventProcessor: localProcessor,
       );
 
       try {
@@ -392,13 +379,22 @@ void main() {
           await exerciseLifecycle(includeDispose: true);
         }
 
-        expect(
-          localProcessor.startupTimestamp,
-          scenario.initCalls > 0 ? scenario.expectedStartupTimestamp : isNull,
-          reason: '$scenario',
+        final markerLine = isA<String>().having(
+          (s) => s,
+          'message',
+          contains(
+            'ts=${scenario.expectedStartupTimestamp?.toInt() ?? 'null'}',
+          ),
         );
         if (scenario.initCalls > 0) {
           verify(localRoom.initialize).called(1);
+          verify(
+            () => localLogging.log(
+              any<LogDomain>(),
+              any<String>(that: markerLine),
+              subDomain: 'startup.marker',
+            ),
+          ).called(1);
         } else {
           verifyNever(localRoom.initialize);
         }
@@ -466,7 +462,6 @@ void main() {
         roomManager: room,
         loggingService: logging,
         settingsDb: settings,
-        eventProcessor: processor,
         collectMetrics: true,
       );
 

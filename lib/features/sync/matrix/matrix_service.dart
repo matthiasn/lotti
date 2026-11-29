@@ -138,23 +138,22 @@ class MatrixService implements SyncService {
     // `limited=true` reconnect trigger). A session that never connected —
     // a start without network — is connected now rather than at its next
     // scheduled attempt.
-    _connectivitySubscription =
-        connectivityStream.listen((
-          List<ConnectivityResult> result,
-        ) {
-          if ({
-            ConnectivityResult.wifi,
-            ConnectivityResult.mobile,
-            ConnectivityResult.ethernet,
-          }.intersection(result.toSet()).isNotEmpty) {
-            _pipeline?.recordConnectivitySignal();
-            if (_reconnectTimer != null) {
-              _reconnectTimer!.cancel();
-              _reconnectTimer = null;
-              _reconnecting = _connectUntilConnected();
-            }
-          }
-        });
+    _connectivitySubscription = connectivityStream.listen((
+      List<ConnectivityResult> result,
+    ) {
+      if ({
+        ConnectivityResult.wifi,
+        ConnectivityResult.mobile,
+        ConnectivityResult.ethernet,
+      }.intersection(result.toSet()).isNotEmpty) {
+        _pipeline?.recordConnectivitySignal();
+        if (_reconnectTimer != null) {
+          _reconnectTimer!.cancel();
+          _reconnectTimer = null;
+          _reconnecting = _connectUntilConnected();
+        }
+      }
+    });
 
     _ops = MatrixServiceOps(
       gateway: _gateway,
@@ -208,6 +207,7 @@ class MatrixService implements SyncService {
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   StreamSubscription<KeyVerification>? _keyVerificationRequestSubscription;
+
   /// Connectivity changes, relayed by the sync isolate's host: the
   /// connectivity plugin only answers on the UI isolate.
   final Stream<List<ConnectivityResult>> connectivityStream;
@@ -741,13 +741,9 @@ class MatrixService implements SyncService {
     await _sessionManager.logout();
   }
 
-  /// Changes the password for the currently logged-in user and updates
-  /// the stored configuration.
-  ///
-  /// If the password change succeeds on the server but persisting the new
-  /// config fails, attempts to rollback the server-side password. Both the
-  /// original persist error and any rollback failure are logged as critical
-  /// via `DomainLogger.error`.
+  /// Changes the password for the logged-in user on the server and in the
+  /// session's config. The UI isolate's proxy persists it to the keychain,
+  /// and changes it back here if that fails.
   @override
   Future<void> changePassword({
     required String oldPassword,
@@ -757,33 +753,9 @@ class MatrixService implements SyncService {
       oldPassword: oldPassword,
       newPassword: newPassword,
     );
-    try {
-      final config = await loadConfig();
-      if (config != null) {
-        await setConfig(config.copyWith(password: newPassword));
-      }
-    } catch (persistError, persistStack) {
-      _loggingService.error(
-        LogDomain.sync,
-        persistError,
-        stackTrace: persistStack,
-        subDomain: 'changePassword.persist',
-      );
-      // Attempt to rollback the server-side password change.
-      try {
-        await _gateway.changePassword(
-          oldPassword: newPassword,
-          newPassword: oldPassword,
-        );
-      } catch (rollbackError, rollbackStack) {
-        _loggingService.error(
-          LogDomain.sync,
-          rollbackError,
-          stackTrace: rollbackStack,
-          subDomain: 'changePassword.rollback',
-        );
-      }
-      rethrow;
+    final config = _sessionManager.matrixConfig;
+    if (config != null) {
+      _sessionManager.matrixConfig = config.copyWith(password: newPassword);
     }
   }
 

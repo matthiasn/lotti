@@ -13,6 +13,7 @@ import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/sync/sync_node_profile.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/database/journal_update_result.dart';
 import 'package:lotti/features/sync/matrix/key_verification_runner.dart';
 import 'package:lotti/features/sync/matrix/matrix_message_sender.dart';
 import 'package:lotti/features/sync/matrix/matrix_service.dart';
@@ -37,11 +38,8 @@ class _FakeMatrixMessageContext extends Fake implements MatrixMessageContext {}
 void main() {
   late MockMatrixSyncGateway gateway;
   late DomainLogger loggingService;
-  late MockUserActivityGate activityGate;
   late MockMatrixMessageSender messageSender;
   late MockSettingsDb settingsDb;
-  late MockSyncEventProcessor eventProcessor;
-  late MockSecureStorage secureStorage;
   late MockMatrixClient client;
   late MockMatrixSessionManager sessionManager;
   late MockSyncRoomManager roomManager;
@@ -54,9 +52,7 @@ void main() {
     final c = MockQueuePipelineCoordinator();
     when(c.start).thenAnswer((_) async {});
     when(() => c.isRunning).thenReturn(false);
-    when(
-      () => c.stop(drainFirst: any(named: 'drainFirst')),
-    ).thenAnswer((_) async {});
+    when(c.stop).thenAnswer((_) async {});
     return c;
   }
 
@@ -78,11 +74,8 @@ void main() {
   setUp(() {
     gateway = MockMatrixSyncGateway();
     loggingService = MockDomainLogger();
-    activityGate = MockUserActivityGate();
     messageSender = MockMatrixMessageSender();
     settingsDb = MockSettingsDb();
-    eventProcessor = MockSyncEventProcessor();
-    secureStorage = MockSecureStorage();
     client = MockMatrixClient();
     sessionManager = MockMatrixSessionManager();
     roomManager = MockSyncRoomManager();
@@ -104,11 +97,8 @@ void main() {
     return MatrixService(
       gateway: gateway,
       loggingService: loggingService,
-      activityGate: activityGate,
       messageSender: messageSender,
       settingsDb: settingsDb,
-      eventProcessor: eventProcessor,
-      secureStorage: secureStorage,
       queueCoordinator: queueCoordinator,
       sessionManager: sessionManager,
       roomManager: roomManager,
@@ -125,11 +115,8 @@ void main() {
     return MatrixService(
       gateway: gateway,
       loggingService: loggingService,
-      activityGate: activityGate,
       messageSender: messageSender,
       settingsDb: settingsDb,
-      eventProcessor: eventProcessor,
-      secureStorage: secureStorage,
       queueCoordinator: queueCoordinator,
       sessionManager: sessionManager,
       roomManager: roomManager,
@@ -459,9 +446,6 @@ void main() {
             shouldAttemptLogin: any(named: 'shouldAttemptLogin'),
           ),
         ).thenAnswer((_) async => true);
-        when(
-          () => secureStorage.read(key: any(named: 'key')),
-        ).thenAnswer((_) async => null);
 
         final service = createService();
 
@@ -494,9 +478,6 @@ void main() {
           shouldAttemptLogin: any(named: 'shouldAttemptLogin'),
         ),
       ).thenAnswer((_) async => true);
-      when(
-        () => secureStorage.read(key: any(named: 'key')),
-      ).thenAnswer((_) async => null);
       when(() => client.deviceID).thenReturn('DEVICE1');
       when(() => client.deviceName).thenReturn('Lotti');
       when(() => client.userID).thenReturn('@me:server');
@@ -534,9 +515,6 @@ void main() {
           shouldAttemptLogin: any(named: 'shouldAttemptLogin'),
         ),
       ).thenAnswer((_) async => true);
-      when(
-        () => secureStorage.read(key: any(named: 'key')),
-      ).thenAnswer((_) async => null);
       when(() => client.deviceID).thenReturn('DEVICE1');
       when(() => client.deviceName).thenReturn('Lotti');
       when(() => client.userID).thenReturn('@me:server');
@@ -742,9 +720,7 @@ void main() {
       when(() => sessionManager.dispose()).thenAnswer((_) async {});
       when(() => roomManager.dispose()).thenAnswer((_) async {});
       when(() => queueCoordinator.isRunning).thenReturn(true);
-      when(
-        () => queueCoordinator.stop(drainFirst: any(named: 'drainFirst')),
-      ).thenThrow(failure);
+      when(queueCoordinator.stop).thenThrow(failure);
 
       final service = createService();
       await service.dispose();
@@ -901,90 +877,6 @@ void main() {
         ),
       ).called(1);
     });
-
-    // Covers lines 776-778: deleteConfig delegates to deleteMatrixConfig.
-    test('deleteConfig delegates through session and secure storage', () async {
-      when(
-        () => secureStorage.delete(key: any(named: 'key')),
-      ).thenAnswer((_) async {});
-      when(() => sessionManager.logout()).thenAnswer((_) async {});
-
-      final service = createService();
-      await service.deleteConfig();
-
-      verify(() => secureStorage.delete(key: any(named: 'key'))).called(
-        greaterThanOrEqualTo(1),
-      );
-      verify(() => sessionManager.logout()).called(1);
-    });
-
-    // Covers lines 801-807 (persist catch) and 814-820 (rollback catch) plus
-    // the rethrow: changePassword() persist fails, rollback also fails.
-    test(
-      'changePassword logs persist and rollback errors then rethrows',
-      () async {
-        final persistFailure = Exception('persist boom');
-        final rollbackFailure = Exception('rollback boom');
-        const config = MatrixConfig(
-          homeServer: 'https://hs',
-          user: '@me:server',
-          password: 'old-pass',
-        );
-
-        // First changePassword (the real change) succeeds; the rollback
-        // changePassword (second call) throws.
-        var changePasswordCalls = 0;
-        when(
-          () => gateway.changePassword(
-            oldPassword: any(named: 'oldPassword'),
-            newPassword: any(named: 'newPassword'),
-          ),
-        ).thenAnswer((_) async {
-          changePasswordCalls++;
-          if (changePasswordCalls >= 2) {
-            throw rollbackFailure;
-          }
-        });
-        // Persisting the new config fails, entering the persist catch.
-        when(() => sessionManager.matrixConfig).thenReturn(config);
-        when(
-          () => secureStorage.read(key: any(named: 'key')),
-        ).thenAnswer((_) async => null);
-        when(
-          () => secureStorage.write(
-            key: any(named: 'key'),
-            value: any(named: 'value'),
-          ),
-        ).thenThrow(persistFailure);
-
-        final service = createService();
-
-        await expectLater(
-          service.changePassword(
-            oldPassword: 'old-pass',
-            newPassword: 'new-pass',
-          ),
-          throwsA(persistFailure),
-        );
-
-        verify(
-          () => loggingService.error(
-            LogDomain.sync,
-            persistFailure,
-            stackTrace: any(named: 'stackTrace'),
-            subDomain: 'changePassword.persist',
-          ),
-        ).called(1);
-        verify(
-          () => loggingService.error(
-            LogDomain.sync,
-            rollbackFailure,
-            stackTrace: any(named: 'stackTrace'),
-            subDomain: 'changePassword.rollback',
-          ),
-        ).called(1);
-      },
-    );
   });
 
   group('MatrixService getters', () {
@@ -1010,39 +902,6 @@ void main() {
   });
 
   group('MatrixService constructor paths', () {
-    // Covers lines 77-88: sessionManager provided but no roomManager,
-    // so _roomManager is taken from sessionManager.roomManager.
-    test(
-      'constructor uses roomManager from sessionManager when no roomManager '
-      'is injected',
-      () {
-        final innerRoomManager = MockSyncRoomManager();
-        when(() => innerRoomManager.currentRoomId).thenReturn('!r:s');
-        when(() => innerRoomManager.currentRoom).thenReturn(null);
-        when(
-          () => sessionManager.roomManager,
-        ).thenReturn(innerRoomManager);
-
-        final service = MatrixService(
-          gateway: gateway,
-          loggingService: loggingService,
-          activityGate: activityGate,
-          messageSender: messageSender,
-          settingsDb: settingsDb,
-          eventProcessor: eventProcessor,
-          secureStorage: secureStorage,
-          queueCoordinator: queueCoordinator,
-          sessionManager: sessionManager,
-          // roomManager intentionally omitted
-          syncEngine: syncEngine,
-          connectivityStream: const Stream.empty(),
-        );
-
-        // _roomManager was resolved from sessionManager.roomManager
-        expect(service.syncRoomId, '!r:s');
-      },
-    );
-
     // Covers lines 100-106: ArgumentError when syncEngine and coordinator
     // do not reference the same coordinator instance.
     test(
@@ -1057,11 +916,8 @@ void main() {
           () => MatrixService(
             gateway: gateway,
             loggingService: loggingService,
-            activityGate: activityGate,
             messageSender: messageSender,
             settingsDb: settingsDb,
-            eventProcessor: eventProcessor,
-            secureStorage: secureStorage,
             queueCoordinator: queueCoordinator,
             sessionManager: sessionManager,
             roomManager: roomManager,
@@ -1189,9 +1045,6 @@ void main() {
             shouldAttemptLogin: any(named: 'shouldAttemptLogin'),
           ),
         ).thenAnswer((_) async => true);
-        when(
-          () => secureStorage.read(key: any(named: 'key')),
-        ).thenAnswer((_) async => null);
         when(
           () => messageSender.sendMatrixMessage(
             message: any(named: 'message'),
@@ -1544,54 +1397,6 @@ void main() {
         );
       },
     );
-
-    // Covers dispose() does not call activityGate.dispose() when
-    // _ownsActivityGate is false (the default).
-    test(
-      'dispose does not dispose activity gate when ownsActivityGate is false',
-      () async {
-        when(() => syncEngine.dispose()).thenAnswer((_) async {});
-        when(() => sessionManager.dispose()).thenAnswer((_) async {});
-        when(() => roomManager.dispose()).thenAnswer((_) async {});
-
-        final service = createService();
-        await service.dispose();
-
-        verifyNever(() => activityGate.dispose());
-      },
-    );
-
-    // Covers line 635: dispose() disposes the activity gate when the service
-    // owns it (ownsActivityGate == true). Pairs with the false-branch test
-    // above.
-    test(
-      'dispose disposes activity gate when ownsActivityGate is true',
-      () async {
-        when(() => syncEngine.dispose()).thenAnswer((_) async {});
-        when(() => sessionManager.dispose()).thenAnswer((_) async {});
-        when(() => roomManager.dispose()).thenAnswer((_) async {});
-        when(() => activityGate.dispose()).thenAnswer((_) async {});
-
-        final service = MatrixService(
-          gateway: gateway,
-          loggingService: loggingService,
-          activityGate: activityGate,
-          messageSender: messageSender,
-          settingsDb: settingsDb,
-          eventProcessor: eventProcessor,
-          secureStorage: secureStorage,
-          queueCoordinator: queueCoordinator,
-          sessionManager: sessionManager,
-          roomManager: roomManager,
-          syncEngine: syncEngine,
-          ownsActivityGate: true,
-          connectivityStream: const Stream.empty(),
-        );
-        await service.dispose();
-
-        verify(() => activityGate.dispose()).called(1);
-      },
-    );
   });
 
   group('MatrixService deleteDevice', () {
@@ -1706,11 +1511,8 @@ void main() {
         final service = MatrixService(
           gateway: gateway,
           loggingService: loggingService,
-          activityGate: activityGate,
           messageSender: messageSender,
           settingsDb: settingsDb,
-          eventProcessor: eventProcessor,
-          secureStorage: secureStorage,
           queueCoordinator: queueCoordinator,
           sessionManager: sessionManager,
           roomManager: roomManager,
@@ -1755,9 +1557,6 @@ void main() {
           attempts++;
           return online;
         });
-        when(
-          () => secureStorage.read(key: any(named: 'key')),
-        ).thenAnswer((_) async => null);
         when(() => sessionManager.matrixConfig).thenReturn(
           const MatrixConfig(
             homeServer: 'https://matrix.example.com',
@@ -1775,11 +1574,8 @@ void main() {
         final service = MatrixService(
           gateway: gateway,
           loggingService: loggingService,
-          activityGate: activityGate,
           messageSender: messageSender,
           settingsDb: settingsDb,
-          eventProcessor: eventProcessor,
-          secureStorage: secureStorage,
           queueCoordinator: queueCoordinator,
           sessionManager: sessionManager,
           roomManager: roomManager,
@@ -1837,9 +1633,6 @@ void main() {
           attempts++;
           return false;
         });
-        when(
-          () => secureStorage.read(key: any(named: 'key')),
-        ).thenAnswer((_) async => null);
         when(() => sessionManager.matrixConfig).thenReturn(
           const MatrixConfig(
             homeServer: 'https://matrix.example.com',
@@ -1884,9 +1677,6 @@ void main() {
           attempts++;
           return false;
         });
-        when(
-          () => secureStorage.read(key: any(named: 'key')),
-        ).thenAnswer((_) async => null);
         when(() => sessionManager.matrixConfig).thenReturn(
           const MatrixConfig(
             homeServer: 'https://matrix.example.com',
@@ -1927,16 +1717,14 @@ void main() {
     });
   });
 
-  group("MatrixService without a keychain (the sync isolate's service)", () {
+  group("MatrixService config lives on the session", () {
     // The worker has no secure storage: the credentials arrive in its boot
     // config and live on the session manager alone.
     MatrixService buildWithoutStorage() => MatrixService(
       gateway: gateway,
       loggingService: loggingService,
-      activityGate: activityGate,
       messageSender: messageSender,
       settingsDb: settingsDb,
-      eventProcessor: eventProcessor,
       queueCoordinator: queueCoordinator,
       sessionManager: sessionManager,
       roomManager: roomManager,
@@ -1962,85 +1750,46 @@ void main() {
       await service.deleteConfig();
       verify(() => sessionManager.matrixConfig = null).called(1);
       verify(() => sessionManager.logout()).called(1);
-      verifyNever(() => secureStorage.read(key: any(named: 'key')));
-      verifyNever(
-        () => secureStorage.write(
-          key: any(named: 'key'),
-          value: any(named: 'value'),
-        ),
-      );
     });
   });
 
-  group('MatrixService default sub-service construction', () {
-    // Builds a service with neither a sessionManager, roomManager, syncEngine,
-    // nor a pipelineOverride. This exercises the constructor's default-wiring
-    // branches:
-    //   - lines 78-82  : default SyncRoomManager(gateway, settingsDb, logging)
-    //   - lines 85-89  : default MatrixSessionManager(gateway, roomManager, ...)
-    //   - lines 110-119: default MatrixStreamConsumer(...)
-    //   - lines 141-156: default SyncLifecycleCoordinator + SyncEngine
-    // The real SyncRoomManager subscribes to `gateway.invites` in its
-    // constructor, so that stream must be stubbed.
-    MatrixService buildWithDefaults({
-      MatrixConfig? matrixConfig,
-      String? deviceDisplayName,
-    }) {
-      return MatrixService(
-        gateway: gateway,
-        loggingService: loggingService,
-        activityGate: activityGate,
-        messageSender: messageSender,
-        settingsDb: settingsDb,
-        eventProcessor: eventProcessor,
-        secureStorage: secureStorage,
-        queueCoordinator: queueCoordinator,
-        matrixConfig: matrixConfig,
-        deviceDisplayName: deviceDisplayName,
-        connectivityStream: const Stream.empty(),
-      );
-    }
-
+  group('MatrixService default pipeline and engine', () {
     test(
-      'constructs a real pipeline and real engine when nothing is injected',
+      'builds a real pipeline when none is injected, and the apply outcomes '
+      'the UI isolate relays land in its DB-apply counters',
       () {
-        buildWithDefaults();
+        final service =
+            MatrixService(
+                gateway: gateway,
+                loggingService: loggingService,
+                messageSender: messageSender,
+                settingsDb: settingsDb,
+                queueCoordinator: queueCoordinator,
+                sessionManager: sessionManager,
+                roomManager: roomManager,
+                connectivityStream: const Stream.empty(),
+              )
+              ..reportApplyDiagnostics(
+                SyncApplyDiagnostics(
+                  eventId: r'$applied',
+                  payloadType: 'journalEntity',
+                  conflictStatus: 'none',
+                  applied: true,
+                ),
+              )
+              ..reportApplyDiagnostics(
+                SyncApplyDiagnostics(
+                  eventId: r'$older',
+                  payloadType: 'journalEntity',
+                  conflictStatus: 'none',
+                  applied: false,
+                  skipReason: JournalUpdateSkipReason.missingBase,
+                ),
+              );
 
-        // The wiring set the event processor's apply observer to the
-        // pipeline's diagnostics reporter (line 122).
-        verify(() => eventProcessor.applyObserver = any()).called(1);
-      },
-    );
-
-    test(
-      'hands the injected config and display name to the default session '
-      'manager, which logs in with them',
-      () async {
-        const config = MatrixConfig(
-          homeServer: 'https://matrix.waddle.example',
-          user: '@pip:waddle.example',
-          password: 'krill',
-        );
-        when(() => gateway.client).thenReturn(client);
-        when(() => client.isLogged()).thenReturn(false);
-        when(() => gateway.connect(config)).thenAnswer((_) async {});
-        when(
-          () => gateway.login(
-            config,
-            deviceDisplayName: any(named: 'deviceDisplayName'),
-          ),
-        ).thenAnswer((_) async => throw StateError('stop after login'));
-
-        final service = buildWithDefaults(
-          matrixConfig: config,
-          deviceDisplayName: 'Waddle Desktop',
-        );
-
-        expect(await service.login(), isFalse);
-        verify(() => gateway.connect(config)).called(1);
-        verify(
-          () => gateway.login(config, deviceDisplayName: 'Waddle Desktop'),
-        ).called(1);
+        final metrics = service.debugPipeline!.metricsSnapshot();
+        expect(metrics['dbApplied'], 1);
+        expect(metrics['dbMissingBase'], 1);
       },
     );
   });
@@ -2052,11 +1801,8 @@ void main() {
       final service = MatrixService(
         gateway: gateway,
         loggingService: loggingService,
-        activityGate: activityGate,
         messageSender: messageSender,
         settingsDb: settingsDb,
-        eventProcessor: eventProcessor,
-        secureStorage: secureStorage,
         queueCoordinator: queueCoordinator,
         sessionManager: sessionManager,
         roomManager: roomManager,
@@ -2065,7 +1811,15 @@ void main() {
       );
 
       expect(service.debugPipeline, same(pipeline));
-      verify(() => eventProcessor.applyObserver = any()).called(1);
+      // Relayed apply outcomes reach the adopted pipeline, not another one.
+      final diagnostics = SyncApplyDiagnostics(
+        eventId: r'$e',
+        payloadType: 'journalEntity',
+        conflictStatus: 'none',
+        applied: true,
+      );
+      service.reportApplyDiagnostics(diagnostics);
+      verify(() => pipeline.reportDbApplyDiagnostics(diagnostics)).called(1);
     });
   });
 

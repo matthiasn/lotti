@@ -2861,7 +2861,7 @@ void main() {
     );
 
     test(
-      'processes old SyncBackfillRequest even when startupTimestamp is set',
+      'processes an old SyncBackfillRequest',
       () async {
         const message = SyncBackfillRequest(
           entries: [BackfillRequestEntry(hostId: 'host-1', counter: 5)],
@@ -2873,7 +2873,7 @@ void main() {
           () => mockHandler.handleBackfillRequest(any()),
         ).thenAnswer((_) async {});
 
-        // Create processor with startupTimestamp set
+        // A processor of its own, as at startup
         final processorWithStartup = SyncEventProcessor(
           loggingService: loggingService,
           updateNotifications: updateNotifications,
@@ -2883,8 +2883,6 @@ void main() {
           journalEntityLoader: journalEntityLoader,
         );
         processorWithStartup.backfillResponseHandler = mockHandler;
-        // Set startup timestamp to a point in the future relative to the event
-        processorWithStartup.startupTimestamp = 2000000000000; // Far future
 
         // Event timestamp is in the past (before startup)
         when(() => event.originServerTs).thenReturn(DateTime(2024));
@@ -2926,7 +2924,6 @@ void main() {
           journalEntityLoader: journalEntityLoader,
         );
         processorWithStartup.backfillResponseHandler = mockHandler;
-        processorWithStartup.startupTimestamp = 2000000000000;
 
         when(() => event.originServerTs).thenReturn(DateTime(2024));
         when(() => event.text).thenReturn(encodeMessage(message));
@@ -2965,7 +2962,6 @@ void main() {
         journalEntityLoader: journalEntityLoader,
       );
       processorWithStartup.backfillResponseHandler = mockHandler;
-      processorWithStartup.startupTimestamp = 2000000000000;
 
       when(() => event.originServerTs).thenReturn(DateTime(2024));
       when(() => event.text).thenReturn(encodeMessage(message));
@@ -2999,7 +2995,6 @@ void main() {
           journalEntityLoader: journalEntityLoader,
         );
         processorWithStartup.backfillResponseHandler = mockHandler;
-        processorWithStartup.startupTimestamp = 2000000000000;
 
         when(() => event.originServerTs).thenReturn(DateTime(2024));
         when(() => event.text).thenReturn(encodeMessage(message));
@@ -3039,7 +3034,6 @@ void main() {
           journalEntityLoader: journalEntityLoader,
         );
         processorWithStartup.backfillResponseHandler = mockHandler;
-        processorWithStartup.startupTimestamp = 2000000000000;
 
         when(() => event.originServerTs).thenReturn(DateTime(2024));
         when(() => event.text).thenReturn(encodeMessage(message));
@@ -3057,7 +3051,7 @@ void main() {
     );
 
     test(
-      'processes SyncBackfillRequest when newer than startupTimestamp',
+      'processes a recent SyncBackfillRequest',
       () async {
         const message = SyncBackfillRequest(
           entries: [BackfillRequestEntry(hostId: 'host-1', counter: 5)],
@@ -3079,7 +3073,6 @@ void main() {
         );
         processorWithStartup.backfillResponseHandler = mockHandler;
         // Startup was in the past
-        processorWithStartup.startupTimestamp = 1000000000000;
 
         // Event is newer than startup
         when(

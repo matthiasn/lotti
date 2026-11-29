@@ -408,6 +408,83 @@ void main() {
         ),
       ).called(1);
     });
+
+    test(
+      'a keychain that refuses the new password puts the server back to '
+      'the old one, keeps the old config and rethrows',
+      () async {
+        when(
+          () => storage.read(key: matrixConfigKey),
+        ).thenAnswer((_) async => jsonEncode(config));
+        final persistError = StateError('keychain locked');
+        when(
+          () => storage.write(
+            key: matrixConfigKey,
+            value: any(named: 'value'),
+          ),
+        ).thenThrow(persistError);
+        hostAnswers((c) => c is SyncIsolateGetSnapshot ? snapshot : null);
+
+        await expectLater(
+          service.changePassword(oldPassword: 'pw', newPassword: 'new'),
+          throwsA(same(persistError)),
+        );
+
+        final changes = sent.whereType<SyncIsolateChangePassword>().toList();
+        expect(changes, hasLength(2));
+        expect(changes.last.oldPassword, 'new');
+        expect(changes.last.newPassword, 'pw');
+        expect(await service.loadConfig(), config);
+        verify(
+          () => logger.error(
+            LogDomain.sync,
+            persistError,
+            stackTrace: any(named: 'stackTrace'),
+            subDomain: 'isolate.proxy.changePassword.persist',
+          ),
+        ).called(1);
+      },
+    );
+
+    test('a failed rollback is logged too, and the persist error still '
+        'surfaces', () async {
+      when(
+        () => storage.read(key: matrixConfigKey),
+      ).thenAnswer((_) async => jsonEncode(config));
+      when(
+        () => storage.write(
+          key: matrixConfigKey,
+          value: any(named: 'value'),
+        ),
+      ).thenThrow(StateError('keychain locked'));
+      var changes = 0;
+      final rollbackError = StateError('server gone');
+      hostAnswers((command) {
+        if (command is SyncIsolateChangePassword && ++changes == 2) {
+          throw rollbackError;
+        }
+        return command is SyncIsolateGetSnapshot ? snapshot : null;
+      });
+
+      await expectLater(
+        service.changePassword(oldPassword: 'pw', newPassword: 'new'),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            'keychain locked',
+          ),
+        ),
+      );
+      verify(
+        () => logger.error(
+          LogDomain.sync,
+          rollbackError,
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: 'isolate.proxy.changePassword.rollback',
+        ),
+      ).called(1);
+    });
   });
 
   group('commands', () {

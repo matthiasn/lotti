@@ -36,12 +36,9 @@ void main() {
   late MockMatrixSyncGateway gateway;
   late MockDomainLogger logging;
   late MockSettingsDb settingsDb;
-  late MockSyncEventProcessor eventProcessor;
-  late MockSecureStorage secureStorage;
   late MockMatrixMessageSender messageSender;
   late MockSyncRoomManager roomManager;
   late MockMatrixSessionManager sessionManager;
-  late MockUserActivityGate activityGate;
   late MockMatrixStreamConsumer pipeline;
   late MockQueuePipelineCoordinator coordinator;
   late MockMatrixClient client;
@@ -50,9 +47,7 @@ void main() {
     final c = MockQueuePipelineCoordinator();
     when(c.start).thenAnswer((_) async {});
     when(() => c.isRunning).thenReturn(false);
-    when(
-      () => c.stop(drainFirst: any(named: 'drainFirst')),
-    ).thenAnswer((_) async {});
+    when(c.stop).thenAnswer((_) async {});
     when(c.triggerBridge).thenAnswer((_) async {});
     when(() => c.onRoomChanged(any())).thenAnswer((_) async {});
     return c;
@@ -75,23 +70,18 @@ void main() {
     when(() => pipeline.diagnosticsStrings()).thenReturn(diagnostics);
     when(() => pipeline.recordConnectivitySignal()).thenReturn(null);
 
-    when(() => eventProcessor.applyObserver = any()).thenReturn(null);
     when(() => sessionManager.client).thenReturn(client);
     when(() => sessionManager.dispose()).thenAnswer((_) async {});
     when(() => roomManager.saveRoomId(any())).thenAnswer((_) async {});
     when(() => roomManager.dispose()).thenAnswer((_) async {});
-    when(() => activityGate.dispose()).thenAnswer((_) async {});
 
     coordinator = queueCoordinator ?? buildDefaultCoordinator();
 
     return MatrixService(
       gateway: gateway,
       loggingService: logging,
-      activityGate: activityGate,
       messageSender: messageSender,
       settingsDb: settingsDb,
-      eventProcessor: eventProcessor,
-      secureStorage: secureStorage,
       queueCoordinator: coordinator,
       collectSyncMetrics: collectMetrics,
       roomManager: roomManager,
@@ -105,12 +95,9 @@ void main() {
     gateway = MockMatrixSyncGateway();
     logging = MockDomainLogger();
     settingsDb = MockSettingsDb();
-    eventProcessor = MockSyncEventProcessor();
-    secureStorage = MockSecureStorage();
     messageSender = MockMatrixMessageSender();
     roomManager = MockSyncRoomManager();
     sessionManager = MockMatrixSessionManager();
-    activityGate = MockUserActivityGate();
     pipeline = MockMatrixStreamConsumer();
     client = MockMatrixClient();
   });
@@ -331,7 +318,7 @@ void main() {
 
       await service.dispose();
 
-      verify(() => coord.stop(drainFirst: true)).called(1);
+      verify(coord.stop).called(1);
       verify(() => sessionManager.dispose()).called(1);
       verify(() => roomManager.dispose()).called(1);
     },
@@ -343,9 +330,7 @@ void main() {
     () async {
       final coord = buildDefaultCoordinator();
       when(() => coord.isRunning).thenReturn(true);
-      when(
-        () => coord.stop(drainFirst: any(named: 'drainFirst')),
-      ).thenThrow(StateError('drain failed'));
+      when(coord.stop).thenThrow(StateError('drain failed'));
       final service = createService(queueCoordinator: coord);
 
       await service.dispose();

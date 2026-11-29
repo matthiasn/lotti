@@ -389,6 +389,10 @@ class IsolateSyncService implements SyncService {
     await _notify(const SyncIsolateConfigure(null));
   }
 
+  /// Changes the password on the server through the worker, then persists
+  /// it to the keychain. If persisting fails the server password is changed
+  /// back, so the stored credentials still log in, and the persist error is
+  /// rethrown.
   @override
   Future<void> changePassword({
     required String oldPassword,
@@ -400,9 +404,38 @@ class IsolateSyncService implements SyncService {
         newPassword: newPassword,
       ),
     );
-    final config = await loadConfig();
-    if (config != null) {
-      await setConfig(config.copyWith(password: newPassword));
+    MatrixConfig? previous;
+    try {
+      previous = await loadConfig();
+      if (previous != null) {
+        await setConfig(previous.copyWith(password: newPassword));
+      }
+    } catch (persistError, persistStack) {
+      // The keychain still holds the old password: put the server back to
+      // it, or the next start could not log in. Both failures are logged.
+      if (previous != null) _config = previous;
+      _logger.error(
+        LogDomain.sync,
+        persistError,
+        stackTrace: persistStack,
+        subDomain: '$_subDomain.changePassword.persist',
+      );
+      try {
+        await command(
+          SyncIsolateChangePassword(
+            oldPassword: newPassword,
+            newPassword: oldPassword,
+          ),
+        );
+      } catch (rollbackError, rollbackStack) {
+        _logger.error(
+          LogDomain.sync,
+          rollbackError,
+          stackTrace: rollbackStack,
+          subDomain: '$_subDomain.changePassword.rollback',
+        );
+      }
+      rethrow;
     }
   }
 
