@@ -513,6 +513,11 @@ void main() {
       selectedProjectId,
     );
     when(() => navService.isDesktopMode).thenReturn(false);
+    // The project action bar's recording row asks which page is on screen.
+    when(() => navService.activeRoute).thenReturn('/projects');
+    when(
+      () => navService.activeRouteChanges,
+    ).thenReturn(ValueNotifier<String>('/projects'));
     when(
       () => navService.beamToNamed(any(), data: any(named: 'data')),
     ).thenReturn(null);
