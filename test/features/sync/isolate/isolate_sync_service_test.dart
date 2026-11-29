@@ -15,6 +15,8 @@ import 'package:lotti/features/sync/matrix/pipeline/attachment_descriptor.dart';
 import 'package:lotti/features/sync/matrix/pipeline/attachment_index.dart';
 import 'package:lotti/features/sync/matrix/pipeline/sync_metrics.dart';
 import 'package:lotti/features/sync/matrix/stats.dart';
+import 'package:lotti/features/sync/matrix/sync_event_processor.dart'
+    show SyncApplyDiagnostics;
 import 'package:lotti/features/sync/model/sync_message_too_large_exception.dart';
 import 'package:lotti/features/sync/models/sync_login_state.dart';
 import 'package:lotti/features/sync/models/sync_verification.dart';
@@ -621,6 +623,25 @@ void main() {
           SyncIsolateRetrySkipped,
           SyncIsolateJournalChanged,
         ]);
+      },
+    );
+
+    test(
+      'an apply outcome is relayed to the worker without waiting on it',
+      () async {
+        final diagnostics = SyncApplyDiagnostics(
+          eventId: r'$e',
+          payloadType: 'entryLink',
+          conflictStatus: 'none',
+          applied: false,
+        );
+
+        // Fire-and-forget: the call returns before the worker answers.
+        service.reportApplyDiagnostics(diagnostics);
+        await pumpEventQueue();
+
+        final relayed = sent.whereType<SyncIsolateApplyReported>().single;
+        expect(relayed.diagnostics, same(diagnostics));
       },
     );
 

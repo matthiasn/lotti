@@ -16,6 +16,8 @@ import 'package:lotti/features/sync/matrix/pipeline/attachment_descriptor.dart';
 import 'package:lotti/features/sync/matrix/pipeline/attachment_index.dart';
 import 'package:lotti/features/sync/matrix/pipeline/sync_metrics.dart';
 import 'package:lotti/features/sync/matrix/stats.dart';
+import 'package:lotti/features/sync/matrix/sync_event_processor.dart'
+    show SyncApplyDiagnostics;
 import 'package:lotti/features/sync/model/sync_message_too_large_exception.dart';
 import 'package:lotti/features/sync/models/sync_login_state.dart';
 import 'package:lotti/features/sync/models/sync_verification.dart';
@@ -470,6 +472,26 @@ void main() {
       verify(() => coordinator.maybeStartGapRecovery()).called(1);
       verify(() => queue.resurrectByReason('missingBase')).called(1);
     });
+
+    test(
+      "an apply outcome the UI isolate reports feeds the service's "
+      'DB-apply counters',
+      () async {
+        final diagnostics = SyncApplyDiagnostics(
+          eventId: r'$e',
+          payloadType: 'journalEntity',
+          conflictStatus: 'none',
+          applied: true,
+        );
+
+        expect(
+          await stack.handle(SyncIsolateApplyReported(diagnostics)),
+          isNull,
+        );
+
+        verify(() => service.reportApplyDiagnostics(diagnostics)).called(1);
+      },
+    );
 
     test(
       'the fetch commands answer recovery, bytes and the purged uri',
