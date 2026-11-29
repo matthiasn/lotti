@@ -121,7 +121,7 @@ All under `lib/features/sync/queue/`:
 | `InboundQueueSettlement` | The rule book an acknowledgement is recorded by — commit, the per-reason backoff ladders, the attempt and wall-clock budgets — applied by the sync isolate, the queue's owner |
 | `BridgeCoordinator` | Subscribes to `Client.onSync`; runs anchored catch-up walks and retries durable ciphertext floors after to-device traffic. Single-flight |
 | `QueueApplyAdapter` | Bridges the worker to `SyncEventProcessor.prepare` / `apply`. Rebuilds a Room-free `SyncEnvelope` from the row's stored JSON; neither it nor the worker touches an SDK `Room` ([the sync isolate](isolate.md#applying-without-a-room)) |
-| `QueuePipelineCoordinator` | Owns the above plus the live producer subscription; exposed as `MatrixService.queueCoordinator` |
+| `QueuePipelineCoordinator` | The producer side, in the sync isolate: owns the `InboundQueue` connection there, the `BridgeCoordinator`, the `QueueMarkerSeeder` and the live producer subscription; exposed as `MatrixService.queueCoordinator`. The `InboundWorker` and its `QueueApplyAdapter` are `IsolateApplyLoop`'s, on the UI isolate |
 | `QueueMarkerSeeder` | One-shot migration copying legacy `lastReadMatrixEventTs`/`Id` into `queue_markers`. Never overwrites an existing row |
 
 Two primitives carry the durability guarantees:

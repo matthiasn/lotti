@@ -309,44 +309,49 @@ void main() {
     });
   });
 
-  test(
-    'dispose releases owned dependencies and drains the coordinator',
-    () async {
-      final coord = buildDefaultCoordinator();
-      when(() => coord.isRunning).thenReturn(true);
-      final service = createService(queueCoordinator: coord);
+  for (final stopFails in [false, true]) {
+    test(
+      'dispose stops the coordinator before the session and room managers '
+      'go, and finishes only once that stop has'
+      '${stopFails ? ' — a stop failing late is logged and shutdown goes on' : ''}',
+      () async {
+        final coord = buildDefaultCoordinator();
+        when(() => coord.isRunning).thenReturn(true);
+        final stopGate = Completer<void>();
+        when(coord.stop).thenAnswer((_) => stopGate.future);
+        final service = createService(queueCoordinator: coord);
 
-      await service.dispose();
+        var disposed = false;
+        final disposing = service.dispose().then((_) => disposed = true);
+        await pumpEventQueue();
+        verify(coord.stop).called(1);
+        expect(disposed, isFalse);
+        verifyNever(() => sessionManager.dispose());
+        verifyNever(() => roomManager.dispose());
 
-      verify(coord.stop).called(1);
-      verify(() => sessionManager.dispose()).called(1);
-      verify(() => roomManager.dispose()).called(1);
-    },
-  );
+        if (stopFails) {
+          stopGate.completeError(StateError('stop failed'));
+        } else {
+          stopGate.complete();
+        }
+        await disposing;
 
-  test(
-    'dispose logs and continues when coordinator.stop throws — a drain '
-    'failure must not prevent the rest of shutdown from running',
-    () async {
-      final coord = buildDefaultCoordinator();
-      when(() => coord.isRunning).thenReturn(true);
-      when(coord.stop).thenThrow(StateError('drain failed'));
-      final service = createService(queueCoordinator: coord);
-
-      await service.dispose();
-
-      verify(
-        () => logging.error(
+        verify(() => sessionManager.dispose()).called(1);
+        verify(() => roomManager.dispose()).called(1);
+        void loggedStopFailure() => logging.error(
           any<LogDomain>(),
           any<Object>(),
           stackTrace: any<StackTrace>(named: 'stackTrace'),
           subDomain: 'queue.dispose',
-        ),
-      ).called(1);
-      verify(() => sessionManager.dispose()).called(1);
-      verify(() => roomManager.dispose()).called(1);
-    },
-  );
+        );
+        if (stopFails) {
+          verify(loggedStopFailure).called(1);
+        } else {
+          verifyNever(loggedStopFailure);
+        }
+      },
+    );
+  }
 
   group('getSyncMetrics queue overlay', () {
     test(

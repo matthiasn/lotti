@@ -211,12 +211,11 @@ extension QueueLifecycle on QueuePipelineCoordinator {
   /// Implementation of [QueuePipelineCoordinator.stop]; see [QueueLifecycle].
   /// Stops every collaborator in the reverse order they were started.
   ///
-  /// Every teardown step is wrapped in its own try/catch so a throw
-  /// from one stage cannot orphan the stages that follow. `_started`
-  /// is flipped only after the full best-effort cleanup so a thrown
-  /// teardown leaves the coordinator in a state a caller can retry
-  /// `stop()` against, rather than a half-dismantled one where the
-  /// second `stop()` is a no-op.
+  /// Every teardown step is wrapped in its own try/catch so a throw from
+  /// one stage, logged, cannot orphan the stages that follow: teardown is
+  /// best effort. `_started` clears once every stage has run, whatever
+  /// failed, so the coordinator can be started again and a second `stop()`
+  /// is a no-op — a stage that failed is not retried.
   Future<void> stopImpl() async {
     if (!_started) return;
 

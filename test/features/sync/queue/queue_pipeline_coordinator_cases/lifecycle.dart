@@ -218,35 +218,65 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
   }
 
   void registerShutdown() {
-    for (final failingStage in ['bridge', 'queue']) {
+    for (final failingStage in <String?>[null, 'bridge', 'queue']) {
       test(
-        'stop completes cleanup after an asynchronous $failingStage failure',
+        'stop disposes the queue only once the bridge has stopped, and '
+        'returns only once the queue is disposed'
+        '${failingStage == null ? '' : ' — $failingStage failing late'}',
         () async {
           final failure = StateError('$failingStage teardown failed');
+          final bridgeStopped = Completer<void>();
+          final queueDisposed = Completer<void>();
           final stages = <String>[];
           when(bridge.stop).thenAnswer((_) async {
             stages.add('bridge');
+            await bridgeStopped.future;
             if (failingStage == 'bridge') throw failure;
           });
           when(queue.dispose).thenAnswer((_) async {
             stages.add('queue');
+            await queueDisposed.future;
             if (failingStage == 'queue') throw failure;
           });
           final coordinator = build();
           await coordinator.start();
 
-          await coordinator.stop();
+          var stopped = false;
+          final stopping = coordinator.stop().then((_) => stopped = true);
+          await pumpEventQueue();
+          expect(stages, ['bridge']);
+          expect(stopped, isFalse);
 
+          bridgeStopped.complete();
+          await pumpEventQueue();
           expect(stages, ['bridge', 'queue']);
+          expect(stopped, isFalse);
+
+          queueDisposed.complete();
+          await stopping;
           expect(coordinator.isRunning, isFalse);
-          verify(
-            () => logging.error(
-              LogDomain.sync,
-              failure,
-              stackTrace: any<StackTrace>(named: 'stackTrace'),
-              subDomain: 'queue.coordinator.stop.$failingStage',
-            ),
-          ).called(1);
+          if (failingStage == null) {
+            verifyNever(
+              () => logging.error(
+                LogDomain.sync,
+                any<Object>(),
+                stackTrace: any<StackTrace>(named: 'stackTrace'),
+                subDomain: any(
+                  named: 'subDomain',
+                  that: startsWith('queue.coordinator.stop'),
+                ),
+              ),
+            );
+          } else {
+            verify(
+              () => logging.error(
+                LogDomain.sync,
+                failure,
+                stackTrace: any<StackTrace>(named: 'stackTrace'),
+                subDomain: 'queue.coordinator.stop.$failingStage',
+              ),
+            ).called(1);
+          }
 
           // A second stop is a no-op once the first tore everything down.
           await coordinator.stop();

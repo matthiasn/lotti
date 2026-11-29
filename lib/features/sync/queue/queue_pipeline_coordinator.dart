@@ -330,12 +330,11 @@ class QueuePipelineCoordinator implements SyncQueueControl {
   /// still in the queue stay persisted for the next start: they are the UI
   /// isolate's to apply, not this coordinator's.
   ///
-  /// Every teardown step is wrapped in its own try/catch so a throw
-  /// from one stage cannot orphan the stages that follow. `_started`
-  /// is flipped only after the full best-effort cleanup so a thrown
-  /// teardown leaves the coordinator in a state a caller can retry
-  /// `stop()` against, rather than a half-dismantled one where the
-  /// second `stop()` is a no-op.
+  /// Every teardown step is wrapped in its own try/catch so a throw from
+  /// one stage, logged, cannot orphan the stages that follow: teardown is
+  /// best effort. `_started` clears once every stage has run, whatever
+  /// failed, so the coordinator can be started again and a second `stop()`
+  /// is a no-op — a stage that failed is not retried.
   Future<void> stop() => stopImpl();
 
   Future<void> _handleLiveEvent(Event event) async {
