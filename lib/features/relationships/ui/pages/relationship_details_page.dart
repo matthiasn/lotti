@@ -546,11 +546,24 @@ class _RelationshipDetailsPageState
                 ),
                 SliverPadding(
                   padding: insets,
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate([
-                      ...whoBlock,
-                      if (!wide) ...briefing(compact: true),
-                    ]),
+                  // One box, always built — never a lazy list. A list drops
+                  // these blocks once they are a cache extent behind the
+                  // reader and builds them again, bottom-up, on the way back;
+                  // most read something on being built (the post-call offer,
+                  // the paused reminder, the briefing), so they came back at
+                  // one height and settled at another. The list then had to
+                  // correct the scroll offset, which put the block outside
+                  // the cache again — dropped, rebuilt, corrected, for as
+                  // long as the reader kept scrolling up slowly: the history
+                  // snapped back to one place, and only a fling got past it.
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ...whoBlock,
+                        if (!wide) ...briefing(compact: true),
+                      ],
+                    ),
                   ),
                 ),
                 // The timeline grows without bound and renders lazily in its
