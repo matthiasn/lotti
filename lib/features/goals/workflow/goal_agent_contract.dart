@@ -785,8 +785,9 @@ final List<AgentToolDefinition> goalAgentTools = [
     name: GoalAgentToolNames.searchGoalMemory,
     description:
         "Recall from this goal's whole history beyond FACTS: every check-in "
-        'the user recorded or wrote, word for word, the whole chat, and your '
-        'own observations, newest first. Use it when the user refers to '
+        'the user recorded or wrote, word for word, the whole chat, your own '
+        'observations and your month digests of them — FACTS shows only the '
+        'newest few months of observationDigests — newest first. Use it when the user refers to '
         'something earlier, or when a reply or briefing needs a past detail '
         'that userVoice does not carry. With `query`, returns entries '
         'containing all the keywords; with `from`/`to`, only entries in '
