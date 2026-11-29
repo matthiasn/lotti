@@ -20,6 +20,7 @@ import 'package:lotti/features/demo/ui/demo_mode_banner.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/ui/app_command_host.dart';
+import 'package:lotti/features/onboarding/state/onboarding_trigger_service.dart';
 import 'package:lotti/features/profiles/model/profile.dart' as profiles;
 import 'package:lotti/features/profiles/model/profile_context.dart';
 import 'package:lotti/features/profiles/repository/profile_registry.dart';
@@ -367,6 +368,11 @@ void main() {
           ),
         ),
         shouldAutoShowWhatsNewProvider.overrideWith((ref) async => false),
+        // The welcome is owed in these fixtures, and whether it opens before a
+        // test looks depends on how warm the process is: in a CI bundle after
+        // app_bootstrap_test it does, and its animated companion never lets
+        // pumpAndSettle finish. These tests are about the shell, not the FTUE.
+        shouldAutoShowOnboardingProvider.overrideWith((ref) async => false),
       ]);
     }
 
