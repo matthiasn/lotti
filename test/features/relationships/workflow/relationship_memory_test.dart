@@ -172,6 +172,38 @@ void main() {
       );
       expect(content(events.first)['text'], 'Allergic to krill.');
     });
+
+    test("a photo's words are its image analysis, then its caption — on the "
+        'timeline and inside a check-in, with or without a caption', () {
+      final at = DateTime(2026, 4, 2, 9);
+      final events = relationshipMemoryEvents(
+        checkIns: [checkIn('ci-1', at)],
+        checkInEntries: {
+          'ci-1': [photo('in-ci', at)],
+        },
+        timelineEntries: [
+          photo('bare', at),
+          photo('captioned', at, 'Her new sled.'),
+        ],
+        imageDescriptions: const {
+          'in-ci': 'A whiteboard with the moving plan.',
+          'bare': ' Two penguins on an ice floe. ',
+          'captioned': 'A red sled.',
+        },
+      );
+
+      expect(
+        {
+          for (final event in events)
+            event.contentEntryId: content(event)['text'],
+        },
+        {
+          'ci-1': 'call\nphoto: A whiteboard with the moving plan.',
+          'bare': 'Two penguins on an ice floe.',
+          'captioned': 'A red sled. — Her new sled.',
+        },
+      );
+    });
   });
 
   group('relationshipHasHistoryBeyondFacts', () {
@@ -289,8 +321,12 @@ void main() {
         (_) async => {
           'ci-old': [
             voice('rec-old', old.meta.dateFrom, 'Spring, after the thaw.'),
+            photo('pic-old', old.meta.dateFrom),
           ],
         },
+      );
+      when(() => repository.getImageDescriptions(any())).thenAnswer(
+        (_) async => const {'pic-old': 'A map of the spring route.'},
       );
       await persistAgentObservations(
         device.sync,
@@ -317,6 +353,7 @@ void main() {
         checkIns: [old, recent],
         timelineEntries: [
           note('n1', DateTime(2026, 1, 5), 'Pip is allergic to krill.'),
+          photo('pic-line', DateTime(2026, 1, 6)),
         ],
       );
       verifyNever(() => repository.getAllEntriesForCheckIns(any()));
@@ -325,6 +362,8 @@ void main() {
       expect(spring, contains('(checkIn) (id: ci-old)'));
       expect(spring, contains('She promised to visit the colony in spring.'));
       expect(spring, contains('recording: Spring, after the thaw.'));
+      // A photo with no caption is found by its image analysis.
+      expect(spring, contains('photo: A map of the spring route.'));
       expect(spring, isNot(contains('ci-new')));
 
       // A note and the agent's own observation in one search: three
@@ -344,6 +383,14 @@ void main() {
               ).captured.single
               as Set<String>;
       expect(asked, {'ci-old', 'ci-new'});
+      // Descriptions are read once too, for the photos in check-ins and on
+      // the timeline.
+      expect(
+        verify(
+          () => repository.getImageDescriptions(captureAny()),
+        ).captured.single,
+        {'pic-old', 'pic-line'},
+      );
     });
   });
 }

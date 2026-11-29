@@ -1391,8 +1391,9 @@ removed:
   the shared keyword, period and id recall over every check-in with the words
   of its entries, every timeline note, voice note and photo that has words,
   and the agent's own observations — meetings and contact channels are not in
-  it. The entries of all check-ins are read on the first recall of a wake,
-  not on every wake. A batch that recalled gets one continuation turn, the
+  it. A photo's words are its image analysis and its caption. The entries of
+  all check-ins and the photos' image analyses are read on the first recall
+  of a wake, not on every wake. A batch that recalled gets one continuation turn, the
   one exception to the single-response contract; and a recalled check-in may
   be the `sourceCheckInId` of a task proposal, as any of the person's
   check-ins may.

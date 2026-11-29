@@ -95,8 +95,8 @@ List<AgentToolDefinition> relationshipAgentToolsFor({
 
 /// The recall for one wake of [agentId] about the person [checkIns] and
 /// [timelineEntries] belong to. The wake has read those already; the entries
-/// of every check-in are read on the first recall, since a wake reads them
-/// for the ten it lists only.
+/// of every check-in, and the image analysis of every photo, are read on the
+/// first recall, since a wake reads them for what it lists only.
 AgentMemoryRecall relationshipMemoryRecall({
   required AgentSyncService syncService,
   required RelationshipRepository repository,
@@ -108,24 +108,36 @@ AgentMemoryRecall relationshipMemoryRecall({
   syncService: syncService,
   agentId: agentId,
   logger: logger,
-  loadInlineEvents: () async => relationshipMemoryEvents(
-    checkIns: checkIns,
-    checkInEntries: await repository.getAllEntriesForCheckIns({
+  loadInlineEvents: () async {
+    final checkInEntries = await repository.getAllEntriesForCheckIns({
       for (final checkIn in checkIns) checkIn.id,
-    }),
-    timelineEntries: timelineEntries,
-  ),
+    });
+    return relationshipMemoryEvents(
+      checkIns: checkIns,
+      checkInEntries: checkInEntries,
+      timelineEntries: timelineEntries,
+      imageDescriptions: await repository.getImageDescriptions({
+        for (final entry in [
+          ...timelineEntries,
+          ...checkInEntries.values.expand((entries) => entries),
+        ])
+          if (entry is JournalImage) entry.id,
+      }),
+    );
+  },
 );
 
 /// Everything recorded about a person as the memory log's inline events:
 /// each check-in with its [checkInEntries], and each note, voice note and
-/// photo on the timeline that has words. Meetings carry no words of the
+/// photo on the timeline that has words — a photo's being its image analysis
+/// from [imageDescriptions] and its caption. Meetings carry no words of the
 /// user's and are left out. They interleave with the agent's observations
 /// by when they happened.
 List<InputEvent> relationshipMemoryEvents({
   required List<CheckInEntry> checkIns,
   required Map<String, List<JournalEntity>> checkInEntries,
   required List<JournalEntity> timelineEntries,
+  Map<String, String> imageDescriptions = const {},
 }) => [
   for (final checkIn in checkIns)
     _event(
@@ -133,11 +145,16 @@ List<InputEvent> relationshipMemoryEvents({
       at: checkIn.meta.dateFrom,
       type: RelationshipMemoryEntryTypes.checkIn,
       key: 'checkin',
-      text: _checkInText(checkIn, checkInEntries[checkIn.id] ?? const []),
+      text: _checkInText(
+        checkIn,
+        checkInEntries[checkIn.id] ?? const [],
+        imageDescriptions,
+      ),
     ),
   for (final entry in timelineEntries)
     if (_timelineType(entry) case final type?)
-      if (_words(entry) case final words when words.isNotEmpty)
+      if (_words(entry, imageDescriptions) case final words
+          when words.isNotEmpty)
         _event(
           id: entry.id,
           at: entry.meta.dateFrom,
@@ -160,7 +177,14 @@ InputEvent _event({
   inlineContent: {'entryType': type, 'text': text},
 );
 
-String _words(JournalEntity entity) => entity.entryText?.plainText.trim() ?? '';
+/// An entry's words: for a photo its image analysis, then its own text.
+String _words(
+  JournalEntity entity, [
+  Map<String, String> descriptions = const {},
+]) => [
+  ?descriptions[entity.id]?.trim(),
+  entity.entryText?.plainText.trim() ?? '',
+].where((part) => part.isNotEmpty).join(' — ');
 
 String? _timelineType(JournalEntity entry) => switch (entry) {
   JournalAudio() => RelationshipMemoryEntryTypes.voiceNote,
@@ -171,7 +195,11 @@ String? _timelineType(JournalEntity entry) => switch (entry) {
 
 /// A check-in in full: how it happened and what the user set on it, then
 /// its saved text and the words of each entry, in the order they were added.
-String _checkInText(CheckInEntry checkIn, List<JournalEntity> entries) {
+String _checkInText(
+  CheckInEntry checkIn,
+  List<JournalEntity> entries,
+  Map<String, String> imageDescriptions,
+) {
   final data = checkIn.data;
   final payAttentionTo = data.payAttentionTo?.trim() ?? '';
   final avoid = data.avoid?.trim() ?? '';
@@ -186,7 +214,8 @@ String _checkInText(CheckInEntry checkIn, List<JournalEntity> entries) {
     if (avoid.isNotEmpty) 'avoid: $avoid',
     if (_words(checkIn) case final words when words.isNotEmpty) words,
     for (final entry in entries)
-      if (_words(entry) case final words when words.isNotEmpty)
+      if (_words(entry, imageDescriptions) case final words
+          when words.isNotEmpty)
         '${switch (entry) {
           JournalAudio() => 'recording',
           JournalImage() => 'photo',

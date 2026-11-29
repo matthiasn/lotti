@@ -30,7 +30,8 @@ results.
    period, or by id. Its corpus is the person's every check-in — how it
    happened, what the user set on it, its text and the words of its comments,
    recordings and photos — every timeline note, voice note and photo that has
-   words, and the agent's own observations. Meetings are not in it: FACTS
+   words, and the agent's own observations. A photo's words are its image
+   analysis and its caption, as in FACTS. Meetings are not in it: FACTS
    already carry the plan.
 2. **Offered only when there is history beyond FACTS**: more check-ins,
    notes, pinned notes, voice notes or photos than their section lists. With
@@ -42,8 +43,9 @@ results.
    one exception: a batch that recalled memory gets one continuation turn to
    read the result. The system prompt names the exception in one clause and
    the tool description tells the model to call it alone first.
-5. **The corpus is read when asked for.** The entries of every check-in are
-   loaded on the first recall of a wake, not on every wake.
+5. **The corpus is read when asked for.** The entries of every check-in and
+   the image analysis of every photo are loaded on the first recall of a
+   wake, not on every wake.
 6. **A recalled check-in is evidence.** `create_and_link_task` accepts any of
    the person's check-ins as its `sourceCheckInId`, not only the listed ten.
    The dispatcher already resolved the source among all of them; the strategy
