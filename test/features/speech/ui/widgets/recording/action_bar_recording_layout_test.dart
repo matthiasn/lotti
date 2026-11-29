@@ -18,6 +18,7 @@ void main() {
     required double width,
     bool withRow = true,
     bool withBetween = true,
+    double gap = _gap,
   }) async {
     await tester.binding.setSurfaceSize(Size(width, 600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -29,7 +30,7 @@ void main() {
           child: SizedBox(
             width: width,
             child: ActionBarRecordingLayout(
-              gap: _gap,
+              gap: gap,
               actions: const SizedBox(key: _actions, width: 200, height: 48),
               between: withBetween
                   ? const SizedBox(key: _between, height: 10)
@@ -51,9 +52,23 @@ void main() {
 
   Rect rectOf(WidgetTester tester, Key key) => tester.getRect(find.byKey(key));
 
-  test('updating the gap is a no-op when unchanged', () {
-    final render = RenderActionBarRecordingLayout(gap: _gap)..gap = _gap;
-    expect(render.gap, _gap);
+  testWidgets('a new gap lays the line out again with it', (tester) async {
+    await pump(tester, width: 1000);
+    final before = rectOf(tester, _row).left - rectOf(tester, _actions).right;
+
+    await pump(tester, width: 1000, gap: 24);
+    final after = rectOf(tester, _row).left - rectOf(tester, _actions).right;
+
+    expect(before, _gap);
+    expect(after, 24);
+    expect(
+      tester
+          .renderObject<RenderActionBarRecordingLayout>(
+            find.byType(ActionBarRecordingLayout),
+          )
+          .gap,
+      24,
+    );
   });
 
   testWidgets('with at least the row minimum beside the actions, the row '
