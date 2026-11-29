@@ -2618,7 +2618,31 @@ constraints and patterns. At most two months a wake, newest first, stored as
 `goal_observation_digest` actions keyed by `(agentId, YYYY-MM)` with the note
 ids they cover. A digest is rewritten only when a note it has not seen syncs
 in, folding its earlier text in, so the 180-day observation prune never loses
-what a digest already holds. `goalObservationMemory`
+what a digest already holds. **A digest is checked against what the person said (ADR 0170).** The notes
+are the agent's reading and can be wrong from the start; condensed alone, a
+wrong note is kept faithfully and outlives the evidence. The digest call
+therefore also reads that month's check-ins and substantive chat turns —
+the wake's own `_reconcileCheckIns` sources, oldest first, each cut to 300
+tokens within 4,000 — as evidence: a claim their words contradict is written
+as what they said, repeated notes are said once, a claim their words do not
+touch stays, and nothing no note is about is added. Each digest records the
+check-ins it was checked against (`checkedCheckInIds`), so a digest written
+before the check, or a check-in that turns up later, has it written again —
+also for a month whose notes are long pruned, from its earlier text. The
+running month is digested the same way on every automatic wake that brings a
+note or a check-in it has not seen, once it holds notes the wake does not
+show verbatim; a finished month is written whether shown or not.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Undigested: first note of the month
+    Undigested --> Digested: automatic wake, month finished\nor notes beyond the verbatim ones
+    Digested --> Outdated: a note it has not seen\nor a check-in it was not checked against
+    Outdated --> Digested: automatic wake rewrites it\nfrom notes, earlier text and the month's words
+    Digested --> Digested: notes pruned after 180 days\n(text and ids stay)
+```
+
+`goalObservationMemory`
 (`goals/workflow/goal_observation_recall.dart`) reads the window once (1,000
 notes with digests wired, 200 without) and FACTS carries `observationDigests`
 — month, note count, text — newest first within 600 tokens, skipping a month
