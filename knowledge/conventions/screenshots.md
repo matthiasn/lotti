@@ -168,7 +168,13 @@ Device facts that shape the two scripts:
   and locale arrive as `--dart-define`s, not environment variables; the
   driver, which does run on the host, still writes to `LOTTI_SCREENSHOT_DIR`.
   And there is no `curl` on a phone, so the fixture media comes down through
-  `package:http` instead of the widget-test downloader.
+  `package:http` instead of the widget-test downloader. Because a dart-define
+  is compiled in, every theme is its own build: the iOS script builds once per
+  theme and drives that one simulator binary on every device
+  (`--use-application-binary`), where a self-building drive paid a full Xcode
+  build per device and theme. Each drive is capped by `LOTTI_DRIVE_TIMEOUT`
+  (15 minutes) and retried once, because a launch that never reports its VM
+  service otherwise waits until the CI job's own timeout.
 - **Android renders Flutter into a `SurfaceView`, which a screenshot cannot
   read**; the test swaps in an `ImageView` for the run
   (`convertFlutterSurfaceToImage`).
