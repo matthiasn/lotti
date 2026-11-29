@@ -70,15 +70,8 @@ jobs:
       - name: Flutter pub get
         run: flutter pub get
 
-      # Build before any simulator boots: the Rust crates and CocoaPods take
-      # longer than the capture itself, a build failure then fails the job
-      # without a simulator log to wade through, and `flutter drive` reuses
-      # the warm caches.
-      - name: Build the simulator app
-        run: >-
-          flutter build ios --simulator --debug
-          --target integration_test/store_screenshots_test.dart
-
+      # ios.sh builds the app once per theme, before any simulator boots, and
+      # drives that binary on every device — so no separate build step here.
       # Dispatch inputs reach the shell as environment variables, never as
       # text spliced into the script: a value with a quote in it must not be
       # able to end an assignment and run a command.
