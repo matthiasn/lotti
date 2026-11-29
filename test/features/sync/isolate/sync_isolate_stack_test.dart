@@ -568,6 +568,13 @@ void main() {
       final state = SyncIsolateStack.failureFor(command, StateError('keyless'));
       expect(state.thrown, SyncIsolateThrown.state);
 
+      final matrix = SyncIsolateStack.failureFor(
+        command,
+        MatrixException.fromJson({'errcode': 'M_NOT_FOUND', 'error': 'gone'}),
+      );
+      expect(matrix.thrown, SyncIsolateThrown.matrix);
+      expect(matrix.detail, 'M_NOT_FOUND');
+
       final other = SyncIsolateStack.failureFor(command, Exception('x'));
       expect(other.thrown, SyncIsolateThrown.none);
       expect(other.code, SyncIsolateErrorCode.failed);

@@ -26,7 +26,7 @@ import 'package:lotti/features/sync/models/sync_verification.dart';
 import 'package:lotti/features/sync/queue/queue_pipeline_coordinator.dart';
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:matrix/matrix.dart' show Client;
+import 'package:matrix/matrix.dart' show Client, MatrixException;
 import 'package:meta/meta.dart';
 
 /// The Matrix stack inside the sync isolate (ADR 0142, step 4b): the same
@@ -459,6 +459,7 @@ class SyncIsolateStack {
         path,
       ),
       StateError() => (SyncIsolateThrown.state, null),
+      MatrixException(:final errcode) => (SyncIsolateThrown.matrix, errcode),
       _ => (SyncIsolateThrown.none, null),
     };
     return SyncIsolateFailure(

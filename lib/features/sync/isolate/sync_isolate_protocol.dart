@@ -194,6 +194,11 @@ enum SyncIsolateThrown {
   /// `StateError`: a precondition the caller named was false — a keyless
   /// device to verify, an unknown ceremony to hand off to.
   state,
+
+  /// `MatrixException`, its `errcode` in the detail: the apply step skips
+  /// media the homeserver no longer holds (`M_NOT_FOUND`) rather than
+  /// fetching it again for a day.
+  matrix,
 }
 
 /// A failed request, as the worker reports it and as the host throws it.
