@@ -202,6 +202,11 @@ void main() {
         when(
           () => mockNavService.desktopSelectedProjectId,
         ).thenReturn(ValueNotifier<String?>(null));
+        // The project page's action bar asks which page is on screen.
+        when(() => mockNavService.activeRoute).thenReturn('/projects');
+        when(
+          () => mockNavService.activeRouteChanges,
+        ).thenReturn(ValueNotifier<String>('/projects'));
         getIt.registerSingleton<NavService>(mockNavService);
 
         // The create modal launched from the FAB resolves its selected
