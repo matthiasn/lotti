@@ -1717,7 +1717,7 @@ void main() {
     });
   });
 
-  group("MatrixService config lives on the session", () {
+  group('MatrixService config lives on the session', () {
     // The worker has no secure storage: the credentials arrive in its boot
     // config and live on the session manager alone.
     MatrixService buildWithoutStorage() => MatrixService(
