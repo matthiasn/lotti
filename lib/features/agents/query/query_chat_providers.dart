@@ -285,9 +285,7 @@ final queryBuilderFactoryProvider = Provider<QueryBuilderFactory>((ref) {
           anyTerm: true,
           prefixLastWord: false,
         ),
-        meaning:
-            vectorSearch != null &&
-                await journal.getConfigFlag(enableVectorSearchFlag)
+        meaning: vectorSearch != null
             ? (query, categoryIds) async => [
                 for (final entity in (await vectorSearch.searchRelatedEntries(
                   query: query,

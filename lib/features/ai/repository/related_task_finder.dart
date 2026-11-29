@@ -3,7 +3,6 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/consts.dart';
 
 /// One related task a search by meaning found, before it is read back: its
 /// id and cosine distance.
@@ -78,11 +77,10 @@ class RelatedTaskFinder {
 
   static const _sub = 'RelatedTaskFinder';
 
-  /// Whether a search can run at all: the pipeline is up and search by
-  /// meaning is switched on. Without the model a search still returns
-  /// nothing, which the search itself reports ([VectorSearchResult.searched]).
-  Future<bool> get isAvailable async =>
-      _search != null && await _db.getConfigFlag(enableEmbeddingsFlag);
+  /// Whether a search can run at all: the pipeline is up. Without the model
+  /// a search still returns nothing, which the search itself reports
+  /// ([VectorSearchResult.searched]).
+  bool get isAvailable => _search != null;
 
   /// The tasks related to [taskId] by any of [queries].
   ///

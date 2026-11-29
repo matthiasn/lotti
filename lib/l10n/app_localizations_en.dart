@@ -4208,10 +4208,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completeHabitSuccessButton => 'Success';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'When enabled, the app will attempt to generate embeddings for your entries to improve search and related content suggestions.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Daily OS walkthrough';
 
   @override
@@ -4253,9 +4249,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Show the Dashboards page in the main navigation. View your data and insights in customizable dashboards.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Generate Embeddings';
 
   @override
   String get configFlagEnableEvents => 'Enable Events';
@@ -4353,13 +4346,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show the unified Goals page in the main navigation — goals with their habits inside, one surface for both.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Vector Search';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Enable vector search in task filters. Requires embeddings to be enabled and their model downloaded.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Show What\'s New';
 
   @override
@@ -4386,13 +4372,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Enable this to automatically resend failed attachment uploads when the connection is restored.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Sync Embeddings';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'When enabled, the embeddings this device generates are shared with your other devices, and theirs are used here, so entries are searchable by meaning without embedding them again. Needs Generate Embeddings.';
 
   @override
   String get configFlagUseIsolateSync => 'Background sync worker';

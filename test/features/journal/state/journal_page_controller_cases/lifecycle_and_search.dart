@@ -184,60 +184,54 @@ void _registerLifecycleAndSearch(JournalControllerTestSetup setup) {
       });
     });
 
-    for (final meaning in [false, true]) {
-      test('a pasted pull request link lists its linked tasks instead of '
-          'searching (search by meaning ${meaning ? 'on' : 'off'})', () {
-        fakeAsync((async) {
-          const link = 'https://github.com/matthiasn/lotti/pull/42';
-          final feed = _buildTestTaskRefresh(
-            id: 'task-feed',
-            title: 'Feed the chicks',
-            createdAt: _testDateRefresh,
-          );
-          final count = _buildTestTaskRefresh(
-            id: 'task-count',
-            title: 'Count the colony',
-            createdAt: _testDateRefresh,
-          );
-          when(
-            () => setup.mockJournalDb.taskIdsHoldingPullRequest(
-              'matthiasn/lotti#42',
-            ),
-          ).thenAnswer((_) async => {'task-feed', 'task-count'});
-          when(
-            () => setup.mockJournalDb.getJournalEntitiesForIds({
-              'task-feed',
-              'task-count',
-            }),
-          ).thenAnswer((_) async => [feed, count]);
+    test('a pasted pull request link lists its linked tasks instead of '
+        'searching', () {
+      fakeAsync((async) {
+        const link = 'https://github.com/matthiasn/lotti/pull/42';
+        final feed = _buildTestTaskRefresh(
+          id: 'task-feed',
+          title: 'Feed the chicks',
+          createdAt: _testDateRefresh,
+        );
+        final count = _buildTestTaskRefresh(
+          id: 'task-count',
+          title: 'Count the colony',
+          createdAt: _testDateRefresh,
+        );
+        when(
+          () => setup.mockJournalDb.taskIdsHoldingPullRequest(
+            'matthiasn/lotti#42',
+          ),
+        ).thenAnswer((_) async => {'task-feed', 'task-count'});
+        when(
+          () => setup.mockJournalDb.getJournalEntitiesForIds({
+            'task-feed',
+            'task-count',
+          }),
+        ).thenAnswer((_) async => [feed, count]);
 
-          final controller = setup.container.read(
-            journalPageControllerProvider(true).notifier,
-          );
-          settle(async);
-          setup.configFlagsController.add({
-            if (meaning) enableVectorSearchFlag,
-          });
-          settle(async);
+        final controller = setup.container.read(
+          journalPageControllerProvider(true).notifier,
+        );
+        settle(async);
 
-          controller.setSearchString(link);
-          settle(async);
+        controller.setSearchString(link);
+        settle(async);
 
-          final state = setup.container.read(
-            journalPageControllerProvider(true),
-          );
-          expect(state.pagingController?.value.items, [feed, count]);
+        final state = setup.container.read(
+          journalPageControllerProvider(true),
+        );
+        expect(state.pagingController?.value.items, [feed, count]);
 
-          // The lookup is one page: scrolling on repeats nothing.
-          state.pagingController!.fetchNextPage();
-          settle(async);
-          expect(state.pagingController?.value.items, [feed, count]);
-          expect(state.pagingController?.value.hasNextPage, isFalse);
-          verifyNever(() => anyMatchIds(setup.mockFts5Db, link));
-          verifyNever(() => anyMatchHits(setup.mockFts5Db, link));
-        });
+        // The lookup is one page: scrolling on repeats nothing.
+        state.pagingController!.fetchNextPage();
+        settle(async);
+        expect(state.pagingController?.value.items, [feed, count]);
+        expect(state.pagingController?.value.hasNextPage, isFalse);
+        verifyNever(() => anyMatchIds(setup.mockFts5Db, link));
+        verifyNever(() => anyMatchHits(setup.mockFts5Db, link));
       });
-    }
+    });
 
     test('a task search publishes where each task matched, and a lookup '
         'clears it', () {

@@ -279,10 +279,8 @@ Future<void> _attachEmbeddingVectorsSync(EmbeddingStore store) async {
       modelId: modelId,
       journalDb: journalDb,
       held: held,
-      readFlag: journalDb.getConfigFlag,
       reportContent: _agentReports,
     ),
-    flagChanges: journalDb.watchConfigFlags(),
   );
   EmbeddingProcessor.share = vectorsSync;
   getIt<BackfillResponseHandler>().embeddingVectors = vectorsSync;

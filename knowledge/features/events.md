@@ -361,7 +361,7 @@ Tasks section at all.
 
 # Found by asking
 
-An event is in the on-device search index (behind `enableEmbeddingsFlag`,
+An event is in the on-device search index (once the embedding model is downloaded,
 [embeddings and search](ai/embeddings-and-search.md)) twice over: the event
 itself, as its title and note (`kEntityTypeEvent`, re-embedded on every
 `EVENT` notification), and its agent's recap, keyed to the event — the recap

@@ -34,7 +34,6 @@ import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/time_service.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -298,9 +297,6 @@ void main() {
       addTearDown(bench.close);
       final vectorSearch = MockVectorSearchRepository();
       when(
-        () => bench.db.getConfigFlag(enableVectorSearchFlag),
-      ).thenAnswer((_) async => true);
-      when(
         () => vectorSearch.searchRelatedEntries(
           query: any(named: 'query'),
           categoryIds: any(named: 'categoryIds'),
@@ -552,11 +548,8 @@ void main() {
             }
             return bench.categories;
           });
-          // Search by meaning is on and set up on this device.
+          // Search by meaning is set up on this device.
           final vectorSearch = MockVectorSearchRepository();
-          when(
-            () => bench.db.getConfigFlag(enableVectorSearchFlag),
-          ).thenAnswer((_) async => true);
           when(
             () => vectorSearch.searchRelatedEntries(
               query: any(named: 'query'),

@@ -425,14 +425,6 @@ void _registerProjectQueriesAndBatches(JournalControllerTestSetup setup) {
       mockVectorSearchRepo = MockVectorSearchRepository();
     });
 
-    /// Enables the vector search feature flag by emitting it via the
-    /// config flags stream, then waits for the controller to process it.
-    void emitVectorSearchFlag(FakeAsync async) {
-      setup.configFlagsController.add({enableVectorSearchFlag});
-      async.elapse(const Duration(milliseconds: 100));
-      async.flushMicrotasks();
-    }
-
     test('persisted filters survive a search, which reaches every task in '
         'their category', () {
       fakeAsync((async) {
@@ -501,8 +493,6 @@ void _registerProjectQueriesAndBatches(JournalControllerTestSetup setup) {
         );
 
         settle(async);
-
-        emitVectorSearchFlag(async);
 
         controller.setSearchString('semantic query');
 

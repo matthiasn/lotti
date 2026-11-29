@@ -201,30 +201,6 @@ Future<void> initConfigFlags(
 
   await db.insertFlagIfNotExists(
     const ConfigFlag(
-      name: enableEmbeddingsFlag,
-      description: 'Generate embeddings for entries?',
-      status: false,
-    ),
-  );
-
-  await db.insertFlagIfNotExists(
-    const ConfigFlag(
-      name: syncEmbeddingsFlag,
-      description: 'Sync embeddings between devices?',
-      status: false,
-    ),
-  );
-
-  await db.insertFlagIfNotExists(
-    const ConfigFlag(
-      name: enableVectorSearchFlag,
-      description: 'Enable vector search UI?',
-      status: false,
-    ),
-  );
-
-  await db.insertFlagIfNotExists(
-    const ConfigFlag(
       name: enableWhatsNewFlag,
       description: "Enable What's New feature?",
       status: false,
@@ -286,6 +262,12 @@ Future<void> initConfigFlags(
 /// this list once every install that could still carry the row has upgraded
 /// past it.
 const retiredConfigFlags = <String>[
+  // Embedding, sharing the vectors and search by meaning are always on: what
+  // gates them now is the embedding model being downloaded, and sync being
+  // set up.
+  'enable_embeddings',
+  'sync_embeddings',
+  'enable_vector_search',
   // The standalone sidebar activity row was replaced by compact directional
   // badges on Settings, so this opt-in toggle no longer controls anything.
   'show_sync_activity_indicator',

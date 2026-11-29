@@ -12,7 +12,6 @@ typedef JournalConfigFlags = ({
   bool events,
   bool habits,
   bool dashboards,
-  bool vectorSearch,
   bool projects,
   bool relationships,
 });
@@ -54,38 +53,26 @@ class JournalPageSubscriptions {
         );
 
     _configFlagsSub =
-        Rx.combineLatest6<
-              bool,
-              bool,
-              bool,
-              bool,
-              bool,
-              bool,
-              JournalConfigFlags
-            >(
-              _db.watchConfigFlag(enableEventsFlag),
-              _db.watchConfigFlag(enableHabitsPageFlag),
-              _db.watchConfigFlag(enableDashboardsPageFlag),
-              _db.watchConfigFlag(enableVectorSearchFlag),
-              _db.watchConfigFlag(enableProjectsFlag),
-              _db.watchConfigFlag(enableRelationshipsFlag),
-              (
-                events,
-                habits,
-                dashboards,
-                vectorSearch,
-                projects,
-                relationships,
-              ) => (
-                events: events,
-                habits: habits,
-                dashboards: dashboards,
-                vectorSearch: vectorSearch,
-                projects: projects,
-                relationships: relationships,
-              ),
-            )
-            .listen(onJournalConfigFlagsChanged);
+        Rx.combineLatest5<bool, bool, bool, bool, bool, JournalConfigFlags>(
+          _db.watchConfigFlag(enableEventsFlag),
+          _db.watchConfigFlag(enableHabitsPageFlag),
+          _db.watchConfigFlag(enableDashboardsPageFlag),
+          _db.watchConfigFlag(enableProjectsFlag),
+          _db.watchConfigFlag(enableRelationshipsFlag),
+          (
+            events,
+            habits,
+            dashboards,
+            projects,
+            relationships,
+          ) => (
+            events: events,
+            habits: habits,
+            dashboards: dashboards,
+            projects: projects,
+            relationships: relationships,
+          ),
+        ).listen(onJournalConfigFlagsChanged);
 
     _updatesSub = _updateNotifications.updateStream.listen(
       onUpdateNotification,
@@ -109,7 +96,6 @@ class JournalPageSubscriptions {
     required bool enableHabits,
     required bool enableDashboards,
     required bool enableRelationships,
-    required bool enableVectorSearch,
     required bool enableProjects,
     required Set<String> selectedEntryTypes,
     required Set<String> selectedProjectIds,
@@ -121,9 +107,7 @@ class JournalPageSubscriptions {
       relationships: enableRelationships,
     ).toSet();
 
-    // Search by meaning adds to every search's results, so turning it on or
-    // off changes what a search shows.
-    var shouldRefresh = flags.vectorSearch != enableVectorSearch;
+    var shouldRefresh = false;
     var newProjectIds = selectedProjectIds;
 
     if (!flags.projects && selectedProjectIds.isNotEmpty) {
@@ -153,7 +137,6 @@ class JournalPageSubscriptions {
       enableHabits: flags.habits,
       enableDashboards: flags.dashboards,
       enableRelationships: flags.relationships,
-      enableVectorSearch: flags.vectorSearch,
       enableProjects: flags.projects,
       selectedEntryTypes: newEntryTypes,
       selectedProjectIds: newProjectIds,
@@ -169,7 +152,6 @@ class ConfigFlagResult {
     required this.enableHabits,
     required this.enableDashboards,
     required this.enableRelationships,
-    required this.enableVectorSearch,
     required this.enableProjects,
     required this.selectedEntryTypes,
     required this.selectedProjectIds,
@@ -180,7 +162,6 @@ class ConfigFlagResult {
   final bool enableHabits;
   final bool enableDashboards;
   final bool enableRelationships;
-  final bool enableVectorSearch;
   final bool enableProjects;
   final Set<String> selectedEntryTypes;
   final Set<String> selectedProjectIds;

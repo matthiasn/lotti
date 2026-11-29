@@ -195,7 +195,6 @@ Future<String? Function()> _registerMatrixSyncStack({
   final embeddingVectorsSync = EmbeddingVectorsSync(
     vectorClockService: vectorClockService,
     outboxService: outboxService,
-    readFlag: journalDb.getConfigFlag,
     documentsPath: documentsDirectory.path,
     domainLogger: domainLogger,
     expectsPipeline: OnDeviceEmbeddingRepository.isPlatformSupported,

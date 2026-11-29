@@ -85,7 +85,6 @@ class JournalPageController extends Notifier<JournalPageState>
   /// yet offered to it — they join the selection once they are (see
   /// [_adoptPendingEntryTypes]).
   Set<String> _pendingEntryTypes = {};
-  bool _enableVectorSearch = false;
   bool _enableProjects = false;
   String _query = '';
   bool _showPrivateEntries = false;
@@ -287,7 +286,6 @@ class JournalPageController extends Notifier<JournalPageState>
       enableHabits: _enableHabits,
       enableDashboards: _enableDashboards,
       enableRelationships: _enableRelationships,
-      enableVectorSearch: _enableVectorSearch,
       enableProjects: _enableProjects,
       selectedEntryTypes: _selectedEntryTypes,
       selectedProjectIds: _selectedProjectIds,
@@ -298,7 +296,6 @@ class JournalPageController extends Notifier<JournalPageState>
     _enableHabits = result.enableHabits;
     _enableDashboards = result.enableDashboards;
     _enableRelationships = result.enableRelationships;
-    _enableVectorSearch = result.enableVectorSearch;
     _enableProjects = result.enableProjects;
     _selectedEntryTypes = result.selectedEntryTypes;
     _selectedProjectIds = result.selectedProjectIds;
@@ -376,7 +373,6 @@ class JournalPageController extends Notifier<JournalPageState>
       showDistances: _showDistances,
       agentAssignmentFilter: _agentAssignmentFilter,
       dueFilter: _dueFilter,
-      enableVectorSearch: _enableVectorSearch,
       enableProjects: _enableProjects,
     );
   }
@@ -594,7 +590,6 @@ class JournalPageController extends Notifier<JournalPageState>
       filters: _filters,
       dueFilter: _showTasks ? _dueFilter : TaskDueFilter.all,
       query: _query,
-      enableVectorSearch: _enableVectorSearch,
       enableEvents: _enableEvents,
       enableHabits: _enableHabits,
       enableDashboards: _enableDashboards,

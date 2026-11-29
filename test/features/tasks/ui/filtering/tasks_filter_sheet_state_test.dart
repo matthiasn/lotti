@@ -1,5 +1,3 @@
-// ignore_for_file: avoid_redundant_argument_values
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' show AnyUtils, Glados, ListAnys, any;
 import 'package:lotti/classes/entity_definitions.dart';
@@ -216,7 +214,6 @@ void main() {
       showCreationDate: true,
       showDueDate: false,
       agentAssignmentFilter: AgentAssignmentFilter.hasAgent,
-      enableVectorSearch: false,
     );
 
     testWidgets('builds state with all sections from controller state', (

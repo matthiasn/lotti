@@ -4293,10 +4293,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get completeHabitSuccessButton => 'Succes';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'Când este activată, aplicația va încerca să genereze încorporări pentru intrările dvs. pentru a îmbunătăți căutarea și sugestiile de conținut corelat.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Ghid Daily OS';
 
   @override
@@ -4339,9 +4335,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Afișează pagina Tablouri de bord în navigarea principală. Vizualizați datele și informațiile dvs. în tablouri de bord personalizabile.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Generare încorporări';
 
   @override
   String get configFlagEnableEvents => 'Activați evenimentele';
@@ -4440,13 +4433,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Afișează pagina unificată de Obiective în navigarea principală – obiective cu obiceiurile lor, o singură suprafață pentru ambele.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Căutare vectorială';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Activați căutarea vectorială în filtrele de sarcini. Necesită reprezentări vectoriale active și modelul lor descărcat.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Afișează „Noutăți\"';
 
   @override
@@ -4473,13 +4459,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Activați această opțiune pentru a retrimite automat încărcările de atașamente eșuate atunci când conexiunea este restabilită.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Sincronizați încorporările';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'Când este activată, încorporările generate de acest dispozitiv sunt partajate cu celelalte dispozitive ale dumneavoastră, iar ale lor sunt folosite aici, astfel încât puteți căuta intrările după sens fără a le genera din nou. Necesită activarea opțiunii „Generare încorporări”.';
 
   @override
   String get configFlagUseIsolateSync => 'Proces de sincronizare în fundal';

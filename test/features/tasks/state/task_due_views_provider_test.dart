@@ -157,7 +157,6 @@ void main() {
     await countsFor(
       const JournalPageState(
         match: 'fish',
-        enableVectorSearch: true,
         vectorSearchDistances: {'t1': 0.2, 'v1': 0.1, 'v2': 0.3},
         relatedByMeaningIds: {'v1', 'v2'},
       ),
@@ -198,44 +197,41 @@ void main() {
     expect(counted.agentAssignmentFilter, AgentAssignmentFilter.all);
   });
 
-  for (final meaning in [false, true]) {
-    test('a pasted pull request link restricts to the tasks linked to it '
-        '(search by meaning ${meaning ? 'on' : 'off'})', () async {
-      const link = 'https://github.com/matthiasn/lotti/pull/42';
-      final repo = _RecordingRepo(overdue: 1, dueToday: 0);
-      final fts = MockFts5Db();
-      when(
-        () => mocks.journalDb.taskIdsHoldingPullRequest('matthiasn/lotti#42'),
-      ).thenAnswer((_) async => {'feed', 'count'});
+  test('a pasted pull request link restricts to the tasks linked to it, '
+      'whatever meaning added', () async {
+    const link = 'https://github.com/matthiasn/lotti/pull/42';
+    final repo = _RecordingRepo(overdue: 1, dueToday: 0);
+    final fts = MockFts5Db();
+    when(
+      () => mocks.journalDb.taskIdsHoldingPullRequest('matthiasn/lotti#42'),
+    ).thenAnswer((_) async => {'feed', 'count'});
 
-      await countsFor(
-        JournalPageState(
-          match: link,
-          enableVectorSearch: meaning,
-          vectorSearchDistances: const {'v1': 0.1},
-          relatedByMeaningIds: const {'v1'},
-          selectedCategoryIds: const {'colony'},
-          selectedTaskStatuses: const {'OPEN'},
-          selectedLabelIds: const {'urgent'},
-          selectedPriorities: const {'P1'},
-          selectedProjectIds: const {'census'},
-          agentAssignmentFilter: AgentAssignmentFilter.hasAgent,
-        ),
-        repo,
-        fts: fts,
-      );
+    await countsFor(
+      const JournalPageState(
+        match: link,
+        vectorSearchDistances: {'v1': 0.1},
+        relatedByMeaningIds: {'v1'},
+        selectedCategoryIds: {'colony'},
+        selectedTaskStatuses: {'OPEN'},
+        selectedLabelIds: {'urgent'},
+        selectedPriorities: {'P1'},
+        selectedProjectIds: {'census'},
+        agentAssignmentFilter: AgentAssignmentFilter.hasAgent,
+      ),
+      repo,
+      fts: fts,
+    );
 
-      expect(repo.restrictions.first, {'feed', 'count'});
-      verifyNever(() => anyMatchHits(fts));
-      // Counted with the clauses the lookup keeps, and only those: the pill
-      // must count every linked task the list shows.
-      final counted = repo.asked.single;
-      expect(counted.selectedCategoryIds, {'colony'});
-      expect(counted.selectedTaskStatuses, {...allTaskStatuses});
-      expect(counted.selectedLabelIds, isEmpty);
-      expect(counted.selectedPriorities, isEmpty);
-      expect(counted.selectedProjectIds, isEmpty);
-      expect(counted.agentAssignmentFilter, AgentAssignmentFilter.all);
-    });
-  }
+    expect(repo.restrictions.first, {'feed', 'count'});
+    verifyNever(() => anyMatchHits(fts));
+    // Counted with the clauses the lookup keeps, and only those: the pill
+    // must count every linked task the list shows.
+    final counted = repo.asked.single;
+    expect(counted.selectedCategoryIds, {'colony'});
+    expect(counted.selectedTaskStatuses, {...allTaskStatuses});
+    expect(counted.selectedLabelIds, isEmpty);
+    expect(counted.selectedPriorities, isEmpty);
+    expect(counted.selectedProjectIds, isEmpty);
+    expect(counted.agentAssignmentFilter, AgentAssignmentFilter.all);
+  });
 }

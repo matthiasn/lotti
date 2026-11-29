@@ -42,8 +42,8 @@ extension SyncEventProcessorEmbeddingVectors on SyncEventProcessor {
   }
 
   /// Hands [msg] to the sink, then records its receipt (and those of the
-  /// versions it covers). A device that does not store vectors — the flags
-  /// off, a platform without the pipeline — records the receipt alone; it
+  /// versions it covers). A device that does not store vectors — a
+  /// platform without the pipeline — records the receipt alone; it
   /// catches up once it can store (ADR 0150).
   Future<void> _applyEmbeddingVectors({
     required SyncEmbeddingVectors msg,
@@ -51,7 +51,7 @@ extension SyncEventProcessorEmbeddingVectors on SyncEventProcessor {
   }) async {
     final vectors = embeddingVectors;
     final sink = vectors?.sink;
-    if (sink == null && vectors != null && await vectors.awaitsPipeline) {
+    if (sink == null && vectors != null && vectors.awaitsPipeline) {
       // Retried, and past the retry cap kept as a skipped event that can be
       // retried again: the pipeline attaches moments after start.
       throw StateError('embedding pipeline not attached yet');

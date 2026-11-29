@@ -1750,9 +1750,9 @@ void main() {
     });
 
     test(
-      'sends nothing while vectors are not shared, or without them',
+      'sends nothing before the pipeline attaches, or without vectors sync',
       () async {
-        when(() => vectors.isSharing).thenAnswer((_) async => false);
+        when(() => vectors.isAttached).thenReturn(false);
 
         expect((await service.sendEmbeddingVectors()).total, 0);
         verifyNever(vectors.registerIdsToSend);
@@ -1772,7 +1772,7 @@ void main() {
       'sends every register, reports its progress, and keeps a refused one '
       'as a failure its retry sends again',
       () async {
-        when(() => vectors.isSharing).thenAnswer((_) async => true);
+        when(() => vectors.isAttached).thenReturn(true);
         when(vectors.registerIdsToSend).thenAnswer((_) async => ['a', 'b']);
         var refuse = true;
         when(() => vectors.sendCurrent('a')).thenAnswer((_) async {});

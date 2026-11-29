@@ -4247,10 +4247,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get completeHabitSuccessButton => 'Succes';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'Wanneer ingeschakeld zal de app proberen om inbeddingen te genereren voor uw inzendingen om zoekopdrachten en gerelateerde inhoudsuggesties te verbeteren.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Daily OS-rondleiding';
 
   @override
@@ -4292,9 +4288,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Toon de Dashboards pagina in de hoofdnavigatie. Bekijk uw gegevens en inzichten in aanpasbare dashboards.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Inbeddingen genereren';
 
   @override
   String get configFlagEnableEvents => 'Gebeurtenissen inschakelen';
@@ -4394,13 +4387,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Toon de uniforme doelenpagina in de hoofdnavigatie. Doelen en hun gewoontes verschijnen daar samen op één pagina.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Zoekopdracht voor vector';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Activeer vector zoeken in taakfilters. Vereist dat inbeddingen zijn ingeschakeld en hun model is gedownload.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Toon wat nieuw is';
 
   @override
@@ -4427,13 +4413,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Schakel dit in om mislukte bijlageuploads automatisch opnieuw te verzenden wanneer de verbinding hersteld is.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Inbeddingen synchroniseren';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'Als je dit aanzet, worden de inbeddingen die dit apparaat maakt gedeeld met je andere apparaten en worden die van hen hier gebruikt, zodat je items op betekenis kunt zoeken zonder ze opnieuw te maken. Vereist dat \"Inbeddingen genereren\" aan staat.';
 
   @override
   String get configFlagUseIsolateSync =>

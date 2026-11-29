@@ -17,7 +17,6 @@ import 'package:lotti/features/ai/service/embedding_processor.dart';
 import 'package:lotti/features/ai/service/embedding_service.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
@@ -41,9 +40,7 @@ Float32List _fakeEmbedding() => Float32List(kEmbeddingDimensions);
 
 enum _GeneratedEmbeddingPreflightShape {
   enabled,
-  disabled,
   modelMissing,
-  flagThrows,
   installCheckThrows,
   labelResolverThrows,
 }
@@ -258,12 +255,6 @@ class _GeneratedEmbeddingServiceScenario {
   final _GeneratedEmbeddingEntityPlan entityPlan;
   final List<_GeneratedEmbeddingOperation> operations;
 
-  bool get flagThrows =>
-      preflightShape == _GeneratedEmbeddingPreflightShape.flagThrows;
-
-  bool get embeddingsEnabled =>
-      preflightShape != _GeneratedEmbeddingPreflightShape.disabled;
-
   bool get installCheckThrows =>
       preflightShape == _GeneratedEmbeddingPreflightShape.installCheckThrows;
 
@@ -273,8 +264,7 @@ class _GeneratedEmbeddingServiceScenario {
   bool get labelResolverThrows =>
       preflightShape == _GeneratedEmbeddingPreflightShape.labelResolverThrows;
 
-  bool get canProcessEntities =>
-      !flagThrows && embeddingsEnabled && !installCheckThrows && modelInstalled;
+  bool get canProcessEntities => !installCheckThrows && modelInstalled;
 
   @override
   String toString() {
@@ -285,7 +275,6 @@ class _GeneratedEmbeddingServiceScenario {
 }
 
 class _GeneratedEmbeddingExpected {
-  int flagChecks = 0;
   int installChecks = 0;
   int labelLookups = 0;
   final entityLookups = <String>[];
@@ -395,11 +384,6 @@ void main() {
       updateNotifications: updateNotifications,
       domainLogger: mockLogger,
     );
-
-    // Default: flag enabled
-    when(
-      () => mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
-    ).thenAnswer((_) async => true);
 
     // Default: the model is downloaded
     when(() => mockEmbeddingRepo.isInstalled()).thenAnswer((_) async => true);
@@ -648,30 +632,6 @@ void main() {
           entryText: const EntryText(plainText: 'short'),
         );
         stubEntity(entry);
-
-        service.start();
-        sendAndProcess(async, {_entityId, textEntryNotification});
-
-        verifyNever(
-          () => mockEmbeddingRepo.embedDocument(any()),
-        );
-
-        stopInZone(async);
-      });
-    });
-
-    test('skips when config flag is disabled', () {
-      fakeAsync((async) {
-        when(
-          () => mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
-        ).thenAnswer((_) async => false);
-
-        final entry = JournalEntry(
-          meta: _meta(),
-          entryText: const EntryText(plainText: _longText),
-        );
-        stubEntity(entry);
-        stubEmbedding();
 
         service.start();
         sendAndProcess(async, {_entityId, textEntryNotification});
@@ -1113,15 +1073,6 @@ void main() {
           final expected = _GeneratedEmbeddingExpected();
 
           when(
-            () => generatedJournalDb.getConfigFlag(enableEmbeddingsFlag),
-          ).thenAnswer((_) async {
-            actual.flagChecks += 1;
-            if (scenario.flagThrows) {
-              throw StateError('generated config flag failure');
-            }
-            return scenario.embeddingsEnabled;
-          });
-          when(
             generatedEmbeddingRepo.isInstalled,
           ).thenAnswer((_) async {
             actual.installChecks += 1;
@@ -1213,11 +1164,6 @@ void main() {
             // private label (none here): every other batch needs ids.
             if (entityIds.isEmpty && !atStart) return;
 
-            expected.flagChecks += 1;
-            if (scenario.flagThrows || !scenario.embeddingsEnabled) {
-              return;
-            }
-
             expected.installChecks += 1;
             if (scenario.installCheckThrows || !scenario.modelInstalled) {
               return;
@@ -1285,7 +1231,6 @@ void main() {
                 ..flushMicrotasks();
             }
 
-            expect(actual.flagChecks, expected.flagChecks, reason: '$scenario');
             expect(
               actual.installChecks,
               expected.installChecks,
@@ -1618,13 +1563,13 @@ void main() {
     );
 
     test(
-      'with embeddings off at start, the first batch that finds them on '
-      'reconciles, once',
+      'with the model not downloaded at start, the first batch that finds it '
+      'downloaded reconciles, once',
       () {
         fakeAsync((async) {
           var enabled = false;
           when(
-            () => mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
+            () => mockEmbeddingRepo.isInstalled(),
           ).thenAnswer((_) async => enabled);
           when(
             () => reconciler.entriesToReprocess(),

@@ -4283,10 +4283,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get completeHabitSuccessButton => 'Réussi';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'Lorsque cette option est activée, l\'application tentera de générer des embeddings pour tes entrées afin d\'améliorer la recherche et les suggestions de contenu associées.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Découverte de Daily OS';
 
   @override
@@ -4329,9 +4325,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Afficher la page Tableaux de bord dans la navigation principale. Affiche tes données et tes informations dans des tableaux de bord personnalisables.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Générer des embeddings';
 
   @override
   String get configFlagEnableEvents => 'Activer les événements';
@@ -4432,13 +4425,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche la page Objectifs unifiée dans la navigation principale. Les objectifs et leurs habitudes y apparaissent ensemble, sur une seule page.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Recherche vectorielle';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Active la recherche vectorielle dans les filtres des tâches. Nécessite les embeddings activés et leur modèle téléchargé.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Afficher « Nouveautés »';
 
   @override
@@ -4465,13 +4451,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Active cette option pour renvoyer automatiquement les téléchargements de pièces jointes ayant échoué lorsque la connexion est rétablie.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Synchroniser les embeddings';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'Si tu l’actives, les embeddings que cet appareil génère sont partagés avec tes autres appareils, et les leurs sont utilisés ici : tu peux chercher tes entrées par leur sens sans les recalculer. Nécessite l’option « Générer des embeddings ».';
 
   @override
   String get configFlagUseIsolateSync =>

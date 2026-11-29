@@ -14,7 +14,6 @@ import 'package:lotti/features/ai/embedding_sync/synced_embedding_sink.dart';
 import 'package:lotti/features/sync/embedding_vectors/embedding_vectors_sync.dart';
 import 'package:lotti/features/sync/queue/inbound_queue_models.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 
@@ -59,7 +58,6 @@ void main() {
   late MockOutboxService outbox;
   late MockDomainLogger logger;
   late InMemoryEmbeddingStore store;
-  late Map<String, bool> flags;
   late Map<String, String> settings;
   late List<SyncMessage> enqueued;
   late MockVcReservation reservation;
@@ -73,7 +71,6 @@ void main() {
     outbox = MockOutboxService();
     logger = MockDomainLogger();
     store = InMemoryEmbeddingStore();
-    flags = {enableEmbeddingsFlag: true, syncEmbeddingsFlag: true};
     settings = {};
     enqueued = [];
     reservation = MockVcReservation();
@@ -95,7 +92,6 @@ void main() {
     vectors = EmbeddingVectorsSync(
       vectorClockService: vcService,
       outboxService: outbox,
-      readFlag: (flag) async => flags[flag] ?? false,
       documentsPath: docs.path,
       domainLogger: logger,
       expectsPipeline: true,
@@ -137,17 +133,6 @@ void main() {
           payload: any(named: 'payload'),
         ),
       );
-    });
-
-    test('grants nothing while either flag is off', () async {
-      await attach();
-      for (final flag in [enableEmbeddingsFlag, syncEmbeddingsFlag]) {
-        flags
-          ..[enableEmbeddingsFlag] = true
-          ..[syncEmbeddingsFlag] = true
-          ..[flag] = false;
-        expect(await vectors.reserve(registerId: 'e1|$_model'), isNull);
-      }
     });
 
     test('grants nothing without a host', () async {
@@ -494,20 +479,6 @@ void main() {
         expect(enqueued, isEmpty);
       },
     );
-
-    test(
-      'nothing is sent for a version stored unshared while sharing is off',
-      () async {
-        await attach();
-        flags[syncEmbeddingsFlag] = false;
-        store.registers['e1'] = _register('e1');
-
-        await vectors.sendCurrent('e1|$_model');
-
-        expect(store.registers['e1']!.isShared, isFalse);
-        expect(enqueued, isEmpty);
-      },
-    );
   });
 
   group('sharing what was stored unshared', () {
@@ -525,6 +496,7 @@ void main() {
       'attaching versions and sends every live version stored without a '
       'clock, and nothing else',
       () async {
+        expect(await vectors.shareUnversioned(), 0, reason: 'not attached');
         withChunks(_register('local'));
         withChunks(_register('shared', vc: const VectorClock({'x': 1})));
         withChunks(_register('other', model: 'retired-model'));
@@ -548,34 +520,6 @@ void main() {
           const VectorClock({'x': 1}),
         );
         expect(await vectors.shareUnversioned(), 0, reason: 'all shared');
-      },
-    );
-
-    test(
-      'nothing is shared while sync_embeddings is off, and turning it on '
-      'shares it',
-      () async {
-        expect(await vectors.shareUnversioned(), 0, reason: 'not attached');
-        flags[syncEmbeddingsFlag] = false;
-        withChunks(_register('local'));
-        final flagChanges = StreamController<void>();
-        addTearDown(flagChanges.close);
-        await vectors.attach(
-          store: store,
-          modelId: _model,
-          sink: _quietSink(),
-          flagChanges: flagChanges.stream,
-        );
-        await vectors.settled;
-        expect(enqueued, isEmpty);
-
-        flags[syncEmbeddingsFlag] = true;
-        flagChanges.add(null);
-        await pumpEventQueue();
-        await vectors.settled;
-
-        expect(store.registers['local']!.isShared, isTrue);
-        expect(enqueued, hasLength(1));
       },
     );
 
@@ -623,12 +567,9 @@ void main() {
     test(
       'a version waits only while the pipeline is due but not attached',
       () async {
-        expect(await vectors.awaitsPipeline, isTrue);
-        flags[syncEmbeddingsFlag] = false;
-        expect(await vectors.awaitsPipeline, isFalse);
-        flags[syncEmbeddingsFlag] = true;
+        expect(vectors.awaitsPipeline, isTrue);
         await attach();
-        expect(await vectors.awaitsPipeline, isFalse);
+        expect(vectors.awaitsPipeline, isFalse);
         await vectors.detach();
         expect(vectors.isAttached, isFalse);
         expect(vectors.sink, isNull);
@@ -640,26 +581,15 @@ void main() {
     test('runs once per model, when it can first store', () async {
       var rounds = 0;
       vectors.catchUpRound = () async => rounds++;
-      flags[syncEmbeddingsFlag] = false;
-      final flagChanges = StreamController<void>();
-      addTearDown(flagChanges.close);
+      await vectors.catchUp();
+      expect(rounds, 0, reason: 'not attached');
 
-      await vectors.attach(
-        store: store,
-        modelId: _model,
-        sink: _quietSink(),
-        flagChanges: flagChanges.stream,
-      );
-      expect(rounds, 0);
-
-      flags[syncEmbeddingsFlag] = true;
-      flagChanges.add(null);
-      await pumpEventQueue();
+      await attach();
       expect(rounds, 1);
       expect(settings[embeddingVectorsCaughtUpKey(_model)], 'true');
 
-      flagChanges.add(null);
-      await pumpEventQueue();
+      await vectors.detach();
+      await attach();
       await vectors.catchUp();
       expect(rounds, 1);
     });
@@ -822,43 +752,36 @@ void main() {
     );
 
     test(
-      'detaching waits for a re-check a flag change started, and disposing '
-      'for one a queue drain started',
+      'detaching and disposing wait for a re-check a queue drain started',
       () async {
         var gate = Completer<void>();
         final sink = MockSyncedEmbeddingSink();
         var calls = 0;
         when(sink.recheckAll).thenAnswer((_) {
           calls++;
-          // The attach re-check finishes at once; later ones wait.
-          return calls == 1 ? Future.value() : gate.future;
+          // The attach re-checks finish at once; drain ones wait.
+          return calls.isOdd ? Future.value() : gate.future;
         });
-        final flagChanges = StreamController<void>();
-        addTearDown(flagChanges.close);
-        await vectors.attach(
-          store: store,
-          modelId: _model,
-          sink: sink,
-          flagChanges: flagChanges.stream,
-        );
+        final depth = StreamController<QueueDepthSignal>();
+        addTearDown(depth.close);
+        vectors.watchInboundQueue(depth.stream);
+        void drain() => depth
+          ..add(const QueueDepthSignal(total: 1))
+          ..add(const QueueDepthSignal(total: 0));
 
-        flagChanges.add(null);
+        await attach(sink: sink);
+        drain();
         await pumpEventQueue();
         var detached = false;
         final detach = vectors.detach().then((_) => detached = true);
         await pumpEventQueue();
-        expect(detached, isFalse, reason: 'the flag re-check still runs');
+        expect(detached, isFalse, reason: 'the drain re-check still runs');
         gate.complete();
         await detach;
 
         gate = Completer<void>();
         await attach(sink: sink);
-        final depth = StreamController<QueueDepthSignal>();
-        addTearDown(depth.close);
-        vectors.watchInboundQueue(depth.stream);
-        depth
-          ..add(const QueueDepthSignal(total: 1))
-          ..add(const QueueDepthSignal(total: 0));
+        drain();
         await pumpEventQueue();
         var disposed = false;
         final dispose = vectors.dispose().then((_) => disposed = true);
@@ -890,32 +813,6 @@ void main() {
       await detach;
       expect(vectors.isAttached, isFalse);
     });
-
-    test(
-      'a flag change re-checks the held versions, then runs the catch-up',
-      () async {
-        final calls = <String>[];
-        final sink = MockSyncedEmbeddingSink();
-        when(sink.recheckAll).thenAnswer((_) async => calls.add('recheck'));
-        final flagChanges = StreamController<void>();
-        addTearDown(flagChanges.close);
-        flags[syncEmbeddingsFlag] = false;
-        vectors.catchUpRound = () async => calls.add('catch-up');
-        await vectors.attach(
-          store: store,
-          modelId: _model,
-          sink: sink,
-          flagChanges: flagChanges.stream,
-        );
-        expect(calls, ['recheck'], reason: 'nothing to catch up while off');
-
-        flags[syncEmbeddingsFlag] = true;
-        flagChanges.add(null);
-        await pumpEventQueue();
-
-        expect(calls, ['recheck', 'recheck', 'catch-up']);
-      },
-    );
 
     test(
       'a re-check at attach that fails is logged, and the catch-up still runs',

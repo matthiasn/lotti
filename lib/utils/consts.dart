@@ -41,12 +41,6 @@ const enableProjectsFlag = 'enable_projects';
 /// document", and the task agent's and task chat's document tools. Off hides
 /// all of them; documents already written stay stored and keep syncing.
 const enableTaskDocumentsFlag = 'enable_task_documents';
-const enableEmbeddingsFlag = 'enable_embeddings';
-
-/// Shares the vectors this device embeds with the user's other devices, and
-/// stores the ones they share (ADR 0150). Needs [enableEmbeddingsFlag].
-const syncEmbeddingsFlag = 'sync_embeddings';
-const enableVectorSearchFlag = 'enable_vector_search';
 
 const enableWhatsNewFlag = 'enable_whats_new';
 const dailyOsOnboardingEnabledFlag = 'daily_os_onboarding_enabled';

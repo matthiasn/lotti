@@ -103,7 +103,6 @@ abstract class JournalPageState with _$JournalPageState {
     @Default(AgentAssignmentFilter.all)
     AgentAssignmentFilter agentAssignmentFilter,
     @Default(TaskDueFilter.all) TaskDueFilter dueFilter,
-    @Default(false) bool enableVectorSearch,
     @Default(false) bool enableProjects,
     @Default(<String, double>{}) Map<String, double> vectorSearchDistances,
 

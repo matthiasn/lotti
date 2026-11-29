@@ -32,10 +32,10 @@ void main() {
     expect(store.payloadType, SyncSequencePayloadType.embeddingVectors);
   });
 
-  test('takes part exactly while vectors are shared', () async {
-    when(() => vectors.isSharing).thenAnswer((_) async => false);
+  test('takes part exactly while the pipeline is attached', () async {
+    when(() => vectors.isAttached).thenReturn(false);
     expect(await store.participates(), isFalse);
-    when(() => vectors.isSharing).thenAnswer((_) async => true);
+    when(() => vectors.isAttached).thenReturn(true);
     expect(await store.participates(), isTrue);
   });
 

@@ -29,7 +29,6 @@ class JournalQueryParams {
     required this.agentAssignmentFilter,
     required this.filters,
     required this.query,
-    required this.enableVectorSearch,
     required this.enableEvents,
     required this.enableHabits,
     required this.enableDashboards,
@@ -51,7 +50,6 @@ class JournalQueryParams {
   /// The smart-view narrowing (Overdue / Due today); tasks only.
   final TaskDueFilter dueFilter;
   final String query;
-  final bool enableVectorSearch;
   final bool enableEvents;
   final bool enableHabits;
   final bool enableDashboards;
@@ -506,15 +504,13 @@ class JournalQueryRunner {
   // ---------------------------------------------------------------
 
   /// What search by meaning finds for the query of [params], nearest first,
-  /// within its category selection — or nothing when it is off, the query is
-  /// blank, or the embedding pipeline is not set up on this device.
+  /// within its category selection — or nothing when the query is blank or the embedding pipeline is not set up on this device.
   ///
   /// The page's other clauses apply where the results are listed
   /// ([runQuery]), so the distances stay whole: they are the search's result
   /// set, which the smart-view counts restrict themselves to.
   Future<MeaningSearchResult> meaningSearch(JournalQueryParams params) async {
-    if (!params.enableVectorSearch ||
-        params.query.trim().isEmpty ||
+    if (params.query.trim().isEmpty ||
         !getIt.isRegistered<VectorSearchRepository>()) {
       return _noMeaningResults;
     }

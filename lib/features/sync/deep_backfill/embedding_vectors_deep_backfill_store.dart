@@ -22,7 +22,7 @@ class EmbeddingVectorsDeepBackfillStore extends DeepBackfillStore {
       SyncSequencePayloadType.embeddingVectors;
 
   @override
-  Future<bool> participates() => _vectors.isSharing;
+  Future<bool> participates() async => _vectors.isAttached;
 
   @override
   Future<int> count() async => (await _vectors.sharedRegisters()).length;

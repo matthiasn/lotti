@@ -16,13 +16,9 @@ import 'package:lotti/features/sync/queue/inbound_queue_models.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/vector_clock_service.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
-
-/// Reads a config flag.
-typedef ConfigFlagReader = Future<bool> Function(String flag);
 
 /// Reads a settings value, `null` when unset.
 typedef SettingReader = Future<String?> Function(String key);
@@ -39,8 +35,7 @@ String embeddingVectorsCaughtUpKey(String modelId) =>
 ///
 /// Created with the sync stack, which registers before the embedding
 /// pipeline; the pipeline [attach]es its store and receiver once it is up.
-/// Until then, and while `enable_embeddings` or `sync_embeddings` is off,
-/// nothing is shared: [reserve] grants no version.
+/// Until then nothing is shared: [reserve] grants no version.
 ///
 /// - **Sending.** As the [EmbeddingShare], it reserves the next clock of
 ///   this host for a register version, writes the version's attachment
@@ -52,7 +47,6 @@ class EmbeddingVectorsSync implements EmbeddingShare {
   EmbeddingVectorsSync({
     required this._vectorClockService,
     required this._outboxService,
-    required this._readFlag,
     required this._documentsPath,
     required this._domainLogger,
     required this._expectsPipeline,
@@ -64,7 +58,6 @@ class EmbeddingVectorsSync implements EmbeddingShare {
 
   final VectorClockService _vectorClockService;
   final OutboxService _outboxService;
-  final ConfigFlagReader _readFlag;
   final String _documentsPath;
   final DomainLogger _domainLogger;
 
@@ -77,8 +70,6 @@ class EmbeddingVectorsSync implements EmbeddingShare {
   /// Runs a deep backfill round of the vectors alone. Set once the deep
   /// backfill service exists, which is built after this.
   Future<void> Function()? catchUpRound;
-
-  StreamSubscription<void>? _flagSubscription;
 
   /// The catch-up running now, which a concurrent call joins, and whether
   /// one was asked for meanwhile — run once more if this one failed.
@@ -108,14 +99,12 @@ class EmbeddingVectorsSync implements EmbeddingShare {
     });
   }
 
-  /// Stops watching the inbound queue and the flags, once every re-check
-  /// they started has finished: cancelling a subscription does not wait for
+  /// Stops watching the inbound queue, once every re-check it started has
+  /// finished: cancelling a subscription does not wait for
   /// a listener already running.
   Future<void> dispose() async {
     await _depthSubscription?.cancel();
     _depthSubscription = null;
-    await _flagSubscription?.cancel();
-    _flagSubscription = null;
     await _rechecks;
   }
 
@@ -127,26 +116,15 @@ class EmbeddingVectorsSync implements EmbeddingShare {
   /// look at them until the inbound queue next drains — without waiting for
   /// it: the app is starting, and the holds may be many. [detach] and
   /// [dispose] wait for it, as for every re-check. Then it runs the
-  /// [catchUp] and starts [shareUnversioned] the same way, and whenever
-  /// [flagChanges] fires, a re-check (holds wait while a flag is off), the
-  /// catch-up and the sharing again: turning `sync_embeddings` on shares
-  /// what was embedded while it was off.
+  /// [catchUp] and starts [shareUnversioned] the same way.
   Future<void> attach({
     required EmbeddingStore store,
     required String modelId,
     required SyncedEmbeddingSink sink,
-    Stream<void>? flagChanges,
   }) async {
-    await _flagSubscription?.cancel();
     _store = store;
     _modelId = modelId;
     _sink = sink;
-    _flagSubscription = flagChanges?.listen((_) async {
-      await _recheckHeld(sink);
-      await catchUp();
-      _track(_runShareUnversioned());
-      await _rechecks;
-    });
     _startRecheck(sink);
     await catchUp();
     _track(_runShareUnversioned());
@@ -219,8 +197,6 @@ class EmbeddingVectorsSync implements EmbeddingShare {
   /// The sink goes first: a queue drain starts a re-check only while one is
   /// attached, so none can start while this waits.
   Future<void> detach() async {
-    await _flagSubscription?.cancel();
-    _flagSubscription = null;
     _sink = null;
     await _rechecks;
     _store = null;
@@ -234,7 +210,7 @@ class EmbeddingVectorsSync implements EmbeddingShare {
   /// backfill round, and its peers push what it lacks.
   ///
   /// A round that fails — no host yet, sync not connected — is tried again
-  /// at the next attach or flag change. The marker records that the round
+  /// at the next attach. The marker records that the round
   /// went out, not that every peer answered; a manual deep backfill covers
   /// a peer that was offline. Calls while one runs join it, and it runs
   /// once more — finding the marker set unless the first failed.
@@ -259,7 +235,7 @@ class EmbeddingVectorsSync implements EmbeddingShare {
   Future<void> _catchUpOnce() async {
     final run = catchUpRound;
     final modelId = _modelId;
-    if (run == null || modelId == null || !await isSharing) return;
+    if (run == null || modelId == null) return;
     final key = embeddingVectorsCaughtUpKey(modelId);
     if (await _readSetting(key) != null) return;
     try {
@@ -279,32 +255,20 @@ class EmbeddingVectorsSync implements EmbeddingShare {
   /// The receiver of arriving versions; `null` without the pipeline.
   SyncedEmbeddingSink? get sink => _sink;
 
-  /// Whether the pipeline is attached.
+  /// Whether the pipeline is attached, which is when versions are shared.
   bool get isAttached => _store != null;
 
   /// Whether an arriving version must wait for the pipeline: it runs on
-  /// this platform and both flags are on, but it has not attached yet (the
-  /// app is starting). Dropping the version then, receipt and all, would
-  /// lose it for good.
-  Future<bool> get awaitsPipeline async =>
-      _store == null &&
-      _expectsPipeline &&
-      await _readFlag(enableEmbeddingsFlag) &&
-      await _readFlag(syncEmbeddingsFlag);
-
-  /// Whether versions are shared now: the pipeline is attached and both
-  /// `enable_embeddings` and `sync_embeddings` are on.
-  Future<bool> get isSharing async =>
-      _store != null &&
-      await _readFlag(enableEmbeddingsFlag) &&
-      await _readFlag(syncEmbeddingsFlag);
+  /// this platform, but it has not attached yet (the app is starting).
+  /// Dropping the version then, receipt and all, would lose it for good.
+  bool get awaitsPipeline => _store == null && _expectsPipeline;
 
   @override
   Future<EmbeddingVersionTicket?> reserve({
     required String registerId,
     VectorClock? previous,
   }) async {
-    if (!await isSharing) return null;
+    if (!isAttached) return null;
     final host = await _vectorClockService.getHost();
     if (host == null) return null;
     final reservation = await _vectorClockService.reserveNextVectorClock(
@@ -316,13 +280,13 @@ class EmbeddingVectorsSync implements EmbeddingShare {
 
   /// Versions and sends, through [sendCurrent], every live version of this
   /// model stored without a clock, and returns how many went out. A version
-  /// that fails is logged and left for the next attach or flag change; one
+  /// that fails is logged and left for the next attach; one
   /// without chunks, which no peer could store, is left for the start-time
   /// reconcile to embed again.
   @override
   Future<int> shareUnversioned() async {
     final store = _store;
-    if (store == null || !await isSharing) return 0;
+    if (store == null) return 0;
     var shared = 0;
     for (final register in await store.allRegisters()) {
       if (register.isShared ||

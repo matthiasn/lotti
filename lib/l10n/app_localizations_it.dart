@@ -4277,10 +4277,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get completeHabitSuccessButton => 'Successo';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'Quando abilitata, l\'applicazione cercherà di generare embeddings per le vostre voci per migliorare la ricerca e i relativi suggerimenti di contenuti.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled =>
       'Passaggio giornaliero del sistema operativo';
 
@@ -4323,9 +4319,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Mostra la pagina Dashboards nella navigazione principale. Visualizza i tuoi dati e approfondimenti in dashboard personalizzabili.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Generare Embeddings';
 
   @override
   String get configFlagEnableEvents => 'Abilita eventi';
@@ -4425,13 +4418,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra la pagina Obiettivi unificata nella navigazione principale: obiettivi con le loro abitudini, un\'unica superficie per entrambi.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Ricerca vettoriale';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Abilita la ricerca vettoriale nei filtri delle attività. Richiede gli embeddings abilitati e il loro modello scaricato.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Mostra cosa è nuovo';
 
   @override
@@ -4458,13 +4444,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Abilita questo per rivendere automaticamente gli upload di allegati falliti quando la connessione viene ripristinata.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Sincronizza gli embedding';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'Se lo attivi, gli embedding generati da questo dispositivo vengono condivisi con gli altri tuoi dispositivi e qui si usano i loro, così puoi cercare le voci per significato senza rigenerarli. Richiede che l’opzione «Generare Embeddings» sia attiva.';
 
   @override
   String get configFlagUseIsolateSync =>

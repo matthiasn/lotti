@@ -10,14 +10,12 @@ JournalConfigFlags _flags({
   bool events = true,
   bool habits = true,
   bool dashboards = true,
-  bool vectorSearch = false,
   bool projects = true,
   bool relationships = true,
 }) => (
   events: events,
   habits: habits,
   dashboards: dashboards,
-  vectorSearch: vectorSearch,
   projects: projects,
   relationships: relationships,
 );
@@ -30,7 +28,6 @@ ConfigFlagResult _apply({
   bool enableHabits = true,
   bool enableDashboards = true,
   bool enableRelationships = true,
-  bool enableVectorSearch = false,
   bool enableProjects = true,
   Set<String>? selectedEntryTypes,
   Set<String> selectedProjectIds = const {},
@@ -51,7 +48,6 @@ ConfigFlagResult _apply({
     enableHabits: enableHabits,
     enableDashboards: enableDashboards,
     enableRelationships: enableRelationships,
-    enableVectorSearch: enableVectorSearch,
     enableProjects: enableProjects,
     selectedEntryTypes: resolvedTypes,
     selectedProjectIds: selectedProjectIds,
@@ -85,11 +81,6 @@ void main() {
         expect(result.enableProjects, isFalse);
       },
     );
-
-    test('result.enableVectorSearch reflects flags.vectorSearch', () {
-      final result = _apply(flags: _flags(vectorSearch: true));
-      expect(result.enableVectorSearch, isTrue);
-    });
   });
 
   // ---------------------------------------------------------------------------
@@ -231,36 +222,6 @@ void main() {
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // search by meaning turning on or off
-  // ---------------------------------------------------------------------------
-
-  group('applyJournalConfigFlags — search by meaning', () {
-    for (final (was, now) in [(false, true), (true, false)]) {
-      test('turning it ${now ? 'on' : 'off'} refreshes: it changes what a '
-          'search lists', () {
-        final result = _apply(
-          flags: _flags(vectorSearch: now),
-          enableVectorSearch: was,
-        );
-
-        expect(result.enableVectorSearch, now);
-        expect(result.shouldRefresh, isTrue);
-      });
-    }
-
-    for (final on in [false, true]) {
-      test('staying ${on ? 'on' : 'off'} refreshes nothing', () {
-        final result = _apply(
-          flags: _flags(vectorSearch: on),
-          enableVectorSearch: on,
-        );
-
-        expect(result.shouldRefresh, isFalse);
-      });
-    }
-  });
-
   group('applyJournalConfigFlags — generated invariants', () {
     glados.Glados2(
       glados.IntAnys(glados.any).intInRange(0, 16384),
@@ -276,7 +237,6 @@ void main() {
         events: bit(0),
         habits: bit(1),
         dashboards: bit(2),
-        vectorSearch: bit(3),
         projects: bit(4),
         relationships: bit(12),
       );
@@ -284,7 +244,6 @@ void main() {
       final enableRelationships = bit(13);
       final enableHabits = bit(6);
       final enableDashboards = bit(7);
-      final enableVectorSearch = bit(10);
       final selectedProjectIds = bit(11) ? {'project-1'} : <String>{};
 
       final oldAllowed = computeAllowedEntryTypes(
@@ -306,7 +265,6 @@ void main() {
           enableHabits: enableHabits,
           enableDashboards: enableDashboards,
           enableRelationships: enableRelationships,
-          enableVectorSearch: enableVectorSearch,
           enableProjects: bit(4),
           selectedEntryTypes: selectedEntryTypes,
           selectedProjectIds: selectedProjectIds,
@@ -329,7 +287,6 @@ void main() {
           flags.relationships,
           reason: reason,
         );
-        expect(result.enableVectorSearch, flags.vectorSearch, reason: reason);
         expect(result.enableProjects, flags.projects, reason: reason);
 
         // The new selection is always a subset of the new allowed set.
@@ -353,13 +310,12 @@ void main() {
           expect(result.selectedProjectIds, isEmpty, reason: reason);
         }
 
-        // shouldRefresh fires exactly when search by meaning turns on or
-        // off, or a project selection is cleared.
+        // shouldRefresh fires exactly when a project selection is cleared.
         final projectsCleared =
             !flags.projects && selectedProjectIds.isNotEmpty;
         expect(
           result.shouldRefresh,
-          flags.vectorSearch != enableVectorSearch || projectsCleared,
+          projectsCleared,
           reason: reason,
         );
       }

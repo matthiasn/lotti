@@ -1098,15 +1098,11 @@ void main() {
     );
 
     testWidgets(
-      'offers no search mode, even on desktop with search by meaning on',
+      'offers no search mode, even on desktop',
       (tester) async {
         // Search by meaning adds to every search (ADR 0149); there is no
         // mode to pick. WidgetTestBench uses the mediaQueryData we pass for
         // context.size, so a desktop width engages the desktop layout.
-        mockState = mockState.copyWith(
-          enableVectorSearch: true,
-        );
-
         fakeController = FakeJournalPageController(mockState);
 
         const desktopMediaQuery = MediaQueryData(size: Size(1200, 900));

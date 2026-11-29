@@ -909,25 +909,18 @@ void main() {
   });
 
   group('meaningSearch', () {
-    test('asks nothing while search by meaning is off, the query is blank, '
-        'or the pipeline is not set up', () async {
+    test('asks nothing while the query is blank or the pipeline is not set '
+        'up', () async {
       final repo = MockVectorSearchRepository();
-      for (final params in [
-        hDefaultParams(showTasks: true, query: 'krill'),
-        hDefaultParams(showTasks: true, query: '  ', enableVectorSearch: true),
-      ]) {
-        getIt.registerSingleton<VectorSearchRepository>(repo);
-        final result = await runner.meaningSearch(params);
-        getIt.unregister<VectorSearchRepository>();
-        expect(result.ids, isEmpty);
-        expect(result.distances, isEmpty);
-      }
+      getIt.registerSingleton<VectorSearchRepository>(repo);
+      final blank = await runner.meaningSearch(
+        hDefaultParams(showTasks: true, query: '  '),
+      );
+      getIt.unregister<VectorSearchRepository>();
+      expect(blank.ids, isEmpty);
+      expect(blank.distances, isEmpty);
       final unregistered = await runner.meaningSearch(
-        hDefaultParams(
-          showTasks: true,
-          query: 'krill',
-          enableVectorSearch: true,
-        ),
+        hDefaultParams(showTasks: true, query: 'krill'),
       );
       expect(unregistered.ids, isEmpty);
       verifyZeroInteractions(repo);
@@ -956,7 +949,6 @@ void main() {
         hDefaultParams(
           showTasks: true,
           query: 'semantic search',
-          enableVectorSearch: true,
           selectedCategoryIds: const {'cat-1'},
         ),
       );
@@ -989,7 +981,7 @@ void main() {
       );
 
       final result = await runner.meaningSearch(
-        hDefaultParams(query: 'semantic search', enableVectorSearch: true),
+        hDefaultParams(query: 'semantic search'),
       );
 
       expect(result.ids, ['vec-entry']);
@@ -1021,7 +1013,6 @@ void main() {
         hDefaultParams(
           showTasks: true,
           query: 'broken search',
-          enableVectorSearch: true,
         ),
       );
 

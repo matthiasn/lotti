@@ -7152,12 +7152,6 @@ abstract class AppLocalizations {
   /// **'Success'**
   String get completeHabitSuccessButton;
 
-  /// No description provided for @configFlagAttemptEmbeddingDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'When enabled, the app will attempt to generate embeddings for your entries to improve search and related content suggestions.'**
-  String get configFlagAttemptEmbeddingDescription;
-
   /// No description provided for @configFlagDailyOsOnboardingEnabled.
   ///
   /// In en, this message translates to:
@@ -7229,12 +7223,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the Dashboards page in the main navigation. View your data and insights in customizable dashboards.'**
   String get configFlagEnableDashboardsPageDescription;
-
-  /// No description provided for @configFlagEnableEmbeddings.
-  ///
-  /// In en, this message translates to:
-  /// **'Generate Embeddings'**
-  String get configFlagEnableEmbeddings;
 
   /// No description provided for @configFlagEnableEvents.
   ///
@@ -7398,18 +7386,6 @@ abstract class AppLocalizations {
   /// **'Show the unified Goals page in the main navigation — goals with their habits inside, one surface for both.'**
   String get configFlagEnableUnifiedGoalsDescription;
 
-  /// No description provided for @configFlagEnableVectorSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Vector Search'**
-  String get configFlagEnableVectorSearch;
-
-  /// No description provided for @configFlagEnableVectorSearchDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Enable vector search in task filters. Requires embeddings to be enabled and their model downloaded.'**
-  String get configFlagEnableVectorSearchDescription;
-
   /// No description provided for @configFlagEnableWhatsNew.
   ///
   /// In en, this message translates to:
@@ -7457,18 +7433,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable this to automatically resend failed attachment uploads when the connection is restored.'**
   String get configFlagResendAttachmentsDescription;
-
-  /// No description provided for @configFlagSyncEmbeddings.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Embeddings'**
-  String get configFlagSyncEmbeddings;
-
-  /// No description provided for @configFlagSyncEmbeddingsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'When enabled, the embeddings this device generates are shared with your other devices, and theirs are used here, so entries are searchable by meaning without embedding them again. Needs Generate Embeddings.'**
-  String get configFlagSyncEmbeddingsDescription;
 
   /// No description provided for @configFlagUseIsolateSync.
   ///

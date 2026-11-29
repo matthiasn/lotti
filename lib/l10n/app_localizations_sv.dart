@@ -4230,10 +4230,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get completeHabitSuccessButton => 'Framgång';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'När den är aktiverad kommer appen att försöka generera inbäddningar för dina bidrag för att förbättra sök- och relaterade innehållsförslag.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Daily OS-genomgång';
 
   @override
@@ -4275,9 +4271,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Visa sidan Dashboards i huvudnavigeringen. Visa dina data och insikter i anpassningsbara instrumentpaneler.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Generera inbäddningar';
 
   @override
   String get configFlagEnableEvents => 'Aktivera händelser';
@@ -4375,13 +4368,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa den samlade målsidan i huvudnavigeringen. Mål och deras vanor visas där tillsammans på en sida.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Vektorsökning';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Aktivera vektorsökning i uppgiftsfilter. Kräver att embeddings är aktiverade och att deras modell är nedladdad.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Visa vad som är nytt';
 
   @override
@@ -4408,13 +4394,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Aktivera detta för att automatiskt skicka om misslyckade bilagor när anslutningen återställs.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Synka inbäddningar';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'När det är på delas inbäddningarna som den här enheten skapar med dina andra enheter, och deras används här, så att du kan söka i poster efter betydelse utan att bädda in dem igen. Kräver Generera inbäddningar.';
 
   @override
   String get configFlagUseIsolateSync => 'Synkroniseringsprocess i bakgrunden';

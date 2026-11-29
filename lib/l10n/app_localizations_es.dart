@@ -4272,10 +4272,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get completeHabitSuccessButton => 'Éxito';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'Cuando está habilitado, la aplicación intentará generar incrustaciones para tus entradas para mejorar la búsqueda y las sugerencias de contenido relacionado.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Guía de Daily OS';
 
   @override
@@ -4317,9 +4313,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Mostrar la página Paneles en la navegación principal. Ve tus datos e información en paneles personalizables.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Generar incrustaciones';
 
   @override
   String get configFlagEnableEvents => 'Activar eventos';
@@ -4421,13 +4414,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Muestra la página unificada de Objetivos en la navegación principal: objetivos con sus hábitos dentro, una sola superficie para ambos.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Búsqueda vectorial';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Activa la búsqueda vectorial en los filtros de tareas. Requiere incrustaciones activadas y su modelo descargado.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Mostrar «Novedades»';
 
   @override
@@ -4454,13 +4440,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Activar para reenviar automáticamente las cargas de archivos adjuntos fallidas cuando se restablezca la conexión.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Sincronizar incrustaciones';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'Si lo activas, las incrustaciones que genera este dispositivo se comparten con tus otros dispositivos y aquí se usan las suyas, así puedes buscar entradas por su significado sin volver a generarlas. Requiere que «Generar incrustaciones» esté activado.';
 
   @override
   String get configFlagUseIsolateSync =>

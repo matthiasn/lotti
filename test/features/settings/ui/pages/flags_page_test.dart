@@ -34,12 +34,12 @@ import '../../../../widget_test_utils.dart';
 /// `configFlagsOnFlagsPage`, which would make the assertion a
 /// tautology.
 ///
-/// The fixture stream carries fourteen flags, three of which ([enableEventsFlag],
+/// The fixture stream carries twelve flags, three of which ([enableEventsFlag],
 /// [enableDailyOsPageFlag], [enableRelationshipsFlag]) are [sectionFlags] and
 /// render on *Settings → Sections* instead. They stay in the fixture on
 /// purpose: a real database holds them too, and the count is what proves this
 /// page ignores them rather than merely never being handed them.
-const _displayedFlagCount = 11;
+const _displayedFlagCount = 9;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -92,16 +92,6 @@ void main() {
           const ConfigFlag(
             name: enableAiSummaryTtsFlag,
             description: 'Enable local AI summary playback?',
-            status: false,
-          ),
-          const ConfigFlag(
-            name: enableEmbeddingsFlag,
-            description: 'Generate Embeddings?',
-            status: false,
-          ),
-          const ConfigFlag(
-            name: enableVectorSearchFlag,
-            description: 'Enable Vector Search?',
             status: false,
           ),
           const ConfigFlag(
@@ -869,16 +859,6 @@ void main() {
             const ConfigFlag(
               name: enableAiSummaryTtsFlag,
               description: 'Enable local AI summary playback?',
-              status: false,
-            ),
-            const ConfigFlag(
-              name: enableEmbeddingsFlag,
-              description: 'Generate Embeddings?',
-              status: false,
-            ),
-            const ConfigFlag(
-              name: enableVectorSearchFlag,
-              description: 'Enable Vector Search?',
               status: false,
             ),
             const ConfigFlag(

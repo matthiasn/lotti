@@ -792,7 +792,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       domainLogger: domainLogger,
     );
     return RelatedTaskLookup(
-      finder: await finder.isAvailable ? finder : null,
+      finder: finder.isAvailable ? finder : null,
       journalDb: journalDb,
       agentRepository: agentRepository,
       allowedCategoryIds: allowedCategoryIds,

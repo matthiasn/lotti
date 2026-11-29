@@ -13,7 +13,6 @@ import 'package:lotti/features/ai/embedding_sync/held_embedding_versions.dart';
 import 'package:lotti/features/ai/embedding_sync/synced_embedding_sink.dart';
 import 'package:lotti/features/ai/service/embedding_content_extractor.dart';
 import 'package:lotti/features/ai/service/embedding_processor.dart';
-import 'package:lotti/utils/consts.dart';
 
 /// The fields of an agent report its embedding is made from.
 typedef AgentReportText = ({String content, String? tldr, String? oneLiner});
@@ -56,9 +55,6 @@ Set<String> agentReportContentHashes(AgentReportText report) {
       EmbeddingContentExtractor.contentHash(body),
   };
 }
-
-/// Reads a config flag.
-typedef EmbeddingFlagReader = Future<bool> Function(String flag);
 
 /// What this device's own copy of an entry says about a version. `gone`:
 /// the entry — for a report, its task — is deleted here, so the text will
@@ -110,7 +106,6 @@ class EmbeddingSyncReceiver implements SyncedEmbeddingSink {
     required this._journalDb,
     required this._held,
     required this._reportContent,
-    required this._readFlag,
   });
 
   final EmbeddingStore _store;
@@ -118,19 +113,11 @@ class EmbeddingSyncReceiver implements SyncedEmbeddingSink {
   final JournalDb _journalDb;
   final HeldEmbeddingVersions _held;
   final ReportContentReader _reportContent;
-  final EmbeddingFlagReader _readFlag;
-
-  /// Whether arriving versions are stored now. When not, they are dropped
-  /// with their receipts, and the catch-up recovers them later.
-  Future<bool> get _accepting async =>
-      await _readFlag(enableEmbeddingsFlag) &&
-      await _readFlag(syncEmbeddingsFlag);
 
   @override
   Future<void> apply(IncomingEmbeddingVersion version) async {
     final register = version.register;
     if (register.modelId != _modelId || register.vectorClock == null) return;
-    if (!await _accepting) return;
     await EmbeddingProcessor.runExclusive(
       _lockKey(register),
       () => _merge(register, version.payload),
@@ -306,7 +293,7 @@ class EmbeddingSyncReceiver implements SyncedEmbeddingSink {
   /// holds file once for the whole pass ([HeldEmbeddingVersions.batch]).
   Future<void> _recheck(bool Function(HeldEmbeddingVersion) matches) async {
     final due = _held.all.where(matches).toList();
-    if (due.isEmpty || !await _accepting) return;
+    if (due.isEmpty) return;
     await _held.batch(() => _recheckEach(due));
   }
 
