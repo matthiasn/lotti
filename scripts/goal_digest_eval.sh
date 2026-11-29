@@ -26,7 +26,10 @@ fi
 # mktemp, not the timestamp alone: two runs of one model started in the same
 # second must not write over each other.
 mkdir -p eval_artifacts
-OUT_DIR="$(mktemp -d "eval_artifacts/goal_digest_$(date +%Y%m%d-%H%M%S)_${MODEL//[^A-Za-z0-9._-]/_}_XXXX")"
+OUT_DIR="$(mktemp -d "eval_artifacts/goal_digest_$(date +%Y%m%d-%H%M%S)_${MODEL//[^A-Za-z0-9._-]/_}_XXXX")" || {
+  echo "Could not create a run directory under eval_artifacts/." >&2
+  exit 1
+}
 
 LOTTI_GOAL_DIGEST_EVAL_LIVE=1 \
 GOAL_DIGEST_EVAL_MODEL="$MODEL" \

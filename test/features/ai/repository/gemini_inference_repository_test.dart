@@ -719,6 +719,71 @@ void main() {
       },
     );
 
+    test('the finish is that of the completion that supplied the text: a '
+        'stream that only hit its limit does not mark a whole fallback as '
+        'cut, and a cut fallback says so', () async {
+      final provider = AiConfigInferenceProvider(
+        id: 'prov',
+        baseUrl: 'https://generativelanguage.googleapis.com',
+        apiKey: 'k',
+        name: 'Gemini',
+        createdAt: DateTime(2024),
+        inferenceProviderType: InferenceProviderType.gemini,
+      );
+      // The stream spends its limit and emits nothing, so the fallback runs.
+      final spentStream = jsonEncode({
+        'candidates': [
+          {
+            'content': {'parts': <Object?>[]},
+            'finishReason': 'MAX_TOKENS',
+          },
+        ],
+      });
+      Future<List<ChatCompletionFinishReason?>> finishes(
+        String fallbackFinish,
+      ) async {
+        final client = RoutingFakeClient(
+          streamLines: [spentStream],
+          fallbackBody: jsonEncode({
+            'candidates': [
+              {
+                'content': {
+                  'parts': [
+                    {'text': 'Fallback response'},
+                  ],
+                },
+                'finishReason': fallbackFinish,
+              },
+            ],
+          }),
+        );
+        final events =
+            await GeminiInferenceRepository(
+                  domainLogger: MockDomainLogger(),
+                  httpClient: client,
+                )
+                .generateText(
+                  prompt: 'p',
+                  model: 'gemini-2.5-flash',
+                  temperature: 0.5,
+                  thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 0),
+                  provider: provider,
+                )
+                .toList();
+        // The text is the fallback's: the stream emitted none.
+        expect(
+          events.map((e) => e.choices?.firstOrNull?.delta?.content).nonNulls,
+          ['Fallback response'],
+        );
+        return [
+          for (final event in events) ?event.choices?.firstOrNull?.finishReason,
+        ];
+      }
+
+      expect(await finishes('STOP'), isEmpty);
+      expect(await finishes('MAX_TOKENS'), [ChatCompletionFinishReason.length]);
+    });
+
     test('fallback emits usage from non-streaming response', () async {
       // Streaming yields empty parts to trigger fallback
       final streamLine = jsonEncode({

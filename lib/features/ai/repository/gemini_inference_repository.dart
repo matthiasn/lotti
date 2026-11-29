@@ -340,7 +340,11 @@ class GeminiInferenceRepository {
       );
     }
 
-    if (cutAtTokenLimit) {
+    // The finish belongs to the completion that supplied the output. When
+    // the stream emitted nothing the fallback below supplies it, and reports
+    // its own: a stream that spent its limit thinking must not mark a
+    // fallback answer that ran to its end as cut.
+    if (emittedAny && cutAtTokenLimit) {
       yield createLengthFinishChunk(
         id: idPrefix,
         created: created,
@@ -388,9 +392,7 @@ class GeminiInferenceRepository {
           decoded,
           includeThoughts: thinkingConfig.includeThoughts,
         );
-        // The streamed pass reported its own cut above; this is the
-        // fallback's.
-        if (!cutAtTokenLimit && geminiCutAtTokenLimit(decoded)) {
+        if (geminiCutAtTokenLimit(decoded)) {
           yield createLengthFinishChunk(
             id: idPrefix,
             created: created,
