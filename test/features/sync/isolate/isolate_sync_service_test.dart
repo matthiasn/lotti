@@ -558,6 +558,23 @@ void main() {
       expect(rescan.includeCatchUp, isFalse);
     });
 
+    test('a bare login waits for the lifecycle, and a bare rescan catches '
+        'up too — what the app calls them with', () async {
+      hostAnswers((c) => c is SyncIsolateLogin ? true : null);
+
+      await service.login();
+      await service.forceRescan();
+
+      expect(
+        sent.whereType<SyncIsolateLogin>().single.waitForLifecycle,
+        isTrue,
+      );
+      expect(
+        sent.whereType<SyncIsolateForceRescan>().single.includeCatchUp,
+        isTrue,
+      );
+    });
+
     test('each ceremony action carries its kind and id', () async {
       await service.acceptVerification('a');
       await service.acceptEmojiVerification('b');

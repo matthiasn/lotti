@@ -1,10 +1,22 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show GeneratedDatabase;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:lotti/app_bootstrap.dart';
+import 'package:lotti/database/agents/agent_database.dart';
+import 'package:lotti/database/database.dart';
+import 'package:lotti/database/day_processing_db.dart';
+import 'package:lotti/database/editor_db.dart';
+import 'package:lotti/database/history_db.dart';
+import 'package:lotti/database/notifications_db.dart';
+import 'package:lotti/database/onboarding_metrics_db.dart';
 import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/database/sync_db.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai_consumption/database/consumption_database.dart';
 import 'package:lotti/features/backup_restore/domain/profile_backup_bundle_header.dart';
 import 'package:lotti/features/backup_restore/domain/profile_backup_catalog.dart';
 import 'package:lotti/features/backup_restore/service/profile_backup_bundle_codec.dart';
@@ -20,10 +32,12 @@ import 'package:lotti/features/profiles/service/profile_switcher.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/service_disposer.dart';
 import 'package:lotti/services/app_lifecycle_holder.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../../helpers/db_settle.dart';
+import '../../../mocks/mocks.dart';
 
 const _kdf = BackupKdfParameters(memoryKiB: 64, iterations: 1, parallelism: 1);
 const _passphrase = 'correct horse battery staple';
@@ -561,4 +575,88 @@ void main() {
       await expectLater(verifyProfileDatabasesOpen(), completes);
     });
   });
+
+  group('the database check after a restore', () {
+    // Each database the restored generation registers is opened: one that
+    // will not open — or migrate — fails the check, so the swap is undone.
+    for (final (name, register) in <(String, void Function(GetIt, Object))>[
+      (
+        'journal',
+        (l, e) => l.registerSingleton<JournalDb>(_refusing(MockJournalDb(), e)),
+      ),
+      (
+        'settings',
+        (l, e) =>
+            l.registerSingleton<SettingsDb>(_refusing(MockSettingsDb(), e)),
+      ),
+      (
+        'sync',
+        (l, e) =>
+            l.registerSingleton<SyncDatabase>(_refusing(MockSyncDatabase(), e)),
+      ),
+      (
+        'agent',
+        (l, e) => l.registerSingleton<AgentDatabase>(
+          _refusing(MockAgentDatabase(), e),
+        ),
+      ),
+      (
+        'editor',
+        (l, e) => l.registerSingleton<EditorDb>(_refusing(MockEditorDb(), e)),
+      ),
+      (
+        'consumption',
+        (l, e) => l.registerSingleton<ConsumptionDatabase>(
+          _refusing(MockConsumptionDatabase(), e),
+        ),
+      ),
+      (
+        'notifications',
+        (l, e) => l.registerSingleton<NotificationsDb>(
+          _refusing(MockNotificationsDb(), e),
+        ),
+      ),
+      (
+        'onboarding metrics',
+        (l, e) => l.registerSingleton<OnboardingMetricsDb>(
+          _refusing(MockOnboardingMetricsDb(), e),
+        ),
+      ),
+      (
+        'history',
+        (l, e) => l.registerSingleton<HistoryDb>(_refusing(MockHistoryDb(), e)),
+      ),
+      (
+        'day processing',
+        (l, e) => l.registerSingleton<DayProcessingDb>(
+          _refusing(MockDayProcessingDb(), e),
+        ),
+      ),
+      (
+        'AI config',
+        (l, e) {
+          final repository = MockAiConfigRepository();
+          when(() => repository.getConfigById(any())).thenThrow(e);
+          l.registerSingleton<AiConfigRepository>(repository);
+        },
+      ),
+    ]) {
+      test('the check fails when the $name database will not open', () async {
+        final locator = GetIt.asNewInstance();
+        final failure = StateError('$name will not open');
+        register(locator, failure);
+
+        await expectLater(
+          verifyProfileDatabasesOpen(serviceLocator: locator),
+          throwsA(same(failure)),
+        );
+      });
+    }
+  });
+}
+
+/// [database], whose first query fails with [error].
+T _refusing<T extends GeneratedDatabase>(T database, Object error) {
+  when(() => database.customSelect(any())).thenThrow(error);
+  return database;
 }

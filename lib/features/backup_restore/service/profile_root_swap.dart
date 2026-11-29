@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:lotti/features/backup_restore/domain/profile_backup_catalog.dart';
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 
 /// Where a restore swap stands. Persisted before each step, so a crash at any
@@ -47,7 +48,11 @@ class ProfileRestoreSwapException implements Exception {
 /// therefore resume from any phase, including a rollback that was itself
 /// interrupted, and [recover] finishes whatever a crash left behind.
 class ProfileRootSwap {
-  ProfileRootSwap(this.root, {required this.restoreId}) {
+  ProfileRootSwap(
+    this.root, {
+    required this.restoreId,
+    @visibleForTesting this.beforeChange,
+  }) {
     if (!_safeRestoreId.hasMatch(restoreId)) {
       throw ArgumentError.value(restoreId, 'restoreId', 'unsafe for a path');
     }
@@ -67,6 +72,10 @@ class ProfileRootSwap {
 
   final Directory root;
   final String restoreId;
+
+  /// Runs before each rename and delete. Tests throw from it to crash the
+  /// swap at an exact step and check what the next launch makes of it.
+  final void Function(FileSystemEntity entity)? beforeChange;
 
   Directory get workDirectory =>
       Directory(p.join(root.path, profileRestoreWorkDirectoryName));
@@ -180,6 +189,7 @@ class ProfileRootSwap {
     for (final entity in from.listSync(followLinks: false)) {
       final name = p.basename(entity.path);
       if (isDeviceEntry(name)) continue;
+      beforeChange?.call(entity);
       entity.renameSync(p.join(to.path, name));
     }
   }
@@ -199,13 +209,16 @@ class ProfileRootSwap {
       }
     }
     for (final entity in entities) {
+      beforeChange?.call(entity);
       entity.renameSync(p.join(to.path, p.basename(entity.path)));
     }
   }
 
   void _cleanUp() {
     for (final directory in [_previous, _failed, incomingDirectory]) {
-      if (directory.existsSync()) directory.deleteSync(recursive: true);
+      if (!directory.existsSync()) continue;
+      beforeChange?.call(directory);
+      directory.deleteSync(recursive: true);
     }
     final journal = _journalIn(root);
     if (journal.existsSync()) journal.deleteSync();

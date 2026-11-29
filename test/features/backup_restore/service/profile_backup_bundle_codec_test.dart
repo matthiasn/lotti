@@ -425,6 +425,54 @@ void main() {
       },
     );
 
+    test(
+      'a passphrase of exactly the minimum length is accepted, one '
+      'character shorter is not — counted in characters, not bytes',
+      () async {
+        // Eleven letters and an emoji: twelve characters, more UTF-16 units.
+        const twelve = 'correcthors🐎';
+        expect(
+          twelve.runes.length,
+          ProfileBackupBundleCodec.minimumPassphraseLength,
+        );
+
+        await expectLater(
+          codec().package(
+            snapshot: await stage(),
+            outputDirectory: outputDirectory,
+            passphrase: twelve.substring(0, twelve.length - 2),
+          ),
+          throwsA(isA<ProfileBackupWeakPassphraseException>()),
+        );
+        final bundle = await codec().package(
+          snapshot: await stage(),
+          outputDirectory: outputDirectory,
+          passphrase: twelve,
+        );
+        expect(bundle.existsSync(), isTrue);
+      },
+    );
+
+    test('a staged file changed in place, at the same size, is never '
+        'sealed', () async {
+      final snapshot = await stage();
+      final staged = File(
+        p.join(snapshot.payloadDirectory.path, 'settings.sqlite'),
+      );
+      final bytes = staged.readAsBytesSync();
+      staged.writeAsBytesSync(List<int>.of(bytes)..[0] ^= 0xff);
+
+      await expectLater(
+        codec().package(
+          snapshot: snapshot,
+          outputDirectory: outputDirectory,
+          passphrase: _passphrase,
+        ),
+        throwsA(isA<ProfileSnapshotSourceChangedException>()),
+      );
+      expect(outputDirectory.listSync(), isEmpty);
+    });
+
     test('a stage changed after publishing is never sealed, and an existing '
         'backup is left alone', () async {
       final existing = await packageFresh();
@@ -741,6 +789,44 @@ void main() {
         }
       },
     );
+
+    test('a bundle of more than 256 chunks — a large photo library — reads '
+        'with the documented nonces, not one in 256 reused', () async {
+      // One file past 256 chunks of 64 KiB: its chunk indices need a second
+      // nonce byte, where a codec counting in one byte would reuse nonces.
+      addMedia(257 * profileBackupChunkSize + 1, name: 'images/2026/large.bin');
+      final large = await stage();
+      final largeEntries = [
+        for (final entry in large.manifest.files)
+          (
+            'payload/${entry.relativePath}',
+            File(
+              p.join(large.payloadDirectory.path, entry.relativePath),
+            ).readAsBytesSync(),
+          ),
+      ];
+      final forged = File(p.join(testRoot.path, 'large.lottibackup'))
+        ..writeAsBytesSync(
+          _forgeBundle(
+            _archive(
+              manifest: File(
+                p.join(large.directory.path, profileBackupManifestFileName),
+              ).readAsBytesSync(),
+              entries: largeEntries,
+            ),
+          ),
+        );
+
+      await codec().extract(
+        bundle: forged,
+        passphrase: _passphrase,
+        targetDirectory: target(),
+      );
+
+      for (final (name, bytes) in largeEntries) {
+        expect(File(p.join(target().path, name)).readAsBytesSync(), bytes);
+      }
+    });
 
     test('a file whose bytes do not match the manifest', () async {
       final (name, bytes) = entries.last;

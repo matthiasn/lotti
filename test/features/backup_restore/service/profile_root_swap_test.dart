@@ -263,6 +263,58 @@ void main() {
     });
   });
 
+  // A crash at an exact step of a real swap — not a journal written by
+  // hand — and the next launch, which recovers before opening the profile.
+  group('a crash, then the next launch', () {
+    /// This restore, but the [n]th file change (counting from 1) crashes.
+    ProfileRootSwap crashingAt(int n) {
+      var changes = 0;
+      return ProfileRootSwap(
+        root,
+        restoreId: 'r1',
+        beforeChange: (_) {
+          if (++changes == n) throw const FileSystemException('crashed');
+        },
+      );
+    }
+
+    test('partway through moving the profile out puts it back, not '
+        'deleting what had moved', () {
+      expect(() => crashingAt(3).swapIn(), throwsA(isA<FileSystemException>()));
+      // Two of the profile's entries are already in the work folder.
+      expect(contents(root).length, lessThan(original.length + device.length));
+
+      ProfileRootSwap.recover(root);
+
+      expect(contents(root, includeWork: true), {...original, ...device});
+    });
+
+    test('partway through moving the originals back finishes the rollback, '
+        'losing none of them', () {
+      swap.swapIn();
+      final parked = incoming.keys.map((path) => path.split('/').first).toSet();
+      // Parking the restored entries, then one original home, then the crash.
+      expect(
+        () => crashingAt(parked.length + 2).rollBack(),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      ProfileRootSwap.recover(root);
+
+      expect(contents(root, includeWork: true), {...original, ...device});
+    });
+
+    test('while a commit deletes the originals keeps the restored profile, '
+        'never rolling it back', () {
+      swap.swapIn();
+      expect(() => crashingAt(1).commit(), throwsA(isA<FileSystemException>()));
+
+      ProfileRootSwap.recover(root);
+
+      expect(contents(root, includeWork: true), {...incoming, ...device});
+    });
+  });
+
   group('recover', () {
     test('rolls back a restore that never proved itself', () {
       swap.swapIn();
