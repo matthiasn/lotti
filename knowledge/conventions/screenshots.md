@@ -173,8 +173,9 @@ Device facts that shape the two scripts:
   theme and drives that one simulator binary on every device
   (`--use-application-binary`), where a self-building drive paid a full Xcode
   build per device and theme. Each drive is capped by `LOTTI_DRIVE_TIMEOUT`
-  (8 minutes; a healthy drive takes under 4) and retried once, because a launch that never reports its VM
-  service otherwise waits until the CI job's own timeout.
+  (15 minutes; a healthy drive has taken up to 7.3 on a slow runner) and
+  retried once, because a launch that never reports its VM service otherwise
+  waits until the CI job's own timeout.
 - **Android renders Flutter into a `SurfaceView`, which a screenshot cannot
   read**; the test swaps in an `ImageView` for the run
   (`convertFlutterSurfaceToImage`).
