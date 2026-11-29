@@ -1,11 +1,30 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/sync/sync_message.dart';
+import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/database/database.dart';
+import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/sync/isolate/isolate_apply_loop.dart';
+import 'package:lotti/features/sync/isolate/isolate_attachment_access.dart';
+import 'package:lotti/features/sync/isolate/sync_isolate_host.dart';
+import 'package:lotti/features/sync/isolate/sync_isolate_protocol.dart';
+import 'package:lotti/features/sync/matrix/consts.dart';
+import 'package:lotti/features/sync/matrix/pipeline/attachment_index.dart';
+import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
+import 'package:lotti/features/sync/queue/inbound_event_queue.dart';
+import 'package:lotti/features/sync/sequence/sync_sequence_log_service.dart';
+import 'package:lotti/utils/file_utils.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
+import '../queue/test_utils.dart';
 
 /// The UI isolate's apply loop when the worker hosts the stack: it starts and
 /// stops the inbound worker, and relays journal changes to the worker once
@@ -121,14 +140,194 @@ void main() {
     verify(() => worker.stop()).called(1);
   });
 
-  test('without an override the loop builds its own inbound worker', () async {
-    final loop = build(realWorker: true);
+  // The production worker in its own isolate owns the shared sync.sqlite
+  // and leases and settles; this isolate applies with the real processor
+  // into a real journal — the receive path as it runs with the flag on.
+  group('end to end, the production worker leasing to a real processor', () {
+    const roomId = '!room:example.org';
+    late Directory tempDir;
+    late SyncDatabase syncDb;
+    late InboundQueue localQueue;
+    late SyncIsolateHost realHost;
+    late JournalDb journal;
+    late IsolateApplyLoop loop;
+    var eventCounter = 0;
 
-    // Never started: stopping an idle worker is a no-op, so dispose only has
-    // to prove the composition held together.
-    await loop.dispose();
+    setUp(() async {
+      when(
+        () => logging.log(
+          any(),
+          any(),
+          subDomain: any(named: 'subDomain'),
+          level: any(named: 'level'),
+        ),
+      ).thenReturn(null);
+      when(
+        () => logging.error(
+          any(),
+          any<Object>(),
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: any(named: 'subDomain'),
+          message: any(named: 'message'),
+        ),
+      ).thenReturn(null);
+      tempDir = await Directory.systemTemp.createTemp('isolate_apply_loop');
+      syncDb = SyncDatabase(
+        background: false,
+        documentsDirectoryProvider: () async => tempDir,
+        tempDirectoryProvider: () async => tempDir,
+      );
+      localQueue = InboundQueue(
+        trust: AdmittingSyncEventTrust(),
+        db: syncDb,
+        logging: logging,
+      );
+      realHost = SyncIsolateHost(
+        logger: logging,
+        config: SyncIsolateConfig(
+          documentsPath: tempDir.path,
+          temporaryPath: tempDir.path,
+        ),
+      );
+      final running = realHost.states.firstWhere(
+        (state) => state == SyncIsolateState.running,
+      );
+      realHost.start();
+      await running;
 
-    verifyNever(() => worker.start());
-    verifyNever(() => worker.stop());
+      journal = JournalDb(inMemoryDatabase: true);
+      final settings = MockSettingsDb();
+      when(
+        () => settings.saveSettingsItem(any(), any()),
+      ).thenAnswer((_) async => 1);
+      final processor = SyncEventProcessor(
+        loggingService: logging,
+        updateNotifications: notifications,
+        aiConfigRepository: MockAiConfigRepository(),
+        savedTaskFiltersRepository: MockSavedTaskFiltersRepository(),
+        settingsDb: settings,
+        journalEntityLoader: SmartJournalEntityLoader(
+          attachmentIndex: AttachmentIndex(verboseLogging: false),
+          attachmentFetcher: IsolateAttachmentFetcher(service),
+          loggingService: logging,
+          documentsDirectory: tempDir,
+        ),
+        documentsDirectory: tempDir,
+      );
+      loop = IsolateApplyLoop(
+        host: realHost,
+        queue: localQueue,
+        processor: processor,
+        journalDb: journal,
+        sequenceLogService: SyncSequenceLogService(
+          syncDatabase: syncDb,
+          vectorClockService: MockVectorClockService(),
+          loggingService: logging,
+        ),
+        logging: logging,
+        service: service,
+        updateNotifications: notifications,
+      );
+    });
+
+    tearDown(() async {
+      await loop.dispose();
+      await realHost.dispose();
+      await localQueue.dispose();
+      await syncDb.close();
+      await journal.close();
+      await tempDir.delete(recursive: true);
+    });
+
+    Future<void> receive(SyncMessage message) {
+      final event = buildSyncEvent(
+        eventId: '\$e2e-${eventCounter++}',
+        roomId: roomId,
+        originTsMs: eventCounter,
+        content: {
+          'msgtype': syncMessageType,
+          'body': base64.encode(utf8.encode(jsonEncode(message.toJson()))),
+        },
+      );
+      // The stored row is what the apply side decodes, sender and all.
+      final stored = event.toJson();
+      when(event.toJson).thenReturn({...stored, 'sender': '@peer:example.org'});
+      return localQueue.enqueueLive(event);
+    }
+
+    /// Completes once this isolate's own connection reads [settled] from the
+    /// queue — the worker's settlements reach it as depth signals.
+    Future<QueueStats> settles(bool Function(QueueStats stats) settled) async {
+      final done = Completer<QueueStats>();
+      Future<void> check() async {
+        final stats = await localQueue.stats();
+        if (settled(stats) && !done.isCompleted) done.complete(stats);
+      }
+
+      final subscription = localQueue.depthChanges.listen((_) => check());
+      try {
+        await check();
+        return await done.future.timeout(const Duration(seconds: 30));
+      } finally {
+        await subscription.cancel();
+      }
+    }
+
+    SyncMessage entryMessage(JournalEntity entity) => SyncMessage.journalEntity(
+      id: entity.meta.id,
+      jsonPath: relativeEntityPath(entity),
+      vectorClock: entity.meta.vectorClock,
+      status: SyncEntryStatus.update,
+    );
+
+    test('a received link is leased, applied into the journal and settled '
+        'applied', () async {
+      final link = EntryLink.basic(
+        id: 'link-e2e',
+        fromId: 'from-e2e',
+        toId: 'to-e2e',
+        createdAt: DateTime(2024, 3, 15),
+        updatedAt: DateTime(2024, 3, 15),
+        vectorClock: const VectorClock({'peer': 1}),
+      );
+
+      await receive(
+        SyncMessage.entryLink(entryLink: link, status: SyncEntryStatus.update),
+      );
+      await loop.start();
+      final stats = await settles((stats) => stats.applied == 1);
+
+      expect(stats.total, 0);
+      expect(await journal.entryLinkById('link-e2e'), link);
+    });
+
+    test(
+      'a received entry whose file is here is applied into the journal',
+      () async {
+        final entity = testTextEntry;
+        final file = File('${tempDir.path}${relativeEntityPath(entity)}');
+        await file.create(recursive: true);
+        await file.writeAsString(jsonEncode(entity.toJson()));
+
+        await receive(entryMessage(entity));
+        await loop.start();
+        await settles((stats) => stats.applied == 1);
+
+        final stored = await journal.journalEntityById(entity.meta.id);
+        expect(stored?.meta.vectorClock, entity.meta.vectorClock);
+        expect(stored?.entryText?.plainText, entity.entryText?.plainText);
+      },
+    );
+
+    test('a received entry whose file has not arrived is kept for a retry, '
+        'not applied and not dropped', () async {
+      await receive(entryMessage(testTextEntry));
+      await loop.start();
+      final stats = await settles((stats) => stats.retrying == 1);
+
+      expect(stats.applied, 0);
+      expect(stats.abandoned, 0);
+      expect(await journal.journalEntityById(testTextEntry.meta.id), isNull);
+    });
   });
 }
