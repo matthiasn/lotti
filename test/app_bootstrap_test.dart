@@ -411,6 +411,39 @@ void main() {
     });
 
     test(
+      'a keychain that cannot be read fails sync, not the start: the real '
+      'profile boots and the sync service is registered',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel(
+                'plugins.it_nomads.com/flutter_secure_storage',
+              ),
+              (MethodCall call) async {
+                if (call.method == 'read' || call.method == 'readAll') {
+                  keychainReads++;
+                  throw PlatformException(code: 'locked');
+                }
+                return null;
+              },
+            );
+        registerProcessLogging();
+        final lifecycleHolder = AppLifecycleHolder();
+        addTearDown(lifecycleHolder.dispose);
+
+        await bootstrapProfileServices(
+          await resolveActiveProfile(),
+          lifecycleHolder: lifecycleHolder,
+          restoreWindow: false,
+          registerLateAndOptional: false,
+        );
+
+        expect(getIt<SyncService>(), isA<IsolateSyncService>());
+        expect(getIt<JournalDb>(), isNotNull);
+      },
+    );
+
+    test(
       'a burn broadcast against a dead sync database is contained and does '
       'not fail the release',
       () async {

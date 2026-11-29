@@ -76,7 +76,6 @@ import 'package:lotti/features/sync/isolate/sync_isolate_host_services.dart';
 import 'package:lotti/features/sync/isolate/sync_isolate_startup.dart';
 import 'package:lotti/features/sync/maintenance_keys.dart';
 import 'package:lotti/features/sync/matrix/client.dart';
-import 'package:lotti/features/sync/matrix/config.dart';
 import 'package:lotti/features/sync/matrix/pipeline/agent_vc_dominance_check.dart';
 import 'package:lotti/features/sync/matrix/pipeline/attachment_index.dart';
 import 'package:lotti/features/sync/matrix/sync_attachment_fetcher.dart';

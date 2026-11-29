@@ -23,12 +23,23 @@ Future<_SyncCore> _composeIsolateSyncCore({
   required ConsumptionRepository consumptionRepository,
   required bool collectSyncMetrics,
 }) async {
-  // What the worker cannot reach itself: the keychain and device info are
-  // plugins, so the credentials and the display name a fresh login
-  // registers travel in its boot config; the UI-owned reads it makes while
-  // running are answered by the host services.
-  final matrixConfig = await readStoredMatrixConfig(secureStorage);
-  final deviceDisplayName = await createMatrixDeviceName();
+  // What the worker cannot reach itself: device info is a plugin, so the
+  // display name a fresh login registers travels in its boot config; the
+  // UI-owned reads it makes while running are answered by the host services.
+  // The credentials do not: the proxy's `init`, a tracked startup task, reads
+  // the keychain and configures the worker, so a keychain that cannot be read
+  // fails sync, not the app's start. Neither does a device-info failure.
+  final deviceDisplayName = await createMatrixDeviceName().catchError(
+    (Object error, StackTrace stackTrace) {
+      domainLogger.error(
+        LogDomain.sync,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'isolate.deviceName',
+      );
+      return Platform.operatingSystem;
+    },
+  );
   final localVcDominanceCheck = AgentVcDominanceCheck(
     agentDb: getIt<AgentDatabase>(),
   );
@@ -45,7 +56,6 @@ Future<_SyncCore> _composeIsolateSyncCore({
       localVcDominance: localVcDominanceCheck.check,
     ),
     hostMatrixStack: true,
-    matrixConfig: matrixConfig,
     deviceDisplayName: deviceDisplayName,
     collectSyncMetrics: collectSyncMetrics,
   );
