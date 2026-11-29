@@ -4257,10 +4257,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get completeHabitSuccessButton => 'Erfolgreich';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'Wenn aktiviert, versucht die App, Einbettungen für deine Einträge zu generieren, um die Suche und Vorschläge für verwandte Inhalte zu verbessern.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Daily-OS-Einführung';
 
   @override
@@ -4302,9 +4298,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Zeigt die Dashboard-Seite in der Hauptnavigation an. Zeige deine Daten und Erkenntnisse in anpassbaren Dashboards an.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Einbettungen generieren';
 
   @override
   String get configFlagEnableEvents => 'Ereignisse aktivieren';
@@ -4403,13 +4396,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt die einheitliche Zielseite in der Hauptnavigation. Ziele und ihre Gewohnheiten erscheinen dort gemeinsam auf einer Seite.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Vektorsuche';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Aktiviert Vektorsuche in den Aufgabenfiltern. Erfordert aktivierte Embeddings und ihr heruntergeladenes Modell.';
-
-  @override
   String get configFlagEnableWhatsNew => '„Neu\"-Hinweise anzeigen';
 
   @override
@@ -4436,13 +4422,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Aktiviere diese Option, um fehlgeschlagene Anlagen-Uploads automatisch erneut zu senden, wenn die Verbindung wiederhergestellt ist.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Einbettungen synchronisieren';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'Wenn aktiviert, werden die Einbettungen, die dieses Gerät erzeugt, mit deinen anderen Geräten geteilt und deren Einbettungen hier genutzt, sodass Einträge nach Bedeutung durchsuchbar sind, ohne sie erneut einzubetten. Erfordert „Einbettungen generieren“.';
 
   @override
   String get configFlagUseIsolateSync => 'Sync-Hintergrundprozess';

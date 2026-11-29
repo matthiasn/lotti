@@ -22,7 +22,6 @@ import 'package:lotti/features/notifications/repository/notification_repository.
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/time_service.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -357,9 +356,6 @@ void main() {
           final bench = createTaskAgentWorkflowTestBench(
             vectorSearch: MockVectorSearchRepository(),
           );
-          when(
-            () => bench.mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
-          ).thenAnswer((_) async => true);
 
           final offered = await offeredTools(bench);
 

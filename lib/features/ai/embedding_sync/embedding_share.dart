@@ -14,15 +14,15 @@ abstract interface class EmbeddingShare {
   /// [previous], the clock of the version stored now.
   ///
   /// Returns `null` when versions are not shared at the moment — sync is not
-  /// set up, or `sync_embeddings` is off. The version is then stored without
+  /// set up. The version is then stored without
   /// a clock and stays on this device.
   Future<EmbeddingVersionTicket?> reserve({
     required String registerId,
     VectorClock? previous,
   });
 
-  /// Versions and sends every live version stored without a clock — while
-  /// sharing was off, or adopted from before registers existed — so the
+  /// Versions and sends every live version stored without a clock — before
+  /// sync was set up, or adopted from before registers existed — so the
   /// user's other devices receive what this one embedded then. Returns how
   /// many it shared; `0` while versions are not shared.
   Future<int> shareUnversioned();

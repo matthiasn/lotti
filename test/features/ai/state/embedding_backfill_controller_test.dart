@@ -17,7 +17,6 @@ import 'package:lotti/features/ai/state/embedding_backfill_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/service_overrides.dart';
@@ -144,9 +143,6 @@ void main() {
     _stubEmbed(mockEmbeddingRepo);
 
     // Default: embeddings flag enabled
-    when(
-      () => mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
-    ).thenAnswer((_) async => true);
 
     // Default: no labels (needed for label resolver)
     when(
@@ -662,17 +658,6 @@ void main() {
       await firstRun;
 
       expect(state().processedCount, 1);
-      expect(state().isRunning, isFalse);
-    });
-
-    test('sets error when embeddings are disabled', () async {
-      when(
-        () => mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
-      ).thenAnswer((_) async => false);
-
-      await controller().backfillCategories({_testCategoryId});
-
-      expect(state().error, contains('disabled'));
       expect(state().isRunning, isFalse);
     });
   });

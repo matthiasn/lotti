@@ -176,21 +176,6 @@ final expectedFlags = <ConfigFlag>{
     status: false,
   ),
   const ConfigFlag(
-    name: enableEmbeddingsFlag,
-    description: 'Generate embeddings for entries?',
-    status: false,
-  ),
-  const ConfigFlag(
-    name: syncEmbeddingsFlag,
-    description: 'Sync embeddings between devices?',
-    status: false,
-  ),
-  const ConfigFlag(
-    name: enableVectorSearchFlag,
-    description: 'Enable vector search UI?',
-    status: false,
-  ),
-  const ConfigFlag(
     name: enableWhatsNewFlag,
     description: "Enable What's New feature?",
     status: false,

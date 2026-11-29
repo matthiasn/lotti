@@ -97,8 +97,6 @@ void main() {
         enableSessionRatingsFlag: false,
         enableProjectsFlag: false,
         logSlowQueriesFlag: false,
-        enableEmbeddingsFlag: false,
-        enableVectorSearchFlag: false,
         enableWhatsNewFlag: false,
         // Dark-launched until production testing concludes. The prepared
         // rollout migration force-enables it when its release lever is
@@ -192,6 +190,32 @@ void main() {
         expect(secondNames, firstNames);
       },
     );
+
+    test('the retired embedding and search-by-meaning flags are neither '
+        'seeded nor kept, even where an install turned them off', () async {
+      // Spelled out: the constants are gone with the flags.
+      const retired = [
+        'enable_embeddings',
+        'sync_embeddings',
+        'enable_vector_search',
+      ];
+      expect(retiredConfigFlags, containsAll(retired));
+
+      for (final name in retired) {
+        await db.upsertConfigFlag(
+          ConfigFlag(name: name, description: name, status: false),
+        );
+      }
+      await initConfigFlags(db, inMemoryDatabase: true);
+
+      for (final name in retired) {
+        expect(await db.getConfigFlagByName(name), isNull, reason: name);
+      }
+      expect(
+        (await db.watchConfigFlags().first).map((f) => f.name),
+        isNot(anyOf(retired.map(contains))),
+      );
+    });
 
     test('the retired mobile navigation launcher flag is neither seeded nor '
         'kept — the launcher is the only mobile navigation now', () async {

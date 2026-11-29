@@ -4271,10 +4271,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get completeHabitSuccessButton => 'Sucesso';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'Quando ativado, o aplicativo tentará gerar incorporações para suas entradas para melhorar a pesquisa e sugestões de conteúdo relacionado.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Visita guiada do Daily OS';
 
   @override
@@ -4316,9 +4312,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Mostre a página Painéis na navegação principal. Visualize seus dados e insights em painéis personalizáveis.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Gerar incorporações';
 
   @override
   String get configFlagEnableEvents => 'Habilitar eventos';
@@ -4418,13 +4411,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostra a página unificada de Objetivos na navegação principal — objetivos com os seus hábitos, uma única superfície para ambos.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Pesquisa vetorial';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Ativa a pesquisa vetorial nos filtros de tarefas. Requer os embeddings ativados e o respetivo modelo descarregado.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Mostrar o que há de novo';
 
   @override
@@ -4451,13 +4437,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Ative esta opção para reenviar automaticamente uploads de anexos com falha quando a conexão for restaurada.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Sincronizar incorporações';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'Quando ativas, as incorporações que este dispositivo gera são partilhadas com os teus outros dispositivos e as deles são usadas aqui, para pesquisares entradas pelo significado sem as voltar a gerar. Requer que «Gerar incorporações» esteja ativo.';
 
   @override
   String get configFlagUseIsolateSync =>

@@ -4,7 +4,6 @@ import 'package:lotti/features/agents/util/agent_error_logging.dart';
 import 'package:lotti/features/ai/database/embedding_store.dart';
 import 'package:lotti/features/ai/on_device_embedding/on_device_embedding_repository.dart';
 import 'package:lotti/features/ai/service/embedding_processor.dart';
-import 'package:lotti/utils/consts.dart';
 
 /// Embeds an agent's current report — its one-liner, TLDR and body — for
 /// vector search, keyed to the entity it is about, [subjectId]: a task for
@@ -33,10 +32,7 @@ Future<void> embedAgentReport({
   if (store == null || repo == null) return;
 
   try {
-    if (!await journalDb.getConfigFlag(enableEmbeddingsFlag) ||
-        !await repo.isInstalled()) {
-      return;
-    }
+    if (!await repo.isInstalled()) return;
 
     await EmbeddingProcessor.processAgentReport(
       reportId: reportId,

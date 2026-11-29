@@ -64,12 +64,6 @@ abstract final class ConfigFlagLabels {
         return LottiIcons.star;
       case enableProjectsFlag:
         return LottiIcons.folder;
-      case enableEmbeddingsFlag:
-        return LottiIcons.hub;
-      case syncEmbeddingsFlag:
-        return LottiIcons.sync;
-      case enableVectorSearchFlag:
-        return LottiIcons.search;
       case enableWhatsNewFlag:
         return LottiIcons.verified;
       case dailyOsOnboardingEnabledFlag:
@@ -125,12 +119,6 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableSessionRatings;
       case enableProjectsFlag:
         return context.messages.configFlagEnableProjects;
-      case enableEmbeddingsFlag:
-        return context.messages.configFlagEnableEmbeddings;
-      case syncEmbeddingsFlag:
-        return context.messages.configFlagSyncEmbeddings;
-      case enableVectorSearchFlag:
-        return context.messages.configFlagEnableVectorSearch;
       case enableWhatsNewFlag:
         return context.messages.configFlagEnableWhatsNew;
       case dailyOsOnboardingEnabledFlag:
@@ -186,12 +174,6 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableSessionRatingsDescription;
       case enableProjectsFlag:
         return context.messages.configFlagEnableProjectsDescription;
-      case enableEmbeddingsFlag:
-        return context.messages.configFlagAttemptEmbeddingDescription;
-      case syncEmbeddingsFlag:
-        return context.messages.configFlagSyncEmbeddingsDescription;
-      case enableVectorSearchFlag:
-        return context.messages.configFlagEnableVectorSearchDescription;
       case enableWhatsNewFlag:
         return context.messages.configFlagEnableWhatsNewDescription;
       case dailyOsOnboardingEnabledFlag:

@@ -6,7 +6,6 @@ import 'package:lotti/features/ai/service/embedding_processor.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/consts.dart';
 
 final embeddingBackfillControllerProvider =
     NotifierProvider<EmbeddingBackfillController, EmbeddingBackfillState>(
@@ -102,15 +101,6 @@ class EmbeddingBackfillController extends Notifier<EmbeddingBackfillState> {
       final db = ref.read(journalDbProvider);
       final embeddingStore = getIt<EmbeddingStore>();
       final embeddingRepository = getIt<OnDeviceEmbeddingRepository>();
-
-      final enabled = await db.getConfigFlag(enableEmbeddingsFlag);
-      if (!enabled) {
-        state = state.copyWith(
-          error: 'Embeddings are disabled',
-          isRunning: false,
-        );
-        return;
-      }
 
       if (!await embeddingRepository.isInstalled()) {
         state = state.copyWith(

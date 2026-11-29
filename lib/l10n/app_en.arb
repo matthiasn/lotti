@@ -2987,7 +2987,6 @@
   "completeHabitFailButton": "Missed",
   "completeHabitSkipButton": "Skip",
   "completeHabitSuccessButton": "Success",
-  "configFlagAttemptEmbeddingDescription": "When enabled, the app will attempt to generate embeddings for your entries to improve search and related content suggestions.",
   "configFlagDailyOsOnboardingEnabled": "Daily OS walkthrough",
   "configFlagDailyOsOnboardingEnabledDescription": "Guide first-time Daily OS users through a real check-in that turns speech into a task and a day plan.",
   "configFlagEnableAiStreaming": "Enable AI streaming for task actions",
@@ -3000,7 +2999,6 @@
   "configFlagEnableDailyOsDescription": "Show the DailyOS page in the main navigation.",
   "configFlagEnableDashboardsPage": "Enable Dashboards page",
   "configFlagEnableDashboardsPageDescription": "Show the Dashboards page in the main navigation. View your data and insights in customizable dashboards.",
-  "configFlagEnableEmbeddings": "Generate Embeddings",
   "configFlagEnableEvents": "Enable Events",
   "configFlagEnableEventsDescription": "Show the Events feature to create, track, and manage events in your journal.",
   "configFlagEnableForkHealing": "Agent fork healing",
@@ -3034,8 +3032,6 @@
   "@configFlagEnableUnifiedGoalsDescription": {
     "description": "Settings flag description for the unified Goals page."
   },
-  "configFlagEnableVectorSearch": "Vector Search",
-  "configFlagEnableVectorSearchDescription": "Enable vector search in task filters. Requires embeddings to be enabled and their model downloaded.",
   "configFlagEnableWhatsNew": "Show What's New",
   "configFlagEnableWhatsNewDescription": "Highlight new features and changes inside the Settings tree.",
   "configFlagPrivate": "Show private entries?",
@@ -3044,8 +3040,6 @@
   "configFlagRecordLocationDescription": "Automatically record your location with new entries. This helps with location-based organization and search.",
   "configFlagResendAttachments": "Resend attachments",
   "configFlagResendAttachmentsDescription": "Enable this to automatically resend failed attachment uploads when the connection is restored.",
-  "configFlagSyncEmbeddings": "Sync Embeddings",
-  "configFlagSyncEmbeddingsDescription": "When enabled, the embeddings this device generates are shared with your other devices, and theirs are used here, so entries are searchable by meaning without embedding them again. Needs Generate Embeddings.",
   "configFlagUseIsolateSync": "Background sync worker",
   "configFlagUseIsolateSyncDescription": "Experimental: runs sync — the Matrix client, catch-up, attachment downloads and sending — in a background worker instead of on the interface, which only applies what arrives. Takes effect after a restart.",
   "conflictApplyButton": "Apply",

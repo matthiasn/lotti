@@ -771,7 +771,7 @@ class HistoricalSyncService {
     ReSyncProgressCallback? onProgress,
   }) async {
     final vectors = _embeddingVectors;
-    if (vectors == null || !await vectors.isSharing) return ReSyncResult.empty;
+    if (vectors == null || !vectors.isAttached) return ReSyncResult.empty;
     final ids = await vectors.registerIdsToSend();
     final collector = _ReSyncFailureCollector(_logger);
     var processed = 0;

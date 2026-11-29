@@ -8,16 +8,14 @@ import 'package:lotti/features/ai/service/embedding_processor.dart';
 import 'package:lotti/features/ai/service/embedding_reconciler.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/consts.dart';
 
 /// Background embedding generation service.
 ///
 /// Listens to [UpdateNotifications.localUpdateStream] for entity changes
 /// and generates embeddings for text-rich entries with the on-device model.
 ///
-/// Respects the [enableEmbeddingsFlag] config flag — when disabled, the
-/// service silently drops all notifications — and does nothing while the
-/// model is not downloaded: the backfill after the download is the repair.
+/// Does nothing while the model is not downloaded — notifications are
+/// silently dropped: the backfill after the download is the repair.
 ///
 /// Uses content hashing (SHA-256) to skip re-embedding unchanged content.
 /// Processing is single-flight: only one embedding request runs at a time,
@@ -213,9 +211,8 @@ class EmbeddingService {
     _isProcessing = true;
 
     try {
-      // Checked once per batch: the flag, and that the model is downloaded.
-      final enabled = await journalDb.getConfigFlag(enableEmbeddingsFlag);
-      if (!enabled || !await embeddingRepository.isInstalled()) {
+      // Checked once per batch: that the model is downloaded.
+      if (!await embeddingRepository.isInstalled()) {
         _pendingEntityIds.clear();
         return;
       }

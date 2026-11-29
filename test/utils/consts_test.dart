@@ -13,8 +13,6 @@ void main() {
       expect(enableLoggingFlag, 'enable_logging');
       expect(enableHabitsPageFlag, 'enable_habits_page');
       expect(enableDashboardsPageFlag, 'enable_dashboards_page');
-      expect(enableEmbeddingsFlag, 'enable_embeddings');
-      expect(enableVectorSearchFlag, 'enable_vector_search');
       expect(logSlowQueriesFlag, 'log_slow_queries');
     });
 

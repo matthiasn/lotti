@@ -4273,10 +4273,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get completeHabitSuccessButton => 'Úspěch';
 
   @override
-  String get configFlagAttemptEmbeddingDescription =>
-      'Pokud je povoleno, aplikace se pokusí generovat vektory pro vaše položky, aby zlepšila vyhledávání a návrhy souvisejícího obsahu.';
-
-  @override
   String get configFlagDailyOsOnboardingEnabled => 'Průvodce Daily OS';
 
   @override
@@ -4318,9 +4314,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get configFlagEnableDashboardsPageDescription =>
       'Zobrazit stránku Přehledy v hlavní navigaci. Prohlížejte svá data a poznatky na přizpůsobitelných přehledech.';
-
-  @override
-  String get configFlagEnableEmbeddings => 'Generovat vektory';
 
   @override
   String get configFlagEnableEvents => 'Povolit události';
@@ -4418,13 +4411,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazí sjednocenou stránku Cíle v hlavní navigaci – cíle s jejich návyky uvnitř, jedna plocha pro obojí.';
 
   @override
-  String get configFlagEnableVectorSearch => 'Vektorové vyhledávání';
-
-  @override
-  String get configFlagEnableVectorSearchDescription =>
-      'Zapne vektorové vyhledávání ve filtrech úkolů. Vyžaduje povolené embeddingy a stažený model.';
-
-  @override
   String get configFlagEnableWhatsNew => 'Zobrazit „Co je nového\"';
 
   @override
@@ -4451,13 +4437,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get configFlagResendAttachmentsDescription =>
       'Povolte toto nastavení pro automatické opětovné odeslání neúspěšného nahrávání příloh po obnovení připojení.';
-
-  @override
-  String get configFlagSyncEmbeddings => 'Synchronizovat vektory';
-
-  @override
-  String get configFlagSyncEmbeddingsDescription =>
-      'Když je zapnuto, vektory, které toto zařízení vytvoří, se sdílejí s tvými ostatními zařízeními a jejich vektory se používají tady, takže záznamy můžeš hledat podle významu, aniž by se vytvářely znovu. Vyžaduje zapnuté „Generovat vektory“.';
 
   @override
   String get configFlagUseIsolateSync => 'Synchronizační proces na pozadí';

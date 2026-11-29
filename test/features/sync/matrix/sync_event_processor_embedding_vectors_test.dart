@@ -70,7 +70,7 @@ void main() {
     when(() => sink.apply(any())).thenAnswer((_) async {});
     vectors = MockEmbeddingVectorsSync();
     when(() => vectors.sink).thenReturn(sink);
-    when(() => vectors.awaitsPipeline).thenAnswer((_) async => false);
+    when(() => vectors.awaitsPipeline).thenReturn(false);
     processor = SyncEventProcessor(
       loggingService: loggingService,
       updateNotifications: updateNotifications,
@@ -221,7 +221,7 @@ void main() {
     'receipt not recorded',
     () async {
       when(() => vectors.sink).thenReturn(null);
-      when(() => vectors.awaitsPipeline).thenAnswer((_) async => true);
+      when(() => vectors.awaitsPipeline).thenReturn(true);
       receive(_message(deleted: true));
 
       await expectLater(process(), throwsStateError);

@@ -16,7 +16,6 @@ import 'package:lotti/features/ai/embedding_sync/embedding_vectors_payload.dart'
 import 'package:lotti/features/ai/embedding_sync/held_embedding_versions.dart';
 import 'package:lotti/features/ai/embedding_sync/synced_embedding_sink.dart';
 import 'package:lotti/features/ai/service/embedding_content_extractor.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 
@@ -122,10 +121,6 @@ class _Device {
   final deleted = <String, JournalEntity>{};
   final labels = <LabelDefinition>[];
   final reports = <String, AgentReportText>{};
-  final flags = <String, bool>{
-    enableEmbeddingsFlag: true,
-    syncEmbeddingsFlag: true,
-  };
   late MockJournalDb journalDb;
   late HeldEmbeddingVersions held;
   late EmbeddingSyncReceiver receiver;
@@ -158,7 +153,6 @@ class _Device {
       journalDb: journalDb,
       held: held,
       reportContent: (id) async => reports[id],
-      readFlag: (flag) async => flags[flag] ?? false,
     );
   }
 
@@ -563,7 +557,6 @@ void main() {
       journalDb: failing.journalDb,
       held: failing.held,
       reportContent: (_) async => null,
-      readFlag: (_) async => true,
     );
 
     await expectLater(receiver.recheckAll(), throwsStateError);
@@ -1227,19 +1220,6 @@ void main() {
         expect(d.held.all, isEmpty);
       },
     );
-
-    test('stores nothing while either flag is off', () async {
-      for (final flag in [enableEmbeddingsFlag, syncEmbeddingsFlag]) {
-        final d = await device();
-        const text = 'A long enough journal entry text';
-        d.journal['e1'] = _entry('e1', text);
-        d.flags[flag] = false;
-
-        await d.receive(_version(entityId: 'e1', text: text, vc: {'a': 1}));
-
-        expect(d.store.registers, isEmpty, reason: flag);
-      }
-    });
 
     test(
       'a version sent without its file stores nothing and clears an older '

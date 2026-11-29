@@ -75,8 +75,6 @@ const Map<String, bool> _flagValues = {
   enableEventsFlag: true,
   enableSessionRatingsFlag: true,
   enableProjectsFlag: true,
-  enableEmbeddingsFlag: true,
-  enableVectorSearchFlag: true,
   enableWhatsNewFlag: true,
   dailyOsOnboardingEnabledFlag: false,
   enableForkHealingFlag: false,

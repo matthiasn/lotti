@@ -11,11 +11,11 @@ sources:
   - id: related-task-finder
     resource: ../../../lib/features/ai/repository/related_task_finder.dart
     title: RelatedTaskFinder — related by meaning, under the measured cutoff
-    last_modified: 2026-11-01
+    last_modified: 2026-11-29
   - id: embedding-service
     resource: ../../../lib/features/ai/service/embedding_service.dart
     title: EmbeddingService
-    last_modified: 2026-11-02
+    last_modified: 2026-11-29
   - id: reconciler
     resource: ../../../lib/features/ai/service/embedding_reconciler.dart
     title: EmbeddingReconciler, run by the service at start
@@ -27,7 +27,7 @@ sources:
   - id: backfill
     resource: ../../../lib/features/ai/state/embedding_backfill_controller.dart
     title: EmbeddingBackfillController
-    last_modified: 2026-10-30
+    last_modified: 2026-11-29
   - id: store
     resource: ../../../lib/features/ai/database/objectbox_embedding_store.dart
     title: ObjectBox-backed embedding store
@@ -63,7 +63,7 @@ sources:
   - id: report-writer
     resource: ../../../lib/features/agents/workflow/agent_report_embedding.dart
     title: embedAgentReport — the task and event agents' report embedding, keyed to its subject
-    last_modified: 2026-11-02
+    last_modified: 2026-11-29
   - id: gemma-tokenizer
     resource: ../../../lib/features/ai/on_device_embedding/gemma_tokenizer.dart
     title: GemmaTokenizer, EmbeddingGemma's tokenizer in Dart
@@ -84,7 +84,7 @@ sources:
 
 The AI feature owns local embeddings and vector search — the one place where the
 app stores data outside Drift. The index is a **regenerable local cache**: each
-device embeds what it writes, and with `sync_embeddings` on it shares those
+device embeds what it writes, and where sync is set up it shares those
 vectors with the user's other devices and stores theirs
 ([embedding vectors sync](embedding-vector-sync.md)). The vectors come from one
 model running on the device, EmbeddingGemma-300m
@@ -148,10 +148,12 @@ offered wrongly costs more than one never offered, so it favours precision.
 
 # Constraints
 
-- **Gated by `enableEmbeddingsFlag`.** Off by default. Every writer checks it:
-  the service per batch, the backfill per run, and the agent's report writer
-  per report.
-- **Requires the model on this device.** Until the user downloads it, nothing
+- **Always on; no config flag gates it.** Embedding, sharing vectors and
+  search by meaning were each behind a flag until they became part of the app;
+  the retired flag rows are deleted at start (`retiredConfigFlags`). What gates
+  the pipeline now is the platform and the model below.
+- **Requires the model on this device.** Every writer checks it: the service
+  per batch, the backfill per run, and the agent's report writer per report. Until the user downloads it, nothing
   is embedded and vector search finds nothing. See
   [Model availability](#model-availability).
 - **macOS, iOS, Linux and Android only.** The pipeline starts where the ONNX
@@ -167,7 +169,7 @@ offered wrongly costs more than one never offered, so it favours precision.
 - **Only local writes are embedded as they happen.** The service listens to
   `localUpdateStream`, so an edit that arrives by sync, or one an agent makes
   (routed through `notifyUiOnly`), is not re-embedded until the entry is next
-  edited locally or a backfill covers it. With `sync_embeddings` on, a synced
+  edited locally or a backfill covers it. Where sync is set up, a synced
   edit arrives with the vectors its writer made instead. See
   [Keeping up with the journal](#keeping-up-with-the-journal).
 - **Every store and every removal is a version** of the entry's register
@@ -290,7 +292,7 @@ protocol is model-checked in
   also skips hits whose entry no longer exists, which covers vectors left by
   deletions made before this rule.
 - **Each start reconciles the store.** The service's first batch with the
-  flag on and the model downloaded queues every entry whose stored vectors no
+  model downloaded queues every entry whose stored vectors no
   longer match it — deleted, its text changed without an edit (a label
   renamed), chunks missing — gives the vectors stored before registers
   existed a register, and retires the report vectors of deleted tasks and
@@ -307,8 +309,7 @@ protocol is model-checked in
   fails the same way every time is not retried for as long as the app runs;
   its next edit starts a fresh count. A restart loses the pending and retry
   sets; the backfill is the repair.
-- **No model, no work.** A batch that finds the flag off or the model missing
-  drops its pending ids, and one whose model disappears mid-batch stops there.
+- **No model, no work.** A batch that finds the model missing drops its pending ids, and one whose model disappears mid-batch stops there.
   The backfill after the download is the repair.
 - **A crash between two shards keeps the newer copy.** A replace or a move
   writes the new shard before deleting the old copy. If the process dies in
@@ -324,16 +325,16 @@ stateDiagram-v2
   Processing --> Retrying: processEntity threw
   Processing --> [*]: threw for the maxFailedAttempts-th time in a row
   Retrying --> Pending: retry timer (retryDelay)
-  Pending --> [*]: flag off, model missing, stop() or restart
+  Pending --> [*]: model missing, stop() or restart
   Retrying --> [*]: stop() or restart
   Settled --> Pending: next local change
 ```
 
 Open questions the model leaves as residuals:
 
-- **Synced edits arrive with their vectors** when `sync_embeddings` is on
+- **Synced edits arrive with their vectors** where sync is set up
   ([embedding vectors sync](embedding-vector-sync.md)). An entry whose writer
-  never embedded it — the flag off there, Windows, no model — is still not
+  never embedded it — Windows, no model — is still not
   embedded on the receiver until a local edit or a backfill.
 - **The model id is stored with each chunk but never compared.** A store
   directory per model keeps a change of model from mixing vectors, but within

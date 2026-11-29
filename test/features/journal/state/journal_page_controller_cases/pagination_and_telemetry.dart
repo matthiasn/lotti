@@ -61,16 +61,17 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
       });
     }
 
-    /// Opens the tasks page with search by meaning on, its repository
-    /// answering [answers] per query, and the words matching [words].
+    /// Opens the tasks page with search by meaning set up (unless
+    /// [withPipeline] is false), its repository answering [answers] per
+    /// query, and the words matching [words].
     (JournalPageController, MockVectorSearchRepository) meaningPage(
       FakeAsync async, {
       Map<String, Future<VectorSearchResult> Function()> answers = const {},
       Map<String, List<String>> words = const {},
-      bool enabled = true,
+      bool withPipeline = true,
     }) {
       final repo = MockVectorSearchRepository();
-      getIt.registerSingleton<VectorSearchRepository>(repo);
+      if (withPipeline) getIt.registerSingleton<VectorSearchRepository>(repo);
       for (final MapEntry(:key, :value) in answers.entries) {
         when(
           () => repo.searchRelatedTasks(
@@ -86,8 +87,6 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
       final controller = setup.container.read(
         journalPageControllerProvider(true).notifier,
       );
-      settle(async);
-      setup.configFlagsController.add({if (enabled) enableVectorSearchFlag});
       settle(async);
       return (controller, repo);
     }
@@ -202,12 +201,12 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
       });
     });
 
-    test('is not asked while it is turned off', () {
+    test('is not asked without the pipeline on this device', () {
       fakeAsync((async) {
         stubTasks([task('krill')]);
         final (controller, repo) = meaningPage(
           async,
-          enabled: false,
+          withPipeline: false,
           words: {
             'krill': ['krill'],
           },

@@ -199,7 +199,6 @@ void main() {
     Set<String> selectedTaskStatuses = const <String>{'OPEN'},
     Set<String> selectedPriorities = const <String>{},
     Set<String> selectedProjectIds = const <String>{},
-    bool enableVectorSearch = false,
     bool enableProjects = false,
     AgentAssignmentFilter agentAssignmentFilter = AgentAssignmentFilter.all,
     TaskDueFilter dueFilter = TaskDueFilter.all,
@@ -219,7 +218,6 @@ void main() {
       selectedProjectIds: selectedProjectIds,
       selectedEntryTypes: const ['Task'],
       fullTextMatches: const <String>{},
-      enableVectorSearch: enableVectorSearch,
       enableProjects: enableProjects,
     );
   }
@@ -598,7 +596,6 @@ void main() {
         buildSubject(
           state: state(
             selectedLabelIds: const {'label-1'},
-            enableVectorSearch: true,
             enableProjects: true,
           ),
           onCreateTaskPressed: (ref, filterContext) async {

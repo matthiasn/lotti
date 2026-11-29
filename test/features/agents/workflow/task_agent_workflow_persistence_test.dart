@@ -22,7 +22,6 @@ import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/logging_service.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -2479,9 +2478,6 @@ not describe task configuration or tool activity as progress.
             () => mockAgentRepository.getReportHead(agentId, 'current'),
           ).thenAnswer((_) async => existingHead);
           when(
-            () => mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
-          ).thenAnswer((_) async => true);
-          when(
             mockEmbeddingRepository.isInstalled,
           ).thenAnswer((_) async => true);
           when(
@@ -2626,140 +2622,126 @@ not describe task configuration or tool activity as progress.
         },
       );
 
-      for (final (embeddingsOn, modelInstalled) in [
-        (false, true),
-        (true, false),
-      ]) {
-        test(
-          embeddingsOn
-              ? 'a report written before the model is downloaded is saved and '
-                    'not embedded'
-              : 'a report written while embeddings are off is saved and not '
-                    'embedded',
-          () async {
-            final mockEmbeddingStore = MockEmbeddingStore();
-            stubEmbeddingRegisters(mockEmbeddingStore);
-            final embeddingRepository = MockOnDeviceEmbeddingRepository();
-            // The gate's last check completes this, so the test can wait
-            // for the fire-and-forget embedding deterministically.
-            final gateChecked = Completer<void>();
+      test(
+        'a report written before the model is downloaded is saved and not '
+        'embedded',
+        () async {
+          final mockEmbeddingStore = MockEmbeddingStore();
+          stubEmbeddingRegisters(mockEmbeddingStore);
+          final embeddingRepository = MockOnDeviceEmbeddingRepository();
+          // The gate's last check completes this, so the test can wait
+          // for the fire-and-forget embedding deterministically.
+          final gateChecked = Completer<void>();
+          when(embeddingRepository.isInstalled).thenAnswer((_) async {
+            gateChecked.complete();
+            return false;
+          });
+
+          await withClock(Clock.fixed(testDate), () async {
+            final workflowWithEmbeddings = TaskAgentWorkflow(
+              agentRepository: mockAgentRepository,
+              conversationRepository: mockConversationRepository,
+              aiInputRepository: mockAiInputRepository,
+              aiConfigRepository: mockAiConfigRepository,
+              journalDb: mockJournalDb,
+              cloudInferenceRepository: mockCloudInferenceRepository,
+              journalRepository: mockJournalRepository,
+              checklistRepository: mockChecklistRepository,
+              labelsRepository: mockLabelsRepository,
+              syncService: mockSyncService,
+              templateService: mockTemplateService,
+              domainLogger: DomainLogger(loggingService: LoggingService())
+                ..enabledDomains.add(LogDomain.agentWorkflow),
+              embeddingStore: mockEmbeddingStore,
+              embeddingRepository: embeddingRepository,
+            );
             when(
-              () => mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
-            ).thenAnswer((_) async {
-              if (!embeddingsOn) gateChecked.complete();
-              return embeddingsOn;
-            });
-            when(embeddingRepository.isInstalled).thenAnswer((_) async {
-              gateChecked.complete();
-              return modelInstalled;
-            });
-
-            await withClock(Clock.fixed(testDate), () async {
-              final workflowWithEmbeddings = TaskAgentWorkflow(
-                agentRepository: mockAgentRepository,
-                conversationRepository: mockConversationRepository,
-                aiInputRepository: mockAiInputRepository,
-                aiConfigRepository: mockAiConfigRepository,
-                journalDb: mockJournalDb,
-                cloudInferenceRepository: mockCloudInferenceRepository,
-                journalRepository: mockJournalRepository,
-                checklistRepository: mockChecklistRepository,
-                labelsRepository: mockLabelsRepository,
-                syncService: mockSyncService,
-                templateService: mockTemplateService,
-                domainLogger: DomainLogger(loggingService: LoggingService())
-                  ..enabledDomains.add(LogDomain.agentWorkflow),
-                embeddingStore: mockEmbeddingStore,
-                embeddingRepository: embeddingRepository,
-              );
-              when(
-                () => mockAgentRepository.getReportHead(agentId, 'current'),
-              ).thenAnswer(
-                (_) async =>
-                    AgentDomainEntity.agentReportHead(
-                          id: 'existing-head-id',
-                          agentId: agentId,
-                          scope: 'current',
-                          reportId: 'old-report',
-                          updatedAt: testDate,
-                          vectorClock: null,
-                        )
-                        as AgentReportHeadEntity,
-              );
-              when(
-                () => mockAgentRepository.getReportHead(agentId, 'current'),
-              ).thenAnswer(
-                (_) async =>
-                    AgentDomainEntity.agentReportHead(
-                          id: 'existing-head-id',
-                          agentId: agentId,
-                          scope: 'current',
-                          reportId: 'old-report',
-                          updatedAt: testDate,
-                          vectorClock: null,
-                        )
-                        as AgentReportHeadEntity,
-              );
-              mockConversationRepository.sendMessageDelegate =
-                  ({
-                    required conversationId,
-                    required message,
-                    required model,
-                    required provider,
-                    required inferenceRepo,
-                    tools,
-                    toolChoice,
-                    temperature = 0.7,
-                    strategy,
-                  }) async {
-                    if (strategy is TaskAgentStrategy) {
-                      await strategy.processToolCalls(
-                        toolCalls: [
-                          const ChatCompletionMessageToolCall(
-                            id: 'rpt-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
-                              name: 'update_report',
-                              arguments:
-                                  r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"done","tldr":"done."}',
-                            ),
+              () => mockAgentRepository.getReportHead(agentId, 'current'),
+            ).thenAnswer(
+              (_) async =>
+                  AgentDomainEntity.agentReportHead(
+                        id: 'existing-head-id',
+                        agentId: agentId,
+                        scope: 'current',
+                        reportId: 'old-report',
+                        updatedAt: testDate,
+                        vectorClock: null,
+                      )
+                      as AgentReportHeadEntity,
+            );
+            when(
+              () => mockAgentRepository.getReportHead(agentId, 'current'),
+            ).thenAnswer(
+              (_) async =>
+                  AgentDomainEntity.agentReportHead(
+                        id: 'existing-head-id',
+                        agentId: agentId,
+                        scope: 'current',
+                        reportId: 'old-report',
+                        updatedAt: testDate,
+                        vectorClock: null,
+                      )
+                      as AgentReportHeadEntity,
+            );
+            mockConversationRepository.sendMessageDelegate =
+                ({
+                  required conversationId,
+                  required message,
+                  required model,
+                  required provider,
+                  required inferenceRepo,
+                  tools,
+                  toolChoice,
+                  temperature = 0.7,
+                  strategy,
+                }) async {
+                  if (strategy is TaskAgentStrategy) {
+                    await strategy.processToolCalls(
+                      toolCalls: [
+                        const ChatCompletionMessageToolCall(
+                          id: 'rpt-call',
+                          type: ChatCompletionMessageToolCallType.function,
+                          function: ChatCompletionMessageFunctionCall(
+                            name: 'update_report',
+                            arguments:
+                                r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"done","tldr":"done."}',
                           ),
-                        ],
-                        manager: mockConversationManager,
-                      );
-                    }
-                    return null;
-                  };
-              when(() => mockConversationManager.messages).thenReturn([]);
+                        ),
+                      ],
+                      manager: mockConversationManager,
+                    );
+                  }
+                  return null;
+                };
+            when(() => mockConversationManager.messages).thenReturn([]);
 
-              final result = await workflowWithEmbeddings.execute(
-                agentIdentity: testAgentIdentity,
-                runKey: runKey,
-                triggerTokens: {'entity-a'},
-                threadId: threadId,
-              );
-              await gateChecked.future;
-              await pumpEventQueue();
+            final result = await workflowWithEmbeddings.execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+            await gateChecked.future;
+            await pumpEventQueue();
 
-              expect(result.success, isTrue);
-              final captured = verify(
-                () => mockSyncService.upsertEntity(captureAny()),
-              ).captured;
-              expect(
-                capturedEntitiesOfType<AgentReportEntity>(
-                  captured,
-                ).single.content,
-                '# Report\nThis report has enough content to embed.',
-              );
-              verifyNever(() => embeddingRepository.embedDocument(any()));
-              // Search keeps the previous report until a new embedding exists.
-              verifyNever(
-                () => mockEmbeddingStore.deleteEntityEmbeddings(any()),
-              );
-            });
-          },
-        );
-      }
+            expect(result.success, isTrue);
+            final captured = verify(
+              () => mockSyncService.upsertEntity(captureAny()),
+            ).captured;
+            expect(
+              capturedEntitiesOfType<AgentReportEntity>(
+                captured,
+              ).single.content,
+              '# Report\nThis report has enough content to embed.',
+            );
+            verifyNever(() => embeddingRepository.embedDocument(any()));
+            // Search keeps the previous report until a new embedding exists.
+            verifyNever(
+              () => mockEmbeddingStore.deleteEntityEmbeddings(any()),
+            );
+          });
+        },
+      );
 
       test('swallows errors thrown while embedding the report', () async {
         // _embedAgentReport runs fire-and-forget after the transaction
@@ -2790,9 +2772,6 @@ not describe task configuration or tool activity as progress.
         when(
           () => mockAgentRepository.getReportHead(agentId, 'current'),
         ).thenAnswer((_) async => null);
-        when(
-          () => mockJournalDb.getConfigFlag(enableEmbeddingsFlag),
-        ).thenAnswer((_) async => true);
         when(
           mockEmbeddingRepository.isInstalled,
         ).thenAnswer((_) async => true);

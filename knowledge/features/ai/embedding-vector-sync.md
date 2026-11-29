@@ -15,7 +15,7 @@ sources:
   - id: share
     resource: ../../../lib/features/ai/embedding_sync/embedding_share.dart
     title: EmbeddingShare and EmbeddingVersionTicket
-    last_modified: 2026-11-02
+    last_modified: 2026-11-29
   - id: sink
     resource: ../../../lib/features/ai/embedding_sync/synced_embedding_sink.dart
     title: SyncedEmbeddingSink, where the apply path hands versions
@@ -23,7 +23,7 @@ sources:
   - id: receiver
     resource: ../../../lib/features/ai/embedding_sync/embedding_sync_receiver.dart
     title: EmbeddingSyncReceiver, the merge and the hash check
-    last_modified: 2026-11-03
+    last_modified: 2026-11-29
   - id: held
     resource: ../../../lib/features/ai/embedding_sync/held_embedding_versions.dart
     title: HeldEmbeddingVersions, the persisted hold
@@ -39,7 +39,7 @@ sources:
   - id: service
     resource: ../../../lib/features/ai/service/embedding_service.dart
     title: EmbeddingService, which reconciles the store at start
-    last_modified: 2026-11-02
+    last_modified: 2026-11-29
   - id: reconciler
     resource: ../../../lib/features/ai/service/embedding_reconciler.dart
     title: EmbeddingReconciler, the stored vectors that drifted from their entry
@@ -47,11 +47,11 @@ sources:
   - id: vectors-sync
     resource: ../../../lib/features/sync/embedding_vectors/embedding_vectors_sync.dart
     title: EmbeddingVectorsSync, sync's half of the register
-    last_modified: 2026-11-02
+    last_modified: 2026-11-29
   - id: apply
     resource: ../../../lib/features/sync/matrix/sync_event_processor_embedding_vectors.dart
     title: The apply arm and its receipts
-    last_modified: 2026-10-30
+    last_modified: 2026-11-29
   - id: upload
     resource: ../../../lib/features/sync/matrix/matrix_payload_sender_embedding_vectors.dart
     title: The attachment upload and its file's deletion
@@ -59,7 +59,7 @@ sources:
   - id: deep-backfill
     resource: ../../../lib/features/sync/deep_backfill/embedding_vectors_deep_backfill_store.dart
     title: The vectors deep backfill store
-    last_modified: 2026-10-30
+    last_modified: 2026-11-29
   - id: spec
     resource: ../../../specs/tla/EmbeddingVectorSync.tla
     title: EmbeddingVectorSync TLA+ model
@@ -73,8 +73,8 @@ sources:
 The vectors one device embeds reach the user's other devices, so a phone can
 search an entry by meaning without embedding it
 ([ADR 0150](../../../docs/adr/0150-embedding-vectors-sync-as-a-tracked-register.md)).
-It still embeds the query itself. Off by default behind `sync_embeddings`,
-which also needs `enable_embeddings`; the pipeline itself is
+It still embeds the query itself. It is always on wherever sync is set up
+and the pipeline runs — no config flag gates it; the pipeline itself is
 [Embeddings and search](embeddings-and-search.md).
 
 The vectors of one entry under one model form a **register**,
@@ -110,7 +110,7 @@ is open.
   tombstone, the version it was removed at): which text the vectors describe.
   The **content hash** pins that text, label names of a task included.
 
-A version stored while sharing was off has no register clock; no peer can know
+A version stored while it could not be shared has no register clock; no peer can know
 of it until it is versioned and sent — by Add Device, and by
 `shareUnversioned` ([below](#sharing-what-was-stored-unshared)).
 
@@ -134,8 +134,7 @@ sequenceDiagram
   M->>M: delete the file
 ```
 
-- **Nothing is shared** before the pipeline attaches, while either flag is
-  off, without a host — and then the version is stored without a clock, to
+- **Nothing is shared** before the pipeline attaches, without a host — and then the version is stored without a clock, to
   be shared later — or when the vectors came from sync: storing a received
   version sends nothing.
 - **A store that fails releases the ticket;** `send` never throws: a version
@@ -196,8 +195,8 @@ stateDiagram-v2
   the same text, then the lower originating host. Every device keeps the same
   winner whatever its own text; one still on an older text holds the winner
   until the text arrives.
-- **Dropped versions of another model**, and versions arriving while either
-  flag is off, still record their receipts.
+- **Dropped versions of another model**, and versions arriving on a device
+  without the pipeline, still record their receipts.
 - **The receiver stores the sender's chunks as they are,** in the shard of its
   own copy's category; it does not chunk again.
 - **Holds are persisted**, newest per register, with the labels a held task
@@ -205,8 +204,7 @@ stateDiagram-v2
   shard it is stored in. They are re-checked from `onJournalEntityApplied`,
   `onAgentEntityApplied` (reports live in the agent database),
   `onEntityDefinitionApplied` (a label's name is part of a task's text),
-  every time the inbound queue drains, whenever a config flag changes (holds
-  wait while a flag is off), and when the pipeline attaches — a new build
+  every time the inbound queue drains, and when the pipeline attaches — a new build
   may hash a held version's text the way its sender did. The attach re-check
   runs without holding up start; `detach` waits for it. A pass writes the
   holds file once, not once per version (`HeldEmbeddingVersions.batch`).
@@ -288,7 +286,7 @@ flowchart TD
 
 # Sharing what was stored unshared
 
-Vectors stored while `sync_embeddings` was off, before the pipeline attached
+Vectors stored before the pipeline attached, before sync was set up
 or before this device had a host carry no clock, and adopted ones neither.
 No backfill can ask for them, and the catch-up round only advertises shared
 registers. `EmbeddingShare.shareUnversioned`, implemented by
@@ -297,9 +295,7 @@ through `sendCurrent` — the path Add Device takes — and is run:
 
 - after the start-time reconcile, so adopted sets go out in the same start;
 - when the pipeline attaches, without holding up start, tracked with the
-  re-checks so `detach` waits for it;
-- on every flag change, so turning `sync_embeddings` on shares what was
-  embedded while it was off.
+  re-checks so `detach` waits for it.
 
 A version without chunks is skipped — no peer could store it, and the
 reconcile embeds it again — and one that fails is logged and left for the
@@ -340,7 +336,7 @@ of an older live version is dominated by it.
   for every vector only to drop them.
 - **Catch-up.** A dropped version's receipt is recorded, so it is never asked
   for again. The first time a device can store for a model — the pipeline
-  attached and both flags on — it runs a deep backfill round of the vectors
+  attached — it runs a deep backfill round of the vectors
   alone (`runRound(only:)`) and records `embedding_vectors_caught_up.<model>`.
 - **Restore** repopulates the sequence log from the shared registers.
 - **Add Device** sends every register after the onboarding End barrier
@@ -359,8 +355,8 @@ the family through the transport (`SyncPipelineEmbeddingVectors`).
 
 Open questions it leaves as residuals:
 
-- **Entries their writer never embedded** — written with the flag off, on
-  Windows, without the model — stay unembedded on receivers until a local edit
+- **Entries their writer never embedded** — written on Windows, without the
+  model — stay unembedded on receivers until a local edit
   or a backfill.
 - **A label rename** changes a task's hash on every device; a peer holds the
   task's vectors until a device that stores them starts again and its

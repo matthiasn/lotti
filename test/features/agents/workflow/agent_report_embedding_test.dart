@@ -7,7 +7,6 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/workflow/agent_report_embedding.dart';
 import 'package:lotti/features/ai/database/embedding_store.dart';
 import 'package:lotti/features/ai/service/embedding_content_extractor.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -30,9 +29,6 @@ void main() {
     repository = MockOnDeviceEmbeddingRepository();
     errors = [];
     stubEmbeddingRegisters(store);
-    when(
-      () => journalDb.getConfigFlag(enableEmbeddingsFlag),
-    ).thenAnswer((_) async => true);
     when(repository.isInstalled).thenAnswer((_) async => true);
     when(() => repository.modelId).thenReturn('test-embedding-model');
     when(() => store.getContentHash(any())).thenReturn(null);
@@ -117,25 +113,16 @@ void main() {
   test('does nothing without the embedding pipeline', () async {
     await embed(withPipeline: false);
 
-    verifyNever(() => journalDb.getConfigFlag(any()));
+    verifyNever(repository.isInstalled);
   });
 
-  for (final (embeddingsOn, installed) in [(false, true), (true, false)]) {
-    test(
-      'embeds nothing while embeddings are ${embeddingsOn ? 'on' : 'off'} '
-      'and the model is ${installed ? '' : 'not '}installed',
-      () async {
-        when(
-          () => journalDb.getConfigFlag(enableEmbeddingsFlag),
-        ).thenAnswer((_) async => embeddingsOn);
-        when(repository.isInstalled).thenAnswer((_) async => installed);
+  test('embeds nothing while the model is not installed', () async {
+    when(repository.isInstalled).thenAnswer((_) async => false);
 
-        await embed();
+    await embed();
 
-        verifyNever(() => repository.embedDocument(any()));
-      },
-    );
-  }
+    verifyNever(() => repository.embedDocument(any()));
+  });
 
   test('a failure is logged, never thrown', () async {
     when(

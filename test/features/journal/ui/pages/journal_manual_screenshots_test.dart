@@ -514,7 +514,6 @@ void main() {
       pagingController: pagingController,
       selectedEntryTypes: entryTypes,
       showPrivateEntries: true,
-      enableVectorSearch: true,
     );
 
     links = [

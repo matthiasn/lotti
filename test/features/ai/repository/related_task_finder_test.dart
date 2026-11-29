@@ -4,7 +4,6 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/ai/repository/related_task_finder.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/entity_factories.dart';
@@ -238,14 +237,8 @@ void main() {
     verifyZeroInteractions(search);
   });
 
-  test('is available only with a pipeline and search by meaning on', () async {
-    for (final flag in [true, false]) {
-      when(
-        () => db.getConfigFlag(enableEmbeddingsFlag),
-      ).thenAnswer((_) async => flag);
-
-      expect(await finder().isAvailable, flag);
-      expect(await finder(withSearch: false).isAvailable, isFalse);
-    }
+  test('is available only with a search pipeline', () {
+    expect(finder().isAvailable, isTrue);
+    expect(finder(withSearch: false).isAvailable, isFalse);
   });
 }
