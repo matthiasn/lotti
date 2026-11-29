@@ -129,6 +129,47 @@ void main() {
     timelineEntries: timeline,
   );
 
+  group('check-ins past the window (ADR 0175)', () {
+    List<CheckInEntry> history(int count) => [
+      for (var n = 0; n < count; n++)
+        checkIn('ci-$n', DateTime(2026, 3, 2).add(Duration(days: 7 * n))),
+    ];
+
+    test('says how many are not listed and when the first was, so the '
+        'agent knows there is more to recall', () {
+      final facts = render(checkIns: history(13));
+
+      expect(facts, contains('CHECK-INS (newest first, 10 of 13):'));
+      expect(
+        facts,
+        contains(
+          '(3 older check-ins are not listed, the first on 2026-03-02. '
+          'search_relationship_memory reads them, by words or by period.)',
+        ),
+      );
+      // After the listed check-ins, ahead of the next section.
+      expect(
+        facts.indexOf('3 older check-ins'),
+        inExclusiveRange(
+          facts.indexOf('checkInId=ci-3'),
+          facts.indexOf('LINKED TASKS'),
+        ),
+      );
+    });
+
+    test('names a single older check-in in the singular', () {
+      expect(
+        render(checkIns: history(11)),
+        contains('(1 older check-in is not listed, the first on 2026-03-02.'),
+      );
+    });
+
+    test('says nothing while every check-in is listed', () {
+      expect(render(checkIns: history(10)), isNot(contains('not listed')));
+      expect(render(), isNot(contains('not listed')));
+    });
+  });
+
   group("the person's timeline (ADR 0138)", () {
     JournalEntity note(String id, DateTime at, String text, {bool? pinned}) =>
         JournalEntity.journalEntry(

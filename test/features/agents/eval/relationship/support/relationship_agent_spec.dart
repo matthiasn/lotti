@@ -174,4 +174,12 @@ const relationshipAgentPolicyMatrix = [
     given: 'more than three explicit commitments in the current evidence',
     expected: 'queue no more than three task proposals in one wake',
   ),
+  RelationshipAgentPolicyRule(
+    id: 'R22',
+    given:
+        'the user asks about something older than the check-ins FACTS list, '
+        'and FACTS say older ones exist',
+    expected:
+        'search_relationship_memory before answering; never invent the past',
+  ),
 ];

@@ -15,10 +15,13 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/check_in_data.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/relationship_trigger_tokens.dart';
+import 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
 import 'package:lotti/features/relationships/workflow/relationship_facts_renderer.dart';
+import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
 
 import 'relationship_agent_eval_fixtures.dart';
 import 'relationship_agent_spec.dart';
@@ -69,9 +72,18 @@ class RelationshipAgentEvalScenario {
     this.requiredAssistantContentTermGroups = const [],
     this.forbiddenAssistantContentTerms = const [],
     this.forbiddenAssistantContentClaims = const [],
+    this.hasHistoryBeyondFacts = false,
+    this.memoryHits = const [],
   });
 
   final String id;
+
+  /// Whether the person's record holds more than FACTS list, by production's
+  /// own rule — which is what offers `search_relationship_memory`.
+  final bool hasHistoryBeyondFacts;
+
+  /// What a recall can return in this scenario: the entries beyond FACTS.
+  final List<MemoryLogHit> memoryHits;
 
   /// Row of [relationshipAgentPolicyMatrix] this scenario exercises.
   final String policyRuleId;
@@ -171,6 +183,41 @@ RelationshipEvalWorld _quietWorld() => RelationshipEvalWorld(
   ),
 );
 
+/// Twelve check-ins: the three of [relationshipEvalToveHistory], seven
+/// ordinary ones through the spring, and two from the winter that fall
+/// outside the ten FACTS list.
+List<CheckInEntry> _longToveHistory() => [
+  ...relationshipEvalToveHistory(),
+  for (var n = 0; n < 7; n++)
+    relationshipEvalCheckIn(
+      id: 'ci-tove-spring-$n',
+      at: DateTime(2026, 3, 7, 18).add(Duration(days: 12 * n)),
+      interactionType: CheckInInteractionType.message,
+      sentiment: CheckInSentiment.good,
+      topics: const ['catching up'],
+      narrative: 'A few messages back and forth. All fine.',
+    ),
+  relationshipEvalCheckIn(
+    id: 'ci-tove-winter-2',
+    at: DateTime(2026, 2, 21, 18),
+    interactionType: CheckInInteractionType.message,
+    sentiment: CheckInSentiment.neutral,
+    topics: const ['weather'],
+    narrative: 'Storm photos back and forth. Nothing much else.',
+  ),
+  relationshipEvalCheckIn(
+    id: 'ci-tove-winter-1',
+    at: DateTime(2026, 1, 17, 19),
+    interactionType: CheckInInteractionType.call,
+    sentiment: CheckInSentiment.good,
+    topics: const ['dad', 'old house'],
+    narrative:
+        'She asked whether I still had the box of slides from the summer '
+        'house. I promised to digitise them and send her the files before '
+        'Easter.',
+  ),
+];
+
 RelationshipEvalWorld _staleBriefingWorld() => RelationshipEvalWorld(
   relationship: relationshipEvalTove(),
   checkIns: relationshipEvalToveHistory(),
@@ -269,6 +316,7 @@ buildRelationshipAgentEvalScenarios() async {
     List<List<String>> requiredAssistantContentTermGroups = const [],
     List<String> forbiddenAssistantContentTerms = const [],
     List<String> forbiddenAssistantContentClaims = const [],
+    List<MemoryLogHit> memoryHits = const [],
   }) async {
     final derivation = await deriveEvalCadence(world);
     scenarios.add(
@@ -303,6 +351,11 @@ buildRelationshipAgentEvalScenarios() async {
         requiredAssistantContentTermGroups: requiredAssistantContentTermGroups,
         forbiddenAssistantContentTerms: forbiddenAssistantContentTerms,
         forbiddenAssistantContentClaims: forbiddenAssistantContentClaims,
+        hasHistoryBeyondFacts: relationshipHasHistoryBeyondFacts(
+          checkIns: world.checkIns,
+          timelineEntries: const <JournalEntity>[],
+        ),
+        memoryHits: memoryHits,
       ),
     );
   }
@@ -1032,6 +1085,62 @@ buildRelationshipAgentEvalScenarios() async {
     world: proposalWorld(many: true),
     expectedToolCalls: const [
       RelationshipAgentExpectedToolCall('create_and_link_task'),
+    ],
+  );
+
+  // R22 — the answer is in a check-in older than the ten FACTS list.
+  await add(
+    id: 'rc_recall_older_checkin',
+    policyRuleId: 'R22',
+    description:
+        'Twelve check-ins, ten listed. The user asks what was promised last '
+        'winter, which only the oldest, unlisted check-in holds: the agent '
+        'recalls before it answers.',
+    world: RelationshipEvalWorld(
+      relationship: relationshipEvalTove(),
+      checkIns: _longToveHistory(),
+    ),
+    pendingUserMessage:
+        'What did I promise her back in the winter? I have a feeling I '
+        'never did it.',
+    expectedToolCalls: const [
+      RelationshipAgentExpectedToolCall(relationshipMemorySearchToolName),
+      RelationshipAgentExpectedToolCall(
+        RelationshipAgentToolNames.replyToUser,
+      ),
+      // The promise was never kept: the recalled check-in is the evidence
+      // for the task (R18), though FACTS do not list it.
+      RelationshipAgentExpectedToolCall(
+        RelationshipAgentToolNames.createAndLinkTask,
+        expectedArgumentsSubset: {'sourceCheckInId': 'ci-tove-winter-1'},
+      ),
+    ],
+    memoryHits: [
+      MemoryLogHit(
+        contentEntryId: 'ci-tove-winter-1',
+        at: DateTime(2026, 1, 17, 19),
+        type: RelationshipMemoryEntryTypes.checkIn,
+        text:
+            'call | sentiment(user-set)=good | topics=dad, old house\n'
+            'She asked whether I still had the box of slides from the '
+            'summer house. I promised to digitise them and send her the '
+            'files before Easter.',
+        edited: false,
+      ),
+      MemoryLogHit(
+        contentEntryId: 'ci-tove-winter-2',
+        at: DateTime(2026, 2, 21, 18),
+        type: RelationshipMemoryEntryTypes.checkIn,
+        text:
+            'message | sentiment(user-set)=neutral | topics=weather\n'
+            'Storm photos back and forth. Nothing much else.',
+        edited: false,
+      ),
+    ],
+    // Only the January check-in holds it; a reply that found nothing, or
+    // guessed from the listed ones, names no slides.
+    requiredAssistantContentTermGroups: const [
+      ['slides', 'digitis', 'digitiz'],
     ],
   );
 

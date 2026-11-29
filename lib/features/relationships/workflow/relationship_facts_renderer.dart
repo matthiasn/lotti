@@ -271,6 +271,20 @@ class RelationshipFactsRenderer {
       }
     }
 
+    // What lies past the window, so the agent knows there is more to
+    // recall and since when (ADR 0175).
+    final older = checkIns.length - window.length;
+    if (older > 0) {
+      final oldest = checkIns
+          .map((checkIn) => checkIn.meta.dateFrom)
+          .reduce((a, b) => a.isBefore(b) ? a : b);
+      buffer.writeln(
+        '($older older ${older == 1 ? 'check-in is' : 'check-ins are'} not '
+        'listed, the first on ${_day(oldest)}. search_relationship_memory '
+        'reads them, by words or by period.)',
+      );
+    }
+
     buffer.writeln('LINKED TASKS (titles and statuses only):');
     if (linkedTasks.isEmpty) {
       buffer.writeln('- none');

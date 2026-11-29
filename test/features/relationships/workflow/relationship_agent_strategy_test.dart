@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/database/logging_types.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_contract.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_strategy.dart';
+import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -76,6 +78,67 @@ void main() {
           ).captured.last)
           as String;
 
+  group('search_relationship_memory', () {
+    RelationshipAgentStrategy withRecall(AgentMemoryRecall? recall) =>
+        RelationshipAgentStrategy(
+          domainLogger: MockDomainLogger(),
+          syncService: syncService,
+          agentId: 'relationship_agent:person-1',
+          threadId: 'thread-1',
+          runKey: 'run-1',
+          activeAdIds: const {},
+          bannerAllowed: true,
+          memoryRecall: recall,
+        );
+
+    test('answers with what the recall returns, and takes one more turn — '
+        'and only one — to read it', () async {
+      Map<String, dynamic>? asked;
+      final recalling = withRecall((args) async {
+        asked = args;
+        return 'Found 1 memory match(es) for "ridge"';
+      });
+
+      await recalling.processToolCalls(
+        toolCalls: [
+          _call(name: 'search_relationship_memory', args: {'query': 'ridge'}),
+        ],
+        manager: manager,
+      );
+
+      expect(asked, {'query': 'ridge'});
+      expect(lastResponse(), 'Found 1 memory match(es) for "ridge"');
+      expect(
+        recalling.getContinuationPrompt(manager),
+        relationshipMemoryContinuationPrompt,
+      );
+      expect(recalling.getContinuationPrompt(manager), isNull);
+
+      // A later batch that recalls nothing does not go on.
+      await recalling.processToolCalls(
+        toolCalls: [
+          _call(name: 'reply_to_user', args: {'message': 'It was the ridge.'}),
+        ],
+        manager: manager,
+      );
+      expect(recalling.getContinuationPrompt(manager), isNull);
+    });
+
+    test('on a wake it is not wired for, says so and does not go on', () async {
+      final bare = withRecall(null);
+
+      await bare.processToolCalls(
+        toolCalls: [
+          _call(name: 'search_relationship_memory', args: {'query': 'ridge'}),
+        ],
+        manager: manager,
+      );
+
+      expect(lastResponse(), contains('unavailable on this wake'));
+      expect(bare.getContinuationPrompt(manager), isNull);
+    });
+  });
+
   group('create_and_link_task', () {
     Map<String, dynamic> taskArgs({String source = 'check-in-1'}) => {
       'title': 'Send Pip the launch checklist',
@@ -98,19 +161,22 @@ void main() {
       },
     );
 
-    test('rejects evidence outside the rendered check-in window', () async {
-      await strategy.processToolCalls(
-        toolCalls: [
-          _call(
-            name: 'create_and_link_task',
-            args: taskArgs(source: 'other-person'),
-          ),
-        ],
-        manager: manager,
-      );
-      expect(strategy.deferredItems, isEmpty);
-      expect(lastResponse(), contains('sourceCheckInId'));
-    });
+    test(
+      "rejects evidence that is not one of the person's check-ins",
+      () async {
+        await strategy.processToolCalls(
+          toolCalls: [
+            _call(
+              name: 'create_and_link_task',
+              args: taskArgs(source: 'other-person'),
+            ),
+          ],
+          manager: manager,
+        );
+        expect(strategy.deferredItems, isEmpty);
+        expect(lastResponse(), contains('sourceCheckInId'));
+      },
+    );
 
     test('rejects empty fields and invalid calendar dates', () async {
       for (final args in [

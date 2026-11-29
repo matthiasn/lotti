@@ -62,13 +62,20 @@ typedef AgentMemoryRecall = Future<String> Function(Map<String, dynamic> args);
 /// [AgentMemoryRecall] for one wake of [agentId], over its captured log, its
 /// observations, and the [inlineEvents] the wake's own assembly was given
 /// (resolved proposal verdicts, for a task agent).
+///
+/// [loadInlineEvents] is for a corpus the wake does not hold: it is read on
+/// the first recall and kept for the wake's later ones, so a wake that never
+/// recalls never reads it. A load that throws is logged and costs the recall
+/// that source, never the recall.
 AgentMemoryRecall agentMemoryRecall({
   required AgentSyncService syncService,
   required String agentId,
   required DomainLogger logger,
   List<InputEvent> inlineEvents = const [],
+  Future<List<InputEvent>> Function()? loadInlineEvents,
 }) {
   var searches = 0;
+  List<InputEvent>? loaded;
   return (args) async {
     final request = parseMemorySearchRequest(args);
     if (request == null) return memorySearchMissingTermsError;
@@ -76,9 +83,25 @@ AgentMemoryRecall agentMemoryRecall({
       return agentMemoryExhaustedAnswer;
     }
     searches++;
+    if (loaded == null && loadInlineEvents != null) {
+      try {
+        loaded = await loadInlineEvents();
+      } catch (error, stackTrace) {
+        logger.error(
+          LogDomain.agentWorkflow,
+          error,
+          stackTrace: stackTrace,
+          subDomain: 'AgentMemoryRecall',
+          message: 'agent memory search could not read its history',
+        );
+      }
+    }
     try {
       final hits = await runMemorySearch(
-        AgentLogCompactor(syncService: syncService, inlineEvents: inlineEvents),
+        AgentLogCompactor(
+          syncService: syncService,
+          inlineEvents: [...inlineEvents, ...?loaded],
+        ),
         agentId,
         request,
       );

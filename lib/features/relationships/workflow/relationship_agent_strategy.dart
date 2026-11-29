@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/database/logging_types.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/workflow/agent_message_recording.dart';
@@ -11,6 +12,7 @@ import 'package:lotti/features/agents/workflow/agent_tool_arg_parsing.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_contract.dart';
+import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -54,6 +56,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
     required this.bannerAllowed,
     this.sourceCheckInIds = const {},
     this.allowedHealthBands,
+    this.memoryRecall,
   });
 
   @override
@@ -81,11 +84,20 @@ class RelationshipAgentStrategy extends ConversationStrategy
   /// conversation and used to come back with a "check in" chide.
   final bool bannerAllowed;
 
-  /// Only check-ins actually rendered in this wake may supply evidence.
+  /// The person's own check-ins — listed in FACTS or reached by recall —
+  /// are the only ones that may supply evidence.
   final Set<String> sourceCheckInIds;
 
   /// Sentiment-derived verdict bound rendered into this wake's FACTS.
   final Set<RelationshipHealthBand>? allowedHealthBands;
+
+  /// What `search_relationship_memory` reads for this wake; null on a wake
+  /// it is not offered to, which answers that it is unavailable.
+  final AgentMemoryRecall? memoryRecall;
+
+  /// Whether the batch just processed recalled something — the one case the
+  /// conversation goes on, so the model reads what it asked for.
+  var _recalledThisBatch = false;
   final _deferredItems = <Map<String, dynamic>>[];
 
   /// Deferred mutations; the workflow alone owns their persistence.
@@ -120,6 +132,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
     required List<ChatCompletionMessageToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
+    _recalledThisBatch = false;
     await recordAssistantMessage();
 
     for (final call in toolCalls) {
@@ -163,6 +176,19 @@ class RelationshipAgentStrategy extends ConversationStrategy
           await _handleSnoozeAd(call, args, manager);
         case RelationshipAgentToolNames.recordRelationshipObservations:
           await _handleRecordObservations(call, args, manager);
+        case relationshipMemorySearchToolName:
+          // Every outcome is the tool's answer — nothing found, the wake's
+          // cap, a failed search — so a recall never fails its batch.
+          final recall = memoryRecall;
+          _recalledThisBatch = recall != null;
+          await _accept(
+            call,
+            manager,
+            recall == null
+                ? 'Memory recall is unavailable on this wake; work from '
+                      'FACTS.'
+                : await recall(args),
+          );
         default:
           await _reject(
             call: call,
@@ -180,9 +206,15 @@ class RelationshipAgentStrategy extends ConversationStrategy
 
   /// Never nags: "nothing material changed → no tools" is the contract's
   /// cheapest behaviour, and a continuation prompt demanding output would
-  /// train churn back in (the goal-strategy lesson).
+  /// train churn back in (the goal-strategy lesson). The one exception is a
+  /// batch that recalled memory: its answer is a tool result the model has
+  /// not read yet, so the conversation takes one more turn to use it.
   @override
-  String? getContinuationPrompt(ConversationManager manager) => null;
+  String? getContinuationPrompt(ConversationManager manager) {
+    if (!_recalledThisBatch) return null;
+    _recalledThisBatch = false;
+    return relationshipMemoryContinuationPrompt;
+  }
 
   Future<void> _handleTaskProposal(
     ChatCompletionMessageToolCall call,
@@ -195,7 +227,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
         call: call,
         manager: manager,
         error:
-            'Error: ${error ?? 'sourceCheckInId must name a rendered check-in'}.',
+            'Error: ${error ?? 'sourceCheckInId must name a check-in from FACTS or a recall'}.',
       );
       return;
     }

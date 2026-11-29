@@ -61,7 +61,8 @@ For no-op scheduled wakes, call no tools; plain assistant content is an internal
 Complete triggered steps; one successful tool call never ends the wake.
 Applicable means FACTS explicitly trigger the step; never invent work.
 Return every triggered tool call together in one response.
-You do not get another assistant response after tool results.
+You do not get another assistant response after tool results, except after
+search_relationship_memory.
 Rules:
 - Reference ONLY captured check-ins and linked tasks. State exact task status,
   recency, and when evidence is thin.
