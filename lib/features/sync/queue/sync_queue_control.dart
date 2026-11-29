@@ -2,10 +2,10 @@
 /// catch-up bridge and the queue's resurrections — without holding the
 /// coordinator that runs it (ADR 0142).
 ///
-/// In-process the control is `QueuePipelineCoordinator` itself; with
-/// `use_isolate_sync` on it is answered by the sync isolate through the
-/// `SyncService` proxy. The backfill request service and the backfill
-/// settings page are its callers.
+/// `QueuePipelineCoordinator` implements it in the sync isolate; the UI
+/// isolate reaches it as commands through the `SyncService` proxy. The
+/// backfill request service and the backfill settings page are its
+/// callers.
 abstract interface class SyncQueueControl {
   /// Forces a catch-up bridge pass, as a `limited=true` sync would.
   Future<void> triggerBridge();

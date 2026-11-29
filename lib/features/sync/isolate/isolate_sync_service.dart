@@ -554,8 +554,8 @@ class IsolateSyncService implements SyncService {
     final sent =
         (await command(SyncIsolateSendMessage(syncMessage, roomId: myRoomId)))!
             as bool;
-    // In-process the sender runs this hook once the server accepted the
-    // event; a true reply is that acceptance.
+    // The hook runs once the server accepted the event; a true reply is
+    // that acceptance.
     if (sent) await onSyncMessageSent?.call(syncMessage);
     return sent;
   }

@@ -76,8 +76,7 @@ class BackfillSettingsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    // Registered with a sync stack, in-process or in the isolate, and
-    // absent in guest worlds.
+    // Registered with the sync stack, and absent in guest worlds.
     final syncService = getIt.isRegistered<SyncService>()
         ? getIt<SyncService>()
         : null;

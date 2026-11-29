@@ -5,7 +5,7 @@ description: The Drift-backed inbound queue, the anchored catch-up bridge, per-r
 resource: ../../../lib/features/sync/queue
 tags: [sync, inbound-queue, catch-up, matrix]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-01T19:30:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-11-29T12:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: descriptor-recovery
@@ -117,8 +117,8 @@ All under `lib/features/sync/queue/`:
 | Component | Role |
 |-----------|------|
 | `InboundQueue` | Drift-backed queue in `sync_db` — `inbound_event_queue` plus a per-room `queue_markers` table |
-| `InboundWorker` | Per-room drain loop. Waits for `UserActivityGate` idle time before each entry; an entry it has started — up to a 50-child bundle, inline descriptor downloads included — runs to completion. Leases and acknowledges through an `InboundQueueGateway`: the queue itself in-process, the sync isolate with `use_isolate_sync` on ([the sync isolate](isolate.md#how-the-hand-off-works)). Live admission, bridge walks and the `fromSync` notification fan-out are not gated (see [the sync isolate](isolate.md#what-runs-regardless-of-activity)) |
-| `InboundQueueSettlement` | The rule book an acknowledgement is recorded by — commit, the per-reason backoff ladders, the attempt and wall-clock budgets — shared by both queue owners |
+| `InboundWorker` | Per-room drain loop. Waits for `UserActivityGate` idle time before each entry; an entry it has started — up to a 50-child bundle, inline descriptor downloads included — runs to completion. Runs on the UI isolate (`IsolateApplyLoop`) and leases and acknowledges through an `InboundQueueGateway` whose owner is the sync isolate ([the sync isolate](isolate.md#how-the-hand-off-works)). Live admission, bridge walks and the `fromSync` notification fan-out are not gated (see [the sync isolate](isolate.md#what-runs-regardless-of-activity)) |
+| `InboundQueueSettlement` | The rule book an acknowledgement is recorded by — commit, the per-reason backoff ladders, the attempt and wall-clock budgets — applied by the sync isolate, the queue's owner |
 | `BridgeCoordinator` | Subscribes to `Client.onSync`; runs anchored catch-up walks and retries durable ciphertext floors after to-device traffic. Single-flight |
 | `QueueApplyAdapter` | Bridges the worker to `SyncEventProcessor.prepare` / `apply`. Rebuilds a Room-free `SyncEnvelope` from the row's stored JSON; neither it nor the worker touches an SDK `Room` ([the sync isolate](isolate.md#applying-without-a-room)) |
 | `QueuePipelineCoordinator` | Owns the above plus the live producer subscription; exposed as `MatrixService.queueCoordinator` |
@@ -257,10 +257,11 @@ flowchart TD
   isolate run one after another, so that limit also bounds the inflated output
   held at once. Small inputs decode inline and synchronously, so they never
   overlap.
-- **Attachment downloads yield to the user and decrypt off the UI isolate.**
-  `AttachmentIngestor` waits on the `UserActivityGate` before each queued
-  download starts, like the worker. A descriptor fetched inline during
-  `prepare` has only the worker's check before its entry. The Matrix client is built with
+- **Attachment downloads run in the sync isolate, off the UI isolate.**
+  `AttachmentIngestor` starts each queued download as soon as a slot is free:
+  the worker has no user to yield to. A descriptor fetched inline during
+  `prepare` crosses the port behind the apply loop's gate for its entry. The
+  Matrix client is built with
   `MatrixNativeImplementations`
   (`lib/features/sync/matrix/matrix_native_implementations.dart`), so the
   SDK's SHA-256 check and AES-CTR pass over a ciphertext of 64 KiB or more run
@@ -624,11 +625,10 @@ queue. Loss is prevented by the claims above; the model checks this
 stateDiagram-v2
     [*] --> Stopped
     Stopped --> Starting: coordinator.start()
-    Starting --> Running: marker seeded · stranded rows pruned · range above marker claimed · worker + bridge started
-    Running --> Running: plaintext → enqueueLive<br/>ciphertext → lower durable floor + skip<br/>worker drains one entry per batch
-    Running --> Draining: coordinator.stop(drainFirst: true)
-    Draining --> Stopped: coordinator.drainUntilEmpty()<br/>(loops worker.drainToCompletion until queue empty or timeout)
-    Running --> Stopped: coordinator.stop(drainFirst: false)
+    Starting --> Running: marker seeded · stranded rows pruned · range above marker claimed · live subscriptions + bridge started · onStarted opens leases
+    Starting --> Stopped: a subscription, the bridge or onStarted throws<br/>(unwound, startable again)
+    Running --> Running: plaintext → enqueueLive<br/>ciphertext → lower durable floor + skip
+    Running --> Stopped: coordinator.stop()
 ```
 
 A room change marks active rows from the old Matrix room as abandoned via

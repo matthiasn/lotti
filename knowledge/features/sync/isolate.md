@@ -1,12 +1,12 @@
 ---
 type: Feature Module
 title: The sync isolate
-description: The worker isolate that hosts sync behind use_isolate_sync — what it owns, how the UI isolate supervises it and talks to it over the port, and the sync work that runs on the UI isolate regardless of activity.
+description: The worker isolate sync runs in — what it owns, how the UI isolate supervises it and talks to it over the port, and the sync work that runs regardless of activity.
 resource: ../../../lib/features/sync/isolate
-tags: [sync, isolate, performance, jank, supervision, config-flag]
+tags: [sync, isolate, performance, jank, supervision]
 status: draft
-generated: { by: claude-code/fable-5.1, at: 2026-10-26T21:30:00Z }
-stale_after: 2026-12-27
+generated: { by: claude-code/fable-5.2, at: 2026-11-29T12:00:00Z }
+stale_after: 2027-01-29
 sources:
   - id: sync-service
     resource: ../../../lib/features/sync/sync_service.dart
@@ -23,15 +23,15 @@ sources:
   - id: gateway
     resource: ../../../lib/features/sync/queue/inbound_queue_gateway.dart
     title: InboundQueueGateway — how the apply side reaches the queue's owner
-    last_modified: 2026-10-24
+    last_modified: 2026-11-29
   - id: isolate-gateway
     resource: ../../../lib/features/sync/isolate/isolate_inbound_queue_gateway.dart
     title: The gateway across the isolate boundary
     last_modified: 2026-10-24
   - id: settlement
     resource: ../../../lib/features/sync/queue/inbound_queue_settlement.dart
-    title: InboundQueueSettlement — the shared rule book for acknowledgements
-    last_modified: 2026-10-24
+    title: InboundQueueSettlement — the rule book for acknowledgements
+    last_modified: 2026-11-29
   - id: attachment-descriptor
     resource: ../../../lib/features/sync/matrix/pipeline/attachment_descriptor.dart
     title: AttachmentDescriptor — an attachment event without its Room
@@ -66,20 +66,20 @@ sources:
     last_modified: 2026-10-20
   - id: startup
     resource: ../../../lib/features/sync/isolate/sync_isolate_startup.dart
-    title: Flag-gated registration at startup
-    last_modified: 2026-10-26
+    title: Registration at startup
+    last_modified: 2026-11-29
   - id: composition
     resource: ../../../lib/get_it_sync_isolate.dart
-    title: The flag-on composition around the proxy
-    last_modified: 2026-10-26
+    title: The sync composition around the proxy
+    last_modified: 2026-11-29
   - id: stack
     resource: ../../../lib/features/sync/isolate/sync_isolate_stack.dart
     title: SyncIsolateStack — the Matrix stack composed in the worker
-    last_modified: 2026-10-26
+    last_modified: 2026-11-29
   - id: proxy
     resource: ../../../lib/features/sync/isolate/isolate_sync_service.dart
     title: IsolateSyncService — SyncService over the port
-    last_modified: 2026-10-26
+    last_modified: 2026-11-29
   - id: host-client
     resource: ../../../lib/features/sync/isolate/sync_isolate_host_client.dart
     title: The worker's questions to the host
@@ -91,7 +91,7 @@ sources:
   - id: apply-loop
     resource: ../../../lib/features/sync/isolate/isolate_apply_loop.dart
     title: IsolateApplyLoop — the apply step with the stack in the worker
-    last_modified: 2026-10-26
+    last_modified: 2026-11-29
   - id: attachment-access
     resource: ../../../lib/features/sync/isolate/isolate_attachment_access.dart
     title: Descriptor recovery and attachment downloads over the port
@@ -107,7 +107,7 @@ sources:
   - id: queue-lifecycle
     resource: ../../../lib/features/sync/queue/queue_lifecycle.dart
     title: Live admission and catch-up wiring
-    last_modified: 2026-10-13
+    last_modified: 2026-11-29
   - id: cost-meter
     resource: ../../../lib/features/sync/instrumentation/sync_cost_meter.dart
     title: SyncCostMeter — timeline spans and the sync cost summary
@@ -120,38 +120,34 @@ sources:
 
 # The sync isolate
 
-Sync is moving off the UI isolate into one long-lived worker isolate, step by
-step, behind the `use_isolate_sync` config flag. The flag is **off by
-default**, and off it constructs nothing: production sync runs exactly as the
-rest of this bundle describes. The decision, the ownership split and the step
-plan are [ADR 0142](../../../docs/adr/0142-sync-moves-into-an-isolate-that-owns-sync-sqlite.md);
+Sync runs in one long-lived worker isolate. The decision, the ownership
+split and the step plan are [ADR 0142](../../../docs/adr/0142-sync-moves-into-an-isolate-that-owns-sync-sqlite.md);
 this concept is how the pieces work.
 
-**Where it stands.** The host and its supervision exist (step 1), and
-[the cost meter](#measuring-it) measures what sync costs the UI isolate
-(step 2). The apply path needs no live `Room` and no SDK `Event`
-([below](#applying-without-a-room); step 3, both halves). With the flag on,
-the worker opens its own connection to `sync.sqlite` and owns the inbound
-queue's leases and acknowledgements, which the UI isolate's inbound worker
-sends it ([the hand-off](#how-the-hand-off-works)); the writes it reports
-reach the UI isolate's Drift streams. The UI no longer sees the SDK: every
-page, sheet and controller above the sync feature talks to
-[`SyncService`](#what-the-ui-sees) in plain types (step 4, first half).
-With the flag on, the worker hosts the Matrix stack — the client, admission,
-bridge walks, attachment ingestion and the message sender — and answers
+**Where it stands.** Every real profile runs it. It was built behind the
+`use_isolate_sync` config flag and dogfooded with it on; once that had run a
+month across devices, the flag was retired and the in-process composition it
+chose between was removed with it ([registration](#registration)). The host
+and its supervision (step 1) and [the cost meter](#measuring-it) (step 2) are
+in place. The apply path needs no live `Room` and no SDK `Event`
+([below](#applying-without-a-room); step 3). The worker opens its own
+connection to `sync.sqlite` and owns the inbound queue's leases and
+acknowledgements, which the UI isolate's inbound worker sends it
+([the hand-off](#how-the-hand-off-works)); the writes it reports reach the UI
+isolate's Drift streams. Every page, sheet and controller above the sync
+feature talks to [`SyncService`](#what-the-ui-sees) in plain types (step 4,
+first half), and the worker hosts the Matrix stack — the client, admission,
+bridge walks, attachment ingestion and the message sender — answering
 `SyncService` over the port through `IsolateSyncService`; the UI isolate
 composes around that proxy and never constructs a client
-([the stack in the worker](#the-stack-in-the-worker); step 4, second
-half). What remains of the plan is the outbox drain itself (step 5),
-dogfooding with the flag on, and retiring the in-process path.
+([the stack in the worker](#the-stack-in-the-worker); step 4, second half).
+What remains of the plan is the outbox drain itself (step 5).
 
-# Who will own what
+# Who owns what
 
-The split is by database, so that every database has exactly one writer.
-With the flag on this is what runs — the UI isolate's own connection to
-`sync.sqlite` reads, and leases and settles through the host, as
-[the hand-off](#how-the-hand-off-works) spells out; with it off the UI
-isolate is the only isolate and writes everything:
+The split is by database, so that every database has exactly one writer. The
+UI isolate's own connection to `sync.sqlite` reads, and leases and settles
+through the host, as [the hand-off](#how-the-hand-off-works) spells out:
 
 | Isolate | Owns | Writes |
 |---------|------|--------|
@@ -168,9 +164,8 @@ something knows what is still missing.
 # How the hand-off works
 
 The decision is [ADR 0142](../../../docs/adr/0142-sync-moves-into-an-isolate-that-owns-sync-sqlite.md#writes-refreshes-and-notifications-across-the-boundary);
-this is the shape it takes in code. Everything in the diagram runs with the
-flag on: the worker, receiving from Matrix, inserts the rows itself; with
-the flag off the same queue is fed and drained in-process.
+this is the shape it takes in code. The worker, receiving from Matrix,
+inserts the rows itself.
 
 ```mermaid
 sequenceDiagram
@@ -214,18 +209,17 @@ already makes it.
 
 In code, `InboundWorker` talks to the queue's owner through an
 `InboundQueueGateway`: lease, settle, the next ready time, and a change
-signal. In-process that is `LocalInboundQueueGateway` over the UI isolate's
-own `InboundQueue`; with the flag on, `IsolateInboundQueueGateway` sends the
-lease and the acknowledgement to the worker, answers empty while the worker is
-starting or respawning, and wakes the loop when it is back. Both owners apply
-the same rule book, `InboundQueueSettlement` — commit, the per-reason backoff
-ladders, the attempt and wall-clock budgets — so an acknowledgement means the
-same thing on either side. Reads stay local: the UI isolate's connection sees
+signal. `IsolateInboundQueueGateway` sends the lease and the acknowledgement
+to the worker, answers empty while the worker is starting or respawning — or
+before its pipeline has started and pruned what an earlier room left — and
+wakes the loop when it is back. The worker records every acknowledgement with
+`InboundQueueSettlement`: commit, the per-reason backoff ladders, the attempt
+and wall-clock budgets. Reads stay local: the UI isolate's connection sees
 every committed row, so queue statistics and the next ready time need no round
 trip — and while the worker is not running, the gateway reports no ready time
 at all, so the loop waits for the worker's `running` state instead of polling.
 
-With the flag on, `inbound_event_queue` has one writer. The worker's
+`inbound_event_queue` has one writer. The worker's
 coordinator inserts on admission, abandons the rows of a room that is no
 longer current (`pruneStrandedEntries`), re-arms abandoned rows
 (`resurrectByPaths` when an attachment lands, `resurrectByReason` at start
@@ -234,9 +228,8 @@ and acknowledgements of the rows the UI isolate drains. What the UI isolate
 used to write itself it now asks for: the user's "retry skipped" and a
 journal change that may unblock a parked row are commands, and its own
 connection only reads. A prune can abandon a row the worker holds under
-lease, and the acknowledgement that follows records its outcome over that,
-exactly as the in-process owner does when a prune races a running batch.
-With the flag off, the one writer is the UI isolate's coordinator.
+lease, and the acknowledgement that follows records its outcome over
+that.
 
 # Applying without a Room
 
@@ -255,13 +248,13 @@ bytes or purges the client's cached copy goes through `SyncAttachmentFetcher`.
 The two places the apply path reached through the SDK ask an interface
 instead: exact descriptor recovery after a restart or a missed file event
 asks `SyncDescriptorFetcher` for the event by id, and downloads ask the
-attachment fetcher by descriptor. `MatrixDescriptorFetcher` and
-`MatrixAttachmentFetcher` answer both from the UI isolate's own client today —
-the attachment fetcher finds the event through the descriptor fetcher, which
-remembers decrypted descriptors so a download after a recovery costs no
-second lookup — and in step 4 the host answers them over requests to the
-worker. Ingestion, which records live events into the index and saves their
-files, stays on the SDK event; it moves with the client.
+attachment fetcher by descriptor. In the worker, `MatrixDescriptorFetcher`
+and `MatrixAttachmentFetcher` answer both from the client — the attachment
+fetcher finds the event through the descriptor fetcher, which remembers
+decrypted descriptors so a download after a recovery costs no second lookup —
+and the UI isolate asks them over the port ([the proxies](#the-proxies)).
+Ingestion, which records live events into the index and saves their files,
+stays on the SDK event, in the worker with the client.
 
 The one observable change: a queued entry applies as soon as its turn comes,
 even before the SDK has emitted the room; it used to be retried every two
@@ -272,10 +265,9 @@ seconds until it had.
 Step 4, first half, in place. Nothing above `lib/features/sync` imports the
 Matrix SDK any more. The pages, the device and verification sheets, the
 outbox, onboarding and provisioning hold a `SyncService`
-(`lib/features/sync/sync_service.dart`), which `MatrixService` implements
-in-process and `IsolateSyncService` answers over the port when the flag is
-on.
-Everything that crosses the seam is a plain value, because it is about to
+(`lib/features/sync/sync_service.dart`), which `IsolateSyncService` answers
+over the port; in the worker, `MatrixService` implements it. Everything that
+crosses the seam is a plain value, because it is about to
 cross a port:
 
 - **Devices** are `SyncDeviceInfo` rows. `hasKeys` replaces the SDK's
@@ -300,18 +292,17 @@ cross a port:
   `M_FORBIDDEN` inside the service; everything else passes through.
 
 `MatrixService` keeps its SDK-typed surface for the sync feature's own
-internals — the runners, the gateway, the pipeline — which move with the
-client. The tests mirror the split: the UI suites build states and device
+internals — the runners, the gateway, the pipeline — which live in the
+worker with the client. The tests mirror the split: the UI suites build states and device
 rows from `test/features/sync/sync_verification_fixtures.dart` and never
 import the SDK; the runner and service suites still do.
 
 # The stack in the worker
 
-Step 4, second half. With the flag on, the ownership table above is what
-runs: the worker hosts the Matrix client and everything that needs it, the
-UI isolate keeps the apply step and every other database, and the two meet
-on `sync.sqlite` and the port. With the flag off, nothing in this section is
-constructed.
+Step 4, second half. The ownership table above is what runs: the worker
+hosts the Matrix client and everything that needs it, the UI isolate keeps
+the apply step and every other database, and the two meet on `sync.sqlite`
+and the port.
 
 ## What runs where
 
@@ -367,7 +358,10 @@ speaks, plus a few the worker needs from the UI side):
    / save / clear and the rotation proof; the device roster and
    `deleteDeviceById`; `verifyDevice` and the id-based ceremony actions;
    `sendMatrixMsg` with its `SyncMessage`; `forceRescan`, `retryNow`,
-   metrics and diagnostics; the existing lease and settle; and what the UI
+   metrics and diagnostics; each apply outcome, sent without waiting
+   (`SyncIsolateApplyReported`), which the worker's pipeline folds into the
+   DB-apply counters and ignored-event diagnostics the Matrix Stats panel
+   reads; the existing lease and settle; and what the UI
    isolate used to write on the queue itself — the resurrections after an
    attachment lands, a journal update, a verification, a user's retry.
 2. **Events, worker → host**, unprompted — what the UI used to read off the
@@ -397,13 +391,16 @@ command, every stream is fed from events, and the plain readers
 answer from the last event received, so a page reads them without a round
 trip. `loadConfig` / `setConfig` / `deleteConfig` keep the keychain on the UI
 isolate — secure storage is a plugin — and tell the worker what changed.
+`changePassword` changes the password on the server through the worker, then
+persists it; if the keychain refuses it, the proxy changes the server password
+back, so the stored credentials still log in, and rethrows.
 `inboundQueue` stays the UI isolate's own connection, read-only, as today.
 
 `IsolateDescriptorRecovery` and `IsolateAttachmentFetcher` answer the apply
 step's two lookups by command — a trusted descriptor by exact event id, an
-attachment's bytes — replacing `TrustedDescriptorRecovery` /
-`MatrixAttachmentFetcher` when the flag is on; the processor is built the
-same way either side of the flag.
+attachment's bytes — which the worker answers with
+`TrustedDescriptorRecovery` and `MatrixAttachmentFetcher`. The processor's
+`applyObserver` is the proxy's `reportApplyDiagnostics`.
 
 A failure crosses the port as a `SyncIsolateFailure`, and
 `IsolateSyncService.command` rethrows the exception types a caller decides
@@ -419,9 +416,8 @@ and the rethrow, or it reaches the UI isolate as a different error.
 
 ## Startup
 
-`_registerMatrixSyncStack` (`lib/get_it_sync.dart`) splits at the flag.
-Off, `_composeInProcessSyncCore` is exactly the in-process composition. On,
-`_composeIsolateSyncCore` (`lib/get_it_sync_isolate.dart`) reads the stored
+`_registerMatrixSyncStack` (`lib/get_it_sync.dart`) composes the core with
+`_composeIsolateSyncCore` (`lib/get_it_sync_isolate.dart`), which reads the stored
 `MatrixConfig` from the keychain and the display name from device info —
 both plugins the worker cannot call — and starts the host with
 `hostMatrixStack`, those two values, the metrics flag and
@@ -440,12 +436,12 @@ step — built by the shared `_buildSyncEventProcessor` with
 debounced journal-changed relay that re-arms rows the worker parked for a
 missing base. It is registered after the host, so a reset stops the loop
 before the worker. The shared tail — outbox, onboarding, backfill, media
-repair, deep backfill — is built once over a `_SyncCore` record either way,
+repair, deep backfill — is built over the `_SyncCore` record it returns,
 and `SyncService` is the type getIt registers — its `queueControl` is the
 producer side the backfill page drives; `MatrixService` is no longer a
 registered type. That is the
-`startSyncServices()` seam the ADR names: with the flag on, no in-process
-client, coordinator or sender is ever constructed.
+`startSyncServices()` seam the ADR names: no client, coordinator or sender
+is ever constructed on the UI isolate.
 
 ## What proves it
 
@@ -460,52 +456,57 @@ client, coordinator or sender is ever constructed.
   composes the real stack in the compiled app — its own vodozemac and SDK
   database — reports it ready and answers a snapshot.
 - The docker crossing suite (`integration_test/verification_crossing_test.dart`)
-  runs twice from `integration_test/run_matrix_tests.sh`: in-process, and with
-  the second device's stack hosted in the worker (`SYNC_STACK_IN_ISOLATE`),
-  so the SAS ceremony — requests, glare hand-off, emoji confirmation — is
-  proven across the port against a real homeserver. The device helper's
-  hosted mode is the UI-isolate half of `lib/get_it_sync_isolate.dart` over
-  the test's databases. The first device stays in-process because the suite
-  invites by SDK room, which the app never does; `sync_resilience_test.dart`
-  and `matrix_service_test.dart` drive the SDK directly and stay in-process.
+  runs the second device's stack in the worker, so the SAS ceremony —
+  requests, glare hand-off, emoji confirmation — is proven across the port
+  against a real homeserver. The device helper's hosted mode is the
+  UI-isolate half of `lib/get_it_sync_isolate.dart` over the test's
+  databases. Devices a suite drives through the SDK client — the crossing
+  suite's first, which invites by SDK room as the app never does, and those
+  of `sync_resilience_test.dart` and `matrix_service_test.dart` — run the same
+  split in the test's own isolate: the producer-only stack the worker
+  composes, drained by `integration_test/helpers/portless_apply_loop.dart`,
+  the apply loop with the port collapsed.
 
 # What runs regardless of activity
 
 `UserActivityGate` (`canProcess` once a second has passed since the last
-pointer, key or scroll event) is checked by three consumers, each once before
-it starts, never during: the outbox drain pass, the inbound worker per entry,
-and each queued attachment download. Nothing in `lib/features/sync` reacts to
+pointer, key or scroll event) is checked by two consumers on the UI isolate,
+each once before it starts, never during: the outbox drain pass and the
+inbound worker per entry. Attachment downloads run in the worker, which has
+no gate: nothing there competes with the user's frames. Nothing in `lib/features/sync` reacts to
 the app being backgrounded; the only pausing tied to visibility is in the sync
 pages' own pollers.
 
-Everything else runs on the UI isolate whenever it is triggered — the work the
-isolate is for:
+Everything else runs whenever it is triggered. The heaviest of it is the work
+the isolate was built for, and runs in the worker; the rest stays on the UI
+isolate:
 
-| Work | Where it starts | Cost on the UI isolate |
-|------|-----------------|------------------------|
-| Matrix SDK `/sync` loop — response parsing, Olm/Megolm decryption | `lib/features/sync/matrix/client.dart` | High in bursts |
-| Live admission — a `jsonDecode(jsonEncode(...))` copy per event, trust check, queue insert | `queue/queue_lifecycle.dart`, `queue/queue_response_admission.dart` | Medium–high |
-| Bridge and catch-up walks — `/messages` pages, decrypt, enqueue | `queue/bridge_coordinator.dart` | High during catch-up |
-| `fromSync` fan-out — every `updateStream` listener re-queries; goal, synced-audio and project-agent dispatchers run | `lib/services/db_notification.dart` | Medium–high |
-| Live descriptor indexing, with a synchronous file stat | `queue/queue_pipeline_coordinator.dart` | Low–medium |
-| Backfill requests and sync recovery, every 2 minutes | `backfill/backfill_request_service.dart`, `backfill/sync_recovery_service.dart` | Medium |
-| Outbox enqueue writers — JSON, file, vector clock | `outbox/outbox_enqueue_writer*.dart` | Medium per message |
-| Outbox watchdog every 10 s, daily prune, media-request timers, conflict watch, queue stats | `outbox/`, `media/`, `state/`, `queue/` | Low |
+| Work | Where it starts | Runs in | Cost |
+|------|-----------------|---------|------|
+| Matrix SDK `/sync` loop — response parsing, Olm/Megolm decryption | `lib/features/sync/matrix/client.dart` | Worker | High in bursts |
+| Live admission — a `jsonDecode(jsonEncode(...))` copy per event, trust check, queue insert | `queue/queue_lifecycle.dart`, `queue/queue_response_admission.dart` | Worker | Medium–high |
+| Bridge and catch-up walks — `/messages` pages, decrypt, enqueue | `queue/bridge_coordinator.dart` | Worker | High during catch-up |
+| Live descriptor indexing, with a synchronous file stat | `queue/queue_pipeline_coordinator.dart` | Worker | Low–medium |
+| `fromSync` fan-out — every `updateStream` listener re-queries; goal, synced-audio and project-agent dispatchers run | `lib/services/db_notification.dart` | UI | Medium–high |
+| Backfill requests and sync recovery, every 2 minutes | `backfill/backfill_request_service.dart`, `backfill/sync_recovery_service.dart` | UI | Medium |
+| Outbox enqueue writers — JSON, file, vector clock | `outbox/outbox_enqueue_writer*.dart` | UI | Medium per message |
+| Outbox watchdog every 10 s, daily prune, media-request timers, conflict watch, queue stats | `outbox/`, `media/`, `state/`, `queue/` | UI | Low |
 
-`JournalEntity.fromJson` also always runs on the UI isolate inside the gated
+`JournalEntity.fromJson` always runs on the UI isolate inside the gated
 apply; only payloads of 4 KB and more, gzip and large file decryption are
-already sent to one-off isolates.
+sent to one-off isolates.
 
 # Measuring it
 
-`SyncCostMeter` (`lib/features/sync/instrumentation/`) times the work above
-before any of it moves. One instance is built with the sync stack and threaded
-into the code it times; code built without one — most tests — gets an inert
-meter that only emits timeline spans.
+`SyncCostMeter` (`lib/features/sync/instrumentation/`) times the work above.
+Each isolate builds one and threads it into the code it times: the worker's
+covers the SDK, admission, the live path and bridge walks; the UI isolate's
+covers the apply step, backfill and the recovery pass. Code built without
+one — most tests — gets an inert meter that only emits timeline spans.
 
 | Section | What one run is | Hooked in |
 |---------|-----------------|-----------|
-| `sdk` | The Matrix SDK handling one `/sync` response, from its `processing` status to `finished` or `error`. The response's JSON decode comes before `processing` and is not in it | `observeSdkSync(client.onSyncStatus.stream)`, wired in `lib/get_it_sync.dart` |
+| `sdk` | The Matrix SDK handling one `/sync` response, from its `processing` status to `finished` or `error`. The response's JSON decode comes before `processing` and is not in it | `observeSdkSync(client.onSyncStatus.stream)`, wired in `lib/features/sync/isolate/sync_isolate_stack.dart` |
 | `copy` | The synchronous deep copy of a live response's events | `queue/queue_response_admission.dart` |
 | `admit` | Admitting one live response: decrypt, enqueue | `queue/queue_response_admission.dart` |
 | `live` | One live timeline event | `queue/queue_pipeline_coordinator.dart` |
@@ -597,18 +598,20 @@ paths, credentials, connectivity — the host passes in. Its log lines come back
 as `SyncIsolateLog` events and are written to the sync log under the
 `isolate` sub-domain.
 
-# The flag
+# Registration
 
-`use_isolate_sync` is seeded off, sits in the Advanced group of the Config
-Flags page, and is hidden in guest worlds with the other sync-only flags. It
-is read once, by `_registerMatrixSyncStack` in `lib/get_it_sync.dart`, which
-picks the composition: toggling it takes effect at the next start. Off,
-nothing in this concept is constructed. On, the host is given the documents
-and temporary directories, the stored credentials, the display name and the
-host services, the worker hosts the stack ([startup](#startup)), and the
-tables it reports are bridged into the UI isolate's `SyncDatabase`. Startup
-never waits on the spawn, and a worker that cannot start is logged and
-retried by the host, never thrown into startup.
+`registerSyncIsolate` (`lib/features/sync/isolate/sync_isolate_startup.dart`)
+registers the host in getIt for every real profile's sync stack — guest worlds
+never reach it — gives it the documents and temporary directories, the stored
+credentials, the display name and the host services, and bridges the tables it
+reports into the UI isolate's `SyncDatabase`; the worker hosts the stack
+([startup](#startup)). Startup never waits on the spawn, and a worker that
+cannot start is logged and retried by the host, never thrown into startup.
+
+There is no off switch. The `use_isolate_sync` flag that once chose between
+this and an in-process composition is retired: `retiredConfigFlags` in
+`lib/database/journal_db/config_flags.dart` deletes its row from older
+installs.
 
 # Tests
 
@@ -620,9 +623,10 @@ retried by the host, never thrown into startup.
   drains rows the worker leases and settles, an unacknowledged lease stays
   leased, and a settlement the database refuses comes back as a failure with
   the rows still leased.
-- `test/features/sync/queue/inbound_queue_settlement_test.dart` and
-  `inbound_queue_gateway_test.dart` pin the rule book and the in-process
-  owner; the worker tests drive the ladders through it.
-- `integration_test/sync_isolate_test.dart` runs the flag-to-worker path in
-  the app build, first in `integration_test/run_matrix_tests.sh`, with and
+- `test/features/sync/queue/inbound_queue_settlement_test.dart` pins the
+  rule book; the worker tests drive the ladders through it.
+  `test/features/sync/queue/local_inbound_queue_gateway.dart` is the queue's
+  owner without the port, for the inbound worker and adapter tests.
+- `integration_test/sync_isolate_test.dart` runs the startup-to-worker path
+  in the app build, first in `integration_test/run_matrix_tests.sh`, with and
   without the hosted stack.

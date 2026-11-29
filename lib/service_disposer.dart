@@ -116,9 +116,8 @@ class ServiceDisposer {
       'OutboxService',
     );
 
-    // 3. Dispose the sync service: in-process it owns the sync engine, its
-    // streams and the FFI database; the isolate proxy its subscriptions, and
-    // the worker goes with the host when getIt resets.
+    // 3. Dispose the sync service: the isolate proxy and its
+    // subscriptions; the worker goes with the host when getIt resets.
     await _disposeAsyncSafely<SyncService>(
       (s) => s.dispose(),
       'MatrixService',

@@ -29,11 +29,10 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:matrix/matrix.dart' show Client, MatrixException;
 import 'package:meta/meta.dart';
 
-/// The Matrix stack inside the sync isolate (ADR 0142, step 4b): the same
-/// `MatrixService` the UI isolate ran in-process, composed over the worker's
-/// own `sync.sqlite` connection and the host-answered stores, answering the
-/// `SyncService` commands and reporting what the UI used to read off the
-/// client as events.
+/// The Matrix stack inside the sync isolate (ADR 0142): `MatrixService`
+/// composed over the worker's own `sync.sqlite` connection and the
+/// host-answered stores, answering the `SyncService` commands and
+/// reporting what the UI needs from the client as events.
 ///
 /// [compose] builds the production stack; the constructor takes the pieces,
 /// so a test drives the command handling against doubles without a client.
@@ -241,8 +240,7 @@ class SyncIsolateStack {
 
   /// Whether the UI isolate may lease: only once the pipeline has started
   /// and pruned what an earlier room left in the queue. Before that a row
-  /// from a room this device has left could be applied, which in-process
-  /// the coordinator prevents by starting its apply worker last.
+  /// from a room this device has left could be applied.
   bool get acceptsLeases => service.queueCoordinator.isRunning;
   final _subscriptions = <StreamSubscription<Object?>>[];
 
