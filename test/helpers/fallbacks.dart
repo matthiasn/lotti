@@ -60,6 +60,7 @@ import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/history/domain/history_entry.dart';
 import 'package:lotti/features/recent_searches/domain/recent_search.dart';
 import 'package:lotti/features/sync/deep_backfill/deep_backfill_store.dart';
+import 'package:lotti/features/sync/isolate/sync_isolate_protocol.dart';
 import 'package:lotti/features/sync/subscription/sync_subscription_api.dart';
 import 'package:lotti/services/logging_domains.dart';
 import 'package:mocktail/mocktail.dart';
@@ -324,6 +325,7 @@ class FallbackDeepBackfillStore extends DeepBackfillStore {
 /// `registerFallbackValue()` calls across test files. Safe to call multiple
 /// times — mocktail deduplicates internally.
 void registerAllFallbackValues() {
+  registerFallbackValue(const SyncIsolateGetSnapshot());
   registerFallbackValue(
     const HistoryTarget(
       kind: HistoryEntityKind.task,

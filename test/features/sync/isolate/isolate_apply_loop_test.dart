@@ -172,16 +172,19 @@ void main() {
         ),
       ).thenReturn(null);
       tempDir = await Directory.systemTemp.createTemp('isolate_apply_loop');
+      addTearDown(() => tempDir.delete(recursive: true));
       syncDb = SyncDatabase(
         background: false,
         documentsDirectoryProvider: () async => tempDir,
         tempDirectoryProvider: () async => tempDir,
       );
+      addTearDown(syncDb.close);
       localQueue = InboundQueue(
         trust: AdmittingSyncEventTrust(),
         db: syncDb,
         logging: logging,
       );
+      addTearDown(localQueue.dispose);
       realHost = SyncIsolateHost(
         logger: logging,
         config: SyncIsolateConfig(
@@ -189,6 +192,7 @@ void main() {
           temporaryPath: tempDir.path,
         ),
       );
+      addTearDown(realHost.dispose);
       final running = realHost.states.firstWhere(
         (state) => state == SyncIsolateState.running,
       );
@@ -196,6 +200,7 @@ void main() {
       await running;
 
       journal = JournalDb(inMemoryDatabase: true);
+      addTearDown(journal.close);
       final settings = MockSettingsDb();
       when(
         () => settings.saveSettingsItem(any(), any()),
@@ -228,15 +233,7 @@ void main() {
         service: service,
         updateNotifications: notifications,
       );
-    });
-
-    tearDown(() async {
-      await loop.dispose();
-      await realHost.dispose();
-      await localQueue.dispose();
-      await syncDb.close();
-      await journal.close();
-      await tempDir.delete(recursive: true);
+      addTearDown(loop.dispose);
     });
 
     Future<void> receive(SyncMessage message) {
