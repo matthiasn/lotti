@@ -106,6 +106,7 @@ void main() {
     WidgetTester tester, {
     AudioRecorderState? state,
     ValueNotifier<bool>? shown,
+    ValueNotifier<String>? route,
   }) async {
     // Made inside the test's fake-async zone, so its completion is pumped.
     take = Completer<String?>();
@@ -114,8 +115,8 @@ void main() {
     addTearDown(tester.view.reset);
     // The person's page is the one on screen, so the bar is their home.
     final nav = MockNavService();
-    final active = ValueNotifier<String>('/people/pip');
-    addTearDown(active.dispose);
+    final active = route ?? ValueNotifier<String>('/people/pip');
+    if (route == null) addTearDown(active.dispose);
     when(() => nav.activeRoute).thenAnswer((_) => active.value);
     when(() => nav.activeRouteChanges).thenReturn(active);
     await tester.pumpWidget(
@@ -258,6 +259,31 @@ void main() {
     ).called(1);
     expect(marked(), {'audio-2': 'pip'});
     expect(transcription.transcribeCalls, ['audio-2']);
+  });
+
+  testWidgets('a take that ends while another tab is on screen opens no '
+      'sheet over it: it lands on the timeline, marked for the sort', (
+    tester,
+  ) async {
+    final route = ValueNotifier('/people/pip');
+    addTearDown(route.dispose);
+    await pumpBar(tester, route: route);
+    await tester.tap(find.byKey(RelationshipActionBar.micKey));
+    await tester.pump();
+    // The shell keeps the person page mounted under the Tasks tab.
+    route.value = '/tasks';
+
+    take.complete('audio-3');
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.byType(RelationshipActionBar), findsOneWidget);
+    expect(find.byType(PersonCaptureFlowView), findsNothing);
+    verify(
+      () => timeline.addToTimeline(personId: 'pip', entryId: 'audio-3'),
+    ).called(1);
+    expect(marked(), {'audio-3': 'pip'});
   });
 
   testWidgets('a take that fails to start is logged, never thrown at the '

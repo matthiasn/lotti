@@ -13,6 +13,7 @@ import 'package:lotti/features/relationships/ui/widgets/person_capture_sheet.dar
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -27,9 +28,10 @@ import 'package:material_ui/material_ui.dart';
 ///   ([ActionBarRecording]) — beside the **+** when the bar has the room,
 ///   under it when not. Once the take is saved, wherever it was stopped, the
 ///   *Speak about …* sheet opens on it ([showPersonCaptureSheet]) to put it
-///   on the timeline, hear its words and sort them for review. A page left
-///   before then still puts the take on the timeline and starts its words;
-///   the page offers the sort when it is back.
+///   on the timeline, hear its words and sort them for review — while this
+///   page is the one on screen. A take that ends with the user elsewhere
+///   still goes on the timeline and starts its words; the page offers the
+///   sort when they are back.
 /// * **+** — the create menu ([onAdd]): a note, a task, photos, a typed
 ///   check-in, a meeting. Its own glyph, never a second `⋯`: the hero's `⋯`
 ///   already means "manage this person".
@@ -66,6 +68,7 @@ class RelationshipActionBar extends ConsumerStatefulWidget {
 
 class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
   String get _id => widget.person.meta.id;
+  String get _route => '/people/$_id';
 
   Future<void> _record() async {
     // The app's providers outlive this bar: a take that ends after the page
@@ -97,7 +100,14 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
           transcriptionHandledByCaller: true,
         );
     if (audioId == null) return;
-    if (mounted) {
+    // On screen, not merely mounted: the shell keeps other tabs' pages
+    // mounted, and a take stopped from the strip there must not open a sheet
+    // over whatever the user moved on to.
+    final here = isSameRecordingRoute(
+      container.read(navServiceProvider).activeRoute,
+      _route,
+    );
+    if (mounted && here) {
       await showPersonCaptureSheet(
         context: context,
         person: person,
@@ -105,7 +115,7 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
       );
       return;
     }
-    // Left before the take ended: it still lands on the timeline, marked for
+    // Away when the take ended: it still lands on the timeline, marked for
     // the sort the page offers, with its words on their way.
     final logger = container.read(domainLoggerProvider);
     final placed = await placePersonCapture(
@@ -149,7 +159,7 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
         ),
         child: ActionBarRecording(
           linkedId: _id,
-          route: '/people/$_id',
+          route: _route,
           mic: GlassRecordButton(
             key: RelationshipActionBar.micKey,
             linkedId: _id,
