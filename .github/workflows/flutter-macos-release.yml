@@ -18,10 +18,9 @@ concurrency:
 jobs:
   build-macos:
     name: Build macOS
-    # macos-26: GA since 2026-02-26, ships Xcode 26.x + macOS 26 SDK.
-    # Required because connectivity_plus references NWPath.isUltraConstrained,
-    # which only exists in the macOS 26 SDK.
-    runs-on: macos-26
+    # xcode-27 (Xcode 27 / macOS 27 SDK), aligned with the TestFlight lanes.
+    # connectivity_plus needs at least the macOS 26 SDK (NWPath.isUltraConstrained).
+    runs-on: xcode-27
     timeout-minutes: 90
     env:
       KEYCHAIN_NAME: build.keychain-db
@@ -34,6 +33,15 @@ jobs:
         run: echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Select Xcode 27 + check macOS SDK
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          sdk="$(xcrun --sdk macosx --show-sdk-version)"
+          if [ "${sdk%%.*}" -lt 27 ]; then
+            echo "::error::macOS SDK $sdk is below 27; builds must match the iOS lane's Xcode 27"
+            exit 1
+          fi
 
       - name: Show Xcode + SDK versions
         run: |
