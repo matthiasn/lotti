@@ -4,6 +4,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.115]
+
+### Added
+
+- **Task and project agents can look things up in their own history.** On a
+  long-running task or project an agent works from a short summary of
+  everything but the recent entries. When that summary is too brief — an
+  earlier decision, a number, the reason behind something — the agent can now
+  search the full history, by words or by date, instead of guessing.
+
+### Changed
+
+- **A project records the way a task does.** Its action bar has the same
+  round mic, and while you record it turns into the recording row with the
+  level, the time, pause and Stop — beside the buttons on a wide window,
+  under them on a phone.
+- **On a wide window the recording controls share the action bar's line.**
+  On tasks, events and entries they sit beside the buttons, at most a
+  phone's width, and wrap underneath only when there is no room.
+
+### Fixed
+
+- **An event's page records the way a task's page does.** The mic turns into
+  a recording row in the action bar — the live level, the time, pause and
+  Stop — on phones and on desktop alike.
+- **Back from a photo opened on an event's timeline returns to the event.**
+  It used to land in the Logbook, and reopening the app on that photo sent
+  Back to the events overview.
+- **An event with a cover no longer shows "Set cover" on its header.** Change
+  the cover from the menu.
+- **Agents on long-running projects and tasks could lose their older
+  history.** An agent keeps one running summary of everything older than its
+  recent entries. On a busy project that summary could come back cut short or
+  nearly empty and was kept anyway, so decisions made earlier dropped out of
+  what the agent knew; on Mistral Large 4 it often could not be written at
+  all. A summary that comes back cut or collapsed is now set aside and
+  written again later, and the agent has more room to write it.
+
 ## [1.1.114]
 
 ### Changed
