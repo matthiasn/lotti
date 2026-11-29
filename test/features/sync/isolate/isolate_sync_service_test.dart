@@ -20,6 +20,7 @@ import 'package:lotti/features/sync/models/sync_login_state.dart';
 import 'package:lotti/features/sync/models/sync_verification.dart';
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/services/logging_domains.dart';
+import 'package:matrix/matrix.dart' show MatrixException;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
@@ -650,6 +651,34 @@ void main() {
               'path',
               '/images/a.jpg',
             ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'a homeserver error is rethrown as MatrixException with its errcode, '
+      'so purged media is recognised as gone',
+      () async {
+        hostThrows(
+          const SyncIsolateFailure(
+            SyncIsolateErrorCode.failed,
+            'SyncIsolateDownloadAttachment: not found',
+            thrown: SyncIsolateThrown.matrix,
+            detail: 'M_NOT_FOUND',
+          ),
+        );
+
+        await expectLater(
+          service.command(const SyncIsolateGetRoom()),
+          throwsA(
+            isA<MatrixException>()
+                .having((e) => e.errcode, 'errcode', 'M_NOT_FOUND')
+                .having(
+                  (e) => e.errorMessage,
+                  'errorMessage',
+                  'SyncIsolateDownloadAttachment: not found',
+                ),
           ),
         );
       },

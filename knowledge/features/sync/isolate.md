@@ -405,6 +405,18 @@ attachment's bytes — replacing `TrustedDescriptorRecovery` /
 `MatrixAttachmentFetcher` when the flag is on; the processor is built the
 same way either side of the flag.
 
+A failure crosses the port as a `SyncIsolateFailure`, and
+`IsolateSyncService.command` rethrows the exception types a caller decides
+on as themselves: `SyncMessageTooLargeException`,
+`SyncReauthRequiredException`, `FileSystemException` with its path (so a
+pending attachment is still recognised), `StateError`, and `MatrixException`
+with its `errcode` (so media the homeserver reports `M_NOT_FOUND` is skipped,
+not fetched again for a day). Anything else — a timeout, a worker that
+exited — stays a `SyncIsolateFailure`, which the descriptor fetch and
+recovery turn into a retry and the apply stage retries too. A new exception
+type the apply step acts on has to be added to `SyncIsolateStack.failureFor`
+and the rethrow, or it reaches the UI isolate as a different error.
+
 ## Startup
 
 `_registerMatrixSyncStack` (`lib/get_it_sync.dart`) splits at the flag.

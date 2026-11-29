@@ -22,6 +22,7 @@ import 'package:lotti/features/sync/queue/sync_queue_control.dart';
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/secure_storage.dart';
+import 'package:matrix/matrix.dart' show MatrixException;
 
 /// `SyncService` answered from the sync isolate (ADR 0142, step 4b): every
 /// call is a command to the worker that hosts the Matrix stack, every stream
@@ -283,6 +284,11 @@ class IsolateSyncService implements SyncService {
         throw FileSystemException(failure.message, detail);
       case SyncIsolateThrown.state:
         throw StateError(failure.message);
+      case SyncIsolateThrown.matrix:
+        throw MatrixException.fromJson({
+          'errcode': ?detail,
+          'error': failure.message,
+        });
       case SyncIsolateThrown.none:
         throw failure;
     }
