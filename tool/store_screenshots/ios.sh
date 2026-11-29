@@ -53,7 +53,22 @@ SCRIPT_DIR=$(dirname "$0")
 
 # shellcheck source=tool/store_screenshots/ios_simulator_lib.sh
 source "$SCRIPT_DIR/ios_simulator_lib.sh"
-trap release_simulators EXIT
+
+# The drive and its watchdog run in process groups of their own, which a
+# Ctrl-C at the terminal does not reach: an exit, of any kind, ends them
+# before the simulators are released.
+drive_pid=
+watchdog_pid=
+cleanup() {
+  local pid
+  for pid in "$drive_pid" "$watchdog_pid"; do
+    [ -n "$pid" ] || continue
+    kill -TERM -- "-$pid" >/dev/null 2>&1 || true
+    wait "$pid" 2>/dev/null || true
+  done
+  release_simulators
+}
+trap cleanup EXIT
 
 IFS=';' read -r -a device_names <<<"$DEVICES"
 
@@ -99,17 +114,19 @@ drive_once() {
 # drive_once, killed together with everything it started (flutter, simctl,
 # the log reader) once it outlives DRIVE_TIMEOUT. Returns 124 on a timeout.
 drive_bounded() {
-  local pid watchdog flag status=0
+  local flag status=0
   flag=$(mktemp -u)
   set -m # each background job gets its own process group, so one kill reaches all
   drive_once "$@" &
-  pid=$!
+  drive_pid=$!
   # Quiet: an orphan holding the step's stdout would keep the CI step open.
-  (sleep "$DRIVE_TIMEOUT" && touch "$flag" && kill -TERM -- "-$pid") >/dev/null 2>&1 &
-  watchdog=$!
+  (sleep "$DRIVE_TIMEOUT" && touch "$flag" && kill -TERM -- "-$drive_pid") >/dev/null 2>&1 &
+  watchdog_pid=$!
   set +m
-  wait "$pid" || status=$?
-  kill -- "-$watchdog" >/dev/null 2>&1 || true
+  wait "$drive_pid" || status=$?
+  kill -- "-$watchdog_pid" >/dev/null 2>&1 || true
+  drive_pid=
+  watchdog_pid=
   if [ -e "$flag" ]; then
     rm -f "$flag"
     return 124
