@@ -1089,11 +1089,12 @@ temperature 0:
 - FACTS names the digest months the wake has no room for,
   `observationDigestsNotShown`, and how far back the check-ins go,
   `userVoice.history` (#5189, #5185). `buildJournalFacts` now passes the
-  history line as the workflow does.
+  history line as the workflow does, counting the older entries a scenario's
+  recall holds (`earlierCheckIns`) as production counts every live check-in.
 
 | Scenario | Samples | Passed | What the model did |
 | --- | ---: | ---: | --- |
-| `journal_recall_older_entry` (before the history line) | 3 | 3 | one search each, `from 2026-03-01 to 2026-03-31` |
+| `journal_recall_older_entry` | 3 + 3 | 6 | one search each, `from 2026-03-01 to 2026-03-31` — three samples before the history line, three with it spanning the March entry |
 | `journal_recall_older_notes` (new) | 3 | 3 | searched `2025-12-01`–`2026-02-28` and answered from the February digest; one sample tried the keyword `evening` first |
 | The other six journal scenarios, history line in FACTS | 1 each | 6 | — |
 
