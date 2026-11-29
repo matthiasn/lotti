@@ -6442,10 +6442,6 @@ void main() {
         late MockEvent descriptorEvent;
         late MockRoom indexRoom;
 
-        setUpAll(() {
-          registerFallbackValue(const SyncIsolateGetSnapshot());
-        });
-
         setUp(() {
           attachmentIndex = RecordedAttachmentStack(logging: loggingService);
           indexRoom = MockRoom();
