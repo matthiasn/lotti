@@ -58,6 +58,14 @@ typedef GoalObservationFact = ({
 /// it stands for, and the digest.
 typedef GoalObservationDigestFact = ({String month, int notes, String text});
 
+/// The month digests one wake reads: those `shown` within its budget, newest
+/// first, and the `monthsNotShown` (`YYYY-MM`, newest first) it has no room
+/// for — reachable by recall alone (ADR 0169).
+typedef GoalObservationDigestSelection = ({
+  List<GoalObservationDigestFact> shown,
+  List<String> monthsNotShown,
+});
+
 /// Renders the deterministic FACTS block for one Phase B wake.
 ///
 /// The output shape is EXACTLY the one the eval fixtures validated
@@ -79,6 +87,7 @@ class GoalFactsRenderer {
     required DateTime evaluationReference,
     List<GoalObservationFact> observations = const [],
     List<GoalObservationDigestFact> observationDigests = const [],
+    List<String> observationDigestMonthsNotShown = const [],
     List<String> unansweredUserMessages = const [],
     List<Map<String, Object>> recentDialogue = const [],
     List<Map<String, Object?>> userVoice = const [],
@@ -291,6 +300,14 @@ class GoalFactsRenderer {
               'text': digest.text,
             },
         ],
+      // The index of the months above the budget: without it the agent
+      // cannot know there is anything older to recall.
+      if (observationDigestMonthsNotShown.isNotEmpty)
+        'observationDigestsNotShown': {
+          'months': observationDigestMonthsNotShown.length,
+          'firstMonth': observationDigestMonthsNotShown.last,
+          'lastMonth': observationDigestMonthsNotShown.first,
+        },
       // What the USER said, compacted — never their raw transcripts. Named to
       // make the distinction unmistakable: `observations` are the agent's own
       // notes, this is the person talking.

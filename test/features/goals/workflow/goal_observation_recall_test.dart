@@ -135,6 +135,7 @@ void main() {
         'Note 2.',
       ]);
       expect(memory.digests, isEmpty);
+      expect(memory.digestMonthsNotShown, isEmpty);
     });
 
     test('a digester gets the wider window and what is shown verbatim, and '
@@ -150,7 +151,7 @@ void main() {
         digester: (recalled, shownVerbatim) async {
           window = recalled;
           verbatim = shownVerbatim;
-          return [digest];
+          return (shown: [digest], monthsNotShown: ['2026-01', '2025-12']);
         },
       );
 
@@ -163,6 +164,7 @@ void main() {
       expect(memory.recent, hasLength(goalObservationLookback + 1));
       expect(memory.recent.last.critical, isTrue);
       expect(memory.digests, [digest]);
+      expect(memory.digestMonthsNotShown, ['2026-01', '2025-12']);
     });
   });
 }
