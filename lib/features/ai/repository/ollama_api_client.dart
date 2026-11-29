@@ -343,6 +343,24 @@ class OllamaApiClient {
             yield _contentChunk('</think>');
           }
           if (json['done'] == true) {
+            // Ollama names why it stopped; `length` is its token limit
+            // (`num_predict`), which a caller storing the text as a whole
+            // must be able to tell from an ending.
+            if (json['done_reason'] == 'length') {
+              final finishNow = DateTime.now();
+              yield CreateChatCompletionStreamResponse(
+                id: '$ollamaResponseIdPrefix${finishNow.microsecondsSinceEpoch}',
+                choices: const [
+                  ChatCompletionStreamResponseChoice(
+                    delta: ChatCompletionStreamResponseDelta(),
+                    index: 0,
+                    finishReason: ChatCompletionFinishReason.length,
+                  ),
+                ],
+                object: 'chat.completion.chunk',
+                created: finishNow.millisecondsSinceEpoch ~/ 1000,
+              );
+            }
             _domainLogger.log(
               LogDomain.ai,
               'Ollama done response: prompt_eval_count='

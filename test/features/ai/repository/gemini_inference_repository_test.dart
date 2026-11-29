@@ -785,6 +785,63 @@ void main() {
       expect(usageEvent.usage!.completionTokensDetails?.reasoningTokens, 10);
     });
 
+    test('a candidate stopped at the output-token limit ends the stream '
+        'with a length finish; one that ran to its end does not', () async {
+      final provider = AiConfigInferenceProvider(
+        id: 'prov',
+        baseUrl: 'https://generativelanguage.googleapis.com',
+        apiKey: 'k',
+        name: 'Gemini',
+        createdAt: DateTime(2024),
+        inferenceProviderType: InferenceProviderType.gemini,
+      );
+      Future<List<ChatCompletionFinishReason?>> finishes(
+        String finishReason,
+      ) async {
+        final repo = GeminiInferenceRepository(
+          domainLogger: MockDomainLogger(),
+          httpClient: FakeStreamClient(200, [
+            jsonEncode({
+              'candidates': [
+                {
+                  'content': {
+                    'parts': [
+                      {'text': 'The colony moved to the nor'},
+                    ],
+                  },
+                  'finishReason': finishReason,
+                },
+              ],
+            }),
+          ]),
+        );
+        final events = await repo
+            .generateText(
+              prompt: 'p',
+              model: 'gemini-2.5-pro',
+              temperature: 0.5,
+              thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 1),
+              provider: provider,
+            )
+            .toList();
+        expect(
+          events.first.choices!.first.delta!.content,
+          'The colony moved to the nor',
+        );
+        return [
+          for (final event in events)
+            if (event.choices?.firstOrNull case final choice?)
+              choice.finishReason,
+        ];
+      }
+
+      expect(await finishes('MAX_TOKENS'), [
+        null,
+        ChatCompletionFinishReason.length,
+      ]);
+      expect(await finishes('STOP'), [null]);
+    });
+
     test('parses usageMetadata and emits in final chunk', () async {
       final responseWithUsage = jsonEncode({
         'candidates': [

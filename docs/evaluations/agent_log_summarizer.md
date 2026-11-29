@@ -60,6 +60,9 @@ The guards, with the cap put back to 2,048:
 | Mistral Large 4 | The fourth fold refused as cut off |
 
 So both providers report the cut, and a refusal leaves the summary as it was.
+Gemini and Ollama were not run. Their adapters dropped the reason a
+completion stopped; they now report a cut the same way, held by unit tests on
+each adapter, not by a live run.
 
 ## What this does not settle
 

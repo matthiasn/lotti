@@ -23,8 +23,10 @@ if [[ -z "${AGENT_SUMMARY_EVAL_API_KEY:-}" ]]; then
   exit 2
 fi
 
-OUT_DIR="eval_artifacts/agent_summary_$(date +%Y%m%d-%H%M%S)_${MODEL//[^A-Za-z0-9._-]/_}"
-mkdir -p "$OUT_DIR"
+# mktemp, not the timestamp alone: two runs of one model started in the same
+# second — at different caps, say — must not write over each other.
+mkdir -p eval_artifacts
+OUT_DIR="$(mktemp -d "eval_artifacts/agent_summary_$(date +%Y%m%d-%H%M%S)_${MODEL//[^A-Za-z0-9._-]/_}_XXXX")"
 
 LOTTI_AGENT_SUMMARY_EVAL_LIVE=1 \
 AGENT_SUMMARY_EVAL_MODEL="$MODEL" \

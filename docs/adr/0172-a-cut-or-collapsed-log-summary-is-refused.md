@@ -32,7 +32,10 @@ whole one.
 2. **A completion the provider cut at the cap is refused.**
    `generateTextChecked` reports a finish reason of `length`; the summarizer
    throws on it. A cut summary is not a shorter summary: it is the whole of
-   the agent's older history with its end missing.
+   the agent's older history with its end missing. Every provider says so:
+   Melious and Mistral pass the provider's own finish reason through, and the
+   Gemini and Ollama adapters now turn `MAX_TOKENS` and a `done_reason` of
+   `length` into the same finish.
 3. **A summary under half of what it was given is refused.** A fold adds to
    the running summary. One that comes back at less than half the words of
    the summary it was handed has dropped history, not condensed it.

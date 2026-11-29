@@ -2541,6 +2541,62 @@ void main() {
       },
     );
 
+    test('a response Ollama stopped at its token limit ends with a length '
+        'finish; one that ran to its end does not', () async {
+      final provider = AiConfigInferenceProvider(
+        id: 'test-provider',
+        name: 'Test',
+        baseUrl: 'http://localhost:11434',
+        apiKey: '',
+        createdAt: DateTime(2026, 3, 15),
+        inferenceProviderType: InferenceProviderType.ollama,
+      );
+      Future<List<ChatCompletionFinishReason?>> finishes(
+        String doneReason,
+      ) async {
+        final mockResponse = MockStreamedResponse();
+        when(() => mockResponse.statusCode).thenReturn(200);
+        when(() => mockResponse.stream).thenAnswer(
+          (_) => http.ByteStream(
+            Stream.fromIterable([
+              utf8.encode(
+                '{"message":{"content":"The colony moved to the nor"},'
+                ' "done":false}\n',
+              ),
+              utf8.encode('{"done":true, "done_reason":"$doneReason"}\n'),
+            ]),
+          ),
+        );
+        when(
+          () => thinkingMockClient.send(any()),
+        ).thenAnswer((_) async => mockResponse);
+
+        final events = await thinkingRepo
+            .generateTextWithMessages(
+              messages: [
+                const ChatCompletionMessage.user(
+                  content: ChatCompletionUserMessageContent.string('Hi'),
+                ),
+              ],
+              model: 'gemma4:26b',
+              temperature: 0.7,
+              provider: provider,
+            )
+            .toList();
+        return [
+          for (final event in events)
+            if (event.choices?.firstOrNull case final choice?)
+              choice.finishReason,
+        ];
+      }
+
+      expect(await finishes('length'), [
+        null,
+        ChatCompletionFinishReason.length,
+      ]);
+      expect(await finishes('stop'), [null]);
+    });
+
     test(
       'closes thinking and yields content when both arrive in one chunk',
       () async {

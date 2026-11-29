@@ -343,6 +343,13 @@ void main() {
       stdout.writeln('[summary-eval] $path');
 
       expect(rows, hasLength(folds));
+      // A run in which every fold was refused wrote no summary at all: that
+      // is a failed run, not a result.
+      expect(
+        rows.where((row) => !row.containsKey('refused')),
+        isNotEmpty,
+        reason: 'no fold was summarised',
+      );
     },
     timeout: const Timeout(Duration(minutes: 45)),
     skip: Platform.environment['LOTTI_AGENT_SUMMARY_EVAL_LIVE'] == '1'
