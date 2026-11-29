@@ -1,3 +1,4 @@
+import 'package:beamer/beamer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/get_it.dart';
@@ -184,6 +185,39 @@ void main() {
       await tester.pump();
 
       verify(mockNavService.beamBack).called(1);
+    });
+
+    // After a restart the tab's history holds only its root and the page, so
+    // a beam back would skip the page's parent; a pop lets Beamer go to the
+    // target the page names.
+    testWidgets('a Beamer page with its own back target pops instead of '
+        'beaming back', (tester) async {
+      final mockNavService = MockNavService();
+      getIt.registerSingleton<NavService>(mockNavService);
+      final removed = <Page<Object?>>[];
+
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          Navigator(
+            pages: const [
+              MaterialPage<void>(child: Text('event')),
+              BeamPage(
+                key: ValueKey('entry'),
+                popToNamed: '/events/event-1',
+                child: Scaffold(body: BackWidget()),
+              ),
+            ],
+            onDidRemovePage: removed.add,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(IconButton));
+      await tester.pumpAndSettle();
+
+      expect(removed.map((page) => page.key), [const ValueKey('entry')]);
+      verifyNever(mockNavService.beamBack);
     });
 
     testWidgets('tapping calls onPressed override instead of NavService', (

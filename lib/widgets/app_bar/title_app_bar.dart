@@ -1,3 +1,4 @@
+import 'package:beamer/beamer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -76,6 +77,15 @@ bool isPushedPage(BuildContext context) {
   return route is PageRoute && route.settings is! Page && !route.isFirst;
 }
 
+/// Whether the page around [context] is a Beamer page that names its own
+/// back target ([BeamPage.popToNamed]) — an entry opened from an event goes
+/// back to that event. A pop lets Beamer go there even when the tab's history
+/// does not hold it, as after a restart restores only the root and the page.
+bool popsToNamedTarget(BuildContext context) {
+  final settings = ModalRoute.of(context)?.settings;
+  return settings is BeamPage && settings.popToNamed != null;
+}
+
 class BackWidget extends ConsumerWidget {
   const BackWidget({
     super.key,
@@ -84,8 +94,9 @@ class BackWidget extends ConsumerWidget {
   });
 
   /// Optional override for the back action. Defaults to a pop for a pushed
-  /// page ([isPushedPage]) and to `NavService.beamBack()` for one Beamer
-  /// placed.
+  /// page ([isPushedPage]) or a Beamer page with its own back target
+  /// ([popsToNamedTarget]), and to `NavService.beamBack()` for any other
+  /// page Beamer placed.
   final VoidCallback? onPressed;
 
   /// Whether the arrow responds. A page holds it off while a write it must
@@ -98,6 +109,8 @@ class BackWidget extends ConsumerWidget {
         ? onPressed ??
               (isPushedPage(context)
                   ? () => Navigator.of(context).pop()
+                  : popsToNamedTarget(context)
+                  ? () => Navigator.of(context).maybePop()
                   : () => ref.read(navServiceProvider).beamBack())
         : null;
     final tooltip = MaterialLocalizations.of(context).backButtonTooltip;
