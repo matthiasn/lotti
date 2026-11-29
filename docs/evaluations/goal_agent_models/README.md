@@ -1111,6 +1111,36 @@ behaviour the index line exists for, at n = 3 on one model.
 Not measured: other models, and a goal old enough that the months not shown
 span more than one recall's budget.
 
+## The month digest checked against the person's words — 2026-11-29
+
+ADR 0170: the digest of a month of the agent's notes is written against that
+month's check-ins. One month, five notes — two contradicted by what the
+person said, one repeating a wrong one, one supported, one their words do
+not touch — and four check-ins, one about something no note mentions.
+Through the production `GoalObservationDigestService`, `glm-5.3`, substance
+weight, three samples each way
+(`test/features/goals/service/goal_observation_digest_eval_live_test.dart`):
+
+| Arm | Wrong claims corrected | Correct notes kept | Added from evidence |
+| --- | ---: | ---: | ---: |
+| Notes alone (before) | 0 of 6 | 6 of 6 | 0 of 3 |
+| Notes and the month's words, first prompt | 6 of 6 | 6 of 6 | 3 of 3 |
+| Notes and the month's words, shipped prompt | 6 of 6 | 6 of 6 | 0 of 3 |
+
+Written from the notes alone, every digest repeated both wrong claims —
+"mornings confirmed twice as their best writing time", "Partner is Pim". The
+first checking prompt corrected both in every sample but narrated the
+mistake ("my notes said mornings were best, but…") and carried the unrelated
+remark into the digest. The shipped prompt asks for the plain fact and says
+their words are kept elsewhere: three of three state evenings and the right
+name, keep both sound notes, and leave the unrelated remark out. All three
+kept "Pip (often misspelled Pim)" — the person's own complaint, not the
+note's error.
+
+Not measured: other models, a month with more check-ins than the 4,000-token
+evidence budget holds, and a rewrite from an earlier digest whose notes are
+pruned.
+
 ## Cost and latency
 
 Cost and wall-clock latency are first-class outputs, captured per case:

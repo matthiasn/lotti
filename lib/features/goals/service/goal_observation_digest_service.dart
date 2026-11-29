@@ -12,6 +12,7 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
+import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/goals/workflow/goal_facts_renderer.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -29,6 +30,15 @@ const goalObservationDigestTokenBudget = 600;
 
 /// The word limit a month's digest is written to.
 const goalObservationDigestWords = 120;
+
+/// Tokens of the person's own words one digest is checked against
+/// (ADR 0170): a month of daily check-ins, each cut to
+/// [goalObservationEvidenceEntryTokens]. A one-shot call once a month, never
+/// a wake's context.
+const goalObservationEvidenceTokenBudget = 4000;
+
+/// How much of one check-in the digest call reads.
+const goalObservationEvidenceEntryTokens = 300;
 
 /// Deterministic id of one month's digest — the month is the key, so a month
 /// digested on two devices converges on one row.
@@ -49,6 +59,7 @@ class GoalObservationDigest {
     required this.noteIds,
     required this.text,
     required this.writtenAt,
+    this.checkedCheckInIds = const [],
   });
 
   /// `YYYY-MM`, as [goalObservationMonth] names it.
@@ -61,11 +72,18 @@ class GoalObservationDigest {
   final String text;
   final DateTime writtenAt;
 
+  /// The month's check-ins the digest was checked against (ADR 0170). Empty
+  /// on a digest written before the check existed, or for a month the person
+  /// said nothing in; a check-in missing from it has the digest checked
+  /// again.
+  final List<String> checkedCheckInIds;
+
   Map<String, Object?> toContent() => {
     'month': month,
     'noteIds': noteIds,
     'text': text,
     'writtenAt': writtenAt.toUtc().toIso8601String(),
+    if (checkedCheckInIds.isNotEmpty) 'checkedCheckInIds': checkedCheckInIds,
   };
 
   static GoalObservationDigest? fromContent(Map<String, Object?> content) {
@@ -73,6 +91,7 @@ class GoalObservationDigest {
     final noteIds = content['noteIds'];
     final text = content['text'];
     final writtenAt = DateTime.tryParse(content['writtenAt'] as String? ?? '');
+    final checked = content['checkedCheckInIds'];
     if (month is! String ||
         noteIds is! List ||
         text is! String ||
@@ -85,6 +104,9 @@ class GoalObservationDigest {
       noteIds: [...noteIds.whereType<String>()],
       text: text.trim(),
       writtenAt: writtenAt,
+      checkedCheckInIds: [
+        if (checked is List) ...checked.whereType<String>(),
+      ],
     );
   }
 }
@@ -128,7 +150,7 @@ const String _contextSystemMessage =
     'the coaching; patterns across the month; commitments and whether they '
     'were kept. Drop repetition and anything that only restates progress '
     'numbers. Write plain prose within the word limit given, in the language '
-    'of the notes. Never add what the notes do not say.';
+    'of the notes. Never add what the notes do not say. $_checkedAgainst';
 
 /// For a goal whose check-ins are its substance — a journal — where what the
 /// person thinks and how it moves is the memory worth keeping.
@@ -142,7 +164,20 @@ const String _substanceSystemMessage =
     'and what gets in the way; how they took the coaching; life changes and '
     'constraints. Drop repetition. Write plain prose within the word limit '
     'given, in the language of the notes. Never add what the notes do not '
-    'say.';
+    'say. $_checkedAgainst';
+
+/// The backward look (ADR 0170): the notes are the agent's own reading and
+/// can be wrong; the person's words from the same month are the evidence.
+const String _checkedAgainst =
+    'The notes are your own reading of the person and can be wrong. When '
+    "the person's own words from that month are given, check every claim "
+    'against them. Where their words contradict a note or the earlier '
+    'digest, write what they said as the plain fact, and do not mention '
+    'the mistake or that it was corrected. Where notes repeat each other, '
+    'say it once. A claim their words neither support nor contradict '
+    'stays. Use their words only to confirm or correct what a note '
+    'claims: something they said that no note is about does not belong in '
+    'this digest, because their words are kept elsewhere.';
 
 /// Placeholder for a month whose digest is not yet written: the agent learns
 /// a stretch of its memory exists and is not yet readable.
@@ -187,8 +222,15 @@ class GoalObservationDigestService {
   /// not fit it.
   ///
   /// [recalled] is the agent's observation window, newest first; a month is
-  /// shown unless every note of it is among [shownVerbatim]. The current month
-  /// is never digested: it is still being written.
+  /// shown unless every note of it is among [shownVerbatim]. The running
+  /// month is digested as it goes (ADR 0170), on every wake that brings a
+  /// note or a check-in it has not seen — but only once it holds notes the
+  /// wake does not show verbatim: a digest nothing reads is not written.
+  ///
+  /// [checkIns] are the person's own words, every month of them. A digest is
+  /// written, and rewritten, against its month's (ADR 0170): one that has not
+  /// been checked against a check-in of its month is outdated like one that
+  /// has not seen a note.
   Future<GoalObservationDigestSelection> digests({
     required String agentId,
     required List<RecalledObservation> recalled,
@@ -198,14 +240,21 @@ class GoalObservationDigestService {
     required AiConfigInferenceProvider provider,
     required bool allowInference,
     required GoalCheckInWeight weight,
+    List<GoalCheckInSource> checkIns = const [],
     int tokenBudget = goalObservationDigestTokenBudget,
   }) async {
     try {
       final current = goalObservationMonth(clock.now());
+      final saidByMonth = <String, List<GoalCheckInSource>>{};
+      for (final checkIn in checkIns) {
+        (saidByMonth[goalObservationMonth(checkIn.recordedAt)] ??= []).add(
+          checkIn,
+        );
+      }
       final byMonth = <String, List<RecalledObservation>>{};
       for (final observation in recalled) {
         final month = goalObservationMonth(observation.at);
-        if (month.compareTo(current) >= 0) continue;
+        if (month.compareTo(current) > 0) continue;
         (byMonth[month] ??= []).add(observation);
       }
       final stored = await readGoalObservationDigests(_repository, agentId);
@@ -220,8 +269,20 @@ class GoalObservationDigestService {
         final notes = [...?byMonth[month]].reversed.toList();
         var digest = stored[month];
         final known = {...?digest?.noteIds};
-        final outdated = notes.any((note) => !known.contains(note.id));
+        final said = [...?saidByMonth[month]]
+          ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+        final checked = {...?digest?.checkedCheckInIds};
+        final outdated =
+            notes.any((note) => !known.contains(note.id)) ||
+            // shortcut: keyed on the check-in's id, so words edited after
+            // the check do not re-check; hash the text if that matters.
+            said.any((checkIn) => !checked.contains(checkIn.entryId));
+        final needed =
+            notes.isEmpty ||
+            notes.any((note) => !shownVerbatim.contains(note.id));
+        final due = month != current || needed;
         if (outdated &&
+            due &&
             allowInference &&
             written < goalObservationDigestsPerWake) {
           written++;
@@ -230,6 +291,7 @@ class GoalObservationDigestService {
                 agentId: agentId,
                 month: month,
                 notes: notes,
+                said: said,
                 earlier: digest,
                 goalStatement: goalStatement,
                 model: model,
@@ -238,9 +300,6 @@ class GoalObservationDigestService {
               ) ??
               digest;
         }
-        final needed =
-            notes.isEmpty ||
-            notes.any((note) => !shownVerbatim.contains(note.id));
         if (!needed) continue;
         final text =
             digest?.text ?? goalObservationDigestPlaceholder(notes.length);
@@ -280,6 +339,7 @@ class GoalObservationDigestService {
     required String agentId,
     required String month,
     required List<RecalledObservation> notes,
+    required List<GoalCheckInSource> said,
     required GoalObservationDigest? earlier,
     required String goalStatement,
     required String model,
@@ -292,6 +352,7 @@ class GoalObservationDigestService {
           goalStatement: goalStatement,
           month: month,
           notes: notes,
+          said: said,
           earlier: earlier?.text,
         ),
         systemMessage: goalObservationDigestSystemMessage(weight),
@@ -317,6 +378,12 @@ class GoalObservationDigestService {
         noteIds: {...?earlier?.noteIds, ...notes.map((n) => n.id)}.toList(),
         text: text,
         writtenAt: clock.now(),
+        // Every check-in of the month, the ones past the evidence budget
+        // too: the call saw as much as it is ever given.
+        checkedCheckInIds: {
+          ...?earlier?.checkedCheckInIds,
+          ...said.map((checkIn) => checkIn.entryId),
+        }.toList(),
       );
       await _persist(agentId, digest);
       return digest;
@@ -373,6 +440,7 @@ String goalObservationDigestPrompt({
   required String goalStatement,
   required String month,
   required List<RecalledObservation> notes,
+  List<GoalCheckInSource> said = const [],
   String? earlier,
 }) {
   final buffer = StringBuffer()
@@ -387,7 +455,8 @@ String goalObservationDigestPrompt({
       ..writeln()
       ..writeln(
         'Your earlier digest of this month, which may cover notes no longer '
-        'listed — keep what it says:',
+        'listed — keep what it says'
+        '${said.isEmpty ? '' : ', unless what the person said contradicts it'}:',
       )
       ..writeln(earlier);
   }
@@ -398,6 +467,33 @@ String goalObservationDigestPrompt({
         ? ' (critical)'
         : '';
     buffer.writeln('$day$mark: ${note.text}');
+  }
+  if (said.isNotEmpty) {
+    buffer
+      ..writeln()
+      ..writeln(
+        'What the person said that month, in their own words — the '
+        'evidence to check the notes against, oldest first:',
+      );
+    var spent = 0;
+    var listed = 0;
+    for (final checkIn in said) {
+      final day = checkIn.recordedAt.toLocal().toIso8601String().substring(
+        0,
+        10,
+      );
+      final line =
+          '$day: '
+          '${TextChunker.truncateToTokens(checkIn.text, goalObservationEvidenceEntryTokens)}';
+      final cost = TextChunker.estimateTokens(line);
+      if (spent + cost > goalObservationEvidenceTokenBudget) break;
+      spent += cost;
+      listed++;
+      buffer.writeln(line);
+    }
+    if (listed < said.length) {
+      buffer.writeln('(${said.length - listed} more not shown)');
+    }
   }
   return buffer.toString();
 }

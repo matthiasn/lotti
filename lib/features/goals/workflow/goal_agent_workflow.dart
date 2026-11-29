@@ -386,6 +386,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
       resolved: resolved,
       allowInference: pendingUserMessage == null,
       weight: checkInWeight,
+      checkIns: reconciled.sources,
     );
     // What the user said, compacted. Bounded by tokens rather than by count,
     // so a talkative fortnight cannot push the deterministic FACTS out of the

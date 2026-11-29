@@ -2981,6 +2981,7 @@ void main() {
     // What the wake asked of the observation digests, and what it was given.
     bool? observationInference;
     GoalCheckInWeight? observationWeight;
+    List<GoalCheckInSource>? observationCheckIns;
     const julyDigest = (
       month: '2026-07',
       notes: 6,
@@ -2992,6 +2993,7 @@ void main() {
     }) async {
       observationInference = null;
       observationWeight = null;
+      observationCheckIns = null;
       final observationDigests = MockGoalObservationDigestService();
       when(
         () => observationDigests.digests(
@@ -3003,8 +3005,11 @@ void main() {
           provider: any(named: 'provider'),
           allowInference: any(named: 'allowInference'),
           weight: any(named: 'weight'),
+          checkIns: any(named: 'checkIns'),
         ),
       ).thenAnswer((invocation) async {
+        observationCheckIns =
+            invocation.namedArguments[#checkIns] as List<GoalCheckInSource>;
         observationInference =
             invocation.namedArguments[#allowInference] as bool;
         observationWeight =
@@ -3093,6 +3098,8 @@ void main() {
       // wakes, under the goal's weight.
       expect(observationInference, isTrue);
       expect(observationWeight, GoalCheckInWeight.context);
+      // And against the person's own words, which is what checks them.
+      expect(observationCheckIns, isNotEmpty);
       expect(facts, contains('"observationDigests"'));
       expect(facts, contains(julyDigest.text));
       // And the months it has no room for, so it knows to recall them.

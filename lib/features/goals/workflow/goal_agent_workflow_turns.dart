@@ -214,6 +214,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
       ],
       chatEntryIds: chatEntryIds,
       recordedAt: [for (final source in sources) source.recordedAt],
+      sources: sources,
     );
   }
 
@@ -282,6 +283,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
     resolved,
     required bool allowInference,
     required GoalCheckInWeight weight,
+    required List<GoalCheckInSource> checkIns,
   }) {
     final digests = _checkInDigestService?.observationDigests;
     return goalObservationMemory(
@@ -298,6 +300,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
               provider: resolved.provider,
               allowInference: allowInference,
               weight: weight,
+              checkIns: checkIns,
             ),
     );
   }
@@ -485,16 +488,19 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
 }
 
 /// What `_reconcileCheckIns` hands the wake: the live summaries, which of
-/// them were distilled from chat turns rather than check-ins, and when every
-/// live check-in was recorded, summarised or not.
+/// them were distilled from chat turns rather than check-ins, when every
+/// live check-in was recorded, summarised or not, and the check-ins
+/// themselves — what the agent's month digests are checked against.
 typedef _GoalReconciledCheckIns = ({
   List<GoalCheckInSummary> summaries,
   Set<String> chatEntryIds,
   List<DateTime> recordedAt,
+  List<GoalCheckInSource> sources,
 });
 
 const _GoalReconciledCheckIns _noCheckIns = (
   summaries: [],
   chatEntryIds: {},
   recordedAt: [],
+  sources: [],
 );

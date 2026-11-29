@@ -5,6 +5,8 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/ai/service/text_chunker.dart';
+import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/goals/service/goal_checkin_digest_service.dart';
 import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
@@ -140,12 +142,20 @@ void main() {
     });
   });
 
+  GoalCheckInSource said(String id, DateTime at, [String? text]) =>
+      GoalCheckInSource(
+        entryId: id,
+        recordedAt: at,
+        text: text ?? 'Said $id.',
+      );
+
   Future<GoalObservationDigestSelection> selection(
     List<RecalledObservation> recalled, {
     Set<String> shownVerbatim = const {},
     bool allowInference = true,
     GoalCheckInWeight weight = GoalCheckInWeight.context,
     int tokenBudget = goalObservationDigestTokenBudget,
+    List<GoalCheckInSource> checkIns = const [],
   }) => withClock(
     Clock.fixed(now),
     () =>
@@ -164,6 +174,7 @@ void main() {
           allowInference: allowInference,
           weight: weight,
           tokenBudget: tokenBudget,
+          checkIns: checkIns,
         ),
   );
 
@@ -190,9 +201,10 @@ void main() {
       note('jul-1', DateTime(2026, 7, 3)),
     ];
 
-    final result = await digests(recalled);
+    final result = await digests(recalled, shownVerbatim: {'aug-1'});
 
-    // August is still being written: only July is digested.
+    // August is still running and the wake shows its one note: only July
+    // is digested.
     expect(result, [
       (month: '2026-07', notes: 2, text: 'July: the ridge, then the shelf.'),
     ]);
@@ -212,6 +224,229 @@ void main() {
     final digest = GoalObservationDigest.fromContent(payload.content)!;
     expect(digest.noteIds, ['jul-1', 'jul-2']);
     expect(digest.text, 'July: the ridge, then the shelf.');
+  });
+
+  test("a digest is written against the person's own words of that month, "
+      'oldest first, and records what it was checked against', () async {
+    scripted.add('July: evenings, not mornings.');
+
+    await selection(
+      [note('jul-1', DateTime(2026, 7, 3))],
+      checkIns: [
+        said('c-late', DateTime(2026, 7, 20), 'I only ever write at night.'),
+        said('c-june', DateTime(2026, 6, 30), 'June words.'),
+        said('c-early', DateTime(2026, 7, 2), 'Mornings never work for me.'),
+      ],
+    );
+
+    final prompt = prompts.single;
+    expect(prompt, contains('What the person said that month'));
+    expect(
+      prompt.indexOf('2026-07-02: Mornings never work for me.'),
+      lessThan(prompt.indexOf('2026-07-20: I only ever write at night.')),
+    );
+    // The notes come first; the evidence is what they are checked against.
+    expect(
+      prompt.indexOf('2026-07-03: Note jul-1.'),
+      lessThan(prompt.indexOf('What the person said that month')),
+    );
+    expect(prompt, isNot(contains('June words.')));
+    for (final weight in GoalCheckInWeight.values) {
+      expect(
+        goalObservationDigestSystemMessage(weight),
+        contains('their words contradict a note'),
+      );
+    }
+    final digest = GoalObservationDigest.fromContent(
+      written.whereType<AgentMessagePayloadEntity>().single.content,
+    )!;
+    expect(digest.checkedCheckInIds, ['c-early', 'c-late']);
+  });
+
+  test('a month nobody spoke in is digested from its notes alone', () async {
+    scripted.add('July.');
+
+    await selection(
+      [note('jul-1', DateTime(2026, 7, 3))],
+      checkIns: [said('c-june', DateTime(2026, 6, 30))],
+    );
+
+    expect(prompts.single, isNot(contains('What the person said')));
+    final content = written
+        .whereType<AgentMessagePayloadEntity>()
+        .single
+        .content;
+    expect(content.containsKey('checkedCheckInIds'), isFalse);
+    expect(
+      GoalObservationDigest.fromContent(content)!.checkedCheckInIds,
+      isEmpty,
+    );
+  });
+
+  test('a digest written before the check is checked once against its '
+      "month's words, even with its notes long pruned, and then left "
+      'alone', () async {
+    stored.add(
+      GoalObservationDigest(
+        month: '2025-11',
+        noteIds: const ['nov-1', 'nov-2'],
+        text: 'November: they prefer mornings.',
+        writtenAt: DateTime(2025, 12, 2),
+      ),
+    );
+    scripted.add('November: they write at night.');
+    final words = [said('c-nov', DateTime(2025, 11, 9), 'Night is my time.')];
+
+    final first = await selection(const [], checkIns: words);
+
+    expect(first.shown.single.text, 'November: they write at night.');
+    expect(prompts.single, contains('Month: 2025-11, 0 notes'));
+    expect(prompts.single, contains('November: they prefer mornings.'));
+    expect(
+      prompts.single,
+      contains('keep what it says, unless what the person said contradicts it'),
+    );
+    expect(prompts.single, contains('2025-11-09: Night is my time.'));
+    final rewritten = GoalObservationDigest.fromContent(
+      written.whereType<AgentMessagePayloadEntity>().single.content,
+    )!;
+    // The pruned notes stay counted; the check is recorded.
+    expect(rewritten.noteIds, ['nov-1', 'nov-2']);
+    expect(rewritten.checkedCheckInIds, ['c-nov']);
+
+    stored
+      ..clear()
+      ..add(rewritten);
+    prompts.clear();
+    final second = await selection(const [], checkIns: words);
+
+    expect(second.shown.single.text, 'November: they write at night.');
+    expect(prompts, isEmpty);
+
+    // A check-in of that month that turns up later has it checked again.
+    scripted.add('November: night, and never before nine.');
+    await selection(
+      const [],
+      checkIns: [...words, said('c-nov-late', DateTime(2025, 11, 28))],
+    );
+    expect(prompts.single, contains('2025-11-28: Said c-nov-late.'));
+  });
+
+  test('a talkative month is read within the evidence budget, each '
+      'check-in cut, and every one counts as checked', () async {
+    scripted.add('July.');
+    final long = 'word ' * 2000;
+    final checkIns = [
+      for (var day = 1; day <= 20; day++)
+        said('c-$day', DateTime(2026, 7, day), long),
+    ];
+
+    await selection([note('jul-1', DateTime(2026, 7, 3))], checkIns: checkIns);
+
+    final evidence = prompts.single.substring(
+      prompts.single.indexOf('What the person said that month'),
+    );
+    expect(
+      TextChunker.estimateTokens(evidence),
+      lessThan(goalObservationEvidenceTokenBudget + 100),
+    );
+    final listed = RegExp(
+      r'^2026-07-\d\d: word',
+      multiLine: true,
+    ).allMatches(evidence).length;
+    expect(listed, inInclusiveRange(1, 19));
+    expect(evidence, contains('(${20 - listed} more not shown)'));
+    final digest = GoalObservationDigest.fromContent(
+      written.whereType<AgentMessagePayloadEntity>().single.content,
+    )!;
+    expect(digest.checkedCheckInIds, hasLength(20));
+  });
+
+  group('the running month', () {
+    // `now` is 27 August: August is still being written.
+    final august = [
+      note('aug-2', DateTime(2026, 8, 20)),
+      note('aug-1', DateTime(2026, 8, 5)),
+    ];
+
+    test('is not digested while the wake shows all its notes', () async {
+      final result = await selection(
+        august,
+        shownVerbatim: {'aug-1', 'aug-2'},
+      );
+
+      expect(prompts, isEmpty);
+      expect(result.shown, isEmpty);
+    });
+
+    test('is digested once it holds a note the wake does not show, '
+        "against this month's words", () async {
+      scripted.add('August so far.');
+
+      final result = await selection(
+        august,
+        shownVerbatim: {'aug-2'},
+        checkIns: [said('c-aug', DateTime(2026, 8, 6))],
+      );
+
+      expect(result.shown, [
+        (month: '2026-08', notes: 2, text: 'August so far.'),
+      ]);
+      expect(prompts.single, contains('Month: 2026-08, 2 notes'));
+      expect(prompts.single, contains('2026-08-06: Said c-aug.'));
+    });
+
+    test('is checked again the same day when a new check-in or note '
+        'lands, and left alone when nothing has', () async {
+      stored.add(
+        GoalObservationDigest(
+          month: '2026-08',
+          noteIds: const ['aug-1', 'aug-2'],
+          text: 'August, this morning.',
+          writtenAt: DateTime(2026, 8, 27, 7),
+          checkedCheckInIds: const ['c-aug'],
+        ),
+      );
+      final words = [said('c-aug', DateTime(2026, 8, 6))];
+
+      final unchanged = await selection(
+        august,
+        shownVerbatim: {'aug-2'},
+        checkIns: words,
+      );
+
+      expect(prompts, isEmpty);
+      expect(unchanged.shown.single.text, 'August, this morning.');
+
+      scripted.add('August, corrected at noon.');
+      final afterCheckIn = await selection(
+        august,
+        shownVerbatim: {'aug-2'},
+        checkIns: [...words, said('c-noon', DateTime(2026, 8, 27, 11))],
+      );
+
+      expect(prompts.single, contains('August, this morning.'));
+      expect(prompts.single, contains('2026-08-27: Said c-noon.'));
+      expect(afterCheckIn.shown.single.text, 'August, corrected at noon.');
+
+      prompts.clear();
+      scripted.add('August, with the new note.');
+      final afterNote = await selection(
+        [note('aug-3', DateTime(2026, 8, 27, 11)), ...august],
+        shownVerbatim: {'aug-3'},
+        checkIns: words,
+      );
+
+      expect(prompts.single, contains('Note aug-3.'));
+      expect(afterNote.shown.single.text, 'August, with the new note.');
+    });
+
+    test('a month that has not begun is left alone', () async {
+      final result = await selection([note('sep', DateTime(2026, 9, 2))]);
+
+      expect(prompts, isEmpty);
+      expect(result.shown, isEmpty);
+    });
   });
 
   test('a journal goal digests under the substance prompt', () async {
