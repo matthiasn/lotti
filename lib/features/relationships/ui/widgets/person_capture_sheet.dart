@@ -30,11 +30,14 @@ import 'package:material_ui/material_ui.dart';
 /// person's timeline — its words, then what they sort into, for the user to
 /// review and file.
 ///
-/// With [sortAgain] it opens on a voice note already recorded — *Sort this*
-/// on its timeline row — and goes straight to sorting its words.
+/// With [recordedAudioId] it opens on a take the person page's bar just
+/// saved, and goes on from there: the timeline, the words, the sort. With
+/// [sortAgain] it opens on a voice note already recorded and heard — *Sort
+/// this* on its timeline row — and goes straight to sorting its words.
 Future<void> showPersonCaptureSheet({
   required BuildContext context,
   required RelationshipEntry person,
+  String? recordedAudioId,
   ({String audioId, String transcript})? sortAgain,
 }) async {
   final recorder = ProviderScope.containerOf(
@@ -45,13 +48,18 @@ Future<void> showPersonCaptureSheet({
     await DsActionModal.show<void>(
       context: context,
       title: context.messages.relationshipCaptureTitle(person.shortName),
-      builder: (sheetContext) =>
-          PersonCaptureFlowView(person: person, sortAgain: sortAgain),
+      builder: (sheetContext) => PersonCaptureFlowView(
+        person: person,
+        recordedAudioId: recordedAudioId,
+        sortAgain: sortAgain,
+      ),
     );
   } finally {
     // The recorder hides the recording strip while it is up; a sheet gone
     // mid-take hands the take to the strip, for it to be stopped there.
-    if (sortAgain == null) recorder.setInlineHostVisible(visible: false);
+    if (sortAgain == null && recordedAudioId == null) {
+      recorder.setInlineHostVisible(visible: false);
+    }
   }
 }
 
@@ -60,11 +68,15 @@ Future<void> showPersonCaptureSheet({
 class PersonCaptureFlowView extends ConsumerStatefulWidget {
   const PersonCaptureFlowView({
     required this.person,
+    this.recordedAudioId,
     this.sortAgain,
     super.key,
   });
 
   final RelationshipEntry person;
+
+  /// A take already saved — by the person page's bar — to go on from.
+  final String? recordedAudioId;
   final ({String audioId, String transcript})? sortAgain;
 
   @override
@@ -88,8 +100,16 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
   void initState() {
     super.initState();
     final again = widget.sortAgain;
+    final recorded = widget.recordedAudioId;
     if (again == null) {
       _phase = const PersonCaptureRecording();
+      if (recorded != null) {
+        // Recorded already: the sheet takes it from the save on, and never
+        // stands its own recorder up.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _onRecorded(recorded, Duration.zero);
+        });
+      }
     } else {
       _phase = personCaptureNext(
         PersonCaptureVoiceNote(again.audioId, PersonCaptureKept.closed),
@@ -135,28 +155,13 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
 
   Future<void> _onRecorded(String audioId, Duration _) async {
     final transcription = ref.read(checkInTranscriptionServiceProvider);
-    final timeline = ref.read(personTimelineRepositoryProvider);
-    final unsorted = ref.read(unsortedCapturesProvider.notifier);
-    // From here on the capture is a voice note on the person's timeline,
-    // whatever happens to the sheet.
-    var placed = false;
-    try {
-      placed = await timeline.addToTimeline(
-        personId: widget.person.meta.id,
-        entryId: audioId,
-      );
-      if (!placed) _log('the voice note could not be put on the timeline');
-      // Before the words and the sort, which live only in this sheet: an
-      // app closed from here on leaves the person page offering the sort.
-      if (placed) {
-        await unsorted.add(
-          audioId: audioId,
-          relationshipId: widget.person.meta.id,
-        );
-      }
-    } catch (error, stackTrace) {
-      _log(error, stackTrace);
-    }
+    final placed = await placePersonCapture(
+      timeline: ref.read(personTimelineRepositoryProvider),
+      unsorted: ref.read(unsortedCapturesProvider.notifier),
+      logger: ref.read(domainLoggerProvider),
+      personId: widget.person.meta.id,
+      audioId: audioId,
+    );
     if (!placed) {
       if (!mounted) return;
       setState(() => _notPlaced = true);
@@ -273,6 +278,11 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
       _ when failure != null => _Ending(
         text: checkInRecordingFailureCopy(messages, failure).$2,
         title: checkInRecordingFailureCopy(messages, failure).$1,
+      ),
+      // A take the bar saved is being put on the timeline.
+      PersonCaptureRecording() when widget.recordedAudioId != null => _Working(
+        key: const ValueKey('person-capture-listening'),
+        text: messages.relationshipCaptureListening,
       ),
       PersonCaptureRecording() => _Recording(
         person: widget.person,
@@ -465,5 +475,41 @@ class _Ending extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Puts a saved take about a person on their timeline and marks it for
+/// sorting ([UnsortedCaptures]) — from here on it is a voice note on the
+/// person's timeline, whatever happens to the sheet or the page, and an app
+/// closed before its review leaves the person page offering the sort.
+/// Returns whether it is on the timeline; failures are logged, never thrown.
+Future<bool> placePersonCapture({
+  required PersonTimelineRepository timeline,
+  required UnsortedCaptures unsorted,
+  required DomainLogger logger,
+  required String personId,
+  required String audioId,
+}) async {
+  void log(Object error, [StackTrace? stackTrace]) => logger.error(
+    LogDomain.general,
+    error,
+    stackTrace: stackTrace,
+    subDomain: 'PersonCaptureSheet',
+    message: 'a step of a person capture failed',
+  );
+  try {
+    final placed = await timeline.addToTimeline(
+      personId: personId,
+      entryId: audioId,
+    );
+    if (!placed) {
+      log('the voice note could not be put on the timeline');
+      return false;
+    }
+    await unsorted.add(audioId: audioId, relationshipId: personId);
+    return true;
+  } catch (error, stackTrace) {
+    log(error, stackTrace);
+    return false;
   }
 }

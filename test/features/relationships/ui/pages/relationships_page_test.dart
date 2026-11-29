@@ -855,6 +855,12 @@ void main() {
       when(
         () => navService.desktopRelationshipChatOpen,
       ).thenReturn(chatOpen);
+      // The person page's action bar asks which page is on screen for its
+      // recording row.
+      final active = ValueNotifier<String>('/people');
+      addTearDown(active.dispose);
+      when(() => navService.activeRoute).thenAnswer((_) => active.value);
+      when(() => navService.activeRouteChanges).thenReturn(active);
       final settingsDb = MockSettingsDb();
       when(
         () => settingsDb.itemsByKeys(any()),

@@ -14377,9 +14377,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get relationshipActionMessage => 'Message';
 
   @override
-  String get relationshipAddAction => 'Ajouter';
-
-  @override
   String get relationshipAddChannelButton => 'Ajouter un moyen de contact';
 
   @override
@@ -15208,9 +15205,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relationshipsPageTitle => 'Proches';
-
-  @override
-  String get relationshipSpeak => 'Parler';
 
   @override
   String relationshipsSearchNoMatch(String query) {

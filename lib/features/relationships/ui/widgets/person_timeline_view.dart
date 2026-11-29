@@ -9,6 +9,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
+import 'package:lotti/features/design_system/components/timeline/design_system_timeline_card.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
@@ -225,31 +226,46 @@ class PersonTimelineSliver extends ConsumerWidget {
           ),
         ),
       for (final (section, key) in _sectionKeys(timeline.sections)) ...[
+        // A card per section, drawn a slice per slot: the list builds its
+        // rows one at a time, so no one widget can hold a section.
         _TimelineSlot(
           key,
-          (context, key) => DesignSystemTimelineSectionHeader(
+          // Inset back to the page's text edge, flush with the heading.
+          (context, key) => Padding(
             key: key,
-            label: personTimelineSectionLabel(context, section, now: now),
+            padding: inset.copyWith(top: tokens.spacing.step3),
+            child: DesignSystemTimelineCardSlice(
+              first: true,
+              child: DesignSystemTimelineCardHeader(
+                title: personTimelineSectionLabel(context, section, now: now),
+              ),
+            ),
           ),
         ),
         for (final (index, item) in section.items.indexed)
           _TimelineSlot(
             ValueKey('person-timeline-row-${item.id}'),
-            (context, key) => PersonTimelineRow(
+            (context, key) => Padding(
               key: key,
-              item: item,
-              summary: switch (item) {
-                TimelineVoiceNote(:final audio) => summaries[audio.meta.id],
-                // The recording the row plays, not whichever the read
-                // returned first: the order is not stable across reloads.
-                TimelineCheckIn(:final entries) =>
-                  summaries[newestRecordingOf(entries)?.meta.id],
-                _ => null,
-              },
-              last: index == section.items.length - 1,
-              highlighted: highlighted.contains(item.id),
-              actions: actions,
-              now: now,
+              padding: inset,
+              child: DesignSystemTimelineCardSlice(
+                last: index == section.items.length - 1,
+                child: PersonTimelineRow(
+                  item: item,
+                  summary: switch (item) {
+                    TimelineVoiceNote(:final audio) => summaries[audio.meta.id],
+                    // The recording the row plays, not whichever the read
+                    // returned first: the order is not stable across reloads.
+                    TimelineCheckIn(:final entries) =>
+                      summaries[newestRecordingOf(entries)?.meta.id],
+                    _ => null,
+                  },
+                  last: index == section.items.length - 1,
+                  highlighted: highlighted.contains(item.id),
+                  actions: actions,
+                  now: now,
+                ),
+              ),
             ),
           ),
       ],

@@ -120,10 +120,14 @@ sources:
     resource: ../../lib/features/speech/ui/widgets/recording/inline_recorder.dart
     title: InlineRecorder — the app's recorder, embedded and started on mount
     last_modified: 2026-11-22
-  - id: speak-add-bar
-    resource: ../../lib/features/design_system/components/speak_add_action_bar.dart
-    title: DesignSystemSpeakAddBar — the docked Speak and + Add bar
-    last_modified: 2026-11-22
+  - id: person-action-bar
+    resource: ../../lib/features/relationships/ui/widgets/relationship_action_bar.dart
+    title: RelationshipActionBar — the mic on the shared recording row, and +
+    last_modified: 2026-11-30
+  - id: timeline-card
+    resource: ../../lib/features/design_system/components/timeline/design_system_timeline_card.dart
+    title: Timeline card header and slices — a card per section of a lazy timeline
+    last_modified: 2026-11-30
   - id: composer-header
     resource: ../../lib/features/relationships/ui/widgets/check_in_composer_header.dart
     title: CheckInComposerHeader — the pinned heading with its status line
@@ -889,8 +893,8 @@ sequenceDiagram
 | Header block | `PersonHeaderBlock` (same file) | Category · name · one-liner — the category a selector ([`CategoryCrumb`](../../lib/features/categories/ui/widgets/category_crumb.dart), the one the goal page carries too: its icon, name and a down chevron on a touch-height target, *Set category* when there is none) that opens the shared `showCategoryPicker`, moves the person through `EntryCategoryMove` as the editor does, and confirms *Moved to …* with an Undo — then one row of actions: [`PersonContactRow`](../../lib/features/relationships/ui/widgets/person_contact_row.dart) — Call, Message, Email as dense labelled buttons, a call always confirming first — with `personHeaderPills` flowing after them: the cadence fact, [`PersonRemindersPill`](../../lib/features/relationships/ui/widgets/person_reminders_pill.dart) and the next due day. A lapsed cadence shows its overdue pill whether or not a meeting is booked — the list says it either way, and one rule serves both; here the pill is also the way out, a trailing chevron saying so: a tap opens the meeting sheet (`onPlanMeeting`). A person without reminders shows none, the offer card says it once. |
 | Callouts | `PostInteractionPrompt`, the paused-reminder callout | Where the user lands coming back from a call. |
 | Before you talk | [`PersonBriefCard`](../../lib/features/relationships/ui/widgets/person_brief_card.dart), `RelationshipBriefingCard`, [`PersonAboutSection`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | One card with one thing that leads: the note to bring up, from the newest check-in that has notes (`PersonBriefCard.sourceOf`), set as a `heading3` headline; what to avoid under it in the quiet ink, marked by its glyph rather than a second label; a link into that check-in; and on a phone the next meeting as a row that opens it. With a meeting booked the label over the headline names its day — *Bring up before Sun 18 Oct* — on every width, rail included. Then the agent's briefing, then what the user pinned *About* the person. On a phone, when the user's notes lead, the briefing's calm faces (current, writing) fold to their header row (`RelationshipBriefingCard.folded`) and *About* to its heading — each opening in place — so the timeline starts on the first screen; a face that asks something is never folded. A wide pane shows the first three *About* notes, the rest behind `personDisclosure`. |
-| Timeline | [`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | The heading, the filter pills once there is enough to filter (a filter that matches nothing says *Nothing under this filter yet.* with *Show all*, never a blank space), then each section's rows on [`DesignSystemTimelineRow`](../../lib/features/design_system/components/timeline/design_system_timeline_row.dart): a tile on a continuous rail, the meta line (when · what · how long) shedding segments from the end on a narrow width, the words capped at the prose measure, and for a check-in a caption line of how it felt and its topics. A task row unlinks on a long press. Lazily built: the history grows without bound. |
-| Bar | [`RelationshipActionBar`](../../lib/features/relationships/ui/widgets/relationship_action_bar.dart), the person's labels on the design system's [`DesignSystemSpeakAddBar`](../../lib/features/design_system/components/speak_add_action_bar.dart) — the bar the goal page docks too | *Speak* (filled; it reads *Recording* in the recorder's red while a take about this person is still running, `subjectTakeLiveProvider`: opens *Speak about Pip* recording, see *Speak your mind*) and *+ Add*, whose [menu](../../lib/features/relationships/ui/widgets/person_create_menu.dart) offers a check-in, a meeting, a note, a task and photos, each naming the person. A meeting is planned in [its own sheet](../../lib/features/relationships/ui/widgets/person_meeting_sheet.dart): a title prefilled *Meet {name}*, then when and how long as the composer's own fact tags (`FactTag`) — tomorrow at the next full hour for an hour until changed — each opening its picker (`pickMeetingStart`, which looks ahead from today and moves a time already past to the next full hour, and the check-in duration picker). While the meeting is being written the sheet holds — Cancel off, and a `PopScope` the modal's close respects — so it never closes on a write that then lands anyway. |
+| Timeline | [`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | The heading, the filter pills once there is enough to filter (a filter that matches nothing says *Nothing under this filter yet.* with *Show all*, never a blank space), then a card per section — its heading on [`DesignSystemTimelineCardHeader`](../../lib/features/design_system/components/timeline/design_system_timeline_card.dart), the task page's section material drawn a slice per slot (`DesignSystemTimelineCardSlice`: the rounded top on the heading, the rounded bottom on the section's last row), because the lazy list builds one row at a time and no one widget can hold a section — and in it the section's rows on [`DesignSystemTimelineRow`](../../lib/features/design_system/components/timeline/design_system_timeline_row.dart): a tile on a continuous rail, the meta line (when · what · how long) shedding segments from the end on a narrow width, the words capped at the prose measure, and for a check-in a caption line of how it felt and its topics. A task row unlinks on a long press. Lazily built: the history grows without bound. |
+| Bar | [`RelationshipActionBar`](../../lib/features/relationships/ui/widgets/relationship_action_bar.dart) — the bar a task's, an event's, a project's and a goal's page dock | The round mic ([`GlassRecordButton`](../../lib/features/speech/ui/widgets/recording/glass_record_button.dart)) records about the person in place: the take starts through `RecordingSession.start` (linked to the person, in their category, `transcriptionHandledByCaller`), and while it runs the mic becomes the Stop of [`ActionBarRecording`](../../lib/features/speech/ui/widgets/recording/action_bar_recording.dart)'s row. When the take is saved — wherever it was stopped — *Speak about Pip* opens on it (`showPersonCaptureSheet(recordedAudioId:)`), see *Speak your mind*; a page left before then still puts it on the timeline, marks it for the sort and starts its words (`placePersonCapture`). Then **+**, whose [menu](../../lib/features/relationships/ui/widgets/person_create_menu.dart) offers a check-in, a meeting, a note, a task and photos, each naming the person. A meeting is planned in [its own sheet](../../lib/features/relationships/ui/widgets/person_meeting_sheet.dart): a title prefilled *Meet {name}*, then when and how long as the composer's own fact tags (`FactTag`) — tomorrow at the next full hour for an hour until changed — each opening its picker (`pickMeetingStart`, which looks ahead from today and moves a time already past to the next full hour, and the check-in duration picker). While the meeting is being written the sheet holds — Cancel off, and a `PopScope` the modal's close respects — so it never closes on a write that then lands anyway. |
 
 On a pane at least `kDesktopBreakpoint` wide the page splits: the hero, header
 and timeline in a column of their own — its own Scaffold, so the bar docks
@@ -2391,8 +2395,8 @@ group opened by a hairline.
 # Voice check-ins (plan v2 phase 6)
 
 The post-call offer's *Yes, log it* opens the composer with `startSpeaking`,
-which presses *Dictate* after the first frame (the bar's *Speak* opens *Speak
-your mind* instead). From there the recorder is a small
+which presses *Dictate* after the first frame (the bar's mic records in
+place and hands the take to *Speak your mind* instead). From there the recorder is a small
 state machine, `CheckInSpeechPhase` in
 [check_in_speech_state.dart](../../lib/features/relationships/ui/widgets/check_in_speech_state.dart),
 each phase drawn in place of the note; a finished recording leaves the
@@ -2890,9 +2894,11 @@ shrink-wraps.
 
 ## Speak your mind
 
-The bar's *Speak* and a long press on a People row open *Speak about Pip*
-([person_capture_sheet.dart](../../lib/features/relationships/ui/widgets/person_capture_sheet.dart)):
-the recorder and nothing else — no hint, and no model or provider name:
+A long press on a People row opens *Speak about Pip*
+([person_capture_sheet.dart](../../lib/features/relationships/ui/widgets/person_capture_sheet.dart))
+recording, and the person page's bar opens it on a take the bar already
+saved, past the recorder (`recordedAudioId`). Recording, it is the recorder
+and nothing else — no hint, and no model or provider name:
 where the words are sorted is the person's AI profile, shown in its
 settings. While the take is listened back and sorted the sheet shows the
 app's AI-running bars (`AiThinkingShaderPresence`) over the one line saying
@@ -2903,7 +2909,7 @@ table-tested like `CheckInSpeechPhase`:
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Recording: Speak, or a long press on a People row
+  [*] --> Recording: a long press on a People row, or a take the bar saved
   Recording --> Discarded: Discard (confirmed)
   Discarded --> [*]
   Recording --> Transcribing: saved, and something can transcribe

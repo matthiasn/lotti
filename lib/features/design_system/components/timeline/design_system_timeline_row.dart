@@ -2,7 +2,6 @@ import 'package:lotti/features/design_system/components/lists/design_system_list
 import 'package:lotti/features/design_system/components/lists/grouped_card_row_surface.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a timeline tile says about its row.
@@ -236,54 +235,6 @@ class DesignSystemTimelineRow extends StatelessWidget {
                 child: row,
               ),
             ),
-    );
-  }
-}
-
-/// The heading over a run of timeline rows — *Upcoming*, *This week*,
-/// *August* — in the caption label as written, aligned with the rows' text
-/// column, with an optional [trailing] control (a filter, a count).
-class DesignSystemTimelineSectionHeader extends StatelessWidget {
-  const DesignSystemTimelineSectionHeader({
-    required this.label,
-    this.trailing,
-    super.key,
-  });
-
-  final String label;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final spacing = tokens.spacing;
-    return Semantics(
-      header: true,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          spacing.step3,
-          spacing.step3,
-          spacing.step3,
-          spacing.step1,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              // The caption label — as written, in the medium ink, at the
-              // caption's own size — so a page of rows sets four sizes, not
-              // five (product owner, 2026-10-15).
-              child: Text(
-                label,
-                style: captionLabelStyle(
-                  tokens,
-                  color: tokens.colors.text.mediumEmphasis,
-                ),
-              ),
-            ),
-            ?trailing,
-          ],
-        ),
-      ),
     );
   }
 }

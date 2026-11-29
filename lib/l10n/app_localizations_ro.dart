@@ -14407,9 +14407,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get relationshipActionMessage => 'Mesaj';
 
   @override
-  String get relationshipAddAction => 'Adăugați';
-
-  @override
   String get relationshipAddChannelButton => 'Adăugați o modalitate de contact';
 
   @override
@@ -15252,9 +15249,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get relationshipsPageTitle => 'Persoane';
-
-  @override
-  String get relationshipSpeak => 'Vorbiți';
 
   @override
   String relationshipsSearchNoMatch(String query) {

@@ -9296,10 +9296,6 @@
   "@relationshipActionMessage": {
     "description": "Tooltip on the button that opens a message composer"
   },
-  "relationshipAddAction": "Add",
-  "@relationshipAddAction": {
-    "description": "Label of the person page's create button (a note, a task, photos, a check-in)."
-  },
   "relationshipAddChannelButton": "Add channel",
   "relationshipAddChannelFromContacts": "or from contacts",
   "relationshipAddNote": "Add a note about {name}",
@@ -10089,10 +10085,6 @@
     "description": "Action on a voice-note row of a person's timeline: sort its words into check-ins, notes, meetings or tasks."
   },
   "relationshipsPageTitle": "People",
-  "relationshipSpeak": "Speak",
-  "@relationshipSpeak": {
-    "description": "Primary action on a person's page: record your thoughts about them by voice."
-  },
   "relationshipsSearchNoMatch": "Nobody matches “{query}”",
   "@relationshipsSearchNoMatch": {
     "description": "People list: the search found nobody. {query} is what the user typed.",

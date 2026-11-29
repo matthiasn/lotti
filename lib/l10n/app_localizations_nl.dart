@@ -14167,9 +14167,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get relationshipActionMessage => 'Bericht';
 
   @override
-  String get relationshipAddAction => 'Toevoegen';
-
-  @override
   String get relationshipAddChannelButton => 'Contactgegeven toevoegen';
 
   @override
@@ -14995,9 +14992,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get relationshipsPageTitle => 'Mensen';
-
-  @override
-  String get relationshipSpeak => 'Inspreken';
 
   @override
   String relationshipsSearchNoMatch(String query) {

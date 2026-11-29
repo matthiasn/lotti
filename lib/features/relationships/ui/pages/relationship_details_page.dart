@@ -41,7 +41,6 @@ import 'package:lotti/features/relationships/ui/widgets/relationship_action_bar.
 import 'package:lotti/features/relationships/ui/widgets/relationship_briefing_card.dart';
 import 'package:lotti/features/relationships/ui/widgets/relationship_chat_sheet.dart';
 import 'package:lotti/features/relationships/ui/widgets/unsorted_capture_offer.dart';
-import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/image_import.dart';
@@ -59,8 +58,8 @@ import 'package:material_ui/material_ui.dart';
 /// labelled ways to reach them, then *Before you talk* — the user's own
 /// notes for next time over the agent's briefing — then the notes pinned
 /// *About* them, then their timeline (ADR 0138): check-ins, notes, voice
-/// notes, photos, tasks and meetings on one rail. The sticky bar captures —
-/// *Speak*, *Log check-in*, and **+** for everything else.
+/// notes, photos, tasks and meetings, a card per section. The sticky bar
+/// captures — the mic, recording in place, and **+** for everything else.
 ///
 /// On the desktop split the same page fills the detail pane, on one centred
 /// reading column. Deleting cascades through the repository, the agent and
@@ -490,13 +489,7 @@ class _RelationshipDetailsPageState
     ];
 
     final bar = RelationshipActionBar(
-      personName: personName,
-      recording: ref.watch(subjectTakeLiveProvider(relationship.id)),
-      // Speak your mind: a capture the page sorts for review, rather than
-      // a check-in the user has to file by hand.
-      onSpeak: () => unawaited(
-        showPersonCaptureSheet(context: context, person: relationship),
-      ),
+      person: relationship,
       onAdd: () => unawaited(create()),
     );
 

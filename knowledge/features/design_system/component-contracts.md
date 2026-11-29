@@ -20,6 +20,10 @@ sources:
     resource: ../../../lib/features/design_system/components/timeline/design_system_timeline_row.dart
     title: DesignSystemTimelineRow — one row of a timeline, on its rail
     last_modified: 2026-10-15
+  - id: timeline-card
+    resource: ../../../lib/features/design_system/components/timeline/design_system_timeline_card.dart
+    title: Timeline card header and slices
+    last_modified: 2026-11-30
   - id: contact-row
     resource: ../../../lib/features/design_system/components/navigation/design_system_contact_row.dart
     title: DesignSystemContactRow — the support footer both navigation surfaces close with
@@ -620,12 +624,15 @@ second, so a goal's check-ins and a person's read as one kind of history.
 
 **Layout and shells.**
 
-- Rows sit on the page itself, with no card and no divider. A timeline is
-  the page, not one more box on it.
+- Rows carry no card and no divider of their own: the card is the run's.
 - `last` ends the rail at the end of a section.
-- `DesignSystemTimelineSectionHeader` heads each run of rows in the calm
-  eyebrow, as written and in the medium ink, as a semantics header. It is
-  the page's one label style, not an upper-cased variant of it.
+- A run of rows — a goal's day, a person's section — sits in a card of the
+  task page's section material, headed by `DesignSystemTimelineCardHeader`
+  (the title on one line, never wrapped, an optional count under it, a
+  hairline, a semantics header). A lazy list that builds one row at a time
+  draws that card a slice per row (`DesignSystemTimelineCardSlice`), the
+  rounded top on the heading and the rounded bottom on the run's last row,
+  with the hairline in front of a row's hover fill.
 
 **One colour of its own.** A kind is told by its glyph, never by a colour.
 Every tile wears the neutral `background.level03` fill with

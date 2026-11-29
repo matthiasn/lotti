@@ -47,9 +47,12 @@ stay legible over it. Both
 pictures are managed from the person editor's Photo section — the banner is
 dragged sideways into place there — and the face from the page's avatar too.
 The editor also keeps a birthday, which the agent's briefings count down to.
-The bottom bar offers *Speak* and *+ Add*. *Speak about Pip* records
-whatever is on your mind — a conversation you had, something to remember, a
-plan — and keeps it as a voice note on the timeline at once. Its words are
+The bottom bar carries the round mic and *+*, as a task's, an event's and a
+goal's page do. The mic records right in the bar — it turns into a red Stop
+beside the level and the running time — whatever is on your mind: a
+conversation you had, something to remember, a plan. Once it is saved,
+*Speak about Pip* opens on it and keeps it as a voice note on the timeline
+at once. Its words are
 then sorted, by the model the briefing names, into a check-in, a note, a
 meeting or a task, for you to review: nothing is filed until you save, and
 how a conversation felt is never guessed. A voice note that was not sorted
@@ -57,7 +60,7 @@ offers *Sort this* on its row. A voice note shows the one-line summary its
 sort wrote, and opens to the whole transcript with *Show more*; a spoken
 check-in shows a one-line summary of its recording the same way, written by
 the model the briefing names — for someone with reminders on, whose
-briefing already reads their check-ins. Typed check-ins are never summarized. *+ Add* offers a check-in, a meeting, a note about the person (which
+briefing already reads their check-ins. Typed check-ins are never summarized. *+* offers a check-in, a meeting, a note about the person (which
 can be pinned to *About*), a task, or photos. A meeting gets a title, a day,
 a start and a length; it lands under *Upcoming*, keys *Before you talk* to its
 day, and shows on the Daily OS Day view even with the Events feature off. An

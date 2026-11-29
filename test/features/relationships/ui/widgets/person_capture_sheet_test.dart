@@ -201,6 +201,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     ({String audioId, String transcript})? sortAgain,
+    String? recordedAudioId,
   }) async {
     final sorter = PersonCaptureSorter(
       modelFor: (_) async => sortModel,
@@ -224,6 +225,7 @@ void main() {
               context: context,
               person: pip,
               sortAgain: sortAgain,
+              recordedAudioId: recordedAudioId,
             ),
             child: const Text('open'),
           ),
@@ -285,6 +287,23 @@ void main() {
     expect(recorder.recordCalls.single.linkedId, 'pip');
     expect(recorder.categoryIds, contains('cat-1'));
     expect(prompts, isEmpty);
+  });
+
+  testWidgets("opened on a take the page's bar saved, it records nothing: "
+      'the take goes on the timeline, marked, and its words are sorted for '
+      'review', (tester) async {
+    await open(tester, recordedAudioId: 'audio-9');
+
+    expect(find.byType(InlineRecorder), findsNothing);
+    expect(recorder.recordCalls, isEmpty);
+    verify(
+      () => timeline.addToTimeline(personId: 'pip', entryId: 'audio-9'),
+    ).called(1);
+    expect(transcription.transcribeCalls, ['audio-9']);
+    expect(find.byKey(const ValueKey('person-capture-file')), findsOneWidget);
+    // Closing it leaves the recorder's strip as it was: the sheet never
+    // hosted the take.
+    expect(recorder.inlineHostVisibleLog, isEmpty);
   });
 
   testWidgets('stopping puts the recording on the timeline, then its words '

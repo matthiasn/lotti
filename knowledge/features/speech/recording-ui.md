@@ -380,7 +380,7 @@ swells once (`GlassRecordButton.arrivalDuration`), not under reduced motion.
 [`InlineRecorder`](../../../lib/features/speech/ui/widgets/recording/inline_recorder.dart)
 is the recorder a check-in draws in place — a person's check-in composer and
 page. It starts the app-wide
-`AudioRecorderController` on mount — the user already pressed *Speak* or
+`AudioRecorderController` on mount — the user already pressed a mic or
 *Dictate*, so no surface asks for a second tap — with the subject as
 `linkedId`, captures the take's origin as the strip does, marks the take as
 drawn in place (`setInlineHostVisible(visible: true)`, which hides the
@@ -438,13 +438,12 @@ settings* goes through, on every surface.
 |---------|-------|
 | Recording strip | Edge-to-edge glass along the bottom: the leading glyph (↩ back / the live dot), the bars filling the row, pause, and the Stop pill carrying the running time — no words — on every page where no check-in or the take's own task draws it; on a wide window only while the sidebar is collapsed. Its body takes the user back. Not on Flatpak |
 | Strip tray | The subject's title by the way back, the level line, and discard ✕ · pause · Stop across its width — or a failure card |
-| Task, entry, project and goal action bars (tasks, logbook entries, events, projects, goals and their check-in history) | The mic becomes the round Stop at the end of a recording row beside the actions when the bar has the room, under them when not — the live dot, the level, the time as words, pause, Stop — flying there when the take starts and back when it ends; the bar never moves for the save |
+| Task, entry, project, goal and person action bars (tasks, logbook entries, events, projects, goals and their check-in history, people) | The mic becomes the round Stop at the end of a recording row beside the actions when the bar has the room, under them when not — the live dot, the level, the time as words, pause, Stop — flying there when the take starts and back when it ends; the bar never moves for the save |
 | Desktop sidebar activity | A red mic metric with the time, folded; unfolded, the recording card — subject, time, Stop — whose body takes the user back. Not on Flatpak |
 | Check-in page dock | The stage embedded in place by `CheckInInlineRecorder` (the person's wrapper over `InlineRecorder`), with its own status line in the stage's notice slot (`showStatus`: `● Recording` / `Paused` in the composer header's grammar, a live region), since no header above it says so |
-| Check-in composer and *Speak about …* sheet | The stage, under the composer's header and its status line, or under the sheet's title |
+| Check-in composer and *Speak about …* sheet from a People row | The stage, under the composer's header and its status line, or under the sheet's title |
 | Chat and dictation fields | The same bars in the field's own row: ✕, a red dot, the time, the bars, ✓ Done — the take becomes words in the field, not an entry, so Done is a check rather than Stop |
-| Person page bar | The *Speak* pill reads *Recording* on the alert fill while a take linked to that person is recording or paused (`subjectTakeLiveProvider`, which never builds the recorder just to ask) — **no level, no time**; the strip below carries those |
-| Task, entry, event, project and goal action bars | `GlassRecordButton`: the accent-ringed mic takes the alert fill while a session linked to *that* subject is recording or paused, and swells once when the strip brings the user back to it — **no level, no time** |
+| Task, entry, event, project, goal and person action bars | `GlassRecordButton`: the accent-ringed mic takes the alert fill while a session linked to *that* subject is recording or paused, and swells once when the strip brings the user back to it — **no level, no time** |
 
 The phone island shows no recording any more: it is timer-only. The
 desktop sidebar's activity summary carries a take no page draws in place,
