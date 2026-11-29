@@ -4,6 +4,7 @@ import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/service/goal_chat_history_service.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// How much of one recalled entry a keyword search shows: a long check-in is
@@ -49,6 +50,9 @@ abstract final class GoalMemoryEntryTypes {
 
   /// Something the agent said back.
   static const agentReply = 'agentReply';
+
+  /// The agent's digest of one finished month of its own observations.
+  static const observationDigest = 'observationDigest';
 }
 
 /// What one recall answers: the text the model reads, and whether it is an
@@ -62,12 +66,35 @@ typedef GoalMemorySearcher =
 
 /// The goal's history beyond its agent log, as the memory log's inline
 /// events: every check-in in the user's own words — never the compacted
-/// summary, which is what the wake already has — and every chat turn. They
-/// interleave with the agent's observations by when they happened.
+/// summary, which is what the wake already has — every chat turn, and the
+/// agent's month [digests] of its own observations (ADR 0169): a wake shows
+/// only the newest few, and the notes behind an older one are pruned, so
+/// without them here that month could be reached by nothing. They interleave
+/// with the agent's observations by when they happened; a digest stands on
+/// the last day of its month, so a recall of that month's period finds it.
 List<InputEvent> goalMemoryEvents({
   required List<GoalCheckInSource> checkIns,
   required List<GoalChatHistoryEntry> dialogue,
+  Iterable<GoalObservationDigest> digests = const [],
+  String agentId = '',
 }) => [
+  for (final digest in digests)
+    if (_lastDayOf(digest.month) case final at?)
+      InputEvent.inline(
+        position: EventPosition(
+          at: at,
+          sourceAt: at,
+          key: 'digest|${digest.month}',
+        ),
+        contentEntryId: goalObservationDigestId(agentId, digest.month),
+        sourceCreatedAt: at,
+        inlineContent: {
+          'entryType': GoalMemoryEntryTypes.observationDigest,
+          'text':
+              'My notes of ${digest.month}, condensed '
+              '(${digest.noteIds.length} notes): ${digest.text}',
+        },
+      ),
   for (final checkIn in checkIns)
     InputEvent.inline(
       position: EventPosition(
@@ -100,10 +127,16 @@ List<InputEvent> goalMemoryEvents({
     ),
 ];
 
+/// The last local day of a `YYYY-MM` month, or null when it is not one.
+DateTime? _lastDayOf(String month) {
+  final first = DateTime.tryParse('$month-01');
+  return first == null ? null : DateTime(first.year, first.month + 1, 0);
+}
+
 /// A goal agent's memory recall (ADR 0057 decision 1): the shared
 /// memory-search tool over everything the goal has heard — check-ins, chat,
-/// and the agent's own observations — not only the bounded slice a wake
-/// carries.
+/// the agent's own observations and its month digests of them — not only
+/// the bounded slice a wake carries.
 ///
 /// Each source is read when a recall runs, and each is contained: a source
 /// that cannot be read costs the recall that source and is logged, never
@@ -145,12 +178,18 @@ class GoalMemorySearch {
       'chat',
       () => _chatHistory.allDialogue(agentId),
     );
+    final digests = await _read(
+      'observation digests',
+      () => readGoalObservationDigests(_syncService.repository, agentId),
+    );
     try {
       final compactor = AgentLogCompactor(
         syncService: _syncService,
         inlineEvents: goalMemoryEvents(
           checkIns: checkIns ?? const [],
           dialogue: dialogue ?? const [],
+          digests: digests?.values ?? const [],
+          agentId: agentId,
         ),
       );
       final hits = await runMemorySearch(compactor, agentId, request);

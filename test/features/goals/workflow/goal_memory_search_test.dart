@@ -9,6 +9,7 @@ import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/service/goal_chat_history_service.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
@@ -115,6 +116,82 @@ void main() {
   });
 
   tearDown(() => device.db.close());
+
+  /// One stored month digest, as `GoalObservationDigestService` writes it.
+  Future<void> digest(String month, String text) async {
+    final id = goalObservationDigestId(agentId, month);
+    final writtenAt = DateTime(2026, 8);
+    await device.sync.upsertEntity(
+      AgentDomainEntity.agentMessagePayload(
+        id: '$id:payload',
+        agentId: agentId,
+        createdAt: writtenAt,
+        vectorClock: null,
+        content: GoalObservationDigest(
+          month: month,
+          noteIds: const ['note-1', 'note-2'],
+          text: text,
+          writtenAt: writtenAt,
+        ).toContent(),
+      ),
+    );
+    await device.sync.upsertEntity(
+      AgentDomainEntity.agentMessage(
+        id: id,
+        agentId: agentId,
+        threadId: id,
+        kind: AgentMessageKind.action,
+        createdAt: writtenAt,
+        vectorClock: null,
+        contentEntryId: '$id:payload',
+        metadata: const AgentMessageMetadata(
+          toolName: goalObservationDigestToolName,
+        ),
+      ),
+    );
+  }
+
+  test('a month digest is recalled by its words and by its month, long '
+      'after a wake stops showing it and its notes are pruned', () async {
+    await digest(
+      '2025-11',
+      'A sprained flipper kept them off the ridge for three weeks.',
+    );
+
+    final byWords = await searcher().search(agentId, {'query': 'flipper'});
+    expect(byWords.text, contains('Found 1 memory match(es)'));
+    expect(
+      byWords.text,
+      contains(
+        '(observationDigest) '
+        '(id: ${goalObservationDigestId(agentId, '2025-11')}) '
+        'My notes of 2025-11, condensed (2 notes): A sprained flipper',
+      ),
+    );
+    // Dated inside its month, so the month's period finds it and the next
+    // month's does not.
+    expect(byWords.text, contains('[2025-11-30T00:00:00.000]'));
+
+    final byMonth = await searcher().search(agentId, {
+      'from': '2025-11-01',
+      'to': '2025-11-30',
+    });
+    expect(byMonth.text, contains('A sprained flipper'));
+    final december = await searcher().search(agentId, {
+      'from': '2025-12-01',
+      'to': '2025-12-31',
+    });
+    expect(december.text, startsWith('No memory entries match'));
+  });
+
+  test('a stored digest that names no month is left out, not fatal', () async {
+    await digest('someday', 'A sprained flipper.');
+
+    final recall = await searcher().search(agentId, {'query': 'flipper'});
+
+    expect(recall.ok, isTrue);
+    expect(recall.text, startsWith('No memory entries match'));
+  });
 
   test(
     "recalls a check-in in the user's own words, by every keyword",

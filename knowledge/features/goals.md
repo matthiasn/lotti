@@ -2624,7 +2624,12 @@ notes with digests wired, 200 without) and FACTS carries `observationDigests`
 — month, note count, text — newest first within 600 tokens, skipping a month
 whose every note is already listed verbatim. `search_goal_memory`
 reaches the rest (ADR 0057 decision 1): every check-in in the user's own
-words, the whole chat, and the agent's observations.
+words, the whole chat, the agent's observations, and every stored month
+digest of them (ADR 0169). Three full-length digests fill the 600 tokens, so
+a wake shows about the newest three months; an older month, whose notes the
+sweep has pruned, is reachable only because recall reads its digest
+(`readGoalObservationDigests`) as an `observationDigest` entry dated the last
+day of its month.
 
 ```mermaid
 sequenceDiagram
@@ -2635,6 +2640,7 @@ sequenceDiagram
     M->>S: search_goal_memory {query | ids}
     S->>R: searcher(args) — at most 3 per wake
     R->>R: read check-ins (full text) and allDialogue
+    R->>R: read stored month digests
     R->>C: inline events beside the agent's observations
     C-->>R: hits, newest first
     R-->>S: formatMemorySearchResult — 250 tokens a hit, 1,500 in all

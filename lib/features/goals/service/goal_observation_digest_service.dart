@@ -89,6 +89,29 @@ class GoalObservationDigest {
   }
 }
 
+/// Every stored month digest of [agentId], by month: what a wake picks its
+/// `observationDigests` from, and what a recall searches past them.
+Future<Map<String, GoalObservationDigest>> readGoalObservationDigests(
+  AgentRepository repository,
+  String agentId,
+) async {
+  final messages = await repository.getMessagesByKindAndToolName(
+    agentId,
+    AgentMessageKind.action,
+    goalObservationDigestToolName,
+  );
+  final digests = <String, GoalObservationDigest>{};
+  for (final message in messages) {
+    final payloadId = message.contentEntryId;
+    if (payloadId == null) continue;
+    final payload = await repository.getEntity(payloadId);
+    if (payload is! AgentMessagePayloadEntity) continue;
+    final digest = GoalObservationDigest.fromContent(payload.content);
+    if (digest != null) digests[digest.month] = digest;
+  }
+  return digests;
+}
+
 /// The system prompt a month's digest is written under, by [weight].
 String goalObservationDigestSystemMessage(GoalCheckInWeight weight) =>
     switch (weight) {
@@ -184,7 +207,7 @@ class GoalObservationDigestService {
         if (month.compareTo(current) >= 0) continue;
         (byMonth[month] ??= []).add(observation);
       }
-      final stored = await _stored(agentId);
+      final stored = await readGoalObservationDigests(_repository, agentId);
       final months = {...byMonth.keys, ...stored.keys}.toList()
         ..sort((a, b) => b.compareTo(a));
 
@@ -241,25 +264,6 @@ class GoalObservationDigestService {
       );
       return const [];
     }
-  }
-
-  /// Every stored month digest of [agentId], by month.
-  Future<Map<String, GoalObservationDigest>> _stored(String agentId) async {
-    final messages = await _repository.getMessagesByKindAndToolName(
-      agentId,
-      AgentMessageKind.action,
-      goalObservationDigestToolName,
-    );
-    final digests = <String, GoalObservationDigest>{};
-    for (final message in messages) {
-      final payloadId = message.contentEntryId;
-      if (payloadId == null) continue;
-      final payload = await _repository.getEntity(payloadId);
-      if (payload is! AgentMessagePayloadEntity) continue;
-      final digest = GoalObservationDigest.fromContent(payload.content);
-      if (digest != null) digests[digest.month] = digest;
-    }
-    return digests;
   }
 
   /// Writes and stores [month]'s digest from [notes] (oldest first) and the
