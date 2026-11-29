@@ -104,7 +104,11 @@ void main() {
   test(
     "a month digest is corrected against the person's own words",
     () async {
+      // The test binding blocks real HTTP; this test needs it, and hands
+      // the override back when it is done.
+      final overrides = HttpOverrides.current;
       HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = overrides);
       registerAllFallbackValues();
       final attribution = AiInteractionCaptureTestBench.create()..register();
       addTearDown(attribution.unregister);
