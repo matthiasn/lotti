@@ -116,7 +116,19 @@ Future<void> holdForHost(String marker, String name) async {
   }
 }
 
-Future<Uint8List> _download(Uri uri) => http.readBytes(uri);
+/// A freshly booted simulator can report "Network is unreachable" for its
+/// first seconds, which failed every fixture download at once on CI. Retried
+/// for about half a minute before the failure stands.
+Future<Uint8List> _download(Uri uri) async {
+  for (var attempt = 1; ; attempt++) {
+    try {
+      return await http.readBytes(uri);
+    } on http.ClientException {
+      if (attempt == 10) rethrow;
+      await Future<void>.delayed(const Duration(seconds: 3));
+    }
+  }
+}
 
 /// Boots the production app shell on the tutorial harness — in-memory
 /// databases, a temp documents directory, the Intergalactic Penguin Logistics
