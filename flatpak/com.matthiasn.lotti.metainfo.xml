@@ -40,6 +40,15 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.113" date="2026-11-29">
+      <description>
+        <p>Changed: sync always runs in the background worker. Receiving from your other devices, decrypting and catching up run outside the interface, which only applies what arrives, so a large catch-up asks less of it. The experimental "Background sync worker" switch in Settings → Advanced is gone, because there is nothing left to switch.</p>
+        <p>Changed: search by meaning is always on. Generating embeddings, sharing them between your devices and searching by meaning no longer have switches under Advanced settings: once the embedding model is downloaded, entries are embedded and searches show what is related by meaning, and where sync is set up your devices share the vectors. A switch you had turned off is removed.</p>
+        <p>Fixed: the Matrix Stats counters for applied, skipped and conflicting entries stayed at zero with the background sync worker on. They now count every entry your device applies again, including entries that arrive together in one bundle.</p>
+        <p>Fixed: a changed sync password that could not be saved on the device could lock you out of sync. With the background sync worker on, the new password was kept on the server even when saving it locally failed, so the next start could not log in. Lotti now tries to change the server password back when that happens, and logs it if that fails too.</p>
+        <p>Fixed: a goal's agent no longer loses what it noted about you more than a few months ago. It condenses its notes month by month and reads only the newest three or so on each update; the older months were kept but could not be looked up, and the notes behind them are cleared after half a year. It can now look those months up when something you say calls for it.</p>
+      </description>
+    </release>
     <release version="1.1.112" date="2026-11-29">
       <description>
         <p>Added: a goal's agent can look up what you said in a given week or month. Its recall matched words only, so asking it about "what I said in March" found nothing unless a check-in happened to contain the word March. It can now search a period, with or without keywords, and it knows how far back your check-ins go. The Daily OS planner's recall takes a period the same way.</p>
