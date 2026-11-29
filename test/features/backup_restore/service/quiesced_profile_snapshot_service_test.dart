@@ -89,6 +89,42 @@ void main() {
       );
     });
 
+    // A stage inside the profile would back itself up; a profile inside the
+    // staging folder sits where a failed stage is cleaned up.
+    for (final (shape, staging) in <(String, Directory Function())>[
+      ('is the profile', () => sourceRoot),
+      ('is inside the profile', () => Directory(p.join(sourceRoot.path, 'x'))),
+      ('holds the profile', () => testRoot),
+    ]) {
+      test('rejects a staging folder that $shape, touching nothing', () async {
+        createRequiredDatabases();
+        final before = sourceRoot
+            .listSync(recursive: true)
+            .map((e) => e.path)
+            .toSet();
+
+        await expectLater(
+          service().stage(
+            sourceRoot: sourceRoot,
+            stagingParent: staging(),
+            appVersion: '1.0.4+4285',
+            profileType: 'real',
+          ),
+          throwsA(
+            isA<ProfileSnapshotException>().having(
+              (error) => error.message,
+              'message',
+              contains('may not overlap'),
+            ),
+          ),
+        );
+        expect(
+          sourceRoot.listSync(recursive: true).map((e) => e.path).toSet(),
+          before,
+        );
+      });
+    }
+
     test('rejects a missing source before creating staging output', () async {
       sourceRoot.deleteSync(recursive: true);
 
