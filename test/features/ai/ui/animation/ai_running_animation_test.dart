@@ -496,6 +496,76 @@ void main() {
       expect(find.byKey(key), findsNothing);
     });
 
+    Widget held({required bool held, required bool isRunning}) =>
+        WidgetTestBench(
+          child: AiRunningHold(
+            held: held,
+            child: AiThinkingShaderPresence(
+              isRunning: isRunning,
+              indicatorKey: key,
+            ),
+          ),
+        );
+
+    testWidgets('a hold keeps bars that are out from entering until it lifts', (
+      tester,
+    ) async {
+      await tester.pumpWidget(held(held: true, isRunning: false));
+      await tester.pumpWidget(held(held: true, isRunning: true));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsNothing);
+
+      await tester.pumpWidget(held(held: false, isRunning: true));
+      await tester.pump(AiRunningDecoderBars.transitionDuration ~/ 2);
+      final shader = tester.widget<AiThinkingLineShader>(
+        find.byType(AiThinkingLineShader),
+      );
+      expect(shader.opacity, greaterThan(0));
+      expect(shader.opacity, lessThan(1), reason: 'they grow in, not snap');
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsOneWidget);
+    });
+
+    testWidgets('a hold that comes in the same frame as the run holds it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(held(held: false, isRunning: false));
+      await tester.pumpWidget(held(held: true, isRunning: true));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsNothing);
+
+      await tester.pumpWidget(held(held: false, isRunning: true));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsOneWidget);
+    });
+
+    testWidgets('a hold leaves bars already in, and a run that ended while '
+        'held never enters', (tester) async {
+      await tester.pumpWidget(held(held: false, isRunning: true));
+      await tester.pumpWidget(held(held: true, isRunning: true));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsOneWidget);
+
+      await tester.pumpWidget(held(held: true, isRunning: false));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsNothing);
+      await tester.pumpWidget(held(held: true, isRunning: true));
+      await tester.pumpWidget(held(held: true, isRunning: false));
+      await tester.pumpWidget(held(held: false, isRunning: false));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsNothing);
+    });
+
+    testWidgets('a run that starts and ends within one frame never enters', (
+      tester,
+    ) async {
+      await tester.pumpWidget(held(held: false, isRunning: false));
+      await tester.pumpWidget(held(held: false, isRunning: true));
+      await tester.pumpWidget(held(held: false, isRunning: false));
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(key), findsNothing);
+    });
+
     testWidgets('adopts a new transition duration on rebuild', (tester) async {
       await tester.pumpWidget(
         const WidgetTestBench(

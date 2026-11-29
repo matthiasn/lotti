@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
 import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -34,7 +35,9 @@ typedef ActionBarActionsBuilder =
 /// the one on screen, the mic leaves the row of [actions] and the recording
 /// row shows under it; the mic flies there, turning from the accent ring
 /// into the red Stop, and Stop flies back into the mic when the take ends
-/// (at once under reduced motion).
+/// (at once under reduced motion). Whatever sits [above] the actions is
+/// under an [AiRunningHold] while Stop flies back: the AI-running bars a
+/// stopped take sets off grow in once Stop has landed, not on top of it.
 ///
 /// While its page is on screen the bar is its subject's home
 /// ([recordingHomesProvider]) — whether or not anything records, so a take
@@ -49,6 +52,7 @@ class ActionBarRecording extends ConsumerStatefulWidget {
     required this.route,
     required this.mic,
     required this.actions,
+    this.above,
     this.between,
     super.key,
   });
@@ -65,6 +69,10 @@ class ActionBarRecording extends ConsumerStatefulWidget {
 
   /// The bar's row of actions, given the [mic] to place in it.
   final ActionBarActionsBuilder actions;
+
+  /// What sits above the actions, if anything — held back while Stop flies
+  /// home.
+  final Widget? above;
 
   /// What sits between the actions and the recording row, if anything.
   final Widget? between;
@@ -136,8 +144,12 @@ class _ActionBarRecordingState extends ConsumerState<ActionBarRecording>
     super.dispose();
   }
 
+  /// Ends a flight once it reaches where it was going — not when a flight
+  /// home from a take that never flew down jumps the controller to Stop.
   void _landed(AnimationStatus status) {
-    if (status.isCompleted || status.isDismissed) {
+    final towardStop = _towardStop;
+    if (towardStop == null) return;
+    if (towardStop ? status.isCompleted : status.isDismissed) {
       setState(() => _towardStop = null);
     }
   }
@@ -246,6 +258,8 @@ class _ActionBarRecordingState extends ConsumerState<ActionBarRecording>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (widget.above case final above?)
+                  AiRunningHold(held: _towardStop == false, child: above),
                 widget.actions(
                   context,
                   here

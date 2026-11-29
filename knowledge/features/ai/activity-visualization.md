@@ -22,8 +22,8 @@ sources:
     last_modified: 2026-10-11
   - id: presence
     resource: ../../../lib/features/ai/ui/animation/ai_running_animation.dart
-    title: AiRunningDecoderBars and AiThinkingShaderPresence
-    last_modified: 2026-10-04
+    title: AiRunningDecoderBars, AiThinkingShaderPresence and AiRunningHold
+    last_modified: 2026-11-29
 ---
 
 # Two shaders, registered in pubspec
@@ -128,11 +128,11 @@ complete its exit envelope as the error or completion icon appears.
 stateDiagram-v2
   [*] --> Hidden: isRunning false at mount
   [*] --> Visible: isRunning already true at mount
-  Hidden --> Entering: isRunning becomes true
+  Hidden --> Entering: isRunning true, no hold
   Entering --> Visible: forward animation completes
   Entering --> Exiting: isRunning becomes false
   Visible --> Exiting: isRunning becomes false
-  Exiting --> Entering: isRunning becomes true
+  Exiting --> Entering: isRunning true, no hold
   Exiting --> Hidden: reverse animation completes
   Hidden --> [*]
 ```
@@ -142,7 +142,21 @@ amplitude, pulse and opacity over 340 ms (`easeInOutCubic`) when activity starts
 or stops, then removes the shader subtree once the exit animation is fully
 collapsed — so a finished inference leaves no reserved space behind. A presence
 mounted while its activity is already running starts fully shown, with no entry
-animation.
+animation. Which way it goes is read from the controller's direction, not its
+value: a run that starts and ends within one frame is still at 0 going forward,
+and turns back rather than growing in.
+
+**`AiRunningHold`** lets a host keep the bars from entering while its own
+motion would run into their growth. Under a hold, bars that are hidden or
+exiting stay so even while `isRunning` is true; when the hold lifts they enter
+if the run is still going. Bars entering or visible are not touched. The one
+host is `ActionBarRecording`, which holds whatever sits `above` its actions —
+`TaskActionBar`'s `topSlot` — while Stop flies back into the mic, so the
+transcription a stopped take sets off grows its bars only once Stop has landed.
+The presence reads the hold in `didUpdateWidget` as well as in
+`didChangeDependencies`: Flutter calls the first one first, and a hold that comes
+in the same frame as the run — as it does on a stop — would otherwise be seen
+only after the bars had set off.
 
 # Failures are separate from the lifecycle
 

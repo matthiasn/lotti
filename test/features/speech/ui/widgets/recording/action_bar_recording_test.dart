@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
@@ -41,12 +42,14 @@ void main() {
     String? linkedId,
     Key? key,
     ActionBarActionsBuilder builder = actions,
+    Widget? above,
   }) => ActionBarRecording(
     key: key,
     linkedId: linkedId ?? stripSubjectId,
     route: stripSubjectRoute,
     mic: const SizedBox.square(key: _micKey, dimension: 48),
     actions: builder,
+    above: above,
   );
 
   /// The bar over the strip's layer, as a task page sits over the shell;
@@ -55,12 +58,13 @@ void main() {
     String? linkedId,
     bool showBar = true,
     ActionBarActionsBuilder builder = actions,
+    Widget? above,
   }) => SizedBox(
     width: 390,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (showBar) bar(linkedId: linkedId, builder: builder),
+        if (showBar) bar(linkedId: linkedId, builder: builder, above: above),
         const RecordingStripLayer(),
       ],
     ),
@@ -71,9 +75,10 @@ void main() {
     String? linkedId,
     MediaQueryData mediaQueryData = phoneMediaQueryData,
     ActionBarActionsBuilder builder = actions,
+    Widget? above,
   }) => bench.pump(
     tester,
-    host(linkedId: linkedId, builder: builder),
+    host(linkedId: linkedId, builder: builder, above: above),
     mediaQueryData: mediaQueryData,
   );
 
@@ -305,6 +310,89 @@ void main() {
       expect(flight(), findsNothing);
       expect(band(), findsNothing);
       expect(tester.widget<Opacity>(_opacityOver(mic())).opacity, 1);
+    });
+
+    testWidgets('Stop flies home from a take the page opened on, which '
+        'never flew down', (tester) async {
+      await pump(tester, builder: noMic);
+      await bench.startTake(tester);
+      await pump(tester);
+      expect(band(), findsOneWidget);
+      expect(flight(), findsNothing);
+
+      await bench.recorder.stop();
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(ActionBarRecording.flight ~/ 2);
+      expect(flight(), findsOneWidget);
+      expect(band(), findsOneWidget);
+
+      await land(tester);
+      expect(flight(), findsNothing);
+      expect(band(), findsNothing);
+    });
+
+    testWidgets('holds what sits above the actions while Stop flies home, '
+        'and only then', (tester) async {
+      final holds = <bool>[];
+      await pump(
+        tester,
+        above: Builder(
+          builder: (context) {
+            holds.add(AiRunningHold.of(context));
+            return const SizedBox(height: 8);
+          },
+        ),
+      );
+      await bench.startTake(tester);
+      await land(tester);
+      expect(holds, isNotEmpty);
+      expect(holds, everyElement(isFalse), reason: 'the flight down');
+
+      await bench.recorder.stop();
+      await tester.pump();
+      expect(holds.last, isTrue);
+      await tester.pump();
+      await tester.pump(ActionBarRecording.flight ~/ 2);
+      expect(flight(), findsOneWidget);
+      expect(holds.last, isTrue);
+
+      await land(tester);
+      expect(flight(), findsNothing);
+      expect(holds.last, isFalse);
+    });
+
+    testWidgets('the AI bars a stop sets off grow in only once Stop has '
+        'landed', (tester) async {
+      const bars = ValueKey('bars');
+      final running = ValueNotifier(false);
+      addTearDown(running.dispose);
+      await pump(
+        tester,
+        above: ValueListenableBuilder<bool>(
+          valueListenable: running,
+          builder: (context, isRunning, _) => AiThinkingShaderPresence(
+            isRunning: isRunning,
+            indicatorKey: bars,
+          ),
+        ),
+      );
+      await bench.startTake(tester);
+      await land(tester);
+
+      // The stop starts the take's transcription in the same frame.
+      await bench.recorder.stop();
+      running.value = true;
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(ActionBarRecording.flight ~/ 2);
+      expect(flight(), findsOneWidget);
+      expect(find.byKey(bars), findsNothing);
+
+      await land(tester);
+      expect(flight(), findsNothing);
+      await tester.pump(AiRunningDecoderBars.transitionDuration);
+      expect(find.byKey(bars), findsOneWidget);
     });
 
     testWidgets('does not fly under reduced motion', (tester) async {
