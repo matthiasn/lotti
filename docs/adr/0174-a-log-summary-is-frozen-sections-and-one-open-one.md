@@ -35,8 +35,12 @@ models, which is the step that fails.
    a time. Frozen sections are carried from checkpoint to checkpoint by code.
    No model is handed one again, so it cannot be cut, collapsed or drift.
 3. **An open section past 600 words is frozen**, with the days its entries
-   span, and the next fold starts a new one from the entries alone. 600 is
-   the size every model in the run rewrote without loss.
+   entered the log, and the next fold starts a new one from the entries
+   alone. 600 is the size every model in the run rewrote without loss. The
+   days are capture time, not when an entry was written: that is what
+   `search_memory` filters a period by, so a section's days are days a recall
+   can ask for, and they never run backwards when an old note is captured
+   late.
 4. **A prompt shows the newest sections it has room for.** Frozen sections
    newest first within 3,000 tokens — the newest always — then the open one,
    each under its days. When older ones do not fit, one line says how many

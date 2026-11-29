@@ -4,12 +4,16 @@ import 'package:lotti/features/agents/projection/summary_sections.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 
 void main() {
-  RenderedSource entry(int day, [String text = 'an ordinary entry']) =>
-      RenderedSource(
-        contentEntryId: 'e$day',
-        sourceCreatedAt: DateTime.utc(2026, 3, day),
-        content: {'text': text},
-      );
+  /// An entry that entered the log on [day] of March. It was written a
+  /// year earlier, which no section may be dated by.
+  FoldedSource entry(int day, [String text = 'an ordinary entry']) => (
+    source: RenderedSource(
+      contentEntryId: 'e$day',
+      sourceCreatedAt: DateTime.utc(2025, 3, day),
+      content: {'text': text},
+    ),
+    at: DateTime.utc(2026, 3, day),
+  );
 
   String words(int count, [String word = 'fact']) =>
       List.filled(count, word).join(' ');

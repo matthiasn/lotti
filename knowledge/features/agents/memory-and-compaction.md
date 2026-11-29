@@ -258,7 +258,7 @@ first, and one open section.
 stateDiagram-v2
     [*] --> Open: first fold writes it from the folded entries
     Open --> Open: a later fold rewrites it with the next entries
-    Open --> Frozen: past 600 words — stamped with the days it covers
+    Open --> Frozen: past 600 words — stamped with the days its entries entered the log
     Frozen --> Frozen: carried to the next checkpoint by code, never rewritten
     Frozen --> [*]: checkpoint invalidated by a late arrival — rebuilt from the log
 ```
@@ -268,7 +268,10 @@ stateDiagram-v2
   and freezes the open section once it passes `summarySectionFreezeWords`
   (600). A frozen section is never sent to a model again, so the failures a
   rewrite of everything had — a cut, a collapse, a text that grows with the
-  log — cannot reach it. A fold costs the same however old the log is.
+  log — cannot reach it. A fold costs the same however old the log is. A
+  section is dated by when its entries entered the log (`EventPosition.at`),
+  not by when they were written: the date `search_memory` filters a period
+  by, so the days a section names are days a recall can ask for.
 - **`renderSummarySections`** is the text a prompt shows, stored as the
   checkpoint's `summaryText`: the newest frozen sections that fit
   `summaryShownSectionTokens` (3,000) — the newest always — then the open

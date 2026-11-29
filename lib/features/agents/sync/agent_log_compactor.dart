@@ -639,7 +639,11 @@ class AgentLogCompactor {
       prior: await _sectionsOf(view.active),
       sources: [
         for (final loaded in folded)
-          _toRenderedSource(loaded.event, loaded.content),
+          (
+            source: _toRenderedSource(loaded.event, loaded.content),
+            // The time recall filters a period by, not when it was written.
+            at: loaded.event.position.at,
+          ),
       ],
       write: summarize,
     );

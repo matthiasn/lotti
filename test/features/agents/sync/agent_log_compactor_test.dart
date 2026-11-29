@@ -1059,11 +1059,13 @@ void main() {
 
       final first = await activePayload();
       final frozen = (first[SummarySections.frozenKey]! as List).single as Map;
-      expect(frozen['from'], DateTime.utc(2024, 3).toIso8601String());
-      expect(frozen['to'], DateTime.utc(2024, 3).toIso8601String());
+      // Dated by when the entry entered the log — the 10th — not by when it
+      // was written, the 1st: the day a period search would find it under.
+      expect(frozen['from'], DateTime.utc(2024, 3, 10).toIso8601String());
+      expect(frozen['to'], DateTime.utc(2024, 3, 10).toIso8601String());
       expect(first[SummarySections.openKey], isEmpty);
       // A single frozen section and nothing open: its text under its day.
-      expect(first['summaryText'], startsWith('[2024-03-01]\nearly early'));
+      expect(first['summaryText'], startsWith('[2024-03-10]\nearly early'));
 
       await captureAll([
         src('e1', 'alpha', day: 1),
@@ -1082,13 +1084,32 @@ void main() {
       expect(second[SummarySections.openKey], 'Late facts.');
       expect(
         second[SummarySections.openFromKey],
-        DateTime.utc(2024, 3, 2).toIso8601String(),
+        DateTime.utc(2024, 3, 10).toIso8601String(),
+      );
+
+      // The section's day is one a recall can ask for: the entry it covers
+      // is found under it, and not under the day it was written.
+      final byCaptureDay = await compactor.searchLog(
+        _agentId,
+        query: 'alpha',
+        from: DateTime.utc(2024, 3, 10),
+        before: DateTime.utc(2024, 3, 11),
+      );
+      expect(byCaptureDay.single.contentEntryId, 'e1');
+      expect(
+        await compactor.searchLog(
+          _agentId,
+          query: 'alpha',
+          from: DateTime.utc(2024, 3),
+          before: DateTime.utc(2024, 3, 2),
+        ),
+        isEmpty,
       );
 
       final context = await compactor.assembleContext(_agentId);
       expect(
-        context.indexOf('[2024-03-01]'),
-        lessThan(context.indexOf('[since 2024-03-02]\nLate facts.')),
+        context.indexOf('[2024-03-10]'),
+        lessThan(context.indexOf('[since 2024-03-10]\nLate facts.')),
       );
       expect(context, contains('gamma'));
     });

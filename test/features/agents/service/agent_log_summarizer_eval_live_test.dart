@@ -307,7 +307,10 @@ void main() {
         try {
           sections = await foldIntoSections(
             prior: sections,
-            sources: sources,
+            sources: [
+              for (final source in sources)
+                (source: source, at: source.sourceCreatedAt),
+            ],
             write: ({required sources, priorSummary}) => summarizer.summarize(
               sources: sources,
               model: model,

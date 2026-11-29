@@ -50,10 +50,10 @@ class SummarySection extends Equatable {
     return SummarySection(from: from, to: to, text: text);
   }
 
-  /// When the first entry it covers was made.
+  /// When the first entry it covers entered the log.
   final DateTime from;
 
-  /// When the last entry it covers was made.
+  /// When the last entry it covers entered the log.
   final DateTime to;
 
   final String text;
@@ -111,14 +111,14 @@ class SummarySections extends Equatable {
   /// Payload key of the open section's text.
   static const openKey = 'summaryOpen';
 
-  /// Payload key of when the open section's first entry was made.
+  /// Payload key of when the open section's first entry entered the log.
   static const openFromKey = 'summaryOpenFrom';
 
   final List<SummarySection> frozen;
   final String open;
 
-  /// When the open section's first entry was made; null while it is empty,
-  /// and on a legacy summary, whose start was never recorded.
+  /// When the open section's first entry entered the log; null while it is
+  /// empty, and on a legacy summary, whose start was never recorded.
   final DateTime? openFrom;
 
   /// What a checkpoint payload stores beside its rendered `summaryText`.
@@ -131,6 +131,15 @@ class SummarySections extends Equatable {
   @override
   List<Object?> get props => [frozen, open, openFrom];
 }
+
+/// One folded entry and when it entered the log (`EventPosition.at`).
+///
+/// A section is dated by that, not by when the entry was written: it is the
+/// date `search_memory` filters a period by and the one a hit shows, so the
+/// days a section names are days a recall can ask for. It also only ever
+/// moves forward through a fold, where an old note captured late would give
+/// a section a range that runs backwards.
+typedef FoldedSource = ({RenderedSource source, DateTime at});
 
 /// Writes one section's text from [sources], extending [priorSummary] when
 /// there is one — the summarizer, which a fold calls once per batch.
@@ -152,7 +161,7 @@ int _words(String text) =>
 /// changed for the caller — the existing "no compaction this wake".
 Future<SummarySections> foldIntoSections({
   required SummarySections prior,
-  required List<RenderedSource> sources,
+  required List<FoldedSource> sources,
   required SummarySectionWriter write,
   int freezeWords = summarySectionFreezeWords,
   int batchTokens = summaryFoldBatchTokens,
@@ -163,17 +172,13 @@ Future<SummarySections> foldIntoSections({
 
   for (final batch in _batches(sources, batchTokens)) {
     open = (await write(
-      sources: batch,
+      sources: [for (final folded in batch) folded.source],
       priorSummary: open.isEmpty ? null : open,
     )).trim();
-    openFrom ??= batch.first.sourceCreatedAt;
+    openFrom ??= batch.first.at;
     if (_words(open) > freezeWords) {
       frozen.add(
-        SummarySection(
-          from: openFrom,
-          to: batch.last.sourceCreatedAt,
-          text: open,
-        ),
+        SummarySection(from: openFrom, to: batch.last.at, text: open),
       );
       open = '';
       openFrom = null;
@@ -182,21 +187,23 @@ Future<SummarySections> foldIntoSections({
   return SummarySections(frozen: frozen, open: open, openFrom: openFrom);
 }
 
-List<List<RenderedSource>> _batches(
-  List<RenderedSource> sources,
+List<List<FoldedSource>> _batches(
+  List<FoldedSource> sources,
   int batchTokens,
 ) {
-  final batches = <List<RenderedSource>>[];
-  var current = <RenderedSource>[];
+  final batches = <List<FoldedSource>>[];
+  var current = <FoldedSource>[];
   var tokens = 0;
-  for (final source in sources) {
-    final cost = TextChunker.estimateTokens(renderCompactedSourceLine(source));
+  for (final folded in sources) {
+    final cost = TextChunker.estimateTokens(
+      renderCompactedSourceLine(folded.source),
+    );
     if (current.isNotEmpty && tokens + cost > batchTokens) {
       batches.add(current);
-      current = <RenderedSource>[];
+      current = <FoldedSource>[];
       tokens = 0;
     }
-    current.add(source);
+    current.add(folded);
     tokens += cost;
   }
   if (current.isNotEmpty) batches.add(current);
