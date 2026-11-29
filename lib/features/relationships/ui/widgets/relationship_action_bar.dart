@@ -68,10 +68,26 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
   String get _id => widget.person.meta.id;
 
   Future<void> _record() async {
-    final person = widget.person;
     // The app's providers outlive this bar: a take that ends after the page
     // was left is still finished through them.
     final container = ProviderScope.containerOf(context, listen: false);
+    try {
+      await _recordWith(container);
+    } catch (error, stackTrace) {
+      container
+          .read(domainLoggerProvider)
+          .error(
+            LogDomain.general,
+            error,
+            stackTrace: stackTrace,
+            subDomain: 'RelationshipActionBar',
+            message: 'a take about a person',
+          );
+    }
+  }
+
+  Future<void> _recordWith(ProviderContainer container) async {
+    final person = widget.person;
     final audioId = await ref
         .read(recordingSessionProvider)
         .start(
@@ -137,7 +153,8 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
           mic: GlassRecordButton(
             key: RelationshipActionBar.micKey,
             linkedId: _id,
-            onPressed: () => unawaited(_record()),
+            // A tap handler: _record logs its own failures.
+            onPressed: _record,
           ),
           actions: (context, mic) => Wrap(
             alignment: WrapAlignment.center,

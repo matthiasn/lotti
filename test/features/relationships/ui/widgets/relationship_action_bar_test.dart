@@ -17,6 +17,7 @@ import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -257,6 +258,44 @@ void main() {
     ).called(1);
     expect(marked(), {'audio-2': 'pip'});
     expect(transcription.transcribeCalls, ['audio-2']);
+  });
+
+  testWidgets('a take that fails to start is logged, never thrown at the '
+      'tap', (tester) async {
+    when(
+      () => logger.error(
+        any<LogDomain>(),
+        any<Object>(),
+        stackTrace: any<StackTrace?>(named: 'stackTrace'),
+        subDomain: any<String>(named: 'subDomain'),
+        message: any<String>(named: 'message'),
+      ),
+    ).thenAnswer((_) async {});
+    await pumpBar(tester);
+    when(
+      () => session.start(
+        linkedId: any(named: 'linkedId'),
+        categoryId: any(named: 'categoryId'),
+        transcriptionHandledByCaller: any(
+          named: 'transcriptionHandledByCaller',
+        ),
+      ),
+    ).thenAnswer((_) async => throw StateError('microphone gone'));
+    await tester.tap(find.byKey(RelationshipActionBar.micKey));
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    verify(
+      () => logger.error(
+        LogDomain.general,
+        any<Object>(that: isA<StateError>()),
+        stackTrace: any<StackTrace?>(named: 'stackTrace'),
+        subDomain: 'RelationshipActionBar',
+        message: any<String>(named: 'message'),
+      ),
+    ).called(1);
+    expect(find.byType(PersonCaptureFlowView), findsNothing);
   });
 
   testWidgets('a take about this person turns the mic into the Stop of the '
