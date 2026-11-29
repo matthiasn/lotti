@@ -285,11 +285,6 @@ class _TaskActionBarState extends ConsumerState<TaskActionBar> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (widget.topSlot != null)
-              KeyedSubtree(
-                key: TaskActionBar.topSlotKey,
-                child: widget.topSlot!,
-              ),
             // The mic is the bar's while nothing records for this task;
             // while a take does, it has moved down and become the Stop of
             // the recording row under the actions.
@@ -301,6 +296,13 @@ class _TaskActionBarState extends ConsumerState<TaskActionBar> {
                 linkedId: widget.task.meta.id,
                 onPressed: _onAudioPressed,
               ),
+              // The bars a stopped take sets off wait for Stop to land.
+              above: widget.topSlot == null
+                  ? null
+                  : KeyedSubtree(
+                      key: TaskActionBar.topSlotKey,
+                      child: widget.topSlot!,
+                    ),
               between: widget.bottomSlot,
               actions: (context, mic) => LayoutBuilder(
                 builder: (context, constraints) {

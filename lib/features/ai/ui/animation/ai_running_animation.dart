@@ -138,6 +138,23 @@ class AiRunningDecoderBars extends ConsumerWidget {
   }
 }
 
+/// Holds back the entry of every [AiThinkingShaderPresence] under it while
+/// [held]: bars that are out, or on their way out, stay so until the hold
+/// lifts, then grow in; bars in, or on their way in, keep going. A host whose own motion would run into the
+/// bars' growth — the task bar's Stop flying home — holds them for it.
+class AiRunningHold extends InheritedWidget {
+  const AiRunningHold({required this.held, required super.child, super.key});
+
+  final bool held;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AiRunningHold>()?.held ??
+      false;
+
+  @override
+  bool updateShouldNotify(AiRunningHold oldWidget) => held != oldWidget.held;
+}
+
 /// Reusable presence/fade envelope around [AiThinkingLineShader].
 ///
 /// Renders nothing while [isRunning] is false and the exit animation has
@@ -197,6 +214,9 @@ class _AiThinkingShaderPresenceState extends State<AiThinkingShaderPresence>
 
   bool _buildBars = false;
 
+  /// Whether an [AiRunningHold] above holds the entry back.
+  bool _held = false;
+
   @override
   void initState() {
     super.initState();
@@ -219,6 +239,15 @@ class _AiThinkingShaderPresenceState extends State<AiThinkingShaderPresence>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final held = AiRunningHold.of(context);
+    if (held == _held) return;
+    _held = held;
+    if (!held) _syncPresence(widget.isRunning);
+  }
+
+  @override
   void didUpdateWidget(covariant AiThinkingShaderPresence oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.transitionDuration != oldWidget.transitionDuration) {
@@ -236,21 +265,21 @@ class _AiThinkingShaderPresenceState extends State<AiThinkingShaderPresence>
   }
 
   void _syncPresence(bool isRunning) {
+    final presence = _presenceController;
     if (isRunning) {
+      if (presence.isForwardOrCompleted) return;
+      // Out, or on the way out, and held: the entry waits for the hold.
+      if (_held) return;
       if (!_buildBars) {
         setState(() => _buildBars = true);
       }
-      if (_presenceController.value < 1 &&
-          _presenceController.status != AnimationStatus.forward) {
-        _presenceController.forward();
-      }
+      presence.forward();
       return;
     }
 
-    if (_presenceController.value > 0 &&
-        _presenceController.status != AnimationStatus.reverse) {
-      _presenceController.reverse();
-    }
+    // By direction, not value: a run that started and ended within a frame
+    // is still at 0 going forward, and must turn back.
+    if (presence.isForwardOrCompleted) presence.reverse();
   }
 
   double get _presenceProgress {
