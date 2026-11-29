@@ -134,6 +134,7 @@ void main() {
     DateTime? evaluationReference,
     List<GoalObservationFact> observations = const [],
     List<GoalObservationDigestFact> observationDigests = const [],
+    List<String> observationDigestMonthsNotShown = const [],
     List<String> unansweredUserMessages = const [],
     List<Map<String, Object>> recentDialogue = const [],
     Map<String, String> criterionNames = const {},
@@ -153,6 +154,7 @@ void main() {
         evaluationReference: evaluationReference ?? now,
         observations: observations,
         observationDigests: observationDigests,
+        observationDigestMonthsNotShown: observationDigestMonthsNotShown,
         unansweredUserMessages: unansweredUserMessages,
         recentDialogue: recentDialogue,
         criterionNames: criterionNames,
@@ -286,6 +288,20 @@ void main() {
       },
       {'month': '2026-06', 'notes': 4, 'text': 'June: started journaling.'},
     ]);
+    expect(json.containsKey('observationDigestsNotShown'), isFalse);
+  });
+
+  test('months whose digest did not fit are indexed by count and span', () {
+    final json = renderedJson(
+      observationDigestMonthsNotShown: const ['2026-04', '2026-01', '2025-09'],
+    );
+
+    expect(json['observationDigestsNotShown'], {
+      'months': 3,
+      'firstMonth': '2025-09',
+      'lastMonth': '2026-04',
+    });
+    expect(json.containsKey('observationDigests'), isFalse);
   });
 
   test('renders dated observations and real pending dialogue context', () {

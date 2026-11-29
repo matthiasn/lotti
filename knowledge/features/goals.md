@@ -2629,7 +2629,9 @@ digest of them (ADR 0169). Three full-length digests fill the 600 tokens, so
 a wake shows about the newest three months; an older month, whose notes the
 sweep has pruned, is reachable only because recall reads its digest
 (`readGoalObservationDigests`) as an `observationDigest` entry dated the last
-day of its month.
+day of its month. FACTS names the months left out in
+`observationDigestsNotShown` — how many, and the first and last — so the
+agent knows there is something older to recall and which period to ask for.
 
 ```mermaid
 sequenceDiagram

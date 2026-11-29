@@ -183,12 +183,13 @@ class GoalObservationDigestService {
 
   /// The month digests a wake of [agentId] reads, newest first, within
   /// [tokenBudget] — writing up to [goalObservationDigestsPerWake] missing
-  /// or outdated ones first when [allowInference].
+  /// or outdated ones first when [allowInference] — and the months that did
+  /// not fit it.
   ///
   /// [recalled] is the agent's observation window, newest first; a month is
   /// shown unless every note of it is among [shownVerbatim]. The current month
   /// is never digested: it is still being written.
-  Future<List<GoalObservationDigestFact>> digests({
+  Future<GoalObservationDigestSelection> digests({
     required String agentId,
     required List<RecalledObservation> recalled,
     required Set<String> shownVerbatim,
@@ -212,6 +213,7 @@ class GoalObservationDigestService {
         ..sort((a, b) => b.compareTo(a));
 
       final shown = <GoalObservationDigestFact>[];
+      final monthsNotShown = <String>[];
       var written = 0;
       var spent = 0;
       for (final month in months) {
@@ -243,7 +245,10 @@ class GoalObservationDigestService {
         final text =
             digest?.text ?? goalObservationDigestPlaceholder(notes.length);
         final cost = TextChunker.estimateTokens(text);
-        if (spent + cost > tokenBudget) continue;
+        if (spent + cost > tokenBudget) {
+          monthsNotShown.add(month);
+          continue;
+        }
         spent += cost;
         shown.add((
           month: month,
@@ -253,7 +258,7 @@ class GoalObservationDigestService {
           text: text,
         ));
       }
-      return shown;
+      return (shown: shown, monthsNotShown: monthsNotShown);
     } catch (error, stackTrace) {
       _domainLogger?.error(
         LogDomain.agentWorkflow,
@@ -262,7 +267,10 @@ class GoalObservationDigestService {
         message: 'observation digests unavailable for this wake',
         stackTrace: stackTrace,
       );
-      return const [];
+      return (
+        shown: const <GoalObservationDigestFact>[],
+        monthsNotShown: const <String>[],
+      );
     }
   }
 

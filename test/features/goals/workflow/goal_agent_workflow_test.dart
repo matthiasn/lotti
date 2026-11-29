@@ -3009,7 +3009,7 @@ void main() {
             invocation.namedArguments[#allowInference] as bool;
         observationWeight =
             invocation.namedArguments[#weight] as GoalCheckInWeight;
-        return [julyDigest];
+        return (shown: [julyDigest], monthsNotShown: ['2026-03', '2026-02']);
       });
       when(() => digestService.observationDigests).thenReturn(
         observationDigests,
@@ -3095,6 +3095,9 @@ void main() {
       expect(observationWeight, GoalCheckInWeight.context);
       expect(facts, contains('"observationDigests"'));
       expect(facts, contains(julyDigest.text));
+      // And the months it has no room for, so it knows to recall them.
+      expect(facts, contains('"observationDigestsNotShown"'));
+      expect(facts, contains('"firstMonth": "2026-02"'));
       verify(
         () => digestService.forWake(
           agentId: agentId,

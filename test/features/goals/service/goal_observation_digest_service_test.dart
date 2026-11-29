@@ -140,7 +140,7 @@ void main() {
     });
   });
 
-  Future<List<GoalObservationDigestFact>> digests(
+  Future<GoalObservationDigestSelection> selection(
     List<RecalledObservation> recalled, {
     Set<String> shownVerbatim = const {},
     bool allowInference = true,
@@ -166,6 +166,20 @@ void main() {
           tokenBudget: tokenBudget,
         ),
   );
+
+  Future<List<GoalObservationDigestFact>> digests(
+    List<RecalledObservation> recalled, {
+    Set<String> shownVerbatim = const {},
+    bool allowInference = true,
+    GoalCheckInWeight weight = GoalCheckInWeight.context,
+    int tokenBudget = goalObservationDigestTokenBudget,
+  }) async => (await selection(
+    recalled,
+    shownVerbatim: shownVerbatim,
+    allowInference: allowInference,
+    weight: weight,
+    tokenBudget: tokenBudget,
+  )).shown;
 
   test('a finished month is digested from its notes, oldest first, and '
       'stored as an action the retention sweep keeps', () async {
@@ -343,6 +357,54 @@ void main() {
     ], tokenBudget: 20);
 
     expect(result.map((d) => d.month), ['2026-06']);
+  });
+
+  test('a year of full-length digests shows the newest three and names '
+      'the months left out, newest first', () async {
+    final words = List.filled(goalObservationDigestWords, 'meltwater').join(
+      ' ',
+    );
+    for (var month = 0; month < 11; month++) {
+      final at = DateTime(2025, 9 + month);
+      stored.add(
+        GoalObservationDigest(
+          month: goalObservationMonth(at),
+          noteIds: ['note-$month'],
+          text: words,
+          writtenAt: at,
+        ),
+      );
+    }
+
+    final result = await selection(const [], allowInference: false);
+
+    expect(result.shown.map((d) => d.month), [
+      '2026-07',
+      '2026-06',
+      '2026-05',
+    ]);
+    expect(result.monthsNotShown, [
+      '2026-04',
+      '2026-03',
+      '2026-02',
+      '2026-01',
+      '2025-12',
+      '2025-11',
+      '2025-10',
+      '2025-09',
+    ]);
+  });
+
+  test('a month already listed verbatim is not a month left out', () async {
+    scripted.add('July.');
+
+    final result = await selection(
+      [note('jul', DateTime(2026, 7, 3))],
+      shownVerbatim: {'jul'},
+    );
+
+    expect(result.shown, isEmpty);
+    expect(result.monthsNotShown, isEmpty);
   });
 
   test('a failed write logs and falls back; a failed read costs only the '

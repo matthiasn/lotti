@@ -334,6 +334,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
       evaluationReference: reference,
       observations: observations.recent,
       observationDigests: observations.digests,
+      observationDigestMonthsNotShown: observations.digestMonthsNotShown,
       unansweredUserMessages: [?pendingUserMessage],
       recentDialogue: [
         for (final entry in recentDialogue)

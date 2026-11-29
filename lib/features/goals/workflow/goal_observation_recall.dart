@@ -26,16 +26,18 @@ const goalCriticalObservationWindow = 200;
 const goalObservationMemoryWindow = 1000;
 
 /// What a wake remembers of its own notes: the [goalObservationSelection]
-/// verbatim, and the older ones as month digests.
+/// verbatim, the older ones as month digests, and the months whose digest it
+/// has no room for.
 typedef GoalObservationMemory = ({
   List<GoalObservationFact> recent,
   List<GoalObservationDigestFact> digests,
+  List<String> digestMonthsNotShown,
 });
 
 /// Writes and picks the month digests of a wake, given its observation
 /// window (newest first) and the ids it already shows verbatim.
 typedef GoalObservationDigester =
-    Future<List<GoalObservationDigestFact>> Function(
+    Future<GoalObservationDigestSelection> Function(
       List<RecalledObservation> recalled,
       Set<String> shownVerbatim,
     );
@@ -95,10 +97,12 @@ Future<GoalObservationMemory> goalObservationMemory(
     goalObservationLookback,
     goalCriticalObservationTokenBudget,
   );
+  final selection = digester == null
+      ? null
+      : await digester(recalled, {for (final o in selected) o.id});
   return (
     recent: goalObservationSelection(selected, lookback: selected.length),
-    digests: digester == null
-        ? const <GoalObservationDigestFact>[]
-        : await digester(recalled, {for (final o in selected) o.id}),
+    digests: selection?.shown ?? const [],
+    digestMonthsNotShown: selection?.monthsNotShown ?? const [],
   );
 }
