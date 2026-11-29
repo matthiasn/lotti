@@ -37,8 +37,8 @@ concurrency:
 jobs:
   capture:
     name: Capture on simulators
-    # macos-26 to stay aligned with flutter-ios-testflight.yml (Xcode 26 / iOS
-    # 26 SDK), whose simulator roster carries the default device names above.
+    # macos-26 (Xcode 26) for its simulator roster, which carries the default
+    # device names above; uploads build on xcode-27 (flutter-ios-testflight.yml).
     runs-on: macos-26
     timeout-minutes: 90
     steps:

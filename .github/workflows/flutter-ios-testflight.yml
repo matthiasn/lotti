@@ -18,8 +18,9 @@ concurrency:
 jobs:
   build-ios:
     name: Build & publish iOS to TestFlight
-    # macos-26 to stay aligned with flutter-macos-release.yml (Xcode 26 / iOS 26 SDK).
-    runs-on: macos-26
+    # App Store Connect rejects iOS SDKs below 27 (ITMS-90725). GitHub ships
+    # Xcode 27 as its own image; macos-26 tops out at the iOS 26.5 SDK.
+    runs-on: xcode-27
     timeout-minutes: 90
     env:
       KEYCHAIN_NAME: ios-build.keychain-db
@@ -31,6 +32,15 @@ jobs:
         run: echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Select Xcode 27 + check iOS SDK
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          if [ "${sdk%%.*}" -lt 27 ]; then
+            echo "::error::iOS SDK $sdk is below 27; App Store Connect rejects it (ITMS-90725)"
+            exit 1
+          fi
 
       - name: Show Xcode + SDK versions
         run: |
