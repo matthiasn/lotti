@@ -312,14 +312,11 @@ class EventDetailPage extends ConsumerWidget {
       }
     }
 
-    // Preserve the parent event in the route so the standalone entry menu
-    // can offer the existing confirmed unlink action for this exact link.
-    void openTimelineEntry(String entryId) => beamToNamed(
-      Uri(
-        path: '/journal/$entryId',
-        queryParameters: {'linkedFromId': eventId},
-      ).toString(),
-    );
+    // Opens the entry inside the Events tab, over this event, so back comes
+    // here rather than to the Logbook. The route carries the event, which
+    // the entry page gets as its linkedFromId for the confirmed unlink.
+    void openTimelineEntry(String entryId) =>
+        beamToNamed('/events/$eventId/entries/$entryId');
 
     // A photo opens what it was seen as — its newest analysis — with the
     // photo's entry one tap further; a photo not analysed yet opens its entry

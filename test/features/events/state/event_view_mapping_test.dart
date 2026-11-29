@@ -658,13 +658,11 @@ void main() {
     test('has no cover when there are no linked images', () {
       final data = detail(_event(), [testTextEntry]);
       expect(data.card.coverImage, isNull);
-      expect(data.card.coverChosen, isFalse);
     });
 
-    // The gallery badges the chosen cover and the hero offers "Set cover"
-    // while the cover is only the default; both hang off these flags.
-    test('a resolvable coverArtId marks the cover chosen and badges exactly '
-        'that photo', () {
+    // The gallery badges the chosen cover, and only it.
+    test('a resolvable coverArtId is the cover and badges exactly that '
+        'photo', () {
       final later = testImageEntry.copyWith(
         meta: testImageEntry.meta.copyWith(
           id: 'img-later',
@@ -676,7 +674,6 @@ void main() {
         testImageEntry,
       ]);
 
-      expect(data.card.coverChosen, isTrue);
       expect(
         (data.card.coverImage! as NetworkImage).url,
         testImageEntry.meta.id,
@@ -698,7 +695,6 @@ void main() {
       final data = detail(_event(), [testImageEntry, later]);
 
       expect((data.card.coverImage! as NetworkImage).url, 'img-later');
-      expect(data.card.coverChosen, isFalse);
       expect(data.photos.map((p) => p.isCover), [false, false]);
     });
 
@@ -709,7 +705,6 @@ void main() {
         (data.card.coverImage! as NetworkImage).url,
         testImageEntry.meta.id,
       );
-      expect(data.card.coverChosen, isFalse);
       expect(data.photos.single.isCover, isFalse);
     });
 

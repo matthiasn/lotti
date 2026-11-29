@@ -540,7 +540,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(beamed, [
-          '/journal/$imageId?linkedFromId=$_eventId',
+          '/events/$_eventId/entries/$imageId',
         ]);
       });
 
@@ -565,7 +565,7 @@ void main() {
 
         expect(find.text('What the photo shows'), findsNothing);
         expect(beamed, [
-          '/journal/$imageId?linkedFromId=$_eventId',
+          '/events/$_eventId/entries/$imageId',
         ]);
       });
 
@@ -604,7 +604,7 @@ void main() {
       expect(
         beamed,
         [
-          '/journal/${testTextEntry.meta.id}?linkedFromId=$_eventId',
+          '/events/$_eventId/entries/${testTextEntry.meta.id}',
         ],
       );
     });
@@ -798,8 +798,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(EventPhotoGalleryViewer), findsOneWidget);
 
-      // The hero also offers "Set cover" for this default cover; the viewer's
-      // pill is the one under test.
       await tester.tap(
         find.descendant(
           of: find.byType(EventPhotoGalleryViewer),
@@ -811,15 +809,14 @@ void main() {
       expect(rec.covers, [testImageEntry.meta.id]);
     });
 
-    testWidgets('the hero Set cover chip opens the picker while the cover is '
-        'only the default', (tester) async {
-      // No coverArtId: the linked photo is the newest-photo default.
+    testWidgets('a default cover hides the hero Set cover chip', (
+      tester,
+    ) async {
+      // No coverArtId: the linked photo is the newest-photo default — a
+      // cover all the same, so the chip stays away.
       await pumpResolved(tester, linked: [testImageEntry]);
 
-      await tester.tap(find.text('Set cover'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(EventCoverPicker), findsOneWidget);
+      expect(find.text('Set cover'), findsNothing);
     });
 
     testWidgets(

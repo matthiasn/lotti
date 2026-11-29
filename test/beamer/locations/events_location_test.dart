@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/locations/events_location.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
+import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -25,7 +26,11 @@ void main() {
       final location = EventsLocation(
         RouteInformation(uri: Uri.parse('/events')),
       );
-      expect(location.pathPatterns, ['/events', '/events/:eventId']);
+      expect(location.pathPatterns, [
+        '/events',
+        '/events/:eventId',
+        '/events/:eventId/entries/:entryId',
+      ]);
     });
 
     test('builds a single overview page for /events', () {
@@ -45,6 +50,27 @@ void main() {
       expect(detail, isA<EventDetailPage>());
       expect((detail as EventDetailPage).eventId, id);
       expect(pages[1].key, const ValueKey('events-$id'));
+    });
+
+    test('stacks an entry opened from the event over the event, so back '
+        'returns to the event', () {
+      const eventId = '11111111-1111-4111-8111-111111111111';
+      const entryId = '22222222-2222-4222-8222-222222222222';
+      final pages = pagesFor('/events/$eventId/entries/$entryId');
+
+      expect(pages, hasLength(3));
+      expect(pages[1].child, isA<EventDetailPage>());
+      final entry = pages[2].child as EntryDetailsPage;
+      expect(entry.itemId, entryId);
+      expect(entry.linkedFromId, eventId);
+      expect(pages[2].popToNamed, '/events/$eventId');
+    });
+
+    test('ignores a non-uuid entry id (event page on top)', () {
+      const eventId = '11111111-1111-4111-8111-111111111111';
+      final pages = pagesFor('/events/$eventId/entries/nope');
+      expect(pages, hasLength(2));
+      expect(pages.last.child, isA<EventDetailPage>());
     });
 
     test('ignores a non-uuid event id (overview only)', () {

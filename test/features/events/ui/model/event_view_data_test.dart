@@ -62,15 +62,4 @@ void main() {
     expect(cover.id, 'img-1');
     expect(cover.isCover, isTrue);
   });
-
-  test('EventCardData treats its cover as the default unless chosen', () {
-    expect(buildEventCardData(coverImage: testImage()).coverChosen, isFalse);
-    expect(
-      buildEventCardData(
-        coverImage: testImage(),
-        coverChosen: true,
-      ).coverChosen,
-      isTrue,
-    );
-  });
 }

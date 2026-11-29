@@ -425,7 +425,7 @@ settings* goes through, on every surface.
 |---------|-------|
 | Recording strip | Edge-to-edge glass along the bottom: the leading glyph (↩ back / the live dot), the bars filling the row, pause, and the Stop pill carrying the running time — no words — on every page where no check-in or the take's own task draws it; on a wide window only while the sidebar is collapsed. Its body takes the user back. Not on Flatpak |
 | Strip tray | The subject's title by the way back, the level line, and discard ✕ · pause · Stop across its width — or a failure card |
-| Task action bar | The mic becomes the round Stop at the end of a recording row under the actions — the live dot, the level, the time as words, pause, Stop — flying down when the take starts and back when it ends; the bar never moves for the save |
+| Task and entry action bars (tasks, logbook entries, events) | The mic becomes the round Stop at the end of a recording row under the actions — the live dot, the level, the time as words, pause, Stop — flying down when the take starts and back when it ends; the bar never moves for the save |
 | Desktop sidebar activity | A red mic metric with the time, folded; unfolded, the recording card — subject, time, Stop — whose body takes the user back. Not on Flatpak |
 | Goal check-in sheet | `InlineRecorder` under the sheet's title — the goal's name — and the agent's question — no status line: the red Stop pill carrying the running time says it is recording |
 | Check-in page dock | The stage embedded in place by `CheckInInlineRecorder` (the person's wrapper over `InlineRecorder`), with its own status line in the stage's notice slot (`showStatus`: `● Recording` / `Paused` in the composer header's grammar, a live region), since no header above it says so |

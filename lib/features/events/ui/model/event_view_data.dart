@@ -25,7 +25,6 @@ class EventCardData {
     this.categoryName,
     this.coverImage,
     this.coverCropX = 0.5,
-    this.coverChosen = false,
     this.summary,
     this.location,
     this.photoCount = 0,
@@ -51,12 +50,6 @@ class EventCardData {
   /// Cover photo. `null` falls back to a category-tinted gradient + glyph.
   final ImageProvider? coverImage;
   final double coverCropX;
-
-  /// Whether [coverImage] is the event's own pick (its `coverArtId`) rather
-  /// than the automatic fallback — the newest linked photo, which moves every
-  /// time a newer one is added. The detail hero offers "Set cover" while the
-  /// cover is only that default.
-  final bool coverChosen;
 
   /// One-line AI/manual summary shown beneath the cover.
   final String? summary;

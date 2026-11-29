@@ -81,6 +81,11 @@ void main() {
       ('a task is its task page', testTask, '/tasks/${testTask.id}'),
       ('a project is its project page', _project, '/projects/project-1'),
       (
+        'an event is its event page',
+        testRehearsalEvent,
+        '/events/${testRehearsalEvent.id}',
+      ),
+      (
         'a person is their page',
         testRelationship,
         '/people/${testRelationship.id}',

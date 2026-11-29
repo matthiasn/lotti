@@ -8,7 +8,9 @@ import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_action_bar.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -40,6 +42,7 @@ final JournalEntry _entry = testTextEntry.copyWith(
 
 void main() {
   late MockEntryCreationService creationService;
+  late MockNavService navService;
 
   setUpAll(() {
     registerFallbackValue(_FakeBuildContext());
@@ -47,6 +50,12 @@ void main() {
 
   setUp(() async {
     creationService = MockEntryCreationService();
+    // The entry's own page is the one on screen, so the bar is its home.
+    navService = MockNavService();
+    final route = ValueNotifier<String>('/journal/${_entry.meta.id}');
+    addTearDown(route.dispose);
+    when(() => navService.activeRoute).thenAnswer((_) => route.value);
+    when(() => navService.activeRouteChanges).thenReturn(route);
     await setUpTestGetIt();
 
     // Default stubs so every affordance completes cleanly even when a test
@@ -96,6 +105,7 @@ void main() {
         overrides: [
           ...extraOverrides,
           entryCreationServiceProvider.overrideWithValue(creationService),
+          navServiceProvider.overrideWithValue(navService),
           audioRecorderControllerProvider.overrideWith(
             () => StubAudioRecorderController(recorderState),
           ),
@@ -369,25 +379,40 @@ void main() {
       expect(find.bySemanticsLabel('Record a voice note'), findsOneWidget);
     });
 
-    testWidgets('lights up for a recording linked to this entry', (
-      tester,
-    ) async {
+    // The task bar's recording row, on every screen size: no modal, no
+    // strip — the bar is the entry's recording home while it is on screen.
+    testWidgets('a take for this entry moves the mic into the recording row '
+        'under the actions: Stop and the running time', (tester) async {
       await pumpBar(
         tester,
-        recorderState: _recorderState(
+        recorderState: AudioRecorderState(
           status: AudioRecorderStatus.recording,
+          progress: const Duration(seconds: 25),
+          dBFS: -100,
+          inlineHostVisible: false,
           linkedId: _entry.meta.id,
         ),
       );
 
-      final tokens = tester.element(find.byType(EntryActionBar)).designTokens;
+      expect(find.byKey(EntryActionBar.audioKey), findsNothing);
+      final band = find.byKey(ActionBarRecording.bandKey);
+      expect(band, findsOneWidget);
       expect(
-        micButton(tester).backgroundColor,
-        tokens.colors.alert.error.defaultColor,
+        find.descendant(
+          of: band,
+          matching: find.byKey(ActionBarRecording.stopKey),
+        ),
+        findsOneWidget,
       );
       expect(
-        find.bySemanticsLabel('Audio recording in progress'),
-        findsOneWidget,
+        tester.widget<Text>(find.byKey(ActionBarRecording.timeKey)).data,
+        '00:25',
+      );
+      expect(
+        tester.getRect(band).top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byKey(EntryActionBar.addTaskKey)).bottom,
+        ),
       );
     });
 
@@ -404,9 +429,10 @@ void main() {
 
       expect(micButton(tester).backgroundColor, isNull);
       expect(find.bySemanticsLabel('Record a voice note'), findsOneWidget);
+      expect(find.byKey(ActionBarRecording.bandKey), findsNothing);
     });
 
-    testWidgets('tapping opens the recording modal linked to the entry', (
+    testWidgets('tapping starts a take linked to the entry', (
       tester,
     ) async {
       await pumpBar(tester);
