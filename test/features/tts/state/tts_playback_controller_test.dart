@@ -141,6 +141,15 @@ void main() {
       return cloud.growing.last;
     }
 
+    /// Pumps until [status] is reached. Ending an utterance deletes its clip
+    /// on the real file system first, which one [pumpEventQueue] does not
+    /// wait out on a busy machine.
+    Future<void> settleOn(TtsPlaybackStatus status) async {
+      for (var i = 0; i < 200 && state().status != status; i++) {
+        await pumpEventQueue();
+      }
+    }
+
     test(
       'plays as soon as the lead is written — long before the voice has '
       "finished — and the mouth gets the clip's sound once it is whole",
@@ -314,7 +323,7 @@ void main() {
       expect(state().status, TtsPlaybackStatus.playing);
 
       player.complete();
-      await pumpEventQueue();
+      await settleOn(TtsPlaybackStatus.error);
       expect(state().status, TtsPlaybackStatus.error);
       expect(state().errorMessage, contains('connection reset'));
       expect(growing.file.existsSync(), isFalse);
