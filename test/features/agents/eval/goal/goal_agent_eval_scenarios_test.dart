@@ -904,4 +904,31 @@ void main() {
       expect(numberTerms(500), ['500']);
     });
   });
+
+  group('recall scenarios show what there is to recall', () {
+    String facts(String id) =>
+        goalAgentEvalScenarios.firstWhere((s) => s.id == id).facts;
+
+    test('the history spans every entry a recall can return', () {
+      final scenario = goalAgentEvalScenarios.firstWhere(
+        (s) => s.id == 'journal_recall_older_entry',
+      );
+      final march = scenario.memoryHits.single.at;
+
+      expect(march, DateTime(2026, 3, 14, 21));
+      expect(scenario.facts, contains('"firstLocalDay": "2026-03-14"'));
+      // The March words themselves stay out of the wake.
+      expect(scenario.facts, isNot(contains('equinox')));
+    });
+
+    test('the months of notes not shown cover the digest that answers', () {
+      final shown = facts('journal_recall_older_notes');
+
+      expect(shown, contains('"observationDigestsNotShown"'));
+      expect(shown, contains('"firstMonth": "2025-12"'));
+      expect(shown, contains('"lastMonth": "2026-05"'));
+      // Only recall holds the answer.
+      expect(shown, isNot(contains('krill')));
+    });
+  });
 }

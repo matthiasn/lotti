@@ -129,7 +129,9 @@ final Map<String, Object?>? journalEvalCharter = goalCharterFacts([
 ///
 /// [reflectedThroughDay] is the last day whose check-in the standing report
 /// already recorded; later ones are marked `sinceLastReport`. Null marks
-/// none — the report has answered everything.
+/// none — the report has answered everything. [earlierCheckIns] are when
+/// check-ins older than the summaries were recorded: recall reaches them, so
+/// `userVoice.history` counts them, as production counts every live source.
 String buildJournalFacts({
   int? reflectedThroughDay,
   bool dailyBriefing = false,
@@ -137,6 +139,7 @@ String buildJournalFacts({
   Map<String, Object?>? previousBriefing,
   List<String> unansweredUserMessages = const [],
   List<GoalCheckInSummary>? checkIns,
+  List<DateTime> earlierCheckIns = const [],
   List<GoalObservationDigestFact> observationDigests = const [],
   List<String> observationDigestMonthsNotShown = const [],
 }) {
@@ -217,6 +220,7 @@ String buildJournalFacts({
       userVoice: reflection.mark(userVoice),
       // As the workflow passes it: how far back the check-ins go.
       userVoiceHistory: goalUserVoiceHistory([
+        ...earlierCheckIns,
         for (final summary in summaries) summary.recordedAt,
       ]),
       observationDigests: observationDigests,
@@ -415,6 +419,8 @@ final List<GoalAgentEvalScenario> goalAgentJournalEvalScenarios = [
     facts: buildJournalFacts(
       reflectedThroughDay: 13,
       unansweredUserMessages: const [_recallMessage],
+      // The March entry the recall holds: the history spans it.
+      earlierCheckIns: [DateTime(2026, 3, 14, 21)],
     ),
     expectedToolCalls: const [
       GoalAgentExpectedToolCall(GoalAgentToolNames.searchGoalMemory),
