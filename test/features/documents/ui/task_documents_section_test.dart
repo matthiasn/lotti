@@ -3,6 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
+import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
@@ -66,6 +70,43 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets(
+    'lays out as the linked-tasks and pull-request cards: the title step4 '
+    'under the card edge, rows edge to edge and square, the hairline flush '
+    'between them',
+    (tester) async {
+      await withClock(Clock.fixed(taskDocFixtureEpoch), () => pump(tester));
+
+      final step4 = tester
+          .element(find.byType(TaskDocumentsSection))
+          .designTokens
+          .spacing
+          .step4;
+      final card = tester.getRect(find.byType(DesignSystemSectionCard));
+      final title = tester.getRect(find.byKey(TaskDocumentsSectionKeys.title));
+      expect(title.top - card.top, step4);
+
+      final first = tester.getRect(
+        find.byKey(TaskDocumentsSectionKeys.row(withVersion.id)),
+      );
+      final divider = tester.getRect(find.byType(DesignSystemDivider));
+      final second = tester.getRect(
+        find.byKey(TaskDocumentsSectionKeys.row(empty.id)),
+      );
+      for (final rect in [first, divider, second]) {
+        expect(rect.left, card.left);
+        expect(rect.right, card.right);
+      }
+      expect(divider.top, first.bottom);
+      expect(second.top, divider.bottom);
+
+      final rows = tester.widgetList<DesignSystemListItem>(
+        find.byType(DesignSystemListItem),
+      );
+      expect(rows.map((row) => row.borderRadius), everyElement(isNull));
+    },
+  );
 
   testWidgets(
     'lists each document with its version and age, or that it has no text '

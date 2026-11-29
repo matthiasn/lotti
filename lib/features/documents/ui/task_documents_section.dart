@@ -54,14 +54,12 @@ class TaskDocumentsSection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
+            Container(
               // On the rows' content edges, so the title starts over the row
-              // text and the + centres over the rows' copy buttons.
-              padding: EdgeInsets.only(
-                left: tokens.spacing.step2 + inset,
-                right: tokens.spacing.step2 + inset,
-                top: tokens.spacing.step4,
-              ),
+              // text and the + centres over the rows' trailing controls; the
+              // title row's height keeps the heading at the other cards' depth.
+              padding: EdgeInsets.symmetric(horizontal: inset),
+              height: DesignSystemSectionCard.titleRowHeight(context),
               child: Row(
                 children: [
                   Expanded(
@@ -85,35 +83,17 @@ class TaskDocumentsSection extends ConsumerWidget {
                 ],
               ),
             ),
-            Padding(
-              // Inset so each row's rounded hover fill floats inside the
-              // card's edge, a hairline between rows — the linked-tasks and
-              // pull-request cards' rhythm.
-              padding: EdgeInsets.only(
-                left: tokens.spacing.step2,
-                right: tokens.spacing.step2,
-                bottom: tokens.spacing.step2,
+            // Edge to edge with a hairline between rows, as the linked-tasks
+            // and pull-request cards lay theirs out: a row's hover fill runs
+            // the card's full width, square.
+            for (var i = 0; i < documents.length; i++) ...[
+              if (i > 0) const DesignSystemDivider(),
+              TaskDocumentRow(
+                key: ValueKey(documents[i].id),
+                taskId: taskId,
+                document: documents[i],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < documents.length; i++) ...[
-                    if (i > 0)
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: tokens.spacing.step1,
-                        ),
-                        child: const DesignSystemDivider(),
-                      ),
-                    TaskDocumentRow(
-                      key: ValueKey(documents[i].id),
-                      taskId: taskId,
-                      document: documents[i],
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            ],
           ],
         ),
       ),
@@ -172,7 +152,6 @@ class TaskDocumentRow extends ConsumerWidget {
         taskId: taskId,
         documentId: document.id,
       ),
-      borderRadius: BorderRadius.circular(tokens.radii.m),
       title: document.data.title,
       titleMaxLines: 2,
       subtitle: current == null
