@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Runs the live check of the agent log summary over a long-running log on one
+# model and prints, fold by fold, whether the summarizer took the fold, how
+# long the summary is, and how many of each earlier fold's ten decisions it
+# still names.
+#
+# Usage:
+#   scripts/agent_log_summary_eval.sh <model> [provider_type] [folds]
+#
+#   AGENT_SUMMARY_EVAL_API_KEY=... scripts/agent_log_summary_eval.sh glm-5.3
+#   AGENT_SUMMARY_EVAL_API_KEY=... scripts/agent_log_summary_eval.sh mistral-large-4-0 mistral
+#
+# Reads the key from AGENT_SUMMARY_EVAL_API_KEY. AGENT_SUMMARY_EVAL_MAX_TOKENS
+# overrides the summarizer's completion cap.
+set -uo pipefail
+
+MODEL="${1:?model id, e.g. glm-5.3}"
+PROVIDER_TYPE="${2:-melious}"
+FOLDS="${3:-12}"
+case "$FOLDS" in (*[!0-9]*|0|'') echo "folds must be a positive integer, got '$FOLDS'" >&2; exit 2;; esac
+if [[ -z "${AGENT_SUMMARY_EVAL_API_KEY:-}" ]]; then
+  echo "Set AGENT_SUMMARY_EVAL_API_KEY." >&2
+  exit 2
+fi
+
+OUT_DIR="eval_artifacts/agent_summary_$(date +%Y%m%d-%H%M%S)_${MODEL//[^A-Za-z0-9._-]/_}"
+mkdir -p "$OUT_DIR"
+
+LOTTI_AGENT_SUMMARY_EVAL_LIVE=1 \
+AGENT_SUMMARY_EVAL_MODEL="$MODEL" \
+AGENT_SUMMARY_EVAL_PROVIDER_TYPE="$PROVIDER_TYPE" \
+AGENT_SUMMARY_EVAL_FOLDS="$FOLDS" \
+AGENT_SUMMARY_EVAL_JSON="$OUT_DIR/folds.json" \
+fvm flutter test \
+  test/features/agents/service/agent_log_summarizer_eval_live_test.dart \
+  --tags eval-live > "$OUT_DIR/run.log" 2>&1
+TEST_STATUS=$?
+
+if [[ ! -f "$OUT_DIR/folds.json" ]]; then
+  echo "No folds written; see $OUT_DIR/run.log" >&2
+  exit 1
+fi
+
+python3 - "$OUT_DIR/folds.json" <<'PY'
+import json
+import sys
+
+data = json.load(open(sys.argv[1]))
+print(f"{data['model']} ({data['provider']}), completion cap "
+      f"{data['maxSummaryTokens']}")
+for row in data['folds']:
+    state = f"REFUSED ({row['refused']})" if 'refused' in row else 'ok'
+    kept = row['keptPerFold']
+    print(f"  fold {row['fold']:2d} {state:<44s} {row['words']:5d}w "
+          f"kept {sum(kept)}/{10 * (row['fold'] + 1)} {kept}")
+PY
+
+echo "Folds: $OUT_DIR/folds.json"
+exit "$TEST_STATUS"
