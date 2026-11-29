@@ -4679,7 +4679,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get conflictPageTitle => 'Conflito de sincronização';
 
   @override
-  String get conflictPickerCombine => 'Combine…';
+  String get conflictPickerCombine => 'Combinar…';
 
   @override
   String get conflictPickerEditMerge => 'Editar e mesclar…';
