@@ -2631,7 +2631,8 @@ check-ins it was checked against (`checkedCheckInIds`, each an id and a hash
 of its words), so a digest written before the check, a check-in that turns
 up later, or one whose transcript is corrected has it written again —
 also for a month whose notes are long pruned, from its earlier text, changed
-only where their words contradict it. The earlier text is folded in only for
+only where their words contradict it. Live runs on three models set the
+rest (ADR 0171): the earlier text is folded in only for
 notes that are gone; with every note still listed the digest is written from
 the notes, so a rewrite never drifts. The call may spend 4,000 completion
 tokens, because a model that reasons first is charged for the reasoning, and

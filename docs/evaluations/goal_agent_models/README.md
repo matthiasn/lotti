@@ -1113,8 +1113,8 @@ span more than one recall's budget.
 
 ## The month digest checked against the person's words — 2026-11-29
 
-ADR 0170: the digest of a month of the agent's notes is written against that
-month's check-ins. Five cases through the production
+ADR 0170, as ADR 0171 amended it after this run: the digest of a month of
+the agent's notes is written against that month's check-ins. Five cases through the production
 `GoalObservationDigestService`, substance weight, three samples each, on
 `glm-5.3` and `deepseek-v4.1-flash-1017` (Melious) and `mistral-large-4-0`
 (Mistral):

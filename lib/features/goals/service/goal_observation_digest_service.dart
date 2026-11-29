@@ -40,12 +40,12 @@ const goalObservationDigestTextTokens = 400;
 /// The hard stop behind the word limit — on the whole completion, which on
 /// a model that reasons before it answers includes the reasoning. At 400,
 /// and still at 1,200, Mistral Large 4 spent it all thinking the check
-/// through and returned no text (ADR 0170); the word limit in the prompt is
+/// through and returned no text (ADR 0171); the word limit in the prompt is
 /// what bounds the digest.
 const goalObservationDigestMaxTokens = 4000;
 
 /// Tokens of the person's own words one digest is checked against
-/// (ADR 0170): a month of daily check-ins of about 150 words reads whole. A
+/// (ADR 0171): a month of daily check-ins of about 150 words reads whole. A
 /// one-shot call, never a wake's context.
 const goalObservationEvidenceTokenBudget = 6000;
 
