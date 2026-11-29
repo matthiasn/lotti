@@ -253,6 +253,9 @@ class AgentLogCompactor {
   /// rendered text contains EVERY whitespace-separated term in [query]
   /// (case-insensitive). The agent's recall tool: detail folded out of the
   /// summary is still in the log, so this lets a wake reach back into it.
+  /// [from] (inclusive) and [before] (exclusive) keep only entries in that
+  /// period, by when they entered the log — the date a hit shows; with one
+  /// of them an empty [query] lists the period itself.
   ///
   /// On-demand by design. The per-wake assembly path stays lazy (it resolves
   /// only the tail); this is the one reader that scans beyond the tail, and it
@@ -263,6 +266,8 @@ class AgentLogCompactor {
     String agentId, {
     required String query,
     int limit = 8,
+    DateTime? from,
+    DateTime? before,
     Set<String> extraKnownIds = const {},
   }) async {
     final terms = query
@@ -270,12 +275,17 @@ class AgentLogCompactor {
         .split(RegExp(r'\s+'))
         .where((t) => t.isNotEmpty)
         .toList();
-    if (terms.isEmpty || limit <= 0) return const [];
+    final period = from != null || before != null;
+    if ((terms.isEmpty && !period) || limit <= 0) return const [];
     return _scanLog(
       agentId,
       limit: limit,
       extraKnownIds: extraKnownIds,
+      notBefore: from,
       matches: (event, text) {
+        if (before != null && !event.position.at.isBefore(before)) {
+          return false;
+        }
         final haystack = text.toLowerCase();
         return terms.every(haystack.contains);
       },
@@ -332,6 +342,7 @@ class AgentLogCompactor {
     required int limit,
     required bool Function(InputEvent event, String text) matches,
     Set<String> extraKnownIds = const {},
+    DateTime? notBefore,
   }) async {
     final view = await _projectActiveView(agentId);
     if (view.log.events.isEmpty) return const [];
@@ -359,6 +370,10 @@ class AgentLogCompactor {
       final end = i + chunk < events.length ? i + chunk : events.length;
       final loaded = await _resolveEventContents(events.sublist(i, end));
       for (final l in loaded) {
+        // Newest-first and `at` leads the order, so nothing older can match.
+        if (notBefore != null && l.event.position.at.isBefore(notBefore)) {
+          break outer;
+        }
         final text = _searchableText(l.content);
         final parsed = parseMemoryLinks(text);
         for (final link in parsed) {

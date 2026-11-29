@@ -789,7 +789,10 @@ final List<AgentToolDefinition> goalAgentTools = [
         'own observations, newest first. Use it when the user refers to '
         'something earlier, or when a reply or briefing needs a past detail '
         'that userVoice does not carry. With `query`, returns entries '
-        'containing all the keywords; with `ids`, pulls up entries by id. '
+        'containing all the keywords; with `from`/`to`, only entries in '
+        'that period — put a date there, never in `query`, and use a period '
+        'alone to read what was said then (userVoice.history gives how far '
+        'back check-ins go); with `ids`, pulls up entries by id. '
         'Never use it to restate FACTS. At most three calls per wake.',
     parameters: memorySearchParameters,
   ),

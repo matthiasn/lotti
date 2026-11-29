@@ -138,6 +138,8 @@ void main() {
     List<Map<String, Object>> recentDialogue = const [],
     Map<String, String> criterionNames = const {},
     Map<String, Object?>? charter,
+    List<Map<String, Object?>> userVoice = const [],
+    Map<String, Object?>? userVoiceHistory,
     int newCheckIns = 0,
     GoalBriefingLanguage? language,
   }) {
@@ -155,6 +157,8 @@ void main() {
         recentDialogue: recentDialogue,
         criterionNames: criterionNames,
         charter: charter,
+        userVoice: userVoice,
+        userVoiceHistory: userVoiceHistory,
         newCheckInsSinceLastReport: newCheckIns,
         language: language,
       ),
@@ -1371,6 +1375,36 @@ void main() {
       containsPair('text', 'Ask me one guided question each morning.'),
     );
     expect(rendered['interpretationPolicy'], goalCharterInterpretationPolicy);
+  });
+
+  test('userVoice leads with how far back the check-ins go, and carries '
+      'no history line when there is none', () {
+    const entry = <String, Object?>{'whatHappened': 'Walked the colony.'};
+    const history = <String, Object?>{
+      'checkIns': 40,
+      'firstLocalDay': '2025-12-31',
+      'lastLocalDay': '2026-11-02',
+    };
+
+    final voice =
+        renderedJson(userVoice: [entry], userVoiceHistory: history)['userVoice']
+            as Map<String, dynamic>;
+    expect(voice.keys.first, 'history');
+    expect(voice['history'], history);
+    expect(voice['entries'], [entry]);
+
+    final bare =
+        renderedJson(userVoice: [entry])['userVoice'] as Map<String, dynamic>;
+    expect(bare.containsKey('history'), isFalse);
+
+    // Nothing summarised yet: the span alone still says there is something
+    // to recall.
+    final unsummarised =
+        renderedJson(userVoiceHistory: history)['userVoice']
+            as Map<String, dynamic>;
+    expect(unsummarised['history'], history);
+    expect(unsummarised['entries'], isEmpty);
+    expect(renderedJson().containsKey('userVoice'), isFalse);
   });
 
   test('a check-in time goal renders its leaf and asks for no health '

@@ -82,6 +82,7 @@ class GoalFactsRenderer {
     List<String> unansweredUserMessages = const [],
     List<Map<String, Object>> recentDialogue = const [],
     List<Map<String, Object?>> userVoice = const [],
+    Map<String, Object?>? userVoiceHistory,
     Map<String, String> criterionNames = const {},
     bool dailyBriefing = false,
     int newCheckInsSinceLastReport = 0,
@@ -293,8 +294,11 @@ class GoalFactsRenderer {
       // What the USER said, compacted — never their raw transcripts. Named to
       // make the distinction unmistakable: `observations` are the agent's own
       // notes, this is the person talking.
-      if (userVoice.isNotEmpty)
+      // The history line stands alone when no check-in is summarised yet:
+      // a recall still reaches them.
+      if (userVoice.isNotEmpty || userVoiceHistory != null)
         'userVoice': {
+          'history': ?userVoiceHistory,
           'entries': userVoice,
           'interpretationPolicy': goalUserVoiceInterpretationPolicy,
         },

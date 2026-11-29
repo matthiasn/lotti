@@ -99,6 +99,23 @@ void main() {
     expect(previous, 8);
   });
 
+  test('the history counts every check-in and spans their local days, '
+      'whatever order they arrive in', () {
+    expect(goalUserVoiceHistory(const []), isNull);
+    expect(
+      goalUserVoiceHistory([
+        DateTime(2026, 8, 18, 9),
+        DateTime(2026, 11, 2, 23, 59),
+        DateTime(2025, 12, 31, 0, 1),
+      ]),
+      {
+        'checkIns': 3,
+        'firstLocalDay': '2025-12-31',
+        'lastLocalDay': '2026-11-02',
+      },
+    );
+  });
+
   test('the interpretation policy states what the voice may not do', () {
     // Without it, a model weighing "I felt great about it" against a measured
     // miss will sometimes pick the feeling.

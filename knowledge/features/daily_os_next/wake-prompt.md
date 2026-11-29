@@ -385,6 +385,8 @@ through as well; the planner supplies only its captures as the corpus.
 - With `query` it keyword-scans the **full** immutable capture-and-observation
   log — including detail folded out of the current summary — newest-first and
   bounded.
+- With `from` / `to` (local days, inclusive) it keeps only entries from that
+  period, with keywords or alone.
 - With `ids` it pulls up specific entries — the "follow a link" path.
 
 **Recall is lazy**: per-wake assembly resolves only the tail, and `search_memory`

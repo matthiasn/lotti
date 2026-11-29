@@ -1307,6 +1307,14 @@ void main() {
         ['entry-march'],
       );
       expect(ids({'query': 'shelf', 'limit': 1}), ['entry-june']);
+      // The month goes in the period, and a period alone lists it.
+      expect(
+        ids({'query': 'ice shelf', 'from': '2026-03-01', 'to': '2026-03-31'}),
+        ['entry-march'],
+      );
+      expect(ids({'to': '2026-03-14'}), ['entry-march']);
+      expect(ids({'from': '2026-03-15'}), ['entry-june']);
+      expect(ids({'query': 'ridge', 'to': '2026-03-31'}), isEmpty);
     });
 
     test('says plainly when nothing matches, and refuses an empty search as '
