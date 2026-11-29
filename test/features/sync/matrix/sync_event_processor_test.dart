@@ -1174,10 +1174,12 @@ void main() {
 
     await processor.process(envelope: event, journalDb: journalDb);
 
+    // Unstamped, from a build before stamps: versioned by when the server
+    // received it.
     verify(
       () => journalDb.applyConfigFlagVersion(
         flag,
-        updatedAt: any(named: 'updatedAt'),
+        updatedAt: DateTime(2024).millisecondsSinceEpoch,
       ),
     ).called(1);
   });
@@ -1243,6 +1245,16 @@ void main() {
       await receiveFlag(updatedAt: 5, status: false);
       expect(answered, [heldMessage]);
     });
+
+    test(
+      'a stamped flag older than the one held is answered even when it '
+      'holds the same value: its stamp is what an old build would keep',
+      () async {
+        flagHeld(applied: false, updatedAt: 9);
+        await receiveFlag(updatedAt: 5);
+        expect(answered, [heldMessage]);
+      },
+    );
 
     test('a stamped flag as new as the one held, or newer, is not answered, '
         'so two current builds never answer each other', () async {
@@ -1575,6 +1587,55 @@ void main() {
       ).called(1);
     },
   );
+
+  group('the private-entries toggle is announced', () {
+    void applies(String name, {required bool applied}) {
+      when(() => event.text).thenReturn(
+        encodeMessage(
+          SyncMessage.configFlag(
+            name: name,
+            description: 'd',
+            status: true,
+            updatedAt: 3,
+          ),
+        ),
+      );
+      when(
+        () => journalDb.applyConfigFlagVersion(
+          any(),
+          updatedAt: any(named: 'updatedAt'),
+        ),
+      ).thenAnswer(
+        (_) async => (
+          flag: ConfigFlag(name: name, description: 'd', status: true),
+          updatedAt: 3,
+          applied: applied,
+          statusChanged: applied,
+        ),
+      );
+    }
+
+    for (final (name, applied) in [
+      ('another flag, applied', true),
+      ('the private flag, kept as held', false),
+    ]) {
+      test('not for $name', () async {
+        applies(
+          name.startsWith('another') ? 'enableDailyOs' : 'private',
+          applied: applied,
+        );
+
+        await processor.process(envelope: event, journalDb: journalDb);
+
+        verifyNever(
+          () => updateNotifications.notify(
+            {privateToggleNotification},
+            fromSync: any(named: 'fromSync'),
+          ),
+        );
+      });
+    }
+  });
 
   group('SyncEventProcessor listener -', () {
     test('cachePurgeListener with non-smart loader does not crash', () {
