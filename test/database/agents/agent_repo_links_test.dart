@@ -222,6 +222,33 @@ void main() {
       updatedAt: agentSeedInstant,
     );
 
+    test(
+      'stays when any other kind of link from the template is written',
+      () async {
+        await links.upsertLink(seed());
+
+        // Only an assignment row may retire the seed; an ordinary link from the
+        // same template must not take its soul away.
+        await links.upsertLink(
+          model.AgentLink.basic(
+            id: 'other-link',
+            fromId: 'template-1',
+            toId: 'agent-1',
+            createdAt: testDate,
+            updatedAt: testDate,
+            vectorClock: null,
+          ),
+        );
+
+        final assignments = await links.getLinksFrom(
+          'template-1',
+          type: AgentLinkTypes.soulAssignment,
+        );
+        expect(assignments.map((l) => l.id), [seedId]);
+        expect(assignments.single.deletedAt, isNull);
+      },
+    );
+
     test('is not stored where the template has a removed assignment', () async {
       final legacy = makeTestSoulAssignmentLink(
         id: 'legacy',
@@ -619,6 +646,31 @@ void main() {
 
       await links.updateWakeRunStatus('run-1', 'completed');
       expect((await getWakeRun(db, 'run-1'))?.status, 'completed');
+    });
+
+    test('a later status update without a completion time keeps the one '
+        'already stored', () async {
+      final completedAt = DateTime(2024, 3, 15, 10, 30);
+      await links.insertWakeRun(
+        entry: makeTestWakeRun(
+          runKey: 'run-1',
+          agentId: 'agent-1',
+          status: 'running',
+          createdAt: testDate,
+        ),
+      );
+      await links.updateWakeRunStatus(
+        'run-1',
+        'completed',
+        completedAt: completedAt,
+      );
+
+      // A late transition — a timeout or shutdown hook racing the finish.
+      await links.updateWakeRunStatus('run-1', 'failed', errorMessage: 'late');
+
+      final run = await getWakeRun(db, 'run-1');
+      expect(run?.status, 'failed');
+      expect(run?.completedAt, completedAt);
     });
 
     test('insertWakeRun throws on a duplicate run key', () async {
