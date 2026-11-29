@@ -14,6 +14,8 @@ import 'package:lotti/features/sync/queue/inbound_event_queue.dart';
 import 'package:lotti/features/sync/queue/inbound_queue_settlement.dart';
 import 'package:lotti/services/logging_domains.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
 
 import '../../../mocks/mocks.dart';
 import '../queue/test_utils.dart';
@@ -169,6 +171,23 @@ void main() {
     expect(
       (events[2] as SyncIsolateRoomIdChanged).roomId,
       'the host services',
+    );
+  });
+
+  test("the UI isolate's connection has created the schema before the worker "
+      'is spawned, so the two never create it at once', () async {
+    final file = File(p.join(tempDir.path, syncDbFileName));
+    expect(file.existsSync(), isFalse);
+
+    // A worker that never touches the database: whatever schema the file
+    // holds once registration returns was written by this side.
+    await register(entry: _exitsBeforeHandshake);
+
+    final raw = sqlite3.open(file.path);
+    addTearDown(raw.close);
+    expect(
+      raw.select('PRAGMA user_version').single.values.single,
+      syncDb.schemaVersion,
     );
   });
 

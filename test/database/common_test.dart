@@ -59,8 +59,37 @@ class _HangingOptimizeDb extends Fake implements GeneratedDatabase {
   }
 }
 
+/// A connection that records the statements it is asked to execute, in
+/// order.
+class _RecordingDatabase extends Fake implements Database {
+  final statements = <String>[];
+
+  @override
+  void execute(String sql, [List<Object?> parameters = const []]) =>
+      statements.add(sql);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('setupDatabase', () {
+    test(
+      'sets the busy timeout before switching to WAL, so a second connection '
+      'opening the file at the same moment waits instead of failing locked',
+      () {
+        final database = _RecordingDatabase();
+
+        setupDatabase(database);
+
+        expect(database.statements, [
+          'PRAGMA busy_timeout = 5000;',
+          'PRAGMA journal_mode = WAL;',
+          'PRAGMA synchronous = NORMAL;',
+          'PRAGMA wal_autocheckpoint = 200;',
+        ]);
+      },
+    );
+  });
 
   group('getDatabaseFile Tests', () {
     late Directory testDir;
