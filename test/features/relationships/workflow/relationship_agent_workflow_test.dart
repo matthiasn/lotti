@@ -30,6 +30,7 @@ import 'package:lotti/features/relationships/runtime/relationship_agent_phase_a.
 import 'package:lotti/features/relationships/workflow/relationship_agent_contract.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_workflow.dart';
 import 'package:lotti/features/relationships/workflow/relationship_facts_renderer.dart';
+import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
@@ -360,6 +361,62 @@ void main() {
 
   // Everything a check-in holds is evidence: the wake reads the entries of
   // the check-ins it renders and hands them to the model.
+  test('a wake is offered the recall, and told how much is not listed, '
+      'only when the person has more check-ins than FACTS list', () async {
+    stubGlmResolution();
+    Future<({String facts, List<String> tools})> wake(int checkIns) async {
+      when(
+        () => relationshipRepository.getAllCheckInsForRelationship(
+          relationshipId,
+        ),
+      ).thenAnswer(
+        (_) async => [
+          for (var n = 0; n < checkIns; n++)
+            checkIn(
+              'c-$n',
+              DateTime(2026, 5, 2, 18).add(Duration(days: 7 * n)),
+            ),
+        ],
+      );
+      var facts = '';
+      final offered = <String>[];
+      conversationRepository
+        ..maxDelegateCalls = 10
+        ..sendMessageDelegate =
+            ({
+              required conversationId,
+              required message,
+              required model,
+              required provider,
+              required inferenceRepo,
+              tools,
+              toolChoice,
+              temperature = 0,
+              strategy,
+            }) async {
+              if (facts.isEmpty) {
+                facts = message;
+                offered.addAll([...?tools?.map((tool) => tool.function.name)]);
+              }
+              return null;
+            };
+      await run(tokens: {relationshipReportRefreshTriggerToken});
+      return (facts: facts, tools: offered);
+    }
+
+    final short = await wake(relationshipCheckInLookback);
+    expect(short.tools, isNotEmpty);
+    expect(short.tools, isNot(contains(relationshipMemorySearchToolName)));
+    expect(short.facts, isNot(contains('not listed')));
+
+    final long = await wake(relationshipCheckInLookback + 2);
+    expect(long.tools.last, relationshipMemorySearchToolName);
+    expect(
+      long.facts,
+      contains('(2 older check-ins are not listed, the first on 2026-05-02.'),
+    );
+  });
+
   test("the check-ins' entries reach the model's FACTS", () async {
     stubGlmResolution();
     when(
@@ -574,6 +631,55 @@ void main() {
       seen.last,
       contains('Vanja was misheard; the user means Wanja.'),
     );
+  });
+
+  test('a check-in too old for FACTS, reached by recall, can still be the '
+      'evidence for a task', () async {
+    stubGlmResolution();
+    when(
+      () => relationshipRepository.getAllCheckInsForRelationship(
+        relationshipId,
+      ),
+    ).thenAnswer(
+      (_) async => [
+        for (var n = 0; n <= relationshipCheckInLookback; n++)
+          checkIn('c-$n', DateTime(2026, 5, 2, 18).add(Duration(days: 7 * n))),
+      ],
+    );
+    conversationRepository
+      ..maxDelegateCalls = 1
+      ..sendMessageDelegate =
+          ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0,
+            strategy,
+          }) async {
+            // The oldest of eleven: counted in FACTS, not listed.
+            expect(message, isNot(contains('checkInId=c-0 ')));
+            await strategy!.processToolCalls(
+              toolCalls: [
+                toolCall(RelationshipAgentToolNames.createAndLinkTask, {
+                  'title': 'Send Pip the checklist',
+                  'description': 'I promised to send the checklist.',
+                  'sourceCheckInId': 'c-0',
+                  'reason': 'An explicit commitment.',
+                }),
+              ],
+              manager: conversationManager,
+            );
+            return null;
+          };
+
+    await run(tokens: {relationshipReportRefreshTriggerToken});
+
+    final set = upserts.whereType<ChangeSetEntity>().single;
+    expect(set.items.single.args['sourceCheckInId'], 'c-0');
   });
 
   test(

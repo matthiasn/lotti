@@ -96,6 +96,48 @@ void main() {
     },
   );
 
+  test('a corpus the wake does not hold is read on the first recall and '
+      'once; a wake that never recalls never reads it', () async {
+    var loads = 0;
+    final search = agentMemoryRecall(
+      syncService: device.sync,
+      agentId: agentId,
+      logger: logger,
+      loadInlineEvents: () async {
+        loads++;
+        return [
+          inline('ci-1', 'They moved to the seal rocks.', DateTime(2026, 2, 2)),
+        ];
+      },
+    );
+    expect(loads, 0);
+
+    expect(await search({'query': 'seal rocks'}), contains('(id: ci-1)'));
+    expect(await search({'query': 'seal rocks'}), contains('(id: ci-1)'));
+    expect(loads, 1);
+  });
+
+  test('a corpus that cannot be read costs the recall that source only, '
+      'and is logged', () async {
+    final search = agentMemoryRecall(
+      syncService: device.sync,
+      agentId: agentId,
+      logger: logger,
+      loadInlineEvents: () async => throw StateError('journal closed'),
+    );
+
+    expect(await search({'query': 'ridge'}), startsWith('Found 2'));
+    verify(
+      () => logger.error(
+        LogDomain.agentWorkflow,
+        any<Object>(),
+        stackTrace: any(named: 'stackTrace'),
+        subDomain: 'AgentMemoryRecall',
+        message: 'agent memory search could not read its history',
+      ),
+    ).called(1);
+  });
+
   test('a call that names nothing to search for is told so, and does not '
       'count against the wake', () async {
     final search = recall();

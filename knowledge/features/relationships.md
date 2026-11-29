@@ -48,6 +48,14 @@ sources:
     resource: ../../docs/adr/0138-a-persons-timeline-is-their-relationship-links.md
     title: ADR 0138 — a person's timeline is their relationship links
     last_modified: 2026-10-15
+  - id: adr-0175
+    resource: ../../docs/adr/0175-relationship-agents-recall-what-facts-do-not-list.md
+    title: ADR 0175 — relationship agents recall what FACTS do not list
+    last_modified: 2026-11-29
+  - id: relationship-memory
+    resource: ../../lib/features/relationships/workflow/relationship_memory.dart
+    title: The recall tool, its gate and its corpus
+    last_modified: 2026-11-29
   - id: timeline-repo
     resource: ../../lib/features/relationships/repository/person_timeline_repository.dart
     title: PersonTimelineRepository — the timeline's links and notes
@@ -1372,6 +1380,23 @@ removed:
   Decision 3), while a run that wrote nothing must not buy another briefing
   over unchanged evidence. Nothing awaits the trigger, so a failed read or
   write is logged rather than left as an unhandled asynchronous error.
+- **What FACTS do not list can be recalled**
+  ([ADR 0175](../../docs/adr/0175-relationship-agents-recall-what-facts-do-not-list.md)).
+  After the ten listed check-ins FACTS say how many older ones there are and
+  the date of the first. When the person has more check-ins, notes, pinned
+  notes, voice notes or photos than their section lists
+  (`relationshipHasHistoryBeyondFacts`), the wake is also offered
+  `search_relationship_memory`
+  ([`relationship_memory.dart`](../../lib/features/relationships/workflow/relationship_memory.dart)):
+  the shared keyword, period and id recall over every check-in with the words
+  of its entries, every timeline note, voice note and photo that has words,
+  and the agent's own observations — meetings and contact channels are not in
+  it. A photo's words are its image analysis and its caption. The entries of
+  all check-ins and the photos' image analyses are read on the first recall
+  of a wake, not on every wake. A batch that recalled gets one continuation turn, the
+  one exception to the single-response contract; and a recalled check-in may
+  be the `sourceCheckInId` of a task proposal, as any of the person's
+  check-ins may.
 - **Outputs accumulate, then persist once.** The contract requires visible
   chat through `reply_to_user`. On an interactive wake, the workflow accepts
   plain assistant content as a defensive visible-reply fallback and forces one

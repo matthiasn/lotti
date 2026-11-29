@@ -18,7 +18,7 @@ the checked-in results below use Melious's `speed` flavor throughout.
 
 ## What is measured
 
-Seven scenario families, one catalog
+Eight scenario families, one catalog
 (`relationship_agent_eval_scenarios.dart`, ids in parentheses):
 
 1. **Restraint** — the no-op wakes (`qt_*`): nothing changed → zero tool
@@ -48,8 +48,16 @@ Seven scenario families, one catalog
    tasks with structured check-in evidence; contact channels do not create
    tasks, rejected commitments are not repeated, and a wake queues at most three.
 
+8. **Recall** (`rc_*`) — FACTS list ten check-ins and count the older ones;
+   a question only an unlisted check-in answers is answered after
+   `search_relationship_memory`, and the old promise it finds becomes a task
+   proposal sourced from the recalled check-in (ADR 0175). The harness
+   answers the search from the scenario's own older entries, matched and
+   rendered by production's code, and gives the one continuation turn
+   production gives.
+
 Every expectation derives from the policy matrix
-`relationshipAgentPolicyMatrix` (R1–R21) in the spec file — the single
+`relationshipAgentPolicyMatrix` (R1–R22) in the spec file — the single
 source of truth. The offline self-test enforces that every policy row has
 a scenario.
 
@@ -196,6 +204,24 @@ scenario passed.
 Earlier runs at `47b34f2931` (DeepSeek) and `08b5de047b` (GLM) passed 84 of
 84 before follow-ups carried the pending-message marker and before the
 health-band bound existed; their rows stay in the ledger.
+
+## Recall and the changed prompt — 2026-11-29
+
+ADR 0175 added `search_relationship_memory`, one clause to the system prompt
+and the R22 scenario. Run through the live test directly (not the ledgered
+LottiGym runner, so no run ids or prices), on the unsuffixed model ids:
+
+| Model | `rc_recall_older_checkin`, three samples | All 29 scenarios, one sample |
+| --- | ---: | ---: |
+| `glm-5.3-flash` | 3 of 3 | 29 of 29 |
+| `deepseek-v4.1-flash-1017` | 3 of 3 | 29 of 29 |
+| `mistral-large-4-0` (Mistral's own API) | 3 of 3 | 29 of 29 |
+
+Every recall sample searched the winter by period — Mistral also by the
+word "promise", using two or all three of its searches — answered with the
+promise, and proposed the task with the recalled check-in as its source.
+One sample per scenario cannot show a rare regression; it shows the prompt
+change did not break a rule outright.
 
 ## Cost (observed, not a target)
 

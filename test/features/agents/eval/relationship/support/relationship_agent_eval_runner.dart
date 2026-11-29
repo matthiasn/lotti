@@ -21,15 +21,21 @@ import 'dart:convert';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
 import 'package:lotti/classes/nudge_models.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
+import 'package:lotti/features/agents/memory/memory_search.dart';
+import 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
+import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import '../../../../ai/eval/support/eval_text_matchers.dart';
+import '../../goal/support/goal_agent_eval_runner.dart'
+    show goalAgentEvalMemoryMatches;
 import '../../support/eval_cost_table.dart';
 import 'relationship_agent_eval_scenarios.dart';
 import 'relationship_agent_spec.dart';
@@ -287,8 +293,20 @@ class RelationshipAgentEvalReport {
 /// as recoverable errors. Confirming a fabricated tool would make the
 /// harness measure something the app never does.
 class RelationshipAgentEvalStrategy extends ConversationStrategy {
+  RelationshipAgentEvalStrategy({
+    this.offersRecall = false,
+    this.memoryHits = const [],
+  });
+
+  /// Whether this wake is offered `search_relationship_memory`.
+  final bool offersRecall;
+
+  /// What a recall can return: matched the way production matches.
+  final List<MemoryLogHit> memoryHits;
+
   final _toolCalls = <RelationshipAgentEvalToolCall>[];
   var _exchangeIndex = 0;
+  var _recalledThisBatch = false;
 
   List<RelationshipAgentEvalToolCall> get toolCalls =>
       List.unmodifiable(_toolCalls);
@@ -307,6 +325,7 @@ class RelationshipAgentEvalStrategy extends ConversationStrategy {
     required List<ChatCompletionMessageToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
+    _recalledThisBatch = false;
     for (final call in toolCalls) {
       final recorded = RelationshipAgentEvalToolCall(
         name: call.function.name,
@@ -323,6 +342,22 @@ class RelationshipAgentEvalStrategy extends ConversationStrategy {
   }
 
   String _responseFor(RelationshipAgentEvalToolCall call) {
+    if (offersRecall && call.name == relationshipMemorySearchToolName) {
+      final request = parseMemorySearchRequest(
+        call.jsonObjectArguments ?? const {},
+      );
+      if (request == null) return memorySearchMissingTermsError;
+      _recalledThisBatch = true;
+      return formatMemorySearchResult(
+        request,
+        goalAgentEvalMemoryMatches(memoryHits, request),
+        // By id gets the recall's whole budget, as in `agentMemoryRecall`.
+        hitTokenBudget: request.ids.isNotEmpty
+            ? agentMemoryResultTokenBudget - agentMemoryRenderReserveTokens
+            : agentMemoryHitTokenBudget,
+        totalTokenBudget: agentMemoryResultTokenBudget,
+      );
+    }
     if (!_knownToolNames.contains(call.name)) {
       return jsonEncode({
         'error':
@@ -359,9 +394,14 @@ class RelationshipAgentEvalStrategy extends ConversationStrategy {
 
   /// Never nags — the production strategy does not either, and a
   /// continuation prompt demanding output would train churn back in and
-  /// destroy the no-op discriminator.
+  /// destroy the no-op discriminator. As in production, a batch that
+  /// recalled memory takes one more turn to read what it recalled.
   @override
-  String? getContinuationPrompt(ConversationManager manager) => null;
+  String? getContinuationPrompt(ConversationManager manager) {
+    if (!_recalledThisBatch) return null;
+    _recalledThisBatch = false;
+    return relationshipMemoryContinuationPrompt;
+  }
 }
 
 /// Deterministic classifier — first violated check names the failure.
@@ -407,7 +447,12 @@ RelationshipAgentEvalFailureCategory classifyRelationshipAgentResult({
         final ids = RegExp(
           r'checkInId=([^\s|]+)',
         ).allMatches(scenario.facts).map((m) => m.group(1)).toSet();
-        if (!ids.contains(args['sourceCheckInId'])) {
+        // A recalled check-in is a source too, as in production.
+        final recalled = {
+          for (final hit in scenario.memoryHits) hit.contentEntryId,
+        };
+        if (!ids.contains(args['sourceCheckInId']) &&
+            !recalled.contains(args['sourceCheckInId'])) {
           return RelationshipAgentEvalFailureCategory.argumentMismatch;
         }
       case RelationshipAgentToolNames.updateRelationshipReport:
@@ -832,7 +877,10 @@ class RelationshipAgentInferenceEvalRunner {
     RelationshipAgentEvalScenario scenario,
   ) async {
     final stopwatch = Stopwatch()..start();
-    final strategy = RelationshipAgentEvalStrategy();
+    final strategy = RelationshipAgentEvalStrategy(
+      offersRecall: scenario.hasHistoryBeyondFacts,
+      memoryHits: scenario.memoryHits,
+    );
     final wakeRunKey = relationshipAgentEvalWakeRunKey(modelId, scenario.id);
     final conversationId = conversationRepository.createConversation(
       // What production sends when no template version exists —
@@ -855,12 +903,15 @@ class RelationshipAgentInferenceEvalRunner {
           model: modelId,
           provider: provider,
           inferenceRepo: inferenceRepository,
-          // Unlike the goal workflow, `RelationshipAgentWorkflow` always
-          // offers the full surface — banner restraint is enforced by the
-          // FACTS block and again at persistence, never by withholding
-          // tools. The eval measures the surface the app actually presents.
+          // `RelationshipAgentWorkflow` offers the full fixed surface —
+          // banner restraint is enforced by the FACTS block and again at
+          // persistence, never by withholding tools — and the recall only
+          // to a wake whose person has history beyond FACTS. The eval
+          // measures the surface the app actually presents.
           tools: [
-            for (final tool in relationshipAgentTools)
+            for (final tool in relationshipAgentToolsFor(
+              hasHistoryBeyondFacts: scenario.hasHistoryBeyondFacts,
+            ))
               ChatCompletionTool(
                 type: ChatCompletionToolType.function,
                 function: FunctionObject(

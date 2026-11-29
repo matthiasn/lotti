@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
+import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import '../../../../helpers/fallbacks.dart';
@@ -922,6 +924,67 @@ void main() {
         expect(responses.first, contains('Briefing updated.'));
       },
     );
+
+    test('a wake offered the recall gets matches the way production '
+        'matches, then one more turn; a wake not offered it is told the '
+        'tool does not exist', () async {
+      final winter = MemoryLogHit(
+        contentEntryId: 'ci-winter',
+        at: DateTime(2026, 1, 17, 19),
+        type: RelationshipMemoryEntryTypes.checkIn,
+        text: 'I promised to digitise the slides before Easter.',
+        edited: false,
+      );
+      Future<({String response, String? next})> recall(
+        RelationshipAgentEvalStrategy strategy,
+        String arguments,
+      ) async {
+        final manager = ConversationManager()..initialize();
+        await strategy.processToolCalls(
+          toolCalls: [
+            toolCall('c1', relationshipMemorySearchToolName, arguments),
+          ],
+          manager: manager,
+        );
+        return (
+          response: manager.messages
+              .map((m) => m.mapOrNull(tool: (t) => t.content))
+              .whereType<String>()
+              .single,
+          next: strategy.getContinuationPrompt(manager),
+        );
+      }
+
+      RelationshipAgentEvalStrategy offered() => RelationshipAgentEvalStrategy(
+        offersRecall: true,
+        memoryHits: [winter],
+      );
+
+      final byPeriod = await recall(
+        offered(),
+        '{"from":"2026-01-01","to":"2026-02-28"}',
+      );
+      expect(byPeriod.response, contains('(checkIn) (id: ci-winter)'));
+      expect(byPeriod.response, contains('digitise the slides'));
+      expect(byPeriod.next, relationshipMemoryContinuationPrompt);
+
+      // A month written into the keywords is not in the entry's words.
+      final byMonthWord = await recall(offered(), '{"query":"January slides"}');
+      expect(byMonthWord.response, startsWith('No memory entries match'));
+      expect(byMonthWord.next, relationshipMemoryContinuationPrompt);
+
+      // Nothing to search for is an answer, and no reason for another turn.
+      final empty = await recall(offered(), '{}');
+      expect(empty.response, contains('provide "query" keywords'));
+      expect(empty.next, isNull);
+
+      final notOffered = await recall(
+        RelationshipAgentEvalStrategy(),
+        '{"query":"slides"}',
+      );
+      expect(notOffered.response, contains('Unknown tool'));
+      expect(notOffered.next, isNull);
+    });
 
     test(
       'a fabricated tool name is answered with a recoverable error',

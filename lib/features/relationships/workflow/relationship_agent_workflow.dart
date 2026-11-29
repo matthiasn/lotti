@@ -47,6 +47,7 @@ import 'package:lotti/features/relationships/runtime/relationship_agent_phase_a.
 import 'package:lotti/features/relationships/workflow/relationship_agent_contract.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_strategy.dart';
 import 'package:lotti/features/relationships/workflow/relationship_facts_renderer.dart';
+import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -352,16 +353,30 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
       runKey: runKey,
       activeAdIds: activeAdIds,
       bannerAllowed: cadenceDue,
-      sourceCheckInIds: {
-        for (final entry in relationshipCheckInWindow(checkIns)) entry.id,
-      },
+      // Every check-in, not only the listed ones: a recalled one is as
+      // good a source for a task as one FACTS carry.
+      sourceCheckInIds: {for (final entry in checkIns) entry.id},
       allowedHealthBands: relationshipHealthBandConstraint(
         checkIns: checkIns,
         cadenceStatus: derivation.status,
       )?.bands,
+      memoryRecall: relationshipMemoryRecall(
+        syncService: _syncService,
+        repository: _relationshipRepository,
+        agentId: agentId,
+        logger: domainLogger,
+        checkIns: checkIns,
+        timelineEntries: timelineEntries,
+      ),
     );
     final tools = [
-      for (final tool in relationshipAgentTools) tool.toChatCompletionTool(),
+      for (final tool in relationshipAgentToolsFor(
+        hasHistoryBeyondFacts: relationshipHasHistoryBeyondFacts(
+          checkIns: checkIns,
+          timelineEntries: timelineEntries,
+        ),
+      ))
+        tool.toChatCompletionTool(),
     ];
     final inferenceRepo = CloudInferenceWrapper(
       cloudRepository: _cloudInferenceRepository,
