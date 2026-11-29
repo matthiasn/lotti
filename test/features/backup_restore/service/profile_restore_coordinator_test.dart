@@ -639,7 +639,7 @@ void main() {
         },
       ),
     ]) {
-      test('a $name database that will not open fails the check', () async {
+      test('the check fails when the $name database will not open', () async {
         final locator = GetIt.asNewInstance();
         final failure = StateError('$name will not open');
         register(locator, failure);
