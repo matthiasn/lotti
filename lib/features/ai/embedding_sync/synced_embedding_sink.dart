@@ -48,4 +48,9 @@ abstract interface class SyncedEmbeddingSink {
   /// receipts are recorded, so this is the only place a version that
   /// arrived but could not be stored shows.
   Stream<int> watchHeldCount();
+
+  /// One line per held version: its register and what it waits for. The
+  /// count alone cannot tell a version whose text is on its way from one
+  /// whose text never comes.
+  Future<List<String>> describeHeld();
 }

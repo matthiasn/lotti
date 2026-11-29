@@ -19,7 +19,7 @@ sources:
   - id: sink
     resource: ../../../lib/features/ai/embedding_sync/synced_embedding_sink.dart
     title: SyncedEmbeddingSink, where the apply path hands versions
-    last_modified: 2026-10-30
+    last_modified: 2026-11-29
   - id: receiver
     resource: ../../../lib/features/ai/embedding_sync/embedding_sync_receiver.dart
     title: EmbeddingSyncReceiver, the merge and the hash check
@@ -235,7 +235,13 @@ stateDiagram-v2
   the sequence log never asks for them, and a deep backfill only delivers
   them to the hold again. Sync health lists their number under the
   embeddings (`watchHeldCount`), the gap between this device's count and a
-  peer's.
+  peer's. A peer resending the vectors changes nothing — the holder has
+  them; it lacks a text that hashes the same. So once per start, after the
+  attach re-check, each version still held is logged (`sync` domain,
+  "Embedding still waiting: …", `describeHeld`) with what it waits for: the
+  entry, a report's task or the report not on this device, an older copy
+  here, a conflicting copy here, or the same version hashing differently
+  (with the task's labels).
 
 # Reconciling at start
 
