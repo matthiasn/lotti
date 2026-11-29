@@ -144,6 +144,38 @@ class EmbeddingSyncReceiver implements SyncedEmbeddingSink {
   @override
   Stream<int> watchHeldCount() => _held.watchCount();
 
+  @override
+  Future<List<String>> describeHeld() async => [
+    for (final held in _held.all)
+      '${held.register.id} (${held.register.entityType}): ${await _waitsFor(held.register)}',
+  ];
+
+  /// What held [register] waits for, read from this device's copy the way
+  /// [_admit] reads it.
+  Future<String> _waitsFor(EmbeddingRegister register) async {
+    if (register.entityType == kEntityTypeAgentReport) {
+      return await _journalDb.journalEntityById(register.taskId) == null
+          ? 'its task ${register.taskId} is not on this device'
+          : 'the report is not on this device';
+    }
+    final local = await _localText(register);
+    if (!local.exists) return 'the entry is not on this device';
+    final source = register.sourceVectorClock;
+    final localClock = local.vectorClock;
+    if (source == null || localClock == null) {
+      return 'the text differs and a clock is missing';
+    }
+    return switch (VectorClock.compare(localClock, source)) {
+      VclockStatus.b_gt_a => 'this device has an older version of the entry',
+      VclockStatus.equal =>
+        'the same version of the entry hashes differently here '
+            '(labels ${local.labelIds})',
+      VclockStatus.concurrent =>
+        'this device keeps a conflicting version of the entry',
+      VclockStatus.a_gt_b => 'the entry moved past it',
+    };
+  }
+
   static String _lockKey(EmbeddingRegister register) =>
       register.taskId.isNotEmpty ? register.taskId : register.entityId;
 

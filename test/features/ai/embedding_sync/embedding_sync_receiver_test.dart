@@ -952,6 +952,113 @@ void main() {
       },
     );
 
+    group('describeHeld names what each held version waits for', () {
+      const sent = 'The entry text as the sender wrote it';
+
+      Future<List<String>> describe(
+        EmbeddingRegister version, {
+        JournalEntity? local,
+        String? task,
+      }) async {
+        final d = await device();
+        if (local != null) d.journal[local.meta.id] = local;
+        if (task != null) d.journal[task] = _task(task, 'T', labelIds: []);
+        await d.receive(version);
+        expect(d.held.all, hasLength(1));
+        return d.receiver.describeHeld();
+      }
+
+      test('an entry not here', () async {
+        expect(
+          await describe(_version(entityId: 'e1', text: sent, vc: {'a': 1})),
+          [
+            'e1|$_model ($kEntityTypeJournalText): the entry is not on this device',
+          ],
+        );
+      });
+
+      test('an older copy here', () async {
+        final lines = await describe(
+          _version(
+            entityId: 'e1',
+            text: sent,
+            vc: {'a': 2},
+            source: {'a': 2},
+          ),
+          local: _entry('e1', 'An older text', vc: const VectorClock({'a': 1})),
+        );
+        expect(lines.single, endsWith('an older version of the entry'));
+      });
+
+      test('a conflicting copy here', () async {
+        final lines = await describe(
+          _version(
+            entityId: 'e1',
+            text: sent,
+            vc: {'a': 2},
+            source: {'a': 2},
+          ),
+          local: _entry(
+            'e1',
+            'The text this device wrote',
+            vc: const VectorClock({'b': 1}),
+          ),
+        );
+        expect(lines.single, endsWith('a conflicting version of the entry'));
+      });
+
+      test('the same version hashing differently, with its labels', () async {
+        final task = Task(
+          meta: _meta('t1', vc: const VectorClock({'a': 1}), labelIds: ['l1']),
+          data: _task('t1', 'A task title here', labelIds: ['l1']).data,
+        );
+        final lines = await describe(
+          _version(
+            entityId: 't1',
+            text: sent,
+            vc: {'a': 1},
+            source: {'a': 1},
+            entityType: kEntityTypeTask,
+          ),
+          local: task,
+        );
+        expect(
+          lines.single,
+          endsWith(
+            'the same version of the entry hashes differently here '
+            '(labels [l1])',
+          ),
+        );
+      });
+
+      test('a report whose task is not here', () async {
+        final lines = await describe(
+          _version(
+            entityId: 'r1',
+            text: sent,
+            vc: {'a': 1},
+            entityType: kEntityTypeAgentReport,
+            taskId: 't1',
+          ),
+        );
+        expect(lines.single, endsWith('its task t1 is not on this device'));
+      });
+
+      test('a report not here, its task here', () async {
+        final lines = await describe(
+          _version(
+            entityId: 'r1',
+            text: sent,
+            vc: {'a': 1},
+            entityType: kEntityTypeAgentReport,
+            taskId: 't1',
+          ),
+          task: 't1',
+        );
+        expect(lines.single, endsWith('the report is not on this device'));
+      });
+    });
+
     test('watchHeldCount reports each hold and each release', () async {
       final d = await device();
       final counts = <int>[];

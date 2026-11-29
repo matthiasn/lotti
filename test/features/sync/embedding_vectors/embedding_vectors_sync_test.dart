@@ -45,9 +45,16 @@ EmbeddingRegister _register(
   originatingHostId: vc == null ? '' : host,
 );
 
+/// A sink that holds nothing, its re-check left for the test to stub.
+MockSyncedEmbeddingSink _sink() {
+  final sink = MockSyncedEmbeddingSink();
+  when(sink.describeHeld).thenAnswer((_) async => const []);
+  return sink;
+}
+
 /// A sink whose re-check of held versions finds nothing to do.
 MockSyncedEmbeddingSink _quietSink() {
-  final sink = MockSyncedEmbeddingSink();
+  final sink = _sink();
   when(sink.recheckAll).thenAnswer((_) async {});
   return sink;
 }
@@ -689,6 +696,39 @@ void main() {
       },
     );
 
+    test(
+      'attaching logs what each version still held waits for, a drain does not',
+      () async {
+        final sink = _quietSink();
+        when(sink.describeHeld).thenAnswer(
+          (_) async => ['e1|m (journal_text): the entry is not on this device'],
+        );
+        await attach(sink: sink);
+        await vectors.settled;
+
+        verify(
+          () => logger.log(
+            LogDomain.sync,
+            'Embedding still waiting: '
+            'e1|m (journal_text): the entry is not on this device',
+            subDomain: 'embeddingVectors',
+          ),
+        ).called(1);
+
+        final depth = StreamController<QueueDepthSignal>();
+        addTearDown(depth.close);
+        vectors.watchInboundQueue(depth.stream);
+        depth
+          ..add(const QueueDepthSignal(total: 1))
+          ..add(const QueueDepthSignal(total: 0));
+        await pumpEventQueue();
+        await vectors.settled;
+
+        verify(sink.recheckAll).called(2);
+        verify(sink.describeHeld).called(1);
+      },
+    );
+
     test('a re-check that fails is logged', () async {
       final sink = _quietSink();
       await attach(sink: sink);
@@ -717,7 +757,7 @@ void main() {
       'attaching re-checks the held versions before the catch-up runs',
       () async {
         final calls = <String>[];
-        final sink = MockSyncedEmbeddingSink();
+        final sink = _sink();
         when(sink.recheckAll).thenAnswer((_) async => calls.add('recheck'));
         vectors.catchUpRound = () async => calls.add('catch-up');
 
@@ -731,7 +771,7 @@ void main() {
       'attaching does not wait for the re-check, and detaching does',
       () async {
         final recheck = Completer<void>();
-        final sink = MockSyncedEmbeddingSink();
+        final sink = _sink();
         when(sink.recheckAll).thenAnswer((_) => recheck.future);
         var rounds = 0;
         vectors.catchUpRound = () async => rounds++;
@@ -755,7 +795,7 @@ void main() {
       'detaching and disposing wait for a re-check a queue drain started',
       () async {
         var gate = Completer<void>();
-        final sink = MockSyncedEmbeddingSink();
+        final sink = _sink();
         var calls = 0;
         when(sink.recheckAll).thenAnswer((_) {
           calls++;
@@ -794,7 +834,7 @@ void main() {
 
     test('a queue drain while detaching starts no re-check', () async {
       final gate = Completer<void>();
-      final sink = MockSyncedEmbeddingSink();
+      final sink = _sink();
       when(sink.recheckAll).thenAnswer((_) => gate.future);
       await attach(sink: sink);
       final depth = StreamController<QueueDepthSignal>();
@@ -817,7 +857,7 @@ void main() {
     test(
       'a re-check at attach that fails is logged, and the catch-up still runs',
       () async {
-        final sink = MockSyncedEmbeddingSink();
+        final sink = _sink();
         when(sink.recheckAll).thenThrow(StateError('store closed'));
         var rounds = 0;
         vectors.catchUpRound = () async => rounds++;

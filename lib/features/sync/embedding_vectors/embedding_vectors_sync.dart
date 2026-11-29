@@ -125,7 +125,7 @@ class EmbeddingVectorsSync implements EmbeddingShare {
     _store = store;
     _modelId = modelId;
     _sink = sink;
-    _startRecheck(sink);
+    _track(_runRecheck(sink, logStillHeld: true));
     await catchUp();
     _track(_runShareUnversioned());
   }
@@ -172,9 +172,24 @@ class EmbeddingVectorsSync implements EmbeddingShare {
 
   /// Re-checks every version [sink] holds, logging a failure: a held
   /// version waits for the next check either way. Never throws.
-  Future<void> _runRecheck(SyncedEmbeddingSink sink) async {
+  ///
+  /// With [logStillHeld] — once per start — it then logs what each version
+  /// still held waits for: the only record of why "Embeddings waiting"
+  /// stays above zero.
+  Future<void> _runRecheck(
+    SyncedEmbeddingSink sink, {
+    bool logStillHeld = false,
+  }) async {
     try {
       await sink.recheckAll();
+      if (!logStillHeld) return;
+      for (final line in await sink.describeHeld()) {
+        _domainLogger.log(
+          LogDomain.sync,
+          'Embedding still waiting: $line',
+          subDomain: _subDomain,
+        );
+      }
     } on Object catch (error, stackTrace) {
       _domainLogger.error(
         LogDomain.sync,
