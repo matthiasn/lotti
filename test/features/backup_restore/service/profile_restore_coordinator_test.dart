@@ -574,7 +574,9 @@ void main() {
     test('opens every database of the restored generation', () async {
       await expectLater(verifyProfileDatabasesOpen(), completes);
     });
+  });
 
+  group('the database check after a restore', () {
     // Each database the restored generation registers is opened: one that
     // will not open — or migrate — fails the check, so the swap is undone.
     for (final (name, register) in <(String, void Function(GetIt, Object))>[
