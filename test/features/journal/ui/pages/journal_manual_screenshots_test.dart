@@ -547,6 +547,12 @@ void main() {
     final userActivity = MockUserActivityService();
     final timeService = MockTimeService();
     final navService = MockNavService();
+    // An entry's action bar asks which page is on screen for its recording
+    // row.
+    when(() => navService.activeRoute).thenReturn('/journal');
+    when(
+      () => navService.activeRouteChanges,
+    ).thenReturn(ValueNotifier<String>('/journal'));
     ratingRepository = MockRatingRepository();
 
     final sessionRating = RatingEntry(

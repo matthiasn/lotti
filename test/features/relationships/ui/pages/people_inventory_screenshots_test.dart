@@ -819,6 +819,11 @@ void main() {
     ).thenAnswer((_) async => true);
     when(() => reminders.clearFor(any())).thenAnswer((_) async {});
     when(() => navService.isDesktopMode).thenReturn(false);
+    // A recording notes the page it started on.
+    when(() => navService.activeRoute).thenReturn('/people');
+    when(
+      () => navService.activeRouteChanges,
+    ).thenReturn(ValueNotifier<String>('/people'));
     when(
       () => navService.desktopSelectedRelationshipId,
     ).thenReturn(selectedRelationshipId);
