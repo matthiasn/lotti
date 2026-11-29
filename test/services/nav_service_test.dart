@@ -806,6 +806,14 @@ void main() {
       expect(creationContextIdForRoute(null), isNull);
     });
 
+    test('an entry opened inside an event is the creation context, not the '
+        'event', () {
+      const event = '123e4567-e89b-12d3-a456-426614174000';
+      const entry = '223e4567-e89b-12d3-a456-426614174000';
+      expect(creationContextIdForRoute('/events/$event/entries/$entry'), entry);
+      expect(creationContextIdForRoute('/events/$event'), event);
+    });
+
     test('People routes yield no global creation context because BasicLink '
         'does not represent relationship ownership', () {
       expect(

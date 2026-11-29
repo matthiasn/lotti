@@ -43,6 +43,7 @@ final JournalEntry _entry = testTextEntry.copyWith(
 void main() {
   late MockEntryCreationService creationService;
   late MockNavService navService;
+  late ValueNotifier<String> activeRoute;
 
   setUpAll(() {
     registerFallbackValue(_FakeBuildContext());
@@ -52,10 +53,10 @@ void main() {
     creationService = MockEntryCreationService();
     // The entry's own page is the one on screen, so the bar is its home.
     navService = MockNavService();
-    final route = ValueNotifier<String>('/journal/${_entry.meta.id}');
-    addTearDown(route.dispose);
-    when(() => navService.activeRoute).thenAnswer((_) => route.value);
-    when(() => navService.activeRouteChanges).thenReturn(route);
+    activeRoute = ValueNotifier<String>('/journal/${_entry.meta.id}');
+    addTearDown(activeRoute.dispose);
+    when(() => navService.activeRoute).thenAnswer((_) => activeRoute.value);
+    when(() => navService.activeRouteChanges).thenReturn(activeRoute);
     await setUpTestGetIt();
 
     // Default stubs so every affordance completes cleanly even when a test
@@ -86,6 +87,7 @@ void main() {
   Future<void> pumpBar(
     WidgetTester tester, {
     JournalEntity? entry,
+    String? route,
     AudioRecorderState? recorderState,
     Widget? topSlot,
     Widget? bottomSlot,
@@ -97,6 +99,7 @@ void main() {
         Material(
           child: EntryActionBar(
             entry: entry ?? _entry,
+            route: route,
             topSlot: topSlot,
             bottomSlot: bottomSlot,
           ),
@@ -414,6 +417,29 @@ void main() {
           tester.getRect(find.byKey(EntryActionBar.addTaskKey)).bottom,
         ),
       );
+    });
+
+    // An entry shown inside an event lives at the event's nested route; the
+    // bar must hold the take there, not at `/journal/<id>`.
+    testWidgets('holds the take at the host route it is given', (
+      tester,
+    ) async {
+      final nested = '/events/event-1/entries/${_entry.meta.id}';
+      activeRoute.value = nested;
+      final recording = AudioRecorderState(
+        status: AudioRecorderStatus.recording,
+        progress: const Duration(seconds: 3),
+        dBFS: -100,
+        inlineHostVisible: false,
+        linkedId: _entry.meta.id,
+      );
+
+      await pumpBar(tester, recorderState: recording);
+      expect(find.byKey(ActionBarRecording.bandKey), findsNothing);
+
+      await pumpBar(tester, route: nested, recorderState: recording);
+      expect(find.byKey(ActionBarRecording.bandKey), findsOneWidget);
+      expect(find.byKey(EntryActionBar.audioKey), findsNothing);
     });
 
     testWidgets('stays idle for a recording linked to another entry', (

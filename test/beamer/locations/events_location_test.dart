@@ -63,6 +63,7 @@ void main() {
       final entry = pages[2].child as EntryDetailsPage;
       expect(entry.itemId, entryId);
       expect(entry.linkedFromId, eventId);
+      expect(entry.route, '/events/$eventId/entries/$entryId');
       expect(pages[2].popToNamed, '/events/$eventId');
     });
 

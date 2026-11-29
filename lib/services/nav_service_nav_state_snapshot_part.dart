@@ -90,6 +90,11 @@ String? creationContextIdForRoute(String? route) {
     '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
     caseSensitive: false,
   );
+  // `/events/<event>/entries/<entry>` shows the entry: it is the context, as
+  // `/journal/<entry>` would be.
+  if (route.startsWith('/events/')) {
+    return regExp.allMatches(route).lastOrNull?.group(0);
+  }
   return regExp.firstMatch(route)?.group(0);
 }
 

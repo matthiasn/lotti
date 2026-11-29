@@ -41,7 +41,11 @@ class EventsLocation extends BeamLocation<BeamState> {
           BeamPage(
             key: ValueKey('events-$eventId-entry-$entryId'),
             popToNamed: '/events/$eventId',
-            child: EntryDetailsPage(itemId: entryId!, linkedFromId: eventId),
+            child: EntryDetailsPage(
+              itemId: entryId!,
+              linkedFromId: eventId,
+              route: '/events/$eventId/entries/$entryId',
+            ),
           ),
       ],
     ];
