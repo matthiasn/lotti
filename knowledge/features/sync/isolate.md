@@ -605,7 +605,13 @@ registers the host in getIt for every real profile's sync stack — guest worlds
 never reach it — gives it the documents and temporary directories, the stored
 credentials, the display name and the host services, and bridges the tables it
 reports into the UI isolate's `SyncDatabase`; the worker hosts the stack
-([startup](#startup)). Startup never waits on the spawn, and a worker that
+([startup](#startup)). It opens that `SyncDatabase` first, so the schema
+exists and is migrated before the worker opens the same file: two connections
+creating or migrating one file at once fail with "already exists". Every
+connection also sets its `busy_timeout` before switching to WAL
+(`setupDatabase` in `lib/database/common.dart`), so the two opening it at the
+same moment wait for the lock instead of failing. Startup never waits on the
+spawn, and a worker that
 cannot start is logged and retried by the host, never thrown into startup.
 
 There is no off switch. The `use_isolate_sync` flag that once chose between
