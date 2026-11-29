@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/projects/ui/widgets/project_action_bar.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -76,12 +76,19 @@ void main() {
     tester.view.physicalSize = Size(width, 400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // The project's page is the one on screen, so the bar is its home.
+    final nav = MockNavService();
+    final active = ValueNotifier<String>('/projects/${project.meta.id}');
+    addTearDown(active.dispose);
+    when(() => nav.activeRoute).thenAnswer((_) => active.value);
+    when(() => nav.activeRouteChanges).thenReturn(active);
     await tester.pumpWidget(
       makeTestableWidget(
         Material(child: ProjectActionBar(project: project)),
         mediaQueryData: MediaQueryData(size: Size(width, 400)),
         overrides: [
           entryCreationServiceProvider.overrideWithValue(creation),
+          navServiceProvider.overrideWithValue(nav),
           audioRecorderControllerProvider.overrideWith(
             () => StubAudioRecorderController(recorder),
           ),
@@ -141,52 +148,57 @@ void main() {
     expect(paths, ['/journal/${testTextEntry.meta.id}']);
   });
 
-  testWidgets('a narrow row keeps recording and Add on one line: the image '
-      'gives way first, then the note', (tester) async {
-    Future<Set<Key>> shown(double width) async {
-      await pumpBar(tester, width: width);
-      return {
-        for (final key in [
-          ProjectActionBar.audioKey,
-          ProjectActionBar.noteKey,
-          ProjectActionBar.imageKey,
-          ProjectActionBar.addKey,
-        ])
-          if (find.byKey(key).evaluate().isNotEmpty) key,
-      };
-    }
-
-    const pad = 2 * 24.0; // the strip's own side padding, generously
-    expect(
-      await shown(ProjectActionBar.minWidthForImageButton + pad),
-      hasLength(4),
-    );
-    expect(
-      await shown(ProjectActionBar.minWidthForNoteButton + pad),
-      isNot(contains(ProjectActionBar.imageKey)),
-    );
-    final phone = await shown(ProjectActionBar.minWidthForNoteButton - 1);
-    expect(phone, {ProjectActionBar.audioKey, ProjectActionBar.addKey});
+  testWidgets('a phone-width bar keeps all four buttons on one line', (
+    tester,
+  ) async {
+    await pumpBar(tester, width: 320);
+    final keys = [
+      ProjectActionBar.audioKey,
+      ProjectActionBar.noteKey,
+      ProjectActionBar.imageKey,
+      ProjectActionBar.addKey,
+    ];
+    final tops = {
+      for (final key in keys) tester.getRect(find.byKey(key)).top,
+    };
+    expect(tops, hasLength(1));
   });
 
-  testWidgets('the recording pill takes the alert fill while a recording '
-      'linked to this project runs, and says so', (tester) async {
-    await pumpBar(
-      tester,
-      recorder: AudioRecorderState(
+  AudioRecorderState recording({String linkedId = 'project-1'}) =>
+      AudioRecorderState(
         status: AudioRecorderStatus.recording,
-        progress: Duration.zero,
-        dBFS: -160,
+        progress: const Duration(seconds: 25),
+        dBFS: -100,
         inlineHostVisible: false,
-        linkedId: 'project-1',
-      ),
-    );
+        linkedId: linkedId,
+      );
 
-    final tokens = tester.element(find.byType(ProjectActionBar)).designTokens;
-    final pill = tester.widget<DsGlassPill>(
-      find.byKey(ProjectActionBar.audioKey),
+  // The same recording row as a task's, an event's and an entry's bar.
+  testWidgets('a take for this project turns the mic into the Stop of the '
+      "bar's recording row, with the running time", (tester) async {
+    await pumpBar(tester, recorder: recording());
+
+    expect(find.byKey(ProjectActionBar.audioKey), findsNothing);
+    final band = find.byKey(ActionBarRecording.bandKey);
+    expect(band, findsOneWidget);
+    expect(
+      find.descendant(
+        of: band,
+        matching: find.byKey(ActionBarRecording.stopKey),
+      ),
+      findsOneWidget,
     );
-    expect(pill.fillColor, tokens.colors.alert.error.defaultColor);
-    expect(pill.semanticLabel, 'Audio recording in progress');
+    expect(
+      tester.widget<Text>(find.byKey(ActionBarRecording.timeKey)).data,
+      '00:25',
+    );
+  });
+
+  testWidgets("another subject's take leaves the mic in place and shows no "
+      'row', (tester) async {
+    await pumpBar(tester, recorder: recording(linkedId: 'another'));
+
+    expect(find.byKey(ProjectActionBar.audioKey), findsOneWidget);
+    expect(find.byKey(ActionBarRecording.bandKey), findsNothing);
   });
 }

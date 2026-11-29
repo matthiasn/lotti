@@ -448,17 +448,19 @@ entries have — and is absent while nothing but tasks is linked. The project
 agent reads the same entries ([memory and compaction](agents/memory-and-compaction.md#scope)).
 
 `ProjectActionBar` docks at the page's foot (`Scaffold.extendBody`), the same
-glass strip as the task and entry bars: **Record a voice note** is its one
-filled shape, taking the alert fill while a recording linked to the project
-runs; **Write a note** makes a note linked to the project and opens it on its
+glass strip as the task and entry bars, built on the same
+`ActionBarRecording`: the shared record button comes first, and while a take
+linked to the project runs it becomes the Stop of the bar's recording row,
+beside the buttons when the bar has the room and under them when not
+([recording UI](speech/recording-ui.md)); **Write a note** makes a note linked to the project and opens it on its
 own page, since the project page has no editor to land in; **Import image**;
 and the plus opens the Add sheet (`CreateEntryModal`) for the rest, handing
 it the project it holds (`host`) so its rules apply from the first frame
 rather than after a lookup. On a project host that sheet leaves out the timer — time is tracked on the
 project's tasks — and the linked task, which would not be one of them (the
-tasks panel adds those), and its own note opens on its page too. On a narrow
-row the image button gives way first, then the note; both stay in the
-sheet. `ProjectRecommendationsPanel`
+tasks panel adds those), and its own note opens on its page too. The four
+round buttons fit a phone's width, so none gives way.
+`ProjectRecommendationsPanel`
 renders two bands inside the card: the newest run's **recommended next steps**
 (`ProjectNextStepRow`, one per step) and the agent's **proposed changes**
 (`ProjectProposalRow`, reusing Task Details' `RowActions` rail). What keeps
