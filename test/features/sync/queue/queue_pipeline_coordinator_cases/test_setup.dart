@@ -130,11 +130,8 @@ class _QueueCoordinatorTestSetup {
   late MockSettingsDb settingsDb;
   late MockMatrixSessionManager sessionManager;
   late MockSyncRoomManager roomManager;
-  late MockSyncEventProcessor processor;
-  late MockSyncSequenceLogService sequenceLog;
   late MockDomainLogger logging;
   late MockInboundQueue queue;
-  late MockInboundWorker worker;
   late MockBridgeCoordinator bridge;
   late MockQueueMarkerSeeder seeder;
   late StreamController<Event> timelineCtl;
@@ -153,11 +150,8 @@ class _QueueCoordinatorTestSetup {
       settingsDb = MockSettingsDb();
       sessionManager = MockMatrixSessionManager();
       roomManager = MockSyncRoomManager();
-      processor = MockSyncEventProcessor();
-      sequenceLog = MockSyncSequenceLogService();
       logging = MockDomainLogger();
       queue = MockInboundQueue();
-      worker = MockInboundWorker();
       bridge = MockBridgeCoordinator();
       seeder = MockQueueMarkerSeeder();
       timelineCtl = StreamController<Event>.broadcast(sync: true);
@@ -176,9 +170,6 @@ class _QueueCoordinatorTestSetup {
       when(() => settingsDb.itemByKey(any())).thenAnswer((_) async => null);
       when(() => seeder.seedIfAbsent(any())).thenAnswer((_) async => true);
       when(() => queue.pruneStrandedEntries(any())).thenAnswer((_) async => 0);
-      when(worker.start).thenAnswer((_) async {});
-      when(() => worker.stop()).thenAnswer((_) async {});
-      when(worker.drainToCompletion).thenAnswer((_) async => 0);
       when(bridge.start).thenReturn(null);
       when(bridge.stop).thenAnswer((_) async {});
       when(bridge.bridgeNow).thenAnswer((_) async {});
@@ -263,16 +254,11 @@ class _QueueCoordinatorTestSetup {
     syncEventTrust: syncEventTrust ?? AdmittingSyncEventTrust(),
     syncDb: syncDb,
     settingsDb: settingsDb,
-    journalDb: journalDb,
     sessionManager: sessionManager,
     roomManager: roomManager,
-    eventProcessor: processor,
-    sequenceLogService: sequenceLog,
-    activityGate: null,
     logging: logging,
     attachmentIngestor: attachmentIngestor,
     queueOverride: queue,
-    workerOverride: worker,
     bridgeOverride: bridge,
     seederOverride: seeder,
   );

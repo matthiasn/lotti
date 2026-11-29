@@ -30,6 +30,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
 import '../matrix/sync_event_processor_test_helpers.dart' as processor_harness;
+import 'local_inbound_queue_gateway.dart';
 import 'queue_apply_adapter_test_helpers.dart';
 import 'test_utils.dart';
 
@@ -189,12 +190,14 @@ void main() {
             hasOlderActiveEntry: (_) async => false,
           );
           final worker = InboundWorker(
-            queue: queue,
+            gateway: LocalInboundQueueGateway(
+              queue,
+              maxAttempts: 4,
+            ),
             sequenceLogService: sequence,
             apply: adapter.bind(),
             prepareBatch: adapter.bindPrepareBatch(),
             logging: logging,
-            maxAttempts: 4,
           );
           var now = DateTime.utc(2026, 9, 25);
           await withClock(Clock(() => now), () async {

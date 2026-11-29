@@ -3,8 +3,8 @@ part of '../queue_pipeline_coordinator_test.dart';
 extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
   void registerStart() {
     test(
-      'start seeds the marker, prunes strays, starts worker + bridge, and '
-      'only then reports it has started',
+      'start seeds the marker, prunes strays, starts the bridge, and only '
+      'then reports it has started',
       () async {
         final coordinator = build();
         var startedAfterPrune = false;
@@ -12,14 +12,13 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
           // The hook is what opens the sync isolate's leases: pruning must
           // be behind it, or a stranded row could be leased first.
           verify(() => queue.pruneStrandedEntries(roomId)).called(1);
-          verify(worker.start).called(1);
+          verify(bridge.start).called(1);
           startedAfterPrune = true;
         };
         await coordinator.start();
         expect(coordinator.isRunning, isTrue);
         expect(startedAfterPrune, isTrue);
         verify(() => seeder.seedIfAbsent(roomId)).called(1);
-        verify(bridge.start).called(1);
         await coordinator.stop();
       },
     );
@@ -27,22 +26,10 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
 
   void registerProducerOnly() {
     test(
-      "without an apply side — the sync isolate's coordinator — start and "
-      'stop run with no worker, and the producer seam answers from the '
-      'bridge',
+      'the producer seam the UI isolate drives answers from the bridge and '
+      'the queue',
       () async {
-        final coordinator = QueuePipelineCoordinator(
-          syncEventTrust: AdmittingSyncEventTrust(),
-          syncDb: syncDb,
-          settingsDb: settingsDb,
-          sessionManager: sessionManager,
-          roomManager: roomManager,
-          activityGate: null,
-          logging: logging,
-          queueOverride: queue,
-          bridgeOverride: bridge,
-          seederOverride: seeder,
-        );
+        final coordinator = build();
         var started = false;
         coordinator.onStarted = () => started = true;
 
@@ -51,7 +38,6 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
         expect(started, isTrue);
         verify(() => queue.pruneStrandedEntries(roomId)).called(1);
         verify(bridge.start).called(1);
-        verifyNever(worker.start);
 
         when(() => bridge.isBridgeInFlight).thenReturn(true);
         expect(coordinator.isBridgeInFlight, isTrue);
@@ -73,27 +59,31 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
         verify(() => bridge.onBridgeStarted = walkStarted).called(1);
         when(() => bridge.onBridgeStarted).thenReturn(walkStarted);
         expect(coordinator.onBridgeStarted, same(walkStarted));
-        // Nothing to drain here: the UI isolate drains on its own schedule.
-        await coordinator.drainUntilEmpty();
 
         await coordinator.stop();
         expect(coordinator.isRunning, isFalse);
-        verifyNever(worker.stop);
+        verify(queue.dispose).called(1);
       },
     );
   }
 
   void registerStartUnwind() {
     test(
-      'startup unwind waits for response admission before stopping worker',
+      'startup unwind waits for response admission before stopping the '
+      'bridge',
       () async {
-        final startGate = Completer<void>();
+        // Start parks on its first resurrection pass with the live
+        // subscriptions attached; the started hook then fails it.
+        final startGate = Completer<int>();
         final enqueueGate = Completer<EnqueueResult>();
-        when(worker.start).thenAnswer((_) => startGate.future);
+        when(
+          () => queue.resurrectByReason(undecodableReason),
+        ).thenAnswer((_) => startGate.future);
         when(
           () => queue.enqueueLive(any()),
         ).thenAnswer((_) => enqueueGate.future);
-        final coordinator = build();
+        final coordinator = build()
+          ..onStarted = () => throw StateError('started hook failed');
         final startFuture = coordinator.start();
         var startFinished = false;
         final result = expectLater(
@@ -104,20 +94,18 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
         deliverPayload(buildEvent(EventTypes.Message));
         await pumpEventQueue();
         verify(() => queue.enqueueLive(any())).called(1);
-        startGate.completeError(StateError('worker failed'));
+        startGate.complete(0);
         await pumpEventQueue();
         try {
           expect(startFinished, isFalse);
-          verifyNever(worker.stop);
           verifyNever(bridge.stop);
         } finally {
           enqueueGate.complete(EnqueueResult.empty);
           await result;
         }
-        verify(worker.stop).called(1);
         verify(bridge.stop).called(1);
         expect(coordinator.isRunning, isFalse);
-        when(worker.start).thenAnswer((_) async {});
+        coordinator.onStarted = null;
         await coordinator.start();
         expect(coordinator.isRunning, isTrue);
         await coordinator.stop();
@@ -127,19 +115,21 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
     test(
       'startup unwind contains a pending ciphertext floor failure',
       () async {
-        final startGate = Completer<void>();
+        final startGate = Completer<int>();
         final floorGate = Completer<void>();
-        when(worker.start).thenAnswer((_) => startGate.future);
+        when(
+          () => queue.resurrectByReason(undecodableReason),
+        ).thenAnswer((_) => startGate.future);
         when(
           () => queue.lowerResumeFloor(roomId: roomId, originTs: 1234),
         ).thenAnswer((_) => floorGate.future);
-        final coordinator = build();
+        final startError = StateError('started hook failed');
+        final coordinator = build()..onStarted = () => throw startError;
         final startFuture = coordinator.start();
-        final workerError = StateError('worker failed');
         var finished = false;
         final result = expectLater(
           startFuture,
-          throwsA(same(workerError)),
+          throwsA(same(startError)),
         ).then((_) => finished = true);
         await pumpEventQueue();
         timelineCtl.add(buildEvent(EventTypes.Encrypted));
@@ -147,17 +137,15 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
         verify(
           () => queue.lowerResumeFloor(roomId: roomId, originTs: 1234),
         ).called(1);
-        startGate.completeError(workerError);
+        startGate.complete(0);
         await pumpEventQueue();
         try {
           expect(finished, isFalse);
-          verifyNever(worker.stop);
           verifyNever(bridge.stop);
         } finally {
           floorGate.completeError(StateError('floor failed'));
           await result;
         }
-        verify(worker.stop).called(1);
         verify(bridge.stop).called(1);
         expect(coordinator.isRunning, isFalse);
         verify(
@@ -168,7 +156,7 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
             subDomain: 'queue.coordinator.start.inFlightEnqueues',
           ),
         ).called(1);
-        when(worker.start).thenAnswer((_) async {});
+        coordinator.onStarted = null;
         await coordinator.start();
         expect(coordinator.isRunning, isTrue);
         await coordinator.stop();
@@ -182,41 +170,31 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
         final bench = _GladosBench();
         addTearDown(bench.dispose);
         final attachmentIndex = _SyncPathAttachmentIndex();
-        final updateNotifications = MockUpdateNotifications();
         final flushGate = Completer<void>();
 
         when(
           () => bench.queue.resurrectByPaths(any()),
         ).thenAnswer((_) => flushGate.future.then((_) => 0));
 
-        late QueuePipelineCoordinator coordinator;
-        var updateStreamAccesses = 0;
-        when(() => updateNotifications.updateStream).thenAnswer((_) {
-          updateStreamAccesses++;
-          if (updateStreamAccesses == 1) {
-            // _attachmentPathSub is live at this point in start(). Land a
-            // path synchronously and force the debounced flush to start (it
-            // parks on flushGate); the returned stream then fails start()'s
-            // listen() so the unwind runs with _attachmentPathFlushInFlight
-            // non-null.
-            attachmentIndex.ctl.add('/attachments/a.json');
-            unawaited(coordinator.flushPendingPathResurrectionsForTest());
-            return _ThrowingSubscribeStream();
-          }
-          return const Stream<Set<String>>.empty();
-        });
-
-        coordinator = bench.buildCoordinator(
+        final coordinator = bench.buildCoordinator(
           attachmentIndex: attachmentIndex,
-          updateNotifications: updateNotifications,
         );
+        coordinator.onStarted = () {
+          // _attachmentPathSub is live by now. Land a path synchronously
+          // and force the debounced flush to start (it parks on
+          // flushGate); the throw then runs the unwind with
+          // _attachmentPathFlushInFlight non-null.
+          attachmentIndex.ctl.add('/attachments/a.json');
+          unawaited(coordinator.flushPendingPathResurrectionsForTest());
+          throw StateError('started hook failed');
+        };
 
         final startFuture = coordinator.start();
         // Let start() reach the unwind's `await pendingFlush`.
         await pumpEventQueue();
         // The unwind is parked on the flush; the failure has not
-        // propagated yet and the worker has not been torn down.
-        verifyNever(bench.worker.stop);
+        // propagated yet and the bridge has not been torn down.
+        verifyNever(bench.bridge.stop);
 
         flushGate.complete();
         await expectLater(startFuture, throwsStateError);
@@ -226,11 +204,11 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
           () => bench.queue.resurrectByPaths(['/attachments/a.json']),
         ).called(1);
         verify(bench.bridge.stop).called(1);
-        verify(bench.worker.stop).called(1);
         expect(coordinator.isRunning, isFalse);
 
-        // The unwind left a retryable coordinator: a second start()
-        // (with updateStream now healthy) succeeds.
+        // The unwind left a retryable coordinator: a second start() (with
+        // the hook now healthy) succeeds.
+        coordinator.onStarted = null;
         await coordinator.start();
         expect(coordinator.isRunning, isTrue);
         await coordinator.stop();
@@ -240,106 +218,7 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
   }
 
   void registerShutdown() {
-    test(
-      'stop(drainFirst: true) drains until empty before tearing down (F7)',
-      () async {
-        final bridgeStopped = Completer<void>();
-        final drained = Completer<int>();
-        final workerStopped = Completer<void>();
-        final stages = <String>[];
-        when(bridge.stop).thenAnswer((_) async {
-          stages.add('bridge stopping');
-          await bridgeStopped.future;
-          stages.add('bridge stopped');
-        });
-        when(worker.drainToCompletion).thenAnswer((_) async {
-          stages.add('draining');
-          final count = await drained.future;
-          stages.add('drained');
-          return count;
-        });
-        when(() => queue.stats()).thenAnswer((_) async {
-          stages.add('queue empty');
-          return const QueueStats(
-            total: 0,
-            byProducer: {},
-            oldestEnqueuedAt: null,
-          );
-        });
-        when(worker.stop).thenAnswer((_) async {
-          stages.add('worker stopping');
-          await workerStopped.future;
-          stages.add('worker stopped');
-        });
-        when(queue.dispose).thenAnswer((_) async {
-          stages.add('queue disposed');
-        });
-
-        final coordinator = build();
-        await coordinator.start();
-        expect(coordinator.isRunning, isTrue);
-        var stopDone = false;
-        unawaited(
-          coordinator.stop(drainFirst: true).then((_) => stopDone = true),
-        );
-        try {
-          await pumpEventQueue();
-          expect(stages, ['bridge stopping']);
-          expect(stopDone, isFalse);
-
-          bridgeStopped.complete();
-          await pumpEventQueue();
-          expect(stages, ['bridge stopping', 'bridge stopped', 'draining']);
-          expect(stopDone, isFalse);
-          verifyNever(worker.stop);
-          verifyNever(queue.dispose);
-
-          drained.complete(1);
-          await pumpEventQueue();
-          expect(stages, [
-            'bridge stopping',
-            'bridge stopped',
-            'draining',
-            'drained',
-            'queue empty',
-            'worker stopping',
-          ]);
-          expect(stopDone, isFalse);
-          verifyNever(queue.dispose);
-
-          workerStopped.complete();
-          await pumpEventQueue();
-          expect(stages, [
-            'bridge stopping',
-            'bridge stopped',
-            'draining',
-            'drained',
-            'queue empty',
-            'worker stopping',
-            'worker stopped',
-            'queue disposed',
-          ]);
-          expect(stopDone, isTrue);
-          expect(coordinator.isRunning, isFalse);
-        } finally {
-          if (!bridgeStopped.isCompleted) bridgeStopped.complete();
-          if (!drained.isCompleted) drained.complete(0);
-          if (!workerStopped.isCompleted) workerStopped.complete();
-          await pumpEventQueue();
-        }
-      },
-    );
-
-    test('stop without drainFirst skips drainToCompletion', () async {
-      final coordinator = build();
-      await coordinator.start();
-      await coordinator.stop();
-
-      verifyNever(worker.drainToCompletion);
-      verify(() => worker.stop()).called(1);
-    });
-
-    for (final failingStage in ['bridge', 'drain', 'worker']) {
+    for (final failingStage in ['bridge', 'queue']) {
       test(
         'stop completes cleanup after an asynchronous $failingStage failure',
         () async {
@@ -349,26 +228,16 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
             stages.add('bridge');
             if (failingStage == 'bridge') throw failure;
           });
-          when(() => queue.stats()).thenAnswer((_) async {
-            stages.add('drain');
-            if (failingStage == 'drain') throw failure;
-            return const QueueStats(
-              total: 0,
-              byProducer: {},
-              oldestEnqueuedAt: null,
-            );
+          when(queue.dispose).thenAnswer((_) async {
+            stages.add('queue');
+            if (failingStage == 'queue') throw failure;
           });
-          when(worker.stop).thenAnswer((_) async {
-            stages.add('worker');
-            if (failingStage == 'worker') throw failure;
-          });
-          when(queue.dispose).thenAnswer((_) async => stages.add('queue'));
           final coordinator = build();
           await coordinator.start();
 
-          await coordinator.stop(drainFirst: true);
+          await coordinator.stop();
 
-          expect(stages, ['bridge', 'drain', 'worker', 'queue']);
+          expect(stages, ['bridge', 'queue']);
           expect(coordinator.isRunning, isFalse);
           verify(
             () => logging.error(
@@ -379,8 +248,9 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
             ),
           ).called(1);
 
-          await coordinator.stop(drainFirst: true);
-          expect(stages, ['bridge', 'drain', 'worker', 'queue']);
+          // A second stop is a no-op once the first tore everything down.
+          await coordinator.stop();
+          expect(stages, ['bridge', 'queue']);
         },
       );
     }
@@ -463,15 +333,20 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
     });
 
     test(
-      'start unwinds when worker.start throws and leaves coordinator stopped',
+      'start unwinds when the started hook throws and leaves the '
+      'coordinator stopped and startable',
       () async {
-        when(worker.start).thenThrow(StateError('worker died'));
-        final coordinator = build();
+        final coordinator = build()
+          ..onStarted = () => throw StateError('hook died');
 
         await expectLater(coordinator.start(), throwsA(isA<StateError>()));
         expect(coordinator.isRunning, isFalse);
         verify(bridge.stop).called(1);
-        verify(() => worker.stop()).called(1);
+
+        coordinator.onStarted = null;
+        await coordinator.start();
+        expect(coordinator.isRunning, isTrue);
+        await coordinator.stop();
       },
     );
   }
@@ -484,33 +359,6 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
   }
 
   void registerPendingShutdownAndDefaultLifecycle() {
-    test('stop swallows drain errors and still tears down', () async {
-      when(
-        worker.drainToCompletion,
-      ).thenThrow(StateError('drain blew up'));
-      when(() => queue.stats()).thenAnswer(
-        (_) async => const QueueStats(
-          total: 0,
-          byProducer: {},
-          oldestEnqueuedAt: null,
-        ),
-      );
-      final coordinator = build();
-      await coordinator.start();
-      await coordinator.stop(drainFirst: true);
-
-      verify(
-        () => logging.error(
-          any<LogDomain>(),
-          any<Object>(),
-          stackTrace: any<StackTrace>(named: 'stackTrace'),
-          subDomain: any<String>(named: 'subDomain', that: contains('drain')),
-        ),
-      ).called(greaterThanOrEqualTo(1));
-      verify(() => worker.stop()).called(1);
-      verify(() => queue.dispose()).called(1);
-    });
-
     test(
       'stop() waits for an in-flight live enqueue before disposing the '
       'queue — a producer mid-insert when shutdown begins must finish its '
@@ -561,7 +409,7 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
       'marker from legacy settings and isRunning flips true then false',
       () async {
         // No override collaborators: the coordinator builds its own
-        // InboundQueue, InboundWorker, BridgeCoordinator, and QueueMarkerSeeder
+        // InboundQueue, BridgeCoordinator, and QueueMarkerSeeder
         // against the real in-memory databases.
         when(() => sessionManager.client).thenReturn(client);
         // The default seeder reads the legacy marker from settings; supply a
@@ -580,12 +428,8 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
           syncEventTrust: AdmittingSyncEventTrust(),
           syncDb: syncDb,
           settingsDb: settingsDb,
-          journalDb: journalDb,
           sessionManager: sessionManager,
           roomManager: roomManager,
-          eventProcessor: processor,
-          sequenceLogService: sequenceLog,
-          activityGate: null,
           logging: logging,
         );
 
@@ -609,7 +453,7 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
     );
   }
 
-  void registerStartupRecoveryAndDrainDeadlines() {
+  void registerStartupRecovery() {
     group('P1 fixes', () {
       test(
         'start() fires a background bridge pass for startup catch-up',
@@ -696,114 +540,6 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
           ).called(1);
         },
       );
-
-      test(
-        'drainUntilEmpty waits for the retry deadline before draining again',
-        () {
-          fakeAsync((async) {
-            final retryAt = clock.now().add(const Duration(seconds: 2));
-            var drainCalls = 0;
-            when(worker.drainToCompletion).thenAnswer((_) async {
-              drainCalls++;
-              return drainCalls == 1 ? 0 : 2;
-            });
-            when(() => queue.stats()).thenAnswer(
-              (_) async => QueueStats(
-                total: drainCalls == 1 ? 2 : 0,
-                byProducer: const {},
-                oldestEnqueuedAt: null,
-              ),
-            );
-            when(() => queue.earliestReadyAt()).thenAnswer(
-              (_) async => retryAt.millisecondsSinceEpoch,
-            );
-            final coordinator = build();
-            var done = false;
-            unawaited(
-              coordinator
-                  .drainUntilEmpty(timeout: const Duration(seconds: 5))
-                  .then((_) => done = true),
-            );
-            async.flushMicrotasks();
-            expect(drainCalls, 1);
-            expect(done, isFalse);
-
-            async.elapse(const Duration(milliseconds: 1999));
-            expect(drainCalls, 1);
-            expect(done, isFalse);
-
-            async.elapse(const Duration(milliseconds: 1));
-            expect(drainCalls, 2);
-            expect(done, isTrue);
-            verify(() => queue.stats()).called(2);
-            verify(() => queue.earliestReadyAt()).called(1);
-
-            async.elapse(const Duration(seconds: 5));
-            expect(drainCalls, 2);
-            expect(async.pendingTimers, isEmpty);
-          }, initialTime: DateTime.utc(2024, 3, 15));
-        },
-      );
-
-      for (final readyIn in [null, const Duration(seconds: 2)]) {
-        test(
-          'drainUntilEmpty stops at the timeout with '
-          '${readyIn == null ? 'no ready time' : 'a later retry deadline'}',
-          () {
-            fakeAsync((async) {
-              when(() => queue.stats()).thenAnswer(
-                (_) async => const QueueStats(
-                  total: 5,
-                  byProducer: {},
-                  oldestEnqueuedAt: null,
-                ),
-              );
-              final retryAt = readyIn == null
-                  ? null
-                  : clock.now().add(readyIn).millisecondsSinceEpoch;
-              when(
-                () => queue.earliestReadyAt(),
-              ).thenAnswer((_) async => retryAt);
-              final coordinator = build();
-              var done = false;
-              unawaited(
-                coordinator
-                    .drainUntilEmpty(timeout: const Duration(milliseconds: 50))
-                    .then((_) => done = true),
-              );
-              async.flushMicrotasks();
-              expect(done, isFalse);
-
-              async.elapse(const Duration(milliseconds: 49));
-              expect(done, isFalse);
-              verifyNever(
-                () => logging.log(
-                  LogDomain.sync,
-                  'queue.coordinator.drainUntilEmpty.timeout remaining=5',
-                  subDomain: 'queue.coordinator',
-                ),
-              );
-
-              async.elapse(const Duration(milliseconds: 1));
-              expect(done, isTrue);
-              verify(
-                () => logging.log(
-                  LogDomain.sync,
-                  'queue.coordinator.drainUntilEmpty.timeout remaining=5',
-                  subDomain: 'queue.coordinator',
-                ),
-              ).called(1);
-              verify(worker.drainToCompletion).called(1);
-              verify(() => queue.stats()).called(1);
-              verify(() => queue.earliestReadyAt()).called(1);
-
-              async.elapse(const Duration(seconds: 3));
-              verifyNever(worker.drainToCompletion);
-              expect(async.pendingTimers, isEmpty);
-            }, initialTime: DateTime.utc(2024, 3, 15));
-          },
-        );
-      }
     });
   }
 }

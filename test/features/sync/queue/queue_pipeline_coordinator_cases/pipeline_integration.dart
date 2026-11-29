@@ -5,9 +5,10 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
     // ──────────────────────────────────────────────────────────────────────
     // Pipeline integration coverage (merged from the dissolved
     // queue_pipeline_integration_test.dart per the one-test-file-per-source
-    // rule): real InboundQueue + worker + marker writes against the
-    // in-memory SyncDatabase; only the session/room/processor edges are
-    // mocked.
+    // rule): real InboundQueue + marker writes against the in-memory
+    // SyncDatabase, drained by an apply worker built the way
+    // `IsolateApplyLoop` builds it, minus the port; only the
+    // session/room/processor edges are mocked.
     group('pipeline integration (real queue/worker)', () {
       late MockStubbableSyncEventProcessor liveProcessor;
       late SyncSequenceLogService liveSequenceLog;
@@ -35,31 +36,49 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
         ).thenAnswer((_) async => null);
       });
 
-      QueuePipelineCoordinator buildIntegration({
+      /// The coordinator, and the apply worker draining its queue through
+      /// [gateway] (a local owner by default). Both are torn down after the
+      /// test, the worker first so it never leases from a disposed queue.
+      Future<QueuePipelineCoordinator> buildIntegration({
         AttachmentIndex? attachmentIndex,
         AttachmentIngestor? attachmentIngestor,
-        InboundQueueGateway Function(InboundQueue queue)? queueGateway,
-      }) => QueuePipelineCoordinator(
-        queueGateway: queueGateway,
-        syncEventTrust: AdmittingSyncEventTrust(),
-        syncDb: syncDb,
-        settingsDb: settingsDb,
-        journalDb: journalDb,
-        sessionManager: sessionManager,
-        roomManager: roomManager,
-        eventProcessor: liveProcessor,
-        sequenceLogService: liveSequenceLog,
-        activityGate: null,
-        logging: logging,
-        bridgeOverride: bridge,
-        attachmentIndex: attachmentIndex,
-        attachmentIngestor: attachmentIngestor,
-      );
+        InboundQueueGateway Function(InboundQueue queue)? gateway,
+      }) async {
+        final coordinator = QueuePipelineCoordinator(
+          syncEventTrust: AdmittingSyncEventTrust(),
+          syncDb: syncDb,
+          settingsDb: settingsDb,
+          sessionManager: sessionManager,
+          roomManager: roomManager,
+          logging: logging,
+          bridgeOverride: bridge,
+          attachmentIndex: attachmentIndex,
+          attachmentIngestor: attachmentIngestor,
+        );
+        final queue = coordinator.queue;
+        final adapter = QueueApplyAdapter(
+          processor: liveProcessor,
+          journalDb: journalDb,
+          logging: logging,
+          hasOlderActiveEntry: queue.hasOlderActiveEntry,
+        );
+        final worker = InboundWorker(
+          gateway: gateway?.call(queue) ?? LocalInboundQueueGateway(queue),
+          sequenceLogService: liveSequenceLog,
+          apply: adapter.bind(),
+          prepareBatch: adapter.bindPrepareBatch(),
+          logging: logging,
+        );
+        addTearDown(coordinator.stop);
+        addTearDown(worker.stop);
+        await worker.start();
+        return coordinator;
+      }
 
       test(
-        'the inbound worker leases and settles through the gateway the '
-        "coordinator is given, built over the coordinator's own queue; "
-        'how the sync isolate takes over the queue with use_isolate_sync on',
+        'the apply worker leases and settles through the gateway it is '
+        "given, over the coordinator's own queue — the shape of the UI "
+        "isolate's apply loop, whose gateway is the sync isolate",
         () async {
           final prepared = MockPreparedSyncEvent();
           when(
@@ -75,19 +94,15 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
           late _RecordingGateway gateway;
           InboundQueue? givenQueue;
 
-          final coordinator = buildIntegration(
-            queueGateway: (queue) {
+          final coordinator = await buildIntegration(
+            gateway: (queue) {
               givenQueue = queue;
               return gateway = _RecordingGateway(
-                LocalInboundQueueGateway(
-                  queue: queue,
-                  settlement: InboundQueueSettlement(queue: queue),
-                ),
+                LocalInboundQueueGateway(queue),
               );
             },
           );
           await coordinator.start();
-          addTearDown(() => coordinator.stop(drainFirst: true));
           expect(givenQueue, same(coordinator.queue));
 
           deliverPayload(
@@ -111,7 +126,7 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
       );
 
       test(
-        'flag-on path: live event flows through queue -> worker -> apply',
+        'a live event flows through queue -> worker -> apply',
         () async {
           final prepared = MockPreparedSyncEvent();
           when(
@@ -131,9 +146,8 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
             return null;
           });
 
-          final coordinator = buildIntegration();
+          final coordinator = await buildIntegration();
           await coordinator.start();
-          addTearDown(() => coordinator.stop(drainFirst: true));
 
           // Emit a live event. The coordinator's subscription routes it
           // through enqueueLive -> queue row.
@@ -205,11 +219,10 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
           final attachmentIndex = AttachmentIndex(logging: MockDomainLogger());
           addTearDown(attachmentIndex.dispose);
 
-          final coordinator = buildIntegration(
+          final coordinator = await buildIntegration(
             attachmentIndex: attachmentIndex,
           );
           await coordinator.start();
-          addTearDown(() => coordinator.stop(drainFirst: true));
 
           // Emit a sync event referencing an attachment JSON path. The
           // coordinator's enqueue path reads `jsonPath` from the event
@@ -363,12 +376,11 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
           final ingestor = AttachmentIngestor();
           addTearDown(ingestor.dispose);
 
-          final coordinator = buildIntegration(
+          final coordinator = await buildIntegration(
             attachmentIndex: attachmentIndex,
             attachmentIngestor: ingestor,
           );
           await coordinator.start();
-          addTearDown(() => coordinator.stop(drainFirst: true));
 
           // Phase 1 - a sync-payload event references an attachment
           // that has not landed yet. The worker retries once, we flip

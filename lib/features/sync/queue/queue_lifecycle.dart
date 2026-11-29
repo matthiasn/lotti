@@ -51,11 +51,11 @@ extension QueueLifecycle on QueuePipelineCoordinator {
       );
     }
 
-    // Flip `_started` only after the live subscription, bridge and
-    // worker are fully attached, so a throw from any of them leaves
-    // the coordinator in the "not started" state and a caller can
-    // retry `start()`. The unwind catch below mops up whatever did
-    // come up before the failure.
+    // Flip `_started` only after the live subscription and the bridge are
+    // fully attached. A throw from any of them — or from [onStarted],
+    // which runs after the flip — leaves the coordinator "not started" so
+    // a caller can retry `start()`; the unwind catch below mops up
+    // whatever did come up before the failure.
     try {
       _liveSub = _sessionManager.timelineEvents
           .asyncMap(_handleTrackedLiveEvent)
@@ -151,6 +151,7 @@ extension QueueLifecycle on QueuePipelineCoordinator {
         unawaited(_safeStartupBridge());
       }
     } catch (error, stackTrace) {
+      _started = false;
       _logging.error(
         LogDomain.sync,
         error,

@@ -2,8 +2,8 @@ import 'package:lotti/features/sync/queue/inbound_event_queue.dart';
 import 'package:lotti/features/sync/queue/inbound_queue_gateway.dart';
 import 'package:lotti/features/sync/queue/inbound_queue_settlement.dart';
 
-/// The queue owner without the isolate boundary: leases and settles on
-/// [queue] itself, with the same calls the sync isolate's worker answers a
+/// The queue owner without the isolate boundary: leases and settles on the
+/// given queue itself, with the same calls the sync isolate's worker answers a
 /// lease and a settlement with (`peekBatchReady`, [InboundQueueSettlement]).
 /// Lets `InboundWorker` tests and the two-device harness drain a queue
 /// without spawning a worker.

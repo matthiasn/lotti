@@ -21,16 +21,11 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
             syncEventTrust: AdmittingSyncEventTrust(),
             syncDb: syncDb,
             settingsDb: settingsDb,
-            journalDb: journalDb,
             sessionManager: sessionManager,
             roomManager: roomManager,
-            eventProcessor: processor,
-            sequenceLogService: sequenceLog,
-            activityGate: null,
             logging: logging,
             attachmentIndex: attachmentIndex,
             queueOverride: queue,
-            workerOverride: worker,
             bridgeOverride: bridge,
             seederOverride: seeder,
           );
@@ -76,16 +71,11 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
             syncEventTrust: AdmittingSyncEventTrust(),
             syncDb: syncDb,
             settingsDb: settingsDb,
-            journalDb: journalDb,
             sessionManager: sessionManager,
             roomManager: roomManager,
-            eventProcessor: processor,
-            sequenceLogService: sequenceLog,
-            activityGate: null,
             logging: logging,
             attachmentIndex: attachmentIndex,
             queueOverride: queue,
-            workerOverride: worker,
             bridgeOverride: bridge,
             seederOverride: seeder,
           );
@@ -153,16 +143,11 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
             syncEventTrust: AdmittingSyncEventTrust(),
             syncDb: syncDb,
             settingsDb: settingsDb,
-            journalDb: journalDb,
             sessionManager: sessionManager,
             roomManager: roomManager,
-            eventProcessor: processor,
-            sequenceLogService: sequenceLog,
-            activityGate: null,
             logging: logging,
             attachmentIndex: attachmentIndex,
             queueOverride: queue,
-            workerOverride: worker,
             bridgeOverride: bridge,
             seederOverride: seeder,
           );
@@ -215,15 +200,10 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
               syncEventTrust: AdmittingSyncEventTrust(),
               syncDb: syncDb,
               settingsDb: settingsDb,
-              journalDb: journalDb,
               sessionManager: sessionManager,
               roomManager: roomManager,
-              eventProcessor: processor,
-              sequenceLogService: sequenceLog,
-              activityGate: null,
               logging: logging,
               queueOverride: queue,
-              workerOverride: worker,
               bridgeOverride: bridge,
               seederOverride: seeder,
             );
@@ -253,15 +233,10 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
               syncEventTrust: AdmittingSyncEventTrust(),
               syncDb: syncDb,
               settingsDb: settingsDb,
-              journalDb: journalDb,
               sessionManager: sessionManager,
               roomManager: roomManager,
-              eventProcessor: processor,
-              sequenceLogService: sequenceLog,
-              activityGate: null,
               logging: logging,
               queueOverride: queue,
-              workerOverride: worker,
               bridgeOverride: bridge,
               seederOverride: seeder,
             );
@@ -297,15 +272,10 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
               syncEventTrust: AdmittingSyncEventTrust(),
               syncDb: syncDb,
               settingsDb: settingsDb,
-              journalDb: journalDb,
               sessionManager: sessionManager,
               roomManager: roomManager,
-              eventProcessor: processor,
-              sequenceLogService: sequenceLog,
-              activityGate: null,
               logging: logging,
               queueOverride: queue,
-              workerOverride: worker,
               bridgeOverride: bridge,
               seederOverride: seeder,
             );
@@ -329,53 +299,6 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
           });
         },
       );
-
-      test(
-        'when UpdateNotifications emits, the coordinator calls '
-        'resurrectByReason(missingBase) so any abandoned row waiting '
-        'on its base journal entry becomes drainable again',
-        () {
-          fakeAsync((async) {
-            final updateNotifications = UpdateNotifications();
-            addTearDown(updateNotifications.dispose);
-            when(
-              () => queue.resurrectByReason(any<String>()),
-            ).thenAnswer((_) async => 1);
-
-            final coordinator = QueuePipelineCoordinator(
-              syncEventTrust: AdmittingSyncEventTrust(),
-              syncDb: syncDb,
-              settingsDb: settingsDb,
-              journalDb: journalDb,
-              sessionManager: sessionManager,
-              roomManager: roomManager,
-              eventProcessor: processor,
-              sequenceLogService: sequenceLog,
-              activityGate: null,
-              logging: logging,
-              updateNotifications: updateNotifications,
-              queueOverride: queue,
-              workerOverride: worker,
-              bridgeOverride: bridge,
-              seederOverride: seeder,
-            );
-            addTearDown(() async => coordinator.stop());
-            var started = false;
-            unawaited(coordinator.start().then((_) => started = true));
-            async.flushMicrotasks();
-            expect(started, isTrue);
-
-            updateNotifications.notify({'some-entry-id'});
-            async
-              ..elapse(const Duration(milliseconds: 100))
-              ..flushMicrotasks();
-
-            verify(
-              () => queue.resurrectByReason('missingBase'),
-            ).called(greaterThanOrEqualTo(1));
-          });
-        },
-      );
     });
   }
 
@@ -396,16 +319,11 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
             syncEventTrust: AdmittingSyncEventTrust(),
             syncDb: syncDb,
             settingsDb: settingsDb,
-            journalDb: journalDb,
             sessionManager: sessionManager,
             roomManager: roomManager,
-            eventProcessor: processor,
-            sequenceLogService: sequenceLog,
-            activityGate: null,
             logging: logging,
             attachmentIndex: attachmentIndex,
             queueOverride: queue,
-            workerOverride: worker,
             bridgeOverride: bridge,
             seederOverride: seeder,
           );
@@ -438,61 +356,6 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
       );
 
       test(
-        'when resurrectByReason throws on a journal-db update notify, '
-        'the exception is logged under the resurrectByReason subDomain '
-        'so a broken queue never silences the missing-base signal',
-        () {
-          fakeAsync((async) {
-            final updateNotifications = UpdateNotifications();
-            addTearDown(updateNotifications.dispose);
-            when(
-              () => queue.resurrectByReason(any<String>()),
-            ).thenThrow(StateError('queue gone'));
-
-            final coordinator = QueuePipelineCoordinator(
-              syncEventTrust: AdmittingSyncEventTrust(),
-              syncDb: syncDb,
-              settingsDb: settingsDb,
-              journalDb: journalDb,
-              sessionManager: sessionManager,
-              roomManager: roomManager,
-              eventProcessor: processor,
-              sequenceLogService: sequenceLog,
-              activityGate: null,
-              logging: logging,
-              updateNotifications: updateNotifications,
-              queueOverride: queue,
-              workerOverride: worker,
-              bridgeOverride: bridge,
-              seederOverride: seeder,
-            );
-            addTearDown(() async => coordinator.stop());
-            var started = false;
-            unawaited(coordinator.start().then((_) => started = true));
-            async.flushMicrotasks();
-            expect(started, isTrue);
-
-            updateNotifications.notify({'some-entry'});
-            async
-              ..elapse(const Duration(milliseconds: 100))
-              ..flushMicrotasks();
-
-            verify(
-              () => logging.error(
-                any<LogDomain>(),
-                any<Object>(),
-                stackTrace: any<StackTrace>(named: 'stackTrace'),
-                subDomain: any<String>(
-                  named: 'subDomain',
-                  that: contains('resurrectByReason'),
-                ),
-              ),
-            ).called(greaterThanOrEqualTo(1));
-          });
-        },
-      );
-
-      test(
         'an error on the AttachmentIndex.pathRecorded stream is routed to '
         'the subscription onError handler and logged under the pathRecorded '
         'subDomain — a faulting source must not take the pipeline down',
@@ -504,16 +367,11 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
             syncEventTrust: AdmittingSyncEventTrust(),
             syncDb: syncDb,
             settingsDb: settingsDb,
-            journalDb: journalDb,
             sessionManager: sessionManager,
             roomManager: roomManager,
-            eventProcessor: processor,
-            sequenceLogService: sequenceLog,
-            activityGate: null,
             logging: logging,
             attachmentIndex: attachmentIndex,
             queueOverride: queue,
-            workerOverride: worker,
             bridgeOverride: bridge,
             seederOverride: seeder,
           );
@@ -535,55 +393,6 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
           ).called(1);
           // The subscription survives the error — the coordinator keeps
           // running rather than tearing down.
-          expect(coordinator.isRunning, isTrue);
-
-          await coordinator.stop();
-        },
-      );
-
-      test(
-        'an error on the UpdateNotifications.updateStream is routed to the '
-        'journal-update subscription onError handler and logged under the '
-        'journalUpdates subDomain',
-        () async {
-          final updateNotifications = _ErroringUpdateNotifications();
-          addTearDown(updateNotifications.dispose);
-
-          final coordinator = QueuePipelineCoordinator(
-            syncEventTrust: AdmittingSyncEventTrust(),
-            syncDb: syncDb,
-            settingsDb: settingsDb,
-            journalDb: journalDb,
-            sessionManager: sessionManager,
-            roomManager: roomManager,
-            eventProcessor: processor,
-            sequenceLogService: sequenceLog,
-            activityGate: null,
-            logging: logging,
-            updateNotifications: updateNotifications,
-            queueOverride: queue,
-            workerOverride: worker,
-            bridgeOverride: bridge,
-            seederOverride: seeder,
-          );
-          await coordinator.start();
-
-          updateNotifications.errorCtl.addError(
-            StateError('update source boom'),
-          );
-          await pumpEventQueue();
-
-          verify(
-            () => logging.error(
-              any<LogDomain>(),
-              any<Object>(),
-              stackTrace: any<StackTrace>(named: 'stackTrace'),
-              subDomain: any<String>(
-                named: 'subDomain',
-                that: contains('journalUpdates'),
-              ),
-            ),
-          ).called(1);
           expect(coordinator.isRunning, isTrue);
 
           await coordinator.stop();

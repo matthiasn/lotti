@@ -54,15 +54,10 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
           syncEventTrust: AdmittingSyncEventTrust(),
           syncDb: syncDb,
           settingsDb: settingsDb,
-          journalDb: journalDb,
           sessionManager: sessionManager,
           roomManager: roomManager,
-          eventProcessor: processor,
-          sequenceLogService: sequenceLog,
-          activityGate: null,
           logging: logging,
           queueOverride: realQueue,
-          workerOverride: worker,
           bridgeOverride: bridge,
           seederOverride: seeder,
         );
@@ -369,7 +364,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
 
     test(
       'start claims the range above the marker before the live stream '
-      'and the worker can apply anything (ClaimOnStart: a live event '
+      'and the bridge start (ClaimOnStart: a live event '
       'applied ahead of the startup bridge moved the anchor past the '
       'events that arrived while the app was down)',
       () async {
@@ -379,7 +374,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
         verifyInOrder([
           () => queue.lowerResumeFloor(roomId: roomId, originTs: 1),
           () => sessionManager.timelineEvents,
-          worker.start,
+          bridge.start,
         ]);
         await coordinator.stop();
       },
@@ -452,7 +447,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
         await coordinator.start();
 
         expect(coordinator.isRunning, isTrue);
-        verify(worker.start).called(1);
+        verify(bridge.start).called(1);
         verify(
           () => logging.error(
             LogDomain.sync,
@@ -511,15 +506,10 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
           syncEventTrust: AdmittingSyncEventTrust(),
           syncDb: syncDb,
           settingsDb: settingsDb,
-          journalDb: journalDb,
           sessionManager: sessionManager,
           roomManager: roomManager,
-          eventProcessor: processor,
-          sequenceLogService: sequenceLog,
-          activityGate: null,
           logging: logging,
           queueOverride: queue,
-          workerOverride: worker,
           seederOverride: seeder,
         );
         await coordinator.start();
