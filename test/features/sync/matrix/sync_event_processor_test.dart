@@ -1253,6 +1253,10 @@ void main() {
         flagHeld(applied: false, updatedAt: 9);
         await receiveFlag(updatedAt: 5);
         expect(answered, [heldMessage]);
+        // Compared by its own stamp, not by when the server received it.
+        verify(
+          () => journalDb.applyConfigFlagVersion(any(), updatedAt: 5),
+        ).called(1);
       },
     );
 

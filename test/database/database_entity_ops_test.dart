@@ -1117,6 +1117,33 @@ void main() {
         ]);
       });
 
+      test("an entry stored after its project link arrived takes the link's "
+          'project', () async {
+        // Sync delivers a link and its entry independently, link first here.
+        await db!.upsertEntryLink(
+          EntryLink.project(
+            id: 'early-project-link',
+            fromId: 'project-1',
+            toId: 'late-entry',
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+          ),
+        );
+
+        await db!.updateJournalEntity(
+          createJournalEntry('Arrived late', id: 'late-entry'),
+        );
+
+        final row = await db!
+            .customSelect(
+              'SELECT project_id FROM journal WHERE id = ?',
+              variables: [Variable.withString('late-entry')],
+            )
+            .getSingle();
+        expect(row.read<String?>('project_id'), 'project-1');
+      });
+
       test("an update keeps the entry's project, which the payload does not "
           'carry', () async {
         final project = createJournalEntry('Project', id: 'project-1');

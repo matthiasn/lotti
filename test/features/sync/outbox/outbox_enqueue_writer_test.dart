@@ -32,6 +32,7 @@ import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/agent_test_device.dart';
+import '../../ai/test_utils.dart';
 import '../../ai_consumption/test_utils.dart';
 
 part 'outbox_model_conformance.dart';
@@ -741,6 +742,14 @@ void main() {
           originatingHostId: 'host-B',
         ),
       ),
+      (
+        'an AI config',
+        SyncMessage.aiConfig(
+          aiConfig: AiTestDataFactory.createTestProvider(),
+          status: SyncEntryStatus.update,
+          originatingHostId: 'host-B',
+        ),
+      ),
     ]) {
       test('keeps an existing originating host on $kind', () async {
         final bench = _WriterBench();
@@ -753,11 +762,28 @@ void main() {
             agentEntity: (m) => m.originatingHostId,
             agentLink: (m) => m.originatingHostId,
             entityDefinition: (m) => m.originatingHostId,
+            aiConfig: (m) => m.originatingHostId,
           ),
           'host-B',
         );
       });
     }
+
+    test('stamps this host on an AI config that names none', () async {
+      final bench = _WriterBench();
+
+      final prepared =
+          await bench.writer.prepareMessage(
+                SyncMessage.aiConfig(
+                  aiConfig: AiTestDataFactory.createTestProvider(),
+                  status: SyncEntryStatus.update,
+                ),
+                'host-A',
+              )
+              as SyncAiConfig;
+
+      expect(prepared.originatingHostId, 'host-A');
+    });
 
     test('keeps an existing originating host on config flags', () async {
       final bench = _WriterBench();

@@ -560,6 +560,45 @@ void main() {
       ).called(1);
     });
 
+    test('a clocked link embedded in an entry asks for no repair', () async {
+      final clocked = EntryLink.basic(
+        id: 'clocked-embedded',
+        fromId: 'entry-id',
+        toId: 'other',
+        createdAt: DateTime(2025),
+        updatedAt: DateTime(2025),
+        vectorClock: const VectorClock({'host': 2}),
+      );
+      when(() => journalDb.upsertEntryLink(clocked)).thenAnswer((_) async => 1);
+      when(
+        () => journalEntityLoader.load(
+          jsonPath: '/entry.json',
+          incomingVectorClock: any(named: 'incomingVectorClock'),
+        ),
+      ).thenAnswer((_) async => fallbackJournalEntity);
+      when(
+        () => journalDb.journalEntityByIdIncludingDeleted(any()),
+      ).thenAnswer((_) async => null);
+      when(() => event.text).thenReturn(
+        encodeMessage(
+          SyncMessage.journalEntity(
+            id: 'entry-id',
+            jsonPath: '/entry.json',
+            vectorClock: const VectorClock({'host': 2}),
+            status: SyncEntryStatus.update,
+            entryLinks: [clocked],
+          ),
+        ),
+      );
+
+      await processor.process(envelope: event, journalDb: journalDb);
+
+      verify(() => journalDb.upsertEntryLink(clocked)).called(1);
+      verifyNever(
+        () => settingsDb.saveSettingsItem(clocklessRepairSettingsKey, any()),
+      );
+    });
+
     test('a clockless link the journal kept as it was asks for no repair: '
         'only a stored clockless row needs stamping', () async {
       final legacy = EntryLink.basic(
@@ -671,6 +710,14 @@ void main() {
           () => guard.isStaleCopyOfPurged(
             entryId: any(named: 'entryId'),
             incoming: any(named: 'incoming'),
+          ),
+        );
+        verifyNever(
+          () => loggingService.error(
+            any<LogDomain>(),
+            any<Object>(),
+            stackTrace: any<StackTrace?>(named: 'stackTrace'),
+            subDomain: 'apply.purgedEntry',
           ),
         );
       });
