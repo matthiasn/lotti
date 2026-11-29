@@ -964,10 +964,12 @@ of the payload.
 | `read_document` | the task holds no document (`hasDocuments`); the write stays offered, since it can create the first |
 | `refresh_pull_requests` | the task links no pull request, or the workflow has no `PullRequestContextSource`. A merged one keeps it offered: the wake's own refresh may have timed out and shown it as not refreshed, then stored it as merged in the background before the facts were read |
 | `find_related_tasks` | search by meaning cannot run on this device (`hasRelatedTaskSearch`) |
+| `search_memory` | no summary checkpoint has folded any of the agent's log (`hasFoldedHistory`): the whole log is in the prompt, so a recall could only return what the agent is reading |
 | `get_task_tldr`, `get_task_report` | search by meaning cannot run *and* the wake's Linked Tasks section lists no task (`hasLinkedTasks`) — there is then no task they may read |
 
 The table is applied only under `narrowToolSurface`, which the shipped wake
-leaves off — except the pull request and related-task rows. Those are not
+leaves off — except the pull request, related-task and `search_memory` rows.
+Those are not
 payload trimming but whether the tools exist for the task at all, so they are
 decided on every wake, from local reads only: a task in a category without a
 GitHub repository is never offered `get_unlinked_pull_requests` or
@@ -1017,11 +1019,18 @@ default.
 
 ## Locally short-circuited tools
 
-Eleven tools are short-circuited **locally** in `TaskAgentStrategy` and never
+Twelve tools are short-circuited **locally** in `TaskAgentStrategy` and never
 reach `AgentToolExecutor`: `update_report`, `record_observations`,
-`flag_unmet_request`, `find_related_tasks`, `get_task_tldr`, `get_task_report`,
-`get_category_projects`, `get_unlinked_pull_requests`, `refresh_pull_requests`,
-`read_document`, `retract_suggestions`.
+`flag_unmet_request`, `find_related_tasks`, `search_memory`, `get_task_tldr`,
+`get_task_report`, `get_category_projects`, `get_unlinked_pull_requests`,
+`refresh_pull_requests`, `read_document`, `retract_suggestions`.
+
+`search_memory` is the agent's recall over its own log (ADR 0173): the
+captured entries, its observations and the resolved proposal verdicts,
+folded ones included, by keyword, by period or by id. A fold replaces the
+oldest part of the log with a summary and those entries are not read again
+([memory and compaction](memory-and-compaction.md)); this is how the agent
+reads one when the summary states it too briefly to act on.
 
 Three run immediately but route through `AgentToolExecutor` → `TaskToolDispatcher`:
 

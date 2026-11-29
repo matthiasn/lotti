@@ -10,6 +10,7 @@ import 'package:lotti/classes/directed_relation.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/logging_types.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
@@ -99,6 +100,7 @@ class TaskAgentStrategy extends ConversationStrategy {
     this.retractionService,
     this.resolveTaskMetadata,
     this.relatedTasks,
+    this.memoryRecall,
     this.resolveEditableTimeEntryIds,
     this.resolveRunningTimerId,
     this.resolveTimeEntryFields,
@@ -184,6 +186,11 @@ class TaskAgentStrategy extends ConversationStrategy {
   /// for this wake: the linked tasks the wake shows, and the search where it
   /// can run. Null leaves all three answering that they are not available.
   final RelatedTaskLookup? relatedTasks;
+
+  /// What `search_memory` reads for this wake: the agent's own log, folded
+  /// entries included. Null leaves the tool answering that it is not
+  /// available.
+  final AgentMemoryRecall? memoryRecall;
 
   /// Optional resolver for the set of time-entry ids linked to this task,
   /// the running timer's included — the only ids `update_time_entry` may
@@ -426,6 +433,11 @@ class TaskAgentStrategy extends ConversationStrategy {
       if (toolName == findRelatedTasksToolName) {
         await _recordActionMessage(toolName: toolName, args: args);
         await _handleFindRelatedTasks(args, call.id, manager);
+        continue;
+      }
+      if (toolName == TaskAgentToolNames.searchMemory) {
+        await _recordActionMessage(toolName: toolName, args: args);
+        await _handleSearchMemory(args, call.id, manager);
         continue;
       }
       if (toolName == taskTldrToolName || toolName == taskReportToolName) {

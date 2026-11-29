@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/features/agents/projection/content_digest.dart';
+import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
@@ -376,6 +377,7 @@ void main() {
         );
 
         final sentMessages = <String>[];
+        final offeredTools = <String>[];
         mockConversationRepository.sendMessageDelegate =
             ({
               required conversationId,
@@ -389,6 +391,9 @@ void main() {
               strategy,
             }) async {
               sentMessages.add(message);
+              offeredTools.addAll([
+                ...?tools?.map((tool) => tool.function.name),
+              ]);
               return null;
             };
 
@@ -410,6 +415,10 @@ void main() {
         expect(userText, contains('Slim header'));
         expect(userText, contains('## Task Log'));
         expect(userText, contains('captured tail content'));
+        // Nothing is folded yet, so the whole log is in the prompt and there
+        // is nothing for a recall to add: the tool is not offered.
+        expect(offeredTools, isNotEmpty);
+        expect(offeredTools, isNot(contains(TaskAgentToolNames.searchMemory)));
         // Prefix-cache layout: the append-only task log must precede the
         // task-state JSON, whose timeSpent ticks on every working wake — a
         // single mutated byte upstream voids the cache for the whole log.

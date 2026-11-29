@@ -206,6 +206,7 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
     required ProposalLedger ledger,
     required SuggestionRetractionService retractionService,
     RelatedTaskLookup? relatedTasks,
+    AgentMemoryRecall? memoryRecall,
     List<TaskDocumentSummary> documents = const [],
     List<String> priorObservationTexts = const [],
   }) {
@@ -248,6 +249,7 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
       taskId: taskId,
       changeSetBuilder: changeSetBuilder,
       relatedTasks: relatedTasks,
+      memoryRecall: memoryRecall,
       // Surface proposals at each turn boundary instead of making the user
       // wait out the report turn, its forced retry and any report-editor
       // pass. `pendingSets` is the pre-wake snapshot: an incremental flush

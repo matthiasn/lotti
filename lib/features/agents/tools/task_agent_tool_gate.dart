@@ -24,6 +24,7 @@ class TaskAgentWakeFacts {
     this.hasLinkedTasks = true,
     this.hasDocumentSource = true,
     this.hasDocuments = true,
+    this.hasFoldedHistory = true,
   });
 
   /// Every fact permissive: the tool list is exactly today's.
@@ -110,6 +111,12 @@ class TaskAgentWakeFacts {
   /// no id to read otherwise; `write_document_version` can still create
   /// the first one.
   final bool hasDocuments;
+
+  /// A summary checkpoint has folded part of the agent's log, so there is
+  /// history this wake does not show verbatim. Gates `search_memory`: until
+  /// a fold the whole log is in the prompt, and a search could only return
+  /// what the agent is already reading.
+  final bool hasFoldedHistory;
 }
 
 /// The tools a wake with these [facts] may be offered.
@@ -157,6 +164,7 @@ Set<String> visibleTaskAgentToolNames(TaskAgentWakeFacts facts) {
     },
     if (!facts.hasDocuments) TaskAgentToolNames.readDocument,
     if (!facts.hasRelatedTaskSearch) TaskAgentToolNames.findRelatedTasks,
+    if (!facts.hasFoldedHistory) TaskAgentToolNames.searchMemory,
     if (!facts.hasRelatedTaskSearch && !facts.hasLinkedTasks) ...{
       TaskAgentToolNames.getTaskTldr,
       TaskAgentToolNames.getTaskReport,

@@ -121,6 +121,9 @@ abstract final class TaskAgentToolNames {
   static const setTaskLanguage = 'set_task_language';
   static const setTaskStatus = 'set_task_status';
   static const findRelatedTasks = 'find_related_tasks';
+
+  /// Recall over the agent's own log (`agentMemorySearchTool`).
+  static const searchMemory = 'search_memory';
   static const getTaskTldr = 'get_task_tldr';
   static const getTaskReport = 'get_task_report';
   static const requestAttention = 'request_attention';

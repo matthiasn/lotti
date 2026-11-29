@@ -8,6 +8,7 @@ import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
+import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/project_agent_report_contract.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/service/agent_log_llm_summarizer.dart';
@@ -287,8 +288,10 @@ class ProjectAgentWorkflow with AgentErrorLogging {
 
   List<ChatCompletionTool> _buildToolDefinitions({
     required bool hasOpenProposals,
+    required bool hasFoldedHistory,
   }) => _contextBuilder.buildToolDefinitions(
     hasOpenProposals: hasOpenProposals,
+    hasFoldedHistory: hasFoldedHistory,
   );
 
   /// Reads every proposal this agent has open on [projectId], plus the recent

@@ -4,6 +4,32 @@ import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 
 void main() {
+  test('search_memory joins the project tools only once a fold has taken '
+      'history out of the prompt', () {
+    List<String> names({required bool hasFoldedHistory}) => [
+      for (final tool in projectAgentToolsFor(
+        hasOpenProposals: false,
+        hasFoldedHistory: hasFoldedHistory,
+      ))
+        tool.name,
+    ];
+
+    expect(names(hasFoldedHistory: false), isNot(contains('search_memory')));
+    expect(names(hasFoldedHistory: true).last, 'search_memory');
+    // Nothing else moves: the rest of the list is the same either way.
+    expect(
+      names(hasFoldedHistory: true)..removeLast(),
+      names(hasFoldedHistory: false),
+    );
+    expect(
+      [
+        for (final tool in projectAgentToolsFor(hasOpenProposals: false))
+          tool.name,
+      ],
+      names(hasFoldedHistory: false),
+    );
+  });
+
   group('ProjectAgentToolNames', () {
     test('constants have expected values', () {
       expect(

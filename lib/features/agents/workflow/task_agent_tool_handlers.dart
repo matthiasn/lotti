@@ -202,6 +202,24 @@ extension TaskAgentToolHandlers on TaskAgentStrategy {
     );
   }
 
+  /// Handles `search_memory`: the agent's recall over its own log. Every
+  /// outcome is the tool's answer — nothing found, the wake's cap reached, a
+  /// search that failed — so a recall never fails the batch it is in.
+  Future<void> _handleSearchMemory(
+    Map<String, dynamic> args,
+    String callId,
+    ConversationManager manager,
+  ) async {
+    final recall = memoryRecall;
+    manager.addToolResponse(
+      toolCallId: callId,
+      response: recall == null
+          ? 'Memory recall is unavailable on this wake; work from the log.'
+          : await recall(args),
+    );
+    await _recordToolResultMessage(toolName: TaskAgentToolNames.searchMemory);
+  }
+
   /// Handles `find_related_tasks`: searches by meaning, on the device, for
   /// the tasks the model's query describes, and answers with them.
   Future<void> _handleFindRelatedTasks(
