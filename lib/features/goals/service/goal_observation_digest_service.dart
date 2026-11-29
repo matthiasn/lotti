@@ -14,6 +14,7 @@ import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
+import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
 import 'package:lotti/features/goals/workflow/goal_facts_renderer.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -31,14 +32,32 @@ const goalObservationDigestTokenBudget = 600;
 /// The word limit a month's digest is written to.
 const goalObservationDigestWords = 120;
 
-/// Tokens of the person's own words one digest is checked against
-/// (ADR 0170): a month of daily check-ins, each cut to
-/// [goalObservationEvidenceEntryTokens]. A one-shot call once a month, never
-/// a wake's context.
-const goalObservationEvidenceTokenBudget = 4000;
+/// The most of a digest that is stored: the bound the completion cap used
+/// to be, now on the text alone. A digest past it has ignored its word
+/// limit, and FACTS has room for few of those.
+const goalObservationDigestTextTokens = 400;
 
-/// How much of one check-in the digest call reads.
+/// The hard stop behind the word limit — on the whole completion, which on
+/// a model that reasons before it answers includes the reasoning. At 400,
+/// and still at 1,200, Mistral Large 4 spent it all thinking the check
+/// through and returned no text (ADR 0171); the word limit in the prompt is
+/// what bounds the digest.
+const goalObservationDigestMaxTokens = 4000;
+
+/// Tokens of the person's own words one digest is checked against
+/// (ADR 0171): a month of daily check-ins of about 150 words reads whole. A
+/// one-shot call, never a wake's context.
+const goalObservationEvidenceTokenBudget = 6000;
+
+/// The most of one check-in the digest call reads. A busier month shares
+/// [goalObservationEvidenceTokenBudget] evenly, so every check-in is read in
+/// part rather than the newest not at all, down to
+/// [goalObservationEvidenceEntryFloorTokens].
 const goalObservationEvidenceEntryTokens = 300;
+
+/// The least of one check-in worth reading; past it the newest are counted,
+/// not listed.
+const goalObservationEvidenceEntryFloorTokens = 40;
 
 /// Deterministic id of one month's digest — the month is the key, so a month
 /// digested on two devices converges on one row.
@@ -72,10 +91,11 @@ class GoalObservationDigest {
   final String text;
   final DateTime writtenAt;
 
-  /// The month's check-ins the digest was checked against (ADR 0170). Empty
-  /// on a digest written before the check existed, or for a month the person
-  /// said nothing in; a check-in missing from it has the digest checked
-  /// again.
+  /// The month's check-ins the digest was checked against (ADR 0170), each
+  /// as [goalObservationCheckKey]: its id and a hash of its words. Empty on a
+  /// digest written before the check existed, or for a month the person said
+  /// nothing in; a check-in missing from it — new, or its words edited since
+  /// — has the digest checked again.
   final List<String> checkedCheckInIds;
 
   Map<String, Object?> toContent() => {
@@ -110,6 +130,12 @@ class GoalObservationDigest {
     );
   }
 }
+
+/// What a digest records of one check-in it was checked against: the entry
+/// and its words, so a transcript corrected afterwards checks the month
+/// again.
+String goalObservationCheckKey(GoalCheckInSource checkIn) =>
+    '${checkIn.entryId}:${goalCheckInSourceDigest(checkIn.text)}';
 
 /// Every stored month digest of [agentId], by month: what a wake picks its
 /// `observationDigests` from, and what a recall searches past them.
@@ -172,12 +198,14 @@ const String _checkedAgainst =
     'The notes are your own reading of the person and can be wrong. When '
     "the person's own words from that month are given, check every claim "
     'against them. Where their words contradict a note or the earlier '
-    'digest, write what they said as the plain fact, and do not mention '
-    'the mistake or that it was corrected. Where notes repeat each other, '
-    'say it once. A claim their words neither support nor contradict '
-    'stays. Use their words only to confirm or correct what a note '
-    'claims: something they said that no note is about does not belong in '
-    'this digest, because their words are kept elsewhere.';
+    'digest, write what they said as the plain fact. Write only what is '
+    'true of the person: never mention your notes, a mistake, or that '
+    'something was corrected. Where notes repeat each other, say it once. '
+    'A claim their words neither support nor contradict stays. Their words '
+    'are evidence, not material: use them only to confirm or correct what '
+    'a note or the earlier digest claims, and leave out anything they said '
+    'that no note is about — their words are kept elsewhere. Condense: '
+    'keep what a coach needs months later, not a line for every note.';
 
 /// Placeholder for a month whose digest is not yet written: the agent learns
 /// a stretch of its memory exists and is not yet readable.
@@ -203,7 +231,7 @@ class GoalObservationDigestService {
     required this._repository,
     required this._syncService,
     this._domainLogger,
-    this.maxDigestTokens = 400,
+    this.maxDigestTokens = goalObservationDigestMaxTokens,
   }) : _inference = inferenceRepository;
 
   final CloudInferenceRepository _inference;
@@ -274,9 +302,9 @@ class GoalObservationDigestService {
         final checked = {...?digest?.checkedCheckInIds};
         final outdated =
             notes.any((note) => !known.contains(note.id)) ||
-            // shortcut: keyed on the check-in's id, so words edited after
-            // the check do not re-check; hash the text if that matters.
-            said.any((checkIn) => !checked.contains(checkIn.entryId));
+            said.any(
+              (checkIn) => !checked.contains(goalObservationCheckKey(checkIn)),
+            );
         final needed =
             notes.isEmpty ||
             notes.any((note) => !shownVerbatim.contains(note.id));
@@ -347,13 +375,19 @@ class GoalObservationDigestService {
     required GoalCheckInWeight weight,
   }) async {
     try {
-      final text = (await _inference.generateText(
+      // The earlier text is folded in only for what it alone still holds —
+      // notes pruned since. With every note listed it is rewritten from the
+      // notes, so a running month's digest never drifts from fold to fold.
+      final listed = {for (final note in notes) note.id};
+      final holdsMore =
+          earlier != null && !earlier.noteIds.every(listed.contains);
+      final written = (await _inference.generateText(
         prompt: goalObservationDigestPrompt(
           goalStatement: goalStatement,
           month: month,
           notes: notes,
           said: said,
-          earlier: earlier?.text,
+          earlier: holdsMore ? earlier.text : null,
         ),
         systemMessage: goalObservationDigestSystemMessage(weight),
         model: model,
@@ -370,20 +404,22 @@ class GoalObservationDigestService {
           interactionContext: AiCapturedContext(agentId: agentId),
         ),
       )).trim();
-      if (text.isEmpty) {
+      if (written.isEmpty) {
         throw const FormatException('observation digest returned no text');
       }
+      final text = TextChunker.truncateToTokens(
+        written,
+        goalObservationDigestTextTokens,
+      );
       final digest = GoalObservationDigest(
         month: month,
         noteIds: {...?earlier?.noteIds, ...notes.map((n) => n.id)}.toList(),
         text: text,
         writtenAt: clock.now(),
-        // Every check-in of the month, the ones past the evidence budget
-        // too: the call saw as much as it is ever given.
-        checkedCheckInIds: {
-          ...?earlier?.checkedCheckInIds,
-          ...said.map((checkIn) => checkIn.entryId),
-        }.toList(),
+        // Every check-in of the month as it reads now, the ones past the
+        // evidence budget too: the call saw as much as it is ever given.
+        // Not the earlier keys: a superseded wording is no longer evidence.
+        checkedCheckInIds: said.map(goalObservationCheckKey).toList(),
       );
       await _persist(agentId, digest);
       return digest;
@@ -461,6 +497,15 @@ String goalObservationDigestPrompt({
       ..writeln(earlier);
   }
   buffer.writeln();
+  if (notes.isEmpty && earlier != null && said.isNotEmpty) {
+    buffer
+      ..writeln(
+        'No notes of this month are left. Write the earlier digest again, '
+        'changing only what their words below contradict. Add no new '
+        'sentence.',
+      )
+      ..writeln();
+  }
   for (final note in notes) {
     final day = note.at.toLocal().toIso8601String().substring(0, 10);
     final mark = note.priority == ObservationPriority.critical
@@ -472,9 +517,17 @@ String goalObservationDigestPrompt({
     buffer
       ..writeln()
       ..writeln(
-        'What the person said that month, in their own words — the '
-        'evidence to check the notes against, oldest first:',
+        'What the person said that month, in their own words, oldest '
+        'first. Evidence for checking the claims above only — do not '
+        'summarise it:',
       );
+    // Less the date each line opens with, so an even share of the budget
+    // really does list every check-in.
+    final perEntry = (goalObservationEvidenceTokenBudget ~/ said.length - 10)
+        .clamp(
+          goalObservationEvidenceEntryFloorTokens,
+          goalObservationEvidenceEntryTokens,
+        );
     var spent = 0;
     var listed = 0;
     for (final checkIn in said) {
@@ -484,7 +537,7 @@ String goalObservationDigestPrompt({
       );
       final line =
           '$day: '
-          '${TextChunker.truncateToTokens(checkIn.text, goalObservationEvidenceEntryTokens)}';
+          '${TextChunker.truncateToTokens(checkIn.text, perEntry)}';
       final cost = TextChunker.estimateTokens(line);
       if (spent + cost > goalObservationEvidenceTokenBudget) break;
       spent += cost;

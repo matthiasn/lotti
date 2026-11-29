@@ -2622,13 +2622,21 @@ what a digest already holds. **A digest is checked against what the person said 
 are the agent's reading and can be wrong from the start; condensed alone, a
 wrong note is kept faithfully and outlives the evidence. The digest call
 therefore also reads that month's check-ins and substantive chat turns —
-the wake's own `_reconcileCheckIns` sources, oldest first, each cut to 300
-tokens within 4,000 — as evidence: a claim their words contradict is written
+the wake's own `_reconcileCheckIns` sources, oldest first, within 6,000
+tokens shared evenly (at most 300 a check-in, so a busy month is read in
+part rather than its newest not at all) — as evidence: a claim their words contradict is written
 as what they said, repeated notes are said once, a claim their words do not
 touch stays, and nothing no note is about is added. Each digest records the
-check-ins it was checked against (`checkedCheckInIds`), so a digest written
-before the check, or a check-in that turns up later, has it written again —
-also for a month whose notes are long pruned, from its earlier text. The
+check-ins it was checked against (`checkedCheckInIds`, each an id and a hash
+of its words), so a digest written before the check, a check-in that turns
+up later, or one whose transcript is corrected has it written again —
+also for a month whose notes are long pruned, from its earlier text, changed
+only where their words contradict it. Live runs on three models set the
+rest (ADR 0171): the earlier text is folded in only for
+notes that are gone; with every note still listed the digest is written from
+the notes, so a rewrite never drifts. The call may spend 4,000 completion
+tokens, because a model that reasons first is charged for the reasoning, and
+the text it stores is cut to 400. The
 running month is digested the same way on every automatic wake that brings a
 note or a check-in it has not seen, once it holds notes the wake does not
 show verbatim; a finished month is written whether shown or not.
