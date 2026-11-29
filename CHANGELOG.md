@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.116]
+
+### Changed
+
+- **A goal's page records check-ins in its own bar, as tasks, events and
+  projects do.** The bar at the bottom of a goal now carries the round
+  microphone, a pencil for a written check-in and **+** for logging or
+  reflecting on today. The microphone records right there: it turns into a red
+  Stop beside the level, the running time and pause, with no sheet over the
+  page. The goal's check-in history has the same bar.
+- **The agent's open question waits above the goal's bar.** When the goal agent
+  has asked you something in the chat, the question floats over the bar until
+  you answer it, by checking in or in the chat, or put it away.
+- **Goal check-ins are grouped into one card per day.** Each card shows the day
+  and how many check-ins it holds.
+- **An agent's summary of a long-running project or task no longer grows
+  without end, and its older parts are no longer rewritten.** The summary is
+  kept in sections: a finished one is set aside as written, and only the
+  newest is ever updated, so earlier decisions cannot be dropped by a later
+  rewrite. The agent reads the most recent sections and can search the older
+  ones.
+
 ## [1.1.115]
 
 ### Added
