@@ -1,10 +1,46 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/repository/gemini_chunk_factories.dart';
+import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart' show MockDomainLogger;
 
 void main() {
+  test('a length finish chunk carries the finish and no text', () {
+    final chunk = createLengthFinishChunk(id: 'i', created: 1, model: 'm');
+
+    final choice = chunk.choices!.single;
+    expect(choice.finishReason, ChatCompletionFinishReason.length);
+    expect(choice.delta?.content, isNull);
+  });
+
+  test('only MAX_TOKENS on the first candidate is a cut at the limit', () {
+    Map<String, dynamic> response(Object? candidates) => {
+      'candidates': candidates,
+    };
+
+    expect(
+      geminiCutAtTokenLimit(
+        response([
+          {'finishReason': 'MAX_TOKENS'},
+        ]),
+      ),
+      isTrue,
+    );
+    expect(
+      geminiCutAtTokenLimit(
+        response([
+          {'finishReason': 'STOP'},
+        ]),
+      ),
+      isFalse,
+    );
+    expect(geminiCutAtTokenLimit(response(const <Object>[])), isFalse);
+    expect(geminiCutAtTokenLimit(response(null)), isFalse);
+    expect(geminiCutAtTokenLimit(response(['not a candidate'])), isFalse);
+    expect(geminiCutAtTokenLimit(const {}), isFalse);
+  });
+
   group('chunk factories', () {
     test('createThinkingChunk wraps the thinking text in think tags', () {
       final chunk = createThinkingChunk(

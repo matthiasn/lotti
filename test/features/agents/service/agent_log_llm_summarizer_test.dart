@@ -19,36 +19,53 @@ void main() {
   late MockCloudInferenceRepository inference;
   late List<String> prompts;
   late List<List<String>> scriptedOutputs;
+  late bool cutNext;
 
   final provider = testInferenceProvider(apiKey: 'k-123');
 
-  Stream<CreateChatCompletionStreamResponse> streamOf(List<String> parts) =>
-      Stream.fromIterable([
-        // An empty-choices chunk first — the collector must tolerate it.
-        const CreateChatCompletionStreamResponse(
-          id: 'keepalive',
-          object: 'chat.completion.chunk',
-          created: 0,
-          choices: [],
-        ),
-        for (final part in parts)
-          CreateChatCompletionStreamResponse(
-            id: 'chunk',
-            object: 'chat.completion.chunk',
-            created: 0,
-            choices: [
-              ChatCompletionStreamResponseChoice(
-                index: 0,
-                delta: ChatCompletionStreamResponseDelta(content: part),
-              ),
-            ],
+  Stream<CreateChatCompletionStreamResponse> streamOf(
+    List<String> parts, {
+    bool cutOff = false,
+  }) => Stream.fromIterable([
+    if (cutOff)
+      const CreateChatCompletionStreamResponse(
+        id: 'cut',
+        object: 'chat.completion.chunk',
+        created: 0,
+        choices: [
+          ChatCompletionStreamResponseChoice(
+            index: 0,
+            delta: ChatCompletionStreamResponseDelta(),
+            finishReason: ChatCompletionFinishReason.length,
           ),
-      ]);
+        ],
+      ),
+    // An empty-choices chunk first — the collector must tolerate it.
+    const CreateChatCompletionStreamResponse(
+      id: 'keepalive',
+      object: 'chat.completion.chunk',
+      created: 0,
+      choices: [],
+    ),
+    for (final part in parts)
+      CreateChatCompletionStreamResponse(
+        id: 'chunk',
+        object: 'chat.completion.chunk',
+        created: 0,
+        choices: [
+          ChatCompletionStreamResponseChoice(
+            index: 0,
+            delta: ChatCompletionStreamResponseDelta(content: part),
+          ),
+        ],
+      ),
+  ]);
 
   setUp(() {
     inference = MockCloudInferenceRepository();
     prompts = [];
     scriptedOutputs = [];
+    cutNext = false;
     when(
       () => inference.generate(
         any(),
@@ -62,7 +79,9 @@ void main() {
       ),
     ).thenAnswer((invocation) {
       prompts.add(invocation.positionalArguments.first as String);
-      return streamOf(scriptedOutputs.removeAt(0));
+      final cut = cutNext;
+      cutNext = false;
+      return streamOf(scriptedOutputs.removeAt(0), cutOff: cut);
     });
   });
 
@@ -244,6 +263,89 @@ void main() {
       ),
       throwsStateError,
     );
+  });
+
+  test('a summary the provider cut at its token limit is refused, not '
+      'stored as the whole history', () async {
+    scriptedOutputs = [
+      ['The colony moved to the nor'],
+    ];
+    cutNext = true;
+
+    await expectLater(
+      summarizer().summarize(
+        sources: [src('e1', 'note')],
+        model: 'm',
+        provider: provider,
+        priorSummary: 'The colony moved to the north ridge.',
+      ),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('cut off'),
+        ),
+      ),
+    );
+  });
+
+  test(
+    'a fold that comes back at under half of what it was given has '
+    'dropped history and is refused; an ordinary tightening is kept',
+    () async {
+      final prior = List.filled(100, 'fact').join(' ');
+      scriptedOutputs = [
+        [List.filled(49, 'fact').join(' ')],
+      ];
+      await expectLater(
+        summarizer().summarize(
+          sources: [src('e1', 'note')],
+          model: 'm',
+          provider: provider,
+          priorSummary: prior,
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            'summary collapsed from 100 to 49 words',
+          ),
+        ),
+      );
+
+      final tighter = List.filled(50, 'fact').join(' ');
+      scriptedOutputs = [
+        [tighter],
+      ];
+      expect(
+        await summarizer().summarize(
+          sources: [src('e1', 'note')],
+          model: 'm',
+          provider: provider,
+          priorSummary: prior,
+        ),
+        tighter,
+      );
+    },
+  );
+
+  test('a first summary has nothing to collapse from', () async {
+    scriptedOutputs = [
+      ['Short.'],
+    ];
+
+    expect(
+      await summarizer().summarize(
+        sources: [src('e1', List.filled(400, 'word').join(' '))],
+        model: 'm',
+        provider: provider,
+      ),
+      'Short.',
+    );
+  });
+
+  test('the completion cap leaves a reasoning model room to think', () {
+    expect(summarizer().maxSummaryTokens, 8000);
   });
 
   test('an empty fold set with no prior summary throws', () async {

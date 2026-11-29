@@ -50,6 +50,37 @@ CreateChatCompletionStreamResponse createTextChunk({
   );
 }
 
+/// Creates the chunk that says Gemini stopped at its output-token limit
+/// (`finishReason: MAX_TOKENS`), as an OpenAI-compatible `length` finish — so
+/// a caller that stores the text as a whole can tell it was cut.
+CreateChatCompletionStreamResponse createLengthFinishChunk({
+  required String id,
+  required int created,
+  required String model,
+}) {
+  return CreateChatCompletionStreamResponse(
+    id: id,
+    created: created,
+    model: model,
+    choices: const [
+      ChatCompletionStreamResponseChoice(
+        index: 0,
+        delta: ChatCompletionStreamResponseDelta(),
+        finishReason: ChatCompletionFinishReason.length,
+      ),
+    ],
+  );
+}
+
+/// Whether a Gemini response object says its first candidate was stopped at
+/// the output-token limit.
+bool geminiCutAtTokenLimit(Map<String, dynamic> response) {
+  final candidates = response['candidates'];
+  if (candidates is! List || candidates.isEmpty) return false;
+  final first = candidates.first;
+  return first is Map<String, dynamic> && first['finishReason'] == 'MAX_TOKENS';
+}
+
 /// Creates a response chunk containing a tool call.
 CreateChatCompletionStreamResponse createToolCallChunk({
   required String id,

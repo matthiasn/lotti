@@ -58,8 +58,37 @@ extension OneShotTextGeneration on CloudInferenceRepository {
     required OneShotGenerationAttribution attribution,
     GeminiThinkingMode? geminiThinkingMode,
     ReasoningEffort? reasoningEffort,
+  }) async => (await generateTextChecked(
+    prompt: prompt,
+    systemMessage: systemMessage,
+    model: model,
+    provider: provider,
+    temperature: temperature,
+    maxCompletionTokens: maxCompletionTokens,
+    attribution: attribution,
+    geminiThinkingMode: geminiThinkingMode,
+    reasoningEffort: reasoningEffort,
+  )).text;
+
+  /// [generateText], and whether the provider stopped the completion at its
+  /// token limit rather than at its end. A caller that stores the text as
+  /// the whole of something — a summary that replaces what it summarises —
+  /// must not take a cut one for a complete one. On a model that reasons
+  /// before it answers the limit covers the reasoning too, so `cutOff` with
+  /// little or no text means the thinking spent it.
+  Future<({String text, bool cutOff})> generateTextChecked({
+    required String prompt,
+    required String systemMessage,
+    required String model,
+    required AiConfigInferenceProvider provider,
+    required double temperature,
+    required int? maxCompletionTokens,
+    required OneShotGenerationAttribution attribution,
+    GeminiThinkingMode? geminiThinkingMode,
+    ReasoningEffort? reasoningEffort,
   }) async {
     final buffer = StringBuffer();
+    var cutOff = false;
     await for (final response in _captured(
       prompt: prompt,
       systemMessage: systemMessage,
@@ -71,10 +100,14 @@ extension OneShotTextGeneration on CloudInferenceRepository {
       geminiThinkingMode: geminiThinkingMode,
       reasoningEffort: reasoningEffort,
     )) {
-      final content = response.choices?.firstOrNull?.delta?.content;
+      final choice = response.choices?.firstOrNull;
+      final content = choice?.delta?.content;
       if (content != null) buffer.write(content);
+      if (choice?.finishReason == ChatCompletionFinishReason.length) {
+        cutOff = true;
+      }
     }
-    return stripThinkBlocks(buffer.toString()) ?? '';
+    return (text: stripThinkBlocks(buffer.toString()) ?? '', cutOff: cutOff);
   }
 
   /// Streams one completion of [prompt] offered only [tools], pinned with

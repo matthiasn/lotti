@@ -190,11 +190,14 @@ class GeminiInferenceRepository {
     int? candidatesTokens;
     int? thoughtsTokens;
     int? cachedTokens;
+    // Whether Gemini stopped the candidate at its output-token limit.
+    var cutAtTokenLimit = false;
     await for (final chunk in streamed.stream.transform(utf8.decoder)) {
       // Use extracted incremental parser to decode mixed-framing chunks
       {
         final objs = parser.addChunk(chunk);
         for (final obj in objs) {
+          if (geminiCutAtTokenLimit(obj)) cutAtTokenLimit = true;
           // Parse usageMetadata if present (Gemini includes this at root level)
           final usage = obj['usageMetadata'];
           if (usage is Map<String, dynamic>) {
@@ -337,6 +340,18 @@ class GeminiInferenceRepository {
       );
     }
 
+    // The finish belongs to the completion that supplied the output. When
+    // the stream emitted nothing the fallback below supplies it, and reports
+    // its own: a stream that spent its limit thinking must not mark a
+    // fallback answer that ran to its end as cut.
+    if (emittedAny && cutAtTokenLimit) {
+      yield createLengthFinishChunk(
+        id: idPrefix,
+        created: created,
+        model: model,
+      );
+    }
+
     // Emit final response with usage metadata if available
     if (promptTokens != null || candidatesTokens != null) {
       yield createUsageChunk(
@@ -377,6 +392,13 @@ class GeminiInferenceRepository {
           decoded,
           includeThoughts: thinkingConfig.includeThoughts,
         );
+        if (geminiCutAtTokenLimit(decoded)) {
+          yield createLengthFinishChunk(
+            id: idPrefix,
+            created: created,
+            model: model,
+          );
+        }
 
         // Add captured signatures to collector
         if (signatureCollector != null && payload.signatures.isNotEmpty) {

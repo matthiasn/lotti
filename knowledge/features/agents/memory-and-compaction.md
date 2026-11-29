@@ -239,7 +239,12 @@ in the summary prose and are never reloaded.
   prose with a one-shot generation call, using the **wake's resolved
   model/provider** — the agent summarizes its own memory with the brain it thinks
   with. Oversized fold sets are distilled in chronological chunks, rolling the
-  summary through each call. An empty model response throws (caught as "no
+  summary through each call. The call may spend 8,000 completion tokens — a
+  model that reasons first is charged for the reasoning — and three results
+  are refused rather than stored, since the summary is all that is left of
+  what it folds (ADR 0172): a completion the provider cut at the cap, a
+  summary under half the words of the one it was given, and an empty one. A
+  refusal throws (caught as "no
   compaction this wake") rather than persisting an empty checkpoint that would
   erase folded memory.
 

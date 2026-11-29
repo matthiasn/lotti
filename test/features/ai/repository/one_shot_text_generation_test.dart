@@ -121,6 +121,78 @@ void main() {
     expect(await run(), 'Start here.');
   });
 
+  CreateChatCompletionStreamResponse finished(
+    ChatCompletionFinishReason reason, {
+    String content = '',
+  }) => CreateChatCompletionStreamResponse(
+    id: 'chunk',
+    object: 'chat.completion.chunk',
+    created: 0,
+    choices: [
+      ChatCompletionStreamResponseChoice(
+        index: 0,
+        delta: ChatCompletionStreamResponseDelta(content: content),
+        finishReason: reason,
+      ),
+    ],
+  );
+
+  Future<({String text, bool cutOff})> checked() =>
+      inference.generateTextChecked(
+        prompt: 'facts',
+        systemMessage: 'be brief',
+        model: 'model-a',
+        provider: provider,
+        temperature: 0.2,
+        maxCompletionTokens: 64,
+        attribution: automation,
+      );
+
+  test('says when the provider cut the completion at its token limit, '
+      'with whatever text had arrived', () async {
+    stubGenerate().thenAnswer(
+      (_) => Stream.fromIterable([
+        _chunk('The colony moved to the nor'),
+        finished(ChatCompletionFinishReason.length),
+      ]),
+    );
+
+    expect(await checked(), (
+      text: 'The colony moved to the nor',
+      cutOff: true,
+    ));
+  });
+
+  test('a completion that ran to its end is not cut off; nor is one whose '
+      'provider reports no finish at all', () async {
+    stubGenerate().thenAnswer(
+      (_) => Stream.fromIterable([
+        _chunk('Done.'),
+        finished(ChatCompletionFinishReason.stop),
+      ]),
+    );
+    expect(await checked(), (text: 'Done.', cutOff: false));
+
+    stubGenerate().thenAnswer((_) => Stream.value(_chunk('Done.')));
+    expect(await checked(), (text: 'Done.', cutOff: false));
+  });
+
+  test(
+    'reasoning that spent the whole limit is cut off with no text',
+    () async {
+      stubGenerate().thenAnswer(
+        (_) => Stream.fromIterable([
+          _chunk('<think>Still weighing it'),
+          finished(ChatCompletionFinishReason.length),
+        ]),
+      );
+
+      final result = await checked();
+      expect(result.cutOff, isTrue);
+      expect(result.text, isNot(contains('Still weighing')));
+    },
+  );
+
   test('an answer that is only reasoning comes back empty', () async {
     stubGenerate().thenAnswer(
       (_) => Stream.value(_chunk('<think>No answer yet.</think>')),
