@@ -123,7 +123,7 @@ class QuiescedProfileSnapshotService {
     required String appVersion,
     required String profileType,
   }) async {
-    _validateTreeBoundary(sourceRoot, stagingParent);
+    _validateSourceExists(sourceRoot);
     _validateResolvedTreeBoundary(sourceRoot, stagingParent);
     final createdAt = _now().toUtc();
 
@@ -276,22 +276,14 @@ class QuiescedProfileSnapshotService {
     }
   }
 
-  static void _validateTreeBoundary(
-    Directory sourceRoot,
-    Directory stagingParent,
-  ) {
+  /// Overlap with the staging folder is checked once, on resolved paths
+  /// ([_validateResolvedTreeBoundary]): a lexical check refuses nothing the
+  /// resolved one allows. This only makes a missing profile a clear error
+  /// before anything resolves its path.
+  static void _validateSourceExists(Directory sourceRoot) {
     if (!sourceRoot.existsSync()) {
       throw ProfileSnapshotException(
         'Profile source does not exist: ${sourceRoot.path}',
-      );
-    }
-    final source = p.normalize(sourceRoot.absolute.path);
-    final staging = p.normalize(stagingParent.absolute.path);
-    if (p.equals(source, staging) ||
-        p.isWithin(source, staging) ||
-        p.isWithin(staging, source)) {
-      throw const ProfileSnapshotException(
-        'Snapshot source and staging directory may not overlap.',
       );
     }
   }

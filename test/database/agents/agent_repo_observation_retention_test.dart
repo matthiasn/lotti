@@ -538,6 +538,24 @@ void main() {
       expect(await messageIds(), ['a', 'b']);
     });
 
+    test('refuses when the head is here but the summary it names is still '
+        'in flight', () async {
+      // One protected row loaded is not enough: the summary that has not
+      // arrived yet chains off this log, and pruning under it would leave it
+      // without its parent when it lands.
+      await seedMessage('a', oldest);
+      await seedMessage('b', older, parentId: 'a');
+      await core.upsertEntity(
+        makeTestState(agentId: agentId).copyWith(
+          recentHeadMessageId: 'b',
+          latestSummaryMessageId: 'summary-not-yet-synced',
+        ),
+      );
+
+      expect((await sweep()).isEmpty, isTrue);
+      expect(await messageIds(), ['a', 'b']);
+    });
+
     test('honours prevMessageId when the link has not arrived', () async {
       // The entity carries its parent as well as the separately-synced link.
       // Trusting only the link reads `b` as a root and prunes it, forking the
