@@ -294,7 +294,9 @@ class GoalFactsRenderer {
       // What the USER said, compacted — never their raw transcripts. Named to
       // make the distinction unmistakable: `observations` are the agent's own
       // notes, this is the person talking.
-      if (userVoice.isNotEmpty)
+      // The history line stands alone when no check-in is summarised yet:
+      // a recall still reaches them.
+      if (userVoice.isNotEmpty || userVoiceHistory != null)
         'userVoice': {
           'history': ?userVoiceHistory,
           'entries': userVoice,

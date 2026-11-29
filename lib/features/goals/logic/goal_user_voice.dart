@@ -50,16 +50,17 @@ List<Map<String, Object?>> goalUserVoiceEntries(
 
 /// The index line of the `userVoice` block: how many check-ins the goal has
 /// and the local days they span, so the agent knows what lies beyond the
-/// entries it was shown and which period a recall can ask for. Null without
-/// check-ins.
-Map<String, Object?>? goalUserVoiceHistory(List<GoalCheckInSummary> summaries) {
-  if (summaries.isEmpty) return null;
+/// entries it was shown and which period a recall can ask for. Counted from
+/// when each live check-in was [recordedAt], summarised yet or not — a recall
+/// reaches them all. Null without check-ins.
+Map<String, Object?>? goalUserVoiceHistory(Iterable<DateTime> recordedAt) {
   final days = [
-    for (final summary in summaries)
-      summary.recordedAt.toLocal().toIso8601String().substring(0, 10),
+    for (final at in recordedAt)
+      at.toLocal().toIso8601String().substring(0, 10),
   ]..sort();
+  if (days.isEmpty) return null;
   return {
-    'checkIns': summaries.length,
+    'checkIns': days.length,
     'firstLocalDay': days.first,
     'lastLocalDay': days.last,
   };

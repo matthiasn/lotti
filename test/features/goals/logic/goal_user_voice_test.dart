@@ -104,9 +104,9 @@ void main() {
     expect(goalUserVoiceHistory(const []), isNull);
     expect(
       goalUserVoiceHistory([
-        summary('b', DateTime(2026, 8, 18, 9)),
-        summary('c', DateTime(2026, 11, 2, 23, 59)),
-        summary('a', DateTime(2025, 12, 31, 0, 1)),
+        DateTime(2026, 8, 18, 9),
+        DateTime(2026, 11, 2, 23, 59),
+        DateTime(2025, 12, 31, 0, 1),
       ]),
       {
         'checkIns': 3,

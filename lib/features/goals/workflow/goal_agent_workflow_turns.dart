@@ -213,6 +213,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
           if (live.containsKey(summary.sourceEntryId)) summary,
       ],
       chatEntryIds: chatEntryIds,
+      recordedAt: [for (final source in sources) source.recordedAt],
     );
   }
 
@@ -483,11 +484,17 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
   }
 }
 
-/// What `_reconcileCheckIns` hands the wake: the live summaries, and which of
-/// them were distilled from chat turns rather than check-ins.
+/// What `_reconcileCheckIns` hands the wake: the live summaries, which of
+/// them were distilled from chat turns rather than check-ins, and when every
+/// live check-in was recorded, summarised or not.
 typedef _GoalReconciledCheckIns = ({
   List<GoalCheckInSummary> summaries,
   Set<String> chatEntryIds,
+  List<DateTime> recordedAt,
 });
 
-const _GoalReconciledCheckIns _noCheckIns = (summaries: [], chatEntryIds: {});
+const _GoalReconciledCheckIns _noCheckIns = (
+  summaries: [],
+  chatEntryIds: {},
+  recordedAt: [],
+);

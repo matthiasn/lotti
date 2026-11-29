@@ -1403,7 +1403,8 @@ void main() {
     // The block says how far back the check-ins go — what a recall can
     // ask for beyond the entries shown.
     expect(sentFacts, contains('"history": {'));
-    expect(sentFacts, contains('"checkIns": 1'));
+    // Both live check-ins count, though only one has a summary so far.
+    expect(sentFacts, contains('"checkIns": 2'));
     expect(sentFacts, contains('"firstLocalDay": "'));
   });
 

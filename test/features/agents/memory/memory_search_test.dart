@@ -92,6 +92,16 @@ void main() {
         expect(request.from, isNull);
         expect(request.to, isNull);
         expect(parseMemorySearchRequest({'from': 'March'}), isNull);
+        // Not a day on the calendar: never rolled over into the next month.
+        expect(parseMemorySearchRequest({'to': '2026-02-30'}), isNull);
+        expect(
+          parseMemorySearchRequest({'query': 'x', 'from': '2026-11-31'})!.from,
+          isNull,
+        );
+        expect(
+          parseMemorySearchRequest({'to': '2028-02-29'})!.to,
+          DateTime(2028, 2, 29),
+        );
       },
     );
 

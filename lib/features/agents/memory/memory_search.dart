@@ -66,8 +66,8 @@ typedef MemorySearchRequest = ({
 });
 
 /// Parses a memory-search tool call, or null when it names neither keywords,
-/// a period, nor ids. A `from`/`to` that is not a date is dropped — the
-/// result names the period actually searched. A `limit` outside 1–20 is clamped. A missing or non-integer one
+/// a period, nor ids. A `from`/`to` that is not a `YYYY-MM-DD` calendar day
+/// is dropped — the result names the period actually searched. A `limit` outside 1–20 is clamped. A missing or non-integer one
 /// defaults to 8 for keywords, and to every id asked for (at most 20) for
 /// ids — pulling up three named entries returns all three. Tolerant of blank
 /// and non-string ids.
@@ -94,10 +94,13 @@ MemorySearchRequest? parseMemorySearchRequest(Map<String, dynamic> args) {
 }
 
 DateTime? _localDay(Object? raw) {
-  final parsed = raw is String ? DateTime.tryParse(raw.trim()) : null;
-  return parsed == null
-      ? null
-      : DateTime(parsed.year, parsed.month, parsed.day);
+  if (raw is! String) return null;
+  final parsed = DateTime.tryParse(raw.trim());
+  if (parsed == null) return null;
+  final day = DateTime(parsed.year, parsed.month, parsed.day);
+  // `tryParse` rolls 2026-02-30 over into March; a day that does not read
+  // back as written was never on the calendar.
+  return raw.trim().startsWith(_day(day)) ? day : null;
 }
 
 String _day(DateTime day) => day.toIso8601String().substring(0, 10);

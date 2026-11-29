@@ -1396,6 +1396,15 @@ void main() {
     final bare =
         renderedJson(userVoice: [entry])['userVoice'] as Map<String, dynamic>;
     expect(bare.containsKey('history'), isFalse);
+
+    // Nothing summarised yet: the span alone still says there is something
+    // to recall.
+    final unsummarised =
+        renderedJson(userVoiceHistory: history)['userVoice']
+            as Map<String, dynamic>;
+    expect(unsummarised['history'], history);
+    expect(unsummarised['entries'], isEmpty);
+    expect(renderedJson().containsKey('userVoice'), isFalse);
   });
 
   test('a check-in time goal renders its leaf and asks for no health '
