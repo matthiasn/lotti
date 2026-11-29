@@ -20,6 +20,7 @@ import 'package:lotti/features/habits/service/habit_auto_completion_notifier.dar
 import 'package:lotti/features/habits/service/habit_auto_completion_service.dart';
 import 'package:lotti/features/sync/backfill/backfill_request_service.dart';
 import 'package:lotti/features/sync/backfill/sync_recovery_service.dart';
+import 'package:lotti/features/sync/isolate/isolate_apply_loop.dart';
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/service_disposal_failure.dart';
@@ -108,6 +109,15 @@ class ServiceDisposer {
     await _disposeAsyncSafely<EmbeddingService>(
       (s) => s.stop(),
       'EmbeddingService',
+    );
+
+    // The UI isolate's apply loop: a batch it already leased finishes and
+    // settles while the journal, the outbox it can answer through and the
+    // sync isolate's host are all still open; no new lease starts after.
+    await _disposeAsyncSafely<IsolateApplyLoop>(
+      (loop) => loop.dispose(),
+      'IsolateApplyLoop',
+      timeout: null,
     );
 
     // 2. Dispose OutboxService (depends on the sync service).
