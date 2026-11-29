@@ -417,12 +417,17 @@ and the rethrow, or it reaches the UI isolate as a different error.
 ## Startup
 
 `_registerMatrixSyncStack` (`lib/get_it_sync.dart`) composes the core with
-`_composeIsolateSyncCore` (`lib/get_it_sync_isolate.dart`), which reads the stored
-`MatrixConfig` from the keychain and the display name from device info —
-both plugins the worker cannot call — and starts the host with
-`hostMatrixStack`, those two values, the metrics flag and
+`_composeIsolateSyncCore` (`lib/get_it_sync_isolate.dart`), which reads the
+display name from device info — a plugin the worker cannot call — falling
+back to the OS name if that fails, and starts the host with
+`hostMatrixStack`, that name, the metrics flag and
 `DatabaseSyncIsolateHostServices` over `SettingsDb`, `JournalDb`, the vector
-clock and the agent-clock dominance check. The worker's entry point composes
+clock and the agent-clock dominance check. It does not read the keychain:
+the credentials load in the proxy's `init`, a tracked startup task, which
+reads the stored `MatrixConfig` and sends it to the worker
+(`SyncIsolateConfigure`) before starting the stack, and again whenever a
+respawned worker comes back — so a keychain that cannot be read fails sync,
+not the app's start. The worker's entry point composes
 `SyncIsolateStack` after the handshake and reports `SyncIsolateStackChanged`;
 the host's supervision restarts it like any other worker, and the proxy
 fails calls fast with `notRunning` in between and runs the stack's `init`
@@ -602,8 +607,9 @@ as `SyncIsolateLog` events and are written to the sync log under the
 
 `registerSyncIsolate` (`lib/features/sync/isolate/sync_isolate_startup.dart`)
 registers the host in getIt for every real profile's sync stack — guest worlds
-never reach it — gives it the documents and temporary directories, the stored
-credentials, the display name and the host services, and bridges the tables it
+never reach it — gives it the documents and temporary directories, the display
+name and the host services (the credentials follow in the proxy's `init`), and
+bridges the tables it
 reports into the UI isolate's `SyncDatabase`; the worker hosts the stack
 ([startup](#startup)). It opens that `SyncDatabase` first, so the schema
 exists and is migrated before the worker opens the same file: two connections
