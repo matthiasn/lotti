@@ -86,7 +86,9 @@ void main() {
             subdir: 'manual',
           );
 
-      testWidgets('$viewport task document page — $theme', (tester) async {
+      _testAtCaptureTime('$viewport task document page — $theme', (
+        tester,
+      ) async {
         await _pumpPage(tester, device: device, brightness: brightness);
         // What the capture is of: the title, the agent's text and the
         // actions — and no Ask of the page's own.
@@ -109,7 +111,9 @@ void main() {
         await capture(tester, 'page');
       });
 
-      testWidgets('$viewport task document history — $theme', (tester) async {
+      _testAtCaptureTime('$viewport task document history — $theme', (
+        tester,
+      ) async {
         await _pumpPage(tester, device: device, brightness: brightness);
         await tester.tap(find.byKey(TaskDocumentPageKeys.history));
         await settleFrames(tester, 30);
@@ -119,10 +123,13 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(TaskDocumentHistoryKeys.current), findsOneWidget);
+        // Ages, not the date the harness happens to run on.
+        expect(find.text('v2 · 30 min ago'), findsOneWidget);
+        expect(find.text('v1 · 2 h ago'), findsOneWidget);
         await capture(tester, 'history');
       });
 
-      testWidgets('$viewport task document older version — $theme', (
+      _testAtCaptureTime('$viewport task document older version — $theme', (
         tester,
       ) async {
         await _pumpPage(tester, device: device, brightness: brightness);
@@ -138,7 +145,9 @@ void main() {
         await capture(tester, 'version');
       });
 
-      testWidgets('$viewport task document review — $theme', (tester) async {
+      _testAtCaptureTime('$viewport task document review — $theme', (
+        tester,
+      ) async {
         await _pumpPage(tester, device: device, brightness: brightness);
         await tester.tap(find.byKey(TaskDocumentPageKeys.review));
         await settleFrames(tester, 30);
@@ -166,39 +175,48 @@ Future<void> _pumpPage(
   final repository = MockTaskDocumentRepository();
   when(() => repository.version('version-1')).thenAnswer((_) async => _first);
   when(() => repository.version('version-2')).thenAnswer((_) async => _second);
-  await withClock(
-    Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
-    () async {
-      await tester.pumpWidget(
-        RepaintBoundary(
-          key: screenshotBoundaryKey,
-          // The shared test host, sized by the device the harness applied.
-          child: makeTestableWidgetNoScroll(
-            TaskDocumentPage(
-              taskId: _key.taskId,
-              documentId: _key.documentId,
-            ),
-            theme: brightness == Brightness.dark
-                ? DesignSystemTheme.dark()
-                : DesignSystemTheme.light(),
-            locale: manualScreenshotLocale,
-            overrides: [
-              taskDocumentRepositoryProvider.overrideWithValue(repository),
-              taskDocumentProvider(_key).overrideWith((ref) => document),
-              taskDocumentGoneProvider(_key).overrideWith((ref) => false),
-              taskDocumentCurrentVersionProvider(
-                _key,
-              ).overrideWith((ref) async => _second),
-              taskDocumentVersionsProvider(
-                _key,
-              ).overrideWith((ref) async => [_second, _first]),
-              // The task's chat on, as for anyone who uses it.
-              queryChatEnabledProvider.overrideWithValue(true),
-            ],
-          ),
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: screenshotBoundaryKey,
+      // The shared test host, sized by the device the harness applied.
+      child: makeTestableWidgetNoScroll(
+        TaskDocumentPage(
+          taskId: _key.taskId,
+          documentId: _key.documentId,
         ),
-      );
-      await settleFrames(tester, 8);
-    },
+        theme: brightness == Brightness.dark
+            ? DesignSystemTheme.dark()
+            : DesignSystemTheme.light(),
+        locale: manualScreenshotLocale,
+        overrides: [
+          taskDocumentRepositoryProvider.overrideWithValue(repository),
+          taskDocumentProvider(_key).overrideWith((ref) => document),
+          taskDocumentGoneProvider(_key).overrideWith((ref) => false),
+          taskDocumentCurrentVersionProvider(
+            _key,
+          ).overrideWith((ref) async => _second),
+          taskDocumentVersionsProvider(
+            _key,
+          ).overrideWith((ref) async => [_second, _first]),
+          // The task's chat on, as for anyone who uses it.
+          queryChatEnabledProvider.overrideWithValue(true),
+        ],
+      ),
+    ),
   );
+  await settleFrames(tester, 8);
 }
+
+/// A capture scenario two hours after the first version was written, for as
+/// long as it runs: the fixed clock covers every tap, rebuild and capture,
+/// so each surface reads the same ages whenever the harness is run.
+void _testAtCaptureTime(
+  String description,
+  Future<void> Function(WidgetTester tester) body,
+) => testWidgets(
+  description,
+  (tester) => withClock(
+    Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
+    () => body(tester),
+  ),
+);

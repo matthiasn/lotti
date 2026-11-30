@@ -432,8 +432,10 @@ A device on an older build skips both variants as undeserializable.
   Edit (the one filled button) and Delete (a neutral icon, last; its
   confirmation carries the warning) on the trailing edge of the reading
   measure, so on a wide pane they stay over the text. On a pane narrower
-  than `kPageHeaderFoldWidth` Copy and History are icons with their names
-  as tooltips, and the bar stays one row. A review, a first load and a
+  than `kPageHeaderFoldWidth` — the bar's own measured width, never the
+  window's, since the desktop pane is narrower than its window — Copy and
+  History are icons with their names as tooltips, and the bar stays one
+  row. A review, a first load and a
   deleted document keep the way back alone. Under the bar: the title, the
   version on show as a tag ("v2") with who wrote it and when ("Written by
   the agent · 2 h ago", `taskDocumentAuthorLine`), then the text rendered
@@ -452,7 +454,8 @@ A device on an older build skips both variants as undeserializable.
   ([`ReviewChangeCounts`](../../lib/features/documents/ui/widgets/review_change_counts.dart),
   read from `documentReviewProvider`, so they appear once the two versions
   are read and the strip never waits for them) — and a quiet "Review
-  changes", which opens that version in the
+  changes", which drops under the counts where the strip is too narrow
+  for both, and opens that version in the
   [side-by-side review](#side-by-side-review). Nothing there waits for a
   decision, so Edit stays the filled button.
   A document deleted while open says so — but only one known to be gone

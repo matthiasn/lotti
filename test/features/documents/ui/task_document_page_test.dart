@@ -98,6 +98,7 @@ void main() {
     TaskDocumentVersionEntry? current,
     bool pushed = false,
     double? width,
+    double? paneWidth,
   }) async {
     if (width != null) {
       tester.view
@@ -106,13 +107,21 @@ void main() {
       addTearDown(tester.view.reset);
     }
     final doc = gone || loading ? null : (shown ?? document);
-    final page = TaskDocumentPage(
+    final Widget document0 = TaskDocumentPage(
       taskId: key.taskId,
       documentId: key.documentId,
       onClose: onClose,
       initialReview: initialReview,
       onInitialReviewOpened: onInitialReviewOpened,
     );
+    // A pane: the page narrower than the window it is in, as beside the
+    // desktop task list.
+    final page = paneWidth == null
+        ? document0
+        : Align(
+            alignment: Alignment.centerRight,
+            child: SizedBox(width: paneWidth, child: document0),
+          );
     await withClock(
       Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
       () async {
@@ -522,6 +531,50 @@ void main() {
       });
     });
 
+    group('in a pane narrower than its window', () {
+      testWidgets('the fold follows the pane, not the window: a narrow pane '
+          'in a wide window shows the icons', (tester) async {
+        await pump(tester, width: 1400, paneWidth: kPageHeaderFoldWidth - 1);
+
+        for (final action in [
+          TaskDocumentPageKeys.copy,
+          TaskDocumentPageKeys.history,
+        ]) {
+          expect(
+            tester.widget(find.byKey(action)),
+            isA<DesignSystemIconAction>(),
+          );
+        }
+      });
+
+      testWidgets('the actions stay clear of the way back and inside the '
+          'pane', (tester) async {
+        await pump(tester, width: 1400, paneWidth: 360);
+
+        expect(tester.takeException(), isNull);
+        final pane = tester.getRect(find.byType(TaskDocumentPage));
+        expect(
+          tester.getRect(find.byKey(TaskDocumentPageKeys.copy)).left,
+          greaterThanOrEqualTo(tester.getRect(find.byType(BackWidget)).right),
+        );
+        expect(
+          tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).right,
+          lessThanOrEqualTo(pane.right),
+        );
+      });
+
+      testWidgets('a pane at the fold in a wide window keeps the labels', (
+        tester,
+      ) async {
+        await pump(tester, width: 1400, paneWidth: kPageHeaderFoldWidth);
+
+        expect(
+          tester.widget(find.byKey(TaskDocumentPageKeys.copy)),
+          isA<DesignSystemButton>(),
+        );
+      });
+    });
+
     testWidgets('Delete is neutral at rest: the confirmation carries the '
         'warning', (tester) async {
       await pump(tester);
@@ -652,6 +705,37 @@ void main() {
         tester.getTopLeft(find.byKey(TaskDocumentPageKeys.review)).dy,
         greaterThan(
           tester.getTopLeft(find.text('The agent wrote this version')).dy,
+        ),
+      );
+    });
+
+    testWidgets('in a pane too narrow for the counts and the button side '
+        'by side, the button drops under the counts instead of overflowing', (
+      tester,
+    ) async {
+      await pump(tester, width: 1400, paneWidth: 300);
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final counts = tester.getRect(find.byType(ReviewChangeCounts));
+      final button = tester.getRect(find.byKey(TaskDocumentPageKeys.review));
+      expect(button.top, greaterThanOrEqualTo(counts.bottom));
+      final pane = tester.getRect(find.byType(TaskDocumentPage));
+      expect(button.right, lessThanOrEqualTo(pane.right));
+      expect(counts.right, lessThanOrEqualTo(pane.right));
+    });
+
+    testWidgets('where they fit, the counts and the button share a line', (
+      tester,
+    ) async {
+      await pump(tester, width: 1400, paneWidth: 600);
+      await tester.pump();
+
+      expect(
+        tester.getCenter(find.byType(ReviewChangeCounts)).dy,
+        moreOrLessEquals(
+          tester.getCenter(find.byKey(TaskDocumentPageKeys.review)).dy,
+          epsilon: 1,
         ),
       );
     });

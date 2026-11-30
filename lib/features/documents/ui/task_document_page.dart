@@ -188,7 +188,8 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                   // the way back alone.
                   actions: showingReview || document == null
                       ? null
-                      : _DocumentActions(
+                      : ({required compact}) => _DocumentActions(
+                          compact: compact,
                           onEdit: () async => showTaskDocumentEditor(
                             context,
                             taskId: taskId,
@@ -278,8 +279,9 @@ class _Toolbar extends StatelessWidget {
   /// Null leaves back to [BackWidget]'s own default.
   final VoidCallback? onBack;
 
-  /// Null while there is no text to act on.
-  final _DocumentActions? actions;
+  /// Builds the actions for a bar that is `compact` — narrower than
+  /// [kPageHeaderFoldWidth] — or not; null while there is no text to act on.
+  final Widget Function({required bool compact})? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -287,29 +289,37 @@ class _Toolbar extends StatelessWidget {
     final actions = this.actions;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: tokens.spacing.step2),
-      child: Stack(
-        alignment: Alignment.centerLeft,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step2),
-            child: BackWidget(onPressed: onBack),
-          ),
-          if (actions != null)
+      // Measured, never the window: on desktop the page is a pane beside
+      // the task list, and a dragged divider narrows it under a wide window.
+      child: LayoutBuilder(
+        builder: (context, constraints) => Stack(
+          alignment: Alignment.centerLeft,
+          children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: kProseMeasureWidth,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: actions,
+              padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step2),
+              child: BackWidget(onPressed: onBack),
+            ),
+            if (actions != null)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: tokens.spacing.step5,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: kProseMeasureWidth,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: actions(
+                        compact: constraints.maxWidth < kPageHeaderFoldWidth,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -317,17 +327,20 @@ class _Toolbar extends StatelessWidget {
 
 /// What can be done with the document: Copy and History, quiet; Edit, the
 /// page's one filled button; and Delete last, neutral at rest — the
-/// confirmation it opens carries the warning. On a pane narrower than
-/// [kPageHeaderFoldWidth] Copy and History drop their labels to icons, so
-/// the bar stays one row beside the back arrow.
+/// confirmation it opens carries the warning. On a [compact] bar Copy and
+/// History drop their labels to icons, so the bar stays one row beside the
+/// back arrow.
 class _DocumentActions extends StatelessWidget {
   const _DocumentActions({
+    required this.compact,
     required this.onEdit,
     required this.onCopy,
     required this.onHistory,
     required this.onDelete,
   });
 
+  /// The bar is narrower than [kPageHeaderFoldWidth].
+  final bool compact;
   final VoidCallback onEdit;
 
   /// Null until there is text to copy.
@@ -341,7 +354,6 @@ class _DocumentActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final compact = MediaQuery.sizeOf(context).width < kPageHeaderFoldWidth;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -570,13 +582,14 @@ class _AgentVersionNotice extends ConsumerWidget {
                 ),
               ],
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            // Their own run: where the strip is too narrow for both, the
+            // button drops under the counts rather than off the edge.
+            Wrap(
+              spacing: tokens.spacing.step4,
+              runSpacing: tokens.spacing.step3,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (stats != null) ...[
-                  ReviewChangeCounts(stats: stats),
-                  SizedBox(width: tokens.spacing.step4),
-                ],
+                if (stats != null) ReviewChangeCounts(stats: stats),
                 DesignSystemButton(
                   key: TaskDocumentPageKeys.review,
                   label: messages.documentReviewOpen,
