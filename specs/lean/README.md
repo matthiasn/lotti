@@ -68,9 +68,15 @@ merged. That mixes causality with the merge key.
 | Theorem | Claim |
 |---|---|
 | `merge_of_succeeds` | a version that `Succeeds` another (holds its clock, a key no lower, its shown version no older, its deletion kept) is what the merge keeps |
-| `receive_eq_merge` | so where every causal successor `Succeeds`, receiving is merging |
-| `receive_converges` | and every device converges on the receive path, in any order |
+| `receive_eq_merge` | within a set of admissible rows where every causal successor `Succeeds`, receiving is merging |
+| `receive_converges` | and, if the merge keeps rows admissible, every device converges on the receive path, in any order |
+| `stampedSuccessor_converges` | the premises are not vacuous: a real history, stamped as `updateMetadata` stamps, and all its merges meet them (`decide`) |
 | `unstampedSuccessor_diverges` | a successor stamped before what it edits breaks it: one device keeps the predecessor's row, another a third version |
+
+The premise is about the admissible rows, not every row: the dominance test
+reads only clocks, so over all rows a dominating clock could carry any key.
+Which rows are admissible is the write path's invariant; the proofs check it
+on a concrete history, not for every history a device can produce.
 
 `Succeeds` is the obligation on the write path. The key starts with the
 instant `updatedAt` names (`storedInstant`, its components with its
