@@ -13011,6 +13011,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectArchiveSuccess => 'Projeto arquivado';
 
   @override
+  String get projectBriefBlockedLabel => 'Bloqueada:';
+
+  @override
+  String projectBriefBlockedMore(int count) {
+    return '+$count mais';
+  }
+
+  @override
+  String projectBriefUpdated(String age) {
+    return 'atualizado $age';
+  }
+
+  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

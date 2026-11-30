@@ -4876,6 +4876,9 @@
   "projectAgentNotProvisioned": "Încă nu a fost configurat niciun agent de proiect pentru acest proiect.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Proiect arhivat",
+  "projectBriefBlockedLabel": "Blocată:",
+  "projectBriefBlockedMore": "+{count} în plus",
+  "projectBriefUpdated": "actualizat {age}",
   "projectCountSummary": "{count, plural, one{{count} proiect} few{{count} proiecte} other{{count} de proiecte}}",
   "@projectCountSummary": {
     "placeholders": {

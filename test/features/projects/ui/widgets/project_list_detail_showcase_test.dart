@@ -4,14 +4,22 @@ import 'package:lotti/features/design_system/components/navigation/desktop_navig
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/projects/ui/model/project_list_detail_state.dart';
+import 'package:lotti/features/projects/ui/widgets/project_agent_summary_card.dart';
 import 'package:lotti/features/projects/ui/widgets/project_list_detail_showcase.dart';
 import 'package:lotti/features/projects/ui/widgets/project_list_pane.dart';
 import 'package:lotti/features/projects/ui/widgets/project_mobile_detail_content.dart';
+import 'package:lotti/features/projects/ui/widgets/shared_tag_widgets.dart';
 import 'package:lotti/features/projects/widgetbook/project_list_detail_mock_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
 import '../../test_utils.dart';
+
+/// The health verdict the AI card's brief leads with.
+Finder _briefVerdict() => find.descendant(
+  of: find.byType(ProjectAgentSummaryCard),
+  matching: find.byType(ProjectHealthBandTag),
+);
 
 void main() {
   const viewportSize = Size(1600, 1000);
@@ -71,7 +79,7 @@ void main() {
 
       // "Device Sync" appears in both the list row and the detail header.
       expect(find.text('Device Sync'), findsAtLeastNWidgets(2));
-      expect(find.text('Project health'), findsOneWidget);
+      expect(_briefVerdict(), findsOneWidget);
       expect(find.text('Health Score'), findsNothing);
     });
 

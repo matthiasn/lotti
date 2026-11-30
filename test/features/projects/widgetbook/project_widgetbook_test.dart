@@ -1,13 +1,21 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/projects/ui/widgets/project_agent_summary_card.dart';
 import 'package:lotti/features/projects/ui/widgets/project_mobile_detail_content.dart';
+import 'package:lotti/features/projects/ui/widgets/shared_tag_widgets.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_status_helpers.dart';
 import 'package:lotti/features/projects/widgetbook/project_list_detail_mock_data.dart';
 import 'package:lotti/features/projects/widgetbook/project_widgetbook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../widget_test_utils.dart';
+
+/// The health verdict the AI card's brief leads with.
+Finder _briefVerdict() => find.descendant(
+  of: find.byType(ProjectAgentSummaryCard),
+  matching: find.byType(ProjectHealthBandTag),
+);
 
 void main() {
   group('buildProjectListDetailWidgetbookComponent', () {
@@ -61,7 +69,7 @@ void main() {
       expect(find.text('Device Sync'), findsAtLeastNWidgets(2));
       expect(find.text('API Migration'), findsOneWidget);
       expect(find.text('3 projects'), findsOneWidget);
-      expect(find.text('Project health'), findsOneWidget);
+      expect(_briefVerdict(), findsOneWidget);
       expect(find.text('Health Score'), findsNothing);
       await tester.scrollUntilVisible(
         find.text('Project Tasks'),
@@ -114,11 +122,11 @@ void main() {
       );
 
       await tester.scrollUntilVisible(
-        find.text('Project health'),
+        _briefVerdict(),
         300,
         scrollable: detailScrollView,
       );
-      expect(find.text('Project health'), findsOneWidget);
+      expect(_briefVerdict(), findsOneWidget);
       expect(find.text('Health Score'), findsNothing);
       await tester.scrollUntilVisible(
         find.text('Project Tasks'),

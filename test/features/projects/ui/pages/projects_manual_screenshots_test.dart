@@ -825,7 +825,7 @@ void main() {
           find.text(_messages(tester).projectHealthBandOnTrack),
           findsOneWidget,
         );
-        expect(find.text('Project Waddle Agent'), findsOneWidget);
+        expect(find.textContaining('Project Waddle Agent · '), findsOneWidget);
         await captureScreenshot(
           tester,
           'projects_agent_${viewport}_$theme',

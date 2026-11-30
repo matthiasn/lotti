@@ -4883,6 +4883,9 @@
   "projectAgentNotProvisioned": "Pro tento projekt ještě nebyl nastaven žádný projektový agent.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Projekt archivován",
+  "projectBriefBlockedLabel": "Blokováno:",
+  "projectBriefBlockedMore": "+{count} další",
+  "projectBriefUpdated": "aktualizováno {age}",
   "projectCountSummary": "{count, plural, one{{count} projekt} few{{count} projekty} other{{count} projektů}}",
   "@projectCountSummary": {
     "placeholders": {

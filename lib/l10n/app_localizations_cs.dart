@@ -13038,6 +13038,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get projectArchiveSuccess => 'Projekt archivován';
 
   @override
+  String get projectBriefBlockedLabel => 'Blokováno:';
+
+  @override
+  String projectBriefBlockedMore(int count) {
+    return '+$count další';
+  }
+
+  @override
+  String projectBriefUpdated(String age) {
+    return 'aktualizováno $age';
+  }
+
+  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

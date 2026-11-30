@@ -986,7 +986,8 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.text('1 task blocked'));
+      // The brief's blocked chip names the task it opens.
+      await tester.tap(find.textContaining('Blocked: '));
       await tester.pump();
 
       expect(opened?.task.meta.id, 'blocked-task');
@@ -1359,9 +1360,12 @@ void main() {
       'shows the empty-report placeholder when both the AI summary and the '
       'report content are empty',
       (tester) async {
+        // Nothing blocked either: a blocked task would still earn the brief
+        // its body, to carry the chip that names it.
         final record = makeTestProjectRecord(
           aiSummary: '',
           reportContent: '',
+          blockedTaskCount: 0,
         );
 
         await tester.pumpWidget(

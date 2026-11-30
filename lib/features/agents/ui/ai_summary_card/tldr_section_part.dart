@@ -388,6 +388,7 @@ class TldrBody extends StatelessWidget {
     required this.disclosureKey,
     this.onOpenInternals,
     this.trailing,
+    this.expandedDetail,
     this.sections = const [],
     this.openTodoAction,
     super.key,
@@ -404,6 +405,12 @@ class TldrBody extends StatelessWidget {
   /// disclosure row — the person briefing's band rationale and sources —
   /// shown whenever given; the host decides when.
   final Widget? trailing;
+
+  /// More the host keeps behind the disclosure, drawn after the full report
+  /// while expanded — the project card's health reasoning. Its presence
+  /// alone earns a Read more, so a reading whose report adds nothing still
+  /// has a way to its detail.
+  final Widget? expandedDetail;
 
   final String tldr;
   final bool expanded;
@@ -441,7 +448,8 @@ class TldrBody extends StatelessWidget {
     final bodyStyle = tokens.typography.styles.body.bodySmall.copyWith(
       color: ai.bodyText,
     );
-    final hasMore = additionalReport?.trim().isNotEmpty ?? false;
+    final hasReport = additionalReport?.trim().isNotEmpty ?? false;
+    final hasMore = hasReport || expandedDetail != null;
     final hasDisclosure = hasMore || expanded || onOpenInternals != null;
 
     return Column(
@@ -454,7 +462,7 @@ class TldrBody extends StatelessWidget {
               child: AgentMarkdownView(tldr, style: bodyStyle),
             ),
           ),
-        if (expanded && hasMore) ...[
+        if (expanded && hasReport) ...[
           SizedBox(height: tokens.spacing.sectionGap),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: maxReadingWidth),
@@ -467,6 +475,13 @@ class TldrBody extends StatelessWidget {
                       openTodoAction: openTodoAction,
                     ),
             ),
+          ),
+        ],
+        if (expanded && expandedDetail != null) ...[
+          SizedBox(height: tokens.spacing.sectionGap),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxReadingWidth),
+            child: expandedDetail,
           ),
         ],
         ?trailing,

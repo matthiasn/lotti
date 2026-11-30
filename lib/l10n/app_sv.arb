@@ -5437,6 +5437,9 @@
   "projectAgentNotProvisioned": "Ingen projektagent har ännu tilldelats detta projekt.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Projekt arkiverat",
+  "projectBriefBlockedLabel": "Blockerad:",
+  "projectBriefBlockedMore": "+{count} till",
+  "projectBriefUpdated": "uppdaterad {age}",
   "projectCountSummary": "{count, plural, one{{count} projekt} other{{count} projekt}}",
   "@projectCountSummary": {
     "placeholders": {

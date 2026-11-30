@@ -5436,6 +5436,9 @@
   "projectAgentNotProvisioned": "Er is nog geen projectmanager voor dit project voorzien.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Project gearchiveerd",
+  "projectBriefBlockedLabel": "Geblokkeerd:",
+  "projectBriefBlockedMore": "+{count} meer",
+  "projectBriefUpdated": "bijgewerkt {age}",
   "projectCountSummary": "{count, plural, one{{count} project} other{{count} projecten}}",
   "@projectCountSummary": {
     "placeholders": {

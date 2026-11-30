@@ -802,6 +802,56 @@ void main() {
       expect(disclosure.top, greaterThanOrEqualTo(trailing.bottom));
     });
 
+    group('expandedDetail', () {
+      Widget body({required bool expanded, String? additionalReport}) =>
+          makeTestableWidget(
+            TldrBody(
+              tldr: 'Summary first.',
+              expanded: expanded,
+              additionalReport: additionalReport,
+              onToggle: () {},
+              disclosureKey: const ValueKey('disclosure'),
+              expandedDetail: const Text('Health reasoning'),
+              trailing: const Text('Blocked chip'),
+            ),
+          );
+
+      testWidgets('earns a Read more on its own and stays hidden while '
+          'collapsed', (tester) async {
+        await tester.pumpWidget(body(expanded: false));
+
+        expect(find.text('Read more'), findsOneWidget);
+        expect(find.text('Health reasoning'), findsNothing);
+        expect(find.text('Blocked chip'), findsOneWidget);
+      });
+
+      testWidgets('expanded without a report, it follows the summary and '
+          'draws no empty report body', (tester) async {
+        await tester.pumpWidget(body(expanded: true));
+
+        expect(find.text('Show less'), findsOneWidget);
+        // The summary is the only Markdown on the card.
+        expect(find.byType(AgentMarkdownView), findsOneWidget);
+        final summary = tester.getRect(find.text('Summary first.'));
+        final detail = tester.getRect(find.text('Health reasoning'));
+        final trailing = tester.getRect(find.text('Blocked chip'));
+        expect(detail.top, greaterThan(summary.bottom));
+        expect(trailing.top, greaterThanOrEqualTo(detail.bottom));
+      });
+
+      testWidgets('expanded with a report, it sits after the report', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          body(expanded: true, additionalReport: 'Full report details.'),
+        );
+
+        final report = tester.getRect(find.text('Full report details.'));
+        final detail = tester.getRect(find.text('Health reasoning'));
+        expect(detail.top, greaterThan(report.bottom));
+      });
+    });
+
     testWidgets('uses editor-aligned bodySmall for all report prose', (
       tester,
     ) async {

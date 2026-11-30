@@ -5436,6 +5436,9 @@
   "projectAgentNotProvisioned": "Nenhum agente de projeto foi provisionado para este projeto ainda.",
   "projectAgentSectionTitle": "Agente",
   "projectArchiveSuccess": "Projeto arquivado",
+  "projectBriefBlockedLabel": "Bloqueada:",
+  "projectBriefBlockedMore": "+{count} mais",
+  "projectBriefUpdated": "atualizado {age}",
   "projectCountSummary": "{count, plural, one{{count} projeto} other{{count} projetos}}",
   "@projectCountSummary": {
     "placeholders": {

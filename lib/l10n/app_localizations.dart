@@ -21625,6 +21625,24 @@ abstract class AppLocalizations {
   /// **'Project archived'**
   String get projectArchiveSuccess;
 
+  /// No description provided for @projectBriefBlockedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked:'**
+  String get projectBriefBlockedLabel;
+
+  /// No description provided for @projectBriefBlockedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String projectBriefBlockedMore(int count);
+
+  /// No description provided for @projectBriefUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'updated {age}'**
+  String projectBriefUpdated(String age);
+
   /// No description provided for @projectCountSummary.
   ///
   /// In en, this message translates to:
