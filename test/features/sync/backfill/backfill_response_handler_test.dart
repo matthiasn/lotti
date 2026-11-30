@@ -6421,6 +6421,54 @@ void main() {
       );
     });
 
+    test(
+      'own counters burned as non-events are resent wherever the entry '
+      'carrying them sits — past the first page of the journal too',
+      () async {
+        JournalEntity entry(String id, VectorClock clock) =>
+            testTextEntry.copyWith(
+              meta: testTextEntry.meta.copyWith(id: id, vectorClock: clock),
+            );
+        await journal.transaction(() async {
+          // A full first page of 1,000, so the second carrier is on page two.
+          for (var i = 0; i < 1000; i++) {
+            await journal.updateJournalEntity(
+              entry(
+                'm-${i.toString().padLeft(4, '0')}',
+                const VectorClock({'alice-host': 1}),
+              ),
+            );
+          }
+          await journal.updateJournalEntity(
+            entry('a-carrier', const VectorClock({me: 5})),
+          );
+          await journal.updateJournalEntity(
+            entry('z-carrier', const VectorClock({me: 7})),
+          );
+        });
+        for (final counter in [5, 7]) {
+          await sequence.markOwnCounterUnresolvable(
+            hostId: me,
+            counter: counter,
+          );
+        }
+
+        expect(await realHandler.resendBurnedOwnCountersCarried(), 2);
+
+        expect(
+          [
+            for (final m in sent)
+              if (m case SyncJournalEntity(:final id)) id,
+          ],
+          containsAll(<String>['a-carrier', 'z-carrier']),
+        );
+        expect(
+          (await sequence.getEntryByHostAndCounter(me, 7))?.entryId,
+          'z-carrier',
+        );
+      },
+    );
+
     group("a relayed counter whose exact row its payload's clock no longer "
         'covers', () {
       test('is answered from the next entry that does cover it', () async {
