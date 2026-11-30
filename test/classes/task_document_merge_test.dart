@@ -4,6 +4,9 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/classes/vector_clock.dart';
 
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
 import 'task_document_fixtures.dart';
 
 void main() {
@@ -194,6 +197,45 @@ void main() {
         expect(
           mergeConcurrentTaskDocumentVersions(here, fromEast).data.title,
           'Here',
+        );
+      },
+    );
+
+    test(
+      'two edits without an offset rank the same on every device: their '
+      "stamps are read as UTC, not in the reading device's zone",
+      () {
+        tz_data.initializeTimeZones();
+        // An older build's row, as a device in Tokyo parses it: 12:00 with
+        // no offset. Read in Tokyo's zone it would be 03:00Z, and lose.
+        final legacy = taskDocumentEntry(clock: {'a': 2}, title: 'Legacy');
+        final noOffset = legacy.copyWith(
+          meta: legacy.meta.copyWith(
+            updatedAt: tz.TZDateTime(
+              tz.getLocation('Asia/Tokyo'),
+              2026,
+              3,
+              15,
+              12,
+            ),
+            utcOffset: null,
+          ),
+        );
+        final here = taskDocumentEntry(clock: {'a': 1, 'b': 1}, title: 'Here');
+        final elevenUtc = here.copyWith(
+          meta: here.meta.copyWith(
+            updatedAt: DateTime(2026, 3, 15, 11),
+            utcOffset: 0,
+          ),
+        );
+
+        expect(
+          mergeConcurrentTaskDocumentVersions(noOffset, elevenUtc).data.title,
+          'Legacy',
+        );
+        expect(
+          mergeConcurrentTaskDocumentVersions(elevenUtc, noOffset).data.title,
+          'Legacy',
         );
       },
     );

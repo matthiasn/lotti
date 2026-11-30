@@ -199,8 +199,12 @@ clocks rather than as conflicts — see [definition clocks](definition-clocks.md
 `updatedAt` as now, or one microsecond after the instant the previous
 `updatedAt` names when this device's clock is behind the device that wrote
 it. Instants, not clock faces: a stored stamp is the writer's wall-clock
-components beside its `utcOffset` (`storedInstant`, ADR 0114), and the merges
-compare the same instants. Compared as clock faces, an edit after a peer in a
+components beside its `utcOffset` (ADR 0114), and the stamp and the merges
+both read it through `editInstant` (`lib/utils/stored_instant.dart`). A row
+without an offset (an older build's, or a purge's tombstone) is read as UTC
+there, so every device ranks it the same; the new stamp records its own
+offset, which differs from now's when the clamp crosses a daylight-saving
+change. Compared as clock faces, an edit after a peer in a
 zone ahead was stamped hours late, which `RelationshipCadence.tla`'s
 conformance test caught, and an edit from a zone behind ranked below what it
 edited. The journal mixes

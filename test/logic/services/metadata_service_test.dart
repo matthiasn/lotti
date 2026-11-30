@@ -8,7 +8,10 @@ import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/services/vector_clock_service.dart';
+import 'package:lotti/utils/stored_instant.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../mocks/mocks.dart';
 import 'metadata_service_test_helpers.dart';
@@ -377,6 +380,36 @@ void main() {
             updated.updatedAt.isAtSameMomentAs(
               ahead.updatedAt.add(const Duration(microseconds: 1)),
             ),
+            isTrue,
+          );
+        });
+
+        test('with the offset of the stamp it writes, so a clamp across the '
+            'end of daylight saving still names a later instant', () async {
+          tz_data.initializeTimeZones();
+          final berlin = tz.getLocation('Europe/Berlin');
+          // 00:55Z is 02:55 summer time; at 01:00Z Berlin falls back.
+          final beforeFallBack = tz.TZDateTime.from(
+            DateTime.utc(2026, 10, 25, 0, 55),
+            berlin,
+          );
+          // Written by a peer at 01:05Z: 02:05 winter time, offset +01:00.
+          final previous = originalMetadata.copyWith(
+            updatedAt: DateTime(2026, 10, 25, 2, 5),
+            utcOffset: 60,
+          );
+
+          final updated = await withClock(
+            Clock.fixed(beforeFallBack),
+            () => metadataService.updateMetadata(previous),
+          );
+
+          expect(updated.utcOffset, 60);
+          expect(
+            editInstant(
+              updated.updatedAt,
+              updated.utcOffset,
+            ).isAfter(DateTime.utc(2026, 10, 25, 1, 5)),
             isTrue,
           );
         });

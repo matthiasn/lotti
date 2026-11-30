@@ -79,8 +79,8 @@ Which rows are admissible is the write path's invariant; the proofs check it
 on a concrete history, not for every history a device can produce.
 
 `Succeeds` is the obligation on the write path. The key starts with the
-instant `updatedAt` names (`storedInstant`, its components with its
-`utcOffset`), so `MetadataService.updateMetadata` stamps an edit after that
+instant `updatedAt` names (`editInstant`: its components with its
+`utcOffset`, a missing offset read as UTC so every device agrees), so `MetadataService.updateMetadata` stamps an edit after that
 instant even when this device's clock is behind. A first draft compared clock
 faces instead; `RelationshipCadence.tla`'s conformance test failed on it. A pull request's key starts
 with the server's observation time instead, which only grows (`GuardNewer` in

@@ -52,4 +52,26 @@ void main() {
       expect(storedInstant(local, null), local.toUtc());
     });
   });
+
+  group('editInstant', () {
+    test('reads a stamp without an offset as UTC, whichever zone parsed it, '
+        'so every device ranks two edits the same way', () {
+      final inBerlin = tz.TZDateTime(berlin, 2026, 8, 18, 12);
+      final inTokyo = tz.TZDateTime(tokyo, 2026, 8, 18, 12);
+      final meant = DateTime.utc(2026, 8, 18, 12);
+
+      expect(editInstant(inBerlin, null), meant);
+      expect(editInstant(inTokyo, null), meant);
+      // storedInstant reads it in each zone: two different instants.
+      expect(
+        storedInstant(inBerlin, null),
+        isNot(storedInstant(inTokyo, null)),
+      );
+    });
+
+    test('reads a stamp with an offset as storedInstant does', () {
+      final stamp = DateTime(2026, 8, 15, 9, 20);
+      expect(editInstant(stamp, 120), storedInstant(stamp, 120));
+    });
+  });
 }

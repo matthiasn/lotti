@@ -43,7 +43,7 @@ int compareTaskDocumentVersionRefs(
 ///   ([compareTaskDocumentVersionRefs]). The other version keeps its own
 ///   row, so nothing is lost: it stays in the document's history.
 /// - The title, and the rest of the row, come from the later edit by the
-///   instant `meta.updatedAt` names ([storedInstant]), ties broken by [concurrentContentKey] — never by the
+///   instant `meta.updatedAt` names ([editInstant]), ties broken by [concurrentContentKey] — never by the
 ///   clock, which the merge itself joins.
 /// - A deletion on either side survives, at the earlier time: deleting is
 ///   the user's explicit act, and the versions remain as rows.
@@ -110,10 +110,10 @@ T _laterEdit<T extends JournalEntity>(T a, T b, String Function(T) key) {
 }
 
 /// When [e] was last edited, as one instant on every device: the stored
-/// components read with their own offset ([storedInstant]), so an edit in a
+/// components read with their own offset ([editInstant]), so an edit in a
 /// zone behind still ranks after what it edits.
 DateTime _editInstant(JournalEntity e) =>
-    storedInstant(e.meta.updatedAt, e.meta.utcOffset);
+    editInstant(e.meta.updatedAt, e.meta.utcOffset);
 
 /// Leaves out what [mergeConcurrentTaskDocumentVersions] joins separately.
 String _documentContentKey(TaskDocumentEntry e) => concurrentContentKey(

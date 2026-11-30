@@ -27,3 +27,14 @@ DateTime storedInstant(DateTime stored, int? utcOffsetMinutes) {
     stored.microsecond,
   ).subtract(Duration(minutes: utcOffsetMinutes));
 }
+
+/// When an edit stamped [updatedAt] beside [utcOffsetMinutes] was made, the
+/// same on every device: what the merges of concurrent versions and the
+/// edit stamp (`MetadataService.updateMetadata`) both order by.
+///
+/// A row without an offset (an older build's, or a purge's tombstone) is read
+/// as if written in UTC. [storedInstant] would read it in this device's zone,
+/// and two devices in different zones would then rank the same two edits
+/// differently.
+DateTime editInstant(DateTime updatedAt, int? utcOffsetMinutes) =>
+    storedInstant(updatedAt, utcOffsetMinutes ?? 0);

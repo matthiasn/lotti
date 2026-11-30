@@ -94,7 +94,7 @@ class MetadataService {
   ///
   /// Always increments the vector clock based on the previous clock.
   /// The `updatedAt` timestamp is set to the current time — or just after
-  /// the instant the previous `updatedAt` names ([storedInstant]), when this
+  /// the instant the previous `updatedAt` names ([editInstant]), when this
   /// device's clock is behind the one that wrote it. An edit must be later than what it edits: the merges of
   /// concurrent versions keep the later edit, and a successor stamped
   /// before its predecessor let three devices keep different rows
@@ -124,15 +124,16 @@ class MetadataService {
     final now = clock.now();
     // The instant the previous stamp names, not its components: a peer in a
     // zone ahead writes later-looking components for an earlier instant.
-    final previous = storedInstant(metadata.updatedAt, metadata.utcOffset);
+    final previous = editInstant(metadata.updatedAt, metadata.utcOffset);
+    final stamp = now.isAfter(previous)
+        ? now
+        : now.add(previous.difference(now) + const Duration(microseconds: 1));
     return metadata.copyWith(
-      updatedAt: now.isAfter(previous)
-          ? now
-          : now.add(
-              previous.difference(now) + const Duration(microseconds: 1),
-            ),
-      utcOffset: now.timeZoneOffset.inMinutes,
-      timezone: await getLocalTimezone(clock: clock.now),
+      updatedAt: stamp,
+      // The stamp's own offset and zone: a clamp across a daylight-saving
+      // change lands in another offset than now's.
+      utcOffset: stamp.timeZoneOffset.inMinutes,
+      timezone: await getLocalTimezone(clock: () => stamp),
       vectorClock: await _vectorClockService.getNextVectorClock(
         previous: metadata.vectorClock,
         payload: (
