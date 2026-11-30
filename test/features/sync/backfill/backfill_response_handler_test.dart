@@ -18,6 +18,7 @@ import 'package:lotti/classes/notification_entity.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/database/database.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/ai/database/embedding_register.dart';
@@ -6216,6 +6217,160 @@ void main() {
   });
 
   _registerModelConformance();
+
+  // The handler on the real sequence log and journal: requests are answered
+  // from rows `recordReceivedEntry` wrote, checked against the journal's own
+  // vector clocks, and the answer is what reaches the outbox.
+  group('on a real sequence log and journal', () {
+    const me = 'me-host';
+    const bob = 'bob-host';
+    late SyncDatabase syncDb;
+    late JournalDb journal;
+    late SyncSequenceLogService sequence;
+    late BackfillResponseHandler realHandler;
+    late List<SyncMessage> sent;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({'backfill_enabled': true});
+      syncDb = SyncDatabase(inMemoryDatabase: true, background: false);
+      journal = JournalDb(inMemoryDatabase: true);
+      addTearDown(syncDb.close);
+      addTearDown(journal.close);
+      final vc = MockVectorClockService();
+      when(() => vc.initialized).thenAnswer(Future<void>.value);
+      when(vc.getHost).thenAnswer((_) async => me);
+      when(
+        () => vc.isPending(
+          hostId: any(named: 'hostId'),
+          counter: any(named: 'counter'),
+        ),
+      ).thenReturn(false);
+      when(
+        () => vc.pendingPayload(
+          hostId: any(named: 'hostId'),
+          counter: any(named: 'counter'),
+        ),
+      ).thenReturn(null);
+      when(
+        () => vc.unrecordedReservation(
+          hostId: any(named: 'hostId'),
+          counter: any(named: 'counter'),
+        ),
+      ).thenAnswer((_) async => null);
+      final log = MockDomainLogger();
+      when(
+        () => log.log(
+          any<LogDomain>(),
+          any<String>(),
+          subDomain: any(named: 'subDomain'),
+        ),
+      ).thenReturn(null);
+      when(
+        () => log.error(
+          any<LogDomain>(),
+          any<Object>(),
+          stackTrace: any<StackTrace?>(named: 'stackTrace'),
+          subDomain: any(named: 'subDomain'),
+          message: any(named: 'message'),
+        ),
+      ).thenReturn(null);
+      sequence = SyncSequenceLogService(
+        syncDatabase: syncDb,
+        vectorClockService: vc,
+        loggingService: log,
+      );
+      sent = [];
+      final outbox = MockOutboxService();
+      when(() => outbox.enqueueMessage(any())).thenAnswer((invocation) async {
+        sent.add(invocation.positionalArguments.single as SyncMessage);
+      });
+      when(() => outbox.enqueueMessageOrThrow(any())).thenAnswer((
+        invocation,
+      ) async {
+        sent.add(invocation.positionalArguments.single as SyncMessage);
+      });
+      realHandler = BackfillResponseHandler(
+        journalDb: journal,
+        sequenceLogService: sequence,
+        outboxService: outbox,
+        loggingService: log,
+        vectorClockService: vc,
+        responseCooldown: Duration.zero,
+      );
+    });
+
+    /// Stores [id] in the journal under [stored], and records it as received
+    /// from bob under [recordedAs].
+    Future<void> holds(
+      String id, {
+      required VectorClock stored,
+      required VectorClock recordedAs,
+    }) async {
+      await journal.updateJournalEntity(
+        testTextEntry.copyWith(
+          meta: testTextEntry.meta.copyWith(id: id, vectorClock: stored),
+        ),
+      );
+      await sequence.recordReceivedEntry(
+        entryId: id,
+        vectorClock: recordedAs,
+        originatingHostId: bob,
+      );
+    }
+
+    List<SyncBackfillResponse> answersFor(int counter) => [
+      for (final message in sent)
+        if (message case SyncBackfillResponse(
+          hostId: bob,
+          counter: final c,
+        ) when c == counter)
+          message,
+    ];
+
+    group("a relayed counter whose exact row its payload's clock no longer "
+        'covers', () {
+      test('is answered from the next entry that does cover it', () async {
+        // bob's counter 3 was entry X, but X now carries a clock without it.
+        await holds(
+          'entry-x',
+          stored: const VectorClock({'alice-host': 1}),
+          recordedAs: const VectorClock({bob: 3}),
+        );
+        // bob's counter 5 is entry Y, whose clock covers 3 as well.
+        await holds(
+          'entry-y',
+          stored: const VectorClock({bob: 5}),
+          recordedAs: const VectorClock({bob: 5}),
+        );
+
+        await realHandler.handleBackfillRequest(
+          const SyncBackfillRequest(
+            entries: [BackfillRequestEntry(hostId: bob, counter: 3)],
+            requesterId: 'carol-host',
+          ),
+        );
+
+        expect(answersFor(3).map((a) => a.payloadId), ['entry-y']);
+      });
+
+      test('is not answered at all when no later entry covers it', () async {
+        await holds(
+          'entry-x',
+          stored: const VectorClock({'alice-host': 1}),
+          recordedAs: const VectorClock({bob: 3}),
+        );
+
+        await realHandler.handleBackfillRequest(
+          const SyncBackfillRequest(
+            entries: [BackfillRequestEntry(hostId: bob, counter: 3)],
+            requesterId: 'carol-host',
+          ),
+        );
+
+        expect(answersFor(3), isEmpty);
+      });
+    });
+  });
 }
 
 SyncSequenceLogItem _createLogItem(
