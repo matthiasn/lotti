@@ -13172,6 +13172,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get projectManageTooltip => 'Správa projektů';
 
   @override
+  String get projectNeedsYourOkTitle => 'Čeká na tvé schválení';
+
+  @override
   String get projectNextStepAdded => 'Přidáno';
 
   @override
@@ -13333,6 +13336,15 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get projectPickerUpdateFailed =>
       'Projekt úkolu se nepodařilo změnit. Zkontroluj kategorii a soukromí a zkus to znovu.';
+
+  @override
+  String get projectProposalApply => 'Použít';
+
+  @override
+  String get projectProposalKeep => 'Ponechat';
+
+  @override
+  String get projectProposedTaskSubtitle => 'Úkol, který chce agent vytvořit';
 
   @override
   String get projectRecommendationsTitle => 'Na řadě';

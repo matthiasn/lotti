@@ -4930,6 +4930,7 @@
     }
   },
   "projectManageTooltip": "Gestionați proiectele",
+  "projectNeedsYourOkTitle": "Necesită aprobarea dumneavoastră",
   "projectNextStepAdded": "Adăugat",
   "projectNextStepCreateFailed": "Sarcina nu a putut fi creată. Actualizați acum pentru a încărca lista curentă sau reîncercați.",
   "projectNextStepCreating": "Se creează sarcina…",
@@ -5026,6 +5027,9 @@
   "projectPickerOpenProject": "Deschideți {project}",
   "projectPickerUnassigned": "Fără proiect",
   "projectPickerUpdateFailed": "Proiectul sarcinii nu a putut fi schimbat. Verificați categoria și confidențialitatea, apoi încercați din nou.",
+  "projectProposalApply": "Aplicați",
+  "projectProposalKeep": "Păstrați așa",
+  "projectProposedTaskSubtitle": "Sarcină pe care agentul vrea să o creeze",
   "projectRecommendationsTitle": "Urmează",
   "projectRecommendationUpdateError": "Recomandarea nu a putut fi actualizată. Vă rugăm să încercați din nou.",
   "projectsClearFilters": "Ștergeți filtrele",

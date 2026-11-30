@@ -5491,6 +5491,7 @@
     }
   },
   "projectManageTooltip": "Gestione dei progetti",
+  "projectNeedsYourOkTitle": "Serve il tuo OK",
   "projectNextStepAdded": "Aggiunto",
   "projectNextStepCreateFailed": "Impossibile creare l'attività. Aggiorna ora per caricare l'elenco attuale oppure riprova.",
   "projectNextStepCreating": "Creazione attività…",
@@ -5587,6 +5588,9 @@
   "projectPickerOpenProject": "Apri {project}",
   "projectPickerUnassigned": "Nessun progetto",
   "projectPickerUpdateFailed": "Impossibile modificare il progetto dell'attività. Controlla categoria e privacy e riprova.",
+  "projectProposalApply": "Applica",
+  "projectProposalKeep": "Lascia com’è",
+  "projectProposedTaskSubtitle": "Attività che l’agente vuole creare",
   "projectRecommendationsTitle": "Prossimi passi",
   "projectRecommendationUpdateError": "Non ho potuto aggiornare la raccomandazione, si prega di riprovare.",
   "projectsClearFilters": "Cancella filtri",

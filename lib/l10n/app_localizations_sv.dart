@@ -13026,6 +13026,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get projectManageTooltip => 'Hantera projekt';
 
   @override
+  String get projectNeedsYourOkTitle => 'Behöver ditt OK';
+
+  @override
   String get projectNextStepAdded => 'Tillagt';
 
   @override
@@ -13173,6 +13176,15 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get projectPickerUpdateFailed =>
       'Det gick inte att ändra uppgiftens projekt. Kontrollera kategori och sekretess och försök igen.';
+
+  @override
+  String get projectProposalApply => 'Tillämpa';
+
+  @override
+  String get projectProposalKeep => 'Behåll som det är';
+
+  @override
+  String get projectProposedTaskSubtitle => 'Uppgift som agenten vill skapa';
 
   @override
   String get projectRecommendationsTitle => 'Härnäst';

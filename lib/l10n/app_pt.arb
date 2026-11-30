@@ -5490,6 +5490,7 @@
     }
   },
   "projectManageTooltip": "Gerenciar projetos",
+  "projectNeedsYourOkTitle": "Precisa do teu OK",
   "projectNextStepAdded": "Adicionado",
   "projectNextStepCreateFailed": "Não foi possível criar a tarefa. Atualiza agora para carregar a lista atual ou tenta de novo.",
   "projectNextStepCreating": "Criando tarefa…",
@@ -5586,6 +5587,9 @@
   "projectPickerOpenProject": "Abrir {project}",
   "projectPickerUnassigned": "Nenhum projeto",
   "projectPickerUpdateFailed": "Não foi possível alterar o projeto da tarefa. Verifica a categoria e a privacidade e tenta novamente.",
+  "projectProposalApply": "Aplicar",
+  "projectProposalKeep": "Manter como está",
+  "projectProposedTaskSubtitle": "Tarefa que o agente quer criar",
   "projectRecommendationsTitle": "A seguir",
   "projectRecommendationUpdateError": "Não foi possível atualizar a recomendação. Por favor, tente novamente.",
   "projectsClearFilters": "Limpar filtros",

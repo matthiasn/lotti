@@ -5491,6 +5491,7 @@
     }
   },
   "projectManageTooltip": "Hantera projekt",
+  "projectNeedsYourOkTitle": "Behöver ditt OK",
   "projectNextStepAdded": "Tillagt",
   "projectNextStepCreateFailed": "Uppgiften kunde inte skapas. Uppdatera nu för att läsa in den aktuella listan, eller försök igen.",
   "projectNextStepCreating": "Skapar uppgift…",
@@ -5587,6 +5588,9 @@
   "projectPickerOpenProject": "Öppna {project}",
   "projectPickerUnassigned": "Inget projekt",
   "projectPickerUpdateFailed": "Det gick inte att ändra uppgiftens projekt. Kontrollera kategori och sekretess och försök igen.",
+  "projectProposalApply": "Tillämpa",
+  "projectProposalKeep": "Behåll som det är",
+  "projectProposedTaskSubtitle": "Uppgift som agenten vill skapa",
   "projectRecommendationsTitle": "Härnäst",
   "projectRecommendationUpdateError": "Kunde inte uppdatera rekommendationen. Försök igen, tack.",
   "projectsClearFilters": "Rensa filter",

@@ -21805,6 +21805,12 @@ abstract class AppLocalizations {
   /// **'Manage projects'**
   String get projectManageTooltip;
 
+  /// No description provided for @projectNeedsYourOkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your OK'**
+  String get projectNeedsYourOkTitle;
+
   /// No description provided for @projectNextStepAdded.
   ///
   /// In en, this message translates to:
@@ -21984,6 +21990,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not change this task\'s project. Check its category and privacy, then try again.'**
   String get projectPickerUpdateFailed;
+
+  /// No description provided for @projectProposalApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get projectProposalApply;
+
+  /// No description provided for @projectProposalKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as is'**
+  String get projectProposalKeep;
+
+  /// No description provided for @projectProposedTaskSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Task the agent wants to create'**
+  String get projectProposedTaskSubtitle;
 
   /// No description provided for @projectRecommendationsTitle.
   ///

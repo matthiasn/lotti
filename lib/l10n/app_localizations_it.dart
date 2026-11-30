@@ -13167,6 +13167,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get projectManageTooltip => 'Gestione dei progetti';
 
   @override
+  String get projectNeedsYourOkTitle => 'Serve il tuo OK';
+
+  @override
   String get projectNextStepAdded => 'Aggiunto';
 
   @override
@@ -13314,6 +13317,16 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get projectPickerUpdateFailed =>
       'Impossibile modificare il progetto dell\'attività. Controlla categoria e privacy e riprova.';
+
+  @override
+  String get projectProposalApply => 'Applica';
+
+  @override
+  String get projectProposalKeep => 'Lascia com’è';
+
+  @override
+  String get projectProposedTaskSubtitle =>
+      'Attività che l’agente vuole creare';
 
   @override
   String get projectRecommendationsTitle => 'Prossimi passi';

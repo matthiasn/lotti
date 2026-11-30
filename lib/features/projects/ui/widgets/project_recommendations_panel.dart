@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/features/agents/service/project_recommendation_service.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
+import 'package:lotti/features/agents/ui/localized_change_summary.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_inline_action.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -40,6 +42,7 @@ class ProjectRecommendationsPanel extends ConsumerStatefulWidget {
     this.enabled = true,
     this.onOpenTask,
     this.onTaskCreated,
+    this.currentStatus,
     super.key,
   });
 
@@ -62,6 +65,10 @@ class ProjectRecommendationsPanel extends ConsumerStatefulWidget {
   /// Called with the task id right after a step created it, so the page can
   /// mark the new row in the list without moving the band.
   final ValueChanged<String>? onTaskCreated;
+
+  /// The project's status as it stands, so a proposed status change reads
+  /// as before → after.
+  final ProjectStatus? currentStatus;
 
   @override
   ConsumerState<ProjectRecommendationsPanel> createState() =>
@@ -291,16 +298,15 @@ class _ProjectRecommendationsPanelState
     }
   }
 
-  Future<void> _runBulk(
-    Iterable<ProjectRecommendationEntity> steps,
-    Future<void> Function(ProjectRecommendationEntity step) action,
-  ) async {
+  /// Runs [actions] one after another, with every other control held
+  /// inert until the last has settled.
+  Future<void> _runBulk(List<Future<void> Function()> actions) async {
     if (_bulkBusy) return;
     setState(() => _bulkBusy = true);
     try {
-      for (final step in steps.toList()) {
+      for (final action in actions) {
         if (!mounted) return;
-        await action(step);
+        await action();
       }
     } finally {
       if (mounted) setState(() => _bulkBusy = false);
@@ -414,6 +420,17 @@ class _ProjectRecommendationsPanelState
         const <AgentDomainEntity>[];
     final proposals = _proposalRows(sets);
     if (snapshot == null && proposals.isEmpty) return const SizedBox.shrink();
+    // A task the agent wants to create is one more thing to do next, so it
+    // joins the steps; only a change to the project itself asks for an OK.
+    final taskProposals = proposals
+        .where((row) => ProjectProposalRow.proposesTask(row.$1.items[row.$2]))
+        .toList();
+    final changeProposals = proposals
+        .where((row) => !ProjectProposalRow.proposesTask(row.$1.items[row.$2]))
+        .toList();
+    final openTaskProposals = taskProposals
+        .where((row) => row.$1.items[row.$2].status == ChangeItemStatus.pending)
+        .toList();
 
     final messages = context.messages;
     final now = ref.watch(projectDetailNowProvider)();
@@ -436,48 +453,77 @@ class _ProjectRecommendationsPanelState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (snapshot != null)
+        if (snapshot != null || taskProposals.isNotEmpty)
           _Band(
             icon: LottiIcons.tip,
             title: messages.projectRecommendationsTitle,
-            count: openSteps.length,
+            count: openSteps.length + openTaskProposals.length,
             // Beside the count they act on, not under the last row.
-            actions: openSteps.length > 1 ? _bulkActions(openSteps) : null,
-            child: _stepsBody(context, snapshot, now, openSteps),
+            actions: openSteps.length + openTaskProposals.length > 1
+                ? _bulkActions(openSteps, openTaskProposals)
+                : null,
+            child: snapshot == null
+                ? _RowList(children: _proposalRowWidgets(taskProposals))
+                : _stepsBody(
+                    context,
+                    snapshot,
+                    now,
+                    openSteps,
+                    extraRows: _proposalRowWidgets(taskProposals),
+                  ),
           ),
-        if (proposals.isNotEmpty)
+        if (changeProposals.isNotEmpty)
           _Band(
             icon: LottiIcons.factCheck,
-            title: messages.changeSetCardTitle,
-            count: proposals
+            title: messages.projectNeedsYourOkTitle,
+            count: changeProposals
                 .where(
                   (row) =>
                       row.$1.items[row.$2].status == ChangeItemStatus.pending,
                 )
                 .length,
-            child: _RowList(
-              children: [
-                for (final (set, index) in proposals)
-                  ProjectProposalRow(
-                    key: ValueKey('proposal-${_proposalKey(set, index)}'),
-                    changeSet: set,
-                    itemIndex: index,
-                    busy: _busyProposals.contains(_proposalKey(set, index)),
-                    enabled: widget.enabled && !_bulkBusy,
-                    onConfirm: () => _decideProposal(set, index, confirm: true),
-                    onReject: () => _decideProposal(set, index, confirm: false),
-                    canUndo: _canUndoProposal(set, index),
-                    onUndo: () => _undoProposal(set, index),
-                  ),
-              ],
-            ),
+            child: _RowList(children: _proposalRowWidgets(changeProposals)),
           ),
       ],
     );
   }
 
-  /// Dismiss all and Add all as tasks, for the band's header.
-  Widget _bulkActions(List<ProjectRecommendationEntity> pending) {
+  List<Widget> _proposalRowWidgets(List<(ChangeSetEntity, int)> rows) {
+    final status = widget.currentStatus;
+    final statusLabel = status == null
+        ? null
+        : localizedProjectStatus(
+            context.messages,
+            canonicalProjectStatusOf(status),
+          );
+    return [
+      for (final (set, index) in rows)
+        ProjectProposalRow(
+          key: ValueKey('proposal-${_proposalKey(set, index)}'),
+          changeSet: set,
+          itemIndex: index,
+          busy: _busyProposals.contains(_proposalKey(set, index)),
+          enabled: widget.enabled && !_bulkBusy,
+          onConfirm: () => _decideProposal(set, index, confirm: true),
+          onReject: () => _decideProposal(set, index, confirm: false),
+          canUndo: _canUndoProposal(set, index),
+          onUndo: () => _undoProposal(set, index),
+          currentStatusLabel: statusLabel,
+        ),
+    ];
+  }
+
+  /// Dismiss all and Add all as tasks, for the band's header: every open
+  /// step, then every task the agent proposed, in the order they are listed.
+  Widget _bulkActions(
+    List<ProjectRecommendationEntity> pending,
+    List<(ChangeSetEntity, int)> proposedTasks,
+  ) {
+    List<Future<void> Function()> all({required bool add}) => [
+      for (final step in pending) () => add ? _addTask(step) : _dismiss(step),
+      for (final (set, index) in proposedTasks)
+        () => _decideProposal(set, index, confirm: add),
+    ];
     final messages = context.messages;
     final tokens = context.designTokens;
     final active = widget.enabled && !_bulkBusy;
@@ -488,7 +534,7 @@ class _ProjectRecommendationsPanelState
       children: [
         IntrinsicWidth(
           child: DesignSystemInlineAction(
-            onTap: active ? () => unawaited(_runBulk(pending, _dismiss)) : null,
+            onTap: active ? () => unawaited(_runBulk(all(add: false))) : null,
             semanticsLabel: messages.projectNextStepsDismissAll,
             label: messages.projectNextStepsDismissAll,
             leadingIcon: LottiIcons.close,
@@ -501,9 +547,7 @@ class _ProjectRecommendationsPanelState
           size: DesignSystemButtonSize.dense,
           tapTargetSize: MaterialTapTargetSize.padded,
           isLoading: _bulkBusy,
-          onPressed: active
-              ? () => unawaited(_runBulk(pending, _addTask))
-              : null,
+          onPressed: active ? () => unawaited(_runBulk(all(add: true))) : null,
         ),
       ],
     );
@@ -541,8 +585,23 @@ class _ProjectRecommendationsPanelState
     BuildContext context,
     ProjectNextStepsSnapshot snapshot,
     DateTime now,
-    List<ProjectRecommendationEntity> pending,
-  ) {
+    List<ProjectRecommendationEntity> pending, {
+    List<Widget> extraRows = const [],
+  }) {
+    // Proposed tasks close the list; under a run summary they keep a list of
+    // their own.
+    Widget withExtraRows(Widget head) => extraRows.isEmpty
+        ? head
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              head,
+              SizedBox(height: context.designTokens.spacing.step3),
+              _RowList(children: extraRows),
+            ],
+          );
+
     final tokens = context.designTokens;
     final messages = context.messages;
     final steps = snapshot.steps;
@@ -564,9 +623,8 @@ class _ProjectRecommendationsPanelState
     if (_collapsed && tally.pending > 0) _collapsed = false;
 
     if (steps.isEmpty) {
-      return ProjectNextStepsEmpty(
-        runCreatedAt: snapshot.runCreatedAt,
-        now: now,
+      return withExtraRows(
+        ProjectNextStepsEmpty(runCreatedAt: snapshot.runCreatedAt, now: now),
       );
     }
 
@@ -578,17 +636,19 @@ class _ProjectRecommendationsPanelState
         .toList();
 
     if (_collapsed || listed.isEmpty) {
-      return ProjectNextStepsSummary(
-        steps: steps,
-        runCreatedAt: snapshot.runCreatedAt,
-        now: now,
-        historyOpen: _historyOpen,
-        onToggleHistory: () => setState(() => _historyOpen = !_historyOpen),
-        onUndo: widget.enabled && !_bulkBusy
-            ? (step) => unawaited(_undo(step))
-            : null,
-        busyStepIds: _busySteps,
-        outcomeOf: _outcome,
+      return withExtraRows(
+        ProjectNextStepsSummary(
+          steps: steps,
+          runCreatedAt: snapshot.runCreatedAt,
+          now: now,
+          historyOpen: _historyOpen,
+          onToggleHistory: () => setState(() => _historyOpen = !_historyOpen),
+          onUndo: widget.enabled && !_bulkBusy
+              ? (step) => unawaited(_undo(step))
+              : null,
+          busyStepIds: _busySteps,
+          outcomeOf: _outcome,
+        ),
       );
     }
 
@@ -631,6 +691,7 @@ class _ProjectRecommendationsPanelState
                   );
                 },
               ),
+            ...extraRows,
           ],
         ),
         // On a phone the swipe is the quick way to decide, and nothing else

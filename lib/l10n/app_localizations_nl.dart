@@ -13033,6 +13033,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get projectManageTooltip => 'Projecten beheren';
 
   @override
+  String get projectNeedsYourOkTitle => 'Wacht op jouw akkoord';
+
+  @override
   String get projectNextStepAdded => 'Toegevoegd';
 
   @override
@@ -13180,6 +13183,15 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get projectPickerUpdateFailed =>
       'Het project van de taak kon niet worden gewijzigd. Controleer de categorie en privacy en probeer het opnieuw.';
+
+  @override
+  String get projectProposalApply => 'Toepassen';
+
+  @override
+  String get projectProposalKeep => 'Laten zoals het is';
+
+  @override
+  String get projectProposedTaskSubtitle => 'Taak die de agent wil aanmaken';
 
   @override
   String get projectRecommendationsTitle => 'Hierna';

@@ -4937,6 +4937,7 @@
     }
   },
   "projectManageTooltip": "Správa projektů",
+  "projectNeedsYourOkTitle": "Čeká na tvé schválení",
   "projectNextStepAdded": "Přidáno",
   "projectNextStepCreateFailed": "Úkol se nepodařilo vytvořit. Aktualizuj teď, aby se načetl aktuální seznam, nebo to zkus znovu.",
   "projectNextStepCreating": "Vytvářím úkol…",
@@ -5033,6 +5034,9 @@
   "projectPickerOpenProject": "Otevřít {project}",
   "projectPickerUnassigned": "Žádný projekt",
   "projectPickerUpdateFailed": "Projekt úkolu se nepodařilo změnit. Zkontroluj kategorii a soukromí a zkus to znovu.",
+  "projectProposalApply": "Použít",
+  "projectProposalKeep": "Ponechat",
+  "projectProposedTaskSubtitle": "Úkol, který chce agent vytvořit",
   "projectRecommendationsTitle": "Na řadě",
   "projectRecommendationUpdateError": "Doporučení se nepodařilo aktualizovat. Zkus to prosím znovu.",
   "projectsClearFilters": "Vymazat filtry",

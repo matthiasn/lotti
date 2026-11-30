@@ -8606,6 +8606,7 @@
     }
   },
   "projectManageTooltip": "Manage projects",
+  "projectNeedsYourOkTitle": "Needs your OK",
   "projectNextStepAdded": "Added",
   "projectNextStepCreateFailed": "Couldn't create the task. Update now to load the current list, or retry.",
   "projectNextStepCreating": "Creating task…",
@@ -8712,6 +8713,9 @@
   "@projectPickerUpdateFailed": {
     "description": "Error shown when a task-project assignment is rejected after the picker was opened."
   },
+  "projectProposalApply": "Apply",
+  "projectProposalKeep": "Keep as is",
+  "projectProposedTaskSubtitle": "Task the agent wants to create",
   "projectRecommendationsTitle": "Up next",
   "projectRecommendationUpdateError": "Couldn't update the recommendation. Please try again.",
   "projectsClearFilters": "Clear filters",

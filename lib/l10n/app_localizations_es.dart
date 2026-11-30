@@ -13179,6 +13179,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get projectManageTooltip => 'Gestionar proyectos';
 
   @override
+  String get projectNeedsYourOkTitle => 'Necesita tu visto bueno';
+
+  @override
   String get projectNextStepAdded => 'Añadido';
 
   @override
@@ -13326,6 +13329,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get projectPickerUpdateFailed =>
       'No se pudo cambiar el proyecto de la tarea. Comprueba la categoría y la privacidad e inténtalo de nuevo.';
+
+  @override
+  String get projectProposalApply => 'Aplicar';
+
+  @override
+  String get projectProposalKeep => 'Dejar como está';
+
+  @override
+  String get projectProposedTaskSubtitle => 'Tarea que el agente quiere crear';
 
   @override
   String get projectRecommendationsTitle => 'A continuación';

@@ -13252,6 +13252,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get projectManageTooltip => 'Gestionați proiectele';
 
   @override
+  String get projectNeedsYourOkTitle => 'Necesită aprobarea dumneavoastră';
+
+  @override
   String get projectNextStepAdded => 'Adăugat';
 
   @override
@@ -13403,6 +13406,16 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get projectPickerUpdateFailed =>
       'Proiectul sarcinii nu a putut fi schimbat. Verificați categoria și confidențialitatea, apoi încercați din nou.';
+
+  @override
+  String get projectProposalApply => 'Aplicați';
+
+  @override
+  String get projectProposalKeep => 'Păstrați așa';
+
+  @override
+  String get projectProposedTaskSubtitle =>
+      'Sarcină pe care agentul vrea să o creeze';
 
   @override
   String get projectRecommendationsTitle => 'Urmează';

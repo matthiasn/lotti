@@ -4930,6 +4930,7 @@
     }
   },
   "projectManageTooltip": "Gestionar proyectos",
+  "projectNeedsYourOkTitle": "Necesita tu visto bueno",
   "projectNextStepAdded": "Añadido",
   "projectNextStepCreateFailed": "No se pudo crear la tarea. Actualiza ahora para cargar la lista actual o vuelve a intentarlo.",
   "projectNextStepCreating": "Creando tarea…",
@@ -5026,6 +5027,9 @@
   "projectPickerOpenProject": "Abrir {project}",
   "projectPickerUnassigned": "Sin proyecto",
   "projectPickerUpdateFailed": "No se pudo cambiar el proyecto de la tarea. Comprueba la categoría y la privacidad e inténtalo de nuevo.",
+  "projectProposalApply": "Aplicar",
+  "projectProposalKeep": "Dejar como está",
+  "projectProposedTaskSubtitle": "Tarea que el agente quiere crear",
   "projectRecommendationsTitle": "A continuación",
   "projectRecommendationUpdateError": "No se pudo actualizar la recomendación. Inténtalo de nuevo.",
   "projectsClearFilters": "Borrar filtros",

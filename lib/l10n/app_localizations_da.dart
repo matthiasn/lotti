@@ -13000,6 +13000,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get projectManageTooltip => 'Styr projekter';
 
   @override
+  String get projectNeedsYourOkTitle => 'Kræver dit OK';
+
+  @override
   String get projectNextStepAdded => 'Tilføjet';
 
   @override
@@ -13147,6 +13150,15 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get projectPickerUpdateFailed =>
       'Opgavens projekt kunne ikke ændres. Kontrollér kategori og privatliv, og prøv igen.';
+
+  @override
+  String get projectProposalApply => 'Anvend';
+
+  @override
+  String get projectProposalKeep => 'Behold som det er';
+
+  @override
+  String get projectProposedTaskSubtitle => 'Opgave, som agenten vil oprette';
 
   @override
   String get projectRecommendationsTitle => 'Næste';

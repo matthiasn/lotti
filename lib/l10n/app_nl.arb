@@ -5490,6 +5490,7 @@
     }
   },
   "projectManageTooltip": "Projecten beheren",
+  "projectNeedsYourOkTitle": "Wacht op jouw akkoord",
   "projectNextStepAdded": "Toegevoegd",
   "projectNextStepCreateFailed": "De taak kon niet worden aangemaakt. Werk nu bij om de actuele lijst te laden, of probeer het opnieuw.",
   "projectNextStepCreating": "Taak wordt aangemaakt…",
@@ -5586,6 +5587,9 @@
   "projectPickerOpenProject": "{project} openen",
   "projectPickerUnassigned": "Geen project",
   "projectPickerUpdateFailed": "Het project van de taak kon niet worden gewijzigd. Controleer de categorie en privacy en probeer het opnieuw.",
+  "projectProposalApply": "Toepassen",
+  "projectProposalKeep": "Laten zoals het is",
+  "projectProposedTaskSubtitle": "Taak die de agent wil aanmaken",
   "projectRecommendationsTitle": "Hierna",
   "projectRecommendationUpdateError": "Ik kon de aanbeveling niet bijwerken.",
   "projectsClearFilters": "Filters wissen",

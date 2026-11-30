@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/features/agents/service/project_recommendation_service.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
@@ -17,7 +17,6 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
-import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/change_set_factories.dart';
 
@@ -63,8 +62,25 @@ void main() {
     step('s4', 'Stage the krill', position: 3),
     step('s5', 'Tag the pathfinders', position: 4),
   ];
+
+  /// A change to the project itself: it waits under "Needs your OK".
   final proposals = makeTestChangeSet(
     id: 'set-1',
+    agentId: 'agent-1',
+    taskId: projectId,
+    items: const [
+      ChangeItem(
+        toolName: 'update_project_status',
+        args: {'status': 'monitoring'},
+        humanSummary: 'Set status',
+      ),
+    ],
+  );
+  const statusSentence = 'Update project status to Monitoring';
+
+  /// A task the agent wants to create: it joins "Up next".
+  final taskProposals = makeTestChangeSet(
+    id: 'set-tasks',
     agentId: 'agent-1',
     taskId: projectId,
     items: const [
@@ -86,11 +102,13 @@ void main() {
     double width = 390,
     bool withoutSnapshot = false,
     bool legacyRun = false,
+    ProjectStatus? currentStatus,
   }) => makeTestableWidgetWithScaffold(
     SingleChildScrollView(
       child: ProjectRecommendationsPanel(
         projectId: projectId,
         enabled: enabled,
+        currentStatus: currentStatus,
         onOpenTask: onOpenTask,
         onTaskCreated: onTaskCreated,
       ),
@@ -126,6 +144,11 @@ void main() {
     await tester.pump();
     await tester.pump();
   }
+
+  DesignSystemButton applyButton(WidgetTester tester) =>
+      tester.widget<DesignSystemButton>(
+        find.widgetWithText(DesignSystemButton, 'Apply'),
+      );
 
   Future<void> settle(WidgetTester tester) async {
     await tester.pump();
@@ -176,8 +199,8 @@ void main() {
       findsNothing,
       reason: 'A stored addition is past its undo window.',
     );
-    expect(find.text('Proposed changes'), findsOneWidget);
-    expect(find.text('Create task: Pack fish'), findsOneWidget);
+    expect(find.text('Needs your OK'), findsOneWidget);
+    expect(find.text(statusSentence), findsOneWidget);
     expect(
       find.text('Add all as tasks'),
       findsNothing,
@@ -691,7 +714,7 @@ void main() {
     );
 
     await pumpSubject(tester, subject(items: const [], legacyRun: true));
-    expect(find.text('No open suggestions.'), findsOneWidget);
+    expect(find.textContaining('No open suggestions.'), findsOneWidget);
   });
 
   testWidgets('without a snapshot and without proposals nothing renders', (
@@ -700,13 +723,13 @@ void main() {
     await pumpSubject(tester, subject(withoutSnapshot: true));
     expect(find.byType(ProjectRecommendationsPanel), findsOneWidget);
     expect(find.text('Up next'), findsNothing);
-    expect(find.text('Proposed changes'), findsNothing);
+    expect(find.text('Needs your OK'), findsNothing);
 
     await pumpSubject(
       tester,
       subject(withoutSnapshot: true, sets: [proposals]),
     );
-    expect(find.text('Proposed changes'), findsOneWidget);
+    expect(find.text('Needs your OK'), findsOneWidget);
     expect(find.text('Up next'), findsNothing);
   });
 
@@ -720,13 +743,13 @@ void main() {
       await pumpSubject(tester, subject(items: const [], sets: [proposals]));
       final readsBefore = pendingReads;
 
-      await tester.tap(findMaterialTooltip('Confirm'));
+      await tester.tap(find.text('Apply'));
       await settle(tester);
 
       verify(() => proposalService.confirm(proposals, 0)).called(1);
       expect(find.text('Confirmed'), findsOneWidget);
-      expect(find.text('Create task: Pack fish'), findsOneWidget);
-      expect(findMaterialTooltip('Confirm'), findsNothing);
+      expect(find.text(statusSentence), findsOneWidget);
+      expect(find.text('Apply'), findsNothing);
       expect(
         pendingReads,
         greaterThan(readsBefore),
@@ -738,7 +761,7 @@ void main() {
         () => proposalService.reject(any(), any()),
       ).thenAnswer((_) async => true);
       await pumpSubject(tester, subject(items: const [], sets: [proposals]));
-      await tester.tap(findMaterialTooltip('Reject'));
+      await tester.tap(find.text('Keep as is'));
       await settle(tester);
       verify(() => proposalService.reject(proposals, 0)).called(1);
       expect(find.text('Dismissed'), findsOneWidget);
@@ -756,7 +779,7 @@ void main() {
     );
     await pumpSubject(tester, subject(items: const [], sets: [proposals]));
 
-    await tester.tap(findMaterialTooltip('Confirm'));
+    await tester.tap(find.text('Apply'));
     await settle(tester);
     expect(find.text('Confirmed'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
@@ -767,14 +790,14 @@ void main() {
     verify(() => proposalService.undo(any(), 0)).called(1);
     expect(find.text('Confirmed'), findsNothing);
     expect(
-      findMaterialTooltip('Confirm'),
+      find.text('Apply'),
       findsOneWidget,
       reason: 'The proposal is pending again.',
     );
     expect(pendingReads, greaterThan(readsBefore));
 
     // The window closes on its own.
-    await tester.tap(findMaterialTooltip('Confirm'));
+    await tester.tap(find.text('Apply'));
     await settle(tester);
     expect(find.text('Undo'), findsOneWidget);
     await tester.pump(ProjectRecommendationsPanel.undoWindow);
@@ -793,7 +816,7 @@ void main() {
       (_) async => false,
     );
     await pumpSubject(tester, subject(items: const [], sets: [proposals]));
-    await tester.tap(findMaterialTooltip('Confirm'));
+    await tester.tap(find.text('Apply'));
     await settle(tester);
 
     await tester.tap(find.text('Undo'));
@@ -804,7 +827,7 @@ void main() {
 
     when(() => proposalService.canUndo(any(), any())).thenReturn(false);
     await pumpSubject(tester, subject(items: const [], sets: [proposals]));
-    await tester.tap(findMaterialTooltip('Confirm'));
+    await tester.tap(find.text('Apply'));
     await settle(tester);
     expect(find.text('Confirmed'), findsOneWidget);
     expect(
@@ -824,7 +847,7 @@ void main() {
       () => proposalService.undo(any(), any()),
     ).thenThrow(StateError('offline'));
     await pumpSubject(tester, subject(items: const [], sets: [proposals]));
-    await tester.tap(findMaterialTooltip('Confirm'));
+    await tester.tap(find.text('Apply'));
     await settle(tester);
 
     await tester.tap(find.text('Undo'));
@@ -841,10 +864,10 @@ void main() {
     );
     await pumpSubject(tester, subject(items: const [], sets: [proposals]));
 
-    await tester.tap(findMaterialTooltip('Confirm'));
+    await tester.tap(find.text('Apply'));
     await settle(tester);
 
-    expect(findMaterialTooltip('Confirm'), findsOneWidget);
+    expect(find.text('Apply'), findsOneWidget);
     expect(find.text(updateError), findsOneWidget);
   });
 
@@ -879,11 +902,11 @@ void main() {
       reason: 'Nothing is undoable while disabled.',
     );
     expect(
-      tester.widget<RowActions>(find.byType(RowActions)).enabled,
-      isFalse,
-      reason: 'The proposal rail is inert, not a no-op.',
+      find.text('Keep as is'),
+      findsOneWidget,
+      reason: 'The proposal actions stay visible, inert rather than gone.',
     );
-    await tester.tap(findMaterialTooltip('Confirm'));
+    await tester.tap(find.text('Apply'));
     await tester.pump();
     verifyNever(() => proposalService.confirm(any(), any()));
   });
@@ -913,10 +936,7 @@ void main() {
       find.byType(DesignSystemButton),
     );
     expect(buttons.map((b) => b.onPressed), everyElement(isNull));
-    expect(
-      tester.widget<RowActions>(find.byType(RowActions)).enabled,
-      isFalse,
-    );
+    expect(applyButton(tester).onPressed, isNull);
 
     first.complete(
       const ToolExecutionResult(
@@ -928,10 +948,7 @@ void main() {
     await settle(tester);
     await settle(tester);
     expect(find.text('Added'), findsNWidgets(2));
-    expect(
-      tester.widget<RowActions>(find.byType(RowActions)).enabled,
-      isTrue,
-    );
+    expect(applyButton(tester).onPressed, isNotNull);
   });
 
   testWidgets('a consumed creation failure shows its message without Retry', (
@@ -1012,8 +1029,8 @@ void main() {
     );
     await pumpSubject(tester, subject(items: const [], sets: [mixed]));
 
-    expect(find.text('Create task: Still open'), findsOneWidget);
-    expect(find.text('Create task: Old decision'), findsNothing);
+    expect(find.text('Still open'), findsOneWidget);
+    expect(find.text('Old decision'), findsNothing);
     expect(find.text('1 pending'), findsOneWidget);
   });
 
@@ -1034,10 +1051,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Retry'), findsOneWidget);
 
-    await tester.tap(findMaterialTooltip('Confirm'));
+    await tester.tap(find.text('Apply'));
     await settle(tester);
     expect(tester.takeException(), isNull);
-    expect(findMaterialTooltip('Confirm'), findsOneWidget);
+    expect(find.text('Apply'), findsOneWidget);
     expect(find.text(updateError), findsOneWidget);
   });
 
@@ -1156,5 +1173,172 @@ void main() {
         );
       });
     }
+  });
+
+  group('proposed tasks and changes', () {
+    void stubDecisions() {
+      when(() => proposalService.confirm(any(), any())).thenAnswer(
+        (_) async => const ToolExecutionResult(success: true, output: ''),
+      );
+      when(
+        () => proposalService.reject(any(), any()),
+      ).thenAnswer((_) async => true);
+    }
+
+    testWidgets('a proposed task joins Up next with the step grammar', (
+      tester,
+    ) async {
+      stubDecisions();
+      await pumpSubject(
+        tester,
+        subject(width: 1000, items: steps.sublist(0, 1), sets: [taskProposals]),
+      );
+
+      expect(find.text('Needs your OK'), findsNothing);
+      expect(find.text('2 pending'), findsOneWidget);
+      final task = tester.getRect(find.text('Pack fish'));
+      expect(
+        task.top,
+        greaterThan(tester.getRect(find.text('Confirm the escort')).bottom),
+        reason: 'Proposed tasks close the list of steps.',
+      );
+      expect(find.text('Task the agent wants to create'), findsOneWidget);
+      // One divider between the step and the proposed task: one list.
+      expect(find.byType(Divider), findsOneWidget);
+
+      await tester.tap(find.text('Add task').last);
+      await settle(tester);
+      verify(() => proposalService.confirm(taskProposals, 0)).called(1);
+    });
+
+    testWidgets('dismissing a proposed task rejects it', (tester) async {
+      stubDecisions();
+      await pumpSubject(
+        tester,
+        subject(width: 1000, items: const [], sets: [taskProposals]),
+      );
+
+      await tester.tap(find.text('Dismiss'));
+      await settle(tester);
+      verify(() => proposalService.reject(taskProposals, 0)).called(1);
+    });
+
+    testWidgets('without a snapshot a proposed task still opens Up next', (
+      tester,
+    ) async {
+      await pumpSubject(
+        tester,
+        subject(withoutSnapshot: true, sets: [taskProposals]),
+      );
+
+      expect(find.text('Up next'), findsOneWidget);
+      expect(find.text('Pack fish'), findsOneWidget);
+      expect(find.text('1 pending'), findsOneWidget);
+    });
+
+    testWidgets('under an empty run a proposed task keeps a list of its own', (
+      tester,
+    ) async {
+      await pumpSubject(
+        tester,
+        subject(items: const [], sets: [taskProposals]),
+      );
+
+      final empty = tester.getRect(find.textContaining('No open suggestions.'));
+      expect(
+        tester.getRect(find.text('Pack fish')).top,
+        greaterThan(empty.bottom),
+      );
+    });
+
+    testWidgets('under a decided run a proposed task keeps a list of its own', (
+      tester,
+    ) async {
+      await pumpSubject(
+        tester,
+        subject(
+          items: [
+            step(
+              's1',
+              'Confirm the escort',
+              status: ProjectRecommendationStatus.resolved,
+              createdTaskId: 'task-1',
+            ),
+          ],
+          sets: [taskProposals],
+        ),
+      );
+
+      expect(find.text('Confirm the escort'), findsNothing);
+      expect(find.text('Pack fish'), findsOneWidget);
+      expect(find.text('1 pending'), findsOneWidget);
+    });
+
+    for (final add in [true, false]) {
+      testWidgets(
+        '${add ? 'Add all' : 'Dismiss all'} reaches the proposed tasks '
+        'after the steps',
+        (tester) async {
+          stubDecisions();
+          when(() => service.createTask('s1')).thenAnswer(
+            (_) async => const ToolExecutionResult(
+              success: true,
+              output: '',
+              mutatedEntityId: 'task-1',
+            ),
+          );
+          when(
+            () => service.dismissRecommendation('s1'),
+          ).thenAnswer((_) async => true);
+          await pumpSubject(
+            tester,
+            subject(
+              width: 1000,
+              items: steps.sublist(0, 1),
+              sets: [taskProposals],
+            ),
+          );
+
+          await tester.tap(
+            find.text(add ? 'Add all as tasks' : 'Dismiss all'),
+          );
+          await settle(tester);
+          await settle(tester);
+
+          if (add) {
+            verifyInOrder([
+              () => service.createTask('s1'),
+              () => proposalService.confirm(taskProposals, 0),
+            ]);
+          } else {
+            verifyInOrder([
+              () => service.dismissRecommendation('s1'),
+              () => proposalService.reject(taskProposals, 0),
+            ]);
+          }
+        },
+      );
+    }
+
+    testWidgets('a status change reads before and after when the current '
+        'status is known', (tester) async {
+      await pumpSubject(
+        tester,
+        subject(
+          items: const [],
+          sets: [proposals],
+          currentStatus: ProjectStatus.active(
+            id: 'status-1',
+            createdAt: now,
+            utcOffset: 0,
+          ),
+        ),
+      );
+
+      expect(find.text('Needs your OK'), findsOneWidget);
+      expect(find.text('Active'), findsOneWidget);
+      expect(find.text('Monitoring'), findsOneWidget);
+      expect(find.text(statusSentence), findsNothing);
+    });
   });
 }
