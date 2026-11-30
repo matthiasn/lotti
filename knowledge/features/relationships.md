@@ -1261,7 +1261,7 @@ Four decisions keep multi-device runs convergent (ADR 0059 Decision 2):
   `utcOffset`; `.toUtc()` parses the components in the reader's zone and is
   never used on one. Its *calendar day* is the day the components name
   (`relationshipCalendarDay`), and its *instant* is the components rebuilt
-  through the stored offset (`relationshipStoredInstant`). The due day is
+  through the stored offset (`storedInstant` in `lib/utils/stored_instant.dart`). The due day is
   the newest check-in's calendar day plus `cadenceDays`, counted on day
   keys (`relationshipDueDay`) rather than by adding hours, so DST moves
   nothing; the register's `referenceAt` and `lastCheckInAt` are stored
@@ -1329,7 +1329,7 @@ than the instant — journal times are stored as wall-clock values without an
 offset, so a peer in another zone reads the same components as a different
 instant, and only the components give every device the identical record
 (`lastEvidenceKey`). The deadlines, by contrast, are instants:
-`relationshipStoredInstant` rebuilds each one from the stored components and
+`storedInstant` rebuilds each one from the stored components and
 the entry's own `utcOffset`, so every device schedules the same moment. A
 refresh armed for a change that has since been overtaken stands down before
 inference (`relationshipRefreshSuperseded`), even while the cadence is due;

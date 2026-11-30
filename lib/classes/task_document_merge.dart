@@ -3,6 +3,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/notification_merge.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/utils/stored_instant.dart';
 
 /// The ref a document stores to show a version.
 extension TaskDocumentVersionEntryRef on TaskDocumentVersionEntry {
@@ -41,8 +42,8 @@ int compareTaskDocumentVersionRefs(
 /// - The document shows the newer of the two current versions
 ///   ([compareTaskDocumentVersionRefs]). The other version keeps its own
 ///   row, so nothing is lost: it stays in the document's history.
-/// - The title, and the rest of the row, come from the later edit by
-///   `meta.updatedAt`, ties broken by [concurrentContentKey] — never by the
+/// - The title, and the rest of the row, come from the later edit by the
+///   instant `meta.updatedAt` names ([storedInstant]), ties broken by [concurrentContentKey] — never by the
 ///   clock, which the merge itself joins.
 /// - A deletion on either side survives, at the earlier time: deleting is
 ///   the user's explicit act, and the versions remain as rows.
@@ -103,10 +104,16 @@ TaskDocumentVersionEntry mergeConcurrentTaskDocumentVersionRows(
 }
 
 T _laterEdit<T extends JournalEntity>(T a, T b, String Function(T) key) {
-  final byTime = a.meta.updatedAt.compareTo(b.meta.updatedAt);
+  final byTime = _editInstant(a).compareTo(_editInstant(b));
   if (byTime != 0) return byTime > 0 ? a : b;
   return key(a).compareTo(key(b)) >= 0 ? a : b;
 }
+
+/// When [e] was last edited, as one instant on every device: the stored
+/// components read with their own offset ([storedInstant]), so an edit in a
+/// zone behind still ranks after what it edits.
+DateTime _editInstant(JournalEntity e) =>
+    storedInstant(e.meta.updatedAt, e.meta.utcOffset);
 
 /// Leaves out what [mergeConcurrentTaskDocumentVersions] joins separately.
 String _documentContentKey(TaskDocumentEntry e) => concurrentContentKey(

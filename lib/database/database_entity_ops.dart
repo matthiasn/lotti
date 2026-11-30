@@ -260,7 +260,8 @@ mixin _JournalDbEntityOps
   }
 
   /// Two concurrent deletions of one entry, merged the same way on every
-  /// device: the fields of the later one by `meta.updatedAt`, ties broken by
+  /// device: the fields of the later one by the instant `meta.updatedAt` names
+  /// (`storedInstant`), ties broken by
   /// [concurrentContentKey], under the join of both clocks, so the row
   /// covers both deletions and every device holds it.
   ///
@@ -277,7 +278,10 @@ mixin _JournalDbEntityOps
   ) {
     String key(JournalEntity e) =>
         concurrentContentKey(e, metaFields: const {'vectorClock'});
-    final byTime = incoming.meta.updatedAt.compareTo(stored.meta.updatedAt);
+    final byTime = storedInstant(
+      incoming.meta.updatedAt,
+      incoming.meta.utcOffset,
+    ).compareTo(storedInstant(stored.meta.updatedAt, stored.meta.utcOffset));
     final incomingWins = byTime != 0
         ? byTime > 0
         : key(incoming).compareTo(key(stored)) > 0;

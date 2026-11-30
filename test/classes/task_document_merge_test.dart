@@ -151,6 +151,54 @@ void main() {
     );
 
     test(
+      'the later edit is the later instant, not the later-looking clock '
+      'face: an edit from a zone ahead names an earlier moment',
+      () {
+        // As a row reads back: the writer's clock face, without a zone,
+        // beside the writer's offset.
+        TaskDocumentEntry inZone(TaskDocumentEntry e, int offsetMinutes) {
+          final t = e.meta.updatedAt;
+          return e.copyWith(
+            meta: e.meta.copyWith(
+              updatedAt: DateTime(
+                t.year,
+                t.month,
+                t.day,
+                t.hour,
+                t.minute,
+                t.second,
+              ),
+              utcOffset: offsetMinutes,
+            ),
+          );
+        }
+
+        // 10 s on a clock three hours ahead is before 5 s here.
+        final fromEast = inZone(
+          taskDocumentEntry(clock: {'a': 2}, title: 'East', editedSecond: 10),
+          180,
+        );
+        final here = inZone(
+          taskDocumentEntry(
+            clock: {'a': 1, 'b': 1},
+            title: 'Here',
+            editedSecond: 5,
+          ),
+          0,
+        );
+
+        expect(
+          mergeConcurrentTaskDocumentVersions(fromEast, here).data.title,
+          'Here',
+        );
+        expect(
+          mergeConcurrentTaskDocumentVersions(here, fromEast).data.title,
+          'Here',
+        );
+      },
+    );
+
+    test(
       'three concurrent versions reach the same row whichever arrives last, '
       'though the joined clock would order the tie differently',
       () {

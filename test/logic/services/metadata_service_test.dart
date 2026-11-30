@@ -354,27 +354,46 @@ void main() {
         expect(updated.id, equals(originalMetadata.id));
       });
 
-      test(
-        'stamps just after the previous updatedAt when this clock is behind '
-        'the device that wrote it, so an edit is never older than what it '
-        'edits',
-        () async {
-          // Written by a peer whose clock runs ten minutes ahead.
+      group('an edit is stamped after what it edits', () {
+        final now = DateTime(2024, 1, 15, 12);
+        final offset = now.timeZoneOffset.inMinutes;
+
+        Future<Metadata> editAt(Metadata previous) => withClock(
+          Clock.fixed(now),
+          () => metadataService.updateMetadata(previous),
+        );
+
+        test('just after the previous stamp, when this clock is behind the '
+            'device that wrote it', () async {
+          // Written by a peer in this zone whose clock runs ten minutes ahead.
           final ahead = originalMetadata.copyWith(
             updatedAt: DateTime(2024, 1, 15, 12, 10),
+            utcOffset: offset,
           );
 
-          final updated = await withClock(
-            Clock.fixed(DateTime(2024, 1, 15, 12)),
-            () => metadataService.updateMetadata(ahead),
-          );
+          final updated = await editAt(ahead);
 
           expect(
-            updated.updatedAt,
-            ahead.updatedAt.add(const Duration(microseconds: 1)),
+            updated.updatedAt.isAtSameMomentAs(
+              ahead.updatedAt.add(const Duration(microseconds: 1)),
+            ),
+            isTrue,
           );
-        },
-      );
+        });
+
+        test('at now, when the previous stamp only looks later: written in a '
+            'zone ahead, its components name an earlier instant', () async {
+          // 14:00 on a clock three hours ahead is 11:00 here.
+          final fromEast = originalMetadata.copyWith(
+            updatedAt: DateTime(2024, 1, 15, 14),
+            utcOffset: offset + 180,
+          );
+
+          final updated = await editAt(fromEast);
+
+          expect(updated.updatedAt, now);
+        });
+      });
 
       test('preserves original createdAt', () async {
         final updated = await metadataService.updateMetadata(originalMetadata);

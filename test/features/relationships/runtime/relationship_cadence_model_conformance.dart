@@ -265,7 +265,7 @@ class _CadenceDevice {
     String? newest;
     DateTime? newestAt;
     for (final entry in heldCheckIns) {
-      final at = relationshipStoredInstant(entry.meta.dateFrom, 0);
+      final at = storedInstant(entry.meta.dateFrom, 0);
       if (newestAt == null || at.isAfter(newestAt)) {
         newest = entry.id;
         newestAt = at;

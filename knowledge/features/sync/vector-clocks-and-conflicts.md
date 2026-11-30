@@ -196,8 +196,14 @@ clock, but settle concurrent versions last-writer-wins under the join of both
 clocks rather than as conflicts — see [definition clocks](definition-clocks.md).
 
 **An update is stamped after what it updates.** `updateMetadata` writes
-`updatedAt` as now, or one microsecond after the previous `updatedAt` when
-this device's clock is behind the device that wrote it. The journal mixes
+`updatedAt` as now, or one microsecond after the instant the previous
+`updatedAt` names when this device's clock is behind the device that wrote
+it. Instants, not clock faces: a stored stamp is the writer's wall-clock
+components beside its `utcOffset` (`storedInstant`, ADR 0114), and the merges
+compare the same instants. Compared as clock faces, an edit after a peer in a
+zone ahead was stamped hours late, which `RelationshipCadence.tla`'s
+conformance test caught, and an edit from a zone behind ranked below what it
+edited. The journal mixes
 two orders on receive — dominance on the clocks, then a merge key that starts
 with `updatedAt` for a concurrent pair — and they agree only when a successor
 never ranks below its predecessor in the key. A successor stamped earlier

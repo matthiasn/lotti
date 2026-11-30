@@ -12,7 +12,9 @@ mixes two orders: causality, on the clocks, and the merge key.
 when every field of a successor is at least its predecessor's in the merge's
 own order (`Succeeds`). For the key that means an edit is stamped after what
 it edits, which `MetadataService.updateMetadata` guarantees by stamping just
-after the previous `updatedAt` when this device's clock is behind.
+after the previous `updatedAt` when this device's clock is behind. Time here
+is the instant a stamp names (`storedInstant`: its components with its
+`utcOffset`), which is what the merges and the clamp both compare.
 `unstampedSuccessor_diverges` shows the result failing without that.
 -/
 

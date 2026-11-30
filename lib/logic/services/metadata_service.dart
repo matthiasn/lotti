@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
 import 'package:lotti/services/vector_clock_service.dart';
+import 'package:lotti/utils/stored_instant.dart';
 import 'package:lotti/utils/timezone.dart';
 import 'package:uuid/uuid.dart';
 
@@ -93,8 +94,8 @@ class MetadataService {
   ///
   /// Always increments the vector clock based on the previous clock.
   /// The `updatedAt` timestamp is set to the current time — or just after
-  /// the previous `updatedAt`, when this device's clock is behind the one
-  /// that wrote it. An edit must be later than what it edits: the merges of
+  /// the instant the previous `updatedAt` names ([storedInstant]), when this
+  /// device's clock is behind the one that wrote it. An edit must be later than what it edits: the merges of
   /// concurrent versions keep the later edit, and a successor stamped
   /// before its predecessor let three devices keep different rows
   /// (`specs/lean/README.md`). `utcOffset`
@@ -102,7 +103,7 @@ class MetadataService {
   /// it, as it does at creation. Kept from creation, a check-in touched from
   /// another zone carried a new `updatedAt` beside the old offset, and every
   /// device read the touch as an instant hours off — before the briefing it
-  /// should have made stale (`relationshipStoredInstant`, ADR 0114). A
+  /// should have made stale (`storedInstant`, ADR 0114). A
   /// `dateFrom`'s own instant was never recoverable from the offset: a
   /// backdated entry carries the offset of the day it was saved, not of the
   /// day it names, which is why the cadence reads `dateFrom` by its
@@ -121,10 +122,15 @@ class MetadataService {
     bool clearLabelIds = false,
   }) async {
     final now = clock.now();
+    // The instant the previous stamp names, not its components: a peer in a
+    // zone ahead writes later-looking components for an earlier instant.
+    final previous = storedInstant(metadata.updatedAt, metadata.utcOffset);
     return metadata.copyWith(
-      updatedAt: now.isAfter(metadata.updatedAt)
+      updatedAt: now.isAfter(previous)
           ? now
-          : metadata.updatedAt.add(const Duration(microseconds: 1)),
+          : now.add(
+              previous.difference(now) + const Duration(microseconds: 1),
+            ),
       utcOffset: now.timeZoneOffset.inMinutes,
       timezone: await getLocalTimezone(clock: clock.now),
       vectorClock: await _vectorClockService.getNextVectorClock(

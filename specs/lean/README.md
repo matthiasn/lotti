@@ -72,9 +72,11 @@ merged. That mixes causality with the merge key.
 | `receive_converges` | and every device converges on the receive path, in any order |
 | `unstampedSuccessor_diverges` | a successor stamped before what it edits breaks it: one device keeps the predecessor's row, another a third version |
 
-`Succeeds` is the obligation on the write path. The key starts with
-`updatedAt`, so `MetadataService.updateMetadata` stamps an edit after what it
-edits even when this device's clock is behind. A pull request's key starts
+`Succeeds` is the obligation on the write path. The key starts with the
+instant `updatedAt` names (`storedInstant`, its components with its
+`utcOffset`), so `MetadataService.updateMetadata` stamps an edit after that
+instant even when this device's clock is behind. A first draft compared clock
+faces instead; `RelationshipCadence.tla`'s conformance test failed on it. A pull request's key starts
 with the server's observation time instead, which only grows (`GuardNewer` in
 `PullRequestSnapshot.tla`).
 

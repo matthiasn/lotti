@@ -15,6 +15,7 @@ import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/relationships/model/relationship_calendar.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
 import 'package:lotti/features/relationships/runtime/relationship_agent_phase_a.dart';
+import 'package:lotti/utils/stored_instant.dart';
 
 /// How many recent check-ins feed the FACTS block (ADR 0040 Decision 4:
 /// bounded context keeps briefings explainable and token budgets fixed).
@@ -458,7 +459,7 @@ class RelationshipFactsRenderer {
     // meeting written on a device in another zone is ahead or behind by the
     // same instant on every device.
     DateTime startOf(JournalEvent e) =>
-        relationshipStoredInstant(e.meta.dateFrom, e.meta.utcOffset);
+        storedInstant(e.meta.dateFrom, e.meta.utcOffset);
     final from = now.toUtc();
     final horizon = from.add(
       const Duration(days: relationshipUpcomingMeetingDays),
