@@ -1,22 +1,23 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
-import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
-import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
+import 'package:lotti/features/documents/ui/task_document_restore.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/relative_age_label.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/markdown/markdown_title.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sticky_action_bar_clearance.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keys the tests find the history's controls by.
@@ -26,51 +27,220 @@ abstract final class TaskDocumentHistoryKeys {
   static const review = Key('task-document-version-review');
   static const current = Key('task-document-version-current');
   static const back = Key('task-document-history-back');
-  static const openVersion = Key('task-document-history-open-version');
+  static Key agentMark(String versionId) =>
+      Key('task-document-version-agent-$versionId');
 }
 
 /// Opens the history of the document [key] names: every version, newest
 /// first, the current one marked. Opening one shows its text in the same
-/// sheet, and an older one can be restored from there.
+/// sheet, with what can be done with it — Restore, Review changes — pinned
+/// in the sheet's action bar, in reach however long the version runs.
 Future<void> showTaskDocumentHistory(
   BuildContext context,
   TaskDocumentKey key,
-) => ModalUtils.showSinglePageModal<void>(
-  context: context,
-  title: context.messages.taskDocumentsHistory,
-  builder: (_) => TaskDocumentHistory(documentKey: key),
-);
+) {
+  // Shared by the sheet's content and its action bar, which Wolt builds
+  // apart. Not disposed: both keep building through the exit animation,
+  // after the route's future has completed.
+  final open = ValueNotifier<String?>(null);
+  final clearance = StickyActionBarClearance();
+  return ModalUtils.showSinglePageModal<void>(
+    context: context,
+    title: context.messages.taskDocumentsHistory,
+    // Back to the list, in the sheet's own bar opposite its close — there
+    // only while a version is open.
+    leadingNavBarWidget: ValueListenableBuilder<String?>(
+      valueListenable: open,
+      builder: (context, openId, _) => openId == null
+          ? const SizedBox.shrink()
+          : KeyedSubtree(
+              key: TaskDocumentHistoryKeys.back,
+              child: ModalUtils.navBarButton(
+                context: context,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                icon: LottiIcons.back,
+                onPressed: () => open.value = null,
+              ),
+            ),
+    ),
+    stickyActionBar: clearance.bar(
+      TaskDocumentVersionActions(documentKey: key, open: open),
+    ),
+    builder: (_) => clearance.content(
+      TaskDocumentHistory(documentKey: key, open: open),
+    ),
+  );
+}
 
 /// The versions of a document, and — once one is opened — that version's
 /// text, both in the one History sheet: opening a row replaces the list
-/// with the version ([TaskDocumentVersionView]) under a line that names it
-/// and leads back to the list, so nothing is stacked over the sheet and
-/// every way out of a version is one step.
+/// with the version under the line that names it
+/// ([TaskDocumentVersionLine]), on one edge with its text, so nothing is
+/// stacked over the sheet. The way back to the list is in the sheet's own
+/// bar, and the system's back takes it too.
 ///
 /// The list is newest first: each version's number, who wrote it and how
-/// long ago, the one the document shows marked as current. It follows the
-/// document, so a restore — or a version that lands by sync — joins it at
-/// the top without a reload, and a version that goes away while open gives
-/// its place back to the list.
-class TaskDocumentHistory extends ConsumerStatefulWidget {
-  const TaskDocumentHistory({required this.documentKey, super.key});
+/// long ago, the agent's under its spark, the one the document shows marked
+/// as current. It follows the document, so a restore — or a version that
+/// lands by sync — joins it at the top without a reload, and a version that
+/// goes away while open gives its place back to the list.
+///
+/// [open] holds the id of the version on show, null while the list is; the
+/// sheet's action bar ([TaskDocumentVersionActions]) reads the same one.
+class TaskDocumentHistory extends ConsumerWidget {
+  const TaskDocumentHistory({
+    required this.documentKey,
+    required this.open,
+    super.key,
+  });
+
+  final TaskDocumentKey documentKey;
+  final ValueNotifier<String?> open;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final messages = context.messages;
+    final tokens = context.designTokens;
+    final versions =
+        ref.watch(taskDocumentVersionsProvider(documentKey)).value ?? const [];
+    final document = ref.watch(taskDocumentProvider(documentKey));
+    final currentId = document?.data.current?.id;
+    final now = clock.now();
+
+    return ValueListenableBuilder<String?>(
+      valueListenable: open,
+      builder: (context, openId, _) {
+        final shown = versions
+            .where((version) => version.id == openId)
+            .firstOrNull;
+        if (shown == null && openId != null) {
+          // The open version went away: the list is back, so nothing is
+          // open any more — for the sheet's bar and its actions too.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (open.value == openId) open.value = null;
+          });
+        }
+        if (shown != null) {
+          // Back — the system's, the swipe — steps to the list, as the
+          // sheet's own back does, instead of closing the sheet.
+          return PopScope<void>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) open.value = null;
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The version's name and its text on one edge.
+                TaskDocumentVersionLine(version: shown),
+                SizedBox(height: tokens.spacing.step4),
+                AgentMarkdownView(
+                  withoutRepeatedTitle(
+                    shown.data.markdown,
+                    document?.data.title,
+                  ),
+                  style: tokens.typography.styles.body.bodyMedium.copyWith(
+                    color: tokens.colors.text.highEmphasis,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final version in versions)
+              DesignSystemListItem(
+                key: TaskDocumentHistoryKeys.row(version.id),
+                // A first version that is also the current one opens onto
+                // nothing the page does not already show.
+                onTap: _opens(version, currentId)
+                    ? () => open.value = version.id
+                    : null,
+                borderRadius: BorderRadius.circular(tokens.radii.m),
+                // The agent's versions under its spark; the user's keep the
+                // same column, so every title starts on one edge.
+                leading: SizedBox(
+                  width: IconSizes.s,
+                  child: version.data.author == TaskDocumentAuthor.agent
+                      ? Icon(
+                          LottiIcons.aiSpark,
+                          key: TaskDocumentHistoryKeys.agentMark(version.id),
+                          size: IconSizes.s,
+                          color: tokens.colors.aiCard.accent,
+                        )
+                      : null,
+                ),
+                // Which and when lead; who wrote it is the line under them.
+                title:
+                    '${messages.taskDocumentsVersion(version.data.number)} · '
+                    '${relativeAgeOrDateLabel(messages, at: version.meta.createdAt, now: now)}',
+                // Both wrap rather than lose the date beside a pill.
+                titleMaxLines: 2,
+                subtitle: taskDocumentAuthorship(messages, version),
+                subtitleEmphasis: tokens.colors.text.mediumEmphasis,
+                subtitleMaxLines: 2,
+                size: DesignSystemListItemSize.small,
+                // The version on show is marked, not just named in the title.
+                trailing: version.id == currentId
+                    ? DsPill(
+                        key: TaskDocumentHistoryKeys.current,
+                        variant: DsPillVariant.outline,
+                        shape: DsPillShape.tag,
+                        color: tokens.colors.text.mediumEmphasis,
+                        label: messages.taskDocumentsCurrent,
+                      )
+                    : null,
+                // Last on every row that opens, so the chevrons line up.
+                trailingExtra: _opens(version, currentId)
+                    ? Icon(
+                        LottiIcons.chevronRight,
+                        size: IconSizes.m,
+                        color: tokens.colors.text.mediumEmphasis,
+                      )
+                    : null,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Whether opening [version] offers anything: a version to restore, or one
+/// written over another to compare. Only a first version that is still the
+/// current one has neither.
+bool _opens(TaskDocumentVersionEntry version, String? currentId) =>
+    version.id != currentId || version.data.baseVersionId != null;
+
+/// What can be done with the version open in History, pinned in the sheet's
+/// action bar: for an older one "Restore v1" — the bar's filled button —
+/// which writes its text as the next version over the one the document
+/// shows
+/// ([restoreTaskDocumentVersion]); and for a version written over another
+/// "Review changes", which lays the two side by side on the document page
+/// ([documentReviewOpenProvider]). Both close the sheet, onto the page.
+///
+/// Nothing while the list is on show, or for a first version that is also
+/// the current one: there is nothing to restore or compare.
+class TaskDocumentVersionActions extends ConsumerWidget {
+  const TaskDocumentVersionActions({
+    required this.documentKey,
+    required this.open,
+    super.key,
+  });
 
   final TaskDocumentKey documentKey;
 
-  @override
-  ConsumerState<TaskDocumentHistory> createState() =>
-      _TaskDocumentHistoryState();
-}
-
-class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
-  /// The version on show in place of the list; null while the list is.
-  String? _openId;
+  /// The id of the version on show; see [TaskDocumentHistory.open].
+  final ValueNotifier<String?> open;
 
   @override
-  Widget build(BuildContext context) {
-    final documentKey = widget.documentKey;
-    final messages = context.messages;
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
+    final messages = context.messages;
     final versions =
         ref.watch(taskDocumentVersionsProvider(documentKey)).value ?? const [];
     final currentId = ref
@@ -78,193 +248,68 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
         ?.data
         .current
         ?.id;
-    final now = clock.now();
-    final open = versions.where((version) => version.id == _openId).firstOrNull;
 
-    if (open != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              DesignSystemIconAction(
-                key: TaskDocumentHistoryKeys.back,
-                icon: LottiIcons.back,
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => setState(() => _openId = null),
-              ),
-              SizedBox(width: tokens.spacing.step2),
-              Expanded(
-                child: Text(
-                  taskDocumentVersionLine(messages, open, now: now),
-                  key: TaskDocumentHistoryKeys.openVersion,
-                  style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-                    color: tokens.colors.text.highEmphasis,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: tokens.spacing.step3),
-          Padding(
-            // On the list rows' text edge, so list and version share one.
-            padding: EdgeInsets.symmetric(
-              horizontal: DesignSystemListItem.contentInset(
-                tokens,
-                DesignSystemListItemSize.small,
-              ),
-            ),
-            child: TaskDocumentVersionView(
-              documentKey: documentKey,
-              version: open,
-              isCurrent: open.id == currentId,
-            ),
-          ),
-        ],
-      );
-    }
+    return ValueListenableBuilder<String?>(
+      valueListenable: open,
+      builder: (context, openId, _) {
+        final version = versions
+            .where((version) => version.id == openId)
+            .firstOrNull;
+        if (version == null) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final version in versions)
-          DesignSystemListItem(
-            key: TaskDocumentHistoryKeys.row(version.id),
-            onTap: () => setState(() => _openId = version.id),
-            borderRadius: BorderRadius.circular(tokens.radii.m),
-            // Which and when lead; who wrote it is the line under them.
-            title:
-                '${messages.taskDocumentsVersion(version.data.number)} · '
-                '${relativeAgeOrDateLabel(messages, at: version.meta.createdAt, now: now)}',
-            subtitle: taskDocumentAuthorship(messages, version),
-            subtitleEmphasis: tokens.colors.text.mediumEmphasis,
-            // Who and when wrap rather than lose the date beside a pill.
-            subtitleMaxLines: 2,
-            size: DesignSystemListItemSize.small,
-            // The version on show is marked, not just named in the title.
-            trailing: version.id == currentId
-                ? DsPill(
-                    key: TaskDocumentHistoryKeys.current,
-                    variant: DsPillVariant.outline,
-                    shape: DsPillShape.tag,
-                    color: tokens.colors.text.mediumEmphasis,
-                    label: messages.taskDocumentsCurrent,
-                  )
-                : null,
-            // Last on every row, so the chevrons line up.
-            trailingExtra: Icon(
-              LottiIcons.chevronRight,
-              size: IconSizes.m,
-              color: tokens.colors.text.mediumEmphasis,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// One version's text, and — for an older one — Restore, which writes that
-/// text as the next version by the user (`TaskDocumentRepository.restore`),
-/// over the version the document shows now. A version that landed meanwhile
-/// refuses the restore, and the user is told to look again.
-///
-/// A version written over another offers "Review changes", which lays the
-/// two side by side on the document page ([documentReviewOpenProvider]).
-/// Both close the History sheet this view is shown in, onto the page.
-class TaskDocumentVersionView extends ConsumerWidget {
-  const TaskDocumentVersionView({
-    required this.documentKey,
-    required this.version,
-    required this.isCurrent,
-    super.key,
-  });
-
-  final TaskDocumentKey documentKey;
-  final TaskDocumentVersionEntry version;
-  final bool isCurrent;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.designTokens;
-    final messages = context.messages;
-
-    Future<void> restore() async {
-      final document = ref.read(taskDocumentProvider(documentKey));
-      final result = await ref
-          .read(taskDocumentRepositoryProvider)
-          .restore(
+        Future<void> restore() async {
+          final written = await restoreTaskDocumentVersion(
+            context,
+            ref.read(taskDocumentRepositoryProvider),
             versionId: version.id,
-            baseVersionId: document?.data.current?.id,
+            baseVersionId: currentId,
           );
-      if (!context.mounted) return;
-      final written = result.status == TaskDocumentWriteStatus.written;
-      context.showToast(
-        tone: written
-            ? DesignSystemToastTone.success
-            : DesignSystemToastTone.error,
-        title: switch (result.status) {
-          TaskDocumentWriteStatus.written => messages.taskDocumentsRestored,
-          TaskDocumentWriteStatus.stale => messages.taskDocumentsRestoreStale,
-          TaskDocumentWriteStatus.missing ||
-          TaskDocumentWriteStatus.failed => messages.saveFailedRetry,
-        },
-        duration: const Duration(seconds: 3),
-      );
-      // Onto the page, which now shows the restored text and its provenance.
-      if (written) Navigator.of(context).pop();
-    }
+          // Onto the page, which now shows the restored text.
+          if (written && context.mounted) Navigator.of(context).pop();
+        }
 
-    void review() {
-      ref.read(documentReviewOpenProvider(documentKey.taskId).notifier).open((
-        taskId: documentKey.taskId,
-        documentId: documentKey.documentId,
-        versionId: version.id,
-      ));
-      // Onto the page, which now shows the review.
-      Navigator.of(context).pop();
-    }
+        void review() {
+          ref
+              .read(documentReviewOpenProvider(documentKey.taskId).notifier)
+              .open((
+                taskId: documentKey.taskId,
+                documentId: documentKey.documentId,
+                versionId: version.id,
+              ));
+          // Onto the page, which now shows the review.
+          Navigator.of(context).pop();
+        }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AgentMarkdownView(
-          withoutRepeatedTitle(
-            version.data.markdown,
-            ref.watch(taskDocumentProvider(documentKey))?.data.title,
-          ),
-          style: tokens.typography.styles.body.bodyMedium.copyWith(
-            color: tokens.colors.text.highEmphasis,
-          ),
-        ),
-        if (!isCurrent || version.data.baseVersionId != null) ...[
-          SizedBox(height: tokens.spacing.step5),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Wrap(
-              spacing: tokens.spacing.step2,
-              runSpacing: tokens.spacing.step2,
-              alignment: WrapAlignment.end,
-              children: [
-                if (version.data.baseVersionId != null)
-                  DesignSystemButton(
-                    key: TaskDocumentHistoryKeys.review,
-                    label: messages.documentReviewOpen,
-                    leadingIcon: LottiIcons.compare,
-                    variant: DesignSystemButtonVariant.tertiary,
-                    onPressed: review,
-                  ),
-                if (!isCurrent)
-                  DesignSystemButton(
-                    key: TaskDocumentHistoryKeys.restore,
-                    label: messages.taskDocumentsRestore,
-                    leadingIcon: LottiIcons.restore,
-                    onPressed: restore,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ],
+        final reviewButton = version.data.baseVersionId == null
+            ? null
+            : DesignSystemButton(
+                key: TaskDocumentHistoryKeys.review,
+                label: messages.documentReviewOpen,
+                trailingIcon: LottiIcons.chevronRight,
+                variant: DesignSystemButtonVariant.tertiary,
+                size: DesignSystemButtonSize.medium,
+                onPressed: review,
+              );
+        final restoreButton = version.id == currentId
+            ? null
+            : DesignSystemButton(
+                key: TaskDocumentHistoryKeys.restore,
+                // The review's own name for it: one act, one label.
+                label: messages.documentReviewUndo(version.data.number),
+                leadingIcon: LottiIcons.undo,
+                size: DesignSystemButtonSize.medium,
+                onPressed: restore,
+              );
+        final primary = restoreButton ?? reviewButton;
+        if (primary == null) return const SizedBox.shrink();
+        return DesignSystemModalActionBar(
+          glass: true,
+          layout: DesignSystemModalActionBarLayout.compactPrimary,
+          padding: EdgeInsets.all(tokens.spacing.step5),
+          secondary: [if (restoreButton != null) ?reviewButton],
+          primary: primary,
+        );
+      },
     );
   }
 }

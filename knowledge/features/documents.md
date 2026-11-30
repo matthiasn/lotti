@@ -42,7 +42,7 @@ sources:
     last_modified: 2026-11-30
   - id: history
     resource: ../../lib/features/documents/ui/task_document_history.dart
-    title: TaskDocumentHistory and TaskDocumentVersionView
+    title: TaskDocumentHistory and TaskDocumentVersionActions
     last_modified: 2026-11-30
   - id: navigation
     resource: ../../lib/features/documents/ui/task_document_navigation.dart
@@ -428,18 +428,23 @@ A device on an older build skips both variants as undeserializable.
   band, and a retry after a failed text write never creates it twice.
 - **Document page.**
   [`TaskDocumentPage`](../../lib/features/documents/ui/task_document_page.dart):
-  one bar — the way back on the pane's leading edge, and Copy, History,
-  Edit (the one filled button) and Delete (a neutral icon, last; its
-  confirmation carries the warning) on the trailing edge of the reading
-  measure, so on a wide pane they stay over the text. On a pane narrower
-  than `kPageHeaderFoldWidth` — the bar's own measured width, never the
-  window's, since the desktop pane is narrower than its window — Copy and
-  History are icons with their names as tooltips, and the bar stays one
-  row. A review, a first load and a
-  deleted document keep the way back alone. Under the bar: the title, the
-  version on show as a tag ("v2") with who wrote it and when ("Written by
-  the agent · 2 h ago", `taskDocumentAuthorLine`), then the text rendered
-  by `AgentMarkdownView`.
+  one bar — the way back on the pane's leading edge, and on the trailing
+  edge of the reading measure, so on a wide pane they stay over the text:
+  Delete, Copy and History, three quiet labelled buttons (Delete first;
+  its confirmation carries the warning), then Edit, the bar's one accent
+  and its last control, as far from Delete as the bar allows. On a pane
+  narrower than `kPageHeaderFoldWidth` — the bar's own measured width,
+  never the window's, since the desktop pane is narrower than its window —
+  the three are icons with their names as tooltips, Delete set a little
+  apart, and the bar stays one row. A first load and a deleted document
+  keep the way back alone; a review has its one labelled way out there
+  instead ("Close review", on the trailing edge of the review's wider
+  column). Under the bar: the title, the version on show
+  ([`TaskDocumentVersionLine`](../../lib/features/documents/ui/widgets/task_document_version_line.dart):
+  an outlined tag, "v2", then who wrote it and when, "Written by the agent
+  · 2 h ago" — the one way a version is named on the page, in History and
+  in the review), then the text rendered by `AgentMarkdownView`, with no
+  rule between the header and it.
   Header and text share `kProseMeasureWidth`. A leading `# heading` that only
   repeats the title is not shown a second time (`withoutRepeatedTitle` in
   [`markdown_title.dart`](../../lib/widgets/markdown/markdown_title.dart));
@@ -448,16 +453,22 @@ A device on an older build skips both variants as undeserializable.
   `taskDocumentCurrentVersionProvider`, which re-reads only when the
   document moves to another version (a rename reads nothing) and keeps the
   version on show while the next loads, so the text is replaced in place.
-  While the version on show is the agent's, one slim strip on the agent's
-  surface between the version line and the text says so ("The agent wrote
-  this version"), with how much it changed — the review's own count tags
-  ([`ReviewChangeCounts`](../../lib/features/documents/ui/widgets/review_change_counts.dart),
-  read from `documentReviewProvider`, so they appear once the two versions
-  are read and the strip never waits for them) — and a quiet "Review
-  changes", which drops under the counts where the strip is too narrow
-  for both, and opens that version in the
-  [side-by-side review](#side-by-side-review). Nothing there waits for a
-  decision, so Edit stays the filled button.
+  While the version on show is the agent's, one card on the agent's
+  surface between the version line and the text says what the version did:
+  the agent's own change summary where it left one, "The agent wrote this
+  version" where it did not, and under it how much changed as a sentence
+  ("1 added, 0 removed, 2 rewritten") — the same two lines, in the same
+  styles, that head the review, both read from `documentReviewProvider`,
+  so the plain fact stands until the two versions are read and the card
+  never waits for them. The whole card opens that version in the
+  [side-by-side review](#side-by-side-review), and a quiet "Review
+  changes" closing with a chevron names that. Where the card holds
+  `kPageHeaderFoldWidth` the button stands beside the words; narrower, the
+  card is two rows — the summary, then the counts with the button on
+  their trailing edge — and above `TextScales.large` the button takes a
+  row of its own, so the counts are never squeezed to a word a line.
+  Nothing there waits for a decision, so Edit stays the page's one filled
+  button.
   A document deleted while open says so — but only one known to be gone
   (`taskDocumentGoneProvider`): `taskDocumentProvider` is null as well while
   the task's links and the linked entry are still being read, and then the
@@ -468,25 +479,39 @@ A device on an older build skips both variants as undeserializable.
 - **History.**
   [`TaskDocumentHistory`](../../lib/features/documents/ui/task_document_history.dart)
   lists the versions newest first, each row titled with its number and age
-  ("v2 · 2 h ago") over who wrote it, the current one marked by a "Current"
-  pill, a chevron last on every row. Opening one shows its text in the same
-  sheet, in place of the list (`TaskDocumentVersionView`), under a line
-  that names it ("v1 · Written by you · 2 h ago") with a back arrow to the
-  list — nothing is stacked over the History sheet, and a version that
-  goes away while open gives its place back to the list. An older version
-  offers Restore, which writes its text as the next version over the one on
-  show (`restore` with that `baseVersionId`). A refused restore says a
-  newer version arrived and keeps the version open; a written one closes
-  the sheet, back onto the page, which shows the restored text. A version
-  written over another also offers "Review changes", which closes the
-  sheet and opens that version's
-  [side-by-side review](#side-by-side-review) on the page.
+  ("v2 · 2 h ago") over who wrote it, the agent's under its spark, the
+  current one marked by a "Current" pill, a chevron last on every row that
+  opens — a first version that is still the current one does not: there
+  is nothing to restore or compare. Opening one shows its text in the same
+  sheet, in place of the list, under its version line, both on one edge —
+  nothing is stacked over the History sheet. The way back to the list is
+  an arrow in the sheet's own bar, opposite its close, and the system's
+  back takes it too (`PopScope`) instead of closing the sheet; a version
+  that goes away while open gives its place back to the list. What can be
+  done with the open version is pinned in the sheet's action bar
+  (`TaskDocumentVersionActions`, sharing the open version's id with the
+  list and the bar through one `ValueNotifier`; the text keeps the bar's
+  measured height clear under it, `StickyActionBarClearance`), so it is in
+  reach however long the version runs: "Restore v1" — filled, under the
+  undo mark, the review's own name for the act — for any version but the
+  current, and "Review changes" for a version written over another.
+  Restore writes the version's text as the next version over the one on
+  show
+  ([`restoreTaskDocumentVersion`](../../lib/features/documents/ui/task_document_restore.dart),
+  the one helper History and the review both restore through, so both say
+  the same toast). A written restore's toast offers Undo while it counts
+  down, which puts back the version the document showed; the undo's own
+  toast offers none. A refused restore says a newer version arrived and
+  keeps the version open; a written one closes the sheet, back onto the
+  page, which shows the restored text. "Review changes" closes the sheet
+  and opens that version's [side-by-side review](#side-by-side-review) on
+  the page.
 - **The task's chat.** The page sits inside the task's own
   `QueryCompanion`, so a chat opened on the task page stays open beside
   the document (a docked column on desktop, a sheet on a phone) to ask for
   a revision while reading; it is the same discussion. While reading, the
-  page offers no Ask of its own: its actions are Copy, History, Edit and
-  Delete.
+  page offers no Ask of its own: its actions are Delete, Copy, History
+  and Edit.
   The [side-by-side review](#side-by-side-review) keeps its own "Ask for
   changes", which opens the task's chat about that version.
 
@@ -612,22 +637,31 @@ reading body for the review while it names a version of its document
 the page's "Review changes" (the version on show, when the agent wrote it),
 by "Review changes" on a version in the history, and by the review route.
 
-- **Header.** The title at `heading2` (the page's own), "Close review" (an
-  icon on a narrow pane), the version's provenance ("v2 · Written by the
-  agent · 2 h ago"), then lines whose icon sits in the rows' gutter column
-  and whose text starts on their text edge, held to `kProseMeasureWidth`:
-  the version's change summary — under the agent's spark when the agent
-  wrote it — and tinted count tags with the gutter's own marks (read out as
-  one sentence).
+- **Header.** The title at `heading2` (the page's own) and the version
+  line (`TaskDocumentVersionLine`, closing with a "Current" tag while the
+  document still shows the reviewed version — nothing here is a decision,
+  and the tag says the version is already live), then the version's
+  change summary — under the agent's spark, in the gutter, when the agent
+  wrote it — held to `kProseMeasureWidth`, and how much changed as a
+  sentence: the two lines the page's notice shows, in the same styles.
+  Side by side everything stands on the rows' text edge, so the gutter
+  holds marks only; in one column the title and the version line keep to
+  the page margin, where the page's own title stood. The header has no
+  way out of its own: that is the page's bar.
 - **Rows.** A leading row that only repeats the title is dropped
   (`withoutRepeatedTitle`), kept when the version rewrites it. The column
-  heads ("Before v1", "After v2" — violet, with the spark, on the right head
-  only, and only for the agent's version) are pinned
-  (`PinnedHeaderSliver`). Cells render headings at the body's size
+  heads
+  ([`ReviewSideHead`](../../lib/features/documents/ui/widgets/review_side_head.dart):
+  "Before v1", "After v2", neutral, the agent's version led by its spark —
+  violet stays on the spark) are pinned (`PinnedHeaderSliver`). Cells render headings at the body's size
   (`subordinateHeadings`), so a document's own heading never outranks the
   review. An unchanged block has no surface and no vertical padding; a
   changed row is one band (`IntrinsicHeight`), its two sides sharing top and
-  bottom edges, the empty slot a centred statement ("Not in v2"). The
+  bottom edges, the empty slot a statement on the cell's text edge ("Not
+  in v2") with no outline, so the mark beside it never reads as a button
+  on a box. Inside a rewrite the changed words are struck through in the
+  removed ink or underlined in the added ink — a line, not a second tint,
+  which loses its hue on the rewrite's own surface. The
   rewritten mark is ⇄ (`LottiIcons.compare`), not the Edit pencil. One
   `SliverList.builder` keyed by row index (the rows never change, so an
   index never moves), clear of the bar.
@@ -635,22 +669,30 @@ by "Review changes" on a version in the history, and by the review route.
   `kDetailContentMaxWidth`, shows the versions side by side when it holds
   `documentReviewSideBySideMinWidth`: the gutter mark, two
   `kReviewColumnMinWidth` (440) columns and a `step6` gap. Narrower, the same
-  rows stack in reading order with no empty slots; a rewrite keeps the
-  rewrite surface on both halves (red and green mean removed and added at
-  every width), its old half quiet under "Before" above its new half under
-  "After". A docked chat or a dragged divider switches it live.
+  rows stack in reading order with no empty slots, each changed block
+  under its own `ReviewSideHead` — a removed paragraph says "Before v1",
+  so it never reads as live text, and "v1" on the Restore button names
+  something the screen shows. A rewrite keeps the rewrite surface on both
+  halves (red and green mean removed and added at every width), its old
+  half quiet above its new half. A docked chat or a dragged divider
+  switches it live.
 - **The bar** is the modal glass bar spanning the pane, its buttons kept to
-  the column. "Ask for changes" opens the task's chat and is the one filled
-  button, where the task's chat is enabled. "Go back to v1" is quiet beside
-  it: it restores the version before the reviewed one as the next version
-  (`TaskDocumentRepository.restore`, over the reviewed version), says so in
-  a toast, and closes the review onto the restored text. It asks nothing
-  first — a restore loses nothing — and is offered only while the document
+  the column: past the gutter side by side, on the page margin at both
+  ends in one column. "Ask for changes" opens the
+  task's chat and is the one filled button, where the task's chat is
+  enabled. "Restore v1" is an outlined button under the undo mark — a
+  write, so it reads as a button and never as navigation, and never as
+  the recommended way on, with chat or without. It restores the version
+  before the reviewed one as the next version
+  (`restoreTaskDocumentVersion`, over the reviewed version), says so in a
+  toast that offers Undo, and closes the review onto the restored text. It
+  asks nothing first — a restore loses nothing — and is offered only while
+  the document
   still shows the reviewed version and that version has one before it. A
   restore refused because a newer version arrived says so and keeps the
-  review open. Without chat, Go back is the bar's one, filled, button; with
-  neither there is no bar.
-- **It closes** on "Close review", on Escape (the `cancel` app command), on
+  review open. Without chat, Restore is the bar's one action; with neither
+  there is no bar.
+- **It closes** on "Close review" in the page's bar, on Escape (the `cancel` app command), on
   back — the arrow, system back and the iOS swipe close the review onto the
   text (`PopScope`) rather than leave the page — and after its own restore.
   Leaving the page mid-review keeps it open, so coming back returns to it —
@@ -679,7 +721,7 @@ stateDiagram-v2
   Reading --> Reviewing: Review changes, on the page or on a version in History
   Reading --> Reviewing: the review route
   Reviewing --> Reading: Close review, Escape or back
-  Reviewing --> Reading: Go back to the version before lands
+  Reviewing --> Reading: Restore of the version before lands
   Reviewing --> Reading: Show list while the review holds the list's width
 ```
 

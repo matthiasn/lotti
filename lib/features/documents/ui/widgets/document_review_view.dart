@@ -1,24 +1,19 @@
-import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
-import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
-import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
-import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
-import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
-import 'package:lotti/features/documents/ui/task_document_labels.dart';
+import 'package:lotti/features/documents/ui/task_document_restore.dart';
 import 'package:lotti/features/documents/ui/widgets/review_block_row.dart';
-import 'package:lotti/features/documents/ui/widgets/review_change_counts.dart';
+import 'package:lotti/features/documents/ui/widgets/review_side_head.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_scope.dart';
@@ -29,19 +24,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// Keys the tests find the review's controls by.
 abstract final class DocumentReviewViewKeys {
-  static const close = Key('document-review-close');
   static const undo = Key('document-review-undo');
   static const ask = Key('document-review-ask');
-  static const provenance = Key('document-review-provenance');
   static const columnHeads = Key('document-review-column-heads');
+  static const counts = Key('document-review-counts');
 }
 
 /// The widest gutter-and-columns row a side-by-side review needs: the
 /// gutter mark and its gap, two [kReviewColumnMinWidth] columns and the gap
 /// between them. Narrower, the review shows one column.
 double documentReviewSideBySideMinWidth(DsTokens tokens) =>
-    IconSizes.m +
-    tokens.spacing.step2 +
+    ReviewBlockRow.gutterWidth(tokens) +
     2 * kReviewColumnMinWidth +
     tokens.spacing.step6;
 
@@ -54,8 +47,9 @@ double documentReviewMinPaneWidth(DsTokens tokens) =>
 /// What a version of a document changed (ADR 0167): the version it was
 /// written over beside its own text, row by row. Nothing here is a
 /// decision — the version is already the document's, or was — so the glass
-/// bar offers the two ways on: going back to the version before it, while
-/// the document still shows this one, and asking the agent for changes.
+/// bar offers the two ways on: restoring the version before it, while the
+/// document still shows this one, and asking the agent for changes. The way
+/// out is the page's own, on its bar.
 ///
 /// Measured, never a window breakpoint: where the content column holds
 /// [documentReviewSideBySideMinWidth] the versions stand side by side under
@@ -95,30 +89,18 @@ class _DocumentReviewViewState extends ConsumerState<DocumentReviewView> {
   void _askAgent() =>
       ref.read(queryPaneOpenProvider(_chatScope).notifier).open = true;
 
-  /// Goes back to the version this one was written over, by writing its
-  /// text as the next version (`TaskDocumentRepository.restore`): nothing is
-  /// lost, and this version stays in the history. Refused when another
-  /// version landed meanwhile, and says so.
+  /// Restores the version this one was written over
+  /// ([restoreTaskDocumentVersion]): nothing is lost, and this version stays
+  /// in the history. Refused when another version landed meanwhile, and
+  /// says so.
   Future<void> _undo(TaskDocumentVersionEntry base) async {
     if (_busy) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final messages = context.messages;
-    final result = await ref
-        .read(taskDocumentRepositoryProvider)
-        .restore(versionId: base.id, baseVersionId: _key.versionId);
-    final written = result.status == TaskDocumentWriteStatus.written;
-    messenger.showDesignSystemToast(
-      tone: written
-          ? DesignSystemToastTone.success
-          : DesignSystemToastTone.error,
-      title: switch (result.status) {
-        TaskDocumentWriteStatus.written => messages.taskDocumentsRestored,
-        TaskDocumentWriteStatus.stale => messages.taskDocumentsRestoreStale,
-        TaskDocumentWriteStatus.missing ||
-        TaskDocumentWriteStatus.failed => messages.saveFailedRetry,
-      },
-      clearQueue: true,
+    final written = await restoreTaskDocumentVersion(
+      context,
+      ref.read(taskDocumentRepositoryProvider),
+      versionId: base.id,
+      baseVersionId: _key.versionId,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -177,7 +159,7 @@ class _DocumentReviewViewState extends ConsumerState<DocumentReviewView> {
                           compact: !sideBySide,
                           title: widget.title,
                           snapshot: snapshot,
-                          onClose: widget.onClose,
+                          isCurrent: review.isCurrent,
                         ),
                       ),
                     ),
@@ -239,10 +221,13 @@ class _DocumentReviewViewState extends ConsumerState<DocumentReviewView> {
                     // column, on the rows' text edge.
                     child: _Bar(
                       inset: EdgeInsets.only(
+                        // Side by side the buttons start past the gutter,
+                        // on the columns; in one column the bar is
+                        // symmetric, on the page margin.
                         left:
                             (constraints.maxWidth - content) / 2 +
                             (sideBySide
-                                ? IconSizes.m + tokens.spacing.step2
+                                ? ReviewBlockRow.gutterWidth(tokens)
                                 : 0),
                         right: (constraints.maxWidth - content) / 2,
                       ),
@@ -266,14 +251,18 @@ class _Header extends StatelessWidget {
     required this.compact,
     required this.title,
     required this.snapshot,
-    required this.onClose,
+    required this.isCurrent,
   });
 
-  /// A narrow pane: Close review is an icon, so the title keeps the line.
+  /// One column: the title and the version line keep to the page margin,
+  /// where the page's own title stood, instead of stepping in to the rows'
+  /// text edge.
   final bool compact;
   final String title;
   final DocumentReviewSnapshot snapshot;
-  final VoidCallback onClose;
+
+  /// The document shows the reviewed version.
+  final bool isCurrent;
 
   @override
   Widget build(BuildContext context) {
@@ -282,13 +271,13 @@ class _Header extends StatelessWidget {
     final stats = snapshot.stats;
     final summary = snapshot.changeSummary;
     final byAgent = snapshot.version.data.author == TaskDocumentAuthor.agent;
-    final accent = tokens.colors.aiCard.accent;
-    final gap = SizedBox(height: tokens.spacing.step3);
-    final textEdge = EdgeInsets.only(
-      left: IconSizes.m + tokens.spacing.step2 + tokens.spacing.cardItemSpacing,
-    );
+    // The rows' own text edge, so the gutter holds marks only.
+    final textEdge = EdgeInsets.only(left: ReviewBlockRow.textEdge(tokens));
+    final titleEdge = compact ? EdgeInsets.zero : textEdge;
     // Title, then which version this is and who wrote it, then its own line
-    // on what it changes, then the counts the rows bear out.
+    // on what it changes, then the counts the rows bear out — the summary
+    // and the counts as the page's notice says them. The way out is the
+    // page's, on its bar.
     return Padding(
       // The header stands apart from the table it introduces.
       padding: EdgeInsets.only(
@@ -298,66 +287,53 @@ class _Header extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: tokens.typography.styles.heading.heading2.copyWith(
-                    color: tokens.colors.text.highEmphasis,
-                  ),
-                ),
-              ),
-              SizedBox(width: tokens.spacing.step2),
-              if (compact)
-                DesignSystemIconAction(
-                  key: DocumentReviewViewKeys.close,
-                  icon: LottiIcons.close,
-                  tooltip: messages.documentReviewClose,
-                  onPressed: onClose,
-                )
-              else
-                DesignSystemButton(
-                  key: DocumentReviewViewKeys.close,
-                  label: messages.documentReviewClose,
-                  variant: DesignSystemButtonVariant.tertiary,
-                  onPressed: onClose,
-                ),
-            ],
-          ),
-          SizedBox(height: tokens.spacing.step2),
           Padding(
-            padding: textEdge,
+            padding: titleEdge,
             child: Text(
-              taskDocumentVersionLine(
-                messages,
-                snapshot.version,
-                now: clock.now(),
-              ),
-              key: DocumentReviewViewKeys.provenance,
-              style: tokens.typography.styles.body.bodySmall.copyWith(
-                color: tokens.colors.text.mediumEmphasis,
+              title,
+              style: tokens.typography.styles.heading.heading2.copyWith(
+                color: tokens.colors.text.highEmphasis,
               ),
             ),
           ),
+          SizedBox(height: tokens.spacing.step3),
+          Padding(
+            padding: titleEdge,
+            child: TaskDocumentVersionLine(
+              version: snapshot.version,
+              current: isCurrent,
+            ),
+          ),
+          SizedBox(height: tokens.spacing.step3),
           if (summary != null) ...[
-            gap,
             _HeaderLine(
               // The agent's own words carry its spark; a restore's or an
               // edit's line is plain.
               icon: byAgent ? LottiIcons.aiSpark : LottiIcons.edit,
-              iconColor: byAgent ? accent : tokens.colors.text.mediumEmphasis,
+              iconColor: byAgent
+                  ? tokens.colors.aiCard.accent
+                  : tokens.colors.text.mediumEmphasis,
               text: summary,
               style: tokens.typography.styles.body.bodyMedium.copyWith(
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
+            SizedBox(height: tokens.spacing.step1),
           ],
-          SizedBox(height: tokens.spacing.step2),
-          // On the text edge, under the lines above.
+          // On the text edge, under the line above.
           Padding(
             padding: textEdge,
-            child: ReviewChangeCounts(stats: stats),
+            child: Text(
+              messages.documentReviewCounts(
+                stats.added,
+                stats.removed,
+                stats.rewritten,
+              ),
+              key: DocumentReviewViewKeys.counts,
+              style: tokens.typography.styles.body.bodySmall.copyWith(
+                color: tokens.colors.text.mediumEmphasis,
+              ),
+            ),
           ),
         ],
       ),
@@ -365,9 +341,8 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// "Before v3" over the left column and "After v4" over the right, on the
-/// rows' text edge; the right head takes the agent's violet and spark when
-/// the agent wrote the version.
+/// "Before v3" over the left column and "After v4" over the right
+/// ([ReviewSideHead]), on the rows' text edge.
 class _ColumnHeads extends StatelessWidget {
   const _ColumnHeads({
     required this.baseNumber,
@@ -383,73 +358,24 @@ class _ColumnHeads extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final messages = context.messages;
-    final head = tokens.typography.styles.subtitle.subtitle2;
-    final neutral = tokens.colors.text.mediumEmphasis;
-    final afterInk = byAgent ? tokens.colors.aiCard.accent : neutral;
     final textEdge = EdgeInsets.only(left: tokens.spacing.cardItemSpacing);
-    final baseNumber = this.baseNumber;
     return Padding(
       key: DocumentReviewViewKeys.columnHeads,
       padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
       child: Row(
         children: [
-          SizedBox(width: IconSizes.m + tokens.spacing.step2),
+          SizedBox(width: ReviewBlockRow.gutterWidth(tokens)),
           Expanded(
             child: Padding(
               padding: textEdge,
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      messages.documentReviewBefore,
-                      overflow: TextOverflow.ellipsis,
-                      style: head.copyWith(color: neutral),
-                    ),
-                  ),
-                  if (baseNumber != null) ...[
-                    SizedBox(width: tokens.spacing.step2),
-                    DsPill(
-                      variant: DsPillVariant.outline,
-                      shape: DsPillShape.tag,
-                      color: neutral,
-                      label: messages.taskDocumentsVersion(baseNumber),
-                    ),
-                  ],
-                ],
-              ),
+              child: ReviewSideHead.before(number: baseNumber),
             ),
           ),
           SizedBox(width: tokens.spacing.step6),
           Expanded(
             child: Padding(
               padding: textEdge,
-              child: Row(
-                children: [
-                  if (byAgent) ...[
-                    Icon(
-                      LottiIcons.aiSpark,
-                      size: IconSizes.s,
-                      color: afterInk,
-                    ),
-                    SizedBox(width: tokens.spacing.step1),
-                  ],
-                  Flexible(
-                    child: Text(
-                      messages.documentReviewAfter,
-                      overflow: TextOverflow.ellipsis,
-                      style: head.copyWith(color: afterInk),
-                    ),
-                  ),
-                  SizedBox(width: tokens.spacing.step2),
-                  DsPill(
-                    variant: DsPillVariant.outline,
-                    shape: DsPillShape.tag,
-                    color: afterInk,
-                    label: messages.taskDocumentsVersion(number),
-                  ),
-                ],
-              ),
+              child: ReviewSideHead.after(number: number, byAgent: byAgent),
             ),
           ),
         ],
@@ -459,8 +385,10 @@ class _ColumnHeads extends StatelessWidget {
 }
 
 /// The review's ways on, on glass: asking the agent for changes — the one
-/// filled button, where the task's chat is available — and going back to
-/// the version before this one, quiet beside it.
+/// filled button, where the task's chat is available — and restoring the
+/// version before this one, an outlined button under the undo mark: a
+/// write, so it reads as a button and never as navigation, and never as
+/// the recommended way on.
 class _Bar extends StatelessWidget {
   const _Bar({
     required this.inset,
@@ -473,10 +401,10 @@ class _Bar extends StatelessWidget {
   /// Keeps the buttons to the review's column inside the full-width glass.
   final EdgeInsets inset;
 
-  /// One column, on a narrow pane: medium buttons, so the bar stays one row.
+  /// One column, on a narrow pane: a shallower bar.
   final bool compact;
 
-  /// The version going back lands on; null when there is nothing to go back
+  /// The version restoring lands on; null when there is nothing to go back
   /// to, or the document moved on.
   final int? baseNumber;
 
@@ -490,9 +418,6 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final size = compact
-        ? DesignSystemButtonSize.medium
-        : DesignSystemButtonSize.large;
     final baseNumber = this.baseNumber;
     final onAsk = this.onAsk;
     final undo = baseNumber == null
@@ -500,12 +425,9 @@ class _Bar extends StatelessWidget {
         : DesignSystemButton(
             key: DocumentReviewViewKeys.undo,
             label: messages.documentReviewUndo(baseNumber),
-            leadingIcon: LottiIcons.restore,
-            // Filled only when it is the bar's one action.
-            variant: onAsk == null
-                ? DesignSystemButtonVariant.primary
-                : DesignSystemButtonVariant.quiet,
-            size: size,
+            leadingIcon: LottiIcons.undo,
+            variant: DesignSystemButtonVariant.outlined,
+            size: DesignSystemButtonSize.medium,
             onPressed: onUndo,
           );
     return DesignSystemModalActionBar(
@@ -523,7 +445,7 @@ class _Bar extends StatelessWidget {
               key: DocumentReviewViewKeys.ask,
               label: messages.documentReviewAskForChanges,
               leadingIcon: LottiIcons.chat,
-              size: size,
+              size: DesignSystemButtonSize.medium,
               onPressed: onAsk,
             ),
     );
@@ -569,7 +491,7 @@ class _HeaderLine extends StatelessWidget {
           width: IconSizes.m,
           child: Icon(icon, size: IconSizes.m, color: iconColor),
         ),
-        SizedBox(width: tokens.spacing.step2 + tokens.spacing.cardItemSpacing),
+        SizedBox(width: ReviewBlockRow.textEdge(tokens) - IconSizes.m),
         Expanded(
           child: Align(
             alignment: AlignmentDirectional.centerStart,

@@ -7190,7 +7190,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String documentReviewUndo(int number) {
-    return 'Voltar à v$number';
+    return 'Restaurar v$number';
   }
 
   @override
@@ -18301,9 +18301,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get taskDocumentsNoText => 'Ainda sem texto';
-
-  @override
-  String get taskDocumentsRestore => 'Restaurar esta versão';
 
   @override
   String get taskDocumentsRestored => 'Versão restaurada';

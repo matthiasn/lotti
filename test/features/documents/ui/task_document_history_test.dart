@@ -7,10 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../classes/task_document_fixtures.dart';
@@ -80,6 +85,7 @@ void main() {
   Future<void> openHistory(
     WidgetTester tester, {
     bool documentGone = false,
+    TaskDocumentEntry? shown,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -93,7 +99,7 @@ void main() {
           taskDocumentRepositoryProvider.overrideWithValue(repository),
           taskDocumentProvider(
             key,
-          ).overrideWith((ref) => documentGone ? null : document),
+          ).overrideWith((ref) => documentGone ? null : (shown ?? document)),
           taskDocumentVersionsProvider(
             key,
           ).overrideWith((ref) async => listed),
@@ -109,9 +115,13 @@ void main() {
     await settle(tester);
   }
 
-  String openVersionLine(WidgetTester tester) => tester
-      .widget<Text>(find.byKey(TaskDocumentHistoryKeys.openVersion))
-      .data!;
+  /// The open version's line: its tag, then who wrote it and when.
+  String openVersionLine(WidgetTester tester) =>
+      '${tester.widget<DsPill>(find.byKey(TaskDocumentVersionLineKeys.tag)).label} · '
+      '${tester.widget<Text>(find.byKey(TaskDocumentVersionLineKeys.author)).data}';
+
+  DesignSystemButton button(WidgetTester tester, Key key) =>
+      tester.widget<DesignSystemButton>(find.byKey(key));
 
   group('the list', () {
     testAtTwoHours('lists the versions newest first', (tester) async {
@@ -176,8 +186,37 @@ void main() {
     ) async {
       await openHistory(tester);
 
-      expect(find.byType(TaskDocumentVersionView), findsNothing);
+      expect(find.byKey(TaskDocumentVersionLineKeys.tag), findsNothing);
       expect(find.byKey(TaskDocumentHistoryKeys.back), findsNothing);
+    });
+
+    testAtTwoHours("puts the agent's versions under its spark, and keeps the "
+        "user's on the same text edge without one", (tester) async {
+      await openHistory(tester);
+
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.agentMark('version-2')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.agentMark('version-1')),
+        findsNothing,
+      );
+      expect(find.byIcon(LottiIcons.aiSpark), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('v1 · 2 h ago')).dx,
+        tester.getTopLeft(find.text('v2 · 2 h ago')).dx,
+      );
+    });
+
+    testAtTwoHours('pins no action while only the list is on show', (
+      tester,
+    ) async {
+      await openHistory(tester);
+
+      expect(find.byType(DesignSystemModalActionBar), findsNothing);
+      expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
+      expect(find.byKey(TaskDocumentHistoryKeys.review), findsNothing);
     });
   });
 
@@ -201,7 +240,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(TaskDocumentHistory),
-          matching: find.byType(TaskDocumentVersionView),
+          matching: find.text('The first draft.'),
         ),
         findsOneWidget,
       );
@@ -231,25 +270,83 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(TaskDocumentHistory), findsOneWidget);
+      expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
 
       await openVersion(tester, 'version-2');
       expect(find.text('The second draft.'), findsOneWidget);
       expect(openVersionLine(tester), startsWith('v2 · '));
     });
 
-    testAtTwoHours('the back control is a button with the platform tooltip', (
+    testAtTwoHours("the way back is in the sheet's own bar, opposite its "
+        'close, under the platform tooltip', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      expect(
+        find.descendant(
+          of: find.byKey(TaskDocumentHistoryKeys.back),
+          matching: find.byTooltip('Back'),
+        ),
+        findsOneWidget,
+      );
+      // Not in the content, where it would scroll away with the text.
+      expect(
+        find.descendant(
+          of: find.byType(TaskDocumentHistory),
+          matching: find.byTooltip('Back'),
+        ),
+        findsNothing,
+      );
+      final back = tester.getRect(find.byKey(TaskDocumentHistoryKeys.back));
+      final title = tester.getRect(find.text('History'));
+      expect(back.right, lessThan(title.left));
+      expect(back.center.dy, moreOrLessEquals(title.center.dy, epsilon: 8));
+    });
+
+    testAtTwoHours("the version's line and its text share one leading edge", (
       tester,
     ) async {
       await openHistory(tester);
       await openVersion(tester, 'version-1');
 
       expect(
-        find.descendant(
-          of: find.byType(TaskDocumentHistory),
-          matching: find.byTooltip('Back'),
+        tester.getRect(find.byKey(TaskDocumentVersionLineKeys.tag)).left,
+        moreOrLessEquals(
+          tester.getRect(find.text('The first draft.')).left,
+          epsilon: 1,
         ),
+      );
+    });
+
+    testAtTwoHours("the system's back steps to the list instead of closing "
+        'the sheet', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+
+      expect(find.text('The first draft.'), findsNothing);
+      expect(find.byType(TaskDocumentHistory), findsOneWidget);
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-1')),
         findsOneWidget,
       );
+    });
+
+    testAtTwoHours("from the list, the system's back closes the sheet", (
+      tester,
+    ) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+
+      expect(find.byType(TaskDocumentHistory), findsNothing);
+      expect(find.text('open'), findsOneWidget);
     });
 
     testAtTwoHours('a version that goes away while open gives its place '
@@ -263,8 +360,13 @@ void main() {
       listed = [v2];
       container.invalidate(taskDocumentVersionsProvider(key));
       await settle(tester);
+      // One more frame: the sheet's bar hears that nothing is open now.
+      await tester.pump();
 
-      expect(find.byType(TaskDocumentVersionView), findsNothing);
+      expect(find.text('The first draft.'), findsNothing);
+      expect(find.byKey(TaskDocumentHistoryKeys.back), findsNothing);
+      // Its actions leave the bar with it.
+      expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
       expect(
         find.byKey(TaskDocumentHistoryKeys.row('version-2')),
         findsOneWidget,
@@ -298,6 +400,149 @@ void main() {
 
       expect(find.text('The first draft.'), findsOneWidget);
       expect(openVersionLine(tester), startsWith('v1 · '));
+    });
+  });
+
+  group('the pinned actions', () {
+    testAtTwoHours('an older version written over another has Restore, the '
+        'filled button under the undo mark, and a quiet Review changes', (
+      tester,
+    ) async {
+      final v3 = taskDocumentVersionEntry(
+        number: 3,
+        id: 'version-3',
+        documentId: 'doc-brief',
+        baseVersionId: 'version-2',
+        markdown: 'The third draft.',
+      );
+      listed = [v3, v2, v1];
+      await openHistory(
+        tester,
+        shown: taskDocumentEntry(
+          clock: {'a': 1},
+          id: 'doc-brief',
+          current: v3.ref,
+        ),
+      );
+      await openVersion(tester, 'version-2');
+
+      final restore = button(tester, TaskDocumentHistoryKeys.restore);
+      // The review's own name for it, with the version it lands on.
+      expect(restore.label, 'Restore v2');
+      expect(restore.variant, DesignSystemButtonVariant.primary);
+      expect(restore.leadingIcon, LottiIcons.undo);
+      final review = button(tester, TaskDocumentHistoryKeys.review);
+      expect(review.variant, DesignSystemButtonVariant.tertiary);
+      // A chevron: it leads somewhere. The compare mark means "rewritten".
+      expect(review.trailingIcon, LottiIcons.chevronRight);
+      expect(review.leadingIcon, isNull);
+      // Review leads, Restore ends the bar.
+      expect(
+        tester.getCenter(find.byKey(TaskDocumentHistoryKeys.review)).dx,
+        lessThan(
+          tester.getCenter(find.byKey(TaskDocumentHistoryKeys.restore)).dx,
+        ),
+      );
+    });
+
+    testAtTwoHours("they sit in the sheet's action bar, under the "
+        "version's text, not at its end", (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      expect(
+        find.ancestor(
+          of: find.byKey(TaskDocumentHistoryKeys.restore),
+          matching: find.byType(DesignSystemModalActionBar),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(
+          of: find.byKey(TaskDocumentHistoryKeys.restore),
+          matching: find.byType(TaskDocumentHistory),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester.getTopLeft(find.byKey(TaskDocumentHistoryKeys.restore)).dy,
+        greaterThan(tester.getBottomLeft(find.text('The first draft.')).dy),
+      );
+    });
+
+    testAtTwoHours('a first version that is not current has Restore alone', (
+      tester,
+    ) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      expect(find.byKey(TaskDocumentHistoryKeys.restore), findsOneWidget);
+      expect(find.byKey(TaskDocumentHistoryKeys.review), findsNothing);
+    });
+
+    testAtTwoHours('the current version, written over another, has Review '
+        'changes alone', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-2');
+
+      expect(find.byKey(TaskDocumentHistoryKeys.review), findsOneWidget);
+      expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
+    });
+
+    testAtTwoHours('a first version that is also the current one has '
+        'nothing to restore or compare: its row does not open, and shows '
+        'no chevron', (tester) async {
+      listed = [v1];
+      await openHistory(
+        tester,
+        shown: taskDocumentEntry(
+          clock: {'a': 1},
+          id: 'doc-brief',
+          current: v1.ref,
+        ),
+      );
+
+      final row = find.byKey(TaskDocumentHistoryKeys.row('version-1'));
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.byIcon(LottiIcons.chevronRight),
+        ),
+        findsNothing,
+      );
+      await tester.tap(row);
+      await settle(tester);
+
+      expect(find.text('The first draft.'), findsNothing);
+      expect(row, findsOneWidget);
+      expect(find.byType(DesignSystemModalActionBar), findsNothing);
+    });
+
+    testAtTwoHours('every row that opens carries a chevron', (tester) async {
+      await openHistory(tester);
+
+      for (final id in ['version-1', 'version-2']) {
+        expect(
+          find.descendant(
+            of: find.byKey(TaskDocumentHistoryKeys.row(id)),
+            matching: find.byIcon(LottiIcons.chevronRight),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testAtTwoHours('the text ends clear of the bar: room is kept under it '
+        'for exactly the bar', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+      await settle(tester);
+
+      final bar = tester.getRect(find.byType(DesignSystemModalActionBar));
+      expect(
+        tester.getRect(find.text('The first draft.')).bottom,
+        lessThanOrEqualTo(bar.top),
+      );
     });
   });
 
@@ -446,8 +691,8 @@ void main() {
       });
     }
 
-    testAtTwoHours('a sheet closed while the restore runs shows nothing '
-        'afterwards', (tester) async {
+    testAtTwoHours('a sheet closed while the restore runs still says how '
+        'it went, and closes nothing more', (tester) async {
       final pending = Completer<TaskDocumentWriteResult>();
       when(
         () => repository.restore(
@@ -467,8 +712,10 @@ void main() {
       ));
       await settle(tester);
 
-      expect(find.text('Version restored'), findsNothing);
+      expect(find.text('Version restored'), findsOneWidget);
+      // What opened the sheet is still there: nothing under it was popped.
       expect(find.text('open'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
     });
   });
 }

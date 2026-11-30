@@ -28,11 +28,13 @@ already written stay stored and keep syncing.
   the current markdown on the clipboard. The Add sheet's "Write a document"
   row and the section's + open an editor for a new one; tapping a document
   opens its page.
-- **Shows a document on its own page**: one bar with Copy, History, Edit and
-  Delete, then its title, which version is on show and who wrote it, and
+- **Shows a document on its own page**: one bar with Delete, Copy, History
+  and Edit, then its title, which version is on show and who wrote it, and
   its text. History lists the versions and opens one in the same sheet,
-  with Restore. While the version on show is the agent's, the page says so
-  and how much it changed. On desktop the page
+  with Restore pinned under it; a restore can be undone from its toast.
+  While the version on show is the agent's,
+  the page says what it did, in the agent's words, and how much it
+  changed. On desktop the page
   opens over its task in the detail pane, which comes back as it was on
   close; on a phone it is pushed.
 - **Lays a version beside the one before it**, block by block, with what was
@@ -81,7 +83,7 @@ tools, and the checks they make before writing, live in the agents feature.
 It owns the side-by-side review of what a version changed
 (`ui/widgets/document_review_view.dart`), a mode of the document page: the
 versions side by side where the pane is wide enough and stacked where it is
-not, with "Go back to v…" restoring the earlier one through the repository
+not, with "Restore v…" restoring the earlier one through the repository
 and "Ask for changes" opening the task's chat. Its block alignment is
 in `logic/markdown_block_diff.dart` and its state in
 `state/document_review_providers.dart`, which also tells the task split

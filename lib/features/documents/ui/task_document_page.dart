@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -6,8 +5,6 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
-import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
-import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
@@ -15,9 +12,8 @@ import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_copy.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
-import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
-import 'package:lotti/features/documents/ui/widgets/review_change_counts.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
@@ -32,17 +28,19 @@ abstract final class TaskDocumentPageKeys {
   static const copy = Key('task-document-page-copy');
   static const history = Key('task-document-page-history');
   static const delete = Key('task-document-page-delete');
-  static const version = Key('task-document-page-version');
-  static const provenance = Key('task-document-page-provenance');
+  static const closeReview = Key('task-document-page-close-review');
+  static const notice = Key('task-document-page-notice');
+  static const noticeSummary = Key('task-document-page-notice-summary');
+  static const noticeCounts = Key('task-document-page-notice-counts');
   static const review = Key('task-document-page-review');
 }
 
 /// One document of a task, for reading (ADR 0167): one bar with the way
-/// back and the document's actions — Copy, History, Edit and Delete — then
-/// its title, the version on show as a tag with who wrote it and when, and
-/// its text rendered at the prose measure. It offers no Ask of its own: it
-/// sits inside the task's chat companion ([QueryCompanion]), so a chat
-/// opened on the task page stays beside the document.
+/// back and the document's actions — Delete, Copy, History and Edit — then
+/// its title, the version on show ([TaskDocumentVersionLine]), and its text
+/// rendered at the prose measure. It offers no Ask of its own: it sits
+/// inside the task's chat companion ([QueryCompanion]), so a chat opened on
+/// the task page stays beside the document.
 ///
 /// The agent writes its versions without asking, so while the version on
 /// show is one of its own the page says so, with the way to see what it
@@ -183,10 +181,22 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
               children: [
                 _Toolbar(
                   onBack: showingReview ? review.close : onClose,
+                  // On the edge of what is under it: the review's wider
+                  // column, or the reading measure.
+                  measure: showingReview
+                      ? kDetailContentMaxWidth
+                      : kProseMeasureWidth,
                   // The actions work on the text, so they stand only over
-                  // it: a review, a first load and a deleted document have
-                  // the way back alone.
-                  actions: showingReview || document == null
+                  // it; a review has its one way out there instead, and a
+                  // first load and a deleted document the way back alone.
+                  actions: showingReview
+                      ? ({required compact}) => DesignSystemButton(
+                          key: TaskDocumentPageKeys.closeReview,
+                          label: messages.documentReviewClose,
+                          variant: DesignSystemButtonVariant.tertiary,
+                          onPressed: review.close,
+                        )
+                      : document == null
                       ? null
                       : ({required compact}) => _DocumentActions(
                           compact: compact,
@@ -270,17 +280,27 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
 }
 
 /// The page's one bar: the way back on the pane's leading edge, and the
-/// document's actions on the trailing edge of the reading measure, over the
-/// text they work on — so on a wide pane they stay with the document
-/// instead of drifting to the window's far corner.
+/// document's actions — or a review's way out — on the trailing edge of
+/// the column under it ([measure]), over what they work on, so on a wide
+/// pane they stay with the document instead of drifting to the window's
+/// far corner.
 class _Toolbar extends StatelessWidget {
-  const _Toolbar({required this.onBack, required this.actions});
+  const _Toolbar({
+    required this.onBack,
+    required this.measure,
+    required this.actions,
+  });
 
   /// Null leaves back to [BackWidget]'s own default.
   final VoidCallback? onBack;
 
-  /// Builds the actions for a bar that is `compact` — narrower than
-  /// [kPageHeaderFoldWidth] — or not; null while there is no text to act on.
+  /// The width of the column under the bar, whose trailing edge the
+  /// actions end on.
+  final double measure;
+
+  /// Builds what stands on the bar's trailing edge — the document's
+  /// actions, or a review's way out — for a bar that is `compact`, narrower
+  /// than [kPageHeaderFoldWidth], or not; null while there is neither.
   final Widget Function({required bool compact})? actions;
 
   @override
@@ -306,9 +326,7 @@ class _Toolbar extends StatelessWidget {
                 ),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: kProseMeasureWidth,
-                    ),
+                    constraints: BoxConstraints(maxWidth: measure),
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: actions(
@@ -325,11 +343,13 @@ class _Toolbar extends StatelessWidget {
   }
 }
 
-/// What can be done with the document: Copy and History, quiet; Edit, the
-/// page's one filled button; and Delete last, neutral at rest — the
-/// confirmation it opens carries the warning. On a [compact] bar Copy and
-/// History drop their labels to icons, so the bar stays one row beside the
-/// back arrow.
+/// What can be done with the document, the rare and final one first and
+/// the common one last: Delete (neutral; its confirmation carries the
+/// warning), Copy and History, all three one quiet kind, then Edit — the
+/// bar's one accent at every width, ending on the measure's trailing edge
+/// and as far from Delete as the bar allows. On a [compact] bar the three
+/// drop their labels to icons, Delete set a little apart, so the bar stays
+/// one row beside the back arrow.
 class _DocumentActions extends StatelessWidget {
   const _DocumentActions({
     required this.compact,
@@ -359,6 +379,14 @@ class _DocumentActions extends StatelessWidget {
       children: [
         if (compact) ...[
           DesignSystemIconAction(
+            key: TaskDocumentPageKeys.delete,
+            icon: LottiIcons.delete,
+            tooltip: messages.deleteButton,
+            onPressed: onDelete,
+          ),
+          // Apart from the two it could be mistaken for.
+          SizedBox(width: tokens.spacing.step4),
+          DesignSystemIconAction(
             key: TaskDocumentPageKeys.copy,
             icon: LottiIcons.copy,
             tooltip: messages.taskDocumentsCopy,
@@ -372,33 +400,33 @@ class _DocumentActions extends StatelessWidget {
           ),
         ] else ...[
           DesignSystemButton(
+            key: TaskDocumentPageKeys.delete,
+            label: messages.deleteButton,
+            leadingIcon: LottiIcons.delete,
+            variant: DesignSystemButtonVariant.quiet,
+            onPressed: onDelete,
+          ),
+          DesignSystemButton(
             key: TaskDocumentPageKeys.copy,
             label: messages.taskDocumentsCopyAction,
             leadingIcon: LottiIcons.copy,
-            variant: DesignSystemButtonVariant.tertiary,
+            variant: DesignSystemButtonVariant.quiet,
             onPressed: onCopy,
           ),
           DesignSystemButton(
             key: TaskDocumentPageKeys.history,
             label: messages.taskDocumentsHistory,
             leadingIcon: LottiIcons.restore,
-            variant: DesignSystemButtonVariant.tertiary,
+            variant: DesignSystemButtonVariant.quiet,
             onPressed: onHistory,
           ),
         ],
-        SizedBox(width: tokens.spacing.step2),
+        SizedBox(width: tokens.spacing.step3),
         DesignSystemButton(
           key: TaskDocumentPageKeys.edit,
           label: messages.taskDocumentsEditAction,
           leadingIcon: LottiIcons.edit,
           onPressed: onEdit,
-        ),
-        SizedBox(width: tokens.spacing.step2),
-        DesignSystemIconAction(
-          key: TaskDocumentPageKeys.delete,
-          icon: LottiIcons.delete,
-          tooltip: messages.deleteButton,
-          onPressed: onDelete,
         ),
       ],
     );
@@ -456,36 +484,7 @@ class _DocumentBody extends StatelessWidget {
                 ),
                 if (version != null) ...[
                   SizedBox(height: tokens.spacing.step3),
-                  // Which version, as the tag History marks it with; then
-                  // who wrote it and when.
-                  Row(
-                    children: [
-                      DsPill(
-                        key: TaskDocumentPageKeys.version,
-                        variant: DsPillVariant.outline,
-                        shape: DsPillShape.tag,
-                        color: tokens.colors.text.mediumEmphasis,
-                        label: messages.taskDocumentsVersion(
-                          version.data.number,
-                        ),
-                      ),
-                      SizedBox(width: tokens.spacing.step3),
-                      Flexible(
-                        child: Text(
-                          taskDocumentAuthorLine(
-                            messages,
-                            version,
-                            now: clock.now(),
-                          ),
-                          key: TaskDocumentPageKeys.provenance,
-                          style: tokens.typography.styles.body.bodySmall
-                              .copyWith(
-                                color: tokens.colors.text.mediumEmphasis,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  TaskDocumentVersionLine(version: version),
                 ],
                 // The agent wrote this version without asking, so the way to
                 // see what it changed comes before the text.
@@ -499,9 +498,9 @@ class _DocumentBody extends StatelessWidget {
                     ),
                   ),
                 ],
-                SizedBox(height: tokens.spacing.step5),
-                const DesignSystemDivider(),
-                SizedBox(height: tokens.spacing.step5),
+                // Air, not a rule: the notice's own edge and the text's first
+                // heading already draw their lines.
+                SizedBox(height: tokens.spacing.step6),
                 if (!hasText)
                   Text(
                     messages.taskDocumentsNoText,
@@ -531,12 +530,19 @@ class _DocumentBody extends StatelessWidget {
   }
 }
 
-/// The version on show is the agent's: a status on the agent's own card
-/// surface — violet on its spark alone — with how much the version changed
-/// ([ReviewChangeCounts], once the two versions are read) and the button
-/// that lays it beside the one before it. One slim strip, quiet beside Edit,
-/// which stays the page's one filled button: nothing here waits for a
+/// The version on show is the agent's: one card on the agent's own
+/// surface — violet on its spark alone — that says what the version did, in
+/// the agent's own words where it left a summary ("Corrected the head
+/// count…") and as the plain fact where it did not, with how much changed
+/// under it as a sentence ("1 added, 0 removed, 2 rewritten"), once the two
+/// versions are read. The whole card opens the review, and "Review changes"
+/// names that, its chevron saying it leads somewhere; quiet beside Edit,
+/// which stays the page's one filled button — nothing here waits for a
 /// decision.
+///
+/// Measured: where the card holds [kPageHeaderFoldWidth] the button stands
+/// beside the words; narrower, the card is two rows — the summary, then
+/// the counts with the button on their trailing edge.
 class _AgentVersionNotice extends ConsumerWidget {
   const _AgentVersionNotice({required this.review, required this.onReview});
 
@@ -548,57 +554,133 @@ class _AgentVersionNotice extends ConsumerWidget {
     final tokens = context.designTokens;
     final messages = context.messages;
     final ai = tokens.colors.aiCard;
-    // Read with `.value` underneath: the counts stay while anything reloads.
-    final stats = ref.watch(documentReviewProvider(review))?.snapshot.stats;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ai.background,
-        border: Border.all(color: ai.border),
-        borderRadius: BorderRadius.circular(tokens.radii.m),
+    final radius = BorderRadius.circular(tokens.radii.m);
+    // Read with `.value` underneath: the words stay while anything reloads.
+    final snapshot = ref.watch(documentReviewProvider(review))?.snapshot;
+    final stats = snapshot?.stats;
+    final spark = Icon(
+      LottiIcons.aiSpark,
+      size: IconSizes.m,
+      color: ai.accent,
+    );
+    final sparkGap = SizedBox(width: tokens.spacing.step3);
+    // The review's header says the same sentence in the same style, so
+    // opening the review does not restyle what was just tapped.
+    Widget summary({required int maxLines}) => Text(
+      snapshot?.changeSummary ?? messages.documentReviewAgentWrote,
+      key: TaskDocumentPageKeys.noticeSummary,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.styles.body.bodyMedium.copyWith(
+        color: tokens.colors.text.highEmphasis,
       ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.cardPadding,
-          vertical: tokens.spacing.step3,
-        ),
-        child: Wrap(
-          spacing: tokens.spacing.step4,
-          runSpacing: tokens.spacing.step3,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          alignment: WrapAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(LottiIcons.aiSpark, size: IconSizes.m, color: ai.accent),
-                SizedBox(width: tokens.spacing.step3),
-                Flexible(
-                  child: Text(
-                    messages.documentReviewAgentWrote,
-                    style: tokens.typography.styles.body.bodySmall.copyWith(
-                      color: tokens.colors.text.highEmphasis,
+    );
+    final counts = stats == null
+        ? null
+        : Text(
+            messages.documentReviewCounts(
+              stats.added,
+              stats.removed,
+              stats.rewritten,
+            ),
+            key: TaskDocumentPageKeys.noticeCounts,
+            style: tokens.typography.styles.body.bodySmall.copyWith(
+              color: tokens.colors.text.mediumEmphasis,
+            ),
+          );
+    final button = DesignSystemButton(
+      key: TaskDocumentPageKeys.review,
+      label: messages.documentReviewOpen,
+      trailingIcon: LottiIcons.chevronRight,
+      variant: DesignSystemButtonVariant.tertiary,
+      onPressed: onReview,
+    );
+    return Material(
+      color: ai.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: ai.border),
+      ),
+      child: InkWell(
+        key: TaskDocumentPageKeys.notice,
+        borderRadius: radius,
+        onTap: onReview,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: tokens.spacing.cardPadding,
+            vertical: tokens.spacing.step3,
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= kPageHeaderFoldWidth) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          spark,
+                          sparkGap,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                summary(maxLines: 2),
+                                if (counts != null) ...[
+                                  SizedBox(height: tokens.spacing.step1),
+                                  counts,
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    SizedBox(width: tokens.spacing.step4),
+                    button,
+                  ],
+                );
+              }
+              // Narrow: the summary, with room for more of it, then the
+              // counts and the button. They share a row — unless the text
+              // is large, where a shared row squeezes the counts to a word
+              // a line, and the button takes a row of its own instead.
+              final largeText =
+                  MediaQuery.textScalerOf(context).scale(1) > TextScales.large;
+              final inset = EdgeInsetsDirectional.only(
+                start: IconSizes.m + tokens.spacing.step3,
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      spark,
+                      sparkGap,
+                      Expanded(child: summary(maxLines: 4)),
+                    ],
                   ),
-                ),
-              ],
-            ),
-            // Their own run: where the strip is too narrow for both, the
-            // button drops under the counts rather than off the edge.
-            Wrap(
-              spacing: tokens.spacing.step4,
-              runSpacing: tokens.spacing.step3,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (stats != null) ReviewChangeCounts(stats: stats),
-                DesignSystemButton(
-                  key: TaskDocumentPageKeys.review,
-                  label: messages.documentReviewOpen,
-                  variant: DesignSystemButtonVariant.secondary,
-                  onPressed: onReview,
-                ),
-              ],
-            ),
-          ],
+                  if (largeText) ...[
+                    if (counts != null) Padding(padding: inset, child: counts),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: button,
+                    ),
+                  ] else
+                    Padding(
+                      padding: inset,
+                      child: Row(
+                        children: [
+                          Expanded(child: counts ?? const SizedBox.shrink()),
+                          button,
+                        ],
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

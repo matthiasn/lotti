@@ -14,7 +14,8 @@ void main() {
     required MarkdownBlockChange kind,
     String? block = 'Feed the penguins at noon.',
     bool quiet = false,
-    Color? wordMark,
+    TextDecoration? wordDecoration,
+    Color? wordInk,
   }) => tester.pumpWidget(
     makeTestableWidgetWithScaffold(
       ReviewBlockCell(
@@ -22,7 +23,8 @@ void main() {
         block: block,
         emptyLabel: 'Not in v3',
         quiet: quiet,
-        wordMark: wordMark,
+        wordDecoration: wordDecoration,
+        wordInk: wordInk,
       ),
     ),
   );
@@ -91,16 +93,40 @@ void main() {
     });
   }
 
-  testWidgets('without a block, a dashed slot says which version lacks it', (
-    tester,
-  ) async {
+  testWidgets('without a block, a quiet slot says which version lacks it, '
+      'in medium ink', (tester) async {
     await pumpCell(tester, kind: MarkdownBlockChange.added, block: null);
 
-    expect(find.byType(DsDashedBorder), findsOneWidget);
-    expect(find.text('Not in v3'), findsOneWidget);
     expect(
-      tester.widget<DsDashedBorder>(find.byType(DsDashedBorder)).color,
-      tokensOf(tester).colors.decorative.level03,
+      tester.widget<Text>(find.text('Not in v3')).style?.color,
+      tokensOf(tester).colors.text.mediumEmphasis,
+    );
+  });
+
+  testWidgets("the empty slot's words start on the cell's text edge, not "
+      'in its middle', (tester) async {
+    await pumpCell(tester, kind: MarkdownBlockChange.added, block: null);
+
+    final cell = tester.getRect(find.byType(ReviewBlockCell));
+    final words = tester.getRect(find.text('Not in v3'));
+    expect(
+      words.left - cell.left,
+      tokensOf(tester).spacing.cardItemSpacing,
+    );
+    expect(words.center.dx, lessThan(cell.center.dx));
+  });
+
+  testWidgets('the empty slot draws no outline and no surface, so the mark '
+      'beside it never reads as a button on a box', (tester) async {
+    await pumpCell(tester, kind: MarkdownBlockChange.added, block: null);
+
+    expect(find.byType(DsDashedBorder), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(ReviewBlockCell),
+        matching: find.byType(DecoratedBox),
+      ),
+      findsNothing,
     );
   });
 
@@ -148,33 +174,112 @@ void main() {
     );
   });
 
-  testWidgets(
-    "a rewrite's marked words sit on the word-mark surface, the delimiters "
-    'unseen',
-    (tester) async {
+  testWidgets("a rewrite's marked words are shown without their "
+      'delimiters, and on no surface of their own', (tester) async {
+    await pumpCell(
+      tester,
+      kind: MarkdownBlockChange.rewritten,
+      // Emphasis stays outside a mark, as markRewrittenWords leaves it.
+      block:
+          'Feed the **${rewriteWordMarkOpen}young$rewriteWordMarkClose** '
+          'penguins.',
+      wordDecoration: TextDecoration.underline,
+      wordInk: Colors.teal,
+    );
+
+    TextSpan? marked;
+    final text = tester.widget<RichText>(
+      find.descendant(
+        of: find.byType(ReviewBlockCell),
+        matching: find.byType(RichText),
+      ),
+    );
+    text.text.visitChildren((span) {
+      if (span is TextSpan && span.text == 'young') marked = span;
+      return marked == null;
+    });
+    // A second tint on the rewrite's surface would lose its hue.
+    expect(marked?.style?.backgroundColor, isNull);
+    expect(text.text.toPlainText(), 'Feed the young penguins.');
+  });
+
+  TextSpan? spanOf(WidgetTester tester, String word) {
+    TextSpan? found;
+    tester
+        .widget<RichText>(
+          find.descendant(
+            of: find.byType(ReviewBlockCell),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text
+        .visitChildren((span) {
+          if (span is TextSpan && span.text == word) found = span;
+          return found == null;
+        });
+    return found;
+  }
+
+  const marked =
+      'Feed the ${rewriteWordMarkOpen}young$rewriteWordMarkClose penguins.';
+
+  for (final decoration in [
+    TextDecoration.lineThrough,
+    TextDecoration.underline,
+  ]) {
+    testWidgets("a marked word carries the cell's line ($decoration) in its "
+        'ink, so it is told by more than its tint', (tester) async {
       await pumpCell(
         tester,
         kind: MarkdownBlockChange.rewritten,
-        // Emphasis stays outside a mark, as markRewrittenWords leaves it.
-        block:
-            'Feed the **${rewriteWordMarkOpen}young$rewriteWordMarkClose** '
-            'penguins.',
-        wordMark: Colors.pink,
+        block: marked,
+        wordDecoration: decoration,
+        wordInk: Colors.teal,
       );
 
-      TextSpan? marked;
-      final text = tester.widget<RichText>(
-        find.descendant(
-          of: find.byType(ReviewBlockCell),
-          matching: find.byType(RichText),
-        ),
-      );
-      text.text.visitChildren((span) {
-        if (span is TextSpan && span.text == 'young') marked = span;
-        return marked == null;
-      });
-      expect(marked?.style?.backgroundColor, Colors.pink);
-      expect(text.text.toPlainText(), 'Feed the young penguins.');
-    },
-  );
+      final style = spanOf(tester, 'young')?.style;
+      expect(style?.decoration, decoration);
+      expect(style?.decorationColor, Colors.teal);
+    });
+  }
+
+  testWidgets('the words around a marked one carry no line', (tester) async {
+    await pumpCell(
+      tester,
+      kind: MarkdownBlockChange.rewritten,
+      block: marked,
+      wordDecoration: TextDecoration.lineThrough,
+      wordInk: Colors.teal,
+    );
+
+    final plain = tester
+        .widget<RichText>(
+          find.descendant(
+            of: find.byType(ReviewBlockCell),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text;
+    var others = 0;
+    plain.visitChildren((span) {
+      if (span is TextSpan && span.text != null && span.text != 'young') {
+        others++;
+        expect(span.style?.decoration, isNot(TextDecoration.lineThrough));
+      }
+      return true;
+    });
+    expect(others, greaterThan(0));
+  });
+
+  testWidgets('a cell given no line leaves a marked word undecorated', (
+    tester,
+  ) async {
+    await pumpCell(
+      tester,
+      kind: MarkdownBlockChange.rewritten,
+      block: marked,
+    );
+
+    expect(spanOf(tester, 'young')?.style?.decoration, isNull);
+  });
 }

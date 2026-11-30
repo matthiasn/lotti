@@ -12011,10 +12011,10 @@ abstract class AppLocalizations {
   /// **'Rewritten in this version'**
   String get documentReviewRewritten;
 
-  /// Button in a document review that restores the version before the reviewed one.
+  /// Button that restores the numbered version of a task document, in a document review and on a version opened in History.
   ///
   /// In en, this message translates to:
-  /// **'Go back to v{number}'**
+  /// **'Restore v{number}'**
   String documentReviewUndo(int number);
 
   /// No description provided for @doneButton.
@@ -30028,12 +30028,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No text yet'**
   String get taskDocumentsNoText;
-
-  /// Button that writes an older version's text as the document's newest version.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore this version'**
-  String get taskDocumentsRestore;
 
   /// Toast after an older version was restored.
   ///

@@ -29,6 +29,9 @@ const ({String taskId, String documentId}) _key = (
   documentId: 'doc-roll-call',
 );
 
+/// The text scale of the large-text captures.
+const _largeTextScale = 1.5;
+
 /// The user's own first version.
 final TaskDocumentVersionEntry _first = taskDocumentVersionEntry(
   id: 'version-1',
@@ -75,9 +78,17 @@ void main() {
   setUpAll(loadScreenshotFonts);
 
   for (final device in [proDevice, desktopDevice]) {
-    for (final brightness in [Brightness.light, Brightness.dark]) {
+    for (final (brightness, largeText) in [
+      (Brightness.light, false),
+      (Brightness.dark, false),
+      // One phone set at a large accessibility text size: whether the bars,
+      // the notice and the sheet still fit is only seen there.
+      if (device.isPhone) (Brightness.dark, true),
+    ]) {
       final viewport = device.isPhone ? 'mobile' : 'desktop';
-      final theme = brightness.name;
+      final theme = largeText
+          ? '${brightness.name}_large_text'
+          : brightness.name;
 
       Future<void> capture(WidgetTester tester, String surface) =>
           captureScreenshot(
@@ -89,7 +100,12 @@ void main() {
       _testAtCaptureTime('$viewport task document page — $theme', (
         tester,
       ) async {
-        await _pumpPage(tester, device: device, brightness: brightness);
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+        );
         // What the capture is of: the title, the agent's text and the
         // actions — and no Ask of the page's own.
         expect(find.text('Habitat roll-call summary'), findsOneWidget);
@@ -102,7 +118,6 @@ void main() {
           TaskDocumentPageKeys.copy,
           TaskDocumentPageKeys.history,
           TaskDocumentPageKeys.delete,
-          TaskDocumentPageKeys.version,
           TaskDocumentPageKeys.review,
         ]) {
           expect(find.byKey(action), findsOneWidget);
@@ -114,7 +129,12 @@ void main() {
       _testAtCaptureTime('$viewport task document history — $theme', (
         tester,
       ) async {
-        await _pumpPage(tester, device: device, brightness: brightness);
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+        );
         await tester.tap(find.byKey(TaskDocumentPageKeys.history));
         await settleFrames(tester, 30);
 
@@ -132,7 +152,12 @@ void main() {
       _testAtCaptureTime('$viewport task document older version — $theme', (
         tester,
       ) async {
-        await _pumpPage(tester, device: device, brightness: brightness);
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+        );
         await tester.tap(find.byKey(TaskDocumentPageKeys.history));
         await settleFrames(tester, 30);
         await tester.tap(find.byKey(TaskDocumentHistoryKeys.row('version-1')));
@@ -148,12 +173,18 @@ void main() {
       _testAtCaptureTime('$viewport task document review — $theme', (
         tester,
       ) async {
-        await _pumpPage(tester, device: device, brightness: brightness);
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+        );
         await tester.tap(find.byKey(TaskDocumentPageKeys.review));
         await settleFrames(tester, 30);
 
         expect(find.textContaining('Pip included'), findsOneWidget);
-        expect(find.text('Go back to v1'), findsOneWidget);
+        expect(find.text('Restore v1'), findsOneWidget);
+        expect(find.byKey(TaskDocumentPageKeys.closeReview), findsOneWidget);
         await capture(tester, 'review');
       });
     }
@@ -164,8 +195,13 @@ Future<void> _pumpPage(
   WidgetTester tester, {
   required ScreenshotDevice device,
   required Brightness brightness,
+  required bool largeText,
 }) async {
   applyScreenshotDevice(tester, device);
+  if (largeText) {
+    tester.platformDispatcher.textScaleFactorTestValue = _largeTextScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
   final document = taskDocumentEntry(
     clock: {'a': 1},
     id: _key.documentId,

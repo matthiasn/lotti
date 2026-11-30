@@ -5,6 +5,7 @@ import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
 import 'package:lotti/features/documents/logic/rewrite_word_marks.dart';
 import 'package:lotti/features/documents/ui/widgets/review_block_cell.dart';
 import 'package:lotti/features/documents/ui/widgets/review_block_row.dart';
+import 'package:lotti/features/documents/ui/widgets/review_side_head.dart';
 
 import '../../../../widget_test_utils.dart';
 
@@ -227,6 +228,134 @@ void main() {
         expect(find.textContaining('Not in'), findsNothing);
       });
     }
+
+    List<(bool, int?)> heads(WidgetTester tester) => tester
+        .widgetList<ReviewSideHead>(find.byType(ReviewSideHead))
+        .map((head) => (head.after, head.number))
+        .toList();
+
+    testWidgets("a removed block says it is the earlier version's: "
+        "'Before' with that version's tag, over the block", (tester) async {
+      await pumpRow(
+        tester,
+        const MarkdownBlockPair(kind: MarkdownBlockChange.removed, base: feed),
+        stacked: true,
+      );
+
+      expect(heads(tester), [(false, 3)]);
+      expect(
+        tester.getRect(find.byType(ReviewSideHead)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(ReviewBlockCell)).top),
+      );
+    });
+
+    testWidgets("an added block says it is the later version's: 'After' "
+        "with that version's tag", (tester) async {
+      await pumpRow(
+        tester,
+        const MarkdownBlockPair(
+          kind: MarkdownBlockChange.added,
+          proposed: feed,
+        ),
+        stacked: true,
+      );
+
+      expect(heads(tester), [(true, 4)]);
+    });
+
+    testWidgets('a rewritten block heads each half with its side and its '
+        'version', (tester) async {
+      await pumpRow(
+        tester,
+        const MarkdownBlockPair(
+          kind: MarkdownBlockChange.rewritten,
+          base: feed,
+          proposed: 'Feed the penguins at one.',
+        ),
+        stacked: true,
+      );
+
+      expect(heads(tester), [(false, 3), (true, 4)]);
+    });
+
+    testWidgets('an unchanged block carries no head', (tester) async {
+      await pumpRow(
+        tester,
+        const MarkdownBlockPair(
+          kind: MarkdownBlockChange.same,
+          base: feed,
+          proposed: feed,
+        ),
+        stacked: true,
+      );
+
+      expect(find.byType(ReviewSideHead), findsNothing);
+    });
+
+    testWidgets('over a document that had no text, the earlier head carries '
+        'no tag', (tester) async {
+      await pumpRow(
+        tester,
+        const MarkdownBlockPair(
+          kind: MarkdownBlockChange.rewritten,
+          base: feed,
+          proposed: 'Feed the penguins at one.',
+        ),
+        stacked: true,
+        baseVersion: null,
+      );
+
+      expect(heads(tester), [(false, null), (true, 4)]);
+    });
+
+    for (final pair in const [
+      MarkdownBlockPair(kind: MarkdownBlockChange.added, proposed: feed),
+      MarkdownBlockPair(kind: MarkdownBlockChange.removed, base: feed),
+      MarkdownBlockPair(
+        kind: MarkdownBlockChange.rewritten,
+        base: feed,
+        proposed: 'Feed the penguins at one.',
+      ),
+    ]) {
+      testWidgets('${pair.kind.name}: the gutter mark sits level with the '
+          'block, under its head', (tester) async {
+        await pumpRow(tester, pair, stacked: true);
+
+        final mark = tester.getRect(find.byKey(ReviewBlockRowKeys.gutter));
+        expect(
+          mark.top,
+          greaterThanOrEqualTo(
+            tester.getRect(find.byType(ReviewSideHead).first).bottom,
+          ),
+        );
+        expect(
+          mark.top,
+          greaterThanOrEqualTo(
+            tester.getRect(find.byType(ReviewBlockCell).first).top,
+          ),
+        );
+      });
+    }
+  });
+
+  group('the geometry the review shares', () {
+    testWidgets('the gutter is the mark and the gap after it, and the text '
+        'edge is a cell inset past it', (tester) async {
+      await pumpRow(
+        tester,
+        const MarkdownBlockPair(kind: MarkdownBlockChange.removed, base: feed),
+      );
+
+      final tokens = tester.element(find.byType(ReviewBlockRow)).designTokens;
+      final row = tester.getRect(find.byType(ReviewBlockRow));
+      final cell = tester.getRect(find.byType(ReviewBlockCell).first);
+      expect(cell.left - row.left, ReviewBlockRow.gutterWidth(tokens));
+      expect(
+        tester.getRect(find.textContaining('Feed the penguins')).left -
+            row.left,
+        ReviewBlockRow.textEdge(tokens),
+      );
+    });
   });
 
   testWidgets('an added or removed row stands as one band: its empty slot '
@@ -256,6 +385,13 @@ void main() {
 
     await pumpRow(tester, pair, stacked: true, byAgent: true);
     expect(find.byIcon(LottiIcons.aiSpark), findsOneWidget);
+    // On the later half only.
+    expect(
+      tester
+          .widgetList<ReviewSideHead>(find.byType(ReviewSideHead))
+          .map((head) => head.byAgent),
+      [false, true],
+    );
 
     await pumpRow(tester, pair, stacked: true);
     expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
@@ -264,8 +400,9 @@ void main() {
 
   for (final stacked in [false, true]) {
     testWidgets(
-      'a rewrite marks the words it dropped on the removed surface and the '
-      'ones it brought on the added surface${stacked ? ', stacked' : ''}',
+      'a rewrite strikes through the words it dropped, in the removed ink, '
+      'and underlines the ones it brought, in the added ink'
+      '${stacked ? ', stacked' : ''}',
       (tester) async {
         await pumpRow(
           tester,
@@ -277,8 +414,8 @@ void main() {
           stacked: stacked,
         );
 
-        Color? markOf(String word) {
-          Color? found;
+        TextStyle? styleOf(String word) {
+          TextStyle? found;
           for (final text in tester.widgetList<RichText>(
             find.descendant(
               of: find.byType(ReviewBlockCell),
@@ -286,9 +423,7 @@ void main() {
             ),
           )) {
             text.text.visitChildren((span) {
-              if (span is TextSpan && span.text == word) {
-                found = span.style?.backgroundColor;
-              }
+              if (span is TextSpan && span.text == word) found = span.style;
               return found == null;
             });
           }
@@ -300,8 +435,10 @@ void main() {
             .designTokens
             .colors
             .diff;
-        expect(markOf('37'), diff.removed.surface);
-        expect(markOf('38'), diff.added.surface);
+        expect(styleOf('37')?.decoration, TextDecoration.lineThrough);
+        expect(styleOf('37')?.decorationColor, diff.removed.color);
+        expect(styleOf('38')?.decoration, TextDecoration.underline);
+        expect(styleOf('38')?.decorationColor, diff.added.color);
       },
     );
   }
