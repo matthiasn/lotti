@@ -35,8 +35,8 @@
 #   LOTTI_SCREENSHOT_DIR  output directory (default: build/store_screenshots/ios)
 #   LOTTI_STORE_THEMES    space-separated themes (default: "dark light")
 #   LOTTI_MANUAL_LOCALE   fixture locale (default: en)
-#   LOTTI_DRIVE_TIMEOUT   seconds one drive may take (default: 480, about
-#                         twice the slowest healthy drive seen on CI)
+#   LOTTI_DRIVE_TIMEOUT   seconds one drive may take (default: 900, about
+#                         twice the slowest healthy drive seen on CI, 7.3 min)
 #
 # Finding, booting and dressing the simulators is ios_simulator_lib.sh, shared
 # with ios_preview.sh; LOTTI_STORE_STATUS_TIME is documented there.
@@ -47,7 +47,7 @@ DEVICES=${LOTTI_IOS_DEVICES:-iPhone 17 Pro Max;iPad Pro 13-inch (M5)}
 OUT=${LOTTI_SCREENSHOT_DIR:-build/store_screenshots/ios}
 THEMES=${LOTTI_STORE_THEMES:-dark light}
 LOCALE=${LOTTI_MANUAL_LOCALE:-en}
-DRIVE_TIMEOUT=${LOTTI_DRIVE_TIMEOUT:-480}
+DRIVE_TIMEOUT=${LOTTI_DRIVE_TIMEOUT:-900}
 TARGET=integration_test/store_screenshots_test.dart
 APP=build/ios/iphonesimulator/Runner.app
 SCRIPT_DIR=$(dirname "$0")
