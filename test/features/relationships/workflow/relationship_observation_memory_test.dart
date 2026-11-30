@@ -1,6 +1,8 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/check_in_data.dart';
@@ -280,6 +282,48 @@ void main() {
       ).called(1);
     },
   );
+
+  test('a stored digest of notes since pruned still counts as older notes '
+      'when the evidence cannot be read', () async {
+    final id = relationshipObservationDigestKind.id(agentId, '2026-02');
+    await device.sync.upsertEntity(
+      AgentDomainEntity.agentMessagePayload(
+        id: '$id:payload',
+        agentId: agentId,
+        createdAt: DateTime(2026, 3, 2),
+        vectorClock: null,
+        content: ObservationDigest(
+          month: '2026-02',
+          noteIds: const ['gone'],
+          text: 'Pip prefers a call.',
+          writtenAt: DateTime(2026, 3, 2),
+        ).toContent(),
+      ),
+    );
+    await device.sync.upsertEntity(
+      AgentDomainEntity.agentMessage(
+        id: id,
+        agentId: agentId,
+        threadId: id,
+        kind: AgentMessageKind.action,
+        createdAt: DateTime(2026, 3, 2),
+        vectorClock: null,
+        metadata: const AgentMessageMetadata(
+          toolName: relationshipObservationDigestToolName,
+        ),
+        contentEntryId: '$id:payload',
+      ),
+    );
+    when(
+      () => relationships.getAllEntriesForCheckIns(any()),
+    ).thenThrow(StateError('journal locked'));
+
+    final result = await memory();
+
+    expect(result.recent, isEmpty);
+    expect(result.digests, isEmpty);
+    expect(result.olderNotes, isTrue);
+  });
 
   test('the prompt says whose words the evidence is and that a correction '
       'the user made stands over the check-in it corrects', () {

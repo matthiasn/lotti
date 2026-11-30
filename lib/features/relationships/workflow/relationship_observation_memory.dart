@@ -104,8 +104,9 @@ Future<RelationshipObservationMemory> relationshipObservationMemory({
   final recent = recalled.take(relationshipObservationLookback).toList();
   // Older memory is additive: when it cannot be read the wake goes on with
   // the notes it lists, as it did before there were digests.
+  var olderNotes = recalled.length > recent.length;
   try {
-    if (recalled.length <= recent.length &&
+    if (!olderNotes &&
         (await readObservationDigests(
           repository,
           agentId,
@@ -113,6 +114,9 @@ Future<RelationshipObservationMemory> relationshipObservationMemory({
         )).isEmpty) {
       return _listedOnly(recent, olderNotes: false);
     }
+    // Notes past the listed ones, or a stored digest of notes since pruned:
+    // true from here on, whatever fails below.
+    olderNotes = true;
     final entries = await relationshipRepository.getAllEntriesForCheckIns({
       for (final checkIn in checkIns) checkIn.id,
     });
@@ -167,7 +171,7 @@ Future<RelationshipObservationMemory> relationshipObservationMemory({
       message: 'older notes unavailable for this wake',
       stackTrace: stackTrace,
     );
-    return _listedOnly(recent, olderNotes: recalled.length > recent.length);
+    return _listedOnly(recent, olderNotes: olderNotes);
   }
 }
 
