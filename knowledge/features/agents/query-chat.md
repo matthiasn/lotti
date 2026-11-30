@@ -127,7 +127,8 @@ The **Ask** action opens a discussion without running inference. Task and
 project summary cards carry it as the chat disc (`QueryAskButton(disc: true)`)
 in the card header's trailing rail; a project with no agent yet keeps the disc
 beside its assign-agent row, since project chat answers from the project's own
-data. Neither detail page has an Ask button of its own, and the task action bar
+data. Neither detail page has an Ask button of its own, nor does a task
+document's page, and the task action bar
 remains reserved for time tracking and capture. Projects use the same companion
 as tasks, preserving their detail content while chat is open.
 

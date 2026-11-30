@@ -8,6 +8,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
@@ -329,27 +330,34 @@ void main() {
     expect(entry.showBackButton, isFalse);
   });
 
-  testWidgets('without chat there is nothing to ask', (tester) async {
-    await pump(tester);
-    expect(find.text('Ask about this task'), findsNothing);
-  });
+  for (final chat in [false, true]) {
+    testWidgets('offers no Ask of its own, with the task chat '
+        '${chat ? 'on' : 'off'}: Edit, Copy and History are its actions', (
+      tester,
+    ) async {
+      await pump(tester, chat: chat);
+      expect(find.byType(QueryAskButton), findsNothing);
+      expect(find.text('Ask about this task'), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.edit), findsOneWidget);
+      expect(find.byKey(TaskDocumentPageKeys.copy), findsOneWidget);
+      expect(find.byKey(TaskDocumentPageKeys.history), findsOneWidget);
+    });
+  }
 
-  testWidgets("Ask opens the task's own chat beside the document", (
-    tester,
-  ) async {
+  testWidgets("the page sits inside its task's chat companion, so a chat "
+      'opened on the task page stays beside the document', (tester) async {
     await pump(tester, chat: true);
     const scope = QueryScope(kind: QueryScopeKind.task, id: 'task-1');
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(TaskDocumentPage)),
+    final companion = find.byWidgetPredicate(
+      (widget) => widget is QueryCompanion && widget.scope == scope,
     );
-    expect(container.read(queryPaneOpenProvider(scope)), isFalse);
-
-    await tester.tap(find.text('Ask about this task'));
-    // Only the open state is under test; the pane itself is QueryCompanion's.
-    expect(container.read(queryPaneOpenProvider(scope)), isTrue);
+    expect(companion, findsOneWidget);
     expect(
-      tester.widget<QueryCompanion>(find.byType(QueryCompanion)).scope,
-      scope,
+      find.descendant(
+        of: companion,
+        matching: find.byKey(TaskDocumentPageKeys.edit),
+      ),
+      findsOneWidget,
     );
   });
 

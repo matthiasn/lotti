@@ -35,7 +35,7 @@ sources:
   - id: page
     resource: ../../lib/features/documents/ui/task_document_page.dart
     title: TaskDocumentPage
-    last_modified: 2026-11-27
+    last_modified: 2026-11-30
   - id: review-view
     resource: ../../lib/features/documents/ui/widgets/document_review_view.dart
     title: DocumentReviewView — the side-by-side review and its gate
@@ -464,12 +464,13 @@ A device on an older build skips both variants as undeserializable.
   shows the restored text. A version written over another also offers
   "Review changes", which closes both sheets and opens that version's
   [side-by-side review](#side-by-side-review) on the page.
-- **Ask.** The page sits inside the task's own `QueryCompanion`, and its
-  actions are followed, on a line of their own, by `QueryAskButton` as a
-  labelled inline action in the agent's violet ("Ask about this task"),
-  which opens the task's chat beside
+- **The task's chat.** The page sits inside the task's own
+  `QueryCompanion`, so a chat opened on the task page stays open beside
   the document (a docked column on desktop, a sheet on a phone) to ask for
-  a revision while reading. It is the same discussion the task page opens.
+  a revision while reading; it is the same discussion. While reading, the
+  page offers no Ask of its own: its actions are Edit, Copy and History.
+  The [side-by-side review](#side-by-side-review) keeps its own "Ask for
+  changes", which opens the task's chat about that version.
 
 ### How the page opens
 
