@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
-import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
@@ -37,8 +36,9 @@ abstract final class TaskDocumentPageKeys {
 
 /// One document of a task, for reading (ADR 0167): its title, where the
 /// version on show came from, and its text rendered at the prose measure —
-/// with Edit, Copy, History and Delete, and Ask, which opens the task's chat
-/// beside the document to ask for a revision there.
+/// with Edit, Copy, History and Delete. It offers no Ask of its own: it sits
+/// inside the task's chat companion ([QueryCompanion]), so a chat opened on
+/// the task page stays beside the document.
 ///
 /// The agent writes its versions without asking, so while the version on
 /// show is one of its own the page says so, with the way to see what it
@@ -240,10 +240,6 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                                 : () async =>
                                       showTaskDocumentHistory(context, key),
                             onDelete: delete,
-                            chatScope: QueryScope(
-                              kind: QueryScopeKind.task,
-                              id: taskId,
-                            ),
                             // Only for the agent's version: the user knows
                             // what their own edit or restore changed.
                             onReview:
@@ -277,7 +273,6 @@ class _DocumentBody extends StatelessWidget {
     required this.onCopy,
     required this.onHistory,
     required this.onDelete,
-    required this.chatScope,
     required this.onReview,
   });
 
@@ -289,9 +284,6 @@ class _DocumentBody extends StatelessWidget {
   final VoidCallback? onCopy;
   final VoidCallback? onHistory;
   final VoidCallback onDelete;
-
-  /// The task's discussion, which the Ask button opens beside the page.
-  final QueryScope chatScope;
 
   /// Opens what the version on show changed; null unless the agent wrote
   /// it.
@@ -391,13 +383,6 @@ class _DocumentBody extends StatelessWidget {
                       onPressed: onHistory,
                     ),
                   ],
-                ),
-                // The agent's own control, labelled and in its violet, on a
-                // line of its own at every width rather than wherever the
-                // actions above happen to wrap.
-                Padding(
-                  padding: EdgeInsets.only(top: tokens.spacing.step2),
-                  child: QueryAskButton(scope: chatScope, inline: true),
                 ),
                 SizedBox(height: tokens.spacing.step4),
                 const DesignSystemDivider(),
