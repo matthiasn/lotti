@@ -260,21 +260,34 @@ mixin _JournalDbEntityOps
   }
 
   /// Two concurrent deletions of one entry, merged the same way on every
-  /// device: the canonically greater one's fields under the join of both
-  /// clocks, so the row covers both deletions and every device holds it.
+  /// device: the fields of the later one by `meta.updatedAt`, ties broken by
+  /// [concurrentContentKey], under the join of both clocks, so the row
+  /// covers both deletions and every device holds it.
+  ///
+  /// Never chosen by clock: the row carries the joined clock, so the next
+  /// deletion would be compared with a clock neither version had. Time comes
+  /// first because an edit is stamped after what it edits
+  /// (`MetadataService.updateMetadata`): a deletion that succeeds one side
+  /// of the merged row then outranks it, as it outranks that side alone.
+  /// Either rule broken let three deletions arriving in different orders
+  /// leave different fields on different devices (`specs/lean/README.md`).
   static JournalEntity _mergeDeletions(
     JournalEntity stored,
     JournalEntity incoming,
   ) {
-    final storedClock = stored.meta.vectorClock!;
-    final incomingClock = incoming.meta.vectorClock!;
-    final winner =
-        VectorClock.compareCanonically(incomingClock, storedClock) > 0
-        ? incoming
-        : stored;
+    String key(JournalEntity e) =>
+        concurrentContentKey(e, metaFields: const {'vectorClock'});
+    final byTime = incoming.meta.updatedAt.compareTo(stored.meta.updatedAt);
+    final incomingWins = byTime != 0
+        ? byTime > 0
+        : key(incoming).compareTo(key(stored)) > 0;
+    final winner = incomingWins ? incoming : stored;
     return winner.copyWith(
       meta: winner.meta.copyWith(
-        vectorClock: VectorClock.merge(storedClock, incomingClock),
+        vectorClock: VectorClock.merge(
+          stored.meta.vectorClock,
+          incoming.meta.vectorClock,
+        ),
       ),
     );
   }

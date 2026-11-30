@@ -354,6 +354,28 @@ void main() {
         expect(updated.id, equals(originalMetadata.id));
       });
 
+      test(
+        'stamps just after the previous updatedAt when this clock is behind '
+        'the device that wrote it, so an edit is never older than what it '
+        'edits',
+        () async {
+          // Written by a peer whose clock runs ten minutes ahead.
+          final ahead = originalMetadata.copyWith(
+            updatedAt: DateTime(2024, 1, 15, 12, 10),
+          );
+
+          final updated = await withClock(
+            Clock.fixed(DateTime(2024, 1, 15, 12)),
+            () => metadataService.updateMetadata(ahead),
+          );
+
+          expect(
+            updated.updatedAt,
+            ahead.updatedAt.add(const Duration(microseconds: 1)),
+          );
+        },
+      );
+
       test('preserves original createdAt', () async {
         final updated = await metadataService.updateMetadata(originalMetadata);
 

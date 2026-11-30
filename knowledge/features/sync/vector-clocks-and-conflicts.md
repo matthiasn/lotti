@@ -20,6 +20,10 @@ sources:
     resource: ../../../specs/lean/LottiMerge/VectorClock.lean
     title: Lean proofs of the clock join and the canonical order
     last_modified: 2026-11-30
+  - id: lean-receive
+    resource: ../../../specs/lean/LottiMerge/Receive.lean
+    title: Lean proof that receiving (dominance, then merge) converges when successors are stamped after what they edit
+    last_modified: 2026-11-30
   - id: vector-clock
     resource: ../../../lib/classes/vector_clock.dart
     title: VectorClock compare, compareCanonically, merge and canonicalKey
@@ -191,6 +195,17 @@ Creates pass none. Entity definitions reserve too, on top of the stored
 clock, but settle concurrent versions last-writer-wins under the join of both
 clocks rather than as conflicts — see [definition clocks](definition-clocks.md).
 
+**An update is stamped after what it updates.** `updateMetadata` writes
+`updatedAt` as now, or one microsecond after the previous `updatedAt` when
+this device's clock is behind the device that wrote it. The journal mixes
+two orders on receive — dominance on the clocks, then a merge key that starts
+with `updatedAt` for a concurrent pair — and they agree only when a successor
+never ranks below its predecessor in the key. A successor stamped earlier
+than what it edits lost to its predecessor's merged row on one device and
+replaced it on another (`specs/lean/LottiMerge/Receive.lean`,
+`receive_eq_merge` and `unstampedSuccessor_diverges`). Agent entities clamp
+the same way (`withUpdatedAtNotBefore`).
+
 That is a different question from `originatingHostId`:
 
 | Field | Answers |
@@ -347,7 +362,7 @@ received, in one transaction: it reads the stored row **with its deletion**
 | incoming newer | applied; each of the entry's open conflicts is marked resolved **only if the written version includes it** (its clock covers the conflict's). A task this device wrote (`fromThisDevice`, set by `PersistenceUpdates.updateDbEntity`) keeps the stored row's pull request tracking; a received version is stored as it came |
 | equal or older | refused — a late copy of the version a deletion replaced included |
 | concurrent | refused and stored as a `Conflict` row of the entry, **unless an open conflict already holds that version or a newer one**; it replaces the open conflicts it follows and stands beside the others. A failure storing it fails the write, so the receive retries rather than record the version as held |
-| concurrent, both deleted | merged, no conflict: the canonically greater deletion's fields under the join of both clocks, the same row on every device |
+| concurrent, both deleted | merged, no conflict: the later deletion's fields by `updatedAt` (ties by `concurrentContentKey`, never by clock) under the join of both clocks, the same row on every device |
 | concurrent, both pull request entries | merged, no conflict: the newer observation, deleted if either side is, under the join of both clocks, the same row on every device (`mergeConcurrentPullRequestVersions`; the snapshot is fetched, not authored, so there is nothing for the user to choose — [GitHub pull requests](../github.md)) |
 | concurrent, both task documents | merged, no conflict: the newer current version, the title from the later edit, deleted if either side is, under the join of both clocks, the same row on every device (`mergeConcurrentTaskDocumentVersions`; the text lives in immutable version rows, so only the pointer and title can differ — [Task documents](../documents.md)) |
 | incoming without a clock | refused over a clocked row; applied over a row without one |

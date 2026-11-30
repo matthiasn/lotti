@@ -92,7 +92,12 @@ class MetadataService {
   /// Updates existing [Metadata] with a new vector clock and optional field changes.
   ///
   /// Always increments the vector clock based on the previous clock.
-  /// The `updatedAt` timestamp is set to the current time, and `utcOffset`
+  /// The `updatedAt` timestamp is set to the current time — or just after
+  /// the previous `updatedAt`, when this device's clock is behind the one
+  /// that wrote it. An edit must be later than what it edits: the merges of
+  /// concurrent versions keep the later edit, and a successor stamped
+  /// before its predecessor let three devices keep different rows
+  /// (`specs/lean/README.md`). `utcOffset`
   /// and `timezone` to this device's: the pair describes the stamp beside
   /// it, as it does at creation. Kept from creation, a check-in touched from
   /// another zone carried a new `updatedAt` beside the old offset, and every
@@ -117,7 +122,9 @@ class MetadataService {
   }) async {
     final now = clock.now();
     return metadata.copyWith(
-      updatedAt: now,
+      updatedAt: now.isAfter(metadata.updatedAt)
+          ? now
+          : metadata.updatedAt.add(const Duration(microseconds: 1)),
       utcOffset: now.timeZoneOffset.inMinutes,
       timezone: await getLocalTimezone(clock: clock.now),
       vectorClock: await _vectorClockService.getNextVectorClock(

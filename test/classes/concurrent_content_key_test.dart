@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/concurrent_content_key.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 
 import 'task_document_fixtures.dart';
@@ -47,6 +48,18 @@ void main() {
       expect(
         concurrentContentKey(onA, metaFields: const {'vectorClock'}),
         concurrentContentKey(onB, metaFields: const {'vectorClock'}),
+      );
+    });
+
+    test('takes an entity without `data`, such as a plain journal entry', () {
+      final entry = JournalEntity.journalEntry(
+        meta: taskDocumentEntry(clock: {'a': 1}).meta,
+        entryText: const EntryText(plainText: 'Kept'),
+      );
+
+      expect(
+        concurrentContentKey(entry, dataFields: const {'current'}),
+        contains('"plainText":"Kept"'),
       );
     });
 

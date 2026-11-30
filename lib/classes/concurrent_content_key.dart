@@ -22,7 +22,8 @@ String concurrentContentKey(
   (json['meta'] as Map<String, dynamic>).removeWhere(
     (key, _) => metaFields.contains(key),
   );
-  (json['data'] as Map<String, dynamic>).removeWhere(
+  // Not every variant has `data`: a plain journal entry does not.
+  (json['data'] as Map<String, dynamic>?)?.removeWhere(
     (key, _) => dataFields.contains(key),
   );
   return jsonEncode(_sorted(json));

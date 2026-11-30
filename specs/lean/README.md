@@ -43,8 +43,8 @@ directory or the Dart it models.
 ### `LottiMerge/ConcurrentMerge.lean` — the concurrent-version merges
 
 Models `mergeConcurrentTaskDocumentVersions`,
-`mergeConcurrentTaskDocumentVersionRows` and
-`mergeConcurrentPullRequestVersions`: the rest of the row from the version
+`mergeConcurrentTaskDocumentVersionRows`, `mergeConcurrentPullRequestVersions`
+and the journal's merge of two deletions (`_mergeDeletions`): the rest of the row from the version
 with the greater key `(rank, time, content)`, and the shown version, the
 deletion time and the clock joined field by field.
 
@@ -58,6 +58,50 @@ deletion time and the clock joined field by field.
 The model's assumptions are in the file's header. The one the code must keep
 is that the key is read from fields the merge does not change: the content
 key (`concurrentContentKey`) leaves out exactly the joined fields.
+
+### `LottiMerge/Receive.lean` — `JournalDb.updateJournalEntity`
+
+The journal does not merge every pair: a dominating version replaces the
+stored row, a dominated one is dropped, and only a concurrent pair is
+merged. That mixes causality with the merge key.
+
+| Theorem | Claim |
+|---|---|
+| `merge_of_succeeds` | a version that `Succeeds` another (holds its clock, a key no lower, its shown version no older, its deletion kept) is what the merge keeps |
+| `receive_eq_merge` | so where every causal successor `Succeeds`, receiving is merging |
+| `receive_converges` | and every device converges on the receive path, in any order |
+| `unstampedSuccessor_diverges` | a successor stamped before what it edits breaks it: one device keeps the predecessor's row, another a third version |
+
+`Succeeds` is the obligation on the write path. The key starts with
+`updatedAt`, so `MetadataService.updateMetadata` stamps an edit after what it
+edits even when this device's clock is behind. A pull request's key starts
+with the server's observation time instead, which only grows (`GuardNewer` in
+`PullRequestSnapshot.tla`).
+
+## How the bugs were found
+
+The proofs say what must hold; finding where the code broke it took a
+simulation as well. A throwaway test let four hosts write and sync one entry
+at random, with host-global counters, so every set of versions came from a
+history that can happen, then delivered the versions in many orders. Clocks
+picked by hand are easy to get wrong in a way that cannot happen, which a
+first draft of this work did. Over 4,000 histories: the removed clock
+tie-break diverged in 310 with monotone stamps, the content-only deletion key
+in 994, and only `(updatedAt, content)` with the `updateMetadata` clamp in
+none.
+
+## Residuals
+
+- A version row keeps a live copy over a deleted one, and a device that takes
+  its copy back writes a deleted successor, which ranks lower. Two devices
+  can then keep copies that differ in `createdAt` and `updatedAt`; the text is
+  the same by construction.
+- Change sets (`mergeConcurrentChangeSets`) are not modelled. Simulation with
+  the real code found two divergences, not fixed here: the set status (two
+  closed versions keep the greater status, a closed and an open one re-derive
+  it from the items, which is not associative), and the whole-row fallback
+  when two devices append different items at one index, which still breaks
+  the tie by the clock.
 
 ## Proofs and the code
 

@@ -434,6 +434,18 @@ void main() {
       tags: 'glados',
     );
 
+    test(
+      'earliestNonNull returns the same value in either order for one '
+      'instant written in UTC and in local time',
+      () {
+        final utc = DateTime.utc(2026, 5, 17, 9);
+        final local = utc.toLocal();
+
+        expect(NotificationMerge.earliestNonNull(utc, local), utc);
+        expect(NotificationMerge.earliestNonNull(local, utc), utc);
+      },
+    );
+
     group('earliestNonNull — algebraic properties', () {
       DateTime? fromSlot(int slot) =>
           slot == 0 ? null : DateTime.utc(2026, 5, 17, 9, slot % 60);
