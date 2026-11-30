@@ -1,8 +1,10 @@
 // ignore_for_file: unnecessary_lambdas, avoid_redundant_argument_values
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -18,6 +20,7 @@ import 'package:lotti/classes/notification_entity.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/database/database.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/ai/database/embedding_register.dart';
@@ -38,6 +41,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../agents/agent_test_device.dart';
 import '../../agents/test_utils.dart';
 import '../../ai_consumption/test_utils.dart';
 import 'sync_head_conformance.dart';
@@ -6216,6 +6220,327 @@ void main() {
   });
 
   _registerModelConformance();
+
+  // The handler on the real sequence log and journal: requests are answered
+  // from rows `recordReceivedEntry` wrote, checked against the journal's own
+  // vector clocks, and the answer is what reaches the outbox.
+  group('on a real sequence log and journal', () {
+    const me = 'me-host';
+    const bob = 'bob-host';
+    late SyncDatabase syncDb;
+    late JournalDb journal;
+    late SyncSequenceLogService sequence;
+    late BackfillResponseHandler realHandler;
+    late List<SyncMessage> sent;
+    late StreamController<SyncMessage> sentSignal;
+    late MockVectorClockService vc;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({'backfill_enabled': true});
+      syncDb = SyncDatabase(inMemoryDatabase: true, background: false);
+      journal = JournalDb(inMemoryDatabase: true);
+      addTearDown(syncDb.close);
+      addTearDown(journal.close);
+      vc = MockVectorClockService();
+      when(() => vc.initialized).thenAnswer(Future<void>.value);
+      when(vc.getHost).thenAnswer((_) async => me);
+      when(
+        () => vc.isPending(
+          hostId: any(named: 'hostId'),
+          counter: any(named: 'counter'),
+        ),
+      ).thenReturn(false);
+      when(
+        () => vc.pendingPayload(
+          hostId: any(named: 'hostId'),
+          counter: any(named: 'counter'),
+        ),
+      ).thenReturn(null);
+      when(
+        () => vc.unrecordedReservation(
+          hostId: any(named: 'hostId'),
+          counter: any(named: 'counter'),
+        ),
+      ).thenAnswer((_) async => null);
+      final log = MockDomainLogger();
+      when(
+        () => log.log(
+          any<LogDomain>(),
+          any<String>(),
+          subDomain: any(named: 'subDomain'),
+        ),
+      ).thenReturn(null);
+      when(
+        () => log.error(
+          any<LogDomain>(),
+          any<Object>(),
+          stackTrace: any<StackTrace?>(named: 'stackTrace'),
+          subDomain: any(named: 'subDomain'),
+          message: any(named: 'message'),
+        ),
+      ).thenReturn(null);
+      sequence = SyncSequenceLogService(
+        syncDatabase: syncDb,
+        vectorClockService: vc,
+        loggingService: log,
+      );
+      sent = [];
+      sentSignal = StreamController<SyncMessage>.broadcast(sync: true);
+      addTearDown(sentSignal.close);
+      void record(Invocation invocation) {
+        final message = invocation.positionalArguments.single as SyncMessage;
+        sent.add(message);
+        sentSignal.add(message);
+      }
+
+      final outbox = MockOutboxService();
+      when(
+        () => outbox.enqueueMessage(any()),
+      ).thenAnswer((invocation) async => record(invocation));
+      when(
+        () => outbox.enqueueMessageOrThrow(any()),
+      ).thenAnswer((invocation) async => record(invocation));
+      realHandler = BackfillResponseHandler(
+        journalDb: journal,
+        sequenceLogService: sequence,
+        outboxService: outbox,
+        loggingService: log,
+        vectorClockService: vc,
+        responseCooldown: Duration.zero,
+      );
+    });
+
+    /// Stores [id] in the journal under [stored], and records it as received
+    /// from bob under [recordedAs].
+    Future<void> holds(
+      String id, {
+      required VectorClock stored,
+      required VectorClock recordedAs,
+    }) async {
+      await journal.updateJournalEntity(
+        testTextEntry.copyWith(
+          meta: testTextEntry.meta.copyWith(id: id, vectorClock: stored),
+        ),
+      );
+      await sequence.recordReceivedEntry(
+        entryId: id,
+        vectorClock: recordedAs,
+        originatingHostId: bob,
+      );
+    }
+
+    List<SyncBackfillResponse> answersFor(int counter, {String host = bob}) => [
+      for (final message in sent)
+        if (message case SyncBackfillResponse(
+          hostId: final h,
+          counter: final c,
+        ) when h == host && c == counter)
+          message,
+    ];
+
+    /// Completes once this device's row for [counter] is bound to
+    /// [entryId] as received — read from the database as it changes.
+    Future<void> settles(int counter, String entryId) =>
+        (syncDb.select(syncDb.syncSequenceLog)..where(
+              (t) => t.hostId.equals(me) & t.counter.equals(counter),
+            ))
+            .watchSingleOrNull()
+            .firstWhere(
+              (row) =>
+                  row?.entryId == entryId &&
+                  row?.status == SyncSequenceStatus.received.index,
+            );
+
+    test(
+      'an own counter whose reservation was released before its payload '
+      'was bound is resent from that payload, not called unresolvable',
+      () async {
+        // A named release: the row records the payload it was reserved for,
+        // and the reservation is no longer pending. Settlement, not a burn,
+        // is what it is owed — resend, then bind.
+        await syncDb.markReservedSequenceCounterBurnPending(
+          hostId: me,
+          counter: 4,
+          entryId: 'own-entry',
+          payloadType: SyncSequencePayloadType.journalEntity,
+        );
+        await journal.updateJournalEntity(
+          testTextEntry.copyWith(
+            meta: testTextEntry.meta.copyWith(
+              id: 'own-entry',
+              vectorClock: const VectorClock({me: 4}),
+            ),
+          ),
+        );
+
+        await realHandler.handleBackfillRequest(
+          const SyncBackfillRequest(
+            entries: [BackfillRequestEntry(hostId: me, counter: 4)],
+            requesterId: 'carol-host',
+          ),
+        );
+
+        expect(
+          [
+            for (final m in sent)
+              if (m case SyncJournalEntity(:final id)) id,
+          ],
+          ['own-entry'],
+        );
+        expect(
+          answersFor(4, host: me).where((a) => a.unresolvable ?? false),
+          isEmpty,
+        );
+        // Bound, not merely answered: a row left burnPending is settled
+        // again on every request.
+        final row = await sequence.getEntryByHostAndCounter(me, 4);
+        expect(row?.entryId, 'own-entry');
+        expect(row?.status, SyncSequenceStatus.received.index);
+      },
+    );
+
+    test('an own counter waiting for its store is settled once the store '
+        'is attached, without waiting for the next start', () async {
+      final device = AgentTestDevice(me);
+      addTearDown(device.close);
+      await device.repository.upsertEntity(
+        makeTestIdentity(
+          id: 'own-agent',
+          vectorClock: const VectorClock({me: 6}),
+        ),
+      );
+      await syncDb.markReservedSequenceCounterBurnPending(
+        hostId: me,
+        counter: 6,
+        entryId: 'own-agent',
+        payloadType: SyncSequencePayloadType.agentEntity,
+      );
+
+      // The agent store is not wired yet: nothing can be resent.
+      await realHandler.settleOrphanedOwnCounters();
+      expect(sent.whereType<SyncAgentEntity>(), isEmpty);
+
+      final settled = settles(6, 'own-agent');
+      realHandler.agentRepository = device.repository;
+      await settled;
+
+      expect(
+        [
+          for (final m in sent)
+            if (m case SyncAgentEntity(:final agentEntity)) agentEntity?.id,
+        ],
+        ['own-agent'],
+      );
+      final row = await sequence.getEntryByHostAndCounter(me, 6);
+      expect(row?.payloadType, SyncSequencePayloadType.agentEntity.index);
+    });
+
+    test(
+      'own counters burned as non-events are resent wherever the entry '
+      'carrying them sits — past the first page of the journal too',
+      () async {
+        JournalEntity entry(String id, VectorClock clock) =>
+            testTextEntry.copyWith(
+              meta: testTextEntry.meta.copyWith(id: id, vectorClock: clock),
+            );
+        await journal.transaction(() async {
+          // A full first page of 1,000, so the second carrier is on page two.
+          for (var i = 0; i < 1000; i++) {
+            await journal.updateJournalEntity(
+              entry(
+                'm-${i.toString().padLeft(4, '0')}',
+                const VectorClock({'alice-host': 1}),
+              ),
+            );
+          }
+          await journal.updateJournalEntity(
+            entry('a-carrier', const VectorClock({me: 5})),
+          );
+          await journal.updateJournalEntity(
+            entry('z-carrier', const VectorClock({me: 7})),
+          );
+        });
+        for (final counter in [5, 7]) {
+          await sequence.markOwnCounterUnresolvable(
+            hostId: me,
+            counter: counter,
+          );
+        }
+
+        expect(await realHandler.resendBurnedOwnCountersCarried(), 2);
+
+        expect(
+          [
+            for (final m in sent)
+              if (m case SyncJournalEntity(:final id)) id,
+          ],
+          containsAll(<String>['a-carrier', 'z-carrier']),
+        );
+        expect(
+          (await sequence.getEntryByHostAndCounter(me, 7))?.entryId,
+          'z-carrier',
+        );
+      },
+    );
+
+    group("a relayed counter whose exact row its payload's clock no longer "
+        'covers', () {
+      test('is answered from the next entry that does cover it', () async {
+        // bob's counter 3 was entry X, but X now carries a clock without it.
+        await holds(
+          'entry-x',
+          stored: const VectorClock({'alice-host': 1}),
+          recordedAs: const VectorClock({bob: 3}),
+        );
+        // bob's counter 5 is entry Y, whose clock covers 3 as well.
+        await holds(
+          'entry-y',
+          stored: const VectorClock({bob: 5}),
+          recordedAs: const VectorClock({bob: 5}),
+        );
+
+        await realHandler.handleBackfillRequest(
+          const SyncBackfillRequest(
+            entries: [BackfillRequestEntry(hostId: bob, counter: 3)],
+            requesterId: 'carol-host',
+          ),
+        );
+
+        // The requester may not hold entry-y: the entry goes out, then the
+        // hint that maps bob's counter 3 to it.
+        final journalAt = sent.indexWhere(
+          (m) => m is SyncJournalEntity && m.id == 'entry-y',
+        );
+        final hintAt = sent.indexWhere(
+          (m) =>
+              m is SyncBackfillResponse &&
+              m.hostId == bob &&
+              m.counter == 3 &&
+              m.payloadId == 'entry-y',
+        );
+        expect(journalAt, isNonNegative);
+        expect(hintAt, greaterThan(journalAt));
+      });
+
+      test('is not answered at all when no later entry covers it', () async {
+        await holds(
+          'entry-x',
+          stored: const VectorClock({'alice-host': 1}),
+          recordedAs: const VectorClock({bob: 3}),
+        );
+
+        await realHandler.handleBackfillRequest(
+          const SyncBackfillRequest(
+            entries: [BackfillRequestEntry(hostId: bob, counter: 3)],
+            requesterId: 'carol-host',
+          ),
+        );
+
+        // Neither the stale entry-x nor a hint for it.
+        expect(sent, isEmpty);
+      });
+    });
+  });
 }
 
 SyncSequenceLogItem _createLogItem(
