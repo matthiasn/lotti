@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -6337,22 +6338,32 @@ void main() {
           message,
     ];
 
+    /// Completes once this device's row for [counter] is bound to
+    /// [entryId] as received — read from the database as it changes.
+    Future<void> settles(int counter, String entryId) =>
+        (syncDb.select(syncDb.syncSequenceLog)..where(
+              (t) => t.hostId.equals(me) & t.counter.equals(counter),
+            ))
+            .watchSingleOrNull()
+            .firstWhere(
+              (row) =>
+                  row?.entryId == entryId &&
+                  row?.status == SyncSequenceStatus.received.index,
+            );
+
     test(
       'an own counter whose reservation was released before its payload '
       'was bound is resent from that payload, not called unresolvable',
       () async {
-        // The clock released counter 4 naming its payload, but the row never
-        // got the entry id: settlement, not a burn, is what it is owed.
+        // A named release: the row records the payload it was reserved for,
+        // and the reservation is no longer pending. Settlement, not a burn,
+        // is what it is owed — resend, then bind.
         await syncDb.markReservedSequenceCounterBurnPending(
           hostId: me,
           counter: 4,
+          entryId: 'own-entry',
+          payloadType: SyncSequencePayloadType.journalEntity,
         );
-        when(
-          () => vc.pendingPayload(hostId: me, counter: 4),
-        ).thenReturn((
-          id: 'own-entry',
-          type: SyncSequencePayloadType.journalEntity,
-        ));
         await journal.updateJournalEntity(
           testTextEntry.copyWith(
             meta: testTextEntry.meta.copyWith(
@@ -6380,8 +6391,11 @@ void main() {
           answersFor(4, host: me).where((a) => a.unresolvable ?? false),
           isEmpty,
         );
+        // Bound, not merely answered: a row left burnPending is settled
+        // again on every request.
         final row = await sequence.getEntryByHostAndCounter(me, 4);
         expect(row?.entryId, 'own-entry');
+        expect(row?.status, SyncSequenceStatus.received.index);
       },
     );
 
@@ -6398,27 +6412,27 @@ void main() {
       await syncDb.markReservedSequenceCounterBurnPending(
         hostId: me,
         counter: 6,
+        entryId: 'own-agent',
+        payloadType: SyncSequencePayloadType.agentEntity,
       );
-      when(
-        () => vc.pendingPayload(hostId: me, counter: 6),
-      ).thenReturn((
-        id: 'own-agent',
-        type: SyncSequencePayloadType.agentEntity,
-      ));
 
       // The agent store is not wired yet: nothing can be resent.
       await realHandler.settleOrphanedOwnCounters();
       expect(sent.whereType<SyncAgentEntity>(), isEmpty);
 
-      final resent = sentSignal.stream.firstWhere(
-        (message) => message is SyncAgentEntity,
-      );
+      final settled = settles(6, 'own-agent');
       realHandler.agentRepository = device.repository;
+      await settled;
 
       expect(
-        ((await resent) as SyncAgentEntity).agentEntity?.id,
-        'own-agent',
+        [
+          for (final m in sent)
+            if (m case SyncAgentEntity(:final agentEntity)) agentEntity?.id,
+        ],
+        ['own-agent'],
       );
+      final row = await sequence.getEntryByHostAndCounter(me, 6);
+      expect(row?.payloadType, SyncSequencePayloadType.agentEntity.index);
     });
 
     test(
@@ -6492,7 +6506,20 @@ void main() {
           ),
         );
 
-        expect(answersFor(3).map((a) => a.payloadId), ['entry-y']);
+        // The requester may not hold entry-y: the entry goes out, then the
+        // hint that maps bob's counter 3 to it.
+        final journalAt = sent.indexWhere(
+          (m) => m is SyncJournalEntity && m.id == 'entry-y',
+        );
+        final hintAt = sent.indexWhere(
+          (m) =>
+              m is SyncBackfillResponse &&
+              m.hostId == bob &&
+              m.counter == 3 &&
+              m.payloadId == 'entry-y',
+        );
+        expect(journalAt, isNonNegative);
+        expect(hintAt, greaterThan(journalAt));
       });
 
       test('is not answered at all when no later entry covers it', () async {
@@ -6509,7 +6536,8 @@ void main() {
           ),
         );
 
-        expect(answersFor(3), isEmpty);
+        // Neither the stale entry-x nor a hint for it.
+        expect(sent, isEmpty);
       });
     });
   });
