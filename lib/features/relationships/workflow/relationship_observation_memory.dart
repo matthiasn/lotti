@@ -67,11 +67,14 @@ const relationshipObservationDigestSystemMessage =
     'need months later, not a line for every note.';
 
 /// What a wake reads of the agent's notes: the newest verbatim, the months
-/// behind them digested, and the months whose digest FACTS have no room for.
+/// behind them digested, the months whose digest FACTS have no room for, and
+/// whether there are `olderNotes` at all — notes past the listed ones or a
+/// stored digest, digested yet or not, which the recall can read.
 typedef RelationshipObservationMemory = ({
   List<RecalledObservation> recent,
   List<ObservationDigestFact> digests,
   List<String> digestMonthsNotShown,
+  bool olderNotes,
 });
 
 /// Reads the notes of [agentId] once and, when there are more than the
@@ -79,7 +82,8 @@ typedef RelationshipObservationMemory = ({
 /// writing a missing or outdated digest with [model] through [inference].
 ///
 /// The evidence is every check-in of the person with the words of its
-/// entries, read only when there is something to digest.
+/// entries, read only when there is something to digest. Never throws: a
+/// read that fails is logged and costs the wake its older notes only.
 Future<RelationshipObservationMemory> relationshipObservationMemory({
   required AgentRepository repository,
   required AgentSyncService syncService,
@@ -98,52 +102,81 @@ Future<RelationshipObservationMemory> relationshipObservationMemory({
     limit: relationshipObservationMemoryWindow,
   );
   final recent = recalled.take(relationshipObservationLookback).toList();
-  if (recalled.length <= recent.length &&
-      (await readObservationDigests(
-        repository,
-        agentId,
-        relationshipObservationDigestKind,
-      )).isEmpty) {
+  // Older memory is additive: when it cannot be read the wake goes on with
+  // the notes it lists, as it did before there were digests.
+  try {
+    if (recalled.length <= recent.length &&
+        (await readObservationDigests(
+          repository,
+          agentId,
+          relationshipObservationDigestKind,
+        )).isEmpty) {
+      return _listedOnly(recent, olderNotes: false);
+    }
+    final entries = await relationshipRepository.getAllEntriesForCheckIns({
+      for (final checkIn in checkIns) checkIn.id,
+    });
+    // A photo reads as its image analysis here as in FACTS and the recall,
+    // so an analysis that lands later has the month checked again.
+    final imageDescriptions = await relationshipRepository.getImageDescriptions(
+      {
+        for (final entry in entries.values.expand((entries) => entries))
+          if (entry is JournalImage) entry.id,
+      },
+    );
+    final selection =
+        await ObservationDigestService(
+          inferenceRepository: inference,
+          repository: repository,
+          syncService: syncService,
+          kind: relationshipObservationDigestKind,
+          domainLogger: logger,
+        ).digests(
+          agentId: agentId,
+          recalled: recalled,
+          shownVerbatim: {for (final note in recent) note.id},
+          subject: "The user's relationship with: $personName",
+          systemMessage: relationshipObservationDigestSystemMessage,
+          model: model,
+          provider: provider,
+          allowInference: true,
+          checkIns: [
+            for (final checkIn in checkIns)
+              (
+                id: checkIn.id,
+                at: checkIn.meta.dateFrom,
+                text: relationshipCheckInText(
+                  checkIn,
+                  entries[checkIn.id] ?? const [],
+                  imageDescriptions: imageDescriptions,
+                ),
+              ),
+          ],
+        );
     return (
       recent: recent,
-      digests: const <ObservationDigestFact>[],
-      digestMonthsNotShown: const <String>[],
+      digests: selection.shown,
+      digestMonthsNotShown: selection.monthsNotShown,
+      olderNotes: true,
     );
+  } catch (error, stackTrace) {
+    logger.error(
+      LogDomain.agentWorkflow,
+      error,
+      subDomain: 'relationshipObservationMemory',
+      message: 'older notes unavailable for this wake',
+      stackTrace: stackTrace,
+    );
+    return _listedOnly(recent, olderNotes: recalled.length > recent.length);
   }
-  final entries = await relationshipRepository.getAllEntriesForCheckIns({
-    for (final checkIn in checkIns) checkIn.id,
-  });
-  final selection =
-      await ObservationDigestService(
-        inferenceRepository: inference,
-        repository: repository,
-        syncService: syncService,
-        kind: relationshipObservationDigestKind,
-        domainLogger: logger,
-      ).digests(
-        agentId: agentId,
-        recalled: recalled,
-        shownVerbatim: {for (final note in recent) note.id},
-        subject: "The user's relationship with: $personName",
-        systemMessage: relationshipObservationDigestSystemMessage,
-        model: model,
-        provider: provider,
-        allowInference: true,
-        checkIns: [
-          for (final checkIn in checkIns)
-            (
-              id: checkIn.id,
-              at: checkIn.meta.dateFrom,
-              text: relationshipCheckInText(
-                checkIn,
-                entries[checkIn.id] ?? const [],
-              ),
-            ),
-        ],
-      );
-  return (
-    recent: recent,
-    digests: selection.shown,
-    digestMonthsNotShown: selection.monthsNotShown,
-  );
 }
+
+RelationshipObservationMemory _listedOnly(
+  List<RecalledObservation> recent, {
+  required bool olderNotes,
+}) => (
+  recent: recent,
+  digests: const <ObservationDigestFact>[],
+  digestMonthsNotShown: const <String>[],
+  olderNotes: olderNotes,
+);

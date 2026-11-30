@@ -5,7 +5,7 @@ description: A personal CRM carried by two journal variants — why check-ins ar
 resource: ../../lib/features/relationships
 tags: [relationships, check-ins, journal-entity, privacy]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-24T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
 stale_after: 2027-03-01
 sources:
   - id: tla-lifecycle
@@ -1414,12 +1414,15 @@ removed:
   the shared `ObservationDigestService` — at most two written per wake, with
   the wake's model, stored as `relationship_observation_digest` actions.
   Each digest is checked against that month's check-ins, read with the words
-  of their entries; a correction the user made stands over the check-in it
+  of their entries and a photo's image analysis; a correction the user made stands over the check-in it
   corrects and is kept as a correction, because the mishearing will be
   recorded again. FACTS show the digests under `YOUR OLDER NOTES, CONDENSED
   BY MONTH`, then how many months have no room; the recall reads every
   stored digest and is offered when months are not shown. A wake whose notes
   all fit FACTS, with no stored digest, reads no entries and calls no model.
+  A read that fails is logged and costs the wake its older notes only. The
+  recall is offered whenever there are notes past the listed twenty, digested
+  yet or not.
   The retention sweep deletes an aged note of a relationship agent only when
   a stored digest lists it (`observationDigestToolNamesByKind`).
 - **Outputs accumulate, then persist once.** The contract requires visible

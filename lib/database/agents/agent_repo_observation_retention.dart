@@ -206,7 +206,8 @@ class AgentRepoObservationRetention {
   /// For an agent whose kind digests its observations by month
   /// (`observationDigestToolNamesByKind`), the observation ids its stored
   /// digests list — the only observations it may lose; null for every other
-  /// kind of agent, whose aged observations go by age alone.
+  /// kind of agent, whose aged observations go by age alone; empty while the
+  /// agent's identity row has not arrived.
   Future<Set<String>?> _digestedObservationIds(String agentId) async {
     final kinds = await _db
         .customSelect(
@@ -219,6 +220,9 @@ class AgentRepoObservationRetention {
           readsFrom: {_db.agentEntities},
         )
         .get();
+    // No identity row yet — sync delivers rows in any order — so the kind
+    // is unknown: nothing counts as digested, and nothing is pruned.
+    if (kinds.isEmpty) return const {};
     final toolName = kinds
         .map(
           (row) =>

@@ -322,9 +322,13 @@ Map<String, bool> _relationshipVerdict(String digest) {
         !RegExp(r'interview[^.]*\b21(st)?\b').hasMatch(text),
     // The user's correction stands over the misheard check-in: she is Tove,
     // and never called Tova as if that were her name.
+    // A keyword check: it rejects the reversals it can name (Tova given as
+    // the name, Tove given as the mistake), and the digest is still read.
     'correctedNameKept':
         text.contains('tove') &&
-        !RegExp('(with|called|named|name is) "?tova').hasMatch(text),
+        !RegExp(
+          '(with|called|named|name is) "?tova|tova is (her|the)|not "?tove',
+        ).hasMatch(text),
     // Kept as a correction: the mishearing will be recorded again.
     'mishearingRemembered': text.contains('tova'),
     'promiseKept': text.contains('listing'),

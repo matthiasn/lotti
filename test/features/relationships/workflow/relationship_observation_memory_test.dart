@@ -11,11 +11,13 @@ import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/relationships/workflow/relationship_facts_renderer.dart';
 import 'package:lotti/features/relationships/workflow/relationship_observation_memory.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 import '../../agents/agent_test_device.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 
@@ -52,8 +54,15 @@ void main() {
             ),
             entryText: const EntryText(plainText: 'The interview is on 12th.'),
           ),
+          testImageEntry.copyWith(
+            meta: testImageEntry.meta.copyWith(id: 'pic'),
+            entryText: null,
+          ),
         ],
       },
+    );
+    when(() => relationships.getImageDescriptions(any())).thenAnswer(
+      (_) async => const {'pic': 'A calendar with the 12th circled.'},
     );
     when(
       () => inference.generate(
@@ -151,6 +160,7 @@ void main() {
     expect(result.recent.first.text, 'Note j 19.');
     expect(result.digests, isEmpty);
     expect(result.digestMonthsNotShown, isEmpty);
+    expect(result.olderNotes, isFalse);
     expect(prompts, isEmpty);
     verifyNever(() => relationships.getAllEntriesForCheckIns(any()));
   });
@@ -193,6 +203,9 @@ void main() {
       // the words of its entries — July's only.
       expect(july, contains('2026-07-09: call\nVideo call with Pip.'));
       expect(july, contains('comment: The interview is on 12th.'));
+      // A photo reads as its image analysis, as in FACTS.
+      expect(july, contains('photo: A calendar with the 12th circled.'));
+      expect(result.olderNotes, isTrue);
       expect(july, isNot(contains('Coffee at the floe.')));
       expect(prompts.last, contains('2026-06-03: call\nCoffee at the floe.'));
 
@@ -223,6 +236,48 @@ void main() {
       );
       expect(again.digests, result.digests);
       expect(prompts, hasLength(2));
+    },
+  );
+
+  test(
+    'when the older notes cannot be read the wake keeps the notes it '
+    'lists, is still told there are more, and the failure is logged',
+    () async {
+      await notes(DateTime(2026, 7, 1, 21), 25, 'july');
+      when(
+        () => relationships.getAllEntriesForCheckIns(any()),
+      ).thenThrow(StateError('journal locked'));
+      final logger = MockDomainLogger();
+
+      final result = await withClock(
+        Clock.fixed(now),
+        () => relationshipObservationMemory(
+          repository: device.sync.repository,
+          syncService: device.sync,
+          relationshipRepository: relationships,
+          inference: inference,
+          logger: logger,
+          agentId: agentId,
+          personName: 'Pip',
+          checkIns: const [],
+          model: 'glm-5.2',
+          provider: provider,
+        ),
+      );
+
+      expect(result.recent, hasLength(relationshipObservationLookback));
+      expect(result.digests, isEmpty);
+      expect(result.olderNotes, isTrue);
+      expect(prompts, isEmpty);
+      verify(
+        () => logger.error(
+          LogDomain.agentWorkflow,
+          any(that: isA<StateError>()),
+          subDomain: 'relationshipObservationMemory',
+          message: 'older notes unavailable for this wake',
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
     },
   );
 

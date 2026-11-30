@@ -330,9 +330,13 @@ class ObservationDigestService {
             said.any(
               (checkIn) => !checked.contains(observationCheckKey(checkIn)),
             );
+        // Shown unless the wake lists every note of it — the ones a digest
+        // alone still holds included: with a note pruned, the digest is its
+        // only copy.
+        final listed = {for (final note in notes) note.id};
         final needed =
-            notes.isEmpty ||
-            notes.any((note) => !shownVerbatim.contains(note.id));
+            notes.any((note) => !shownVerbatim.contains(note.id)) ||
+            !known.every(listed.contains);
         final due = month != current || needed;
         if (outdated &&
             due &&

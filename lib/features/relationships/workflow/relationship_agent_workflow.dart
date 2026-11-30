@@ -379,7 +379,7 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
         hasHistoryBeyondFacts: relationshipHasHistoryBeyondFacts(
           checkIns: checkIns,
           timelineEntries: timelineEntries,
-          olderNotes: notes.digestMonthsNotShown.isNotEmpty,
+          olderNotes: notes.olderNotes,
         ),
       ))
         tool.toChatCompletionTool(),

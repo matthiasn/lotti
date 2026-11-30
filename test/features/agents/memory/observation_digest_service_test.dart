@@ -439,6 +439,43 @@ void main() {
     expect(digest.checkedCheckInIds, hasLength(400));
   });
 
+  test(
+    'a month whose surviving notes are all listed is still shown when '
+    'its digest holds a note pruned since: the digest is its only copy',
+    () async {
+      stored.add(
+        ObservationDigest(
+          month: '2026-07',
+          noteIds: const ['jul-1', 'jul-pruned'],
+          text: 'July, with the note that is gone.',
+          writtenAt: DateTime(2026, 8, 2),
+        ),
+      );
+      final july = [note('jul-1', DateTime(2026, 7, 3))];
+
+      final result = await digests(july, shownVerbatim: {'jul-1'});
+
+      expect(result, [
+        (month: '2026-07', notes: 2, text: 'July, with the note that is gone.'),
+      ]);
+      // Nothing new to fold in: no call.
+      expect(prompts, isEmpty);
+
+      // With every note it lists still shown, the digest adds nothing.
+      stored
+        ..clear()
+        ..add(
+          ObservationDigest(
+            month: '2026-07',
+            noteIds: const ['jul-1'],
+            text: 'July.',
+            writtenAt: DateTime(2026, 8, 2),
+          ),
+        );
+      expect(await digests(july, shownVerbatim: {'jul-1'}), isEmpty);
+    },
+  );
+
   group('the running month', () {
     // `now` is 27 August: August is still being written.
     final august = [

@@ -5,7 +5,7 @@ description: The agent.sqlite entity and link model, bulk-read chunking, and exa
 resource: ../../../lib/database/agents/agent_database.dart
 tags: [agents, persistence, sync, privacy, drift]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-25T16:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
 stale_after: 2026-12-25
 sources:
   - id: error-logging
@@ -648,7 +648,9 @@ agent whose identity row is one of those kinds, the sweep reads the note ids
 its digest actions list — one join on their payloads, `json_each` over
 `noteIds` — and only those notes are candidates. A month no wake has digested
 yet, or whose digest failed, keeps its notes however old. Every other kind of
-agent prunes by age alone.
+agent prunes by age alone. An agent whose identity row has not arrived — sync
+delivers rows in any order — has no known kind, so nothing of its is pruned
+until it does.
 
 **Age alone never decides.** Causal and wall-clock order diverge across devices,
 so the cutoff only marks *candidates* — a message is prunable when it is an old

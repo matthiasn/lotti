@@ -43,8 +43,8 @@ feature, though only its prompt and its stored names are about goals.
    nothing.
 3. **Checked against the check-ins of that month** — each as the recall
    reads it: how it happened, what the user set on it, its text and the words
-   of its entries. A check-in added or edited afterwards has the month
-   checked again.
+   of its entries, a photo as its image analysis. A check-in added or edited
+   afterwards, or an analysis that lands later, has the month checked again.
 4. **A correction the user made stands over the check-in it corrects, and
    is kept as a correction.** This is where the relationship prompt departs
    from the goal one. A goal digest states the corrected fact and never
@@ -56,11 +56,17 @@ feature, though only its prompt and its stored names are about goals.
    the digests newest first under their own heading, then how many months
    are condensed and not shown and how far back they go.
    `search_relationship_memory` reads every stored digest, and is offered
-   when months are not shown.
+   whenever there are notes past the listed twenty, digested yet or not.
 6. **Distill, then prune.** `observationDigestToolNamesByKind` names the
    kinds that digest; the retention sweep prunes an aged note of such an
    agent only once a stored digest lists it. Every other kind still goes by
-   age alone.
+   age alone. An agent whose identity row has not synced yet has no known
+   kind, and keeps its notes until it has.
+7. **Older memory never costs the wake.** A read that fails while gathering
+   the digests is logged and the wake goes on with the notes it lists.
+8. **A digest that holds a pruned note stays in view.** A month is left out
+   of FACTS only when the wake lists every note its digest was written from
+   (this corrects the shared service for goal agents too).
 
 ## Consequences
 
