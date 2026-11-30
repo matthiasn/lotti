@@ -253,6 +253,27 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
+    testWidgets('an undo whose write throws says it did not save, instead '
+        'of failing unheard', (tester) async {
+      stubWritten();
+      await pump(tester);
+      await restore(tester);
+      when(
+        () => repository.restore(
+          versionId: any(named: 'versionId'),
+          baseVersionId: any(named: 'baseVersionId'),
+        ),
+      ).thenThrow(Exception('the database is closed'));
+
+      await undo(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(toast(tester).title, "That didn't save — please try again.");
+      expect(toast(tester).tone, DesignSystemToastTone.error);
+      expect(toast(tester).action, isNull);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
     for (final status in [
       TaskDocumentWriteStatus.stale,
       TaskDocumentWriteStatus.missing,

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -22,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// toast counts down: one tap puts back the version the document showed
 /// ([baseVersionId]) over the one just written. Nothing is lost either way
 /// — every version stays in History — so the undo's own toast offers none.
+/// An undo whose write throws says it did not save.
 ///
 /// True when the version was written; the caller then leaves for the page,
 /// which shows the restored text.
@@ -57,16 +56,27 @@ Future<bool> _restore(
   final undo = undoable && written && baseVersionId != null && restored != null
       ? ToastAction(
           label: messages.designSystemUndoLabel,
-          onPressed: () => unawaited(
-            _restore(
-              messenger,
-              messages,
-              repository,
-              versionId: baseVersionId,
-              baseVersionId: restored,
-              undoable: false,
-            ),
-          ),
+          // Nobody awaits a toast's button, so the undo answers for itself:
+          // a write that throws is said here, as any restore that did not
+          // save.
+          onPressed: () async {
+            try {
+              await _restore(
+                messenger,
+                messages,
+                repository,
+                versionId: baseVersionId,
+                baseVersionId: restored,
+                undoable: false,
+              );
+            } on Exception {
+              messenger.showDesignSystemToast(
+                tone: DesignSystemToastTone.error,
+                title: messages.saveFailedRetry,
+                clearQueue: true,
+              );
+            }
+          },
         )
       : null;
   messenger.showDesignSystemToast(
