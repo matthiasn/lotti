@@ -253,6 +253,40 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
+    testWidgets('Undo works once: a second tap while the first write runs '
+        'starts no second restore', (tester) async {
+      stubWritten();
+      await pump(tester);
+      await restore(tester);
+      final pending = Completer<TaskDocumentWriteResult>();
+      when(
+        () => repository.restore(
+          versionId: 'version-2',
+          baseVersionId: 'version-3',
+        ),
+      ).thenAnswer((_) => pending.future);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.tap(find.text('Undo'));
+      await tester.pump();
+      // Still on screen while the write runs.
+      await tester.tap(find.text('Undo'), warnIfMissed: false);
+      await tester.pump();
+
+      verify(
+        () => repository.restore(
+          versionId: 'version-2',
+          baseVersionId: 'version-3',
+        ),
+      ).called(1);
+      pending.complete((
+        status: TaskDocumentWriteStatus.written,
+        version: restored,
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+    });
+
     testWidgets('an undo whose write throws says it did not save, instead '
         'of failing unheard', (tester) async {
       stubWritten();

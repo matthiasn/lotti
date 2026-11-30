@@ -20,7 +20,8 @@ import 'package:material_ui/material_ui.dart';
 /// toast counts down: one tap puts back the version the document showed
 /// ([baseVersionId]) over the one just written. Nothing is lost either way
 /// — every version stays in History — so the undo's own toast offers none.
-/// An undo whose write throws says it did not save.
+/// An undo whose write throws says it did not save, and Undo works once:
+/// a second tap while the first write runs starts nothing.
 ///
 /// True when the version was written; the caller then leaves for the page,
 /// which shows the restored text.
@@ -52,6 +53,9 @@ Future<bool> _restore(
   );
   final written = result.status == TaskDocumentWriteStatus.written;
   final restored = result.version?.id;
+  // The toast stays while a slow write runs, so its button could be tapped
+  // again: only the first tap restores.
+  var undone = false;
   // Back to what the document showed, over what was just written.
   final undo = undoable && written && baseVersionId != null && restored != null
       ? ToastAction(
@@ -60,6 +64,8 @@ Future<bool> _restore(
           // a write that throws is said here, as any restore that did not
           // save.
           onPressed: () async {
+            if (undone) return;
+            undone = true;
             try {
               await _restore(
                 messenger,

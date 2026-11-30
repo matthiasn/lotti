@@ -403,6 +403,166 @@ void main() {
     });
   });
 
+  group('scrolling', () {
+    /// Thirty versions, each long enough to scroll, in a short window.
+    Future<void> openLongHistory(WidgetTester tester) async {
+      tester.view
+        ..physicalSize = const Size(400, 500)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      listed = [
+        for (var n = 30; n >= 1; n--)
+          taskDocumentVersionEntry(
+            number: n,
+            id: 'version-$n',
+            documentId: 'doc-brief',
+            baseVersionId: n == 1 ? null : 'version-${n - 1}',
+            markdown: [
+              'Draft $n opens here.',
+              for (var line = 0; line < 30; line++) 'Line $line of draft $n.',
+            ].join('\n\n'),
+          ),
+      ];
+      await openHistory(
+        tester,
+        shown: taskDocumentEntry(
+          clock: {'a': 1},
+          id: 'doc-brief',
+          current: taskDocumentRef(30),
+        ),
+      );
+    }
+
+    ScrollPosition position(WidgetTester tester) => Scrollable.of(
+      tester.element(find.byType(TaskDocumentHistory)),
+    ).position;
+
+    /// Scrolls the list until the row of version [n] is on screen.
+    Future<void> scrollToRow(WidgetTester tester, int n) async {
+      await tester.scrollUntilVisible(
+        find.byKey(TaskDocumentHistoryKeys.row('version-$n')),
+        200,
+        scrollable: find
+            .ancestor(
+              of: find.byType(TaskDocumentHistory),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await settle(tester);
+    }
+
+    testAtTwoHours('a version opened from far down the list starts at its '
+        'top, under its version line', (tester) async {
+      await openLongHistory(tester);
+      await scrollToRow(tester, 3);
+      expect(position(tester).pixels, greaterThan(0));
+
+      await openVersion(tester, 'version-3');
+
+      expect(position(tester).pixels, 0);
+      expect(find.text('Draft 3 opens here.').hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(TaskDocumentVersionLineKeys.tag).hitTestable(),
+        findsOneWidget,
+      );
+    });
+
+    testAtTwoHours('back returns the list to where it was left, not to the '
+        "version's own scroll position", (tester) async {
+      await openLongHistory(tester);
+      await scrollToRow(tester, 3);
+      final left = position(tester).pixels;
+      await openVersion(tester, 'version-3');
+      position(tester).jumpTo(position(tester).maxScrollExtent);
+      await settle(tester);
+
+      await tester.tap(find.byKey(TaskDocumentHistoryKeys.back));
+      await settle(tester);
+      await tester.pump();
+
+      expect(position(tester).pixels, left);
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-3')).hitTestable(),
+        findsOneWidget,
+      );
+    });
+
+    testAtTwoHours('a version opened from the top of the list leaves the '
+        'list at its top on the way back', (tester) async {
+      await openLongHistory(tester);
+      await openVersion(tester, 'version-30');
+      position(tester).jumpTo(position(tester).maxScrollExtent);
+      await settle(tester);
+
+      await tester.tap(find.byKey(TaskDocumentHistoryKeys.back));
+      await settle(tester);
+      await tester.pump();
+
+      expect(position(tester).pixels, 0);
+    });
+  });
+
+  group('outside a scrolling sheet', () {
+    late ValueNotifier<String?> open;
+
+    /// The history on its own, in a column that does not scroll.
+    Future<void> pumpAlone(WidgetTester tester) async {
+      open = ValueNotifier<String?>(null);
+      addTearDown(open.dispose);
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Material(
+            child: Column(
+              children: [TaskDocumentHistory(documentKey: key, open: open)],
+            ),
+          ),
+          overrides: [
+            taskDocumentRepositoryProvider.overrideWithValue(repository),
+            taskDocumentProvider(key).overrideWith((ref) => document),
+            taskDocumentVersionsProvider(
+              key,
+            ).overrideWith((ref) async => listed),
+          ],
+        ),
+      );
+      await settle(tester);
+    }
+
+    testAtTwoHours('opening a version and going back work with nothing to '
+        'scroll', (tester) async {
+      await pumpAlone(tester);
+
+      open.value = 'version-1';
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('The first draft.'), findsOneWidget);
+
+      open.value = null;
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-1')),
+        findsOneWidget,
+      );
+    });
+
+    testAtTwoHours('the open version can change straight to another', (
+      tester,
+    ) async {
+      await pumpAlone(tester);
+      open.value = 'version-1';
+      await settle(tester);
+
+      open.value = 'version-2';
+      await settle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('The second draft.'), findsOneWidget);
+      expect(find.text('The first draft.'), findsNothing);
+    });
+  });
+
   group('the pinned actions', () {
     testAtTwoHours('an older version written over another has Restore, the '
         'filled button under the undo mark, and a quiet Review changes', (
@@ -690,6 +850,76 @@ void main() {
         await tester.pump(const Duration(seconds: 4));
       });
     }
+
+    /// Starts a restore of the open version that [pending] finishes.
+    Future<Completer<TaskDocumentWriteResult>> startSlowRestore(
+      WidgetTester tester,
+    ) async {
+      final pending = Completer<TaskDocumentWriteResult>();
+      when(
+        () => repository.restore(
+          versionId: any(named: 'versionId'),
+          baseVersionId: any(named: 'baseVersionId'),
+        ),
+      ).thenAnswer((_) => pending.future);
+      await restore(tester);
+      return pending;
+    }
+
+    const written = (status: TaskDocumentWriteStatus.written, version: null);
+
+    testAtTwoHours('a restore that finishes after the user opened another '
+        'version says so, and leaves that version open', (tester) async {
+      final v3 = taskDocumentVersionEntry(
+        number: 3,
+        id: 'version-3',
+        documentId: 'doc-brief',
+        baseVersionId: 'version-2',
+        markdown: 'The third draft.',
+      );
+      listed = [v3, v2, v1];
+      await openHistory(
+        tester,
+        shown: taskDocumentEntry(
+          clock: {'a': 1},
+          id: 'doc-brief',
+          current: v3.ref,
+        ),
+      );
+      await openVersion(tester, 'version-1');
+      final pending = await startSlowRestore(tester);
+
+      await tester.tap(find.byKey(TaskDocumentHistoryKeys.back));
+      await settle(tester);
+      await openVersion(tester, 'version-2');
+      pending.complete(written);
+      await settle(tester);
+
+      expect(find.text('Version restored'), findsWidgets);
+      expect(find.byType(TaskDocumentHistory), findsOneWidget);
+      expect(find.text('The second draft.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testAtTwoHours('a restore that finishes after the user went back to '
+        'the list says so, and leaves the list open', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+      final pending = await startSlowRestore(tester);
+
+      await tester.tap(find.byKey(TaskDocumentHistoryKeys.back));
+      await settle(tester);
+      pending.complete(written);
+      await settle(tester);
+
+      expect(find.text('Version restored'), findsWidgets);
+      expect(find.byType(TaskDocumentHistory), findsOneWidget);
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-1')),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
+    });
 
     testAtTwoHours('a sheet closed while the restore runs still says how '
         'it went, and closes nothing more', (tester) async {

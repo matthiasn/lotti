@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -254,12 +256,14 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                             document: document,
                             version: version,
                             // Only for the agent's version: the user knows
-                            // what their own edit or restore changed.
+                            // what their own edit or restore changed. Of
+                            // the version on screen, not the document's
+                            // head: while a newer one loads, this one's
+                            // text stays, and so does what is said of it.
                             review:
                                 version == null ||
                                     version.data.author !=
-                                        TaskDocumentAuthor.agent ||
-                                    version.id != document.data.current?.id
+                                        TaskDocumentAuthor.agent
                                 ? null
                                 : (
                                     taskId: taskId,
@@ -283,7 +287,9 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
 /// document's actions — or a review's way out — on the trailing edge of
 /// the column under it ([measure]), over what they work on, so on a wide
 /// pane they stay with the document instead of drifting to the window's
-/// far corner.
+/// far corner. The actions keep to the lane beside the way back at every
+/// width and text size: they fold to icons where the bar is narrow, and are
+/// scaled to fit where even that is too wide.
 class _Toolbar extends StatelessWidget {
   const _Toolbar({
     required this.onBack,
@@ -300,7 +306,8 @@ class _Toolbar extends StatelessWidget {
 
   /// Builds what stands on the bar's trailing edge — the document's
   /// actions, or a review's way out — for a bar that is `compact`, narrower
-  /// than [kPageHeaderFoldWidth], or not; null while there is neither.
+  /// than [kPageHeaderFoldWidth] at the text size in use, or not; null
+  /// while there is neither.
   final Widget Function({required bool compact})? actions;
 
   @override
@@ -312,32 +319,45 @@ class _Toolbar extends StatelessWidget {
       // Measured, never the window: on desktop the page is a pane beside
       // the task list, and a dragged divider narrows it under a wide window.
       child: LayoutBuilder(
-        builder: (context, constraints) => Stack(
-          alignment: Alignment.centerLeft,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step2),
-              child: BackWidget(onPressed: onBack),
-            ),
-            if (actions != null)
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          // Larger text needs the room sooner: the fold moves with it.
+          final compact =
+              width / MediaQuery.textScalerOf(context).scale(1) <
+              kPageHeaderFoldWidth;
+          // The trailing edge of the column under the bar, never closer to
+          // the pane's edge than the page's own margin.
+          final trailing = math.max(
+            tokens.spacing.step5,
+            (width - measure) / 2,
+          );
+          return Row(
+            children: [
               Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: tokens.spacing.step5,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: measure),
+                padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step2),
+                child: BackWidget(onPressed: onBack),
+              ),
+              // What is left beside the way back is the actions' lane: they
+              // never reach over it, and where even the compact row is too
+              // wide for the lane — a long label at a large text size — it
+              // is scaled to fit rather than overflowing either edge.
+              if (actions != null)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: trailing),
                     child: Align(
                       alignment: Alignment.centerRight,
-                      child: actions(
-                        compact: constraints.maxWidth < kPageHeaderFoldWidth,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: actions(compact: compact),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -359,7 +379,8 @@ class _DocumentActions extends StatelessWidget {
     required this.onDelete,
   });
 
-  /// The bar is narrower than [kPageHeaderFoldWidth].
+  /// The bar is narrower than [kPageHeaderFoldWidth] at the text size in
+  /// use.
   final bool compact;
   final VoidCallback onEdit;
 
@@ -493,6 +514,7 @@ class _DocumentBody extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: _AgentVersionNotice(
+                      version: version!,
                       review: review,
                       onReview: () => onReview(review),
                     ),
@@ -535,7 +557,8 @@ class _DocumentBody extends StatelessWidget {
 /// the agent's own words where it left a summary ("Corrected the head
 /// count…") and as the plain fact where it did not, with how much changed
 /// under it as a sentence ("1 added, 0 removed, 2 rewritten"), once the two
-/// versions are read. The whole card opens the review, and "Review changes"
+/// versions are read — the summary never waits for that: it is the
+/// version's own. The whole card opens the review, and "Review changes"
 /// names that, its chevron saying it leads somewhere; quiet beside Edit,
 /// which stays the page's one filled button — nothing here waits for a
 /// decision.
@@ -544,8 +567,14 @@ class _DocumentBody extends StatelessWidget {
 /// beside the words; narrower, the card is two rows — the summary, then
 /// the counts with the button on their trailing edge.
 class _AgentVersionNotice extends ConsumerWidget {
-  const _AgentVersionNotice({required this.review, required this.onReview});
+  const _AgentVersionNotice({
+    required this.version,
+    required this.review,
+    required this.onReview,
+  });
 
+  /// The agent's version on show, which carries its own summary.
+  final TaskDocumentVersionEntry version;
   final DocumentReviewKey review;
   final VoidCallback onReview;
 
@@ -555,9 +584,9 @@ class _AgentVersionNotice extends ConsumerWidget {
     final messages = context.messages;
     final ai = tokens.colors.aiCard;
     final radius = BorderRadius.circular(tokens.radii.m);
-    // Read with `.value` underneath: the words stay while anything reloads.
-    final snapshot = ref.watch(documentReviewProvider(review))?.snapshot;
-    final stats = snapshot?.stats;
+    // Only the counts wait for the two versions to be read and aligned —
+    // and stay while anything reloads; the summary is the version's own.
+    final stats = ref.watch(documentReviewProvider(review))?.snapshot.stats;
     final spark = Icon(
       LottiIcons.aiSpark,
       size: IconSizes.m,
@@ -567,7 +596,7 @@ class _AgentVersionNotice extends ConsumerWidget {
     // The review's header says the same sentence in the same style, so
     // opening the review does not restyle what was just tapped.
     Widget summary({required int maxLines}) => Text(
-      snapshot?.changeSummary ?? messages.documentReviewAgentWrote,
+      taskDocumentChangeSummary(version) ?? messages.documentReviewAgentWrote,
       key: TaskDocumentPageKeys.noticeSummary,
       maxLines: maxLines,
       overflow: TextOverflow.ellipsis,

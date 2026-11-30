@@ -86,8 +86,10 @@ Future<void> showTaskDocumentHistory(
 /// goes away while open gives its place back to the list.
 ///
 /// [open] holds the id of the version on show, null while the list is; the
-/// sheet's action bar ([TaskDocumentVersionActions]) reads the same one.
-class TaskDocumentHistory extends ConsumerWidget {
+/// sheet's action bar ([TaskDocumentVersionActions]) reads the same one. A
+/// version opens scrolled to its top, and the list comes back where it was
+/// left.
+class TaskDocumentHistory extends ConsumerStatefulWidget {
   const TaskDocumentHistory({
     required this.documentKey,
     required this.open,
@@ -98,7 +100,61 @@ class TaskDocumentHistory extends ConsumerWidget {
   final ValueNotifier<String?> open;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TaskDocumentHistory> createState() =>
+      _TaskDocumentHistoryState();
+}
+
+class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
+  /// Whether a version was open when [_followOpen] last ran.
+  bool _wasOpen = false;
+
+  /// How far the list was scrolled when a version was opened from it.
+  double _listOffset = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.open.addListener(_followOpen);
+  }
+
+  @override
+  void dispose() {
+    widget.open.removeListener(_followOpen);
+    super.dispose();
+  }
+
+  /// The list and an opened version share the sheet's one scroll position:
+  /// a version opens at its top, whichever row it was opened from, and the
+  /// list comes back where it was left.
+  void _followOpen() {
+    final isOpen = widget.open.value != null;
+    final changed = isOpen != _wasOpen;
+    _wasOpen = isOpen;
+    final position = Scrollable.maybeOf(context)?.position;
+    // Nothing to move where nothing scrolls, or when only which version is
+    // open changed.
+    if (position == null || !changed) return;
+    if (isOpen) {
+      _listOffset = position.pixels;
+      position.jumpTo(0);
+    } else {
+      // After the frame: the list is laid out again by then.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        position.jumpTo(
+          _listOffset.clamp(
+            position.minScrollExtent,
+            position.maxScrollExtent,
+          ),
+        );
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final documentKey = widget.documentKey;
+    final open = widget.open;
     final messages = context.messages;
     final tokens = context.designTokens;
     final versions =
@@ -264,8 +320,13 @@ class TaskDocumentVersionActions extends ConsumerWidget {
             versionId: version.id,
             baseVersionId: currentId,
           );
-          // Onto the page, which now shows the restored text.
-          if (written && context.mounted) Navigator.of(context).pop();
+          // Onto the page, which now shows the restored text — unless the
+          // user has meanwhile gone back to the list or opened another
+          // version, which a write finishing late does not take from them.
+          // The toast has said how it went either way.
+          if (written && context.mounted && open.value == version.id) {
+            Navigator.of(context).pop();
+          }
         }
 
         void review() {

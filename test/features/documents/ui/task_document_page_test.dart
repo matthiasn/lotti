@@ -108,7 +108,13 @@ void main() {
     double? width,
     double? paneWidth,
     MarkdownBlockDiffStats? reviewStats,
+    Locale? locale,
+    double? textScale,
   }) async {
+    if (textScale != null) {
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    }
     if (width != null) {
       tester.view
         ..physicalSize = Size(width, 900)
@@ -147,6 +153,7 @@ void main() {
                     ),
                   )
                 : page,
+            locale: locale,
             overrides: [
               taskDocumentRepositoryProvider.overrideWithValue(repository),
               taskDocumentProvider(key).overrideWith((ref) => doc),
@@ -625,6 +632,87 @@ void main() {
       });
     });
 
+    group('the lane beside the way back', () {
+      /// The actions, leading edge to trailing edge.
+      Rect lane(WidgetTester tester) => tester
+          .getRect(find.byKey(TaskDocumentPageKeys.delete))
+          .expandToInclude(
+            tester.getRect(find.byKey(TaskDocumentPageKeys.edit)),
+          );
+
+      for (final (name, width, scale, locale) in const [
+        ('at the fold with enlarged text and Swedish labels', 520.0, 1.5, 'sv'),
+        ('a 300 px pane with German labels', 300.0, 1.0, 'de'),
+        (
+          'a 300 px pane with enlarged text and German labels',
+          300.0,
+          1.5,
+          'de',
+        ),
+        ('a 280 px pane at twice the text size', 280.0, 2.0, 'en'),
+      ]) {
+        testWidgets('$name: the actions stay clear of the way back and '
+            'inside the pane', (tester) async {
+          await pump(
+            tester,
+            width: 1400,
+            paneWidth: width,
+            textScale: scale,
+            locale: Locale(locale),
+          );
+
+          expect(tester.takeException(), isNull);
+          final pane = tester.getRect(find.byType(TaskDocumentPage));
+          final back = tester.getRect(find.byType(BackWidget));
+          expect(lane(tester).left, greaterThanOrEqualTo(back.right));
+          expect(lane(tester).right, lessThanOrEqualTo(pane.right));
+          // In one row with the way back.
+          expect(
+            lane(tester).center.dy,
+            moreOrLessEquals(back.center.dy, epsilon: 2),
+          );
+        });
+      }
+
+      testWidgets('larger text needs the room sooner: a pane that holds the '
+          'labels at the usual size folds to icons at 1.5×', (tester) async {
+        await pump(tester, width: 1400, paneWidth: 600);
+        expect(
+          tester.widget(find.byKey(TaskDocumentPageKeys.copy)),
+          isA<DesignSystemButton>(),
+        );
+
+        await pump(tester, width: 1400, paneWidth: 600, textScale: 1.5);
+        expect(
+          tester.widget(find.byKey(TaskDocumentPageKeys.copy)),
+          isA<DesignSystemIconAction>(),
+        );
+      });
+
+      /// How wide Edit is drawn, over how wide it was laid out: 1 when it
+      /// is shown at its own size.
+      double drawnScale(WidgetTester tester) {
+        final edit = find.byKey(TaskDocumentPageKeys.edit);
+        return tester.getRect(edit).width /
+            tester.renderObject<RenderBox>(edit).size.width;
+      }
+
+      testWidgets('where the actions fit they are shown at full size, not '
+          'scaled', (tester) async {
+        await pump(tester, width: 1400);
+
+        expect(drawnScale(tester), 1.0);
+      });
+
+      testWidgets('where even the icon row is too wide, it is scaled to the '
+          'lane rather than cut off', (tester) async {
+        await pump(tester, width: 1400, paneWidth: 200, textScale: 3);
+
+        expect(tester.takeException(), isNull);
+        expect(drawnScale(tester), lessThan(1.0));
+      });
+    });
+
     testWidgets('on a wide pane Delete is labelled like its neighbours, and '
         'quiet: the confirmation carries the warning', (tester) async {
       await pump(tester, width: 1400);
@@ -737,20 +825,81 @@ void main() {
     Text summary(WidgetTester tester) =>
         tester.widget<Text>(find.byKey(TaskDocumentPageKeys.noticeSummary));
 
+    // The agent's version with its own line on what it changed.
+    final summarised = version.copyWith(
+      data: version.data.copyWith(
+        changeSummary: '  Corrected the head count.  ',
+      ),
+    );
+
     testWidgets("the notice says what the version did in the agent's own "
-        'words, where it left a summary', (tester) async {
-      when(() => repository.version('version-2')).thenAnswer(
-        (_) async => version.copyWith(
-          data: version.data.copyWith(
-            changeSummary: 'Corrected the head count.',
-          ),
-        ),
-      );
-      await pump(tester);
+        'words, trimmed, where it left a summary', (tester) async {
+      await pump(tester, current: summarised);
       await tester.pump();
 
       expect(summary(tester).data, 'Corrected the head count.');
       expect(find.text('The agent wrote this version'), findsNothing);
+    });
+
+    testWidgets("the summary is the version's own: it shows at once, "
+        'without waiting for the two versions to be read', (tester) async {
+      final pending = Completer<TaskDocumentVersionEntry?>();
+      when(
+        () => repository.version('version-2'),
+      ).thenAnswer((_) => pending.future);
+      await pump(tester, current: summarised);
+
+      expect(summary(tester).data, 'Corrected the head count.');
+      expect(find.byKey(TaskDocumentPageKeys.noticeCounts), findsNothing);
+      pending.complete(summarised);
+      await tester.pump();
+    });
+
+    testWidgets('the summary stays when the earlier version cannot be read '
+        'at all', (tester) async {
+      when(
+        () => repository.version('version-2'),
+      ).thenAnswer((_) async => throw Exception('unreadable'));
+      await pump(tester, current: summarised);
+      await tester.pump();
+
+      expect(summary(tester).data, 'Corrected the head count.');
+      expect(find.byKey(TaskDocumentPageKeys.noticeCounts), findsNothing);
+    });
+
+    testWidgets('a summary of blanks only counts as none', (tester) async {
+      await pump(
+        tester,
+        current: version.copyWith(
+          data: version.data.copyWith(changeSummary: '   '),
+        ),
+      );
+
+      expect(summary(tester).data, 'The agent wrote this version');
+    });
+
+    testWidgets("while a newer version loads, the agent's version stays on "
+        'screen with its notice: the head moving on does not take it away', (
+      tester,
+    ) async {
+      // The document already names v3; its text has not arrived, so the
+      // page still shows v2.
+      await pump(
+        tester,
+        shown: taskDocumentEntry(
+          clock: {'a': 2},
+          id: 'doc-brief',
+          title: 'Launch brief for Mission Control',
+          current: taskDocumentRef(3),
+        ),
+        current: summarised,
+      );
+      await tester.pump();
+
+      expect(find.text('All 37 penguins present.'), findsOneWidget);
+      expect(find.byKey(TaskDocumentPageKeys.notice), findsOneWidget);
+      expect(summary(tester).data, 'Corrected the head count.');
+      expect(find.byKey(TaskDocumentPageKeys.review), findsOneWidget);
     });
 
     testWidgets('a version the agent left no summary for says the plain '

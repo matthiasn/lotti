@@ -31,10 +31,10 @@ already written stay stored and keep syncing.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
   and Edit, then its title, which version is on show and who wrote it, and
   its text. History lists the versions and opens one in the same sheet,
-  with Restore pinned under it; a restore can be undone from its toast.
-  While the version on show is the agent's,
-  the page says what it did, in the agent's words, and how much it
-  changed. On desktop the page
+  with Restore pinned under it; a restore over a version the document
+  showed can be undone from its toast. While the version on show is the
+  agent's, the page shows the agent's own summary of it when it left one,
+  and says the agent wrote it when it did not, with how much it changed. On desktop the page
   opens over its task in the detail pane, which comes back as it was on
   close; on a phone it is pushed.
 - **Lays a version beside the one before it**, block by block, with what was

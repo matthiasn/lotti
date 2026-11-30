@@ -433,10 +433,14 @@ A device on an older build skips both variants as undeserializable.
   Delete, Copy and History, three quiet labelled buttons (Delete first;
   its confirmation carries the warning), then Edit, the bar's one accent
   and its last control, as far from Delete as the bar allows. On a pane
-  narrower than `kPageHeaderFoldWidth` — the bar's own measured width,
-  never the window's, since the desktop pane is narrower than its window —
-  the three are icons with their names as tooltips, Delete set a little
-  apart, and the bar stays one row. A first load and a deleted document
+  narrower than `kPageHeaderFoldWidth` at the text size in use — the bar's
+  own measured width, never the window's, since the desktop pane is
+  narrower than its window — the three are icons with their names as
+  tooltips, Delete set a little apart, and the bar stays one row. The
+  actions keep to the lane beside the way back: where even the icon row
+  is too wide for it — a long label at a large text size in a very narrow
+  pane — it is scaled to fit rather than reaching over the back arrow or
+  past the pane's edge. A first load and a deleted document
   keep the way back alone; a review has its one labelled way out there
   instead ("Close review", on the trailing edge of the review's wider
   column). Under the bar: the title, the version on show
@@ -458,9 +462,11 @@ A device on an older build skips both variants as undeserializable.
   the agent's own change summary where it left one, "The agent wrote this
   version" where it did not, and under it how much changed as a sentence
   ("1 added, 0 removed, 2 rewritten") — the same two lines, in the same
-  styles, that head the review, both read from `documentReviewProvider`,
-  so the plain fact stands until the two versions are read and the card
-  never waits for them. The whole card opens that version in the
+  styles, that head the review. The summary is the version's own
+  (`taskDocumentChangeSummary`) and shows at once; only the counts are
+  read from `documentReviewProvider`, and the card never waits for them.
+  The card is of the version on screen, not the document's head: while a
+  newer version loads, this one's text stays, and so does its card. The whole card opens that version in the
   [side-by-side review](#side-by-side-review), and a quiet "Review
   changes" closing with a chevron names that. Where the card holds
   `kPageHeaderFoldWidth` the button stands beside the words; narrower, the
@@ -500,10 +506,16 @@ A device on an older build skips both variants as undeserializable.
   ([`restoreTaskDocumentVersion`](../../lib/features/documents/ui/task_document_restore.dart),
   the one helper History and the review both restore through, so both say
   the same toast). A written restore's toast offers Undo while it counts
-  down, which puts back the version the document showed; the undo's own
-  toast offers none. A refused restore says a newer version arrived and
-  keeps the version open; a written one closes the sheet, back onto the
-  page, which shows the restored text. "Review changes" closes the sheet
+  down — when the document showed a version to go back to — which puts
+  that version back; Undo works once, and the undo's own toast offers
+  none. A restore refused as `stale` says a newer version arrived, and the
+  one to look at is that version; one that comes back `missing` or
+  `failed`, or an undo whose write throws, says it did not save and can be
+  tried again. Either keeps the version open. A written one closes the
+  sheet, back onto the page, which shows the restored text — unless the
+  user has gone back to the list or opened another version while the
+  write ran, which it then leaves alone. A version opens scrolled to its
+  top, and the list comes back where it was left. "Review changes" closes the sheet
   and opens that version's [side-by-side review](#side-by-side-review) on
   the page.
 - **The task's chat.** The page sits inside the task's own
@@ -689,8 +701,9 @@ by "Review changes" on a version in the history, and by the review route.
   asks nothing first — a restore loses nothing — and is offered only while
   the document
   still shows the reviewed version and that version has one before it. A
-  restore refused because a newer version arrived says so and keeps the
-  review open. Without chat, Restore is the bar's one action; with neither
+  restore refused as `stale` says a newer version arrived, one that
+  comes back `missing` or `failed` says it did not save, and either keeps
+  the review open. Without chat, Restore is the bar's one action; with neither
   there is no bar.
 - **It closes** on "Close review" in the page's bar, on Escape (the `cancel` app command), on
   back — the arrow, system back and the iOS swipe close the review onto the
