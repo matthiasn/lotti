@@ -2587,7 +2587,9 @@ the closing "call no tools" step yields to it; a prompt
 that said only what observations were *not* for got next to none.
 
 **Older observations are digested by month (ADR 0156).** On automatic wakes,
-`GoalObservationDigestService` (`goals/service/goal_observation_digest_service.dart`,
+the shared `ObservationDigestService`
+(`agents/memory/observation_digest_service.dart`, ADR 0176 — with the goal
+prompts and stored names of `goals/service/goal_observation_digest.dart`,
 reached through the check-in digest service's `observationDigests`) condenses
 each finished local calendar month of notes into one digest with the wake's
 model, under a prompt for the goal's `GoalCheckInWeight` — a journal keeps

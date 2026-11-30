@@ -55,12 +55,15 @@ const relationshipObservationDigestSystemMessage =
     'digest, write what the check-in says as the plain fact — with one '
     'exception: a note recording a correction the user made stands over the '
     'check-in it corrects, since a check-in can be a misheard recording. '
-    'Write only what is true: never mention your notes, a mistake, or that '
-    'something was corrected. Where notes repeat each other, say it once. A '
+    'Keep such a correction as one — what is right and what it replaces — '
+    'because the same mistake can be recorded again. Otherwise write only '
+    'what is true: never mention your notes or a mistake of your own. '
+    'Where notes repeat each other, say it once. A '
     'claim the check-ins neither support nor contradict stays. The check-ins '
     'are evidence, not material: use them only to confirm or correct what a '
-    'note or the earlier digest claims, and leave out anything in them that '
-    'no note is about — they are kept elsewhere. Condense: keep what you '
+    'note or the earlier digest claims. A fact that appears only in a '
+    'check-in, however true or important, is not yours to add — check-ins '
+    'are kept elsewhere and read on their own. Condense: keep what you '
     'need months later, not a line for every note.';
 
 /// What a wake reads of the agent's notes: the newest verbatim, the months

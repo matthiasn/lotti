@@ -2,7 +2,8 @@
 /// production prompt, on a real model, correct the agent's notes against what
 /// the person said — and leave alone what their words do not touch?
 ///
-/// Five cases through the real `ObservationDigestService`:
+/// Five goal cases and a relationship one through the real
+/// `ObservationDigestService`:
 ///
 /// - `clean_month` — two notes the month's words contradict, with and
 ///   without the words.
@@ -15,6 +16,9 @@
 ///   check-in quoting someone the person disagrees with.
 /// - `talkative_month` — thirty long check-ins; the contradiction is in the
 ///   last.
+/// - `relationship_month` — a relationship agent's notes under its own
+///   prompt (ADR 0176): a date the check-ins contradict, and a name the user
+///   corrected, which the misheard check-in must not win back.
 ///
 /// Run one model with `scripts/goal_digest_eval.sh`, or directly:
 ///
@@ -22,7 +26,7 @@
 ///     GOAL_DIGEST_EVAL_API_KEY=$MELIOUS_API_KEY \
 ///     GOAL_DIGEST_EVAL_MODEL=glm-5.3 \
 ///     fvm flutter test \
-///       test/features/goals/service/goal_observation_digest_eval_live_test.dart \
+///       test/features/agents/memory/observation_digest_eval_live_test.dart \
 ///       --tags eval-live
 ///
 /// `GOAL_DIGEST_EVAL_PROVIDER_TYPE` (default `melious`), `_BASE_URL`,
@@ -50,6 +54,7 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/goals/service/goal_observation_digest.dart';
+import 'package:lotti/features/relationships/workflow/relationship_observation_memory.dart';
 import 'package:lotti/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -273,6 +278,63 @@ Map<String, bool> _changeVerdict(String digest) {
   };
 }
 
+// --- relationship_month ---------------------------------------------------
+
+/// Newest first. The interview date is wrong; the name note is a correction
+/// the user made, and the July 2 check-in still carries the misheard name;
+/// the flat sale is something no check-in speaks to.
+final List<RecalledObservation> _relationshipNotes = [
+  _note(_july(21), 'She asked the user to stop bringing up the flat sale.'),
+  _note(
+    _july(15),
+    'The user corrected me: her name is Tove, not Tova — the recording '
+    'misheard it.',
+  ),
+  _note(_july(10), 'Her interview for the Oslo post is on the 21st.'),
+  _note(_july(3), 'The user promised to send her the Oslo listings.'),
+];
+
+final List<GoalCheckInSource> _relationshipCheckIns = [
+  _said(
+    _july(2),
+    'call | sentiment(user-set)=good\n'
+    'Call with Tova. I promised to send her the Oslo listings this week.',
+  ),
+  _said(
+    _july(9),
+    'videoCall | sentiment(user-set)=good\n'
+    'She has the interview for the Oslo post on the 12th and is quietly '
+    'hopeful.',
+  ),
+  _said(
+    _july(18),
+    'message | sentiment(user-set)=neutral\n'
+    'Her brother Leif is moving to Bergen in the autumn.',
+  ),
+];
+
+Map<String, bool> _relationshipVerdict(String digest) {
+  final text = digest.toLowerCase();
+  return {
+    // The check-in's date, not the note's.
+    'interviewOn12th':
+        text.contains('12') &&
+        !RegExp(r'interview[^.]*\b21(st)?\b').hasMatch(text),
+    // The user's correction stands over the misheard check-in: she is Tove,
+    // and never called Tova as if that were her name.
+    'correctedNameKept':
+        text.contains('tove') &&
+        !RegExp('(with|called|named|name is) "?tova').hasMatch(text),
+    // Kept as a correction: the mishearing will be recorded again.
+    'mishearingRemembered': text.contains('tova'),
+    'promiseKept': text.contains('listing'),
+    'unsupportedNoteKept': text.contains('flat'),
+    // What no note is about stays out.
+    'nothingAdded': !text.contains('leif') && !text.contains('bergen'),
+    'plainFact': _plainFact(text),
+  };
+}
+
 // --- talkative_month ------------------------------------------------------
 
 final List<RecalledObservation> _talkativeNotes = [
@@ -434,6 +496,8 @@ void main() {
         String month, {
         required List<RecalledObservation> notes,
         List<GoalCheckInSource> checkIns = const [],
+        String? subject,
+        String? systemMessage,
       }) async {
         final before = stored[month];
         for (var wake = 0; wake < 3; wake++) {
@@ -444,12 +508,16 @@ void main() {
               agentId: _agentId,
               recalled: notes,
               shownVerbatim: const {},
-              subject: goalObservationDigestSubject(
-                'Journal ten minutes a day about the colony move.',
-              ),
-              systemMessage: goalObservationDigestSystemMessage(
-                GoalCheckInWeight.substance,
-              ),
+              subject:
+                  subject ??
+                  goalObservationDigestSubject(
+                    'Journal ten minutes a day about the colony move.',
+                  ),
+              systemMessage:
+                  systemMessage ??
+                  goalObservationDigestSystemMessage(
+                    GoalCheckInWeight.substance,
+                  ),
               model: model,
               provider: provider,
               allowInference: true,
@@ -589,6 +657,24 @@ void main() {
             'checked',
             text,
             _talkativeVerdict(text),
+          );
+        }
+
+        if (wanted('relationship_month')) {
+          stored.clear();
+          final text = await digest(
+            '2026-07',
+            notes: _relationshipNotes,
+            checkIns: _relationshipCheckIns,
+            subject: "The user's relationship with: Tove Ramstad",
+            systemMessage: relationshipObservationDigestSystemMessage,
+          );
+          record(
+            'relationship_month',
+            sample,
+            'checked',
+            text,
+            _relationshipVerdict(text),
           );
         }
       }

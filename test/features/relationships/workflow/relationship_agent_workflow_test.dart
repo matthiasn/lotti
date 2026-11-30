@@ -18,6 +18,7 @@ import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/relationship_trigger_tokens.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/model/agent_report_provenance.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
@@ -639,6 +640,74 @@ void main() {
     expect(
       seen.last,
       contains('Vanja was misheard; the user means Wanja.'),
+    );
+  });
+
+  test('a month digest of notes since pruned still reaches FACTS '
+      '(ADR 0176)', () async {
+    stubGlmResolution();
+    final id = relationshipObservationDigestKind.id(agentId, '2026-02');
+    when(
+      () => repository.getMessagesByKindAndToolName(
+        agentId,
+        AgentMessageKind.action,
+        relationshipObservationDigestToolName,
+      ),
+    ).thenAnswer(
+      (_) async => [
+        AgentDomainEntity.agentMessage(
+              id: id,
+              agentId: agentId,
+              threadId: id,
+              kind: AgentMessageKind.action,
+              createdAt: DateTime(2026, 3, 2),
+              vectorClock: null,
+              metadata: const AgentMessageMetadata(
+                toolName: relationshipObservationDigestToolName,
+              ),
+              contentEntryId: '$id:payload',
+            )
+            as AgentMessageEntity,
+      ],
+    );
+    when(() => repository.getEntity('$id:payload')).thenAnswer(
+      (_) async => AgentDomainEntity.agentMessagePayload(
+        id: '$id:payload',
+        agentId: agentId,
+        createdAt: DateTime(2026, 3, 2),
+        vectorClock: null,
+        content: ObservationDigest(
+          month: '2026-02',
+          noteIds: const ['gone-1', 'gone-2', 'gone-3'],
+          text: 'Pip prefers a call to a message.',
+          writtenAt: DateTime(2026, 3, 2),
+        ).toContent(),
+      ),
+    );
+    String? facts;
+    conversationRepository
+      ..maxDelegateCalls = 1
+      ..sendMessageDelegate =
+          ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0,
+            strategy,
+          }) async {
+            facts = message;
+            return null;
+          };
+
+    await run(tokens: {relationshipReportRefreshTriggerToken});
+
+    expect(
+      facts,
+      contains('- 2026-02 (3 notes): Pip prefers a call to a message.'),
     );
   });
 

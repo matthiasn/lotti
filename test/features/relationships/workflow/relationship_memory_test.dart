@@ -1,15 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_config.dart';
+import 'package:lotti/classes/agents/agent_constants.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/projection/input_events.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_contract.dart';
 import 'package:lotti/features/relationships/workflow/relationship_facts_renderer.dart';
 import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
+import 'package:lotti/features/relationships/workflow/relationship_observation_memory.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -219,6 +225,17 @@ void main() {
       timelineEntries: timeline,
     );
 
+    test('months of older notes FACTS do not show are history too', () {
+      expect(
+        relationshipHasHistoryBeyondFacts(
+          checkIns: const [],
+          timelineEntries: const [],
+          olderNotes: true,
+        ),
+        isTrue,
+      );
+    });
+
     test('nothing past what FACTS list is nothing to recall', () {
       expect(beyond(), isFalse);
       expect(
@@ -390,6 +407,60 @@ void main() {
           () => repository.getImageDescriptions(captureAny()),
         ).captured.single,
         {'pic-old', 'pic-line'},
+      );
+    });
+    test("finds a month digest of the agent's notes by its month, when the "
+        'notes behind it are gone (ADR 0176)', () async {
+      final id = relationshipObservationDigestKind.id(agentId, '2025-09');
+      await device.sync.upsertEntity(
+        AgentDomainEntity.agentMessagePayload(
+          id: '$id:payload',
+          agentId: agentId,
+          createdAt: DateTime(2025, 10, 2),
+          vectorClock: null,
+          content: ObservationDigest(
+            month: '2025-09',
+            noteIds: const ['gone-1', 'gone-2'],
+            text: 'She dislikes being called before nine.',
+            writtenAt: DateTime(2025, 10, 2),
+          ).toContent(),
+        ),
+      );
+      await device.sync.upsertEntity(
+        AgentDomainEntity.agentMessage(
+          id: id,
+          agentId: agentId,
+          threadId: id,
+          kind: AgentMessageKind.action,
+          createdAt: DateTime(2025, 10, 2),
+          vectorClock: null,
+          metadata: const AgentMessageMetadata(
+            toolName: relationshipObservationDigestToolName,
+          ),
+          contentEntryId: '$id:payload',
+        ),
+      );
+      final recall = relationshipMemoryRecall(
+        syncService: device.sync,
+        repository: repository,
+        agentId: agentId,
+        logger: logger,
+        checkIns: const [],
+        timelineEntries: const [],
+      );
+
+      final september = await recall({
+        'from': '2025-09-01',
+        'to': '2025-09-30',
+      });
+
+      expect(september, contains('(observationDigest)'));
+      expect(
+        september,
+        contains(
+          'My notes of 2025-09, condensed (2 notes): She dislikes being '
+          'called before nine.',
+        ),
       );
     });
   });
