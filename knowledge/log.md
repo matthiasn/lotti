@@ -1,5 +1,14 @@
 # Knowledge Bundle Update Log
 
+## 2026-11-30
+* **Update**: [Task documents](features/documents.md),
+  [GitHub pull requests](features/github.md) and
+  [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md)
+  — a merge of two concurrent versions breaks a same-instant tie by
+  `concurrentContentKey`, never by the joined clock, and keeps the earlier
+  deletion; Lean proofs under `specs/lean/` cover the merge laws and the
+  clock join, next to the TLA+ models.
+
 ## 2026-11-27
 * **Changed**: [Task documents](features/documents.md) — the agent writes a
   document version directly, with no confirmation; the earlier versions are

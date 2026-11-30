@@ -155,6 +155,11 @@ knowledge_check: okf_check mermaid_check
 tla_check:
 	specs/tla/tlc.sh
 
+# Builds the Lean proofs in specs/lean; any error, warning or sorry fails it.
+.PHONY: lean_check
+lean_check:
+	specs/lean/lean.sh
+
 .PHONY: junit_test
 junit_test:
 	$(FLUTTER_CMD) test --coverage --reporter json > TEST-report.jsonl

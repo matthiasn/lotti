@@ -1,0 +1,39 @@
+import 'dart:convert';
+
+import 'package:lotti/classes/journal_entities.dart';
+
+/// [entity] as JSON with every map's keys sorted, and without [metaFields]
+/// and [dataFields]: what a merge of two concurrent versions compares when
+/// both were written at the same instant.
+///
+/// A merge leaves out exactly the fields it joins on its own (the clock, the
+/// deletion, the shown version), so the row it writes has the same key as
+/// the version it took the rest from. That makes the merge associative: a
+/// key read off the joined clock changes with every merge, and three devices
+/// receiving the same versions in different orders kept different rows
+/// under one clock. `specs/lean/LottiMerge/ConcurrentMerge.lean` proves the
+/// rule and shows the counterexample.
+String concurrentContentKey(
+  JournalEntity entity, {
+  Set<String> metaFields = const {},
+  Set<String> dataFields = const {},
+}) {
+  final json = jsonDecode(jsonEncode(entity)) as Map<String, dynamic>;
+  (json['meta'] as Map<String, dynamic>).removeWhere(
+    (key, _) => metaFields.contains(key),
+  );
+  (json['data'] as Map<String, dynamic>).removeWhere(
+    (key, _) => dataFields.contains(key),
+  );
+  return jsonEncode(_sorted(json));
+}
+
+/// [value] with every map's keys sorted, so two app versions that write
+/// fields in another order still produce the same key.
+Object? _sorted(Object? value) => switch (value) {
+  final Map<String, dynamic> map => {
+    for (final key in map.keys.toList()..sort()) key: _sorted(map[key]),
+  },
+  final List<dynamic> list => list.map(_sorted).toList(),
+  _ => value,
+};

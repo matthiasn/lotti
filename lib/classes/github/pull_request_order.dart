@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:lotti/classes/concurrent_content_key.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/notification_merge.dart';
 import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/utils/canonical_json.dart';
@@ -73,10 +75,12 @@ int _mergedRank(PullRequestSnapshot s) =>
 /// The row every device writes for two concurrent versions of one pull
 /// request entry, whichever it held first (`Merge` in the model).
 ///
-/// The newer observation wins; an unlink on either side survives, because
-/// the unlink is the user's and the refresh only the app's; the clock is the
-/// join of both. Both orders of the arguments give the same row, so a merge
-/// needs no message back. Two deletions are not handed here: the journal
+/// The newer observation wins, ties broken by [concurrentContentKey] — never
+/// by the clock, which the merge itself joins; an unlink on either side
+/// survives, at the earlier time, because the unlink is the user's and the
+/// refresh only the app's; the clock is the join of both. Any order of
+/// arguments or arrivals gives the same row, so a merge needs no message
+/// back (`specs/lean/LottiMerge/ConcurrentMerge.lean`). Two deletions are not handed here: the journal
 /// merges those for every entry type.
 PullRequestEntry mergeConcurrentPullRequestVersions(
   PullRequestEntry a,
@@ -89,16 +93,22 @@ PullRequestEntry mergeConcurrentPullRequestVersions(
   final winner = switch (bySnapshot) {
     > 0 => a,
     < 0 => b,
-    // The same observation on both sides: any fixed rule will do, as long
-    // as it does not depend on which side is stored.
-    _ => _clockKey(a).compareTo(_clockKey(b)) >= 0 ? a : b,
+    // The same observation on both sides, which can still differ in what
+    // the digest leaves out (the comment counts).
+    _ => _contentKey(a).compareTo(_contentKey(b)) >= 0 ? a : b,
   };
   return winner.copyWith(
     meta: winner.meta.copyWith(
-      deletedAt: winner.meta.deletedAt ?? a.meta.deletedAt ?? b.meta.deletedAt,
+      deletedAt: NotificationMerge.earliestNonNull(
+        a.meta.deletedAt,
+        b.meta.deletedAt,
+      ),
       vectorClock: VectorClock.merge(a.meta.vectorClock, b.meta.vectorClock),
     ),
   );
 }
 
-String _clockKey(PullRequestEntry e) => e.meta.vectorClock?.canonicalKey ?? '';
+String _contentKey(PullRequestEntry e) => concurrentContentKey(
+  e,
+  metaFields: const {'vectorClock', 'deletedAt'},
+);

@@ -16,6 +16,10 @@ sources:
     resource: ../../../lib/features/agents/sync/agent_entity_receive.dart
     title: resolveReceivedAgentEntity — the receive of one agent entity, tombstone included
     last_modified: 2026-09-25
+  - id: lean-vector-clock
+    resource: ../../../specs/lean/LottiMerge/VectorClock.lean
+    title: Lean proofs of the clock join and the canonical order
+    last_modified: 2026-11-30
   - id: vector-clock
     resource: ../../../lib/classes/vector_clock.dart
     title: VectorClock compare, compareCanonically, merge and canonicalKey
@@ -216,6 +220,12 @@ Implementation facts that decide edge cases:
   the first host, in sorted order, whose counters differ decides, an absent
   host again below 0. It returns 0 only for identical clocks and ranks a
   dominating clock higher.
+- `specs/lean/LottiMerge/VectorClock.lean` proves, for every clock, that
+  `merge` is commutative, associative and idempotent and is the least upper
+  bound of the order `compare` decides, and that `compareCanonically`
+  extends it. A merge of concurrent rows must not break a tie on the joined
+  clock it writes: the next merge then compares a key neither version had
+  (`ConcurrentMerge.lean`, `clockTieBreak_diverges`).
 
 | A | B | `compare(A, B)` | Why |
 |---|---|---|---|

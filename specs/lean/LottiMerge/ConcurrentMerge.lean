@@ -1,0 +1,154 @@
+import LottiMerge.VectorClock
+
+/-!
+# Merging concurrent versions of one row
+
+A model of the three merges every device runs on two concurrent versions of
+one entry, without sending anything back:
+
+* `mergeConcurrentTaskDocumentVersions` (`lib/classes/task_document_merge.dart`),
+* `mergeConcurrentTaskDocumentVersionRows` (same file),
+* `mergeConcurrentPullRequestVersions` (`lib/classes/github/pull_request_order.dart`).
+
+Each keeps the rest of the row from the version with the greater `Key`, and
+joins three fields on its own: the shown version (`current`), the deletion
+time and the clock. A device stores the merged row and merges the next
+version into it, so three devices that receive the same versions in
+different orders converge only if the merge is commutative *and*
+associative. `converges` proves that for every list of versions, in every
+order. `clockTieBreak_diverges` shows the rule this replaced, which broke a
+tie by a key read off the clock, failing for three versions.
+
+## What the model abstracts
+
+A `Key` is `(rank, time, content)` in lexicographic order:
+
+* documents: `(0, updatedAt, content key)`;
+* version rows: `(1 if live else 0, updatedAt, content key)`;
+* pull requests: `(0, observation order, content key)`.
+
+The content key is `concurrentContentKey`: the row's JSON without the
+fields the merge joins, keys sorted. Equal keys therefore mean equal content,
+which is why `Key` can stand for the whole rest of the row. A string or an
+observation stands here as its position in its order, a `Nat`; any finite set
+of versions maps into `Nat` that way without changing which is greater.
+Version rows and pull requests leave `current` at `none`.
+-/
+
+namespace LottiMerge
+
+/-- `(rank, time, content)`, compared lexicographically. -/
+abbrev Key := Nat × Nat × Nat
+
+def KeyLt (a b : Key) : Prop :=
+  a.1 < b.1 ∨ (a.1 = b.1 ∧ (a.2.1 < b.2.1 ∨ (a.2.1 = b.2.1 ∧ a.2.2 < b.2.2)))
+
+instance (a b : Key) : Decidable (KeyLt a b) := by unfold KeyLt; infer_instance
+
+/-- The greater key, the first on a tie (`>= 0 ? a : b` in the Dart). -/
+def keyMax (a b : Key) : Key := if KeyLt a b then b else a
+
+theorem keyMax_comm (a b : Key) : keyMax a b = keyMax b a := by
+  obtain ⟨a1, a2, a3⟩ := a; obtain ⟨b1, b2, b3⟩ := b
+  by_cases hab : KeyLt (a1, a2, a3) (b1, b2, b3) <;>
+    by_cases hba : KeyLt (b1, b2, b3) (a1, a2, a3) <;>
+    simp only [keyMax, hab, hba, ↓reduceIte] <;>
+    (unfold KeyLt at *; simp only [Prod.mk.injEq] at *; omega)
+
+theorem keyMax_assoc (a b c : Key) : keyMax (keyMax a b) c = keyMax a (keyMax b c) := by
+  obtain ⟨a1, a2, a3⟩ := a; obtain ⟨b1, b2, b3⟩ := b; obtain ⟨c1, c2, c3⟩ := c
+  by_cases hab : KeyLt (a1, a2, a3) (b1, b2, b3) <;>
+    by_cases hbc : KeyLt (b1, b2, b3) (c1, c2, c3) <;>
+    by_cases hac : KeyLt (a1, a2, a3) (c1, c2, c3) <;>
+    simp only [keyMax, hab, hbc, hac, ↓reduceIte] <;>
+    (unfold KeyLt at *; simp only [Prod.mk.injEq] at *; omega)
+
+theorem keyMax_idem (a : Key) : keyMax a a = a := by
+  unfold keyMax KeyLt; split <;> simp_all
+
+/-- One stored version of a row. -/
+structure Row (N : Type) where
+  /-- The rest of the row, standing for itself through its key. -/
+  key : Key
+  /-- The shown version's position in `compareTaskDocumentVersionRefs`;
+  `none`, no version, is older than any. -/
+  current : Option Nat
+  /-- When the row was deleted (unlinked), if it was. -/
+  deletedAt : Option Nat
+  clock : Clock N
+
+variable {N : Type}
+
+/-- The merge as it is now: every field is a maximum, a minimum or a join,
+so the key of the merged row is the key of the version it kept. -/
+def merge (a b : Row N) : Row N where
+  key := keyMax a.key b.key
+  current := optMax a.current b.current
+  deletedAt := optMin a.deletedAt b.deletedAt
+  clock := join a.clock b.clock
+
+theorem merge_comm (a b : Row N) : merge a b = merge b a := by
+  simp only [merge, keyMax_comm a.key, optMax_comm a.current,
+    optMin_comm a.deletedAt, join_comm a.clock]
+
+theorem merge_assoc (a b c : Row N) : merge (merge a b) c = merge a (merge b c) := by
+  simp only [merge, keyMax_assoc, optMax_assoc, optMin_assoc, join_assoc]
+
+theorem merge_idem (a : Row N) : merge a a = a := by
+  simp only [merge, keyMax_idem, optMax_idem, optMin_idem, join_idem]
+
+/-- Merging the same version again changes nothing: a repeated or replayed
+delivery is harmless. -/
+theorem merge_absorbs (a b : Row N) : merge (merge a b) b = merge a b := by
+  rw [merge_assoc, merge_idem]
+
+/-- Every device converges: a device that stored `init` and then received
+the versions `l` ends with the same row as one that received them in any
+other order `l'`. -/
+theorem converges (init : Row N) {l l' : List (Row N)} (p : l.Perm l') :
+    l.foldl merge init = l'.foldl merge init :=
+  List.Perm.foldl_eq' p (fun x _ y _ => by
+    intro z
+    rw [merge_assoc, merge_comm x y, ← merge_assoc]) init
+
+/-! ## The rule this replaced
+
+Before, a tie on `(rank, time)` went to the version whose *clock* was
+greater (`VectorClock.canonicalKey`). The merged row carries the joined
+clock, so the next merge compares a key that neither version had, and the
+order of arrival decides. Three nodes `A`, `B`, `C` are `0`, `1`, `2`. -/
+
+/-- The old tie-break, by the clock's canonical order over the nodes. -/
+def clockTieMerge (a b : Row (Fin 3)) : Row (Fin 3) :=
+  let tied := a.key.1 = b.key.1 ∧ a.key.2.1 = b.key.2.1
+  let kept :=
+    if KeyLt (a.key.1, a.key.2.1, 0) (b.key.1, b.key.2.1, 0) then b
+    else if tied ∧ canon a.clock b.clock [0, 1, 2] = .lt then b
+    else a
+  { kept with
+    current := optMax a.current b.current
+    deletedAt := optMin a.deletedAt b.deletedAt
+    clock := join a.clock b.clock }
+
+/-- `a` and `c` edited in the same second, `b` earlier. -/
+def versionA : Row (Fin 3) :=
+  ⟨(0, 10, 1), none, none, fun n => if n = 0 ∨ n = 2 then some 1 else none⟩
+def versionB : Row (Fin 3) :=
+  ⟨(0, 5, 2), none, none, fun n => if n = 0 then some 5 else none⟩
+def versionC : Row (Fin 3) :=
+  ⟨(0, 10, 3), none, none, fun n => if n = 0 ∨ n = 1 then some 1 else none⟩
+
+/-- Two devices end with different content: `B` then `C` keeps `A`'s, while
+`C` then `B` keeps `C`'s. Their clocks are equal, so no later merge
+reconciles them. -/
+theorem clockTieBreak_diverges :
+    (clockTieMerge (clockTieMerge versionA versionB) versionC).key ≠
+      (clockTieMerge (clockTieMerge versionA versionC) versionB).key := by
+  decide
+
+/-- The current merge on the same three versions agrees. -/
+theorem contentTieBreak_agrees :
+    merge (merge versionA versionB) versionC = merge (merge versionA versionC) versionB := by
+  rw [merge_assoc, merge_comm versionB, ← merge_assoc]
+
+end LottiMerge
