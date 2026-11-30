@@ -11,12 +11,14 @@ library;
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/memory/memory_search.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/projection/input_events.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_contract.dart';
 import 'package:lotti/features/relationships/workflow/relationship_facts_renderer.dart';
+import 'package:lotti/features/relationships/workflow/relationship_observation_memory.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// The tool's name, in the relationship surface's `<verb>_relationship_<noun>`
@@ -70,8 +72,9 @@ const relationshipMemorySearchTool = AgentToolDefinition(
 bool relationshipHasHistoryBeyondFacts({
   required List<CheckInEntry> checkIns,
   required List<JournalEntity> timelineEntries,
+  bool olderNotes = false,
 }) {
-  if (checkIns.length > relationshipCheckInLookback) return true;
+  if (olderNotes || checkIns.length > relationshipCheckInLookback) return true;
   final notes = timelineEntries.whereType<JournalEntry>();
   final pinned = notes.where((n) => n.meta.starred ?? false).length;
   if (pinned > relationshipNoteLookback ||
@@ -112,18 +115,31 @@ AgentMemoryRecall relationshipMemoryRecall({
     final checkInEntries = await repository.getAllEntriesForCheckIns({
       for (final checkIn in checkIns) checkIn.id,
     });
-    return relationshipMemoryEvents(
-      checkIns: checkIns,
-      checkInEntries: checkInEntries,
-      timelineEntries: timelineEntries,
-      imageDescriptions: await repository.getImageDescriptions({
-        for (final entry in [
-          ...timelineEntries,
-          ...checkInEntries.values.expand((entries) => entries),
-        ])
-          if (entry is JournalImage) entry.id,
-      }),
-    );
+    return [
+      ...relationshipMemoryEvents(
+        checkIns: checkIns,
+        checkInEntries: checkInEntries,
+        timelineEntries: timelineEntries,
+        imageDescriptions: await repository.getImageDescriptions({
+          for (final entry in [
+            ...timelineEntries,
+            ...checkInEntries.values.expand((entries) => entries),
+          ])
+            if (entry is JournalImage) entry.id,
+        }),
+      ),
+      // The agent's month digests of its own notes (ADR 0176): the notes
+      // behind an old one are pruned, so the digest is all that is left.
+      ...observationDigestEvents(
+        kind: relationshipObservationDigestKind,
+        agentId: agentId,
+        digests: (await readObservationDigests(
+          syncService.repository,
+          agentId,
+          relationshipObservationDigestKind,
+        )).values,
+      ),
+    ];
   },
 );
 
@@ -145,10 +161,10 @@ List<InputEvent> relationshipMemoryEvents({
       at: checkIn.meta.dateFrom,
       type: RelationshipMemoryEntryTypes.checkIn,
       key: 'checkin',
-      text: _checkInText(
+      text: relationshipCheckInText(
         checkIn,
         checkInEntries[checkIn.id] ?? const [],
-        imageDescriptions,
+        imageDescriptions: imageDescriptions,
       ),
     ),
   for (final entry in timelineEntries)
@@ -195,11 +211,11 @@ String? _timelineType(JournalEntity entry) => switch (entry) {
 
 /// A check-in in full: how it happened and what the user set on it, then
 /// its saved text and the words of each entry, in the order they were added.
-String _checkInText(
+String relationshipCheckInText(
   CheckInEntry checkIn,
-  List<JournalEntity> entries,
-  Map<String, String> imageDescriptions,
-) {
+  List<JournalEntity> entries, {
+  Map<String, String> imageDescriptions = const {},
+}) {
   final data = checkIn.data;
   final payAttentionTo = data.payAttentionTo?.trim() ?? '';
   final avoid = data.avoid?.trim() ?? '';

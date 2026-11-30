@@ -8,6 +8,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
+import 'package:lotti/features/agents/projection/input_events.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -187,22 +188,37 @@ Future<Map<String, ObservationDigest>> readObservationDigests(
   return digests;
 }
 
-/// The backward look every digest prompt ends on (ADR 0170): the notes are
-/// the agent's own reading and can be wrong; the person's words from the
-/// same month are the evidence. [reader] is who reads the digest later, as
-/// "a coach".
-String observationDigestCheckedAgainst({required String reader}) =>
-    'The notes are your own reading of the person and can be wrong. When '
-    "the person's own words from that month are given, check every claim "
-    'against them. Where their words contradict a note or the earlier '
-    'digest, write what they said as the plain fact. Write only what is '
-    'true of the person: never mention your notes, a mistake, or that '
-    'something was corrected. Where notes repeat each other, say it once. '
-    'A claim their words neither support nor contradict stays. Their words '
-    'are evidence, not material: use them only to confirm or correct what '
-    'a note or the earlier digest claims, and leave out anything they said '
-    'that no note is about — their words are kept elsewhere. Condense: '
-    'keep what $reader needs months later, not a line for every note.';
+/// The kind a stored digest reads as in a recall.
+const observationDigestEntryType = 'observationDigest';
+
+/// The stored [digests] of [agentId] as a recall's inline events (ADR 0169):
+/// a wake shows only the newest few, and the notes behind an older one are
+/// pruned, so without them a month could be reached by nothing. A digest
+/// stands on the last day of its month, so a recall of that month's period
+/// finds it.
+List<InputEvent> observationDigestEvents({
+  required ObservationDigestKind kind,
+  required String agentId,
+  required Iterable<ObservationDigest> digests,
+}) => [
+  for (final digest in digests)
+    if (DateTime.tryParse('${digest.month}-01') case final first?)
+      InputEvent.inline(
+        position: EventPosition(
+          at: DateTime(first.year, first.month + 1, 0),
+          sourceAt: DateTime(first.year, first.month + 1, 0),
+          key: 'digest|${digest.month}',
+        ),
+        contentEntryId: kind.id(agentId, digest.month),
+        sourceCreatedAt: DateTime(first.year, first.month + 1, 0),
+        inlineContent: {
+          'entryType': observationDigestEntryType,
+          'text':
+              'My notes of ${digest.month}, condensed '
+              '(${digest.noteIds.length} notes): ${digest.text}',
+        },
+      ),
+];
 
 /// Placeholder for a month whose digest is not yet written: the agent learns
 /// a stretch of its memory exists and is not yet readable.

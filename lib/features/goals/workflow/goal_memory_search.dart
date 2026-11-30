@@ -53,7 +53,7 @@ abstract final class GoalMemoryEntryTypes {
   static const agentReply = 'agentReply';
 
   /// The agent's digest of one finished month of its own observations.
-  static const observationDigest = 'observationDigest';
+  static const String observationDigest = observationDigestEntryType;
 }
 
 /// What one recall answers: the text the model reads, and whether it is an
@@ -79,23 +79,11 @@ List<InputEvent> goalMemoryEvents({
   Iterable<ObservationDigest> digests = const [],
   String agentId = '',
 }) => [
-  for (final digest in digests)
-    if (_lastDayOf(digest.month) case final at?)
-      InputEvent.inline(
-        position: EventPosition(
-          at: at,
-          sourceAt: at,
-          key: 'digest|${digest.month}',
-        ),
-        contentEntryId: goalObservationDigestId(agentId, digest.month),
-        sourceCreatedAt: at,
-        inlineContent: {
-          'entryType': GoalMemoryEntryTypes.observationDigest,
-          'text':
-              'My notes of ${digest.month}, condensed '
-              '(${digest.noteIds.length} notes): ${digest.text}',
-        },
-      ),
+  ...observationDigestEvents(
+    kind: goalObservationDigestKind,
+    agentId: agentId,
+    digests: digests,
+  ),
   for (final checkIn in checkIns)
     InputEvent.inline(
       position: EventPosition(
@@ -129,11 +117,6 @@ List<InputEvent> goalMemoryEvents({
 ];
 
 /// The last local day of a `YYYY-MM` month, or null when it is not one.
-DateTime? _lastDayOf(String month) {
-  final first = DateTime.tryParse('$month-01');
-  return first == null ? null : DateTime(first.year, first.month + 1, 0);
-}
-
 /// A goal agent's memory recall (ADR 0057 decision 1): the shared
 /// memory-search tool over everything the goal has heard — check-ins, chat,
 /// the agent's own observations and its month digests of them — not only

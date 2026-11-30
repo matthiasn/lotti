@@ -31,6 +31,7 @@ import 'package:lotti/features/relationships/workflow/relationship_agent_contrac
 import 'package:lotti/features/relationships/workflow/relationship_agent_workflow.dart';
 import 'package:lotti/features/relationships/workflow/relationship_facts_renderer.dart';
 import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
+import 'package:lotti/features/relationships/workflow/relationship_observation_memory.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
@@ -201,7 +202,15 @@ void main() {
       () => repository.getMessagesByKind(
         agentId,
         AgentMessageKind.observation,
-        limit: relationshipObservationLookback,
+        limit: relationshipObservationMemoryWindow,
+      ),
+    ).thenAnswer((_) async => []);
+    // No month of older notes is digested unless a test stores one.
+    when(
+      () => repository.getMessagesByKindAndToolName(
+        agentId,
+        AgentMessageKind.action,
+        relationshipObservationDigestToolName,
       ),
     ).thenAnswer((_) async => []);
     workflow = RelationshipAgentWorkflow(
@@ -616,7 +625,7 @@ void main() {
       () => repository.getMessagesByKind(
         agentId,
         AgentMessageKind.observation,
-        limit: relationshipObservationLookback,
+        limit: relationshipObservationMemoryWindow,
       ),
     ).thenAnswer((_) async => [note]);
     when(

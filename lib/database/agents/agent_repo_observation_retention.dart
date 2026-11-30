@@ -177,9 +177,10 @@ class AgentRepoObservationRetention {
             // than per-row payload reads, which would undo the bounding this
             // sweep is built around.
             //
-            // A goal agent's observation must also be in a stored month
-            // digest first (ADR 0156): distill, then prune — a month whose
-            // digest has not been written, or failed, keeps its notes.
+            // A goal or relationship agent's observation must also be in a
+            // stored month digest first (ADR 0156, ADR 0176): distill, then
+            // prune — a month whose digest has not been written, or failed,
+            // keeps its notes.
             isObservation:
                 row.readNullable<String>('subtype') == _observationSubtype &&
                 row.readNullable<String>('priority') != _criticalPriority &&
@@ -202,23 +203,32 @@ class AgentRepoObservationRetention {
     );
   });
 
-  /// For a goal agent, the observation ids its stored month digests list —
-  /// the only observations it may lose; null for every other kind of agent,
-  /// whose aged observations go by age alone.
+  /// For an agent whose kind digests its observations by month
+  /// (`observationDigestToolNamesByKind`), the observation ids its stored
+  /// digests list — the only observations it may lose; null for every other
+  /// kind of agent, whose aged observations go by age alone.
   Future<Set<String>?> _digestedObservationIds(String agentId) async {
-    final goal = await _db
+    final kinds = await _db
         .customSelect(
-          'SELECT 1 FROM agent_entities WHERE agent_id = ?1 AND type = ?2 '
-          'AND subtype = ?3 AND deleted_at IS NULL LIMIT 1',
+          'SELECT subtype FROM agent_entities WHERE agent_id = ?1 '
+          'AND type = ?2 AND deleted_at IS NULL',
           variables: [
             Variable<String>(agentId),
             const Variable<String>(_agentType),
-            const Variable<String>(AgentKinds.goalAgent),
           ],
           readsFrom: {_db.agentEntities},
         )
         .get();
-    if (goal.isEmpty) return null;
+    final toolName = kinds
+        .map(
+          (row) =>
+              observationDigestToolNamesByKind[row.readNullable<String>(
+                'subtype',
+              )],
+        )
+        .nonNulls
+        .firstOrNull;
+    if (toolName == null) return null;
     final rows = await _db
         .customSelect(
           'SELECT j.value AS id FROM agent_entities AS e '
@@ -234,7 +244,7 @@ class AgentRepoObservationRetention {
             const Variable<String>(AgentEntityTypes.agentMessage),
             const Variable<String>(_actionSubtype),
             const Variable<String>(_payloadType),
-            const Variable<String>(goalObservationDigestToolName),
+            Variable<String>(toolName),
           ],
           readsFrom: {_db.agentEntities},
         )

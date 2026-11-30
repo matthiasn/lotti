@@ -30,9 +30,20 @@ String goalObservationDigestSubject(String goalStatement) =>
 ObservationEvidence goalObservationEvidence(GoalCheckInSource checkIn) =>
     (id: checkIn.entryId, at: checkIn.recordedAt, text: checkIn.text);
 
-final String _checkedAgainst = observationDigestCheckedAgainst(
-  reader: 'a coach',
-);
+/// The backward look (ADR 0170): the notes are the agent's own reading and
+/// can be wrong; the person's words from the same month are the evidence.
+const String _checkedAgainst =
+    'The notes are your own reading of the person and can be wrong. When '
+    "the person's own words from that month are given, check every claim "
+    'against them. Where their words contradict a note or the earlier '
+    'digest, write what they said as the plain fact. Write only what is '
+    'true of the person: never mention your notes, a mistake, or that '
+    'something was corrected. Where notes repeat each other, say it once. '
+    'A claim their words neither support nor contradict stays. Their words '
+    'are evidence, not material: use them only to confirm or correct what '
+    'a note or the earlier digest claims, and leave out anything they said '
+    'that no note is about — their words are kept elsewhere. Condense: '
+    'keep what a coach needs months later, not a line for every note.';
 
 /// The system prompt a month's digest is written under, by [weight].
 String goalObservationDigestSystemMessage(GoalCheckInWeight weight) =>
@@ -41,7 +52,7 @@ String goalObservationDigestSystemMessage(GoalCheckInWeight weight) =>
       GoalCheckInWeight.substance => _substanceSystemMessage,
     };
 
-final String _contextSystemMessage =
+const String _contextSystemMessage =
     "You condense one month of a coach's private notes about a person "
     'working on one personal goal into a faithful digest the coach will read '
     'months or years later instead of the notes. Preserve, with dates where '
@@ -54,7 +65,7 @@ final String _contextSystemMessage =
 
 /// For a goal whose check-ins are its substance — a journal — where what the
 /// person thinks and how it moves is the memory worth keeping.
-final String _substanceSystemMessage =
+const String _substanceSystemMessage =
     "You condense one month of a coach's private notes about a person whose "
     'goal is a journal or another reflective practice — their check-ins ARE '
     'the goal — into a faithful digest the coach will read months or years '

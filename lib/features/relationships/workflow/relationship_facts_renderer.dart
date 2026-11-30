@@ -8,6 +8,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/relationship_trigger_tokens.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/nudges/logic/nudge_banner_snooze.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
@@ -111,6 +112,19 @@ RelationshipHealthBandConstraint? relationshipHealthBandConstraint({
   return (sentiment: newest, bands: bands);
 }
 
+/// The photos the FACTS block carries, and no more: a person with hundreds
+/// of linked photos is sent five of them, so only those need a description.
+Set<String> relationshipFactsPhotoIds(
+  Map<String, List<JournalEntity>> checkInEntries,
+  List<JournalEntity> timelineEntries,
+) => {
+  for (final entry in [
+    ...checkInEntries.values.expand((entries) => entries),
+    ...relationshipTimelineMedia(timelineEntries),
+  ])
+    if (entry is JournalImage) entry.id,
+};
+
 /// Renders the deterministic FACTS block of a relationship-agent Phase B
 /// wake (the goal facts-renderer shape).
 ///
@@ -146,6 +160,8 @@ class RelationshipFactsRenderer {
     RelationshipCadenceStatus? preTransitionStatus,
     ProposalLedger proposals = const ProposalLedger.empty(),
     List<RecalledObservation> observations = const [],
+    List<ObservationDigestFact> observationDigests = const [],
+    List<String> observationDigestMonthsNotShown = const [],
     Map<String, List<JournalEntity>> checkInEntries = const {},
     Map<String, String> imageDescriptions = const {},
     List<JournalEntity> timelineEntries = const [],
@@ -327,6 +343,28 @@ class RelationshipFactsRenderer {
       buffer.writeln(
         '- ${_day(observation.at)}: '
         '${observation.text.replaceAll(RegExp(r'\s+'), ' ')}',
+      );
+    }
+    // The notes no longer listed above, a digest per month (ADR 0176).
+    if (observationDigests.isNotEmpty) {
+      buffer.writeln(
+        'YOUR OLDER NOTES, CONDENSED BY MONTH (newest first; the same '
+        'status as your notes):',
+      );
+      for (final digest in observationDigests) {
+        buffer.writeln(
+          '- ${digest.month} (${digest.notes} notes): '
+          '${digest.text.replaceAll(RegExp(r'\s+'), ' ')}',
+        );
+      }
+    }
+    if (observationDigestMonthsNotShown.isNotEmpty) {
+      buffer.writeln(
+        '(Your notes of ${observationDigestMonthsNotShown.length} more '
+        '${observationDigestMonthsNotShown.length == 1 ? 'month' : 'months'}'
+        ' are condensed and not shown, back to '
+        '${observationDigestMonthsNotShown.last}. '
+        'search_relationship_memory reads them.)',
       );
     }
 

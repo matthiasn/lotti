@@ -262,3 +262,15 @@ String seededSoulAssignmentLinkId(String templateId) =>
 /// retention sweep in `lib/database` reads it: a goal agent's observation may
 /// only be pruned once a stored digest lists it.
 const goalObservationDigestToolName = 'goal_observation_digest';
+
+/// The same marker for a relationship agent's month digests (ADR 0176).
+const relationshipObservationDigestToolName = 'relationship_observation_digest';
+
+/// The agent kinds whose observations are digested by month, each with the
+/// tool name its digests are stored under. An agent of one of these kinds
+/// loses an aged observation only once a stored digest lists it; every other
+/// kind's go by age alone.
+const Map<String, String> observationDigestToolNamesByKind = {
+  AgentKinds.goalAgent: goalObservationDigestToolName,
+  AgentKinds.relationshipAgent: relationshipObservationDigestToolName,
+};
