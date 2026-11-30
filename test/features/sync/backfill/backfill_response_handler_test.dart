@@ -6229,6 +6229,7 @@ void main() {
     late SyncSequenceLogService sequence;
     late BackfillResponseHandler realHandler;
     late List<SyncMessage> sent;
+    late MockVectorClockService vc;
 
     setUp(() {
       SharedPreferences.setMockInitialValues({'backfill_enabled': true});
@@ -6236,7 +6237,7 @@ void main() {
       journal = JournalDb(inMemoryDatabase: true);
       addTearDown(syncDb.close);
       addTearDown(journal.close);
-      final vc = MockVectorClockService();
+      vc = MockVectorClockService();
       when(() => vc.initialized).thenAnswer(Future<void>.value);
       when(vc.getHost).thenAnswer((_) async => me);
       when(
@@ -6318,14 +6319,62 @@ void main() {
       );
     }
 
-    List<SyncBackfillResponse> answersFor(int counter) => [
+    List<SyncBackfillResponse> answersFor(int counter, {String host = bob}) => [
       for (final message in sent)
         if (message case SyncBackfillResponse(
-          hostId: bob,
+          hostId: final h,
           counter: final c,
-        ) when c == counter)
+        ) when h == host && c == counter)
           message,
     ];
+
+    test(
+      'an own counter whose reservation was released before its payload '
+      'was bound is resent from that payload, not called unresolvable',
+      () async {
+        // The clock released counter 4 naming its payload, but the row never
+        // got the entry id: settlement, not a burn, is what it is owed.
+        await syncDb.markReservedSequenceCounterBurnPending(
+          hostId: me,
+          counter: 4,
+        );
+        when(
+          () => vc.pendingPayload(hostId: me, counter: 4),
+        ).thenReturn((
+          id: 'own-entry',
+          type: SyncSequencePayloadType.journalEntity,
+        ));
+        await journal.updateJournalEntity(
+          testTextEntry.copyWith(
+            meta: testTextEntry.meta.copyWith(
+              id: 'own-entry',
+              vectorClock: const VectorClock({me: 4}),
+            ),
+          ),
+        );
+
+        await realHandler.handleBackfillRequest(
+          const SyncBackfillRequest(
+            entries: [BackfillRequestEntry(hostId: me, counter: 4)],
+            requesterId: 'carol-host',
+          ),
+        );
+
+        expect(
+          [
+            for (final m in sent)
+              if (m case SyncJournalEntity(:final id)) id,
+          ],
+          ['own-entry'],
+        );
+        expect(
+          answersFor(4, host: me).where((a) => a.unresolvable ?? false),
+          isEmpty,
+        );
+        final row = await sequence.getEntryByHostAndCounter(me, 4);
+        expect(row?.entryId, 'own-entry');
+      },
+    );
 
     group("a relayed counter whose exact row its payload's clock no longer "
         'covers', () {
