@@ -3,14 +3,19 @@ import 'dart:async';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
 import 'package:lotti/features/agents/ui/localized_change_summary.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_inline_action.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_swipe_actions.dart';
+import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/projects/ui/widgets/next_steps/project_next_step_row.dart';
+import 'package:lotti/features/projects/ui/widgets/showcase/showcase_status_helpers.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,46 +82,63 @@ class ProjectProposalRow extends StatelessWidget {
 
     final card = ColoredBox(
       color: decided ? ai.subtleWash : ai.row,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.step4,
-          vertical: tokens.spacing.step3,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide =
-                constraints.maxWidth >= ProjectNextStepRow.wideBreakpoint;
-            final text = task
-                ? _TaskText(item: item, decided: decided, wide: wide)
-                : _ChangeText(
-                    item: item,
-                    decided: decided,
-                    currentStatusLabel: currentStatusLabel,
-                  );
-            final actions = _Actions(row: this, decided: decided, task: task);
-            if (wide) {
-              return Row(
-                children: [
-                  Expanded(child: text),
-                  SizedBox(width: tokens.spacing.step4),
-                  actions,
-                ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                text,
-                SizedBox(height: tokens.spacing.step2),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: actions,
-                ),
-              ],
-            );
-          },
-        ),
+      // Measured at the row's full width — the band's content width — so the
+      // row and the band agree on compact or wide.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide =
+              constraints.maxWidth >= ProjectNextStepRow.wideBreakpoint;
+          // Stacked actions bring their own padded tap targets; a shorter
+          // bottom inset keeps the air under the row equal to above it.
+          final padding = EdgeInsets.fromLTRB(
+            tokens.spacing.step4,
+            tokens.spacing.step3,
+            tokens.spacing.step4,
+            wide ? tokens.spacing.step3 : tokens.spacing.step1,
+          );
+          final actions = _Actions(row: this, decided: decided, task: task);
+          // A narrow task row hangs its actions off the title's edge, as a
+          // step does.
+          final text = task
+              ? _TaskText(
+                  item: item,
+                  decided: decided,
+                  below: wide
+                      ? const []
+                      // The strip's padded tap targets set it apart.
+                      : [actions],
+                )
+              : _ChangeText(
+                  item: item,
+                  decided: decided,
+                  currentStatusLabel: currentStatusLabel,
+                  below: wide ? const [] : [actions],
+                );
+          return Padding(
+            padding: padding,
+            child: wide
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          // The words keep the prose measure; the actions
+                          // take the rest of the row beside them.
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: kProseMeasureWidth,
+                            ),
+                            child: text,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: tokens.spacing.step4),
+                      actions,
+                    ],
+                  )
+                : text,
+          );
+        },
       ),
     );
 
@@ -125,25 +147,23 @@ class ProjectProposalRow extends StatelessWidget {
       swipeKey: ValueKey('project-proposal-swipe-${changeSet.id}:$itemIndex'),
       // The band's list clips the corners; a row is a flat slice of it.
       borderRadius: BorderRadius.zero,
-      startToEnd: swipeable
+      // A proposed task swipes like a step. A change to the project itself
+      // does not swipe at all: it is decided by a deliberate tap, either way.
+      startToEnd: swipeable && task
           ? DesignSystemSwipeAction(
               color: ai.accentSoft,
               foregroundColor: ai.accent,
-              icon: task ? LottiIcons.add : LottiIcons.confirm,
-              label: task
-                  ? messages.projectActionAddTask
-                  : messages.projectProposalApply,
+              icon: LottiIcons.add,
+              label: messages.projectActionAddTask,
               onTrigger: () => unawaited(onConfirm()),
             )
           : null,
-      endToStart: swipeable
+      endToStart: swipeable && task
           ? DesignSystemSwipeAction(
               color: ai.subtleWashStrong,
               foregroundColor: ai.metaText,
               icon: LottiIcons.close,
-              label: task
-                  ? messages.projectNextStepDismiss
-                  : messages.projectProposalKeep,
+              label: messages.projectNextStepDismiss,
               onTrigger: () => unawaited(onReject()),
             )
           : null,
@@ -152,18 +172,21 @@ class ProjectProposalRow extends StatelessWidget {
   }
 }
 
-/// A proposed task, set like a step: the agent's sparkle leads, the task's
-/// title, and a line saying where it comes from.
+/// A proposed task, set like a step: the priority it would carry leads, then
+/// the title, and under it the agent's sparkle with its description of the
+/// work — or, without one, where the task comes from.
 class _TaskText extends StatelessWidget {
   const _TaskText({
     required this.item,
     required this.decided,
-    required this.wide,
+    required this.below,
   });
 
   final ChangeItem item;
   final bool decided;
-  final bool wide;
+
+  /// What hangs under the text on the title's edge — a narrow row's actions.
+  final List<Widget> below;
 
   @override
   Widget build(BuildContext context) {
@@ -175,19 +198,22 @@ class _TaskText extends StatelessWidget {
     final title = rawTitle is String && rawTitle.trim().isNotEmpty
         ? rawTitle.trim()
         : messages.agentSummaryCreateTask('?');
+    final rawDescription = item.args['description'];
+    final description = rawDescription is String ? rawDescription.trim() : '';
+    final priority = parseTaskPriority(item.args['priority']);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.only(top: tokens.spacing.step1),
-          child: Icon(
-            LottiIcons.aiSpark,
-            size: IconSizes.s,
-            color: ai.accent,
-            semanticLabel: messages.projectProposedTaskSubtitle,
+        if (priority != null) ...[
+          Padding(
+            padding: EdgeInsets.only(top: tokens.spacing.step1),
+            child: Semantics(
+              label: priority.localizedLabel(context),
+              child: TaskShowcasePriorityGlyph(priority: priority),
+            ),
           ),
-        ),
-        SizedBox(width: tokens.spacing.step3),
+          SizedBox(width: tokens.spacing.step3),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,16 +226,32 @@ class _TaskText extends StatelessWidget {
                 ),
               ),
               SizedBox(height: tokens.spacing.step1),
-              ExcludeSemantics(
-                child: Text(
-                  messages.projectProposedTaskSubtitle,
-                  maxLines: wide ? 1 : 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.styles.body.bodySmall.copyWith(
-                    color: ai.metaText,
-                  ),
+              // Said in words, not a glyph: an AI mark inside the AI card
+              // would not tell this row from the steps around it.
+              Text.rich(
+                TextSpan(
+                  children: [
+                    if (description.isNotEmpty) ...[
+                      TextSpan(
+                        text: messages.projectProposedTaskTag,
+                        style: tokens.typography.styles.body.bodySmall.copyWith(
+                          color: ai.accent,
+                          fontWeight: tokens.typography.weight.semiBold,
+                        ),
+                      ),
+                      const TextSpan(text: ' · '),
+                      TextSpan(text: description),
+                    ] else
+                      TextSpan(text: messages.projectProposedTaskSubtitle),
+                  ],
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.typography.styles.body.bodySmall.copyWith(
+                  color: ai.bodyText,
                 ),
               ),
+              ...below,
             ],
           ),
         ),
@@ -226,11 +268,15 @@ class _ChangeText extends StatelessWidget {
     required this.item,
     required this.decided,
     required this.currentStatusLabel,
+    required this.below,
   });
 
   final ChangeItem item;
   final bool decided;
   final String? currentStatusLabel;
+
+  /// What hangs under the text on its edge — a narrow row's actions.
+  final List<Widget> below;
 
   @override
   Widget build(BuildContext context) {
@@ -247,29 +293,48 @@ class _ChangeText extends StatelessWidget {
     if (item.toolName == ProjectAgentToolNames.updateProjectStatus &&
         before != null) {
       final after = localizedProjectStatus(messages, item.args['status']);
+      final meta = body.copyWith(color: ai.metaText);
       headline = Semantics(
         label: localizedChangeSummary(messages, item.toolName, item.args),
         excludeSemantics: true,
-        child: Wrap(
-          spacing: tokens.spacing.step2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              messages.aiCardProposalKindStatus,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: ai.metaText,
+        // One run of text, so every word sits on the same baseline.
+        child: Text.rich(
+          TextSpan(
+            children: [
+              // The field, set as a label in the line's own size, then
+              // old → new.
+              TextSpan(
+                text: messages.aiCardProposalKindStatus,
+                style: tokens.typography.styles.body.bodySmall.copyWith(
+                  color: ai.metaText,
+                ),
               ),
-            ),
-            Text(before, style: body.copyWith(color: ai.metaText)),
-            Icon(LottiIcons.forward, size: IconSizes.xs, color: ai.metaText),
-            Text(
-              after,
-              style: body.copyWith(
-                color: ink,
-                fontWeight: tokens.typography.weight.semiBold,
+              WidgetSpan(child: SizedBox(width: tokens.spacing.step2)),
+              TextSpan(text: before),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: tokens.spacing.step2,
+                  ),
+                  child: Icon(
+                    LottiIcons.forward,
+                    size: IconSizes.xs,
+                    color: ai.metaText,
+                  ),
+                ),
               ),
-            ),
-          ],
+              // The decision reads by weight as well as ink.
+              TextSpan(
+                text: after,
+                style: body.copyWith(
+                  color: ink,
+                  fontWeight: tokens.typography.weight.semiBold,
+                ),
+              ),
+            ],
+          ),
+          style: meta,
         ),
       );
     } else {
@@ -280,20 +345,46 @@ class _ChangeText extends StatelessWidget {
       );
     }
 
-    return Column(
+    // The target status's own glyph leads, in the slot a step's priority
+    // takes, so both lists share one text edge and the new status shows
+    // what it is before it is read.
+    final target = item.toolName == ProjectAgentToolNames.updateProjectStatus
+        ? canonicalProjectStatus(item.args['status']?.toString() ?? '')
+        : null;
+    final glyph = target == null ? null : projectStatusIconFor(target);
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
       children: [
-        headline,
-        if (reason.isNotEmpty) ...[
-          SizedBox(height: tokens.spacing.step1),
-          Text(
-            reason,
-            style: tokens.typography.styles.body.bodySmall.copyWith(
+        Padding(
+          padding: EdgeInsets.only(top: tokens.spacing.step1),
+          child: ExcludeSemantics(
+            child: Icon(
+              glyph ?? LottiIcons.factCheck,
+              size: IconSizes.s,
               color: ai.metaText,
             ),
           ),
-        ],
+        ),
+        SizedBox(width: tokens.spacing.step3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              headline,
+              if (reason.isNotEmpty) ...[
+                SizedBox(height: tokens.spacing.step1),
+                Text(
+                  reason,
+                  style: tokens.typography.styles.body.bodySmall.copyWith(
+                    color: ai.bodyText,
+                  ),
+                ),
+              ],
+              ...below,
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -330,16 +421,14 @@ class _Actions extends StatelessWidget {
               onTap: enabled ? row.onUndo : null,
               semanticsLabel: messages.designSystemUndoLabel,
               label: messages.designSystemUndoLabel,
+              ink: ai.metaText,
               leadingIcon: LottiIcons.undo,
             ),
           ),
       ];
     } else if (row.busy) {
       children = [
-        SizedBox.square(
-          dimension: IconSizes.xs,
-          child: CircularProgressIndicator(strokeWidth: 2, color: ai.accent),
-        ),
+        DesignSystemSpinner(size: IconSizes.xs, color: ai.accent),
       ];
     } else {
       final accept = task
@@ -352,7 +441,11 @@ class _Actions extends StatelessWidget {
         DesignSystemButton(
           label: accept,
           leadingIcon: task ? LottiIcons.add : LottiIcons.confirm,
-          variant: DesignSystemButtonVariant.secondary,
+          // Changing the project is the one consequential decision on the
+          // card, so it is the one primary.
+          variant: task
+              ? DesignSystemButtonVariant.secondary
+              : DesignSystemButtonVariant.primary,
           size: DesignSystemButtonSize.dense,
           tapTargetSize: MaterialTapTargetSize.padded,
           onPressed: enabled ? row.onConfirm : null,
@@ -364,7 +457,10 @@ class _Actions extends StatelessWidget {
             onTap: enabled ? row.onReject : null,
             semanticsLabel: decline,
             label: decline,
-            leadingIcon: LottiIcons.close,
+            ink: ai.metaText,
+            // The ✕ means Dismiss alone; keeping a project as it is
+            // throws nothing away.
+            leadingIcon: task ? LottiIcons.close : null,
           ),
         ),
       ];

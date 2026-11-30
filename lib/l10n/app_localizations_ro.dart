@@ -13418,6 +13418,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Sarcină pe care agentul vrea să o creeze';
 
   @override
+  String get projectProposedTaskTag => 'Propusă';
+
+  @override
   String get projectRecommendationsTitle => 'Urmează';
 
   @override

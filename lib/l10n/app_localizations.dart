@@ -22009,6 +22009,12 @@ abstract class AppLocalizations {
   /// **'Task the agent wants to create'**
   String get projectProposedTaskSubtitle;
 
+  /// No description provided for @projectProposedTaskTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed'**
+  String get projectProposedTaskTag;
+
   /// No description provided for @projectRecommendationsTitle.
   ///
   /// In en, this message translates to:

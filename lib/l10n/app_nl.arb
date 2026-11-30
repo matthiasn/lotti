@@ -5590,6 +5590,7 @@
   "projectProposalApply": "Toepassen",
   "projectProposalKeep": "Laten zoals het is",
   "projectProposedTaskSubtitle": "Taak die de agent wil aanmaken",
+  "projectProposedTaskTag": "Voorgesteld",
   "projectRecommendationsTitle": "Hierna",
   "projectRecommendationUpdateError": "Ik kon de aanbeveling niet bijwerken.",
   "projectsClearFilters": "Filters wissen",

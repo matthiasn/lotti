@@ -5591,6 +5591,7 @@
   "projectProposalApply": "Anvend",
   "projectProposalKeep": "Behold som det er",
   "projectProposedTaskSubtitle": "Opgave, som agenten vil oprette",
+  "projectProposedTaskTag": "Foreslået",
   "projectRecommendationsTitle": "Næste",
   "projectRecommendationUpdateError": "Kunne ikke opdatere anbefalingen. Prøv venligst igen.",
   "projectsClearFilters": "Ryd filtre",

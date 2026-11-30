@@ -1,20 +1,22 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/project_data.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/service/project_recommendation_service.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/ui/localized_change_summary.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_inline_action.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
+import 'package:lotti/features/projects/ui/widgets/next_steps/project_card_band.dart';
 import 'package:lotti/features/projects/ui/widgets/next_steps/project_next_step_row.dart';
 import 'package:lotti/features/projects/ui/widgets/next_steps/project_next_steps_model.dart';
 import 'package:lotti/features/projects/ui/widgets/next_steps/project_next_steps_summary.dart';
@@ -109,7 +111,22 @@ class _ProjectRecommendationsPanelState
   /// pending read stops returning their change set.
   final _decidedProposals = <String, (ChangeSetEntity, int)>{};
 
+  /// The project's status as it stood when each of [_decidedProposals] was
+  /// decided. Applying a status change rebuilds the page with the new
+  /// status, so a decided row reads its "before" from here — otherwise
+  /// "Active → Monitoring" would read "Monitoring → Monitoring" while its
+  /// Undo is still on offer.
+  final _decidedFromStatus = <String, ProjectStatus?>{};
+
   bool _showAllSteps = false;
+
+  /// The order each proposal was first seen in, which breaks priority ties.
+  /// It outlives a proposal's set leaving the pending read, so a decided row
+  /// keeps its slot (and its Undo in view) rather than dropping to the end.
+  final _proposalSeen = <String, int>{};
+
+  /// Whether Needs your OK leads; see the band order in [build].
+  bool? _okFirst;
   bool _bulkBusy = false;
   bool _historyOpen = false;
 
@@ -180,7 +197,13 @@ class _ProjectRecommendationsPanelState
     };
   }
 
+  /// Undo windows opened while a bulk action held every control inert;
+  /// each starts over when the sweep ends, so a slow sweep never spends a
+  /// row's whole window while its Undo could not be pressed.
+  final _armedDuringBulk = <String>{};
+
   void _armUndo(String stepId) {
+    if (_bulkBusy) _armedDuringBulk.add(stepId);
     _undoTimers.remove(stepId)?.cancel();
     _undoDeadlines[stepId] = _now.add(ProjectRecommendationsPanel.undoWindow);
     _undoTimers[stepId] = Timer(ProjectRecommendationsPanel.undoWindow, () {
@@ -309,7 +332,11 @@ class _ProjectRecommendationsPanelState
         await action();
       }
     } finally {
-      if (mounted) setState(() => _bulkBusy = false);
+      if (mounted) {
+        setState(() => _bulkBusy = false);
+        _armedDuringBulk.forEach(_armUndo);
+      }
+      _armedDuringBulk.clear();
     }
   }
 
@@ -324,13 +351,23 @@ class _ProjectRecommendationsPanelState
   }) async {
     final key = _proposalKey(set, index);
     if (_busyProposals.contains(key)) return;
+    // Read before the decision lands, while it is still the "before".
+    final fromStatus = widget.currentStatus;
     setState(() => _busyProposals.add(key));
     var succeeded = false;
+    // Whether the decision changed the project. A confirmed status change
+    // that found the project already moved on writes nothing and reports no
+    // entity, and must not read as "before → after" afterwards.
+    var wrote = true;
     try {
       final service = ref.read(projectProposalServiceProvider);
-      succeeded = confirm
-          ? (await service.confirm(set, index)).success
-          : await service.reject(set, index);
+      if (confirm) {
+        final result = await service.confirm(set, index);
+        succeeded = result.success;
+        wrote = result.mutatedEntityId != null;
+      } else {
+        succeeded = await service.reject(set, index);
+      }
     } catch (error, stackTrace) {
       _log('Failed to apply a project proposal', error, stackTrace);
     }
@@ -345,6 +382,9 @@ class _ProjectRecommendationsPanelState
               : ChangeItemStatus.rejected,
         );
         _decidedProposals[key] = (set.copyWith(items: items), index);
+        // Without a write there is no "before" to show: the row reads its
+        // sentence instead of a transition the project never made.
+        _decidedFromStatus[key] = wrote ? fromStatus : null;
         _armUndo(key);
       }
     });
@@ -385,6 +425,7 @@ class _ProjectRecommendationsPanelState
       _busyProposals.remove(key);
       if (succeeded) {
         _decidedProposals.remove(key);
+        _decidedFromStatus.remove(key);
         _undoTimers.remove(key)?.cancel();
         _undoDeadlines.remove(key);
       }
@@ -428,8 +469,14 @@ class _ProjectRecommendationsPanelState
     final changeProposals = proposals
         .where((row) => !ProjectProposalRow.proposesTask(row.$1.items[row.$2]))
         .toList();
+    // Open means still to decide: one already being decided is out of the
+    // count and out of a bulk sweep, as a busy step is.
     final openTaskProposals = taskProposals
-        .where((row) => row.$1.items[row.$2].status == ChangeItemStatus.pending)
+        .where(
+          (row) =>
+              row.$1.items[row.$2].status == ChangeItemStatus.pending &&
+              !_busyProposals.contains(_proposalKey(row.$1, row.$2)),
+        )
         .toList();
 
     final messages = context.messages;
@@ -447,55 +494,218 @@ class _ProjectRecommendationsPanelState
               )
               .toList();
 
-    // The bands span the card so their hairlines meet its edges; each band
-    // caps only its own content at the reading measure.
+    // Compact or wide is the band's own width, not the window's: a narrow
+    // pane on a desktop lays out like a phone.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The rows' own width: the band's content, capped at the measure.
+        final content = math.min(
+          constraints.maxWidth - 2 * context.designTokens.spacing.cardPadding,
+          kProseMeasureWidth,
+        );
+        final phone = content < ProjectNextStepRow.wideBreakpoint;
+        final bulk = openSteps.length + openTaskProposals.length > 1
+            ? _bulkActions(openSteps, _rankProposals(openTaskProposals))
+            : null;
+        // Beside the count they act on on a wide card; on a phone, where the
+        // header has no room for them, under the list beside "Show N more", so
+        // they never sit between the heading and its first row.
+        final footer = phone ? bulk : null;
+        final upNext = snapshot != null || taskProposals.isNotEmpty
+            ? ProjectCardBand(
+                // Keyed, like its sibling: when Needs your OK appears above
+                // it, this band keeps its element and its rows their focus.
+                key: const ValueKey('project-band-up-next'),
+                icon: LottiIcons.tip,
+                title: messages.projectRecommendationsTitle,
+                count: openSteps.length + openTaskProposals.length,
+                actions: phone ? null : bulk,
+                child: snapshot == null
+                    // A column like the one an empty or decided run builds
+                    // around the same keyed list, so a run arriving leaves
+                    // the proposal rows mounted.
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _cappedList(
+                            _rankedTaskRows(taskProposals),
+                            compact: phone,
+                            footer: footer,
+                          ),
+                        ],
+                      )
+                    : _stepsBody(
+                        context,
+                        snapshot,
+                        now,
+                        extraRows: _rankedTaskRows(taskProposals),
+                        footer: footer,
+                        compact: phone,
+                      ),
+              )
+            : null;
+        final pendingChanges = changeProposals
+            .where(
+              (row) => row.$1.items[row.$2].status == ChangeItemStatus.pending,
+            )
+            .length;
+        final needsOk = changeProposals.isNotEmpty
+            ? ProjectCardBand(
+                key: const ValueKey('project-band-needs-ok'),
+                icon: LottiIcons.factCheck,
+                title: messages.projectNeedsYourOkTitle,
+                count: pendingChanges,
+                child: ProjectCardRowList(
+                  children: _proposalRowWidgets(changeProposals),
+                ),
+              )
+            : null;
+
+        // The order is settled when a change first appears and kept while it is
+        // on screen, so deciding it never moves the row out from under the tap.
+        if (changeProposals.isEmpty) {
+          _okFirst = null;
+        } else {
+          _okFirst ??= pendingChanges > 0;
+        }
+
+        // The bands span the card so their hairlines meet its edges; each band
+        // caps only its own content at the reading measure. A change waiting for
+        // an OK holds the agent up, so it comes first while it waits; advice can
+        // wait below it.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: (_okFirst ?? false)
+              ? [?needsOk, ?upNext]
+              : [?upNext, ?needsOk],
+        );
+      },
+    );
+  }
+
+  /// On a phone the swipe is the quick way to decide, and nothing else on
+  /// screen says it is there: said before the rows it applies to.
+  List<Widget> _swipeHintLines() {
+    final tokens = context.designTokens;
+    return [
+      Text(
+        context.messages.projectNextStepsSwipeHint,
+        style: tokens.typography.styles.others.caption.copyWith(
+          color: tokens.colors.aiCard.metaText,
+        ),
+      ),
+      SizedBox(height: tokens.spacing.step2),
+    ];
+  }
+
+  /// "Show N more", directly under the list it extends.
+  Widget _showMore(int hidden) {
+    final messages = context.messages;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: DesignSystemInlineAction(
+        // Inert with the rest of the panel while the page mutates.
+        onTap: widget.enabled && !_bulkBusy
+            ? () => setState(() => _showAllSteps = true)
+            : null,
+        semanticsLabel: messages.projectNextStepsShowMore(hidden),
+        label: messages.projectNextStepsShowMore(hidden),
+        ink: context.designTokens.colors.aiCard.metaText,
+        leadingIcon: LottiIcons.chevronDown,
+      ),
+    );
+  }
+
+  /// Up next's rows under the compact cap, Show more, swipe hint and the
+  /// phone's bulk line — the same list whether it holds steps, proposed tasks
+  /// or both.
+  Widget _cappedList(
+    List<_RankedRow> rows, {
+    required bool compact,
+    Widget? footer,
+  }) {
+    final visible = visibleProjectNextSteps(
+      rows,
+      cap: compact ? ProjectRecommendationsPanel.phoneStepCap : rows.length,
+      showAll: _showAllSteps,
+    );
+    final hidden = rows.length - visible.length;
     return Column(
+      // Keyed, so its parent column matches it whichever siblings come and go.
+      key: const ValueKey('project-up-next-list'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (snapshot != null || taskProposals.isNotEmpty)
-          _Band(
-            icon: LottiIcons.tip,
-            title: messages.projectRecommendationsTitle,
-            count: openSteps.length + openTaskProposals.length,
-            // Beside the count they act on, not under the last row.
-            actions: openSteps.length + openTaskProposals.length > 1
-                ? _bulkActions(openSteps, openTaskProposals)
-                : null,
-            child: snapshot == null
-                ? _RowList(children: _proposalRowWidgets(taskProposals))
-                : _stepsBody(
-                    context,
-                    snapshot,
-                    now,
-                    openSteps,
-                    extraRows: _proposalRowWidgets(taskProposals),
-                  ),
-          ),
-        if (changeProposals.isNotEmpty)
-          _Band(
-            icon: LottiIcons.factCheck,
-            title: messages.projectNeedsYourOkTitle,
-            count: changeProposals
-                .where(
-                  (row) =>
-                      row.$1.items[row.$2].status == ChangeItemStatus.pending,
-                )
-                .length,
-            child: _RowList(children: _proposalRowWidgets(changeProposals)),
-          ),
+        if (_showsSwipeHint(compact, visible.map((r) => r.open)))
+          ..._swipeHintLines(),
+        // Keyed: the hint before it and the lines after it come and go.
+        ProjectCardRowList(
+          key: const ValueKey('project-up-next-rows'),
+          children: [for (final r in visible) r.row],
+        ),
+        if (hidden > 0) _showMore(hidden),
+        // A phone's bulk actions on a line of their own.
+        if (footer != null)
+          Align(alignment: AlignmentDirectional.centerStart, child: footer),
       ],
     );
   }
 
+  /// Whether a compact list says it swipes: only while a row it shows can
+  /// still be swiped, so a hidden open row never earns the hint for decided
+  /// ones above it.
+  /// While a bulk action runs every row is inert, so it does not say so then.
+  bool _showsSwipeHint(bool compact, Iterable<bool> visibleOpen) =>
+      compact &&
+      widget.enabled &&
+      !_bulkBusy &&
+      visibleOpen.any((open) => open);
+
+  TaskPriority _proposalPriority((ChangeSetEntity, int) row) =>
+      parseTaskPriority(row.$1.items[row.$2].args['priority']) ??
+      TaskPriority.p2Medium;
+
+  /// [rows] most urgent first, ties in the order they were first seen — the
+  /// order Up next shows them in, and the order a bulk action takes them.
+  List<(ChangeSetEntity, int)> _rankProposals(
+    List<(ChangeSetEntity, int)> rows,
+  ) {
+    int seen((ChangeSetEntity, int) row) =>
+        _proposalSeen[_proposalKey(row.$1, row.$2)] ?? 0;
+    return [...rows]..sort((a, b) {
+      final byPriority =
+          _proposalPriority(a).index - _proposalPriority(b).index;
+      return byPriority != 0 ? byPriority : seen(a) - seen(b);
+    });
+  }
+
+  /// The proposed tasks as Up next rows, in their ranked order. A row is
+  /// open — and swipes — while it is pending and not being decided.
+  List<_RankedRow> _rankedTaskRows(List<(ChangeSetEntity, int)> rows) {
+    final ranked = _rankProposals(rows);
+    final widgets = _proposalRowWidgets(ranked);
+    return [
+      for (final (i, (set, index)) in ranked.indexed)
+        (
+          priority: _proposalPriority((set, index)),
+          row: widgets[i],
+          open:
+              set.items[index].status == ChangeItemStatus.pending &&
+              !_busyProposals.contains(_proposalKey(set, index)),
+        ),
+    ];
+  }
+
   List<Widget> _proposalRowWidgets(List<(ChangeSetEntity, int)> rows) {
-    final status = widget.currentStatus;
-    final statusLabel = status == null
+    String? labelOf(ProjectStatus? status) => status == null
         ? null
         : localizedProjectStatus(
             context.messages,
             canonicalProjectStatusOf(status),
           );
+    final currentLabel = labelOf(widget.currentStatus);
     return [
       for (final (set, index) in rows)
         ProjectProposalRow(
@@ -508,13 +718,22 @@ class _ProjectRecommendationsPanelState
           onReject: () => _decideProposal(set, index, confirm: false),
           canUndo: _canUndoProposal(set, index),
           onUndo: () => _undoProposal(set, index),
-          currentStatusLabel: statusLabel,
+          // A decided row keeps the status it was decided against.
+          currentStatusLabel:
+              _decidedFromStatus.containsKey(_proposalKey(set, index))
+              ? labelOf(_decidedFromStatus[_proposalKey(set, index)])
+              : currentLabel,
         ),
     ];
   }
 
   /// Dismiss all and Add all as tasks, for the band's header: every open
   /// step, then every task the agent proposed, in the order they are listed.
+  ///
+  /// The tap authorizes the rows as they were shown when it was made: each
+  /// is decided in turn even if, meanwhile, another device decided and undid
+  /// the same proposal. A row the user wants to keep out is one they dismiss
+  /// first, not one they race.
   Widget _bulkActions(
     List<ProjectRecommendationEntity> pending,
     List<(ChangeSetEntity, int)> proposedTasks,
@@ -532,22 +751,26 @@ class _ProjectRecommendationsPanelState
       spacing: tokens.spacing.step3,
       runSpacing: tokens.spacing.step2,
       children: [
+        // Affirmative first, as on every row.
+        // Quiet, like its sibling: a sweep over advice must not out-shout
+        // the one decision that changes the project.
+        IntrinsicWidth(
+          child: DesignSystemInlineAction(
+            onTap: active ? () => unawaited(_runBulk(all(add: true))) : null,
+            semanticsLabel: messages.projectNextStepsAddAll,
+            label: messages.projectNextStepsAddAll,
+            ink: tokens.colors.aiCard.bodyText,
+            leadingIcon: LottiIcons.add,
+          ),
+        ),
         IntrinsicWidth(
           child: DesignSystemInlineAction(
             onTap: active ? () => unawaited(_runBulk(all(add: false))) : null,
             semanticsLabel: messages.projectNextStepsDismissAll,
             label: messages.projectNextStepsDismissAll,
+            ink: tokens.colors.aiCard.metaText,
             leadingIcon: LottiIcons.close,
           ),
-        ),
-        DesignSystemButton(
-          label: messages.projectNextStepsAddAll,
-          leadingIcon: LottiIcons.add,
-          variant: DesignSystemButtonVariant.outlined,
-          size: DesignSystemButtonSize.dense,
-          tapTargetSize: MaterialTapTargetSize.padded,
-          isLoading: _bulkBusy,
-          onPressed: active ? () => unawaited(_runBulk(all(add: true))) : null,
         ),
       ],
     );
@@ -572,6 +795,7 @@ class _ProjectRecommendationsPanelState
         // A sibling decided in an earlier session is history, not a row.
         if (item.status != ChangeItemStatus.pending) continue;
         seen.add(key);
+        _proposalSeen.putIfAbsent(key, () => _proposalSeen.length);
         rows.add((set, index));
       }
     }
@@ -584,12 +808,14 @@ class _ProjectRecommendationsPanelState
   Widget _stepsBody(
     BuildContext context,
     ProjectNextStepsSnapshot snapshot,
-    DateTime now,
-    List<ProjectRecommendationEntity> pending, {
-    List<Widget> extraRows = const [],
+    DateTime now, {
+    List<_RankedRow> extraRows = const [],
+    Widget? footer,
+    bool compact = false,
   }) {
     // Proposed tasks close the list; under a run summary they keep a list of
-    // their own.
+    // their own, capped and hinted like the steps'. Without them nothing here
+    // is open, so there is no bulk line to carry either.
     Widget withExtraRows(Widget head) => extraRows.isEmpty
         ? head
         : Column(
@@ -598,7 +824,7 @@ class _ProjectRecommendationsPanelState
             children: [
               head,
               SizedBox(height: context.designTokens.spacing.step3),
-              _RowList(children: extraRows),
+              _cappedList(extraRows, compact: compact, footer: footer),
             ],
           );
 
@@ -608,12 +834,16 @@ class _ProjectRecommendationsPanelState
     final tally = ProjectNextStepsTally.of(steps, outcomeOf: _outcome);
 
     if (!_collapseDecided || _collapseRun != snapshot.runCreatedAt) {
+      // A new run starts folded; the first one to arrive keeps whatever the
+      // reader already opened over the proposals shown before it.
+      if (_collapseDecided) {
+        _showAllSteps = false;
+        _historyOpen = false;
+        _openHistoryDisclosed = false;
+      }
       _collapseDecided = true;
       _collapseRun = snapshot.runCreatedAt;
       _collapsed = tally.allDecided;
-      _showAllSteps = false;
-      _historyOpen = false;
-      _openHistoryDisclosed = false;
     }
     // Restoring a step from the history reopens the run. The latch above is
     // only re-evaluated when the run changes, so without this an Undo on a
@@ -642,7 +872,10 @@ class _ProjectRecommendationsPanelState
           runCreatedAt: snapshot.runCreatedAt,
           now: now,
           historyOpen: _historyOpen,
-          onToggleHistory: () => setState(() => _historyOpen = !_historyOpen),
+          // Inert with every other control while the page or a sweep runs.
+          onToggleHistory: widget.enabled && !_bulkBusy
+              ? () => setState(() => _historyOpen = !_historyOpen)
+              : null,
           onUndo: widget.enabled && !_bulkBusy
               ? (step) => unawaited(_undo(step))
               : null,
@@ -652,74 +885,59 @@ class _ProjectRecommendationsPanelState
       );
     }
 
-    final phone =
-        MediaQuery.sizeOf(context).width < ProjectNextStepRow.wideBreakpoint;
-    final visible = visibleProjectNextSteps(
-      listed,
-      cap: phone ? ProjectRecommendationsPanel.phoneStepCap : listed.length,
-      showAll: _showAllSteps,
-    );
+    // One cap over the whole list, proposed tasks included, so "Show N
+    // more" only ever appends to what the reader has already seen.
+    // A proposed task stands among the steps by its priority — ahead of the
+    // first step it outranks — so an urgent proposal is never the one a phone
+    // hides behind "Show N more". The steps themselves keep the agent's order:
+    // the agent ranks them, by more than priority, when it writes the run.
+    final rows = <_RankedRow>[];
+    final extras = [...extraRows];
+    for (final step in listed) {
+      final priority =
+          parseTaskPriority(step.priority) ?? TaskPriority.p2Medium;
+      while (extras.isNotEmpty &&
+          extras.first.priority.index < priority.index) {
+        rows.add(extras.removeAt(0));
+      }
+      rows.add((
+        priority: priority,
+        open: _rowState(step) == ProjectNextStepRowState.pending,
+        row: Builder(
+          key: ValueKey('step-${step.id}'),
+          builder: (context) {
+            final state = _rowState(step);
+            final taskId = step.createdTaskId ?? _createdTasks[step.id];
+            final openTask = widget.onOpenTask;
+            final failure = _failures[step.id];
+            return ProjectNextStepRow(
+              step: step,
+              state: state,
+              enabled: widget.enabled && !_bulkBusy,
+              canUndo: _canUndo(step, state),
+              failureMessage: failure?.message,
+              onAddTask: failure?.retryable == false
+                  ? null
+                  : () => unawaited(_addTask(step)),
+              onDismiss: () => unawaited(_dismiss(step)),
+              onUndo: () => unawaited(_undo(step)),
+              onOpenTask: taskId == null || openTask == null
+                  ? null
+                  : () => openTask(taskId),
+            );
+          },
+        ),
+      ));
+    }
+    rows.addAll(extras);
 
+    // The one keyed list every path builds, so steps and proposed tasks keep
+    // their rows as a run arrives, empties or fills.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _RowList(
-          children: [
-            for (final step in visible)
-              Builder(
-                key: ValueKey('step-${step.id}'),
-                builder: (context) {
-                  final state = _rowState(step);
-                  final taskId = step.createdTaskId ?? _createdTasks[step.id];
-                  final openTask = widget.onOpenTask;
-                  final failure = _failures[step.id];
-                  return ProjectNextStepRow(
-                    step: step,
-                    state: state,
-                    enabled: widget.enabled && !_bulkBusy,
-                    canUndo: _canUndo(step, state),
-                    failureMessage: failure?.message,
-                    onAddTask: failure?.retryable == false
-                        ? null
-                        : () => unawaited(_addTask(step)),
-                    onDismiss: () => unawaited(_dismiss(step)),
-                    onUndo: () => unawaited(_undo(step)),
-                    onOpenTask: taskId == null || openTask == null
-                        ? null
-                        : () => openTask(taskId),
-                  );
-                },
-              ),
-            ...extraRows,
-          ],
-        ),
-        // On a phone the swipe is the quick way to decide, and nothing else
-        // on screen says it is there.
-        if (phone && widget.enabled && pending.isNotEmpty) ...[
-          SizedBox(height: tokens.spacing.step2),
-          Text(
-            messages.projectNextStepsSwipeHint,
-            style: tokens.typography.styles.others.caption.copyWith(
-              color: tokens.colors.aiCard.metaText,
-            ),
-          ),
-        ],
-        if (visible.length < listed.length)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: DesignSystemInlineAction(
-              onTap: () => setState(() => _showAllSteps = true),
-              semanticsLabel: messages.projectNextStepsShowMore(
-                listed.length - visible.length,
-              ),
-              label: messages.projectNextStepsShowMore(
-                listed.length - visible.length,
-              ),
-              leadingIcon: LottiIcons.chevronDown,
-              ink: tokens.colors.interactive.enabled,
-            ),
-          ),
+        _cappedList(rows, compact: compact, footer: footer),
         // With steps still open the band has no summary line to hang the
         // history off, so it carries its own disclosure — the only route back
         // to a dismissal.
@@ -729,19 +947,23 @@ class _ProjectRecommendationsPanelState
             alignment: AlignmentDirectional.centerStart,
             child: IntrinsicWidth(
               child: DesignSystemInlineAction(
-                onTap: () => setState(
-                  () => _openHistoryDisclosed = !_openHistoryDisclosed,
-                ),
+                // Inert with every other control while the page or a sweep
+                // runs.
+                onTap: widget.enabled && !_bulkBusy
+                    ? () => setState(
+                        () => _openHistoryDisclosed = !_openHistoryDisclosed,
+                      )
+                    : null,
                 semanticsLabel: _openHistoryDisclosed
                     ? messages.projectNextStepsHideHistory
                     : messages.projectNextStepsShowHistory,
                 label: _openHistoryDisclosed
                     ? messages.projectNextStepsHideHistory
                     : messages.projectNextStepsShowHistory,
+                ink: tokens.colors.aiCard.metaText,
                 leadingIcon: _openHistoryDisclosed
                     ? LottiIcons.chevronUp
                     : LottiIcons.chevronDown,
-                ink: tokens.colors.interactive.enabled,
               ),
             ),
           ),
@@ -760,126 +982,6 @@ class _ProjectRecommendationsPanelState
   }
 }
 
-/// One titled band inside the AI card: a hairline above that spans the
-/// card, the heading with its pending count and the band's own actions, then
-/// the band's rows — the content capped at the reading measure.
-class _Band extends StatelessWidget {
-  const _Band({
-    required this.icon,
-    required this.title,
-    required this.count,
-    required this.child,
-    this.actions,
-  });
-
-  final IconData icon;
-  final String title;
-  final int count;
-  final Widget child;
-
-  /// Controls that act on the whole band, at the header's trailing end.
-  final Widget? actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final ai = tokens.colors.aiCard;
-    final heading = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: IconSizes.s, color: ai.titleText),
-        SizedBox(width: tokens.spacing.step3),
-        Flexible(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-              color: ai.titleText,
-            ),
-          ),
-        ),
-        if (count > 0) ...[
-          SizedBox(width: tokens.spacing.step3),
-          Text(
-            context.messages.changeSetPendingCount(count),
-            style: tokens.typography.styles.others.caption.copyWith(
-              color: ai.metaText,
-            ),
-          ),
-        ],
-      ],
-    );
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: ai.borderSoft)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        tokens.spacing.cardPadding,
-        tokens.spacing.step3,
-        tokens.spacing.cardPadding,
-        tokens.spacing.step4,
-      ),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: TldrBody.maxReadingWidth,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // The actions follow the heading on its line while they fit,
-              // and drop under it on a narrow card.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: tokens.spacing.step3,
-                runSpacing: tokens.spacing.step2,
-                children: [heading, ?actions],
-              ),
-              SizedBox(height: tokens.spacing.step3),
-              child,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A band's rows as one list: a single rounded frame with hairlines between
-/// the rows, instead of a stack of separately framed cards.
-class _RowList extends StatelessWidget {
-  const _RowList({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final ai = tokens.colors.aiCard;
-    final radius = BorderRadius.circular(tokens.radii.s);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        border: Border.all(color: ai.rowBorder),
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (index, child) in children.indexed) ...[
-              if (index > 0)
-                Divider(height: 1, thickness: 1, color: ai.rowBorder),
-              child,
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
+/// A row in Up next — a step or a proposed task: its priority, the row, and
+/// whether it is still open (and so can be swiped).
+typedef _RankedRow = ({TaskPriority priority, Widget row, bool open});

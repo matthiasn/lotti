@@ -13042,7 +13042,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String projectBriefBlockedMore(int count) {
-    return '+$count další';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count dalších',
+      few: '+$count další',
+      one: '+$count další',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -13345,6 +13352,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get projectProposedTaskSubtitle => 'Úkol, který chce agent vytvořit';
+
+  @override
+  String get projectProposedTaskTag => 'Navrženo';
 
   @override
   String get projectRecommendationsTitle => 'Na řadě';

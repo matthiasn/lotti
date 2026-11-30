@@ -13187,6 +13187,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get projectProposedTaskSubtitle => 'Uppgift som agenten vill skapa';
 
   @override
+  String get projectProposedTaskTag => 'Föreslagen';
+
+  @override
   String get projectRecommendationsTitle => 'Härnäst';
 
   @override

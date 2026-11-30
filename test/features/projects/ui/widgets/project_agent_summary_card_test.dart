@@ -21,11 +21,14 @@ import 'package:lotti/features/agents/ui/task_agent_identity_region.dart';
 import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_ai_disc_button.dart';
-import 'package:lotti/features/design_system/theme/icon_tokens.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
 import 'package:lotti/features/projects/state/project_health_metrics.dart';
 import 'package:lotti/features/projects/ui/model/project_list_detail_models.dart';
 import 'package:lotti/features/projects/ui/widgets/project_agent_summary_card.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -116,8 +119,9 @@ void main() {
     expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
     expect(find.byType(TldrHeader), findsOneWidget);
     expect(find.byType(TldrBody), findsOneWidget);
-    // The verdict leads the header, beside the agent that wrote it.
-    expect(find.textContaining('Project Planner'), findsOneWidget);
+    // The verdict leads the header; the agent is named by Agent details,
+    // not repeated there.
+    expect(find.text('Project Planner'), findsNothing);
     expect(find.text('At Risk'), findsOneWidget);
     expect(find.text('Project agent decisions'), findsOneWidget);
     // The card itself carries no maintenance controls: no switch, no
@@ -753,6 +757,91 @@ void main() {
 
       expect(find.text('1 task blocked'), findsOneWidget);
       expect(find.textContaining('Blocked:'), findsNothing);
+    });
+
+    testWidgets('the summary is the headline, set at the prose measure', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1600, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(aiSummary: 'Launch is on track.'),
+      );
+
+      final body = tester.widget<TldrBody>(find.byType(TldrBody));
+      final context = tester.element(find.byType(TldrBody));
+      expect(
+        body.headlineStyle?.fontSize,
+        context.designTokens.typography.styles.body.bodyLarge.fontSize,
+      );
+      expect(
+        tester.getSize(find.byType(TldrBody)).width,
+        lessThanOrEqualTo(kProseMeasureWidth),
+      );
+    });
+
+    testWidgets("the chip wears the task list's blocked glyph", (
+      tester,
+    ) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          highlightedTaskSummaries: [
+            makeTestTaskSummary(task: blockedTask('Recalibrate the feeder')),
+          ],
+        ),
+      );
+
+      final glyph = tester.widget<TaskShowcaseStatusGlyph>(
+        find.byType(TaskShowcaseStatusGlyph),
+      );
+      expect(glyph.status, isA<TaskBlocked>());
+      expect(find.byIcon(LottiIcons.warning), findsNothing);
+    });
+
+    testWidgets('without a blocked task to show the chip keeps a warning '
+        'glyph', (tester) async {
+      await pumpBrief(tester, makeTestProjectRecord());
+
+      expect(find.text('1 task blocked'), findsOneWidget);
+      expect(find.byType(TaskShowcaseStatusGlyph), findsNothing);
+      expect(find.byIcon(LottiIcons.warning), findsOneWidget);
+    });
+
+    testWidgets('a health read arriving keeps the report where it is', (
+      tester,
+    ) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(aiSummary: 'Launch is on track.'),
+      );
+      final before = tester.element(find.byType(TldrBody));
+
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          aiSummary: 'Launch is on track.',
+          healthMetrics: makeTestProjectHealthMetrics(),
+        ),
+      );
+
+      expect(
+        identical(tester.element(find.byType(TldrBody)), before),
+        isTrue,
+        reason: 'Its element survives, so a selection in it does too.',
+      );
+    });
+
+    test('"+N more" agrees in number in Czech and Italian', () async {
+      final cs = await AppLocalizations.delegate.load(const Locale('cs'));
+      final it = await AppLocalizations.delegate.load(const Locale('it'));
+      expect(cs.projectBriefBlockedMore(1), '+1 další');
+      expect(cs.projectBriefBlockedMore(3), '+3 další');
+      expect(cs.projectBriefBlockedMore(5), '+5 dalších');
+      expect(it.projectBriefBlockedMore(1), '+1 altra');
+      expect(it.projectBriefBlockedMore(4), '+4 altre');
     });
   });
 }

@@ -461,34 +461,48 @@ project's tasks — and the linked task, which would not be one of them (the
 tasks panel adds those), and its own note opens on its page too. The four
 round buttons fit a phone's width, so none gives way.
 `ProjectAgentSummaryCard` reads **verdict first**. The `TldrHeader` subtitle
-carries the health band tag, the agent's name and the report's age ("updated
-2 h ago", from `ProjectRecord.reportUpdatedAt` against
-`projectDetailNowProvider`); the summary is the headline; a blocked task is a
-chip that names the first blocked task in the page's order ("Blocked: title
-+N more") and opens it; and the health rationale and confidence sit behind
+carries the health band tag and the report's age ("updated 2 h ago", from
+`ProjectRecord.reportUpdatedAt` against `projectDetailNowProvider`); the agent
+is named by Agent details, not in the header. The summary is the headline, set
+through `TldrBody.headlineStyle` in `bodyLarge` and capped at
+`kProseMeasureWidth`. A blocked task is a chip that names the first blocked
+task in the page's order ("Blocked: title +N more") with the task list's own
+blocked glyph, and opens it; the health rationale and confidence sit behind
 Read more through `TldrBody.expandedDetail`, which earns the disclosure on its
 own. Without a report the rationale is the headline instead, so it is never
 shown twice.
 
 `ProjectRecommendationsPanel`
-renders two bands inside the card. **Up next** holds the newest run's steps
-(`ProjectNextStepRow`, priority as the leading glyph, the rationale kept to a
-line — two on a phone) and, after them, every `create_task` proposal
-(`ProjectProposalRow` in its task form: the agent's sparkle, **Add task** /
-**Dismiss**). **Needs your OK** holds every other proposal — a status change
-reads "Status Active → Monitoring" from the page's `currentStatus`, with
-**Apply** / **Keep as is**. Each band's rows sit in one framed list with
-hairlines between them, its hairline spans the card while its content keeps
-`TldrBody.maxReadingWidth`, and its bulk actions sit in its header beside the
-count; on a phone a caption says the steps can be swiped. What keeps the
-proposals from growing a fresh copy of the same suggestion on every
+renders two bands inside the card, each a `ProjectCardBand` whose rows sit in
+one `ProjectCardRowList` (one frame, hairlines between rows). **Needs your OK**
+holds every proposal that changes the project itself: a status change reads
+"Status Active → Monitoring" from the page's `currentStatus`, led by the
+target status's own glyph (`projectStatusIconFor`), with a primary **Apply**
+and a quiet **Keep as is**, and it never swipes — changing the project takes a
+tap. **Up next** holds the newest run's steps (`ProjectNextStepRow`, priority
+as the leading glyph, the rationale up to two lines) and every `create_task`
+proposal (`ProjectProposalRow` in its task form: its priority glyph, a
+*Proposed* label before its description, **Add task** / **Dismiss**). A
+proposed task stands ahead of the first step it outranks, ties keeping the
+steps first. While a change is pending when it first appears, Needs your OK
+leads; the order is then held for the session, so deciding never moves the
+row under the tap.
+
+Compact or wide is the rows' own width, not the window's: the band's content
+width capped at `TldrBody.maxReadingWidth`, against
+`ProjectNextStepRow.wideBreakpoint`, measured the same way by the panel and the
+rows. Wide, a row's words keep `kProseMeasureWidth` and its actions form one
+right-hand rail with the band header's **Add all as tasks** / **Dismiss all**.
+Compact, the actions hang under each row's text, the swipe hint sits under the
+heading, and the bulk pair moves under the list on a line of its own. What
+keeps the proposals from growing a fresh copy of the same suggestion on every
 wake — the redundancy refusal, the dedup against open and rejected proposals,
 and the agent's own `retract_suggestions` — is
 [project and event agents](agents/project-and-event-agents.md#proposals-do-not-accumulate). A step offers
 **Add task** and **Dismiss** as labelled controls, and on touch the same two
-by swipe — right adds, left dismisses. Proposal rows swipe the same way (right
-confirms, left rejects), so the gesture means the same thing in both bands and
-on a task page. Both go through `DesignSystemSwipeActions`, the one wrapper
+by swipe — right adds, left dismisses. A proposed task swipes the same way
+(right confirms, left rejects), so the gesture means the same thing for every
+row in Up next and on a task page. Both go through `DesignSystemSwipeActions`, the one wrapper
 that owns the direction, the threshold and the *never actually dismiss*
 contract; each surface supplies only its palette and its labels, and the band
 it reveals names what letting go will do
@@ -501,9 +515,15 @@ task) and an Undo for eight seconds. There is no dismissed row state and no
 inline undo for one: the step moves to the band's history, which is disclosed
 under the open rows whenever any step has been decided, and the history row is
 where the dismissal is taken back. A failed creation keeps the row with Retry
-and the failure copy. Phones show three rows before "Show N more"; more than
-one open item in Up next adds **Add all as tasks** and **Dismiss all**, which
-run over the open steps and then the proposed tasks, in list order.
+and the failure copy. A compact band shows three rows before "Show N more" —
+one cap over steps and proposed tasks together, so expanding only appends;
+more than one open item in Up next adds **Add all as tasks** and **Dismiss
+all**, which run over the open steps and then the proposed tasks. The tap
+authorizes the rows as they were shown: each is decided in turn even if
+another device decided and undid the same proposal meanwhile. Undo windows
+opened during a sweep start over when it ends, since every control is inert
+until then. Proposed tasks with no run to sit in — no snapshot, an empty run, a
+decided one — keep the same compact cap, Show more and swipe hint.
 
 Proposals go through `ProjectProposalService` (`projectProposalServiceProvider`,
 kept alive for the session): `confirm` and `reject` delegate to the change

@@ -4,6 +4,8 @@ import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_inline_action.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_swipe_actions.dart';
+import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -87,7 +89,10 @@ class ProjectNextStepRow extends StatelessWidget {
     final rationale = step.rationale?.trim() ?? '';
     final priority = parseTaskPriority(step.priority);
 
-    Widget text({required bool wide}) => Row(
+    // Everything under the title — rationale, and on a narrow row the actions
+    // and a failure — hangs off the title's edge, so the row has one left
+    // edge after its glyph.
+    Widget text({required List<Widget> below}) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (priority != null) ...[
@@ -116,13 +121,17 @@ class ProjectNextStepRow extends StatelessWidget {
                 SizedBox(height: tokens.spacing.step1),
                 Text(
                   rationale,
-                  maxLines: wide ? 1 : 2,
+                  // The why is what earns the action: two lines of it at
+                  // every width, never cut mid-clause on one.
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: tokens.typography.styles.body.bodySmall.copyWith(
-                    color: ai.metaText,
+                    // Body ink: the reason is content, not chrome like Dismiss.
+                    color: ai.bodyText,
                   ),
                 ),
               ],
+              ...below,
             ],
           ),
         ),
@@ -138,42 +147,57 @@ class ProjectNextStepRow extends StatelessWidget {
 
     final card = ColoredBox(
       color: _decided ? ai.subtleWash : ai.row,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.step4,
-          vertical: tokens.spacing.step3,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= wideBreakpoint;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (wide)
-                  Row(
+      // Measured at the row's full width — the band's content width — so the
+      // row and the band agree on compact or wide.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= wideBreakpoint;
+          // Stacked actions bring their own padded tap targets; a shorter
+          // bottom inset keeps the air under the row equal to above it.
+          final padding = EdgeInsets.fromLTRB(
+            tokens.spacing.step4,
+            tokens.spacing.step3,
+            tokens.spacing.step4,
+            wide ? tokens.spacing.step3 : tokens.spacing.step1,
+          );
+          final failureBelow = [
+            if (failure != null) ...[
+              SizedBox(height: tokens.spacing.step2),
+              failure,
+            ],
+          ];
+          return Padding(
+            padding: padding,
+            child: wide
+                ? Row(
                     children: [
-                      Expanded(child: text(wide: true)),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          // The words keep the prose measure; the actions
+                          // take the rest of the row beside them.
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: kProseMeasureWidth,
+                            ),
+                            child: text(below: failureBelow),
+                          ),
+                        ),
+                      ),
                       SizedBox(width: tokens.spacing.step4),
                       actions,
                     ],
                   )
-                else ...[
-                  text(wide: false),
-                  SizedBox(height: tokens.spacing.step2),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: actions,
+                : text(
+                    // No spacer: the strip's padded tap targets already set it
+                    // apart from the reason.
+                    below: [
+                      actions,
+                      ...failureBelow,
+                    ],
                   ),
-                ],
-                if (failure != null) ...[
-                  SizedBox(height: tokens.spacing.step2),
-                  failure,
-                ],
-              ],
-            );
-          },
-        ),
+          );
+        },
       ),
     );
 
@@ -237,6 +261,7 @@ class _ActionStrip extends StatelessWidget {
         onTap: enabled ? row.onDismiss : null,
         semanticsLabel: messages.projectNextStepDismiss,
         label: messages.projectNextStepDismiss,
+        ink: ai.metaText,
         leadingIcon: LottiIcons.close,
       ),
     );
@@ -245,6 +270,7 @@ class _ActionStrip extends StatelessWidget {
         onTap: enabled ? row.onUndo : null,
         semanticsLabel: messages.designSystemUndoLabel,
         label: messages.designSystemUndoLabel,
+        ink: ai.metaText,
         leadingIcon: LottiIcons.undo,
       ),
     );
@@ -263,13 +289,7 @@ class _ActionStrip extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(
-              dimension: IconSizes.xs,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: ai.accent,
-              ),
-            ),
+            DesignSystemSpinner(size: IconSizes.xs, color: ai.accent),
             SizedBox(width: tokens.spacing.step3),
             Text(
               messages.projectNextStepCreating,

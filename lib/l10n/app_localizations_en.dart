@@ -13102,6 +13102,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectProposedTaskSubtitle => 'Task the agent wants to create';
 
   @override
+  String get projectProposedTaskTag => 'Proposed';
+
+  @override
   String get projectRecommendationsTitle => 'Up next';
 
   @override

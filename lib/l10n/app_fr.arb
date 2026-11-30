@@ -5030,6 +5030,7 @@
   "projectProposalApply": "Appliquer",
   "projectProposalKeep": "Garder tel quel",
   "projectProposedTaskSubtitle": "Tâche que l’agent veut créer",
+  "projectProposedTaskTag": "Proposée",
   "projectRecommendationsTitle": "À suivre",
   "projectRecommendationUpdateError": "Impossible de mettre à jour la recommandation. Réessaie.",
   "projectsClearFilters": "Effacer les filtres",

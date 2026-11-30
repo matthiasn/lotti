@@ -16,12 +16,14 @@ import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/task_agent_model_identity.dart';
 import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
 import 'package:lotti/features/projects/state/project_health_metrics.dart';
 import 'package:lotti/features/projects/ui/model/project_list_detail_models.dart';
 import 'package:lotti/features/projects/ui/widgets/next_steps/project_next_steps_summary.dart';
 import 'package:lotti/features/projects/ui/widgets/shared_tag_widgets.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -247,10 +249,12 @@ class _ProjectReportSummaryState extends State<_ProjectReportSummary> {
     final detail = metrics == null || (reasoning.isEmpty && confidence == null)
         ? null
         : _HealthReasoning(rationale: reasoning, confidence: confidence);
+    final firstBlocked = _firstBlocked(record);
     final blocked = record.blockedTaskCount > 0
         ? _BlockedChip(
             count: record.blockedTaskCount,
-            title: _firstBlockedTitle(record),
+            title: firstBlocked?.title,
+            status: firstBlocked?.status,
             onTap: widget.onViewBlocker,
           )
         : null;
@@ -262,7 +266,6 @@ class _ProjectReportSummaryState extends State<_ProjectReportSummary> {
           onAgentTap: widget.onOpenInternals,
           subtitle: _BriefHeaderLine(
             band: metrics?.band,
-            agentName: widget.agentName,
             updatedAt: record.reportUpdatedAt,
             now: widget.now,
           ),
@@ -275,8 +278,12 @@ class _ProjectReportSummaryState extends State<_ProjectReportSummary> {
             disc: true,
           ),
         ),
+        // Keyed: the two are conditional siblings, and without keys the
+        // report would be rebuilt in the assessment's place when a health
+        // read arrives.
         if (metrics == null)
           Padding(
+            key: const ValueKey('project-brief-empty-assessment'),
             padding: EdgeInsets.fromLTRB(
               tokens.spacing.cardPadding,
               0,
@@ -287,26 +294,41 @@ class _ProjectReportSummaryState extends State<_ProjectReportSummary> {
           ),
         if (headline.isNotEmpty || detail != null || blocked != null)
           Padding(
+            key: const ValueKey('project-brief-report'),
             padding: EdgeInsets.fromLTRB(
               tokens.spacing.cardPadding,
               0,
               tokens.spacing.cardPadding,
-              tokens.spacing.step4,
+              // The disclosure row's own tap target already pads the line
+              // above the first band.
+              tokens.spacing.step2,
             ),
-            child: TldrBody(
-              disclosureKey: const ValueKey('project-report-disclosure'),
-              tldr: headline,
-              expanded: _expanded,
-              additionalReport: additionalReport,
-              expandedDetail: detail,
-              trailing: blocked == null
-                  ? null
-                  : Padding(
-                      padding: EdgeInsets.only(top: tokens.spacing.step3),
-                      child: blocked,
-                    ),
-              onToggle: () => setState(() => _expanded = !_expanded),
-              onOpenInternals: widget.onOpenInternals,
+            // The brief is prose: it keeps the app's reading measure rather
+            // than the card's full width.
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
+                child: TldrBody(
+                  disclosureKey: const ValueKey('project-report-disclosure'),
+                  tldr: headline,
+                  headlineStyle: tokens.typography.styles.body.bodyLarge
+                      .copyWith(
+                        color: tokens.colors.aiCard.titleText,
+                      ),
+                  expanded: _expanded,
+                  additionalReport: additionalReport,
+                  expandedDetail: detail,
+                  trailing: blocked == null
+                      ? null
+                      : Padding(
+                          padding: EdgeInsets.only(top: tokens.spacing.step3),
+                          child: blocked,
+                        ),
+                  onToggle: () => setState(() => _expanded = !_expanded),
+                  onOpenInternals: widget.onOpenInternals,
+                ),
+              ),
             ),
           ),
         // With the summary it describes, on the shared leading edge. It takes
@@ -323,31 +345,34 @@ class _ProjectReportSummaryState extends State<_ProjectReportSummary> {
     );
   }
 
-  /// The title of the first blocked task in the page's order, which is the
-  /// one the chip opens.
-  static String? _firstBlockedTitle(ProjectRecord record) {
+  /// The first blocked task in the page's order, which is the one the chip
+  /// opens: its title (null when blank) and its status, for the glyph.
+  static ({String? title, TaskStatus status})? _firstBlocked(
+    ProjectRecord record,
+  ) {
     for (final summary in record.highlightedTaskSummaries) {
-      if (summary.task.data.status is TaskBlocked) {
+      final status = summary.task.data.status;
+      if (status is TaskBlocked) {
         final title = summary.task.data.title.trim();
-        return title.isEmpty ? null : title;
+        return (title: title.isEmpty ? null : title, status: status);
       }
     }
     return null;
   }
 }
 
-/// The header's second line: the health verdict first, then who wrote the
-/// report and how long ago, so "is this current?" always has an answer.
+/// The header's second line: the health verdict first, then how long ago
+/// the report was written, so "is this current?" always has an answer. The
+/// agent is named by Agent details under the summary, so the line stays one
+/// line on a phone.
 class _BriefHeaderLine extends StatelessWidget {
   const _BriefHeaderLine({
     required this.band,
-    required this.agentName,
     required this.updatedAt,
     required this.now,
   });
 
   final ProjectHealthBand? band;
-  final String? agentName;
   final DateTime? updatedAt;
   final DateTime now;
 
@@ -355,33 +380,29 @@ class _BriefHeaderLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final name = agentName?.trim() ?? '';
     final updated = updatedAt;
-    final meta = [
-      if (name.isNotEmpty) name,
-      if (updated != null)
-        messages.projectBriefUpdated(
-          formatProjectNextStepsAge(messages, now.difference(updated)),
-        ),
-    ].join(' · ');
     final band = this.band;
-    if (band == null && meta.isEmpty) return const SizedBox.shrink();
+    if (band == null && updated == null) return const SizedBox.shrink();
 
     return Padding(
       padding: EdgeInsets.only(top: tokens.spacing.step1),
-      child: Wrap(
-        spacing: tokens.spacing.step2,
-        runSpacing: tokens.spacing.step1,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           if (band != null) ProjectHealthBandTag(band: band),
-          if (meta.isNotEmpty)
-            Text(
-              meta,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: tokens.colors.aiCard.metaText,
+          if (band != null && updated != null)
+            SizedBox(width: tokens.spacing.step2),
+          if (updated != null)
+            Flexible(
+              child: Text(
+                messages.projectBriefUpdated(
+                  formatProjectNextStepsAge(messages, now.difference(updated)),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.typography.styles.others.caption.copyWith(
+                  color: tokens.colors.aiCard.metaText,
+                ),
               ),
             ),
         ],
@@ -438,11 +459,16 @@ class _BlockedChip extends StatelessWidget {
   const _BlockedChip({
     required this.count,
     required this.title,
+    required this.status,
     required this.onTap,
   });
 
   final int count;
   final String? title;
+
+  /// The blocked task's status, drawn with the task list's own glyph; null
+  /// when the record holds no blocked task to show.
+  final TaskStatus? status;
   final VoidCallback? onTap;
 
   @override
@@ -450,21 +476,20 @@ class _BlockedChip extends StatelessWidget {
     final tokens = context.designTokens;
     final ai = tokens.colors.aiCard;
     final messages = context.messages;
-    final warning = tokens.colors.alert.warning.ink;
-    final caption = tokens.typography.styles.others.caption;
+    final labelStyle = tokens.typography.styles.body.bodySmall;
     final radius = BorderRadius.circular(tokens.radii.s);
     final title = this.title;
     final label = title == null
         ? Text(
             messages.projectShowcaseBlockedTaskCount(count),
-            style: caption.copyWith(color: ai.titleText),
+            style: labelStyle.copyWith(color: ai.titleText),
           )
         : Text.rich(
             TextSpan(
               children: [
                 TextSpan(
                   text: '${messages.projectBriefBlockedLabel} ',
-                  style: caption.copyWith(
+                  style: labelStyle.copyWith(
                     color: ai.titleText,
                     fontWeight: tokens.typography.weight.semiBold,
                   ),
@@ -473,11 +498,11 @@ class _BlockedChip extends StatelessWidget {
                 if (count > 1)
                   TextSpan(
                     text: ' ${messages.projectBriefBlockedMore(count - 1)}',
-                    style: caption.copyWith(color: ai.metaText),
+                    style: labelStyle.copyWith(color: ai.metaText),
                   ),
               ],
             ),
-            style: caption.copyWith(color: ai.titleText),
+            style: labelStyle.copyWith(color: ai.titleText),
           );
 
     return Align(
@@ -502,7 +527,16 @@ class _BlockedChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(LottiIcons.warning, size: IconSizes.xs, color: warning),
+                  // The glyph the task list gives a blocked task, so the two
+                  // read as the same thing.
+                  if (status case final status?)
+                    TaskShowcaseStatusGlyph(status: status)
+                  else
+                    Icon(
+                      LottiIcons.warning,
+                      size: IconSizes.s,
+                      color: tokens.colors.alert.error.ink,
+                    ),
                   SizedBox(width: tokens.spacing.step2),
                   Flexible(child: label),
                   if (onTap != null) ...[

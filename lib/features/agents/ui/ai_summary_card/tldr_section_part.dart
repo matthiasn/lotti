@@ -389,6 +389,7 @@ class TldrBody extends StatelessWidget {
     this.onOpenInternals,
     this.trailing,
     this.expandedDetail,
+    this.headlineStyle,
     this.sections = const [],
     this.openTodoAction,
     super.key,
@@ -411,6 +412,11 @@ class TldrBody extends StatelessWidget {
   /// alone earns a Read more, so a reading whose report adds nothing still
   /// has a way to its detail.
   final Widget? expandedDetail;
+
+  /// The summary's style when the host makes it the card's headline — the
+  /// project brief, whose summary is its verdict. Defaults to the report
+  /// prose style.
+  final TextStyle? headlineStyle;
 
   final String tldr;
   final bool expanded;
@@ -459,7 +465,7 @@ class TldrBody extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: maxReadingWidth),
             child: SelectionArea(
-              child: AgentMarkdownView(tldr, style: bodyStyle),
+              child: AgentMarkdownView(tldr, style: headlineStyle ?? bodyStyle),
             ),
           ),
         if (expanded && hasReport) ...[

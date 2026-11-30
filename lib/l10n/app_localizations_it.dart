@@ -13040,7 +13040,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String projectBriefBlockedMore(int count) {
-    return '+$count altre';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count altre',
+      one: '+$count altra',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -13327,6 +13333,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get projectProposedTaskSubtitle =>
       'Attività che l’agente vuole creare';
+
+  @override
+  String get projectProposedTaskTag => 'Proposta';
 
   @override
   String get projectRecommendationsTitle => 'Prossimi passi';

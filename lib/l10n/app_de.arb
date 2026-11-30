@@ -5030,6 +5030,7 @@
   "projectProposalApply": "Übernehmen",
   "projectProposalKeep": "Beibehalten",
   "projectProposedTaskSubtitle": "Aufgabe, die der Agent anlegen möchte",
+  "projectProposedTaskTag": "Vorgeschlagen",
   "projectRecommendationsTitle": "Als Nächstes",
   "projectRecommendationUpdateError": "Die Empfehlung konnte nicht aktualisiert werden. Bitte versuche es erneut.",
   "projectsClearFilters": "Filter löschen",

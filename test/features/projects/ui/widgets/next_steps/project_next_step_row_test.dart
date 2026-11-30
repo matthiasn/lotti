@@ -1,13 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_inline_action.dart';
+import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
+import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/projects/ui/widgets/next_steps/project_next_step_row.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../../../../../widget_test_utils.dart';
 import '../../../../agents/test_data/change_set_factories.dart';
 
 void main() {
+  // These tests compare positions that depend on text width: pin the bundled
+  // fonts so they read the same whichever suite ran first (test/README.md,
+  // "Committed per-feature harnesses").
+  setUpAll(loadAppFonts);
   const title = 'Recalibrate the zero-gravity fish feeder';
   const rationale = 'It is the only launch blocker.';
   final step = makeTestProjectRecommendation(
@@ -186,7 +194,7 @@ void main() {
     );
 
     expect(find.text('Creating task…'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(DesignSystemSpinner), findsOneWidget);
     expect(find.text('Add task'), findsNothing);
     expect(find.text('Dismiss'), findsNothing);
   });
@@ -370,8 +378,8 @@ void main() {
     expect(glyph.top, lessThan(titleRect.bottom));
   });
 
-  for (final (width, lines) in [(900.0, 1), (340.0, 2)]) {
-    testWidgets('the rationale keeps to $lines line(s) at $width', (
+  for (final width in [900.0, 340.0]) {
+    testWidgets('the rationale keeps to two lines at $width', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -387,10 +395,64 @@ void main() {
       );
 
       final text = tester.widget<Text>(find.text(rationale));
-      expect(text.maxLines, lines);
+      expect(text.maxLines, 2);
       expect(text.overflow, TextOverflow.ellipsis);
     });
   }
+
+  testWidgets('on a narrow row the actions and a failure hang off the '
+      "title's edge", (tester) async {
+    await tester.pumpWidget(
+      subject(
+        ProjectNextStepRow(
+          step: makeTestProjectRecommendation(
+            id: 'urgent',
+            title: title,
+            priority: 'CRITICAL',
+          ),
+          state: ProjectNextStepRowState.failed,
+          onAddTask: () {},
+          onDismiss: () {},
+        ),
+      ),
+    );
+
+    final titleLeft = tester.getTopLeft(find.text(title)).dx;
+    expect(
+      tester.getTopLeft(find.byType(Wrap)).dx,
+      titleLeft,
+      reason: 'One left edge after the glyph, not two.',
+    );
+    expect(tester.getTopLeft(find.byIcon(LottiIcons.warning)).dx, titleLeft);
+  });
+
+  testWidgets('on a wide row the words keep the prose measure', (
+    tester,
+  ) async {
+    const long =
+        'Recalibrate the feeder against Mission Control telemetry before '
+        'the emperor penguin roll call and the orbital habitat demo';
+    await tester.pumpWidget(
+      subject(
+        ProjectNextStepRow(
+          step: makeTestProjectRecommendation(id: 'long', title: long),
+          state: ProjectNextStepRowState.pending,
+          onAddTask: () {},
+          onDismiss: () {},
+        ),
+        width: 1200,
+      ),
+    );
+
+    expect(
+      tester.getSize(find.text(long)).width,
+      lessThanOrEqualTo(kProseMeasureWidth),
+    );
+    expect(
+      tester.getTopLeft(find.text('Add task')).dx,
+      greaterThan(tester.getTopRight(find.text(long)).dx),
+    );
+  });
 
   testWidgets('the action strip sits beside the text only when wide', (
     tester,

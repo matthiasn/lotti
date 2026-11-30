@@ -13302,6 +13302,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectProposedTaskSubtitle => 'Tarefa que o agente quer criar';
 
   @override
+  String get projectProposedTaskTag => 'Proposta';
+
+  @override
   String get projectRecommendationsTitle => 'A seguir';
 
   @override

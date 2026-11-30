@@ -1,4 +1,5 @@
 import 'package:lotti/classes/project_data.dart';
+import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_palette.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -18,13 +19,20 @@ String showcaseProjectStatusLabel(
 };
 
 /// Glyph for a [ProjectStatus] used by the showcase status pills/labels.
-IconData showcaseProjectStatusIcon(ProjectStatus status) => switch (status) {
-  ProjectActive() => LottiIcons.play,
-  ProjectMonitoring() => LottiIcons.visible,
-  ProjectCompleted() => LottiIcons.confirmCircled,
-  ProjectArchived() => LottiIcons.archive,
-  ProjectOnHold() => LottiIcons.pauseCircled,
-  ProjectOpen() => LottiIcons.radioUnselected,
+IconData showcaseProjectStatusIcon(ProjectStatus status) =>
+    projectStatusIconFor(canonicalProjectStatusOf(status))!;
+
+/// The same glyph for a status named by its canonical wire value (what a
+/// proposed status change carries), or null for a value outside the
+/// vocabulary.
+IconData? projectStatusIconFor(String canonical) => switch (canonical) {
+  'active' => LottiIcons.play,
+  'monitoring' => LottiIcons.visible,
+  'completed' => LottiIcons.confirmCircled,
+  'archived' => LottiIcons.archive,
+  'on_hold' => LottiIcons.pauseCircled,
+  'open' => LottiIcons.radioUnselected,
+  _ => null,
 };
 
 /// Accent color for a [ProjectStatus], drawn from [ShowcasePalette].

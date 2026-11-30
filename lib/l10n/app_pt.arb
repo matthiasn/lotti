@@ -5590,6 +5590,7 @@
   "projectProposalApply": "Aplicar",
   "projectProposalKeep": "Manter como está",
   "projectProposedTaskSubtitle": "Tarefa que o agente quer criar",
+  "projectProposedTaskTag": "Proposta",
   "projectRecommendationsTitle": "A seguir",
   "projectRecommendationUpdateError": "Não foi possível atualizar a recomendação. Por favor, tente novamente.",
   "projectsClearFilters": "Limpar filtros",

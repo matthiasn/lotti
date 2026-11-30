@@ -70,11 +70,13 @@ project agent is attached — a summary and health read that the agent maintains
   search or scroll position. The embedded detail has no misleading Back action.
   Explore project sits in the title's top-right corner beside the project menu,
   and shows its map glyph alone when the pane is narrow or the text is large.
-- **Reads verdict first.** The AI card's header carries the health verdict,
-  the agent and how long ago it reported; the summary is the headline, a
-  blocked task is a chip that names it and opens it, and the health reasoning
-  and confidence wait behind Read more.
-- **Keeps agent output actionable.** Under the report, **Up next** lists the
+- **Reads verdict first.** The AI card's header carries the health verdict
+  and how long ago the agent reported; the summary is the headline, a blocked
+  task is a chip with the task list's own blocked glyph that names it and
+  opens it, and the health reasoning and confidence wait behind Read more.
+- **Keeps agent output actionable.** When the agent wants to change the
+  project itself (its status), **Needs your OK** comes first, as a before →
+  after with **Apply** and **Keep as is**. Under it, **Up next** lists the
   agent's current next steps as one compact list, priority leading each row as
   a glyph. Each step offers two labelled actions: **Add
   task** creates a project-linked task and links the step to it, **Dismiss**
@@ -82,11 +84,10 @@ project agent is attached — a summary and health read that the agent maintains
   undone, and a decided step stays in place with its tag instead of vanishing.
   The new task lights up in the list below, and the step's "Added → title"
   link scrolls it into view. A task the agent wants to create joins the same
-  list with the same two actions. Bulk actions, beside the band's count, add or
-  dismiss everything open. A change to the project itself (its status) waits
-  under **Needs your OK** as a before → after with **Apply** and **Keep as
-  is**; deciding a proposal can be undone for eight seconds, which puts the
-  project back and reopens the proposal. **Proposals do not accumulate.** A wake sees what is still awaiting a decision, is
+  list, ranked by its priority and marked *Proposed*, with the same two
+  actions. Bulk actions add or dismiss everything open. Deciding a proposal can
+  be undone for eight seconds, which puts the project back and reopens the
+  proposal. **Proposals do not accumulate.** A wake sees what is still awaiting a decision, is
   refused when it proposes a status the project already has or a change
   already on screen, and can withdraw one that has gone stale — landing that
   withdrawal with the same wake's replacements, so nothing blinks empty. Each

@@ -5591,6 +5591,7 @@
   "projectProposalApply": "Tillämpa",
   "projectProposalKeep": "Behåll som det är",
   "projectProposedTaskSubtitle": "Uppgift som agenten vill skapa",
+  "projectProposedTaskTag": "Föreslagen",
   "projectRecommendationsTitle": "Härnäst",
   "projectRecommendationUpdateError": "Kunde inte uppdatera rekommendationen. Försök igen, tack.",
   "projectsClearFilters": "Rensa filter",

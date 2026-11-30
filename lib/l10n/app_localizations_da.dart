@@ -13161,6 +13161,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get projectProposedTaskSubtitle => 'Opgave, som agenten vil oprette';
 
   @override
+  String get projectProposedTaskTag => 'Foreslået';
+
+  @override
   String get projectRecommendationsTitle => 'Næste';
 
   @override

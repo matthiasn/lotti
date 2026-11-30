@@ -4884,7 +4884,7 @@
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Projekt archivován",
   "projectBriefBlockedLabel": "Blokováno:",
-  "projectBriefBlockedMore": "+{count} další",
+  "projectBriefBlockedMore": "{count, plural, one{+{count} další} few{+{count} další} other{+{count} dalších}}",
   "projectBriefUpdated": "aktualizováno {age}",
   "projectCountSummary": "{count, plural, one{{count} projekt} few{{count} projekty} other{{count} projektů}}",
   "@projectCountSummary": {
@@ -5037,6 +5037,7 @@
   "projectProposalApply": "Použít",
   "projectProposalKeep": "Ponechat",
   "projectProposedTaskSubtitle": "Úkol, který chce agent vytvořit",
+  "projectProposedTaskTag": "Navrženo",
   "projectRecommendationsTitle": "Na řadě",
   "projectRecommendationUpdateError": "Doporučení se nepodařilo aktualizovat. Zkus to prosím znovu.",
   "projectsClearFilters": "Vymazat filtry",

@@ -802,6 +802,30 @@ void main() {
       expect(disclosure.top, greaterThanOrEqualTo(trailing.bottom));
     });
 
+    testWidgets('a headline style sets the summary only, not the report', (
+      tester,
+    ) async {
+      const headline = TextStyle(fontSize: 21);
+      await tester.pumpWidget(
+        makeTestableWidget(
+          TldrBody(
+            tldr: 'Summary first.',
+            expanded: true,
+            additionalReport: 'Full report details.',
+            headlineStyle: headline,
+            onToggle: () {},
+            disclosureKey: const ValueKey('disclosure'),
+          ),
+        ),
+      );
+
+      final views = tester
+          .widgetList<AgentMarkdownView>(find.byType(AgentMarkdownView))
+          .toList();
+      expect(views.first.style?.fontSize, 21);
+      expect(views.last.style?.fontSize, isNot(21));
+    });
+
     group('expandedDetail', () {
       Widget body({required bool expanded, String? additionalReport}) =>
           makeTestableWidget(

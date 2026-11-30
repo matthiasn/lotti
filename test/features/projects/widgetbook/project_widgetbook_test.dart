@@ -128,9 +128,10 @@ void main() {
       );
       expect(_briefVerdict(), findsOneWidget);
       expect(find.text('Health Score'), findsNothing);
+      // The verdict leads the card's header, so the task list is still below.
       await tester.scrollUntilVisible(
         find.text('Project Tasks'),
-        -300,
+        300,
         scrollable: detailScrollView,
       );
       await tester.pump();

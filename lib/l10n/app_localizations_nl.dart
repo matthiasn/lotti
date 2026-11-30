@@ -13194,6 +13194,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get projectProposedTaskSubtitle => 'Taak die de agent wil aanmaken';
 
   @override
+  String get projectProposedTaskTag => 'Voorgesteld';
+
+  @override
   String get projectRecommendationsTitle => 'Hierna';
 
   @override

@@ -13258,6 +13258,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aufgabe, die der Agent anlegen möchte';
 
   @override
+  String get projectProposedTaskTag => 'Vorgeschlagen';
+
+  @override
   String get projectRecommendationsTitle => 'Als Nächstes';
 
   @override
