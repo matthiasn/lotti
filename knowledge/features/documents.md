@@ -39,11 +39,11 @@ sources:
   - id: review-view
     resource: ../../lib/features/documents/ui/widgets/document_review_view.dart
     title: DocumentReviewView — the side-by-side review and its gate
-    last_modified: 2026-11-27
+    last_modified: 2026-11-30
   - id: history
     resource: ../../lib/features/documents/ui/task_document_history.dart
     title: TaskDocumentHistory and TaskDocumentVersionView
-    last_modified: 2026-11-27
+    last_modified: 2026-11-30
   - id: navigation
     resource: ../../lib/features/documents/ui/task_document_navigation.dart
     title: openTaskDocument
@@ -428,10 +428,16 @@ A device on an older build skips both variants as undeserializable.
   band, and a retry after a failed text write never creates it twice.
 - **Document page.**
   [`TaskDocumentPage`](../../lib/features/documents/ui/task_document_page.dart):
-  the title with Delete beside it (a neutral icon; its confirmation carries
-  the warning), a provenance line ("v2 · Written by the agent · 2 h ago"),
-  Edit (the one filled button), Copy,
-  History and the chat disc, then the text rendered by `AgentMarkdownView`.
+  one bar — the way back on the pane's leading edge, and Copy, History,
+  Edit (the one filled button) and Delete (a neutral icon, last; its
+  confirmation carries the warning) on the trailing edge of the reading
+  measure, so on a wide pane they stay over the text. On a pane narrower
+  than `kPageHeaderFoldWidth` Copy and History are icons with their names
+  as tooltips, and the bar stays one row. A review, a first load and a
+  deleted document keep the way back alone. Under the bar: the title, the
+  version on show as a tag ("v2") with who wrote it and when ("Written by
+  the agent · 2 h ago", `taskDocumentAuthorLine`), then the text rendered
+  by `AgentMarkdownView`.
   Header and text share `kProseMeasureWidth`. A leading `# heading` that only
   repeats the title is not shown a second time (`withoutRepeatedTitle` in
   [`markdown_title.dart`](../../lib/widgets/markdown/markdown_title.dart));
@@ -440,9 +446,13 @@ A device on an older build skips both variants as undeserializable.
   `taskDocumentCurrentVersionProvider`, which re-reads only when the
   document moves to another version (a rename reads nothing) and keeps the
   version on show while the next loads, so the text is replaced in place.
-  While the version on show is the agent's, a card on the agent's surface
-  above the actions says so ("The agent wrote this version") with a quiet
-  "Review changes", which opens that version in the
+  While the version on show is the agent's, one slim strip on the agent's
+  surface between the version line and the text says so ("The agent wrote
+  this version"), with how much it changed — the review's own count tags
+  ([`ReviewChangeCounts`](../../lib/features/documents/ui/widgets/review_change_counts.dart),
+  read from `documentReviewProvider`, so they appear once the two versions
+  are read and the strip never waits for them) — and a quiet "Review
+  changes", which opens that version in the
   [side-by-side review](#side-by-side-review). Nothing there waits for a
   decision, so Edit stays the filled button.
   A document deleted while open says so — but only one known to be gone
@@ -456,19 +466,24 @@ A device on an older build skips both variants as undeserializable.
   [`TaskDocumentHistory`](../../lib/features/documents/ui/task_document_history.dart)
   lists the versions newest first, each row titled with its number and age
   ("v2 · 2 h ago") over who wrote it, the current one marked by a "Current"
-  pill, a chevron last on every row. Opening one shows its text under the title
-  "<document> · v<n>"; an older one offers Restore, which writes its text as the next
-  version over the one on show (`restore` with that `baseVersionId`). A
-  refused restore says a newer version arrived; a written one closes the
-  version view and the History sheet under it, back onto the page, which
-  shows the restored text. A version written over another also offers
-  "Review changes", which closes both sheets and opens that version's
+  pill, a chevron last on every row. Opening one shows its text in the same
+  sheet, in place of the list (`TaskDocumentVersionView`), under a line
+  that names it ("v1 · Written by you · 2 h ago") with a back arrow to the
+  list — nothing is stacked over the History sheet, and a version that
+  goes away while open gives its place back to the list. An older version
+  offers Restore, which writes its text as the next version over the one on
+  show (`restore` with that `baseVersionId`). A refused restore says a
+  newer version arrived and keeps the version open; a written one closes
+  the sheet, back onto the page, which shows the restored text. A version
+  written over another also offers "Review changes", which closes the
+  sheet and opens that version's
   [side-by-side review](#side-by-side-review) on the page.
 - **The task's chat.** The page sits inside the task's own
   `QueryCompanion`, so a chat opened on the task page stays open beside
   the document (a docked column on desktop, a sheet on a phone) to ask for
   a revision while reading; it is the same discussion. While reading, the
-  page offers no Ask of its own: its actions are Edit, Copy and History.
+  page offers no Ask of its own: its actions are Copy, History, Edit and
+  Delete.
   The [side-by-side review](#side-by-side-review) keeps its own "Ask for
   changes", which opens the task's chat about that version.
 

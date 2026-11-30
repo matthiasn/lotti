@@ -18,6 +18,7 @@ import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/widgets/review_block_row.dart';
+import 'package:lotti/features/documents/ui/widgets/review_change_counts.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_scope.dart';
@@ -282,7 +283,6 @@ class _Header extends StatelessWidget {
     final summary = snapshot.changeSummary;
     final byAgent = snapshot.version.data.author == TaskDocumentAuthor.agent;
     final accent = tokens.colors.aiCard.accent;
-    final diff = tokens.colors.diff;
     final gap = SizedBox(height: tokens.spacing.step3);
     final textEdge = EdgeInsets.only(
       left: IconSizes.m + tokens.spacing.step2 + tokens.spacing.cardItemSpacing,
@@ -357,40 +357,7 @@ class _Header extends StatelessWidget {
           // On the text edge, under the lines above.
           Padding(
             padding: textEdge,
-            child: Semantics(
-              label: messages.documentReviewCounts(
-                stats.added,
-                stats.removed,
-                stats.rewritten,
-              ),
-              child: ExcludeSemantics(
-                child: Wrap(
-                  spacing: tokens.spacing.step2,
-                  runSpacing: tokens.spacing.step2,
-                  children: [
-                    // The gutter's own marks, so a count and its rows match.
-                    for (final (count, icon, color) in [
-                      (stats.added, LottiIcons.add, diff.added.color),
-                      (stats.removed, LottiIcons.remove, diff.removed.color),
-                      (
-                        stats.rewritten,
-                        LottiIcons.compare,
-                        diff.replaced.color,
-                      ),
-                    ])
-                      if (count > 0)
-                        DsPill(
-                          variant: DsPillVariant.tinted,
-                          shape: DsPillShape.tag,
-                          color: color,
-                          leading: Icon(icon, size: IconSizes.s, color: color),
-                          label: '$count',
-                          labelColor: tokens.colors.text.highEmphasis,
-                        ),
-                  ],
-                ),
-              ),
-            ),
+            child: ReviewChangeCounts(stats: stats),
           ),
         ],
       ),

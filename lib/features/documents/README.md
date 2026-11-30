@@ -28,9 +28,11 @@ already written stay stored and keep syncing.
   the current markdown on the clipboard. The Add sheet's "Write a document"
   row and the section's + open an editor for a new one; tapping a document
   opens its page.
-- **Shows a document on its own page**: its text, where the version came
-  from, Edit, Copy, its history of versions with Restore, and Delete. While
-  the version on show is the agent's, the page says so. On desktop the page
+- **Shows a document on its own page**: one bar with Copy, History, Edit and
+  Delete, then its title, which version is on show and who wrote it, and
+  its text. History lists the versions and opens one in the same sheet,
+  with Restore. While the version on show is the agent's, the page says so
+  and how much it changed. On desktop the page
   opens over its task in the detail pane, which comes back as it was on
   close; on a phone it is pushed.
 - **Lays a version beside the one before it**, block by block, with what was

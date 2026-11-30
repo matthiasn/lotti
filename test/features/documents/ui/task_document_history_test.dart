@@ -4,6 +4,8 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
@@ -32,6 +34,7 @@ void main() {
     id: 'version-2',
     documentId: 'doc-brief',
     baseVersionId: 'version-1',
+    author: TaskDocumentAuthor.agent,
     markdown: 'The second draft.',
   );
   final document = taskDocumentEntry(
@@ -47,118 +50,323 @@ void main() {
     ),
   ).thenAnswer((_) async => (status: status, version: null));
 
+  /// The versions the sheet lists; a test swaps them to move the history on.
+  late List<TaskDocumentVersionEntry> listed;
+
   setUp(() {
     repository = MockTaskDocumentRepository();
     stubRestore(TaskDocumentWriteStatus.written);
+    listed = [v2, v1];
   });
+
+  /// A widget test two hours after the fixtures were written, for as long
+  /// as it runs — every rebuild reads the same "2 h ago".
+  void testAtTwoHours(
+    String description,
+    Future<void> Function(WidgetTester tester) body,
+  ) => testWidgets(
+    description,
+    (tester) => withClock(
+      Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
+      () => body(tester),
+    ),
+  );
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
 
   Future<void> openHistory(
     WidgetTester tester, {
     bool documentGone = false,
   }) async {
-    await withClock(
-      Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
-      () async {
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            Builder(
-              builder: (context) => TextButton(
-                onPressed: () =>
-                    unawaited(showTaskDocumentHistory(context, key)),
-                child: const Text('open'),
-              ),
-            ),
-            overrides: [
-              taskDocumentRepositoryProvider.overrideWithValue(repository),
-              taskDocumentProvider(
-                key,
-              ).overrideWith((ref) => documentGone ? null : document),
-              taskDocumentVersionsProvider(
-                key,
-              ).overrideWith((ref) async => [v2, v1]),
-            ],
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => unawaited(showTaskDocumentHistory(context, key)),
+            child: const Text('open'),
           ),
-        );
-        await tester.tap(find.text('open'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 500));
-      },
+        ),
+        overrides: [
+          taskDocumentRepositoryProvider.overrideWithValue(repository),
+          taskDocumentProvider(
+            key,
+          ).overrideWith((ref) => documentGone ? null : document),
+          taskDocumentVersionsProvider(
+            key,
+          ).overrideWith((ref) async => listed),
+        ],
+      ),
     );
+    await tester.tap(find.text('open'));
+    await settle(tester);
   }
 
   Future<void> openVersion(WidgetTester tester, String versionId) async {
     await tester.tap(find.byKey(TaskDocumentHistoryKeys.row(versionId)));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await settle(tester);
   }
 
-  testWidgets(
-    'lists the versions newest first, the one the document shows marked',
-    (tester) async {
+  String openVersionLine(WidgetTester tester) => tester
+      .widget<Text>(find.byKey(TaskDocumentHistoryKeys.openVersion))
+      .data!;
+
+  group('the list', () {
+    testAtTwoHours('lists the versions newest first', (tester) async {
       await openHistory(tester);
 
-      // Which and when lead each row; who wrote it is under them.
-      final current = tester.getTopLeft(find.text('v2 · 2 h ago')).dy;
+      // Which and when lead each row.
+      final newer = tester.getTopLeft(find.text('v2 · 2 h ago')).dy;
       final older = tester.getTopLeft(find.text('v1 · 2 h ago')).dy;
-      expect(current, lessThan(older));
-      // The current one is marked by its own pill, on its own row.
+      expect(newer, lessThan(older));
+    });
+
+    testAtTwoHours('says who wrote each version under its number', (
+      tester,
+    ) async {
+      await openHistory(tester);
+
       expect(
-        tester.getTopLeft(find.byKey(TaskDocumentHistoryKeys.current)).dy,
-        lessThan(older),
+        find.descendant(
+          of: find.byKey(TaskDocumentHistoryKeys.row('version-2')),
+          matching: find.text('Written by the agent'),
+        ),
+        findsOneWidget,
       );
+      expect(
+        find.descendant(
+          of: find.byKey(TaskDocumentHistoryKeys.row('version-1')),
+          matching: find.text('Written by you'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testAtTwoHours('marks the version the document shows, and only it', (
+      tester,
+    ) async {
+      await openHistory(tester);
+
       expect(find.text('Current'), findsOneWidget);
-      expect(find.text('Written by you'), findsNWidgets(2));
-    },
-  );
+      expect(
+        find.descendant(
+          of: find.byKey(TaskDocumentHistoryKeys.row('version-2')),
+          matching: find.byKey(TaskDocumentHistoryKeys.current),
+        ),
+        findsOneWidget,
+      );
+    });
 
-  testWidgets('a version written over another offers Review changes, which '
-      'closes both sheets and opens its review on the page; a first version '
-      'has nothing to compare with', (tester) async {
-    await openHistory(tester);
-    await openVersion(tester, 'version-1');
-    expect(find.byKey(TaskDocumentHistoryKeys.review), findsNothing);
-    Navigator.of(tester.element(find.text('The first draft.'))).pop();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    testAtTwoHours('a document that is gone marks no version as current', (
+      tester,
+    ) async {
+      await openHistory(tester, documentGone: true);
 
-    await openVersion(tester, 'version-2');
-    final container = ProviderScope.containerOf(
-      tester.element(find.text('The second draft.')),
-    );
-    await tester.tap(find.byKey(TaskDocumentHistoryKeys.review));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(TaskDocumentHistoryKeys.current), findsNothing);
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-1')),
+        findsOneWidget,
+      );
+    });
 
-    expect(container.read(documentReviewOpenProvider('task-1')), (
-      taskId: 'task-1',
-      documentId: 'doc-brief',
-      versionId: 'version-2',
-    ));
-    // Back on the page: neither the version view nor the History sheet.
-    expect(find.text('The second draft.'), findsNothing);
-    expect(find.byKey(TaskDocumentHistoryKeys.row('version-2')), findsNothing);
-    expect(find.text('open'), findsOneWidget);
+    testAtTwoHours('shows no version, and no way back, until one is opened', (
+      tester,
+    ) async {
+      await openHistory(tester);
+
+      expect(find.byType(TaskDocumentVersionView), findsNothing);
+      expect(find.byKey(TaskDocumentHistoryKeys.back), findsNothing);
+    });
   });
 
-  testWidgets('the version on show offers no restore', (tester) async {
-    await openHistory(tester);
-    await openVersion(tester, 'version-2');
-
-    expect(find.text('The second draft.'), findsOneWidget);
-    expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
-  });
-
-  testWidgets(
-    'an older version restores over the version on show, says so and '
-    'closes back to the page',
-    (tester) async {
+  group('opening a version', () {
+    testAtTwoHours('shows its text in the History sheet itself, in place of '
+        'the list — nothing is stacked over the sheet', (tester) async {
       await openHistory(tester);
       await openVersion(tester, 'version-1');
-      expect(find.text('The first draft.'), findsOneWidget);
 
+      expect(find.text('The first draft.'), findsOneWidget);
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-1')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-2')),
+        findsNothing,
+      );
+      // One History, one sheet: the version is inside it.
+      expect(find.byType(TaskDocumentHistory), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TaskDocumentHistory),
+          matching: find.byType(TaskDocumentVersionView),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('History'), findsOneWidget);
+    });
+
+    testAtTwoHours('names the version: its number, who wrote it and when', (
+      tester,
+    ) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-2');
+
+      expect(openVersionLine(tester), 'v2 · Written by the agent · 2 h ago');
+    });
+
+    testAtTwoHours('back returns to the list, and another version can be '
+        'opened from it', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      await tester.tap(find.byKey(TaskDocumentHistoryKeys.back));
+      await settle(tester);
+
+      expect(find.text('The first draft.'), findsNothing);
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-1')),
+        findsOneWidget,
+      );
+      expect(find.byType(TaskDocumentHistory), findsOneWidget);
+
+      await openVersion(tester, 'version-2');
+      expect(find.text('The second draft.'), findsOneWidget);
+      expect(openVersionLine(tester), startsWith('v2 · '));
+    });
+
+    testAtTwoHours('the back control is a button with the platform tooltip', (
+      tester,
+    ) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      expect(
+        find.descendant(
+          of: find.byType(TaskDocumentHistory),
+          matching: find.byTooltip('Back'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testAtTwoHours('a version that goes away while open gives its place '
+        'back to the list', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TaskDocumentHistory)),
+      );
+
+      listed = [v2];
+      container.invalidate(taskDocumentVersionsProvider(key));
+      await settle(tester);
+
+      expect(find.byType(TaskDocumentVersionView), findsNothing);
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-2')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.row('version-1')),
+        findsNothing,
+      );
+    });
+
+    testAtTwoHours('a version that joins the list while another is open '
+        'leaves the open one on screen', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TaskDocumentHistory)),
+      );
+
+      listed = [
+        taskDocumentVersionEntry(
+          number: 3,
+          id: 'version-3',
+          documentId: 'doc-brief',
+          markdown: 'The third draft.',
+        ),
+        v2,
+        v1,
+      ];
+      container.invalidate(taskDocumentVersionsProvider(key));
+      await settle(tester);
+
+      expect(find.text('The first draft.'), findsOneWidget);
+      expect(openVersionLine(tester), startsWith('v1 · '));
+    });
+  });
+
+  group('Review changes', () {
+    testAtTwoHours('a first version has nothing to compare with', (
+      tester,
+    ) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      expect(find.byKey(TaskDocumentHistoryKeys.review), findsNothing);
+    });
+
+    testAtTwoHours('a version written over another opens its review on the '
+        'page', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-2');
+      final container = ProviderScope.containerOf(
+        tester.element(find.text('The second draft.')),
+      );
+
+      await tester.tap(find.byKey(TaskDocumentHistoryKeys.review));
+      await settle(tester);
+
+      expect(container.read(documentReviewOpenProvider('task-1')), (
+        taskId: 'task-1',
+        documentId: 'doc-brief',
+        versionId: 'version-2',
+      ));
+    });
+
+    testAtTwoHours('closes the History sheet in one step, onto what opened '
+        'it', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-2');
+
+      await tester.tap(find.byKey(TaskDocumentHistoryKeys.review));
+      await settle(tester);
+
+      expect(find.byType(TaskDocumentHistory), findsNothing);
+      expect(find.text('The second draft.'), findsNothing);
+      // The launcher under the sheet is still there: one pop, not two.
+      expect(find.text('open'), findsOneWidget);
+    });
+  });
+
+  group('Restore', () {
+    Future<void> restore(WidgetTester tester) async {
       await tester.tap(find.byKey(TaskDocumentHistoryKeys.restore));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    testAtTwoHours('the version the document shows offers no restore', (
+      tester,
+    ) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-2');
+
+      expect(find.text('The second draft.'), findsOneWidget);
+      expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
+    });
+
+    testAtTwoHours('an older version is written over the version on show', (
+      tester,
+    ) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      await restore(tester);
 
       verify(
         () => repository.restore(
@@ -166,25 +374,46 @@ void main() {
           baseVersionId: 'version-2',
         ),
       ).called(1);
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testAtTwoHours('a restore of a document that is gone names no version '
+        'to write over', (tester) async {
+      await openHistory(tester, documentGone: true);
+      await openVersion(tester, 'version-1');
+
+      await restore(tester);
+
+      verify(
+        () => repository.restore(
+          versionId: 'version-1',
+          baseVersionId: null,
+        ),
+      ).called(1);
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testAtTwoHours('a restore that was written says so and closes the sheet '
+        'in one step, onto what opened it', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+
+      await restore(tester);
+      await tester.pump(const Duration(milliseconds: 500));
+
       expect(find.text('Version restored'), findsWidgets);
-      expect(find.byType(TaskDocumentVersionView), findsNothing);
-      // Past the History sheet too, onto what opened it — the page, which
-      // shows the restored text.
       expect(find.byType(TaskDocumentHistory), findsNothing);
       expect(find.text('open'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
-    },
-  );
+    });
 
-  testWidgets(
-    'a restore refused because a newer version arrived says so and stays',
-    (tester) async {
+    testAtTwoHours('a restore refused because a newer version arrived says '
+        'so and keeps the version open', (tester) async {
       stubRestore(TaskDocumentWriteStatus.stale);
       await openHistory(tester);
       await openVersion(tester, 'version-1');
 
-      await tester.tap(find.byKey(TaskDocumentHistoryKeys.restore));
-      await tester.pump();
+      await restore(tester);
 
       expect(
         find.text(
@@ -192,52 +421,54 @@ void main() {
         ),
         findsWidgets,
       );
-      expect(find.byType(TaskDocumentVersionView), findsOneWidget);
+      expect(find.text('The first draft.'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
-    },
-  );
+    });
 
-  testWidgets(
-    'a restore that could not be stored, or whose document went, says to '
-    'try again and stays',
-    (tester) async {
-      for (final status in [
-        TaskDocumentWriteStatus.missing,
-        TaskDocumentWriteStatus.failed,
-      ]) {
+    for (final status in [
+      TaskDocumentWriteStatus.missing,
+      TaskDocumentWriteStatus.failed,
+    ]) {
+      testAtTwoHours('a restore that comes back ${status.name} says to try '
+          'again and keeps the version open', (tester) async {
         stubRestore(status);
         await openHistory(tester);
         await openVersion(tester, 'version-1');
 
-        await tester.tap(find.byKey(TaskDocumentHistoryKeys.restore));
-        await tester.pump();
+        await restore(tester);
 
         expect(
           find.text("That didn't save — please try again."),
           findsWidgets,
         );
-        expect(find.byType(TaskDocumentVersionView), findsOneWidget);
+        expect(find.text('The first draft.'), findsOneWidget);
         await tester.pump(const Duration(seconds: 4));
-      }
-    },
-  );
+      });
+    }
 
-  testWidgets('a version is titled by its document and its number', (
-    tester,
-  ) async {
-    await openHistory(tester);
-    await openVersion(tester, 'version-1');
+    testAtTwoHours('a sheet closed while the restore runs shows nothing '
+        'afterwards', (tester) async {
+      final pending = Completer<TaskDocumentWriteResult>();
+      when(
+        () => repository.restore(
+          versionId: any(named: 'versionId'),
+          baseVersionId: any(named: 'baseVersionId'),
+        ),
+      ).thenAnswer((_) => pending.future);
+      await openHistory(tester);
+      await openVersion(tester, 'version-1');
+      await restore(tester);
 
-    expect(find.text('Client one-pager · v1'), findsOneWidget);
-  });
+      Navigator.of(tester.element(find.text('The first draft.'))).pop();
+      await settle(tester);
+      pending.complete((
+        status: TaskDocumentWriteStatus.written,
+        version: null,
+      ));
+      await settle(tester);
 
-  testWidgets('a version whose document is gone is titled by its number', (
-    tester,
-  ) async {
-    await openHistory(tester, documentGone: true);
-    await openVersion(tester, 'version-1');
-
-    expect(find.text('Client one-pager · v1'), findsNothing);
-    expect(find.text('v1'), findsOneWidget);
+      expect(find.text('Version restored'), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
   });
 }

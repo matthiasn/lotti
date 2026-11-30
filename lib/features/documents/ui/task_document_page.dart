@@ -6,6 +6,7 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -16,6 +17,7 @@ import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
+import 'package:lotti/features/documents/ui/widgets/review_change_counts.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
@@ -30,15 +32,17 @@ abstract final class TaskDocumentPageKeys {
   static const copy = Key('task-document-page-copy');
   static const history = Key('task-document-page-history');
   static const delete = Key('task-document-page-delete');
+  static const version = Key('task-document-page-version');
   static const provenance = Key('task-document-page-provenance');
   static const review = Key('task-document-page-review');
 }
 
-/// One document of a task, for reading (ADR 0167): its title, where the
-/// version on show came from, and its text rendered at the prose measure —
-/// with Edit, Copy, History and Delete. It offers no Ask of its own: it sits
-/// inside the task's chat companion ([QueryCompanion]), so a chat opened on
-/// the task page stays beside the document.
+/// One document of a task, for reading (ADR 0167): one bar with the way
+/// back and the document's actions — Copy, History, Edit and Delete — then
+/// its title, the version on show as a tag with who wrote it and when, and
+/// its text rendered at the prose measure. It offers no Ask of its own: it
+/// sits inside the task's chat companion ([QueryCompanion]), so a chat
+/// opened on the task page stays beside the document.
 ///
 /// The agent writes its versions without asking, so while the version on
 /// show is one of its own the page says so, with the way to see what it
@@ -177,17 +181,31 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: tokens.spacing.step2,
-                    vertical: tokens.spacing.step2,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: BackWidget(
-                      onPressed: showingReview ? review.close : onClose,
-                    ),
-                  ),
+                _Toolbar(
+                  onBack: showingReview ? review.close : onClose,
+                  // The actions work on the text, so they stand only over
+                  // it: a review, a first load and a deleted document have
+                  // the way back alone.
+                  actions: showingReview || document == null
+                      ? null
+                      : _DocumentActions(
+                          onEdit: () async => showTaskDocumentEditor(
+                            context,
+                            taskId: taskId,
+                            document: document,
+                          ),
+                          onCopy: version == null
+                              ? null
+                              : () async => copyTaskDocumentMarkdown(
+                                  context,
+                                  version.data.markdown,
+                                ),
+                          onHistory: version == null
+                              ? null
+                              : () async =>
+                                    showTaskDocumentHistory(context, key),
+                          onDelete: delete,
+                        ),
                 ),
                 Expanded(
                   child: AnimatedSwitcher(
@@ -224,35 +242,20 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                         : _DocumentBody(
                             document: document,
                             version: version,
-                            onEdit: () async => showTaskDocumentEditor(
-                              context,
-                              taskId: taskId,
-                              document: document,
-                            ),
-                            onCopy: version == null
-                                ? null
-                                : () async => copyTaskDocumentMarkdown(
-                                    context,
-                                    version.data.markdown,
-                                  ),
-                            onHistory: version == null
-                                ? null
-                                : () async =>
-                                      showTaskDocumentHistory(context, key),
-                            onDelete: delete,
                             // Only for the agent's version: the user knows
                             // what their own edit or restore changed.
-                            onReview:
+                            review:
                                 version == null ||
                                     version.data.author !=
                                         TaskDocumentAuthor.agent ||
                                     version.id != document.data.current?.id
                                 ? null
-                                : () => review.open((
+                                : (
                                     taskId: taskId,
                                     documentId: documentId,
                                     versionId: version.id,
-                                  )),
+                                  ),
+                            onReview: review.open,
                           ),
                   ),
                 ),
@@ -265,14 +268,136 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
   }
 }
 
-class _DocumentBody extends StatelessWidget {
-  const _DocumentBody({
-    required this.document,
-    required this.version,
+/// The page's one bar: the way back on the pane's leading edge, and the
+/// document's actions on the trailing edge of the reading measure, over the
+/// text they work on — so on a wide pane they stay with the document
+/// instead of drifting to the window's far corner.
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({required this.onBack, required this.actions});
+
+  /// Null leaves back to [BackWidget]'s own default.
+  final VoidCallback? onBack;
+
+  /// Null while there is no text to act on.
+  final _DocumentActions? actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final actions = this.actions;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: tokens.spacing.step2),
+      child: Stack(
+        alignment: Alignment.centerLeft,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step2),
+            child: BackWidget(onPressed: onBack),
+          ),
+          if (actions != null)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: kProseMeasureWidth,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: actions,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What can be done with the document: Copy and History, quiet; Edit, the
+/// page's one filled button; and Delete last, neutral at rest — the
+/// confirmation it opens carries the warning. On a pane narrower than
+/// [kPageHeaderFoldWidth] Copy and History drop their labels to icons, so
+/// the bar stays one row beside the back arrow.
+class _DocumentActions extends StatelessWidget {
+  const _DocumentActions({
     required this.onEdit,
     required this.onCopy,
     required this.onHistory,
     required this.onDelete,
+  });
+
+  final VoidCallback onEdit;
+
+  /// Null until there is text to copy.
+  final VoidCallback? onCopy;
+
+  /// Null until there is a version to look back on.
+  final VoidCallback? onHistory;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    final compact = MediaQuery.sizeOf(context).width < kPageHeaderFoldWidth;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (compact) ...[
+          DesignSystemIconAction(
+            key: TaskDocumentPageKeys.copy,
+            icon: LottiIcons.copy,
+            tooltip: messages.taskDocumentsCopy,
+            onPressed: onCopy,
+          ),
+          DesignSystemIconAction(
+            key: TaskDocumentPageKeys.history,
+            icon: LottiIcons.restore,
+            tooltip: messages.taskDocumentsHistory,
+            onPressed: onHistory,
+          ),
+        ] else ...[
+          DesignSystemButton(
+            key: TaskDocumentPageKeys.copy,
+            label: messages.taskDocumentsCopyAction,
+            leadingIcon: LottiIcons.copy,
+            variant: DesignSystemButtonVariant.tertiary,
+            onPressed: onCopy,
+          ),
+          DesignSystemButton(
+            key: TaskDocumentPageKeys.history,
+            label: messages.taskDocumentsHistory,
+            leadingIcon: LottiIcons.restore,
+            variant: DesignSystemButtonVariant.tertiary,
+            onPressed: onHistory,
+          ),
+        ],
+        SizedBox(width: tokens.spacing.step2),
+        DesignSystemButton(
+          key: TaskDocumentPageKeys.edit,
+          label: messages.taskDocumentsEditAction,
+          leadingIcon: LottiIcons.edit,
+          onPressed: onEdit,
+        ),
+        SizedBox(width: tokens.spacing.step2),
+        DesignSystemIconAction(
+          key: TaskDocumentPageKeys.delete,
+          icon: LottiIcons.delete,
+          tooltip: messages.deleteButton,
+          onPressed: onDelete,
+        ),
+      ],
+    );
+  }
+}
+
+class _DocumentBody extends StatelessWidget {
+  const _DocumentBody({
+    required this.document,
+    required this.version,
+    required this.review,
     required this.onReview,
   });
 
@@ -280,20 +405,19 @@ class _DocumentBody extends StatelessWidget {
 
   /// The version on show; null before the first one, or while it loads.
   final TaskDocumentVersionEntry? version;
-  final VoidCallback onEdit;
-  final VoidCallback? onCopy;
-  final VoidCallback? onHistory;
-  final VoidCallback onDelete;
 
-  /// Opens what the version on show changed; null unless the agent wrote
-  /// it.
-  final VoidCallback? onReview;
+  /// The version on show as a review; null unless the agent wrote it.
+  final DocumentReviewKey? review;
+
+  /// Opens what the version on show changed.
+  final ValueChanged<DocumentReviewKey> onReview;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
     final version = this.version;
+    final review = this.review;
     final hasText = document.data.current != null;
 
     return ListView(
@@ -312,79 +436,58 @@ class _DocumentBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        document.data.title,
-                        style: tokens.typography.styles.heading.heading2
-                            .copyWith(color: tokens.colors.text.highEmphasis),
-                      ),
-                    ),
-                    SizedBox(width: tokens.spacing.step2),
-                    // Apart from the actions that work on the text, so it
-                    // never wraps into their row; neutral at rest — the
-                    // confirmation it opens carries the warning.
-                    DesignSystemIconAction(
-                      key: TaskDocumentPageKeys.delete,
-                      icon: LottiIcons.delete,
-                      tooltip: messages.deleteButton,
-                      onPressed: onDelete,
-                    ),
-                  ],
+                Text(
+                  document.data.title,
+                  style: tokens.typography.styles.heading.heading2.copyWith(
+                    color: tokens.colors.text.highEmphasis,
+                  ),
                 ),
                 if (version != null) ...[
-                  SizedBox(height: tokens.spacing.step2),
-                  Text(
-                    taskDocumentVersionLine(
-                      messages,
-                      version,
-                      now: clock.now(),
-                    ),
-                    key: TaskDocumentPageKeys.provenance,
-                    style: tokens.typography.styles.body.bodySmall.copyWith(
-                      color: tokens.colors.text.mediumEmphasis,
-                    ),
+                  SizedBox(height: tokens.spacing.step3),
+                  // Which version, as the tag History marks it with; then
+                  // who wrote it and when.
+                  Row(
+                    children: [
+                      DsPill(
+                        key: TaskDocumentPageKeys.version,
+                        variant: DsPillVariant.outline,
+                        shape: DsPillShape.tag,
+                        color: tokens.colors.text.mediumEmphasis,
+                        label: messages.taskDocumentsVersion(
+                          version.data.number,
+                        ),
+                      ),
+                      SizedBox(width: tokens.spacing.step3),
+                      Flexible(
+                        child: Text(
+                          taskDocumentAuthorLine(
+                            messages,
+                            version,
+                            now: clock.now(),
+                          ),
+                          key: TaskDocumentPageKeys.provenance,
+                          style: tokens.typography.styles.body.bodySmall
+                              .copyWith(
+                                color: tokens.colors.text.mediumEmphasis,
+                              ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
                 // The agent wrote this version without asking, so the way to
-                // see what it changed comes before the actions.
-                if (onReview != null) ...[
+                // see what it changed comes before the text.
+                if (review != null) ...[
                   SizedBox(height: tokens.spacing.step4),
                   SizedBox(
                     width: double.infinity,
-                    child: _AgentVersionNotice(onReview: onReview!),
+                    child: _AgentVersionNotice(
+                      review: review,
+                      onReview: () => onReview(review),
+                    ),
                   ),
                 ],
-                SizedBox(height: tokens.spacing.step4),
-                Wrap(
-                  spacing: tokens.spacing.step2,
-                  runSpacing: tokens.spacing.step2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    DesignSystemButton(
-                      key: TaskDocumentPageKeys.edit,
-                      label: messages.taskDocumentsEditAction,
-                      leadingIcon: LottiIcons.edit,
-                      onPressed: onEdit,
-                    ),
-                    DesignSystemButton(
-                      key: TaskDocumentPageKeys.copy,
-                      label: messages.taskDocumentsCopyAction,
-                      leadingIcon: LottiIcons.copy,
-                      variant: DesignSystemButtonVariant.tertiary,
-                      onPressed: onCopy,
-                    ),
-                    DesignSystemButton(
-                      key: TaskDocumentPageKeys.history,
-                      label: messages.taskDocumentsHistory,
-                      leadingIcon: LottiIcons.restore,
-                      variant: DesignSystemButtonVariant.tertiary,
-                      onPressed: onHistory,
-                    ),
-                  ],
-                ),
-                SizedBox(height: tokens.spacing.step4),
+                SizedBox(height: tokens.spacing.step5),
                 const DesignSystemDivider(),
                 SizedBox(height: tokens.spacing.step5),
                 if (!hasText)
@@ -417,19 +520,24 @@ class _DocumentBody extends StatelessWidget {
 }
 
 /// The version on show is the agent's: a status on the agent's own card
-/// surface — violet on its spark alone — with the button that lays the
-/// version beside the one before it. Quiet beside Edit, which stays the
-/// page's one filled button: nothing here waits for a decision.
-class _AgentVersionNotice extends StatelessWidget {
-  const _AgentVersionNotice({required this.onReview});
+/// surface — violet on its spark alone — with how much the version changed
+/// ([ReviewChangeCounts], once the two versions are read) and the button
+/// that lays it beside the one before it. One slim strip, quiet beside Edit,
+/// which stays the page's one filled button: nothing here waits for a
+/// decision.
+class _AgentVersionNotice extends ConsumerWidget {
+  const _AgentVersionNotice({required this.review, required this.onReview});
 
+  final DocumentReviewKey review;
   final VoidCallback onReview;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
     final ai = tokens.colors.aiCard;
+    // Read with `.value` underneath: the counts stay while anything reloads.
+    final stats = ref.watch(documentReviewProvider(review))?.snapshot.stats;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ai.background,
@@ -437,7 +545,10 @@ class _AgentVersionNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(tokens.radii.m),
       ),
       child: Padding(
-        padding: EdgeInsets.all(tokens.spacing.cardPadding),
+        padding: EdgeInsets.symmetric(
+          horizontal: tokens.spacing.cardPadding,
+          vertical: tokens.spacing.step3,
+        ),
         child: Wrap(
           spacing: tokens.spacing.step4,
           runSpacing: tokens.spacing.step3,
@@ -448,22 +559,31 @@ class _AgentVersionNotice extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(LottiIcons.aiSpark, size: IconSizes.m, color: ai.accent),
-                SizedBox(width: tokens.spacing.step2),
+                SizedBox(width: tokens.spacing.step3),
                 Flexible(
                   child: Text(
                     messages.documentReviewAgentWrote,
-                    style: tokens.typography.styles.body.bodyMedium.copyWith(
+                    style: tokens.typography.styles.body.bodySmall.copyWith(
                       color: tokens.colors.text.highEmphasis,
                     ),
                   ),
                 ),
               ],
             ),
-            DesignSystemButton(
-              key: TaskDocumentPageKeys.review,
-              label: messages.documentReviewOpen,
-              variant: DesignSystemButtonVariant.secondary,
-              onPressed: onReview,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (stats != null) ...[
+                  ReviewChangeCounts(stats: stats),
+                  SizedBox(width: tokens.spacing.step4),
+                ],
+                DesignSystemButton(
+                  key: TaskDocumentPageKeys.review,
+                  label: messages.documentReviewOpen,
+                  variant: DesignSystemButtonVariant.secondary,
+                  onPressed: onReview,
+                ),
+              ],
             ),
           ],
         ),

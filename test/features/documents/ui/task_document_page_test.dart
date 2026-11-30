@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,12 +13,17 @@ import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
+import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
+import 'package:lotti/features/documents/ui/widgets/review_change_counts.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
@@ -90,7 +97,14 @@ void main() {
     VoidCallback? onInitialReviewOpened,
     TaskDocumentVersionEntry? current,
     bool pushed = false,
+    double? width,
   }) async {
+    if (width != null) {
+      tester.view
+        ..physicalSize = Size(width, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
     final doc = gone || loading ? null : (shown ?? document);
     final page = TaskDocumentPage(
       taskId: key.taskId,
@@ -146,7 +160,11 @@ void main() {
       expect(find.text('Launch brief for Mission Control'), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(TaskDocumentPageKeys.provenance)).data,
-        'v2 · Written by the agent · 2 h ago',
+        'Written by the agent · 2 h ago',
+      );
+      expect(
+        tester.widget<DsPill>(find.byKey(TaskDocumentPageKeys.version)).label,
+        'v2',
       );
       expect(find.text('All 37 penguins present.'), findsOneWidget);
       expect(enabled(tester, TaskDocumentPageKeys.copy), isTrue);
@@ -162,6 +180,7 @@ void main() {
 
       expect(find.text('No text yet'), findsOneWidget);
       expect(find.byKey(TaskDocumentPageKeys.provenance), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.version), findsNothing);
       expect(enabled(tester, TaskDocumentPageKeys.copy), isFalse);
       expect(enabled(tester, TaskDocumentPageKeys.history), isFalse);
       expect(enabled(tester, TaskDocumentPageKeys.edit), isTrue);
@@ -361,6 +380,176 @@ void main() {
     );
   });
 
+  group('the bar', () {
+    const actions = [
+      TaskDocumentPageKeys.copy,
+      TaskDocumentPageKeys.history,
+      TaskDocumentPageKeys.edit,
+      TaskDocumentPageKeys.delete,
+    ];
+
+    testWidgets('holds the way back and the actions in one row, above the '
+        'title', (tester) async {
+      await pump(tester);
+
+      final back = tester.getCenter(find.byType(BackWidget)).dy;
+      final title = tester.getTopLeft(
+        find.text('Launch brief for Mission Control'),
+      );
+      for (final action in actions) {
+        final rect = tester.getRect(find.byKey(action));
+        expect(rect.center.dy, moreOrLessEquals(back, epsilon: 1));
+        expect(rect.bottom, lessThanOrEqualTo(title.dy));
+      }
+    });
+
+    testWidgets('orders the actions Copy, History, Edit, then Delete last', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      final lefts = [
+        for (final action in actions) tester.getTopLeft(find.byKey(action)).dx,
+      ];
+      expect(lefts, orderedEquals([...lefts]..sort()));
+      expect(lefts.toSet(), hasLength(actions.length));
+    });
+
+    testWidgets('on a wide pane the actions end on the trailing edge of the '
+        'reading measure, over the text, not in the far corner', (
+      tester,
+    ) async {
+      await pump(tester, width: 1400);
+
+      final measure = tester.getRect(find.byType(DesignSystemDivider));
+      final delete = tester.getRect(find.byKey(TaskDocumentPageKeys.delete));
+      expect(delete.right, moreOrLessEquals(measure.right, epsilon: 1));
+      expect(
+        tester.getRect(find.byKey(TaskDocumentPageKeys.copy)).left,
+        greaterThan(measure.left),
+      );
+      // The way back stays on the pane's own leading edge.
+      expect(
+        tester.getRect(find.byType(BackWidget)).right,
+        lessThan(measure.left),
+      );
+    });
+
+    testWidgets('on a wide pane Copy and History are labelled buttons', (
+      tester,
+    ) async {
+      await pump(tester, width: 1400);
+
+      for (final (action, label) in [
+        (TaskDocumentPageKeys.copy, 'Copy'),
+        (TaskDocumentPageKeys.history, 'History'),
+      ]) {
+        final button = tester.widget<DesignSystemButton>(find.byKey(action));
+        expect(button.label, label);
+        expect(button.variant, DesignSystemButtonVariant.tertiary);
+      }
+    });
+
+    group('on a pane narrower than the header fold', () {
+      // Just under kPageHeaderFoldWidth.
+      const narrow = kPageHeaderFoldWidth - 1;
+
+      testWidgets('Copy and History are icons that keep their names as '
+          'tooltips', (tester) async {
+        await pump(tester, width: narrow);
+
+        for (final (action, tooltip) in [
+          (TaskDocumentPageKeys.copy, 'Copy markdown'),
+          (TaskDocumentPageKeys.history, 'History'),
+        ]) {
+          expect(
+            tester.widget<DesignSystemIconAction>(find.byKey(action)).tooltip,
+            tooltip,
+          );
+        }
+        expect(find.text('Copy'), findsNothing);
+      });
+
+      testWidgets('Edit keeps its label, and everything still fits one row '
+          'beside the way back', (tester) async {
+        await pump(tester, width: 360);
+
+        expect(find.text('Edit'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        final back = tester.getRect(find.byType(BackWidget));
+        expect(
+          tester.getRect(find.byKey(TaskDocumentPageKeys.copy)).left,
+          greaterThanOrEqualTo(back.right),
+        );
+        expect(
+          tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).right,
+          lessThanOrEqualTo(360),
+        );
+      });
+
+      testWidgets('the History icon opens the history', (tester) async {
+        await pump(tester, width: narrow);
+
+        await tester.tap(find.byKey(TaskDocumentPageKeys.history));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.byType(TaskDocumentHistory), findsOneWidget);
+      });
+
+      testWidgets('a document with no text yet has nothing to copy or look '
+          'back on', (tester) async {
+        await pump(tester, shown: empty, width: narrow);
+
+        for (final action in [
+          TaskDocumentPageKeys.copy,
+          TaskDocumentPageKeys.history,
+        ]) {
+          expect(
+            tester.widget<DesignSystemIconAction>(find.byKey(action)).onPressed,
+            isNull,
+          );
+        }
+      });
+
+      testWidgets('exactly at the fold the labels are back', (tester) async {
+        await pump(tester, width: kPageHeaderFoldWidth);
+
+        expect(
+          tester.widget(find.byKey(TaskDocumentPageKeys.copy)),
+          isA<DesignSystemButton>(),
+        );
+      });
+    });
+
+    testWidgets('Delete is neutral at rest: the confirmation carries the '
+        'warning', (tester) async {
+      await pump(tester);
+
+      final delete = tester.widget<DesignSystemIconAction>(
+        find.byKey(TaskDocumentPageKeys.delete),
+      );
+      expect(delete.tone, isNull);
+      expect(delete.tooltip, 'Delete');
+    });
+
+    for (final (state, gone, loading) in [
+      ('a deleted document', true, false),
+      ('a document not read yet', false, true),
+    ]) {
+      testWidgets('$state has the way back alone, and none of the actions', (
+        tester,
+      ) async {
+        await pump(tester, gone: gone, loading: loading);
+
+        expect(find.byType(BackWidget), findsOneWidget);
+        for (final action in actions) {
+          expect(find.byKey(action), findsNothing);
+        }
+      });
+    }
+  });
+
   group("reviewing the agent's version", () {
     const reviewKey = (
       taskId: 'task-1',
@@ -405,6 +594,85 @@ void main() {
 
       expect(find.byType(DocumentReviewView), findsNothing);
       expect(find.byKey(TaskDocumentPageKeys.edit), findsOneWidget);
+    });
+
+    testWidgets('the notice says how much the agent changed, with the '
+        "review's own count pills", (tester) async {
+      await pump(tester);
+      await tester.pump();
+
+      final counts = tester.widget<ReviewChangeCounts>(
+        find.byType(ReviewChangeCounts),
+      );
+      // "All 36…" became "All 37…": one block rewritten.
+      expect(
+        (counts.stats.added, counts.stats.removed, counts.stats.rewritten),
+        (0, 0, 1),
+      );
+      // In the notice's own row, before the button.
+      expect(
+        tester.getCenter(find.byType(ReviewChangeCounts)).dy,
+        moreOrLessEquals(
+          tester.getCenter(find.byKey(TaskDocumentPageKeys.review)).dy,
+          epsilon: 1,
+        ),
+      );
+      expect(
+        tester.getRect(find.byType(ReviewChangeCounts)).right,
+        lessThan(tester.getRect(find.byKey(TaskDocumentPageKeys.review)).left),
+      );
+    });
+
+    testWidgets('until the two versions are read the notice stands without '
+        'counts, its button already live', (tester) async {
+      final pending = Completer<TaskDocumentVersionEntry?>();
+      when(
+        () => repository.version('version-2'),
+      ).thenAnswer((_) => pending.future);
+      await pump(tester);
+
+      expect(find.text('The agent wrote this version'), findsOneWidget);
+      expect(find.byType(ReviewChangeCounts), findsNothing);
+      expect(enabled(tester, TaskDocumentPageKeys.review), isTrue);
+
+      pending.complete(version);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(ReviewChangeCounts), findsOneWidget);
+    });
+
+    testWidgets('on a phone-width pane the notice wraps instead of '
+        'overflowing', (tester) async {
+      await pump(tester, width: 360);
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ReviewChangeCounts), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(TaskDocumentPageKeys.review)).dy,
+        greaterThan(
+          tester.getTopLeft(find.text('The agent wrote this version')).dy,
+        ),
+      );
+    });
+
+    testWidgets('while reviewing, the bar keeps only the way back', (
+      tester,
+    ) async {
+      await pump(tester, initialReview: reviewKey);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(DocumentReviewView), findsOneWidget);
+      expect(find.byType(BackWidget), findsOneWidget);
+      for (final action in [
+        TaskDocumentPageKeys.copy,
+        TaskDocumentPageKeys.history,
+        TaskDocumentPageKeys.edit,
+        TaskDocumentPageKeys.delete,
+      ]) {
+        expect(find.byKey(action), findsNothing);
+      }
     });
 
     testWidgets('nothing waits for a decision: Edit stays the filled button '
@@ -459,6 +727,24 @@ void main() {
     testWidgets('a version handed in by the review route opens as the page '
         'appears, and the route hears so', (tester) async {
       var heard = 0;
+      await pump(
+        tester,
+        initialReview: reviewKey,
+        onInitialReviewOpened: () => heard++,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(DocumentReviewView), findsOneWidget);
+      expect(heard, 1);
+    });
+
+    testWidgets('a version the review route asks for later, on a page '
+        'already open, opens then', (tester) async {
+      var heard = 0;
+      await pump(tester, onInitialReviewOpened: () => heard++);
+      expect(find.byType(DocumentReviewView), findsNothing);
+
       await pump(
         tester,
         initialReview: reviewKey,
