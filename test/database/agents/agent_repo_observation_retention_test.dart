@@ -423,8 +423,12 @@ void main() {
     });
   });
 
-  for (final MapEntry(key: kind, value: toolName)
-      in observationDigestToolNamesByKind.entries) {
+  // Named here, not read from the map the sweep uses: a kind dropped from
+  // that map must fail its tests, not lose them.
+  for (final (kind, toolName) in [
+    (AgentKinds.goalAgent, goalObservationDigestToolName),
+    (AgentKinds.relationshipAgent, relationshipObservationDigestToolName),
+  ]) {
     group('a $kind digests before it forgets (ADR 0156, ADR 0176)', () {
       Future<void> seedGoalAgent() => core.upsertEntity(
         makeTestIdentity(agentId: agentId, kind: kind),
