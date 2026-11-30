@@ -5,7 +5,7 @@ description: The append-only input event log, LLM-distilled summary checkpoints,
 resource: ../../../lib/features/agents/projection
 tags: [agents, memory, compaction, event-log, prefix-cache]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-15T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
 stale_after: 2026-12-24
 sources:
   - id: projection
@@ -99,7 +99,12 @@ and searches it — nothing is captured or folded, and no wake reads the log
 whole. Their bounded wake context is the check-in compaction layers in
 [goal agents](../goals.md#check-ins-the-users-own-voice), and their own older
 observations reach a wake as one digest per finished month
-([recall](../goals.md#recall), ADR 0156) rather than through this log.
+([recall](../goals.md#recall), ADR 0156) rather than through this log. The digesting
+is shared: `ObservationDigestService`
+(`lib/features/agents/memory/observation_digest_service.dart`) takes the
+kind's stored names, prompt and evidence, and relationship agents digest
+their own notes through it too (ADR 0176,
+[relationships](../relationships.md)).
 
 The **improver** agent is deliberately out. Its wake context is a per-ritual
 *windowed* snapshot — feedback since the last scan watermark, instance reports,

@@ -4,12 +4,13 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/features/agents/memory/memory_search.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/service/goal_chat_history_service.dart';
-import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
@@ -117,7 +118,7 @@ void main() {
 
   tearDown(() => device.db.close());
 
-  /// One stored month digest, as `GoalObservationDigestService` writes it.
+  /// One stored month digest, as `ObservationDigestService` writes it.
   Future<void> digest(String month, String text) async {
     final id = goalObservationDigestId(agentId, month);
     final writtenAt = DateTime(2026, 8);
@@ -127,7 +128,7 @@ void main() {
         agentId: agentId,
         createdAt: writtenAt,
         vectorClock: null,
-        content: GoalObservationDigest(
+        content: ObservationDigest(
           month: month,
           noteIds: const ['note-1', 'note-2'],
           text: text,

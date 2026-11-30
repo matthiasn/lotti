@@ -295,12 +295,12 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
               agentId: agentId,
               recalled: recalled,
               shownVerbatim: shownVerbatim,
-              goalStatement: goalStatement,
+              subject: goalObservationDigestSubject(goalStatement),
+              systemMessage: goalObservationDigestSystemMessage(weight),
               model: resolved.modelId,
               provider: resolved.provider,
               allowInference: allowInference,
-              weight: weight,
-              checkIns: checkIns,
+              checkIns: checkIns.map(goalObservationEvidence).toList(),
             ),
     );
   }

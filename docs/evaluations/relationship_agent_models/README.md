@@ -223,6 +223,15 @@ promise, and proposed the task with the recalled check-in as its source.
 One sample per scenario cannot show a rare regression; it shows the prompt
 change did not break a rule outright.
 
+## The month digest of the agent's notes — 2026-11-30
+
+The relationship agent's notes are digested by month through the shared
+service, under their own prompt. Its live case, `relationship_month`, runs in
+the digest harness (`scripts/goal_digest_eval.sh <model>` with
+`GOAL_DIGEST_EVAL_CASES=relationship_month`); the case and its results on
+three models are in
+[ADR 0176](../../adr/0176-relationship-agents-digest-their-notes-before-they-are-pruned.md).
+
 ## Cost (observed, not a target)
 
 Each case records tokens, latency, and — on Melious — billed credits and

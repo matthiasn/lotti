@@ -9,6 +9,7 @@ import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/relationship_trigger_tokens.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/relationships/model/relationship_calendar.dart';
 import 'package:lotti/features/relationships/runtime/relationship_agent_phase_a.dart';
@@ -110,6 +111,8 @@ void main() {
     RelationshipCadenceDerivation? d,
     RelationshipCadenceStatus? preTransitionStatus,
     List<RecalledObservation> observations = const [],
+    List<ObservationDigestFact> observationDigests = const [],
+    List<String> observationDigestMonthsNotShown = const [],
     Map<String, List<JournalEntity>> checkInEntries = const {},
     Map<String, String> imageDescriptions = const {},
     List<JournalEntity> timeline = const [],
@@ -124,10 +127,86 @@ void main() {
     now: now,
     preTransitionStatus: preTransitionStatus,
     observations: observations,
+    observationDigests: observationDigests,
+    observationDigestMonthsNotShown: observationDigestMonthsNotShown,
     checkInEntries: checkInEntries,
     imageDescriptions: imageDescriptions,
     timelineEntries: timeline,
   );
+
+  group('older notes, condensed by month (ADR 0176)', () {
+    test('the digests follow the notes they continue, newest month first, '
+        'each on one line with how many notes it stands for', () {
+      final facts = render(
+        observationDigests: const [
+          (month: '2026-06', notes: 14, text: 'Her name is Pip,\nnot Pim.'),
+          (month: '2026-05', notes: 3, text: 'She moved to the north ridge.'),
+        ],
+      );
+
+      expect(
+        facts,
+        contains(
+          'YOUR OLDER NOTES, CONDENSED BY MONTH (newest first; the same '
+          'status as your notes):\n'
+          '- 2026-06 (14 notes): Her name is Pip, not Pim.\n'
+          '- 2026-05 (3 notes): She moved to the north ridge.\n',
+        ),
+      );
+      expect(
+        facts.indexOf('YOUR OLDER NOTES'),
+        greaterThan(facts.indexOf('YOUR OBSERVATIONS')),
+      );
+    });
+
+    test('months with no room are counted, back to the oldest, and the '
+        'recall is named', () {
+      expect(
+        render(
+          observationDigestMonthsNotShown: const ['2026-03', '2025-11'],
+        ),
+        contains(
+          '(Your notes of 2 more months are condensed and not shown, back '
+          'to 2025-11. search_relationship_memory reads them.)',
+        ),
+      );
+      expect(
+        render(observationDigestMonthsNotShown: const ['2026-03']),
+        contains('(Your notes of 1 more month are condensed and not shown'),
+      );
+    });
+
+    test('says nothing of older notes while there are none', () {
+      expect(render(), isNot(contains('YOUR OLDER NOTES')));
+      expect(render(), isNot(contains('condensed and not shown')));
+    });
+  });
+
+  test('descriptions are asked for the photos FACTS carry: every photo in '
+      'a listed check-in and the newest timeline photos, nothing else', () {
+    JournalEntity photo(String id, DateTime at) =>
+        testImageEntry.copyWith(meta: meta(id, dateFrom: at));
+
+    expect(
+      relationshipFactsPhotoIds(
+        {
+          'ci-1': [
+            photo('in-check-in', testDate),
+            JournalEntity.journalEntry(meta: meta('comment')),
+          ],
+        },
+        [
+          for (var n = 0; n <= relationshipTimelineMediaLookback; n++)
+            photo('line-$n', testDate.add(Duration(days: n))),
+        ],
+      ),
+      {
+        'in-check-in',
+        // The oldest timeline photo is past the media window.
+        for (var n = 1; n <= relationshipTimelineMediaLookback; n++) 'line-$n',
+      },
+    );
+  });
 
   group('check-ins past the window (ADR 0175)', () {
     List<CheckInEntry> history(int count) => [

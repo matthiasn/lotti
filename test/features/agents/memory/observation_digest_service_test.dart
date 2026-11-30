@@ -4,20 +4,20 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/goals/service/goal_checkin_digest_service.dart';
-import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
-import 'package:lotti/features/goals/workflow/goal_facts_renderer.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
-import '../../agents/test_data/ai_config_factories.dart';
+import '../test_data/ai_config_factories.dart';
 
 void main() {
   setUpAll(registerAllFallbackValues);
@@ -30,7 +30,7 @@ void main() {
   late List<String?> systemMessages;
   late List<String> scripted;
   late List<AgentDomainEntity> written;
-  late List<GoalObservationDigest> stored;
+  late List<ObservationDigest> stored;
 
   final provider = testInferenceProvider(apiKey: 'k-123');
   const agentId = 'goal-agent-1';
@@ -149,41 +149,47 @@ void main() {
         text: text ?? 'Said $id.',
       );
 
-  Future<GoalObservationDigestSelection> selection(
+  String checkKey(GoalCheckInSource said) =>
+      observationCheckKey(goalObservationEvidence(said));
+
+  Future<ObservationDigestSelection> selection(
     List<RecalledObservation> recalled, {
     Set<String> shownVerbatim = const {},
     bool allowInference = true,
     GoalCheckInWeight weight = GoalCheckInWeight.context,
-    int tokenBudget = goalObservationDigestTokenBudget,
+    int tokenBudget = observationDigestTokenBudget,
     List<GoalCheckInSource> checkIns = const [],
   }) => withClock(
     Clock.fixed(now),
     () =>
-        GoalObservationDigestService(
+        ObservationDigestService(
           inferenceRepository: inference,
           repository: repository,
           syncService: sync,
+          kind: goalObservationDigestKind,
           domainLogger: logger,
         ).digests(
           agentId: agentId,
           recalled: recalled,
           shownVerbatim: shownVerbatim,
-          goalStatement: 'Journal ten minutes a day about the colony move.',
+          subject: goalObservationDigestSubject(
+            'Journal ten minutes a day about the colony move.',
+          ),
+          systemMessage: goalObservationDigestSystemMessage(weight),
           model: 'glm-5.2',
           provider: provider,
           allowInference: allowInference,
-          weight: weight,
           tokenBudget: tokenBudget,
-          checkIns: checkIns,
+          checkIns: checkIns.map(goalObservationEvidence).toList(),
         ),
   );
 
-  Future<List<GoalObservationDigestFact>> digests(
+  Future<List<ObservationDigestFact>> digests(
     List<RecalledObservation> recalled, {
     Set<String> shownVerbatim = const {},
     bool allowInference = true,
     GoalCheckInWeight weight = GoalCheckInWeight.context,
-    int tokenBudget = goalObservationDigestTokenBudget,
+    int tokenBudget = observationDigestTokenBudget,
   }) async => (await selection(
     recalled,
     shownVerbatim: shownVerbatim,
@@ -221,7 +227,7 @@ void main() {
     expect(message.kind, AgentMessageKind.action);
     expect(message.metadata.toolName, goalObservationDigestToolName);
     final payload = written.whereType<AgentMessagePayloadEntity>().single;
-    final digest = GoalObservationDigest.fromContent(payload.content)!;
+    final digest = ObservationDigest.fromContent(payload.content)!;
     expect(digest.noteIds, ['jul-1', 'jul-2']);
     expect(digest.text, 'July: the ridge, then the shelf.');
   });
@@ -257,14 +263,14 @@ void main() {
         contains('their words contradict a note'),
       );
     }
-    final digest = GoalObservationDigest.fromContent(
+    final digest = ObservationDigest.fromContent(
       written.whereType<AgentMessagePayloadEntity>().single.content,
     )!;
     expect(digest.checkedCheckInIds, [
-      goalObservationCheckKey(
+      checkKey(
         said('c-early', DateTime(2026, 7, 2), 'Mornings never work for me.'),
       ),
-      goalObservationCheckKey(
+      checkKey(
         said('c-late', DateTime(2026, 7, 20), 'I only ever write at night.'),
       ),
     ]);
@@ -285,7 +291,7 @@ void main() {
         .content;
     expect(content.containsKey('checkedCheckInIds'), isFalse);
     expect(
-      GoalObservationDigest.fromContent(content)!.checkedCheckInIds,
+      ObservationDigest.fromContent(content)!.checkedCheckInIds,
       isEmpty,
     );
   });
@@ -294,7 +300,7 @@ void main() {
       "month's words, even with its notes long pruned, and then left "
       'alone', () async {
     stored.add(
-      GoalObservationDigest(
+      ObservationDigest(
         month: '2025-11',
         noteIds: const ['nov-1', 'nov-2'],
         text: 'November: they prefer mornings.',
@@ -316,13 +322,13 @@ void main() {
     expect(prompts.single, contains('2025-11-09: Night is my time.'));
     // Nothing left to condense: the earlier text is only corrected.
     expect(prompts.single, contains('Add no new sentence.'));
-    final rewritten = GoalObservationDigest.fromContent(
+    final rewritten = ObservationDigest.fromContent(
       written.whereType<AgentMessagePayloadEntity>().single.content,
     )!;
     // The pruned notes stay counted; the check is recorded.
     expect(rewritten.noteIds, ['nov-1', 'nov-2']);
     expect(rewritten.checkedCheckInIds, [
-      goalObservationCheckKey(words.single),
+      checkKey(words.single),
     ]);
 
     stored
@@ -351,12 +357,12 @@ void main() {
       'Pim took the count.',
     );
     stored.add(
-      GoalObservationDigest(
+      ObservationDigest(
         month: '2025-11',
         noteIds: const ['nov-1'],
         text: 'November: their partner is Pim.',
         writtenAt: DateTime(2025, 12, 2),
-        checkedCheckInIds: [goalObservationCheckKey(misheard)],
+        checkedCheckInIds: [checkKey(misheard)],
       ),
     );
 
@@ -373,10 +379,10 @@ void main() {
 
     expect(prompts.single, contains('2025-11-09: Pip took the count.'));
     expect(result.shown.single.text, 'November: their partner is Pip.');
-    final digest = GoalObservationDigest.fromContent(
+    final digest = ObservationDigest.fromContent(
       written.whereType<AgentMessagePayloadEntity>().single.content,
     )!;
-    expect(digest.checkedCheckInIds, [goalObservationCheckKey(corrected)]);
+    expect(digest.checkedCheckInIds, [checkKey(corrected)]);
   });
 
   test('a talkative month shares the evidence budget evenly: every '
@@ -395,7 +401,7 @@ void main() {
     );
     expect(
       TextChunker.estimateTokens(evidence),
-      lessThan(goalObservationEvidenceTokenBudget + 300),
+      lessThan(observationEvidenceTokenBudget + 300),
     );
     for (var day = 1; day <= 30; day++) {
       expect(evidence, contains('Day $day began.'));
@@ -425,13 +431,50 @@ void main() {
     expect(evidence, contains('(${400 - listed} more not shown)'));
     expect(
       TextChunker.estimateTokens(evidence),
-      lessThan(goalObservationEvidenceTokenBudget + 300),
+      lessThan(observationEvidenceTokenBudget + 300),
     );
-    final digest = GoalObservationDigest.fromContent(
+    final digest = ObservationDigest.fromContent(
       written.whereType<AgentMessagePayloadEntity>().single.content,
     )!;
     expect(digest.checkedCheckInIds, hasLength(400));
   });
+
+  test(
+    'a month whose surviving notes are all listed is still shown when '
+    'its digest holds a note pruned since: the digest is its only copy',
+    () async {
+      stored.add(
+        ObservationDigest(
+          month: '2026-07',
+          noteIds: const ['jul-1', 'jul-pruned'],
+          text: 'July, with the note that is gone.',
+          writtenAt: DateTime(2026, 8, 2),
+        ),
+      );
+      final july = [note('jul-1', DateTime(2026, 7, 3))];
+
+      final result = await digests(july, shownVerbatim: {'jul-1'});
+
+      expect(result, [
+        (month: '2026-07', notes: 2, text: 'July, with the note that is gone.'),
+      ]);
+      // Nothing new to fold in: no call.
+      expect(prompts, isEmpty);
+
+      // With every note it lists still shown, the digest adds nothing.
+      stored
+        ..clear()
+        ..add(
+          ObservationDigest(
+            month: '2026-07',
+            noteIds: const ['jul-1'],
+            text: 'July.',
+            writtenAt: DateTime(2026, 8, 2),
+          ),
+        );
+      expect(await digests(july, shownVerbatim: {'jul-1'}), isEmpty);
+    },
+  );
 
   group('the running month', () {
     // `now` is 27 August: August is still being written.
@@ -470,13 +513,13 @@ void main() {
     test('is checked again the same day when a new check-in or note '
         'lands, and left alone when nothing has', () async {
       stored.add(
-        GoalObservationDigest(
+        ObservationDigest(
           month: '2026-08',
           noteIds: const ['aug-1', 'aug-2'],
           text: 'August, this morning.',
           writtenAt: DateTime(2026, 8, 27, 7),
           checkedCheckInIds: [
-            goalObservationCheckKey(said('c-aug', DateTime(2026, 8, 6))),
+            checkKey(said('c-aug', DateTime(2026, 8, 6))),
           ],
         ),
       );
@@ -526,7 +569,7 @@ void main() {
   test('a rewrite folds the earlier digest in only for notes that are '
       'gone; with every note listed it is written from the notes', () async {
     stored.add(
-      GoalObservationDigest(
+      ObservationDigest(
         month: '2026-07',
         noteIds: const ['jul-1'],
         text: 'July, as first written.',
@@ -542,7 +585,7 @@ void main() {
 
     expect(prompts.single, isNot(contains('July, as first written.')));
     expect(prompts.single, isNot(contains('earlier digest')));
-    final digest = GoalObservationDigest.fromContent(
+    final digest = ObservationDigest.fromContent(
       written.whereType<AgentMessagePayloadEntity>().single.content,
     )!;
     expect(digest.noteIds, unorderedEquals(['jul-1', 'jul-2']));
@@ -558,7 +601,7 @@ void main() {
       final text = result.shown.single.text;
       expect(
         TextChunker.estimateTokens(text),
-        lessThanOrEqualTo(goalObservationDigestTextTokens + 5),
+        lessThanOrEqualTo(observationDigestTextTokens + 5),
       );
       expect(text, startsWith('word word'));
     },
@@ -581,7 +624,7 @@ void main() {
     'a stored digest that covers its notes is read, not rewritten',
     () async {
       stored.add(
-        GoalObservationDigest(
+        ObservationDigest(
           month: '2026-07',
           noteIds: const ['jul-1'],
           text: 'July, digested.',
@@ -600,7 +643,7 @@ void main() {
   test('a note that syncs in late folds the earlier digest in, and pruned '
       'notes stay counted', () async {
     stored.add(
-      GoalObservationDigest(
+      ObservationDigest(
         month: '2026-07',
         // jul-0 has since been pruned from the store.
         noteIds: const ['jul-0', 'jul-1'],
@@ -617,7 +660,7 @@ void main() {
 
     expect(prompts.single, contains('July: an injury on the 1st.'));
     expect(prompts.single, contains('keep what it says'));
-    final digest = GoalObservationDigest.fromContent(
+    final digest = ObservationDigest.fromContent(
       written.whereType<AgentMessagePayloadEntity>().single.content,
     )!;
     expect(digest.noteIds, unorderedEquals(['jul-0', 'jul-1', 'jul-late']));
@@ -626,7 +669,7 @@ void main() {
 
   test('a month whose notes are all pruned keeps its digest in view', () async {
     stored.add(
-      GoalObservationDigest(
+      ObservationDigest(
         month: '2025-11',
         noteIds: const ['nov-1', 'nov-2'],
         text: 'November, long gone from the store.',
@@ -660,7 +703,7 @@ void main() {
   test('without inference a missing month is a placeholder and an outdated '
       'one keeps its stale text', () async {
     stored.add(
-      GoalObservationDigest(
+      ObservationDigest(
         month: '2026-06',
         noteIds: const ['jun-1'],
         text: 'June, before the late note.',
@@ -675,7 +718,7 @@ void main() {
     ], allowInference: false);
 
     expect(result.map((d) => d.text), [
-      goalObservationDigestPlaceholder(1),
+      observationDigestPlaceholder(1),
       'June, before the late note.',
     ]);
     expect(prompts, isEmpty);
@@ -690,11 +733,11 @@ void main() {
       note('may', DateTime(2026, 5, 3)),
     ]);
 
-    expect(prompts, hasLength(goalObservationDigestsPerWake));
+    expect(prompts, hasLength(observationDigestsPerWake));
     expect(result.map((d) => d.text), [
       'July.',
       'June.',
-      goalObservationDigestPlaceholder(1),
+      observationDigestPlaceholder(1),
     ]);
   });
 
@@ -711,14 +754,14 @@ void main() {
 
   test('a year of full-length digests shows the newest three and names '
       'the months left out, newest first', () async {
-    final words = List.filled(goalObservationDigestWords, 'meltwater').join(
+    final words = List.filled(observationDigestWords, 'meltwater').join(
       ' ',
     );
     for (var month = 0; month < 11; month++) {
       final at = DateTime(2025, 9 + month);
       stored.add(
-        GoalObservationDigest(
-          month: goalObservationMonth(at),
+        ObservationDigest(
+          month: observationMonth(at),
           noteIds: ['note-$month'],
           text: words,
           writtenAt: at,
@@ -761,7 +804,7 @@ void main() {
       'digests', () async {
     scripted.add('FAIL');
     final fallback = await digests([note('jul', DateTime(2026, 7, 3))]);
-    expect(fallback.single.text, goalObservationDigestPlaceholder(1));
+    expect(fallback.single.text, observationDigestPlaceholder(1));
     expect(written, isEmpty);
 
     when(
@@ -776,7 +819,7 @@ void main() {
       () => logger.error(
         LogDomain.agentWorkflow,
         any<Object>(),
-        subDomain: 'goalObservationDigest',
+        subDomain: 'observationDigest',
         message: any(named: 'message'),
         stackTrace: any(named: 'stackTrace'),
       ),
@@ -784,9 +827,9 @@ void main() {
   });
 
   test('a malformed stored digest is ignored', () {
-    expect(GoalObservationDigest.fromContent(const {}), isNull);
+    expect(ObservationDigest.fromContent(const {}), isNull);
     expect(
-      GoalObservationDigest.fromContent({
+      ObservationDigest.fromContent({
         'month': '2026-07',
         'noteIds': const <Object?>['a', 3],
         'text': ' ',
@@ -794,7 +837,7 @@ void main() {
       }),
       isNull,
     );
-    final digest = GoalObservationDigest.fromContent({
+    final digest = ObservationDigest.fromContent({
       'month': '2026-07',
       'noteIds': const <Object?>['a', 3],
       'text': ' July. ',
@@ -814,7 +857,7 @@ void main() {
   });
 
   test('months are local calendar months', () {
-    expect(goalObservationMonth(DateTime(2026, 3, 31, 23)), '2026-03');
-    expect(goalObservationMonth(DateTime(987, 12)), '0987-12');
+    expect(observationMonth(DateTime(2026, 3, 31, 23)), '2026-03');
+    expect(observationMonth(DateTime(987, 12)), '0987-12');
   });
 }

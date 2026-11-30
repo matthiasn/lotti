@@ -8,13 +8,14 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
 import 'package:lotti/features/goals/logic/goal_checkin_compaction_strategy.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
-import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -176,11 +177,12 @@ class GoalCheckInDigestService {
 
   /// The month digests of the agent's own older observations (ADR 0156),
   /// written with the same inference and stored the same way as these.
-  late final GoalObservationDigestService observationDigests =
-      GoalObservationDigestService(
+  late final ObservationDigestService observationDigests =
+      ObservationDigestService(
         inferenceRepository: _inference,
         repository: _repository,
         syncService: _syncService,
+        kind: goalObservationDigestKind,
         domainLogger: _domainLogger,
       );
 

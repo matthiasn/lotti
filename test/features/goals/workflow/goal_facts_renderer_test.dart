@@ -8,6 +8,7 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/nudge_models.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/goals/evaluation/goal_evaluation.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
@@ -133,7 +134,7 @@ void main() {
     GoalCriterion? criteria,
     DateTime? evaluationReference,
     List<GoalObservationFact> observations = const [],
-    List<GoalObservationDigestFact> observationDigests = const [],
+    List<ObservationDigestFact> observationDigests = const [],
     List<String> observationDigestMonthsNotShown = const [],
     List<String> unansweredUserMessages = const [],
     List<Map<String, Object>> recentDialogue = const [],

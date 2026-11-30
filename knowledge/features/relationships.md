@@ -5,7 +5,7 @@ description: A personal CRM carried by two journal variants — why check-ins ar
 resource: ../../lib/features/relationships
 tags: [relationships, check-ins, journal-entity, privacy]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-24T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
 stale_after: 2027-03-01
 sources:
   - id: tla-lifecycle
@@ -55,7 +55,15 @@ sources:
   - id: relationship-memory
     resource: ../../lib/features/relationships/workflow/relationship_memory.dart
     title: The recall tool, its gate and its corpus
-    last_modified: 2026-11-29
+    last_modified: 2026-11-30
+  - id: adr-0176
+    resource: ../../docs/adr/0176-relationship-agents-digest-their-notes-before-they-are-pruned.md
+    title: ADR 0176 — relationship agents digest their notes before they are pruned
+    last_modified: 2026-11-30
+  - id: relationship-observation-memory
+    resource: ../../lib/features/relationships/workflow/relationship_observation_memory.dart
+    title: The notes a wake reads — newest verbatim, older ones digested by month
+    last_modified: 2026-11-30
   - id: timeline-repo
     resource: ../../lib/features/relationships/repository/person_timeline_repository.dart
     title: PersonTimelineRepository — the timeline's links and notes
@@ -1397,6 +1405,26 @@ removed:
   one exception to the single-response contract; and a recalled check-in may
   be the `sourceCheckInId` of a task proposal, as any of the person's
   check-ins may.
+- **Older notes are digested by month, and pruned only once digested**
+  ([ADR 0176](../../docs/adr/0176-relationship-agents-digest-their-notes-before-they-are-pruned.md)).
+  `relationshipObservationMemory`
+  ([`relationship_observation_memory.dart`](../../lib/features/relationships/workflow/relationship_observation_memory.dart))
+  reads up to 1,000 notes once the wake's model is resolved: the newest
+  twenty go to FACTS verbatim, and the months behind them are condensed by
+  the shared `ObservationDigestService` — at most two written per wake, with
+  the wake's model, stored as `relationship_observation_digest` actions.
+  Each digest is checked against that month's check-ins, read with the words
+  of their entries and a photo's image analysis; a correction the user made stands over the check-in it
+  corrects and is kept as a correction, because the mishearing will be
+  recorded again. FACTS show the digests under `YOUR OLDER NOTES, CONDENSED
+  BY MONTH`, then how many months have no room; the recall reads every
+  stored digest and is offered when months are not shown. A wake whose notes
+  all fit FACTS, with no stored digest, reads no entries and calls no model.
+  A read that fails is logged and costs the wake its older notes only. The
+  recall is offered whenever there are notes past the listed twenty, digested
+  yet or not.
+  The retention sweep deletes an aged note of a relationship agent only when
+  a stored digest lists it (`observationDigestToolNamesByKind`).
 - **Outputs accumulate, then persist once.** The contract requires visible
   chat through `reply_to_user`. On an interactive wake, the workflow accepts
   plain assistant content as a defensive visible-reply fallback and forces one

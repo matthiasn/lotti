@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-11-24T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
 stale_after: 2027-02-22
 sources:
   - id: goals-src
@@ -2587,7 +2587,9 @@ the closing "call no tools" step yields to it; a prompt
 that said only what observations were *not* for got next to none.
 
 **Older observations are digested by month (ADR 0156).** On automatic wakes,
-`GoalObservationDigestService` (`goals/service/goal_observation_digest_service.dart`,
+the shared `ObservationDigestService`
+(`agents/memory/observation_digest_service.dart`, ADR 0176 — with the goal
+prompts and stored names of `goals/service/goal_observation_digest.dart`,
 reached through the check-in digest service's `observationDigests`) condenses
 each finished local calendar month of notes into one digest with the wake's
 model, under a prompt for the goal's `GoalCheckInWeight` — a journal keeps

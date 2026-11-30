@@ -35,11 +35,13 @@ void main() {
   final old = DateTime(2026, 5);
   final young = DateTime(2026, 7);
 
-  setUp(() {
+  setUp(() async {
     db = AgentDatabase(inMemoryDatabase: true, background: false);
     core = AgentRepoCore(db);
     links = AgentRepoLinks(db, null);
     retention = AgentRepoObservationRetention(db);
+    // An agent of a kind that does not digest: its notes go by age alone.
+    await core.upsertEntity(makeTestIdentity(agentId: agentId));
   });
 
   tearDown(() async {
@@ -423,86 +425,104 @@ void main() {
     });
   });
 
-  group('goal agents digest before they forget (ADR 0156)', () {
-    Future<void> seedGoalAgent() => core.upsertEntity(
-      makeTestIdentity(agentId: agentId, kind: AgentKinds.goalAgent),
-    );
-
-    /// A stored month digest listing [noteIds], written after the cutoff and
-    /// outside the chain, as the digest service writes it.
-    Future<void> seedDigest(String month, List<String> noteIds) async {
-      final id = 'goal_observation_digest:$agentId:$month';
-      await core.upsertEntity(
-        AgentDomainEntity.agentMessagePayload(
-          id: '$id:payload',
-          agentId: agentId,
-          createdAt: young,
-          vectorClock: null,
-          content: <String, Object?>{
-            'month': month,
-            'noteIds': noteIds,
-            'text': 'A month, digested.',
-            'writtenAt': young.toUtc().toIso8601String(),
-          },
-        ),
-      );
-      await core.upsertEntity(
-        makeTestMessage(
-          id: id,
-          agentId: agentId,
-          threadId: id,
-          kind: AgentMessageKind.action,
-          createdAt: young,
-          toolName: goalObservationDigestToolName,
-          contentEntryId: '$id:payload',
-        ),
-      );
-    }
-
-    test('an aged note no digest lists is kept', () async {
-      // No automatic wake yet, or the digest failed: the notes are all the
-      // agent has of those months.
-      await seedGoalAgent();
-      await seedChain();
-
-      expect((await sweep()).isEmpty, isTrue);
-      expect(await messageIds(), ['a', 'b', 'c', 'tip']);
-    });
-
-    test('only the notes a stored digest lists may go', () async {
-      await seedGoalAgent();
-      await seedChain();
-      await seedDigest('2026-03', ['a']);
-      await seedDigest('2026-04', ['b']);
-
-      expect((await sweep()).messageIds, ['a', 'b']);
-      expect(await messageIds(), contains('c'));
-    });
-
-    test('a digest of another tool does not count as coverage', () async {
-      await seedGoalAgent();
-      await seedChain();
-      await core.upsertEntity(
-        makeTestMessage(
-          id: 'other-action',
-          agentId: agentId,
-          threadId: 'other',
-          kind: AgentMessageKind.action,
-          createdAt: young,
-          toolName: 'goal_checkin_digest',
-        ),
+  // Named here, not read from the map the sweep uses: a kind dropped from
+  // that map must fail its tests, not lose them.
+  for (final (kind, toolName) in [
+    (AgentKinds.goalAgent, goalObservationDigestToolName),
+    (AgentKinds.relationshipAgent, relationshipObservationDigestToolName),
+  ]) {
+    group('a $kind digests before it forgets (ADR 0156, ADR 0176)', () {
+      Future<void> seedGoalAgent() => core.upsertEntity(
+        makeTestIdentity(agentId: agentId, kind: kind),
       );
 
-      expect((await sweep()).isEmpty, isTrue);
-    });
+      /// A stored month digest listing [noteIds], written after the cutoff and
+      /// outside the chain, as the digest service writes it.
+      Future<void> seedDigest(
+        String month,
+        List<String> noteIds, {
+        String? as,
+      }) async {
+        final storedAs = as ?? toolName;
+        final id = '$storedAs:$agentId:$month';
+        await core.upsertEntity(
+          AgentDomainEntity.agentMessagePayload(
+            id: '$id:payload',
+            agentId: agentId,
+            createdAt: young,
+            vectorClock: null,
+            content: <String, Object?>{
+              'month': month,
+              'noteIds': noteIds,
+              'text': 'A month, digested.',
+              'writtenAt': young.toUtc().toIso8601String(),
+            },
+          ),
+        );
+        await core.upsertEntity(
+          makeTestMessage(
+            id: id,
+            agentId: agentId,
+            threadId: id,
+            kind: AgentMessageKind.action,
+            createdAt: young,
+            toolName: storedAs,
+            contentEntryId: '$id:payload',
+          ),
+        );
+      }
 
-    test('any other kind of agent still prunes by age alone', () async {
-      await core.upsertEntity(makeTestIdentity(agentId: agentId));
-      await seedChain();
+      test('an aged note no digest lists is kept', () async {
+        // No automatic wake yet, or the digest failed: the notes are all the
+        // agent has of those months.
+        await seedGoalAgent();
+        await seedChain();
 
-      expect((await sweep()).messageIds, ['a', 'b', 'c']);
+        expect((await sweep()).isEmpty, isTrue);
+        expect(await messageIds(), ['a', 'b', 'c', 'tip']);
+      });
+
+      test('only the notes a stored digest lists may go', () async {
+        await seedGoalAgent();
+        await seedChain();
+        await seedDigest('2026-03', ['a']);
+        await seedDigest('2026-04', ['b']);
+
+        expect((await sweep()).messageIds, ['a', 'b']);
+        expect(await messageIds(), contains('c'));
+      });
+
+      test('a digest of another tool does not count as coverage', () async {
+        await seedGoalAgent();
+        await seedChain();
+        // The same payload a digest carries, listing every note: only the
+        // tool name tells it from one.
+        await seedDigest(
+          '2026-03',
+          ['a', 'b', 'c'],
+          as: 'goal_checkin_digest',
+        );
+
+        expect((await sweep()).isEmpty, isTrue);
+      });
+
+      test(
+        'nothing goes while the identity row has not arrived, since '
+        'the kind — and with it whether a digest is owed — is unknown',
+        () async {
+          await seedChain();
+          await db.customUpdate(
+            'DELETE FROM agent_entities WHERE type = ?1',
+            variables: [const Variable<String>('agent')],
+            updateKind: UpdateKind.delete,
+          );
+
+          expect((await sweep()).isEmpty, isTrue);
+          expect(await messageIds(), ['a', 'b', 'c', 'tip']);
+        },
+      );
     });
-  });
+  }
 
   group('partial sync', () {
     test('refuses to prune while there is no live head', () async {

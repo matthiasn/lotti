@@ -37,7 +37,7 @@ GOAL_DIGEST_EVAL_PROVIDER_TYPE="$PROVIDER_TYPE" \
 GOAL_DIGEST_EVAL_SAMPLES="$SAMPLES" \
 GOAL_DIGEST_EVAL_JSON="$OUT_DIR/digests.json" \
 fvm flutter test \
-  test/features/goals/service/goal_observation_digest_eval_live_test.dart \
+  test/features/agents/memory/observation_digest_eval_live_test.dart \
   --tags eval-live > "$OUT_DIR/run.log" 2>&1
 TEST_STATUS=$?
 

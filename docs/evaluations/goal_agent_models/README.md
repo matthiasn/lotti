@@ -1115,7 +1115,7 @@ span more than one recall's budget.
 
 ADR 0170, as ADR 0171 amended it after this run: the digest of a month of
 the agent's notes is written against that month's check-ins. Five cases through the production
-`GoalObservationDigestService`, substance weight, three samples each, on
+`ObservationDigestService` (then `GoalObservationDigestService`), substance weight, three samples each, on
 `glm-5.3` and `deepseek-v4.1-flash-1017` (Melious) and `mistral-large-4-0`
 (Mistral):
 
@@ -1125,7 +1125,7 @@ GOAL_DIGEST_EVAL_API_KEY=... scripts/goal_digest_eval.sh mistral-large-4-0 mistr
 ```
 
 The harness is
-`test/features/goals/service/goal_observation_digest_eval_live_test.dart`.
+`test/features/agents/memory/observation_digest_eval_live_test.dart`.
 It gives each digest three wakes, as production would, counts the calls that
 returned nothing, and scores keyword checks; the digests are in the JSON it
 writes and were read for every figure below.

@@ -48,13 +48,14 @@ import 'package:lotti/features/relationships/workflow/relationship_agent_contrac
 import 'package:lotti/features/relationships/workflow/relationship_agent_strategy.dart';
 import 'package:lotti/features/relationships/workflow/relationship_facts_renderer.dart';
 import 'package:lotti/features/relationships/workflow/relationship_memory.dart';
+import 'package:lotti/features/relationships/workflow/relationship_observation_memory.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
 
-part 'relationship_agent_workflow_resolve_relationship_agent_model_part.dart';
 part 'relationship_agent_workflow_internals.dart';
+part 'relationship_agent_workflow_resolve_relationship_agent_model_part.dart';
 
 /// Phase B of the relationship-agent wake (ADR 0059 Decision 2, the
 /// ADR 0054 lease-elected LLM tier).
@@ -264,45 +265,10 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
     final timelineEntries = await _relationshipRepository.getAllTimelineEntries(
       relationshipId,
     );
-    // Descriptions for the photos the FACTS block carries, and no more: a
-    // person with hundreds of linked photos is sent five of them.
     final imageDescriptions = await _relationshipRepository
-        .getImageDescriptions({
-          for (final entry in [
-            ...checkInEntries.values.expand((e) => e),
-            ...relationshipTimelineMedia(timelineEntries),
-          ])
-            if (entry is JournalImage) entry.id,
-        });
-    final observations = await recallAgentObservations(
-      _repository,
-      agentId,
-      limit: relationshipObservationLookback,
-    );
-    var factsBlock = _factsRenderer.render(
-      relationship: relationship,
-      derivation: derivation,
-      checkIns: checkIns,
-      linkedTasks: linkedTasks,
-      previousReport: previousReport,
-      nudges: nudges,
-      now: now,
-      preTransitionStatus: preTransitionStatus,
-      proposals: proposals,
-      observations: observations,
-      checkInEntries: checkInEntries,
-      imageDescriptions: imageDescriptions,
-      timelineEntries: timelineEntries,
-    );
-    if (interactive) {
-      factsBlock =
-          '$factsBlock\n\n'
-          '${composeRelationshipPendingUserMessage(pendingUserMessage)}';
-    }
-    if (reportRefresh) {
-      factsBlock = '$factsBlock\n\n$relationshipReportRefreshInstruction';
-    }
-
+        .getImageDescriptions(
+          relationshipFactsPhotoIds(checkInEntries, timelineEntries),
+        );
     RelationshipModelResolution? resolved;
     try {
       resolved = await resolveRelationshipAgentModel(
@@ -342,6 +308,45 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
       );
     }
 
+    // The model first: a month of older notes may be digested with it.
+    final notes = await relationshipObservationMemory(
+      repository: _repository,
+      syncService: _syncService,
+      relationshipRepository: _relationshipRepository,
+      inference: _cloudInferenceRepository,
+      logger: _domainLogger,
+      agentId: agentId,
+      personName: relationship.data.title,
+      checkIns: checkIns,
+      model: resolved.modelId,
+      provider: resolved.provider,
+    );
+    var factsBlock = _factsRenderer.render(
+      relationship: relationship,
+      derivation: derivation,
+      checkIns: checkIns,
+      linkedTasks: linkedTasks,
+      previousReport: previousReport,
+      nudges: nudges,
+      now: now,
+      preTransitionStatus: preTransitionStatus,
+      proposals: proposals,
+      observations: notes.recent,
+      observationDigests: notes.digests,
+      observationDigestMonthsNotShown: notes.digestMonthsNotShown,
+      checkInEntries: checkInEntries,
+      imageDescriptions: imageDescriptions,
+      timelineEntries: timelineEntries,
+    );
+    if (interactive) {
+      factsBlock =
+          '$factsBlock\n\n'
+          '${composeRelationshipPendingUserMessage(pendingUserMessage)}';
+    }
+    if (reportRefresh) {
+      factsBlock = '$factsBlock\n\n$relationshipReportRefreshInstruction';
+    }
+
     final activeAdIds = {
       for (final n in nudges.where((n) => n.status == NudgeStatus.active)) n.id,
     };
@@ -374,6 +379,7 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
         hasHistoryBeyondFacts: relationshipHasHistoryBeyondFacts(
           checkIns: checkIns,
           timelineEntries: timelineEntries,
+          olderNotes: notes.olderNotes,
         ),
       ))
         tool.toChatCompletionTool(),

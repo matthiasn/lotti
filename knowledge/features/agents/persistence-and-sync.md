@@ -5,7 +5,7 @@ description: The agent.sqlite entity and link model, bulk-read chunking, and exa
 resource: ../../../lib/database/agents/agent_database.dart
 tags: [agents, persistence, sync, privacy, drift]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-25T16:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
 stale_after: 2026-12-25
 sources:
   - id: error-logging
@@ -638,15 +638,19 @@ the observation's *payload* rather than its message row, so the sweep reads it
 through a single `LEFT JOIN` on `contentEntryId`; per-candidate payload reads
 would undo the bounding the sweep is built around.
 
-**A goal agent's note goes only once a digest holds it.** A goal agent condenses
-each finished month of its observations into a stored digest (ADR 0156,
-[goal agents](../goals.md#recall)). For an agent whose identity row is a
-`goal_agent`, the sweep reads the note ids its `goal_observation_digest`
-actions list — one join on their payloads, `json_each` over `noteIds` — and only
-those notes are candidates. A month with no automatic wake yet, or whose digest
-failed, keeps its notes however old; the constant lives in
-`lib/classes/agents/agent_constants.dart` so the store can read it. Every other
-kind of agent prunes by age alone, as before.
+**A goal or relationship agent's note goes only once a digest holds it.** Both
+kinds condense their older observations by month into stored digests (ADR 0156,
+[goal agents](../goals.md#recall); ADR 0176,
+[relationships](../relationships.md)). `observationDigestToolNamesByKind` in
+`lib/classes/agents/agent_constants.dart` — there so the store can read it —
+maps each such kind to the tool name its digests are stored under. For an
+agent whose identity row is one of those kinds, the sweep reads the note ids
+its digest actions list — one join on their payloads, `json_each` over
+`noteIds` — and only those notes are candidates. A month no wake has digested
+yet, or whose digest failed, keeps its notes however old. Every other kind of
+agent prunes by age alone. An agent whose identity row has not arrived — sync
+delivers rows in any order — has no known kind, so nothing of its is pruned
+until it does.
 
 **Age alone never decides.** Causal and wall-clock order diverge across devices,
 so the cutoff only marks *candidates* — a message is prunable when it is an old

@@ -1,10 +1,11 @@
 import 'package:lotti/features/agents/memory/memory_search.dart';
+import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/projection/input_events.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/service/goal_chat_history_service.dart';
-import 'package:lotti/features/goals/service/goal_observation_digest_service.dart';
+import 'package:lotti/features/goals/service/goal_observation_digest.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// How much of one recalled entry a keyword search shows: a long check-in is
@@ -52,7 +53,7 @@ abstract final class GoalMemoryEntryTypes {
   static const agentReply = 'agentReply';
 
   /// The agent's digest of one finished month of its own observations.
-  static const observationDigest = 'observationDigest';
+  static const String observationDigest = observationDigestEntryType;
 }
 
 /// What one recall answers: the text the model reads, and whether it is an
@@ -75,26 +76,14 @@ typedef GoalMemorySearcher =
 List<InputEvent> goalMemoryEvents({
   required List<GoalCheckInSource> checkIns,
   required List<GoalChatHistoryEntry> dialogue,
-  Iterable<GoalObservationDigest> digests = const [],
+  Iterable<ObservationDigest> digests = const [],
   String agentId = '',
 }) => [
-  for (final digest in digests)
-    if (_lastDayOf(digest.month) case final at?)
-      InputEvent.inline(
-        position: EventPosition(
-          at: at,
-          sourceAt: at,
-          key: 'digest|${digest.month}',
-        ),
-        contentEntryId: goalObservationDigestId(agentId, digest.month),
-        sourceCreatedAt: at,
-        inlineContent: {
-          'entryType': GoalMemoryEntryTypes.observationDigest,
-          'text':
-              'My notes of ${digest.month}, condensed '
-              '(${digest.noteIds.length} notes): ${digest.text}',
-        },
-      ),
+  ...observationDigestEvents(
+    kind: goalObservationDigestKind,
+    agentId: agentId,
+    digests: digests,
+  ),
   for (final checkIn in checkIns)
     InputEvent.inline(
       position: EventPosition(
@@ -128,11 +117,6 @@ List<InputEvent> goalMemoryEvents({
 ];
 
 /// The last local day of a `YYYY-MM` month, or null when it is not one.
-DateTime? _lastDayOf(String month) {
-  final first = DateTime.tryParse('$month-01');
-  return first == null ? null : DateTime(first.year, first.month + 1, 0);
-}
-
 /// A goal agent's memory recall (ADR 0057 decision 1): the shared
 /// memory-search tool over everything the goal has heard — check-ins, chat,
 /// the agent's own observations and its month digests of them — not only
@@ -180,7 +164,11 @@ class GoalMemorySearch {
     );
     final digests = await _read(
       'observation digests',
-      () => readGoalObservationDigests(_syncService.repository, agentId),
+      () => readObservationDigests(
+        _syncService.repository,
+        agentId,
+        goalObservationDigestKind,
+      ),
     );
     try {
       final compactor = AgentLogCompactor(
