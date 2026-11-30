@@ -23545,12 +23545,6 @@ abstract class AppLocalizations {
   /// **'Message'**
   String get relationshipActionMessage;
 
-  /// Label of the person page's create button (a note, a task, photos, a check-in).
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get relationshipAddAction;
-
   /// No description provided for @relationshipAddChannelButton.
   ///
   /// In en, this message translates to:
@@ -24702,12 +24696,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People'**
   String get relationshipsPageTitle;
-
-  /// Primary action on a person's page: record your thoughts about them by voice.
-  ///
-  /// In en, this message translates to:
-  /// **'Speak'**
-  String get relationshipSpeak;
 
   /// People list: the search found nobody. {query} is what the user typed.
   ///

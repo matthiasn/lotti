@@ -14,6 +14,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
+import 'package:lotti/features/design_system/components/timeline/design_system_timeline_card.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/relationships/model/person_timeline.dart';
@@ -157,12 +158,23 @@ void main() {
 
     expect(find.text('Timeline'), findsOneWidget);
     final headers = tester
-        .widgetList<DesignSystemTimelineSectionHeader>(
-          find.byType(DesignSystemTimelineSectionHeader),
+        .widgetList<DesignSystemTimelineCardHeader>(
+          find.byType(DesignSystemTimelineCardHeader),
         )
-        .map((h) => h.label)
+        .map((h) => h.title)
         .toList();
     expect(headers, ['Upcoming', 'This week', 'August', 'July']);
+    // A card per section: the heading opens it, the section's last row
+    // closes it, and the rows between carry it on.
+    final slices = tester
+        .widgetList<DesignSystemTimelineCardSlice>(
+          find.byType(DesignSystemTimelineCardSlice),
+        )
+        .toList();
+    expect(slices.where((slice) => slice.first), hasLength(4));
+    expect(slices.where((slice) => slice.last), hasLength(4));
+    expect(slices.first.first, isTrue);
+    expect(slices.last.last, isTrue);
     expect(find.text('Coffee at the ice garden'), findsOneWidget);
     expect(find.text('Send the contract draft'), findsOneWidget);
     expect(find.textContaining('Due Fri 28 Aug'), findsOneWidget);
@@ -288,10 +300,10 @@ void main() {
     );
 
     final headers = tester
-        .widgetList<DesignSystemTimelineSectionHeader>(
-          find.byType(DesignSystemTimelineSectionHeader),
+        .widgetList<DesignSystemTimelineCardHeader>(
+          find.byType(DesignSystemTimelineCardHeader),
         )
-        .map((h) => h.label)
+        .map((h) => h.title)
         .toList();
     expect(headers, ['August', 'This week', 'August']);
     const august = 'person-timeline-section-month2026-08-01T00:00:00.000Z';
@@ -984,13 +996,12 @@ void main() {
       await tester.pumpAndSettle();
       const words = ValueKey('folded-words-many-0');
       const row = ValueKey('person-timeline-row-many-0');
+      // Measured before it opens: opened, it pushes the next row off stage.
+      final folded = tester.getSize(find.byKey(row)).height;
       await tester.tap(find.byKey(const ValueKey('folded-words-more-many-0')));
       await tester.pumpAndSettle();
       expect(tester.widget<Text>(find.byKey(words)).maxLines, isNull);
       final opened = tester.getSize(find.byKey(row)).height;
-      final folded = tester
-          .getSize(find.byKey(const ValueKey('person-timeline-row-many-1')))
-          .height;
       expect(opened, greaterThan(folded), reason: 'the words are out');
 
       controller.jumpTo(controller.position.maxScrollExtent);

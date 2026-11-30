@@ -13,6 +13,7 @@ import 'package:lotti/features/design_system/components/captions/ds_tiered_text.
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/components/timeline/design_system_timeline_card.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_timeline_projection.dart';
@@ -154,7 +155,12 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _DayHeader(label: group.label, count: group.items.length),
+                DesignSystemTimelineCardHeader(
+                  title: group.label,
+                  subtitle: context.messages.goalDayCheckInCount(
+                    group.items.length,
+                  ),
+                ),
                 for (final (index, item) in group.items.indexed)
                   _row(
                     context,
@@ -377,57 +383,6 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
           last: last,
         );
     }
-  }
-}
-
-/// A day card's header: the day on a line of its own — cut short, never
-/// wrapped, however long the locale writes it — and under it how many
-/// check-ins the day holds, over a hairline.
-class _DayHeader extends StatelessWidget {
-  const _DayHeader({required this.label, required this.count});
-
-  final String label;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return Semantics(
-      header: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: tokens.colors.decorative.level01),
-          ),
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.spacing.cardPadding,
-            vertical: tokens.spacing.step4,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-                  color: tokens.colors.text.highEmphasis,
-                ),
-              ),
-              Text(
-                context.messages.goalDayCheckInCount(count),
-                style: tokens.typography.styles.others.caption.copyWith(
-                  color: tokens.colors.text.mediumEmphasis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

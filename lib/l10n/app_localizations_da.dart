@@ -14130,9 +14130,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get relationshipActionMessage => 'Besked';
 
   @override
-  String get relationshipAddAction => 'Tilføj';
-
-  @override
   String get relationshipAddChannelButton => 'Tilføj kontaktoplysning';
 
   @override
@@ -14955,9 +14952,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get relationshipsPageTitle => 'Personer';
-
-  @override
-  String get relationshipSpeak => 'Tal';
 
   @override
   String relationshipsSearchNoMatch(String query) {

@@ -14336,9 +14336,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get relationshipActionMessage => 'Zpráva';
 
   @override
-  String get relationshipAddAction => 'Přidat';
-
-  @override
   String get relationshipAddChannelButton => 'Přidat kontakt';
 
   @override
@@ -15177,9 +15174,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get relationshipsPageTitle => 'Lidé';
-
-  @override
-  String get relationshipSpeak => 'Mluvit';
 
   @override
   String relationshipsSearchNoMatch(String query) {

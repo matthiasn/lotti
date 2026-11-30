@@ -43,6 +43,7 @@ import 'package:lotti/features/relationships/ui/widgets/relationship_action_bar.
 import 'package:lotti/features/relationships/ui/widgets/relationship_briefing_card.dart';
 import 'package:lotti/features/relationships/ui/widgets/relationship_chat_pane.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
+import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
@@ -65,27 +66,6 @@ import '../../helpers/check_in_speech_fakes.dart';
 import '../../helpers/fake_contact_launcher.dart';
 import '../../helpers/fake_pending_interaction_store.dart';
 import '../../helpers/person_timeline_fakes.dart';
-
-/// Answers the speak flow's pre-flight probe with "no", so the mic test can
-/// prove the form opened in speaking mode without a recorder on screen.
-class _NoTranscription implements CheckInTranscriptionService {
-  @override
-  Future<bool> canTranscribe({required String relationshipId}) async => false;
-
-  @override
-  CheckInTranscriptWait transcribe({
-    required String audioEntryId,
-    required String relationshipId,
-    Duration timeout = checkInTranscriptTimeout,
-    bool summarize = false,
-  }) => throw UnimplementedError();
-
-  @override
-  CheckInTranscriptWait watch({
-    required String audioEntryId,
-    Duration timeout = checkInTranscriptTimeout,
-  }) => throw UnimplementedError();
-}
 
 void main() {
   final testDate = DateTime(2026, 8, 13, 10, 30);
@@ -974,7 +954,7 @@ void main() {
   );
 
   testWidgets(
-    'the page ends in the sticky action bar — Speak and + Add — and no '
+    'the page ends in the sticky action bar — the mic and + — and no '
     'floating button',
     (tester) async {
       when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
@@ -987,8 +967,8 @@ void main() {
       await pumpPage(tester);
 
       expect(find.byType(RelationshipActionBar), findsOneWidget);
-      expect(find.byKey(const ValueKey('person-action-add')), findsOne);
-      expect(find.byKey(const ValueKey('person-action-speak')), findsOne);
+      expect(find.byKey(RelationshipActionBar.addKey), findsOne);
+      expect(find.byKey(RelationshipActionBar.micKey), findsOne);
       expect(find.byType(FloatingActionButton), findsNothing);
       // The page's own Scaffold — the one docking the bar.
       expect(
@@ -1008,52 +988,40 @@ void main() {
     },
   );
 
-  testWidgets('Speak opens Speak about the person, already recording', (
-    tester,
-  ) async {
+  testWidgets('the mic records about the person in the bar itself — no '
+      'sheet until the take is saved', (tester) async {
     when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
       (_) async => relationship(),
     );
     when(
       () => mockRepository.getCheckInsForRelationship('rel-1'),
     ).thenAnswer((_) async => []);
+    final session = MockRecordingSession();
+    when(
+      () => session.start(
+        linkedId: any(named: 'linkedId'),
+        categoryId: any(named: 'categoryId'),
+        transcriptionHandledByCaller: any(
+          named: 'transcriptionHandledByCaller',
+        ),
+      ),
+    ).thenAnswer((_) => Completer<String?>().future);
 
     await pumpPage(
       tester,
-      overrides: [
-        checkInTranscriptionServiceProvider.overrideWithValue(
-          _NoTranscription(),
-        ),
-        personCaptureSorterProvider.overrideWithValue(
-          PersonCaptureSorter(
-            modelFor: (_) async => null,
-            generate:
-                ({
-                  required prompt,
-                  required systemMessage,
-                  required model,
-                  required categoryId,
-                }) async => const [],
-          ),
-        ),
-      ],
+      overrides: [recordingSessionProvider.overrideWithValue(session)],
     );
-    await tester.tap(find.byKey(const ValueKey('person-action-speak')));
-    // The live recorder animates: frames, not a settle.
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await tester.tap(find.byKey(RelationshipActionBar.micKey));
+    await tester.pump();
 
-    final flow = tester.widget<PersonCaptureFlowView>(
-      find.byType(PersonCaptureFlowView),
-    );
-    expect(flow.person.meta.id, 'rel-1');
-    expect(flow.sortAgain, isNull);
-    expect(find.text('Speak about Sis'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('check-in-inline-recorder')),
-      findsOneWidget,
-    );
+    verify(
+      () => session.start(
+        linkedId: 'rel-1',
+        categoryId: any(named: 'categoryId'),
+        transcriptionHandledByCaller: true,
+      ),
+    ).called(1);
+    expect(find.byType(PersonCaptureFlowView), findsNothing);
   });
 
   group('a person with a whole timeline, on a phone', () {

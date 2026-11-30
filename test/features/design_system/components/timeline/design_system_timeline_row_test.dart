@@ -213,27 +213,4 @@ void main() {
     expect(decorationOf('agent').border, isNotNull);
     expect(inkOf('agent'), tokens.colors.aiCard.accent);
   });
-
-  testWidgets('the section header is a heading, set in the calm eyebrow as '
-      'written', (tester) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      makeTestableWidget2(
-        const Scaffold(
-          body: DesignSystemTimelineSectionHeader(
-            label: 'This week',
-            trailing: Text('All'),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('This week'), findsOneWidget);
-    expect(find.text('All'), findsOneWidget);
-    expect(
-      tester.getSemantics(find.text('This week')).flagsCollection.isHeader,
-      isTrue,
-    );
-    handle.dispose();
-  });
 }

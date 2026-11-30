@@ -14154,9 +14154,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get relationshipActionMessage => 'Meddelande';
 
   @override
-  String get relationshipAddAction => 'Lägg till';
-
-  @override
   String get relationshipAddChannelButton => 'Lägg till kontaktuppgift';
 
   @override
@@ -14980,9 +14977,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get relationshipsPageTitle => 'Personer';
-
-  @override
-  String get relationshipSpeak => 'Prata';
 
   @override
   String relationshipsSearchNoMatch(String query) {
