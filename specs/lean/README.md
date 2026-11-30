@@ -52,7 +52,8 @@ deletion time and the clock joined field by field.
 |---|---|
 | `merge_comm`, `merge_assoc`, `merge_idem`, `merge_absorbs` | the merge is a semilattice join |
 | `converges` | any permutation of the same versions, merged one by one into the stored row, gives the same row: every device converges |
-| `clockTieBreak_diverges` | the previous rule, a tie broken by the clock, gives two devices different content under one clock, for three versions |
+| `clockKeyTieBreak_diverges` | the previous rule, a tie broken by the clock's `canonicalKey` string, gives two devices different content under one clock, for three versions from a history that can happen |
+| `canonTieBreak_diverges` | breaking the tie by `compareCanonically` instead fails the same way: any clock-based tie-break reads the joined clock |
 
 The model's assumptions are in the file's header. The one the code must keep
 is that the key is read from fields the merge does not change: the content

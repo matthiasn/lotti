@@ -13,6 +13,15 @@ on:
       - "lib/classes/task_document_merge.dart"
       - "lib/classes/github/pull_request_order.dart"
       - ".github/workflows/lean-check.yml"
+  # A fork's pushes run in the fork; its pull request runs here.
+  pull_request:
+    paths:
+      - "specs/lean/**"
+      - "lib/classes/vector_clock.dart"
+      - "lib/classes/concurrent_content_key.dart"
+      - "lib/classes/task_document_merge.dart"
+      - "lib/classes/github/pull_request_order.dart"
+      - ".github/workflows/lean-check.yml"
   workflow_dispatch:
 
 concurrency:

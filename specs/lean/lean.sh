@@ -19,7 +19,12 @@ if [[ "$(cat "$here/lean-toolchain")" != "leanprover/lean4:v$LEAN_VERSION" ]]; t
   exit 1
 fi
 
-if ! command -v lake >/dev/null; then
+# Any `lake` on PATH is used only when it builds with the pinned release:
+# elan's proxy selects it from lean-toolchain, a standalone install may not.
+if command -v lean >/dev/null && command -v lake >/dev/null &&
+  [[ "$(cd "$here" && lean --version)" == *"version $LEAN_VERSION,"* ]]; then
+  :
+else
   tools_dir="${LEAN_TOOLS_DIR:-$HOME/.cache/lotti-lean}"
   home="$tools_dir/lean-$LEAN_VERSION-linux"
   if [[ ! -x "$home/bin/lake" ]]; then

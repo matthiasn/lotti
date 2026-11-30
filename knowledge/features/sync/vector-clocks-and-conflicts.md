@@ -225,7 +225,7 @@ Implementation facts that decide edge cases:
   bound of the order `compare` decides, and that `compareCanonically`
   extends it. A merge of concurrent rows must not break a tie on the joined
   clock it writes: the next merge then compares a key neither version had
-  (`ConcurrentMerge.lean`, `clockTieBreak_diverges`).
+  (`ConcurrentMerge.lean`, `clockKeyTieBreak_diverges`).
 
 | A | B | `compare(A, B)` | Why |
 |---|---|---|---|

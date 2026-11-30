@@ -51,8 +51,8 @@ int compareTaskDocumentVersionRefs(
 /// Each field is the maximum (or join) of one order, so the result depends
 /// neither on the order of the arguments nor on the order in which three or
 /// more versions arrive, and a merge needs no message back
-/// (`specs/lean/LottiMerge/ConcurrentMerge.lean`). Two deletions are not
-/// handed here: the journal merges those for every entry type.
+/// (`specs/lean/LottiMerge/ConcurrentMerge.lean`). Two deletions come here
+/// too, and keep the earlier deletion time.
 TaskDocumentEntry mergeConcurrentTaskDocumentVersions(
   TaskDocumentEntry a,
   TaskDocumentEntry b,
@@ -86,8 +86,8 @@ TaskDocumentEntry mergeConcurrentTaskDocumentVersions(
 /// `meta.updatedAt` wins, ties broken by [concurrentContentKey]. The clock is
 /// the join of both.
 ///
-/// Any order of arguments or arrivals gives the same row. Two deletions are
-/// not handed here: the journal merges those for every entry type.
+/// Any order of arguments or arrivals gives the same row. Two deleted copies
+/// come here too; the deletion time is the kept copy's own, not joined.
 TaskDocumentVersionEntry mergeConcurrentTaskDocumentVersionRows(
   TaskDocumentVersionEntry a,
   TaskDocumentVersionEntry b,

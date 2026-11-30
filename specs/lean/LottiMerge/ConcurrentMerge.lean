@@ -16,8 +16,8 @@ time and the clock. A device stores the merged row and merges the next
 version into it, so three devices that receive the same versions in
 different orders converge only if the merge is commutative *and*
 associative. `converges` proves that for every list of versions, in every
-order. `clockTieBreak_diverges` shows the rule this replaced, which broke a
-tie by a key read off the clock, failing for three versions.
+order. `clockKeyTieBreak_diverges` shows the rule this replaced, which broke
+a tie by the clock's canonical key, failing for three versions.
 
 ## What the model abstracts
 
@@ -32,7 +32,9 @@ fields the merge joins, keys sorted. Equal keys therefore mean equal content,
 which is why `Key` can stand for the whole rest of the row. A string or an
 observation stands here as its position in its order, a `Nat`; any finite set
 of versions maps into `Nat` that way without changing which is greater.
-Version rows and pull requests leave `current` at `none`.
+Version rows and pull requests leave `current` at `none`. A version row also
+leaves `deletedAt` at `none`: its deletion is part of what it keeps (the
+rank, and the deletion time inside the content key), not a joined field.
 -/
 
 namespace LottiMerge
@@ -113,37 +115,76 @@ theorem converges (init : Row N) {l l' : List (Row N)} (p : l.Perm l') :
 
 /-! ## The rule this replaced
 
-Before, a tie on `(rank, time)` went to the version whose *clock* was
-greater (`VectorClock.canonicalKey`). The merged row carries the joined
-clock, so the next merge compares a key that neither version had, and the
-order of arrival decides. Three nodes `A`, `B`, `C` are `0`, `1`, `2`. -/
+Before, a tie on `(rank, time)` went to the version whose clock had the
+greater `VectorClock.canonicalKey` string. The merged row carries the
+joined clock, so the next merge compares a key that neither version had, and
+the order of arrival decides. Nodes `A`, `B`, `C` are `0`, `1`, `2`.
 
-/-- The old tie-break, by the clock's canonical order over the nodes. -/
-def clockTieMerge (a b : Row (Fin 3)) : Row (Fin 3) :=
+The versions below are a history that can happen: `A` writes the first
+version, `B` and `C` each edit that one (`a` and `c`, in the same second),
+and `A` writes four more times without seeing either (`b`). -/
+
+def nodeName : Fin 3 → Char
+  | 0 => 'A'
+  | 1 => 'B'
+  | 2 => 'C'
+
+/-- `VectorClock.canonicalKey`: `node:counter` pairs in node order, joined
+by `,`, as characters. -/
+def canonicalKey (c : Clock (Fin 3)) : List Char :=
+  List.intercalate [','] <| ([0, 1, 2] : List (Fin 3)).filterMap fun n =>
+    (c n).map fun k => [nodeName n, ':'] ++ Nat.toDigits 10 k
+
+/-- `String.compareTo` below zero: code unit by code unit, a prefix first. -/
+def charsLt : List Char → List Char → Bool
+  | [], [] => false
+  | [], _ :: _ => true
+  | _ :: _, [] => false
+  | a :: as, b :: bs =>
+    if a.toNat < b.toNat then true
+    else if b.toNat < a.toNat then false
+    else charsLt as bs
+
+/-- A merge that breaks a `(rank, time)` tie by `older`, otherwise as `merge`. -/
+def tieMergeBy (older : Clock (Fin 3) → Clock (Fin 3) → Bool)
+    (a b : Row (Fin 3)) : Row (Fin 3) :=
   let tied := a.key.1 = b.key.1 ∧ a.key.2.1 = b.key.2.1
   let kept :=
     if KeyLt (a.key.1, a.key.2.1, 0) (b.key.1, b.key.2.1, 0) then b
-    else if tied ∧ canon a.clock b.clock [0, 1, 2] = .lt then b
+    else if tied ∧ older a.clock b.clock then b
     else a
   { kept with
     current := optMax a.current b.current
     deletedAt := optMin a.deletedAt b.deletedAt
     clock := join a.clock b.clock }
 
-/-- `a` and `c` edited in the same second, `b` earlier. -/
+/-- The removed rule: `_clockKey(a).compareTo(_clockKey(b)) >= 0 ? a : b`. -/
+def clockKeyTieMerge := tieMergeBy fun a b => charsLt (canonicalKey a) (canonicalKey b)
+
 def versionA : Row (Fin 3) :=
-  ⟨(0, 10, 1), none, none, fun n => if n = 0 ∨ n = 2 then some 1 else none⟩
+  ⟨(0, 10, 1), none, none, fun n => if n = 0 ∨ n = 1 then some 1 else none⟩
 def versionB : Row (Fin 3) :=
   ⟨(0, 5, 2), none, none, fun n => if n = 0 then some 5 else none⟩
 def versionC : Row (Fin 3) :=
-  ⟨(0, 10, 3), none, none, fun n => if n = 0 ∨ n = 1 then some 1 else none⟩
+  ⟨(0, 10, 3), none, none, fun n => if n = 0 ∨ n = 2 then some 1 else none⟩
 
-/-- Two devices end with different content: `B` then `C` keeps `A`'s, while
-`C` then `B` keeps `C`'s. Their clocks are equal, so no later merge
-reconciles them. -/
-theorem clockTieBreak_diverges :
-    (clockTieMerge (clockTieMerge versionA versionB) versionC).key ≠
-      (clockTieMerge (clockTieMerge versionA versionC) versionB).key := by
+/-- Two devices end with different content: `B` then `C` keeps `A`'s (the
+joined `A:5,B:1` outranks `A:1,C:1`), while `C` then `B` keeps `C`'s
+(`A:1,B:1` does not). Their clocks are equal, so no later merge reconciles
+them. -/
+theorem clockKeyTieBreak_diverges :
+    (clockKeyTieMerge (clockKeyTieMerge versionA versionB) versionC).key ≠
+      (clockKeyTieMerge (clockKeyTieMerge versionA versionC) versionB).key := by
+  decide
+
+/-- Breaking the tie by `compareCanonically` instead would fail the same way,
+on the same history with `B` and `C` swapped: any clock-based tie-break reads
+the joined clock. -/
+def canonTieMerge := tieMergeBy fun a b => canon a b [0, 1, 2] = .lt
+
+theorem canonTieBreak_diverges :
+    (canonTieMerge (canonTieMerge versionC versionB) versionA).key ≠
+      (canonTieMerge (canonTieMerge versionC versionA) versionB).key := by
   decide
 
 /-- The current merge on the same three versions agrees. -/

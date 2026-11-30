@@ -5,8 +5,9 @@
   [GitHub pull requests](features/github.md) and
   [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md)
   — a merge of two concurrent versions breaks a same-instant tie by
-  `concurrentContentKey`, never by the joined clock, and keeps the earlier
-  deletion; Lean proofs under `specs/lean/` cover the merge laws and the
+  `concurrentContentKey`, never by the joined clock. A document or pull
+  request keeps the earlier deletion; a version row keeps a live copy over
+  a deleted one, and otherwise the kept copy's own deletion time. Lean proofs under `specs/lean/` cover the merge laws and the
   clock join, next to the TLA+ models.
 
 ## 2026-11-27

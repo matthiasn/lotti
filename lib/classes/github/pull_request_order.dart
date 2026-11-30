@@ -80,8 +80,8 @@ int _mergedRank(PullRequestSnapshot s) =>
 /// survives, at the earlier time, because the unlink is the user's and the
 /// refresh only the app's; the clock is the join of both. Any order of
 /// arguments or arrivals gives the same row, so a merge needs no message
-/// back (`specs/lean/LottiMerge/ConcurrentMerge.lean`). Two deletions are not handed here: the journal
-/// merges those for every entry type.
+/// back (`specs/lean/LottiMerge/ConcurrentMerge.lean`). Two unlinks come
+/// here too, and keep the earlier unlink time.
 PullRequestEntry mergeConcurrentPullRequestVersions(
   PullRequestEntry a,
   PullRequestEntry b,
