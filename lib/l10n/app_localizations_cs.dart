@@ -13310,6 +13310,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Přejeď krokem doprava pro přidání, doleva pro zahození.';
+
+  @override
   String get projectNoProjects => 'Zatím žádné projekty';
 
   @override
@@ -13331,7 +13335,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Projekt úkolu se nepodařilo změnit. Zkontroluj kategorii a soukromí a zkus to znovu.';
 
   @override
-  String get projectRecommendationsTitle => 'Doporučené další kroky';
+  String get projectRecommendationsTitle => 'Na řadě';
 
   @override
   String get projectRecommendationUpdateError =>

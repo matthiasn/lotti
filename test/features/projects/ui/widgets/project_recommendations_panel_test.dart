@@ -8,6 +8,7 @@ import 'package:lotti/features/agents/service/project_recommendation_service.dar
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
 import 'package:lotti/features/projects/ui/widgets/project_recommendations_panel.dart';
@@ -160,7 +161,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Recommended next steps'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
     expect(find.text('1 pending'), findsNWidgets(2));
     expect(
       find.text('Split the first wave'),
@@ -698,7 +699,7 @@ void main() {
   ) async {
     await pumpSubject(tester, subject(withoutSnapshot: true));
     expect(find.byType(ProjectRecommendationsPanel), findsOneWidget);
-    expect(find.text('Recommended next steps'), findsNothing);
+    expect(find.text('Up next'), findsNothing);
     expect(find.text('Proposed changes'), findsNothing);
 
     await pumpSubject(
@@ -706,7 +707,7 @@ void main() {
       subject(withoutSnapshot: true, sets: [proposals]),
     );
     expect(find.text('Proposed changes'), findsOneWidget);
-    expect(find.text('Recommended next steps'), findsNothing);
+    expect(find.text('Up next'), findsNothing);
   });
 
   testWidgets(
@@ -1059,4 +1060,101 @@ void main() {
       verify(() => service.dismissRecommendation('s1')).called(1);
     },
   );
+
+  group('band layout', () {
+    /// The bands' hairline frames, outermost first.
+    Finder bandFrames() => find.byWidgetPredicate((widget) {
+      if (widget is! Container) return false;
+      final decoration = widget.decoration;
+      return decoration is BoxDecoration &&
+          decoration.border is Border &&
+          (decoration.border! as Border).top.width > 0 &&
+          (decoration.border! as Border).bottom.width == 0;
+    });
+
+    testWidgets('the hairlines span the card while the content keeps the '
+        'reading measure', (tester) async {
+      await pumpSubject(tester, subject(width: 1400, sets: [proposals]));
+
+      final panel = tester.getRect(find.byType(ProjectRecommendationsPanel));
+      expect(bandFrames(), findsNWidgets(2));
+      for (final frame in bandFrames().evaluate()) {
+        final rect = tester.getRect(find.byWidget(frame.widget));
+        expect(rect.left, panel.left);
+        expect(rect.right, panel.right);
+      }
+      final addAll = tester.getRect(find.text('Add all as tasks'));
+      expect(
+        addAll.right,
+        lessThan(panel.left + TldrBody.maxReadingWidth + 40),
+        reason: 'The header actions end at the reading measure, not the card.',
+      );
+    });
+
+    testWidgets('the bulk actions share the heading line beside the count', (
+      tester,
+    ) async {
+      await pumpSubject(tester, subject(width: 1000));
+
+      final heading = tester.getRect(find.text('Up next'));
+      final addAll = tester.getRect(find.text('Add all as tasks'));
+      final dismissAll = tester.getRect(find.text('Dismiss all'));
+      expect(addAll.center.dy, closeTo(heading.center.dy, 12));
+      expect(dismissAll.center.dy, closeTo(heading.center.dy, 12));
+      expect(
+        addAll.top,
+        lessThan(tester.getRect(find.text('Confirm the escort')).top),
+        reason: 'Above the rows they act on, not under the last one.',
+      );
+    });
+
+    testWidgets('a single open step offers no bulk actions', (tester) async {
+      await pumpSubject(tester, subject(items: steps.sublist(0, 1)));
+
+      expect(find.text('Add all as tasks'), findsNothing);
+      expect(find.text('Dismiss all'), findsNothing);
+    });
+
+    testWidgets('the rows are one list with a hairline between each', (
+      tester,
+    ) async {
+      await pumpSubject(
+        tester,
+        subject(width: 1000, items: steps.sublist(0, 3), sets: [proposals]),
+      );
+
+      // Three steps, one proposal: two dividers in the first list, none in
+      // the second.
+      expect(find.byType(Divider), findsNWidgets(2));
+      final first = tester.getRect(find.text('Confirm the escort'));
+      final second = tester.getRect(find.text('Split the first wave'));
+      final divider = tester.getRect(find.byType(Divider).first);
+      expect(divider.top, greaterThan(first.bottom));
+      expect(divider.bottom, lessThan(second.top));
+    });
+
+    testWidgets('a phone says the steps can be swiped', (tester) async {
+      await pumpSubject(tester, subject());
+
+      expect(
+        find.text('Swipe a step right to add it, left to dismiss it.'),
+        findsOneWidget,
+      );
+    });
+
+    for (final (label, width, enabled) in [
+      ('a wide card', 1000.0, true),
+      ('a disabled panel', 390.0, false),
+    ]) {
+      testWidgets('$label offers no swipe hint', (tester) async {
+        await pumpSubject(tester, subject(width: width, enabled: enabled));
+
+        expect(find.text('Confirm the escort'), findsOneWidget);
+        expect(
+          find.text('Swipe a step right to add it, left to dismiss it.'),
+          findsNothing,
+        );
+      });
+    }
+  });
 }

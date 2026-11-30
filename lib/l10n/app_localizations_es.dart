@@ -13303,6 +13303,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Desliza un paso a la derecha para añadirlo y a la izquierda para descartarlo.';
+
+  @override
   String get projectNoProjects => 'Aún no hay proyectos';
 
   @override
@@ -13324,7 +13328,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo cambiar el proyecto de la tarea. Comprueba la categoría y la privacidad e inténtalo de nuevo.';
 
   @override
-  String get projectRecommendationsTitle => 'Siguientes pasos recomendados';
+  String get projectRecommendationsTitle => 'A continuación';
 
   @override
   String get projectRecommendationUpdateError =>

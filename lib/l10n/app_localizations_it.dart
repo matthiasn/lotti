@@ -13291,6 +13291,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Scorri un passo a destra per aggiungerlo, a sinistra per ignorarlo.';
+
+  @override
   String get projectNoProjects => 'Nessun progetto ancora';
 
   @override
@@ -13312,7 +13316,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile modificare il progetto dell\'attività. Controlla categoria e privacy e riprova.';
 
   @override
-  String get projectRecommendationsTitle => 'Prossimi passi consigliati';
+  String get projectRecommendationsTitle => 'Prossimi passi';
 
   @override
   String get projectRecommendationUpdateError =>

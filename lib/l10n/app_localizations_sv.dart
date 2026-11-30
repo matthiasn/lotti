@@ -13150,6 +13150,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Svep ett steg åt höger för att lägga till det, åt vänster för att avfärda det.';
+
+  @override
   String get projectNoProjects => 'Inga projekt än';
 
   @override
@@ -13171,7 +13175,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att ändra uppgiftens projekt. Kontrollera kategori och sekretess och försök igen.';
 
   @override
-  String get projectRecommendationsTitle => 'Rekommenderade nästa steg';
+  String get projectRecommendationsTitle => 'Härnäst';
 
   @override
   String get projectRecommendationUpdateError =>

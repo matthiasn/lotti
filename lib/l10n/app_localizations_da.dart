@@ -13124,6 +13124,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Swipe et skridt til højre for at tilføje det, til venstre for at afvise det.';
+
+  @override
   String get projectNoProjects => 'Ingen projekter endnu';
 
   @override
@@ -13145,7 +13149,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Opgavens projekt kunne ikke ændres. Kontrollér kategori og privatliv, og prøv igen.';
 
   @override
-  String get projectRecommendationsTitle => 'Anbefalede næste skridt';
+  String get projectRecommendationsTitle => 'Næste';
 
   @override
   String get projectRecommendationUpdateError =>

@@ -13157,6 +13157,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Veeg een stap naar rechts om hem toe te voegen, naar links om hem te negeren.';
+
+  @override
   String get projectNoProjects => 'Nog geen projecten';
 
   @override
@@ -13178,7 +13182,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het project van de taak kon niet worden gewijzigd. Controleer de categorie en privacy en probeer het opnieuw.';
 
   @override
-  String get projectRecommendationsTitle => 'Aanbevolen volgende stappen';
+  String get projectRecommendationsTitle => 'Hierna';
 
   @override
   String get projectRecommendationUpdateError =>

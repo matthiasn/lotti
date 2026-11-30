@@ -5019,13 +5019,14 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Desliza un paso a la derecha para añadirlo y a la izquierda para descartarlo.",
   "projectNoProjects": "Aún no hay proyectos",
   "projectNotFound": "Proyecto no encontrado",
   "projectPickerLabel": "Proyecto",
   "projectPickerOpenProject": "Abrir {project}",
   "projectPickerUnassigned": "Sin proyecto",
   "projectPickerUpdateFailed": "No se pudo cambiar el proyecto de la tarea. Comprueba la categoría y la privacidad e inténtalo de nuevo.",
-  "projectRecommendationsTitle": "Siguientes pasos recomendados",
+  "projectRecommendationsTitle": "A continuación",
   "projectRecommendationUpdateError": "No se pudo actualizar la recomendación. Inténtalo de nuevo.",
   "projectsClearFilters": "Borrar filtros",
   "projectsEmptyBody": "Crea un proyecto para reunir tareas relacionadas, progreso e información del agente.",

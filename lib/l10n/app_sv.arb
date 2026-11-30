@@ -5580,13 +5580,14 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Svep ett steg åt höger för att lägga till det, åt vänster för att avfärda det.",
   "projectNoProjects": "Inga projekt än",
   "projectNotFound": "Projekt ej hittat",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "Öppna {project}",
   "projectPickerUnassigned": "Inget projekt",
   "projectPickerUpdateFailed": "Det gick inte att ändra uppgiftens projekt. Kontrollera kategori och sekretess och försök igen.",
-  "projectRecommendationsTitle": "Rekommenderade nästa steg",
+  "projectRecommendationsTitle": "Härnäst",
   "projectRecommendationUpdateError": "Kunde inte uppdatera rekommendationen. Försök igen, tack.",
   "projectsClearFilters": "Rensa filter",
   "projectsEmptyBody": "Skapa ett projekt för att samla relaterade uppgifter, framsteg och agentinsikter.",

@@ -415,7 +415,6 @@ class _ProjectRecommendationsPanelState
     final proposals = _proposalRows(sets);
     if (snapshot == null && proposals.isEmpty) return const SizedBox.shrink();
 
-    final tokens = context.designTokens;
     final messages = context.messages;
     final now = ref.watch(projectDetailNowProvider)();
     // Counted from the rows' effective state, so a step added or dismissed a
@@ -431,61 +430,82 @@ class _ProjectRecommendationsPanelState
               )
               .toList();
 
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: TldrBody.maxReadingWidth),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (snapshot != null)
-              _Band(
-                icon: LottiIcons.tip,
-                title: messages.projectRecommendationsTitle,
-                count: openSteps.length,
-                child: _stepsBody(context, snapshot, now, openSteps),
-              ),
-            if (proposals.isNotEmpty)
-              _Band(
-                icon: LottiIcons.factCheck,
-                title: messages.changeSetCardTitle,
-                count: proposals
-                    .where(
-                      (row) =>
-                          row.$1.items[row.$2].status ==
-                          ChangeItemStatus.pending,
-                    )
-                    .length,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final (set, index) in proposals)
-                      Padding(
-                        key: ValueKey('proposal-${_proposalKey(set, index)}'),
-                        padding: EdgeInsets.only(bottom: tokens.spacing.step2),
-                        child: ProjectProposalRow(
-                          changeSet: set,
-                          itemIndex: index,
-                          busy: _busyProposals.contains(
-                            _proposalKey(set, index),
-                          ),
-                          enabled: widget.enabled && !_bulkBusy,
-                          onConfirm: () =>
-                              _decideProposal(set, index, confirm: true),
-                          onReject: () =>
-                              _decideProposal(set, index, confirm: false),
-                          canUndo: _canUndoProposal(set, index),
-                          onUndo: () => _undoProposal(set, index),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-          ],
+    // The bands span the card so their hairlines meet its edges; each band
+    // caps only its own content at the reading measure.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (snapshot != null)
+          _Band(
+            icon: LottiIcons.tip,
+            title: messages.projectRecommendationsTitle,
+            count: openSteps.length,
+            // Beside the count they act on, not under the last row.
+            actions: openSteps.length > 1 ? _bulkActions(openSteps) : null,
+            child: _stepsBody(context, snapshot, now, openSteps),
+          ),
+        if (proposals.isNotEmpty)
+          _Band(
+            icon: LottiIcons.factCheck,
+            title: messages.changeSetCardTitle,
+            count: proposals
+                .where(
+                  (row) =>
+                      row.$1.items[row.$2].status == ChangeItemStatus.pending,
+                )
+                .length,
+            child: _RowList(
+              children: [
+                for (final (set, index) in proposals)
+                  ProjectProposalRow(
+                    key: ValueKey('proposal-${_proposalKey(set, index)}'),
+                    changeSet: set,
+                    itemIndex: index,
+                    busy: _busyProposals.contains(_proposalKey(set, index)),
+                    enabled: widget.enabled && !_bulkBusy,
+                    onConfirm: () => _decideProposal(set, index, confirm: true),
+                    onReject: () => _decideProposal(set, index, confirm: false),
+                    canUndo: _canUndoProposal(set, index),
+                    onUndo: () => _undoProposal(set, index),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Dismiss all and Add all as tasks, for the band's header.
+  Widget _bulkActions(List<ProjectRecommendationEntity> pending) {
+    final messages = context.messages;
+    final tokens = context.designTokens;
+    final active = widget.enabled && !_bulkBusy;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: tokens.spacing.step3,
+      runSpacing: tokens.spacing.step2,
+      children: [
+        IntrinsicWidth(
+          child: DesignSystemInlineAction(
+            onTap: active ? () => unawaited(_runBulk(pending, _dismiss)) : null,
+            semanticsLabel: messages.projectNextStepsDismissAll,
+            label: messages.projectNextStepsDismissAll,
+            leadingIcon: LottiIcons.close,
+          ),
         ),
-      ),
+        DesignSystemButton(
+          label: messages.projectNextStepsAddAll,
+          leadingIcon: LottiIcons.add,
+          variant: DesignSystemButtonVariant.outlined,
+          size: DesignSystemButtonSize.dense,
+          tapTargetSize: MaterialTapTargetSize.padded,
+          isLoading: _bulkBusy,
+          onPressed: active
+              ? () => unawaited(_runBulk(pending, _addTask))
+              : null,
+        ),
+      ],
     );
   }
 
@@ -584,34 +604,46 @@ class _ProjectRecommendationsPanelState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final step in visible)
-          Padding(
-            key: ValueKey('step-${step.id}'),
-            padding: EdgeInsets.only(bottom: tokens.spacing.step2),
-            child: Builder(
-              builder: (context) {
-                final state = _rowState(step);
-                final taskId = step.createdTaskId ?? _createdTasks[step.id];
-                final openTask = widget.onOpenTask;
-                final failure = _failures[step.id];
-                return ProjectNextStepRow(
-                  step: step,
-                  state: state,
-                  enabled: widget.enabled && !_bulkBusy,
-                  canUndo: _canUndo(step, state),
-                  failureMessage: failure?.message,
-                  onAddTask: failure?.retryable == false
-                      ? null
-                      : () => unawaited(_addTask(step)),
-                  onDismiss: () => unawaited(_dismiss(step)),
-                  onUndo: () => unawaited(_undo(step)),
-                  onOpenTask: taskId == null || openTask == null
-                      ? null
-                      : () => openTask(taskId),
-                );
-              },
+        _RowList(
+          children: [
+            for (final step in visible)
+              Builder(
+                key: ValueKey('step-${step.id}'),
+                builder: (context) {
+                  final state = _rowState(step);
+                  final taskId = step.createdTaskId ?? _createdTasks[step.id];
+                  final openTask = widget.onOpenTask;
+                  final failure = _failures[step.id];
+                  return ProjectNextStepRow(
+                    step: step,
+                    state: state,
+                    enabled: widget.enabled && !_bulkBusy,
+                    canUndo: _canUndo(step, state),
+                    failureMessage: failure?.message,
+                    onAddTask: failure?.retryable == false
+                        ? null
+                        : () => unawaited(_addTask(step)),
+                    onDismiss: () => unawaited(_dismiss(step)),
+                    onUndo: () => unawaited(_undo(step)),
+                    onOpenTask: taskId == null || openTask == null
+                        ? null
+                        : () => openTask(taskId),
+                  );
+                },
+              ),
+          ],
+        ),
+        // On a phone the swipe is the quick way to decide, and nothing else
+        // on screen says it is there.
+        if (phone && widget.enabled && pending.isNotEmpty) ...[
+          SizedBox(height: tokens.spacing.step2),
+          Text(
+            messages.projectNextStepsSwipeHint,
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: tokens.colors.aiCard.metaText,
             ),
           ),
+        ],
         if (visible.length < listed.length)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -662,51 +694,21 @@ class _ProjectRecommendationsPanelState
               outcomeOf: _outcome,
             ),
         ],
-        if (pending.length > 1) ...[
-          SizedBox(height: tokens.spacing.step2),
-          Wrap(
-            alignment: WrapAlignment.end,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: tokens.spacing.step3,
-            runSpacing: tokens.spacing.step2,
-            children: [
-              IntrinsicWidth(
-                child: DesignSystemInlineAction(
-                  onTap: widget.enabled && !_bulkBusy
-                      ? () => unawaited(_runBulk(pending, _dismiss))
-                      : null,
-                  semanticsLabel: messages.projectNextStepsDismissAll,
-                  label: messages.projectNextStepsDismissAll,
-                  leadingIcon: LottiIcons.close,
-                ),
-              ),
-              DesignSystemButton(
-                label: messages.projectNextStepsAddAll,
-                leadingIcon: LottiIcons.add,
-                variant: DesignSystemButtonVariant.outlined,
-                size: DesignSystemButtonSize.dense,
-                tapTargetSize: MaterialTapTargetSize.padded,
-                isLoading: _bulkBusy,
-                onPressed: widget.enabled && !_bulkBusy
-                    ? () => unawaited(_runBulk(pending, _addTask))
-                    : null,
-              ),
-            ],
-          ),
-        ],
       ],
     );
   }
 }
 
-/// One titled band inside the AI card: a hairline above, the heading with
-/// its pending count, then the band's rows.
+/// One titled band inside the AI card: a hairline above that spans the
+/// card, the heading with its pending count and the band's own actions, then
+/// the band's rows — the content capped at the reading measure.
 class _Band extends StatelessWidget {
   const _Band({
     required this.icon,
     required this.title,
     required this.count,
     required this.child,
+    this.actions,
   });
 
   final IconData icon;
@@ -714,10 +716,39 @@ class _Band extends StatelessWidget {
   final int count;
   final Widget child;
 
+  /// Controls that act on the whole band, at the header's trailing end.
+  final Widget? actions;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final ai = tokens.colors.aiCard;
+    final heading = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: IconSizes.s, color: ai.titleText),
+        SizedBox(width: tokens.spacing.step3),
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+              color: ai.titleText,
+            ),
+          ),
+        ),
+        if (count > 0) ...[
+          SizedBox(width: tokens.spacing.step3),
+          Text(
+            context.messages.changeSetPendingCount(count),
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: ai.metaText,
+            ),
+          ),
+        ],
+      ],
+    );
     return Container(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: ai.borderSoft)),
@@ -728,38 +759,65 @@ class _Band extends StatelessWidget {
         tokens.spacing.cardPadding,
         tokens.spacing.step4,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: TldrBody.maxReadingWidth,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: IconSizes.s, color: ai.titleText),
-              SizedBox(width: tokens.spacing.step3),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-                    color: ai.titleText,
-                  ),
-                ),
+              // The actions follow the heading on its line while they fit,
+              // and drop under it on a narrow card.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: tokens.spacing.step3,
+                runSpacing: tokens.spacing.step2,
+                children: [heading, ?actions],
               ),
-              if (count > 0) ...[
-                SizedBox(width: tokens.spacing.step3),
-                Text(
-                  context.messages.changeSetPendingCount(count),
-                  style: tokens.typography.styles.others.caption.copyWith(
-                    color: ai.metaText,
-                  ),
-                ),
-              ],
+              SizedBox(height: tokens.spacing.step3),
+              child,
             ],
           ),
-          SizedBox(height: tokens.spacing.step3),
-          child,
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A band's rows as one list: a single rounded frame with hairlines between
+/// the rows, instead of a stack of separately framed cards.
+class _RowList extends StatelessWidget {
+  const _RowList({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final ai = tokens.colors.aiCard;
+    final radius = BorderRadius.circular(tokens.radii.s);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: ai.rowBorder),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (index, child) in children.indexed) ...[
+              if (index > 0)
+                Divider(height: 1, thickness: 1, color: ai.rowBorder),
+              child,
+            ],
+          ],
+        ),
       ),
     );
   }

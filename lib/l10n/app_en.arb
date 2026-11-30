@@ -8695,6 +8695,7 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Swipe a step right to add it, left to dismiss it.",
   "projectNoProjects": "No projects yet",
   "projectNotFound": "Project not found",
   "projectPickerLabel": "Project",
@@ -8711,7 +8712,7 @@
   "@projectPickerUpdateFailed": {
     "description": "Error shown when a task-project assignment is rejected after the picker was opened."
   },
-  "projectRecommendationsTitle": "Recommended next steps",
+  "projectRecommendationsTitle": "Up next",
   "projectRecommendationUpdateError": "Couldn't update the recommendation. Please try again.",
   "projectsClearFilters": "Clear filters",
   "projectsEmptyBody": "Create a project to bring related tasks, progress, and agent insight together.",

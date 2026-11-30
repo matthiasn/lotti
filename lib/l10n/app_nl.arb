@@ -5579,13 +5579,14 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Veeg een stap naar rechts om hem toe te voegen, naar links om hem te negeren.",
   "projectNoProjects": "Nog geen projecten",
   "projectNotFound": "Project niet gevonden",
   "projectPickerLabel": "Project",
   "projectPickerOpenProject": "{project} openen",
   "projectPickerUnassigned": "Geen project",
   "projectPickerUpdateFailed": "Het project van de taak kon niet worden gewijzigd. Controleer de categorie en privacy en probeer het opnieuw.",
-  "projectRecommendationsTitle": "Aanbevolen volgende stappen",
+  "projectRecommendationsTitle": "Hierna",
   "projectRecommendationUpdateError": "Ik kon de aanbeveling niet bijwerken.",
   "projectsClearFilters": "Filters wissen",
   "projectsEmptyBody": "Maak een project om samenhangende taken, voortgang en agentinzichten te bundelen.",

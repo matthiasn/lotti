@@ -60,12 +60,9 @@ class ProjectProposalRow extends StatelessWidget {
         localizedChangeSummary(context.messages, item.toolName, item.args) ??
         item.humanSummary;
 
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-        color: decided ? ai.subtleWash : ai.row,
-        borderRadius: BorderRadius.circular(tokens.radii.s),
-        border: Border.all(color: ai.rowBorder),
-      ),
+    // Frameless: the band groups its rows in one list.
+    final card = ColoredBox(
+      color: decided ? ai.subtleWash : ai.row,
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: tokens.spacing.step4,
@@ -114,7 +111,7 @@ class ProjectProposalRow extends StatelessWidget {
     final swipeable = enabled && !decided && !busy;
     return DesignSystemSwipeActions(
       swipeKey: ValueKey('project-proposal-swipe-${changeSet.id}:$itemIndex'),
-      borderRadius: BorderRadius.circular(tokens.radii.s),
+      borderRadius: BorderRadius.zero,
       startToEnd: swipeable
           ? DesignSystemSwipeAction(
               color: ai.accentSoft,

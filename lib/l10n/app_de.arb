@@ -5019,13 +5019,14 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Wische einen Schritt nach rechts, um ihn hinzuzufügen, nach links, um ihn zu übergehen.",
   "projectNoProjects": "Noch keine Projekte",
   "projectNotFound": "Projekt nicht gefunden",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "{project} öffnen",
   "projectPickerUnassigned": "Kein Projekt",
   "projectPickerUpdateFailed": "Das Projekt der Aufgabe konnte nicht geändert werden. Prüfe Kategorie und Datenschutz und versuche es erneut.",
-  "projectRecommendationsTitle": "Empfohlene nächste Schritte",
+  "projectRecommendationsTitle": "Als Nächstes",
   "projectRecommendationUpdateError": "Die Empfehlung konnte nicht aktualisiert werden. Bitte versuche es erneut.",
   "projectsClearFilters": "Filter löschen",
   "projectsEmptyBody": "Erstelle ein Projekt, um zusammengehörige Aufgaben, Fortschritt und Agenten-Einblicke zu bündeln.",

@@ -17,10 +17,13 @@ import 'package:material_ui/material_ui.dart';
 /// is dismissed and is shown — and undone — from the band's history instead.
 enum ProjectNextStepRowState { pending, busy, added, done, failed }
 
-/// One recommended next step inside the project AI card.
+/// One recommended next step inside the project AI card's "Up next" list.
 ///
-/// The title, rationale and priority stay put whatever happens to the step;
-/// only the action strip changes. A pending step offers one labelled primary
+/// The priority leads as a glyph, so the list ranks at a glance without a
+/// line of its own, and the rationale is kept to a line (two on a phone).
+/// The row draws no frame of its own: the band groups its rows in one list
+/// with hairlines between them. The title, rationale and priority stay put
+/// whatever happens to the step; only the action strip changes. A pending step offers one labelled primary
 /// (**Add task**) and one labelled secondary (**Dismiss**), never a bare
 /// glyph. A step that produced something keeps its place with a quiet tag —
 /// *Added* with a link to the task, or *Done* — and, while the decision is
@@ -84,41 +87,45 @@ class ProjectNextStepRow extends StatelessWidget {
     final rationale = step.rationale?.trim() ?? '';
     final priority = parseTaskPriority(step.priority);
 
-    final text = Column(
+    Widget text({required bool wide}) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          step.title,
-          style: tokens.typography.styles.body.bodyMedium.copyWith(
-            color: ai.titleText,
-          ),
-        ),
-        if (rationale.isNotEmpty) ...[
-          SizedBox(height: tokens.spacing.step1),
-          Text(
-            rationale,
-            style: tokens.typography.styles.body.bodySmall.copyWith(
-              color: ai.metaText,
+        if (priority != null) ...[
+          Padding(
+            // Centred on the title's first line.
+            padding: EdgeInsets.only(top: tokens.spacing.step1),
+            child: Semantics(
+              label: priority.localizedLabel(context),
+              child: TaskShowcasePriorityGlyph(priority: priority),
             ),
           ),
+          SizedBox(width: tokens.spacing.step3),
         ],
-        if (priority != null) ...[
-          SizedBox(height: tokens.spacing.step2),
-          Row(
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              TaskShowcasePriorityGlyph(priority: priority, size: IconSizes.xs),
-              SizedBox(width: tokens.spacing.step2),
               Text(
-                priority.localizedLabel(context),
-                style: tokens.typography.styles.others.caption.copyWith(
-                  color: ai.metaText,
+                step.title,
+                style: tokens.typography.styles.body.bodyMedium.copyWith(
+                  color: ai.titleText,
                 ),
               ),
+              if (rationale.isNotEmpty) ...[
+                SizedBox(height: tokens.spacing.step1),
+                Text(
+                  rationale,
+                  maxLines: wide ? 1 : 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.styles.body.bodySmall.copyWith(
+                    color: ai.metaText,
+                  ),
+                ),
+              ],
             ],
           ),
-        ],
+        ),
       ],
     );
     final actions = _ActionStrip(row: this);
@@ -129,12 +136,8 @@ class ProjectNextStepRow extends StatelessWidget {
           )
         : null;
 
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-        color: _decided ? ai.subtleWash : ai.row,
-        borderRadius: BorderRadius.circular(tokens.radii.s),
-        border: Border.all(color: ai.rowBorder),
-      ),
+    final card = ColoredBox(
+      color: _decided ? ai.subtleWash : ai.row,
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: tokens.spacing.step4,
@@ -150,13 +153,13 @@ class ProjectNextStepRow extends StatelessWidget {
                 if (wide)
                   Row(
                     children: [
-                      Expanded(child: text),
+                      Expanded(child: text(wide: true)),
                       SizedBox(width: tokens.spacing.step4),
                       actions,
                     ],
                   )
                 else ...[
-                  text,
+                  text(wide: false),
                   SizedBox(height: tokens.spacing.step2),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -181,7 +184,8 @@ class ProjectNextStepRow extends StatelessWidget {
     final messages = context.messages;
     return DesignSystemSwipeActions(
       swipeKey: ValueKey('project-next-step-swipe-${step.id}'),
-      borderRadius: BorderRadius.circular(tokens.radii.s),
+      // The band's list clips the corners; a row is a flat slice of it.
+      borderRadius: BorderRadius.zero,
       startToEnd: !swipeable || onAddTask == null
           ? null
           : DesignSystemSwipeAction(

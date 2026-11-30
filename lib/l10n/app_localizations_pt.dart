@@ -13265,6 +13265,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Desliza um passo para a direita para o adicionar e para a esquerda para o descartar.';
+
+  @override
   String get projectNoProjects => 'Ainda não há projetos';
 
   @override
@@ -13286,7 +13290,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível alterar o projeto da tarefa. Verifica a categoria e a privacidade e tenta novamente.';
 
   @override
-  String get projectRecommendationsTitle => 'Próximas etapas recomendadas';
+  String get projectRecommendationsTitle => 'A seguir';
 
   @override
   String get projectRecommendationUpdateError =>

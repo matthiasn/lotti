@@ -13380,6 +13380,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Glisați un pas spre dreapta pentru a-l adăuga, spre stânga pentru a-l respinge.';
+
+  @override
   String get projectNoProjects => 'Niciun proiect încă';
 
   @override
@@ -13401,7 +13405,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Proiectul sarcinii nu a putut fi schimbat. Verificați categoria și confidențialitatea, apoi încercați din nou.';
 
   @override
-  String get projectRecommendationsTitle => 'Pași următori recomandați';
+  String get projectRecommendationsTitle => 'Urmează';
 
   @override
   String get projectRecommendationUpdateError =>

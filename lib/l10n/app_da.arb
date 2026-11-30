@@ -5580,13 +5580,14 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Swipe et skridt til højre for at tilføje det, til venstre for at afvise det.",
   "projectNoProjects": "Ingen projekter endnu",
   "projectNotFound": "Projekt ikke fundet",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "Åbn {project}",
   "projectPickerUnassigned": "Intet projekt",
   "projectPickerUpdateFailed": "Opgavens projekt kunne ikke ændres. Kontrollér kategori og privatliv, og prøv igen.",
-  "projectRecommendationsTitle": "Anbefalede næste skridt",
+  "projectRecommendationsTitle": "Næste",
   "projectRecommendationUpdateError": "Kunne ikke opdatere anbefalingen. Prøv venligst igen.",
   "projectsClearFilters": "Ryd filtre",
   "projectsEmptyBody": "Opret et projekt for at samle relaterede opgaver, fremskridt og agentindsigt.",

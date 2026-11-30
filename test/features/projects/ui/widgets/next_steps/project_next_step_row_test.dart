@@ -16,6 +16,11 @@ void main() {
     rationale: rationale,
   );
 
+  /// The priority glyph, found by the label it announces.
+  Finder priorityGlyph(String label) => find.byWidgetPredicate(
+    (widget) => widget is Semantics && widget.properties.label == label,
+  );
+
   Widget subject(
     ProjectNextStepRow row, {
     double width = 340,
@@ -45,7 +50,8 @@ void main() {
 
     expect(find.text(title), findsOneWidget);
     expect(find.text(rationale), findsOneWidget);
-    expect(find.text('High'), findsOneWidget);
+    expect(priorityGlyph('High'), findsOneWidget);
+    expect(find.text('High'), findsNothing, reason: 'No priority line.');
     await tester.tap(find.text('Add task'));
     await tester.tap(find.text('Dismiss'));
     expect(added, 1);
@@ -322,7 +328,7 @@ void main() {
       ),
     );
     expect(
-      find.text('Medium'),
+      priorityGlyph('Medium'),
       findsOneWidget,
       reason: 'A step without a priority creates a medium task.',
     );
@@ -340,9 +346,51 @@ void main() {
       ),
     );
     for (final label in ['Urgent', 'High', 'Medium', 'Low']) {
-      expect(find.text(label), findsNothing);
+      expect(priorityGlyph(label), findsNothing);
     }
   });
+
+  testWidgets('the priority glyph leads the title', (tester) async {
+    await tester.pumpWidget(
+      subject(
+        ProjectNextStepRow(
+          step: makeTestProjectRecommendation(
+            id: 'urgent',
+            title: title,
+            priority: 'CRITICAL',
+          ),
+          state: ProjectNextStepRowState.pending,
+        ),
+      ),
+    );
+
+    final glyph = tester.getRect(priorityGlyph('Urgent'));
+    final titleRect = tester.getRect(find.text(title));
+    expect(glyph.right, lessThan(titleRect.left));
+    expect(glyph.top, lessThan(titleRect.bottom));
+  });
+
+  for (final (width, lines) in [(900.0, 1), (340.0, 2)]) {
+    testWidgets('the rationale keeps to $lines line(s) at $width', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        subject(
+          ProjectNextStepRow(
+            step: step,
+            state: ProjectNextStepRowState.pending,
+            onAddTask: () {},
+            onDismiss: () {},
+          ),
+          width: width,
+        ),
+      );
+
+      final text = tester.widget<Text>(find.text(rationale));
+      expect(text.maxLines, lines);
+      expect(text.overflow, TextOverflow.ellipsis);
+    });
+  }
 
   testWidgets('the action strip sits beside the text only when wide', (
     tester,

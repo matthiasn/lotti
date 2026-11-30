@@ -21943,6 +21943,12 @@ abstract class AppLocalizations {
   /// **'Show {count} more'**
   String projectNextStepsShowMore(int count);
 
+  /// No description provided for @projectNextStepsSwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a step right to add it, left to dismiss it.'**
+  String get projectNextStepsSwipeHint;
+
   /// No description provided for @projectNoProjects.
   ///
   /// In en, this message translates to:
@@ -21982,7 +21988,7 @@ abstract class AppLocalizations {
   /// No description provided for @projectRecommendationsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Recommended next steps'**
+  /// **'Up next'**
   String get projectRecommendationsTitle;
 
   /// No description provided for @projectRecommendationUpdateError.

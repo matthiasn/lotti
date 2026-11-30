@@ -5580,13 +5580,14 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Scorri un passo a destra per aggiungerlo, a sinistra per ignorarlo.",
   "projectNoProjects": "Nessun progetto ancora",
   "projectNotFound": "Progetto non trovato",
   "projectPickerLabel": "Progetto",
   "projectPickerOpenProject": "Apri {project}",
   "projectPickerUnassigned": "Nessun progetto",
   "projectPickerUpdateFailed": "Impossibile modificare il progetto dell'attività. Controlla categoria e privacy e riprova.",
-  "projectRecommendationsTitle": "Prossimi passi consigliati",
+  "projectRecommendationsTitle": "Prossimi passi",
   "projectRecommendationUpdateError": "Non ho potuto aggiornare la raccomandazione, si prega di riprovare.",
   "projectsClearFilters": "Cancella filtri",
   "projectsEmptyBody": "Crea un progetto per riunire attività correlate, avanzamento e analisi dell’agente.",

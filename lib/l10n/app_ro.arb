@@ -5019,13 +5019,14 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Glisați un pas spre dreapta pentru a-l adăuga, spre stânga pentru a-l respinge.",
   "projectNoProjects": "Niciun proiect încă",
   "projectNotFound": "Proiectul nu a fost găsit",
   "projectPickerLabel": "Proiect",
   "projectPickerOpenProject": "Deschideți {project}",
   "projectPickerUnassigned": "Fără proiect",
   "projectPickerUpdateFailed": "Proiectul sarcinii nu a putut fi schimbat. Verificați categoria și confidențialitatea, apoi încercați din nou.",
-  "projectRecommendationsTitle": "Pași următori recomandați",
+  "projectRecommendationsTitle": "Urmează",
   "projectRecommendationUpdateError": "Recomandarea nu a putut fi actualizată. Vă rugăm să încercați din nou.",
   "projectsClearFilters": "Ștergeți filtrele",
   "projectsEmptyBody": "Creați un proiect pentru a reuni sarcinile asociate, progresul și informațiile agentului.",
