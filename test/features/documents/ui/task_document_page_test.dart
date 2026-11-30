@@ -17,6 +17,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_ic
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
+import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
@@ -32,10 +33,16 @@ import 'package:mocktail/mocktail.dart';
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_utils/screenshot_harness.dart';
 import '../../../widget_test_utils.dart';
 
 void main() {
-  setUpAll(registerAllFallbackValues);
+  setUpAll(() async {
+    registerAllFallbackValues();
+    // The bar and the notice are asserted by width, so the fonts are the
+    // ones that ship — whichever test file ran before this one.
+    await loadAppFonts();
+  });
 
   const key = (taskId: 'task-1', documentId: 'doc-brief');
   late MockTaskDocumentRepository repository;
@@ -99,6 +106,7 @@ void main() {
     bool pushed = false,
     double? width,
     double? paneWidth,
+    MarkdownBlockDiffStats? reviewStats,
   }) async {
     if (width != null) {
       tester.view
@@ -150,6 +158,21 @@ void main() {
                 (ref) async => [version],
               ),
               queryChatEnabledProvider.overrideWithValue(chat),
+              // The agent's version as a review that changed this much,
+              // whatever its two texts would add up to.
+              if (reviewStats != null)
+                documentReviewSnapshotProvider((
+                  taskId: key.taskId,
+                  documentId: key.documentId,
+                  versionId: version.id,
+                )).overrideWith(
+                  (ref) async => DocumentReviewSnapshot(
+                    version: version,
+                    baseVersion: first,
+                    pairs: const [],
+                    stats: reviewStats,
+                  ),
+                ),
             ],
           ),
         );
@@ -709,11 +732,19 @@ void main() {
       );
     });
 
-    testWidgets('in a pane too narrow for the counts and the button side '
-        'by side, the button drops under the counts instead of overflowing', (
-      tester,
-    ) async {
-      await pump(tester, width: 1400, paneWidth: 300);
+    testWidgets('a version that changed a great deal, in a pane too narrow '
+        'for its counts and the button side by side: the button drops under '
+        'the counts instead of overflowing', (tester) async {
+      await pump(
+        tester,
+        width: 1400,
+        paneWidth: 300,
+        reviewStats: const MarkdownBlockDiffStats(
+          added: 128,
+          removed: 64,
+          rewritten: 256,
+        ),
+      );
       await tester.pump();
 
       expect(tester.takeException(), isNull);
