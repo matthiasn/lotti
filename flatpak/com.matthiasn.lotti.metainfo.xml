@@ -40,6 +40,14 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.117" date="2026-11-30">
+      <description>
+        <p>Added: a person's agent can look back past the last ten check-ins. Ask it about something from months ago and it now searches every check-in, note, voice note and photo you have kept about that person, by words or by period, and it can propose a task from an old promise it finds.</p>
+        <p>Changed: a person's page records in its own bar, as tasks, events, projects and goals do. The bar at the bottom carries the round microphone and "+". The microphone records right there: it turns into a red Stop beside the level and the running time, with no sheet over the page. Once you stop, "Speak about" opens on the recording to sort its words for your review, as before.</p>
+        <p>Changed: a person's timeline is grouped into cards. Upcoming, Today, This week and each month are a card of their own, as a goal's check-in days are.</p>
+        <p>Changed: a person's agent keeps what it learned about them for longer than six months. Its private notes used to be deleted after 180 days. They are now condensed month by month, checked against your check-ins from that month, and a note is only removed once it is part of such a summary - so a correction you made long ago, like a name a recording keeps getting wrong, stays with the agent.</p>
+      </description>
+    </release>
     <release version="1.1.116" date="2026-11-30">
       <description>
         <p>Changed: a goal's page records check-ins in its own bar, as tasks, events and projects do. The bar at the bottom of a goal now carries the round microphone, a pencil for a written check-in and "+" for logging or reflecting on today. The microphone records right there: it turns into a red Stop beside the level, the running time and pause, with no sheet over the page. The goal's check-in history has the same bar.</p>

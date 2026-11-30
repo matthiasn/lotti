@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.117]
+
+### Added
+
+- **A person's agent can look back past the last ten check-ins.** Ask it about
+  something from months ago and it now searches every check-in, note, voice
+  note and photo you have kept about that person, by words or by period, and
+  it can propose a task from an old promise it finds.
+
+### Changed
+
+- **A person's page records in its own bar, as tasks, events, projects and
+  goals do.** The bar at the bottom carries the round microphone and **+**.
+  The microphone records right there: it turns into a red Stop beside the level
+  and the running time, with no sheet over the page. Once you stop, *Speak
+  about* opens on the recording to sort its words for your review, as before.
+- **A person's timeline is grouped into cards.** Upcoming, Today, This week and
+  each month are a card of their own, as a goal's check-in days are.
+- **A person's agent keeps what it learned about them for longer than six
+  months.** Its private notes used to be deleted after 180 days. They are now
+  condensed month by month, checked against your check-ins from that month,
+  and a note is only removed once it is part of such a summary — so a
+  correction you made long ago, like a name a recording keeps getting wrong,
+  stays with the agent.
+
 ## [1.1.116]
 
 ### Changed
