@@ -1,5 +1,6 @@
 // ignore_for_file: unnecessary_lambdas, avoid_redundant_argument_values
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
@@ -39,6 +40,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../agents/agent_test_device.dart';
 import '../../agents/test_utils.dart';
 import '../../ai_consumption/test_utils.dart';
 import 'sync_head_conformance.dart';
@@ -6229,6 +6231,7 @@ void main() {
     late SyncSequenceLogService sequence;
     late BackfillResponseHandler realHandler;
     late List<SyncMessage> sent;
+    late StreamController<SyncMessage> sentSignal;
     late MockVectorClockService vc;
 
     setUp(() {
@@ -6281,15 +6284,21 @@ void main() {
         loggingService: log,
       );
       sent = [];
+      sentSignal = StreamController<SyncMessage>.broadcast(sync: true);
+      addTearDown(sentSignal.close);
+      void record(Invocation invocation) {
+        final message = invocation.positionalArguments.single as SyncMessage;
+        sent.add(message);
+        sentSignal.add(message);
+      }
+
       final outbox = MockOutboxService();
-      when(() => outbox.enqueueMessage(any())).thenAnswer((invocation) async {
-        sent.add(invocation.positionalArguments.single as SyncMessage);
-      });
-      when(() => outbox.enqueueMessageOrThrow(any())).thenAnswer((
-        invocation,
-      ) async {
-        sent.add(invocation.positionalArguments.single as SyncMessage);
-      });
+      when(
+        () => outbox.enqueueMessage(any()),
+      ).thenAnswer((invocation) async => record(invocation));
+      when(
+        () => outbox.enqueueMessageOrThrow(any()),
+      ).thenAnswer((invocation) async => record(invocation));
       realHandler = BackfillResponseHandler(
         journalDb: journal,
         sequenceLogService: sequence,
@@ -6375,6 +6384,42 @@ void main() {
         expect(row?.entryId, 'own-entry');
       },
     );
+
+    test('an own counter waiting for its store is settled once the store '
+        'is attached, without waiting for the next start', () async {
+      final device = AgentTestDevice(me);
+      addTearDown(device.close);
+      await device.repository.upsertEntity(
+        makeTestIdentity(
+          id: 'own-agent',
+          vectorClock: const VectorClock({me: 6}),
+        ),
+      );
+      await syncDb.markReservedSequenceCounterBurnPending(
+        hostId: me,
+        counter: 6,
+      );
+      when(
+        () => vc.pendingPayload(hostId: me, counter: 6),
+      ).thenReturn((
+        id: 'own-agent',
+        type: SyncSequencePayloadType.agentEntity,
+      ));
+
+      // The agent store is not wired yet: nothing can be resent.
+      await realHandler.settleOrphanedOwnCounters();
+      expect(sent.whereType<SyncAgentEntity>(), isEmpty);
+
+      final resent = sentSignal.stream.firstWhere(
+        (message) => message is SyncAgentEntity,
+      );
+      realHandler.agentRepository = device.repository;
+
+      expect(
+        ((await resent) as SyncAgentEntity).agentEntity?.id,
+        'own-agent',
+      );
+    });
 
     group("a relayed counter whose exact row its payload's clock no longer "
         'covers', () {
