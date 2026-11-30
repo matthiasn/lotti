@@ -460,11 +460,28 @@ rather than after a lookup. On a project host that sheet leaves out the timer �
 project's tasks — and the linked task, which would not be one of them (the
 tasks panel adds those), and its own note opens on its page too. The four
 round buttons fit a phone's width, so none gives way.
+`ProjectAgentSummaryCard` reads **verdict first**. The `TldrHeader` subtitle
+carries the health band tag, the agent's name and the report's age ("updated
+2 h ago", from `ProjectRecord.reportUpdatedAt` against
+`projectDetailNowProvider`); the summary is the headline; a blocked task is a
+chip that names the first blocked task in the page's order ("Blocked: title
++N more") and opens it; and the health rationale and confidence sit behind
+Read more through `TldrBody.expandedDetail`, which earns the disclosure on its
+own. Without a report the rationale is the headline instead, so it is never
+shown twice.
+
 `ProjectRecommendationsPanel`
-renders two bands inside the card: the newest run's **recommended next steps**
-(`ProjectNextStepRow`, one per step) and the agent's **proposed changes**
-(`ProjectProposalRow`, reusing Task Details' `RowActions` rail). What keeps
-that second band from growing a fresh copy of the same suggestion on every
+renders two bands inside the card. **Up next** holds the newest run's steps
+(`ProjectNextStepRow`, priority as the leading glyph, the rationale kept to a
+line — two on a phone) and, after them, every `create_task` proposal
+(`ProjectProposalRow` in its task form: the agent's sparkle, **Add task** /
+**Dismiss**). **Needs your OK** holds every other proposal — a status change
+reads "Status Active → Monitoring" from the page's `currentStatus`, with
+**Apply** / **Keep as is**. Each band's rows sit in one framed list with
+hairlines between them, its hairline spans the card while its content keeps
+`TldrBody.maxReadingWidth`, and its bulk actions sit in its header beside the
+count; on a phone a caption says the steps can be swiped. What keeps the
+proposals from growing a fresh copy of the same suggestion on every
 wake — the redundancy refusal, the dedup against open and rejected proposals,
 and the agent's own `retract_suggestions` — is
 [project and event agents](agents/project-and-event-agents.md#proposals-do-not-accumulate). A step offers
@@ -485,7 +502,8 @@ inline undo for one: the step moves to the band's history, which is disclosed
 under the open rows whenever any step has been decided, and the history row is
 where the dismissal is taken back. A failed creation keeps the row with Retry
 and the failure copy. Phones show three rows before "Show N more"; more than
-one open step adds **Add all as tasks** and **Dismiss all**.
+one open item in Up next adds **Add all as tasks** and **Dismiss all**, which
+run over the open steps and then the proposed tasks, in list order.
 
 Proposals go through `ProjectProposalService` (`projectProposalServiceProvider`,
 kept alive for the session): `confirm` and `reject` delegate to the change
@@ -561,8 +579,8 @@ replacement, undo and migration lifecycle lives in
 
 **If the latest report has no parseable health payload yet, the app shows a
 neutral unassessed state** rather than falling back to invented local
-heuristics. Once metrics exist, the detail leads with the agent-authored band,
-rationale and optional confidence; it never converts a categorical assessment
+heuristics. Once metrics exist, the card's header leads with the agent-authored band,
+and the rationale and optional confidence stand behind Read more; it never converts a categorical assessment
 into a fabricated numeric score. Task counts remain separate live rollups. Blocker navigation appears only when blocked tasks exist and opens
 the first actionable blocker. A project with no agent gets distinct
 provisioning guidance and an assignment action rather than an unavailable Run
