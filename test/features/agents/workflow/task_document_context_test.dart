@@ -23,6 +23,22 @@ void main() {
       );
     });
 
+    test("marks a document that shows the user's dictation as one to write "
+        'up', () {
+      const dictation = TaskDocumentSummary(
+        id: 'doc-3',
+        title: 'Dictated document',
+        versionId: 'version-1',
+        versionNumber: 1,
+        dictated: true,
+      );
+      expect(
+        renderTaskDocumentDirectory(const [dictation]).split('\n').last,
+        '- id `doc-3`, title "Dictated document", version 1, the user\'s '
+        'dictation to write up',
+      );
+    });
+
     test('is empty for a task with no documents, so no section is written', () {
       expect(renderTaskDocumentDirectory(const []), isEmpty);
     });

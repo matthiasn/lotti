@@ -15,7 +15,7 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
   @override
   Future<List<TaskDocumentSummary>> documentsOf(String taskId) async => [
     for (final document in await _repository.forTask(taskId))
-      _summaryOf(document),
+      _summaryOf(document, await _repository.currentVersion(document)),
   ];
 
   @override
@@ -27,7 +27,7 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
     if (document == null) return null;
     final version = await _repository.currentVersion(document);
     return TaskDocumentText(
-      summary: _summaryOf(document),
+      summary: _summaryOf(document, version),
       markdown: version?.data.markdown ?? '',
     );
   }
@@ -87,6 +87,13 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
       changeEffectKey: changeEffectKey,
       uuidV5Input: versionUuidV5Input,
     );
+    // A title given with the document names the dictation written up.
+    final title = newTitle?.trim() ?? '';
+    if (result.status == TaskDocumentWriteStatus.written &&
+        documentId != null &&
+        title.isNotEmpty) {
+      await _repository.rename(documentId, title);
+    }
     return switch (result.status) {
       TaskDocumentWriteStatus.written => TaskDocumentApplied(
         documentId: targetId,
@@ -116,11 +123,16 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
     return null;
   }
 
-  static TaskDocumentSummary _summaryOf(TaskDocumentEntry document) =>
-      TaskDocumentSummary(
-        id: document.id,
-        title: document.data.title,
-        versionId: document.data.current?.id,
-        versionNumber: document.data.current?.number,
-      );
+  /// [document] as the agent sees it, with [current], the version it shows,
+  /// telling whether that is the user's dictation still to be written up.
+  static TaskDocumentSummary _summaryOf(
+    TaskDocumentEntry document,
+    TaskDocumentVersionEntry? current,
+  ) => TaskDocumentSummary(
+    id: document.id,
+    title: document.data.title,
+    versionId: document.data.current?.id,
+    versionNumber: document.data.current?.number,
+    dictated: current?.data.recordingId != null,
+  );
 }

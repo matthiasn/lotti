@@ -18028,6 +18028,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Delete this document?';
 
   @override
+  String get taskDocumentsDictated => 'Document created from your recording';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dictated by you';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Dictated document';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Document created from your recording. The agent is writing it up.';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'The document couldn\'t be created. The recording is kept on the task.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'The recording couldn\'t be transcribed. It\'s kept on the task.';
+
+  @override
   String get taskDocumentsEdit => 'Edit document';
 
   @override
@@ -18046,6 +18067,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDocumentsNoText => 'No text yet';
 
   @override
+  String get taskDocumentsOpen => 'Open';
+
+  @override
   String get taskDocumentsReadAloud => 'Read document aloud';
 
   @override
@@ -18053,7 +18077,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This document is long. Reading the first part.';
 
   @override
-  String get taskDocumentsStopReading => 'Stop reading';
+  String get taskDocumentsRecordAction => 'Record a document';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Speak it, and it becomes a document.';
 
   @override
   String get taskDocumentsRestored => 'Version restored';
@@ -18068,6 +18096,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get taskDocumentsStale =>
       'This document changed while you were editing. Save again to keep your text; the other version stays in History.';
+
+  @override
+  String get taskDocumentsStopReading => 'Stop reading';
 
   @override
   String get taskDocumentsTextHint => 'Write in markdown';
@@ -18993,6 +19024,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Skip';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Recording saved. Making a document from it…';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

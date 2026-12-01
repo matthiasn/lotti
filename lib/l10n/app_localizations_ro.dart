@@ -18484,6 +18484,27 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Ștergeți acest document?';
 
   @override
+  String get taskDocumentsDictated => 'Document creat din înregistrarea dvs.';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dictat de dvs.';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Document dictat';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Document creat din înregistrarea dvs. Agentul îl redactează.';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Documentul nu a putut fi creat. Înregistrarea rămâne la sarcină.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Înregistrarea nu a putut fi transcrisă. Rămâne la sarcină.';
+
+  @override
   String get taskDocumentsEdit => 'Editați documentul';
 
   @override
@@ -18502,6 +18523,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsNoText => 'Încă nu există text';
 
   @override
+  String get taskDocumentsOpen => 'Deschide';
+
+  @override
   String get taskDocumentsReadAloud => 'Citiți documentul cu voce tare';
 
   @override
@@ -18509,7 +18533,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acest document este lung. Se citește prima parte.';
 
   @override
-  String get taskDocumentsStopReading => 'Opriți citirea';
+  String get taskDocumentsRecordAction => 'Dictează un document';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Spune-l cu voce tare și devine un document.';
 
   @override
   String get taskDocumentsRestored => 'Versiune restaurată';
@@ -18524,6 +18552,9 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get taskDocumentsStale =>
       'Acest document s-a modificat în timp ce îl editați. Salvați din nou pentru a vă păstra textul; cealaltă versiune rămâne în istoric.';
+
+  @override
+  String get taskDocumentsStopReading => 'Opriți citirea';
 
   @override
   String get taskDocumentsTextHint => 'Scrieți în Markdown';
@@ -19469,4 +19500,8 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Omiteți';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Înregistrare salvată. Se creează un document din ea…';
 }

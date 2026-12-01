@@ -18317,6 +18317,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Eliminar este documento?';
 
   @override
+  String get taskDocumentsDictated =>
+      'Documento criado a partir da tua gravação';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Ditado por ti';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Documento ditado';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Documento criado a partir da tua gravação. O agente está a redigi-lo.';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Não foi possível criar o documento. A gravação fica na tarefa.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Não foi possível transcrever a gravação. Fica na tarefa.';
+
+  @override
   String get taskDocumentsEdit => 'Editar documento';
 
   @override
@@ -18335,6 +18357,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskDocumentsNoText => 'Ainda sem texto';
 
   @override
+  String get taskDocumentsOpen => 'Abrir';
+
+  @override
   String get taskDocumentsReadAloud => 'Ler o documento em voz alta';
 
   @override
@@ -18342,7 +18367,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este documento é longo. A ler a primeira parte.';
 
   @override
-  String get taskDocumentsStopReading => 'Parar a leitura';
+  String get taskDocumentsRecordAction => 'Ditar um documento';
+
+  @override
+  String get taskDocumentsRecordActionHint => 'Fala e torna-se um documento.';
 
   @override
   String get taskDocumentsRestored => 'Versão restaurada';
@@ -18357,6 +18385,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get taskDocumentsStale =>
       'Este documento mudou enquanto o editavas. Guarda de novo para manteres o teu texto; a outra versão fica no histórico.';
+
+  @override
+  String get taskDocumentsStopReading => 'Parar a leitura';
 
   @override
   String get taskDocumentsTextHint => 'Escreve em Markdown';
@@ -19290,4 +19321,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Saltar';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Gravação guardada. A criar um documento a partir dela…';
 }

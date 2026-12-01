@@ -11,27 +11,27 @@ sources:
   - id: tool-definitions
     resource: ../../lib/features/agents/tools/task_document_tool_definitions.dart
     title: read_document and write_document_version
-    last_modified: 2026-11-27
+    last_modified: 2026-12-01
   - id: strategy-handlers
     resource: ../../lib/features/agents/workflow/task_agent_document_handlers.dart
     title: The strategy's document handlers
-    last_modified: 2026-11-27
+    last_modified: 2026-12-01
   - id: document-context
     resource: ../../lib/features/agents/workflow/task_document_context.dart
     title: The wake's Documents section and the read answer
-    last_modified: 2026-11-23
+    last_modified: 2026-12-01
   - id: source-port
     resource: ../../lib/features/agents/model/task_document_source.dart
     title: TaskDocumentSource — the port the documents feature implements
-    last_modified: 2026-11-23
+    last_modified: 2026-12-01
   - id: agent-source
     resource: ../../lib/features/documents/service/task_document_agent_source.dart
     title: TaskDocumentAgentSource
-    last_modified: 2026-11-23
+    last_modified: 2026-12-01
   - id: apply-handler
     resource: ../../lib/features/agents/workflow/task_document_tool_handler.dart
     title: applyDocumentVersion
-    last_modified: 2026-11-27
+    last_modified: 2026-12-01
   - id: page
     resource: ../../lib/features/documents/ui/task_document_page.dart
     title: TaskDocumentPage
@@ -64,6 +64,14 @@ sources:
     resource: ../../lib/features/documents/ui/new_document_item.dart
     title: NewDocumentItem and newDocumentAction
     last_modified: 2026-11-22
+  - id: record-row
+    resource: ../../lib/features/documents/ui/record_document_item.dart
+    title: RecordDocumentItem, recordDocumentAction and recordTaskDocument
+    last_modified: 2026-12-01
+  - id: dictation
+    resource: ../../lib/features/documents/service/task_document_dictation.dart
+    title: TaskDocumentDictation — a recording made into a document
+    last_modified: 2026-12-01
   - id: providers
     resource: ../../lib/features/documents/state/task_document_providers.dart
     title: taskDocumentsProvider
@@ -71,7 +79,7 @@ sources:
   - id: repository
     resource: ../../lib/features/documents/repository/task_document_repository.dart
     title: TaskDocumentRepository
-    last_modified: 2026-11-22
+    last_modified: 2026-12-01
   - id: version-query
     resource: ../../lib/database/database_task_document_queries.dart
     title: getTaskDocumentVersions
@@ -79,7 +87,7 @@ sources:
   - id: document-data
     resource: ../../lib/classes/task_document_data.dart
     title: TaskDocumentData, TaskDocumentVersionRef, TaskDocumentVersionData
-    last_modified: 2026-11-22
+    last_modified: 2026-12-01
   - id: document-merge
     resource: ../../lib/classes/task_document_merge.dart
     title: mergeConcurrentTaskDocumentVersions
@@ -206,7 +214,8 @@ flowchart LR
   a newer build added reads as `user`), and provenance: `baseVersionId`,
   `changeSummary`, `changeEffectKey` (the change item's effect key) for an
   agent version written from task chat, `restoredFromVersionId` for a
-  restore.
+  restore, and `recordingId` for a version the user dictated: the
+  recording whose transcript it is.
 - **A document's versions are an indexed lookup.**
   [`toDbEntity`](../../lib/database/conversions.dart) writes a version's
   `documentId` into the `subtype` column (the goal snapshot precedent), and
@@ -314,6 +323,58 @@ flowchart TD
   (`author: agent`), and the task's document row, the document page and the
   history say so ([Where it shows](#where-it-shows)).
 - **Hand edits** are the user's own writes, through the same repository.
+
+## Recording a document
+
+The Add sheet's "Record a document" row
+([`record_document_item.dart`](../../lib/features/documents/ui/record_document_item.dart))
+starts a take on the recording strip, linked to the task like any voice
+note, with `transcriptionHandledByCaller` so the recorder's own automation
+stays off it. Once the take is committed,
+[`TaskDocumentDictation`](../../lib/features/documents/service/task_document_dictation.dart)
+makes it a document:
+
+```mermaid
+flowchart TD
+  R["Record a document (Add sheet)"] --> S[Take on the recording strip, linked to the task]
+  S -->|discarded or undone| X[Nothing]
+  S -->|committed| TR["Transcribe: skillTranscribeContextId, the task as context"]
+  TR -->|no words, or it failed| NW[Toast: kept on the task, no document]
+  TR --> C["Create the document: title Dictated document"]
+  C --> V1["v1: the transcript, the user's, recordingId set"]
+  V1 -->|could not be stored| F[Delete the document, toast]
+  V1 --> A{Task agent?}
+  A -->|no| D[Toast: created, Open]
+  A -->|yes| W["Wake: transcriptionComplete, initiator user"]
+  W --> D2[Toast: created, the agent is writing it up, Open]
+  W --> L["Directory lists it as the user's dictation to write up"]
+  L --> V2["v2: the agent's write-up, with newTitle naming it"]
+```
+
+- **The transcript is the first version.** The document is there with the
+  user's words with no agent at all, offline, and its page says "Dictated by
+  you". A recording that yields no words starts no document; the recording
+  stays on the task either way.
+- **The marker is the version, not the document.** A document whose current
+  version names its recording is listed in the wake's `## Documents` section
+  as "the user's dictation to write up", and the system prompt reads that as
+  the request the agent otherwise needs in words. Once any later version
+  lands — the agent's or a hand edit — the marker is gone, so a dictation is
+  written up at most once.
+- **The wake is the user's.** The tap asked for it, so it is enqueued as a
+  manual wake (`WakeInitiator.user`) whatever the task's automatic-updates
+  switch says, with the task, the recording and the document as trigger
+  tokens. Only an active task agent is woken: one the user paused stays
+  paused, and the dictation stands.
+- **The user hears it at once.** A toast says the recording is saved and
+  becoming a document as soon as the take is committed; the toast with the
+  outcome replaces it.
+- **A dictation is the one write that renames.** With `documentId`,
+  `newTitle` is refused unless the listed document is a dictation; then the
+  version is written and the document renamed to it
+  (`TaskDocumentAgentSource.apply`). Task chat never sends both.
+- **Review shows the write-up.** v2 is an agent version over v1, so the page
+  offers Review changes, and Restore v1 goes back to the dictation.
 
 ## Writing an agent version
 
@@ -805,6 +866,8 @@ the review through the same route.
 - An agent version is written only over the version the agent read, and
   never over one that landed since.
 - A wake writes at most one version of a document.
+- Only a document that shows the user's dictation takes a new title from the
+  agent.
 - Review never writes the user's pane settings.
 - `agents` never imports `documents`. It reaches it only through the
   interface it defines, and the layer order lives in
@@ -817,3 +880,6 @@ the review through the same route.
   first.
 - Copy as plain markdown only, or also as rich text for email.
 - Whether a document follows the task's language or the request's.
+- Whether a dictation the agent did not write up when it was recorded —
+  no agent then, or a paused one — should still be written up by a later
+  wake, as the marker on its version lets it be today.

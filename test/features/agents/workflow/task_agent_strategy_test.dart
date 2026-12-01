@@ -3836,6 +3836,45 @@ void main() {
           expect(b.builder.items, isEmpty);
         });
 
+        test("the user's dictation is written up under the title the agent "
+            'names it with', () async {
+          const dictation = TaskDocumentSummary(
+            id: 'doc-1',
+            title: 'Dictated document',
+            versionId: 'version-1',
+            versionNumber: 1,
+            dictated: true,
+          );
+          final b = docBench(
+            documents: const [dictation],
+            read: (_) async => const TaskDocumentText(
+              summary: dictation,
+              markdown: 'so the launch is on friday',
+            ),
+          );
+
+          await b.strategy.processToolCalls(
+            toolCalls: [
+              call('read_document', {'documentId': 'doc-1'}),
+              call('write_document_version', {
+                'documentId': 'doc-1',
+                'newTitle': ' Launch plan ',
+                'markdown': '# Launch plan',
+                'changeSummary': 'Writes the dictation up.',
+              }, id: 'call-2'),
+            ],
+            manager: mockManager,
+          );
+
+          expect(written.single, {
+            'documentId': 'doc-1',
+            'newTitle': 'Launch plan',
+            'baseVersionId': 'version-1',
+            'markdown': '# Launch plan',
+            'changeSummary': 'Writes the dictation up.',
+          });
+        });
+
         for (final (label, args, error)
             in <(String, Map<String, dynamic>, String)>[
               (

@@ -18129,6 +18129,27 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Slet dette dokument?';
 
   @override
+  String get taskDocumentsDictated => 'Dokument oprettet ud fra din optagelse';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dikteret af dig';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Dikteret dokument';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Dokument oprettet ud fra din optagelse. Agenten skriver det ud.';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Dokumentet kunne ikke oprettes. Optagelsen bliver på opgaven.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Optagelsen kunne ikke transskriberes. Den bliver på opgaven.';
+
+  @override
   String get taskDocumentsEdit => 'Rediger dokument';
 
   @override
@@ -18147,6 +18168,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsNoText => 'Ingen tekst endnu';
 
   @override
+  String get taskDocumentsOpen => 'Åbn';
+
+  @override
   String get taskDocumentsReadAloud => 'Læs dokumentet højt';
 
   @override
@@ -18154,7 +18178,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Dokumentet er langt. Første del læses højt.';
 
   @override
-  String get taskDocumentsStopReading => 'Stop oplæsningen';
+  String get taskDocumentsRecordAction => 'Indtal et dokument';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Sig det, så bliver det et dokument.';
 
   @override
   String get taskDocumentsRestored => 'Version gendannet';
@@ -18169,6 +18197,9 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get taskDocumentsStale =>
       'Dokumentet blev ændret, mens du redigerede det. Gem igen for at beholde din tekst; den anden version bliver i historikken.';
+
+  @override
+  String get taskDocumentsStopReading => 'Stop oplæsningen';
 
   @override
   String get taskDocumentsTextHint => 'Skriv i Markdown';
@@ -19101,4 +19132,8 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Spring over';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Optagelsen er gemt. Der laves et dokument ud fra den …';
 }

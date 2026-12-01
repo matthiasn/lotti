@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:lotti/beamer/journal_detail_slots_wiring.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
@@ -42,6 +43,7 @@ import 'package:lotti/features/design_system/components/headers/tab_section_head
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/repository/clipboard_images.dart';
+import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
 import 'package:lotti/features/journal/state/journal_page_scope.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
@@ -72,6 +74,7 @@ import 'package:lotti/services/link_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -1042,6 +1045,42 @@ void main() {
         );
       });
 
+      testWidgets('$viewport task create menu, documents on — $theme', (
+        tester,
+      ) async {
+        await _pumpTaskSurface(
+          tester,
+          device: device,
+          brightness: brightness,
+          world: world,
+          pageController: pageController,
+          journalRepository: journalRepository,
+          surface: TaskDetailsPage(
+            taskId: world.orbitalHabitatTask.meta.id,
+          ),
+          taskDocuments: true,
+        );
+
+        final context = tester.element(find.byType(TaskDetailsPage));
+        unawaited(
+          CreateEntryModal.show(
+            context: context,
+            linkedFromId: world.orbitalHabitatTask.id,
+            categoryId: manualDemoCategoryId,
+          ),
+        );
+        await settleFrames(tester, 8);
+        final messages = AppLocalizations.of(context)!;
+        // Writing a document and recording one, side by side.
+        expect(find.text(messages.taskDocumentsAddAction), findsOneWidget);
+        expect(find.text(messages.taskDocumentsRecordAction), findsOneWidget);
+        await captureScreenshot(
+          tester,
+          'create_entry_task_documents_${viewport}_$theme',
+          subdir: 'manual',
+        );
+      });
+
       testWidgets('$viewport task menu, image on clipboard — $theme', (
         tester,
       ) async {
@@ -1276,6 +1315,7 @@ Future<void> _pumpTaskSurface(
   bool showAgentSuggestions = false,
   bool clipboardHasImage = false,
   bool imageGenerationRunning = false,
+  bool taskDocuments = false,
 }) async {
   applyScreenshotDevice(tester, device);
   final tasksById = {
@@ -1347,8 +1387,15 @@ Future<void> _pumpTaskSurface(
             ).overrideWith(() => pageController),
             taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
             configFlagProvider.overrideWith(
-              (ref, flagName) => Stream.value(false),
+              (ref, flagName) => Stream.value(
+                taskDocuments && flagName == enableTaskDocumentsFlag,
+              ),
             ),
+            // The Add sheet's task rows, as the app wires them.
+            if (taskDocuments)
+              journalDetailSlotsProvider.overrideWithValue(
+                appJournalDetailSlots,
+              ),
             // The smart views count the world itself, against the same
             // fixed "now" every capture renders at.
             taskDueViewCountsProvider.overrideWith(

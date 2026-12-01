@@ -49,8 +49,9 @@ const taskDocumentTools = <AgentToolDefinition>[
         'newTitle': {
           'type': 'string',
           'description':
-              'The title of a new document, in the task language. Only '
-              'without documentId.',
+              'The title of a new document, in the task language. With '
+              "documentId only for the user's dictation you write up, to "
+              'name it.',
         },
         'markdown': {
           'type': 'string',

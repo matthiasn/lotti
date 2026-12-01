@@ -18365,6 +18365,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Eliminare questo documento?';
 
   @override
+  String get taskDocumentsDictated =>
+      'Documento creato dalla tua registrazione';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dettato da te';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Documento dettato';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Documento creato dalla tua registrazione. L\'agente lo sta riscrivendo.';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Non è stato possibile creare il documento. La registrazione resta nel compito.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Non è stato possibile trascrivere la registrazione. Resta nel compito.';
+
+  @override
   String get taskDocumentsEdit => 'Modifica documento';
 
   @override
@@ -18383,6 +18405,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get taskDocumentsNoText => 'Ancora nessun testo';
 
   @override
+  String get taskDocumentsOpen => 'Apri';
+
+  @override
   String get taskDocumentsReadAloud => 'Leggi il documento ad alta voce';
 
   @override
@@ -18390,7 +18415,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo documento è lungo. Viene letta la prima parte.';
 
   @override
-  String get taskDocumentsStopReading => 'Interrompi la lettura';
+  String get taskDocumentsRecordAction => 'Detta un documento';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Dillo a voce e diventa un documento.';
 
   @override
   String get taskDocumentsRestored => 'Versione ripristinata';
@@ -18405,6 +18434,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get taskDocumentsStale =>
       'Questo documento è cambiato mentre lo modificavi. Salva di nuovo per tenere il tuo testo; l\'altra versione resta nella cronologia.';
+
+  @override
+  String get taskDocumentsStopReading => 'Interrompi la lettura';
 
   @override
   String get taskDocumentsTextHint => 'Scrivi in Markdown';
@@ -19340,4 +19372,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Salta';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Registrazione salvata. Sto creando un documento…';
 }

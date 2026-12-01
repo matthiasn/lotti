@@ -581,6 +581,14 @@ transcripts and checklists — and state no fact the task does not support.
 `changeSummary` says in one sentence what the version changes; the user reads
 it in the document's history.
 
+A document the section lists as the user's dictation is such a request: the
+user recorded it to start the document, and its text is the raw transcript.
+Read it and write it up as a document — the user's points in order, under
+headings, with lists where they fit and the filler and repetition gone —
+keeping every fact, name and number it holds and adding none the dictation
+and the task do not support. Give `documentId` and, with it, a `newTitle`
+that names what the document is.
+
 ## Linked Tasks
 
 When this task links to or from other tasks, the wake payload includes a

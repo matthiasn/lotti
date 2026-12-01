@@ -52,5 +52,13 @@ void main() {
         expect(tool.description, contains('stay in its history'));
       },
     );
+
+    test("a title goes with a document only for the user's dictation", () {
+      final title = (tool.parameters['properties'] as Map)['newTitle'] as Map;
+      expect(
+        title['description'],
+        contains("With documentId only for the user's dictation"),
+      );
+    });
   });
 }

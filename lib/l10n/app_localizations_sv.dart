@@ -18156,6 +18156,27 @@ class AppLocalizationsSv extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Ta bort det här dokumentet?';
 
   @override
+  String get taskDocumentsDictated => 'Dokument skapat från din inspelning';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dikterat av dig';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Dikterat dokument';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Dokument skapat från din inspelning. Agenten skriver ut det.';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Dokumentet kunde inte skapas. Inspelningen ligger kvar på uppgiften.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Inspelningen kunde inte transkriberas. Den ligger kvar på uppgiften.';
+
+  @override
   String get taskDocumentsEdit => 'Redigera dokument';
 
   @override
@@ -18174,6 +18195,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get taskDocumentsNoText => 'Ingen text ännu';
 
   @override
+  String get taskDocumentsOpen => 'Öppna';
+
+  @override
   String get taskDocumentsReadAloud => 'Läs upp dokumentet';
 
   @override
@@ -18181,7 +18205,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Dokumentet är långt. Första delen läses upp.';
 
   @override
-  String get taskDocumentsStopReading => 'Sluta läsa upp';
+  String get taskDocumentsRecordAction => 'Läs in ett dokument';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Säg det, så blir det ett dokument.';
 
   @override
   String get taskDocumentsRestored => 'Versionen återställd';
@@ -18196,6 +18224,9 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get taskDocumentsStale =>
       'Dokumentet ändrades medan du redigerade det. Spara igen för att behålla din text; den andra versionen finns kvar i historiken.';
+
+  @override
+  String get taskDocumentsStopReading => 'Sluta läsa upp';
 
   @override
   String get taskDocumentsTextHint => 'Skriv i Markdown';
@@ -19129,4 +19160,8 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Hoppa över';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Inspelningen är sparad. Ett dokument skapas av den …';
 }

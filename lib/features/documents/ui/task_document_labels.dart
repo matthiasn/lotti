@@ -3,14 +3,17 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/utils/relative_age_label.dart';
 
-/// Who wrote [version], in words: the user by hand, the user restoring an
-/// older version, or the agent (ADR 0167).
+/// Who wrote [version], in words: the user by hand, by dictating it, or
+/// restoring an older version, or the agent (ADR 0167).
 String taskDocumentAuthorship(
   AppLocalizations messages,
   TaskDocumentVersionEntry version,
 ) {
   if (version.data.restoredFromVersionId != null) {
     return messages.taskDocumentsRestoredByYou;
+  }
+  if (version.data.recordingId != null) {
+    return messages.taskDocumentsDictatedByYou;
   }
   return switch (version.data.author) {
     TaskDocumentAuthor.user => messages.taskDocumentsWrittenByYou,

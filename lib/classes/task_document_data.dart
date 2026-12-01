@@ -93,6 +93,11 @@ abstract class TaskDocumentVersionData with _$TaskDocumentVersionData {
 
     /// For a restore, the older version whose text this repeats.
     String? restoredFromVersionId,
+
+    /// For a version the user dictated, the recording whose transcript it
+    /// is. While the document shows that version, the task's agent reads
+    /// it as a request to write the dictation up.
+    String? recordingId,
   }) = _TaskDocumentVersionData;
 
   factory TaskDocumentVersionData.fromJson(Map<String, dynamic> json) =>

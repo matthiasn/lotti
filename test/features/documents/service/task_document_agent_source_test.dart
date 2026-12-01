@@ -30,10 +30,12 @@ void main() {
 
   tearDown(harness.tearDown);
 
-  /// A document on the task with [text] as its first version, by the user.
+  /// A document on the task with [text] as its first version, by the user
+  /// — dictated, transcribing [recordingId], when one is given.
   Future<({String documentId, String versionId})> documentWith(
-    String text,
-  ) async {
+    String text, {
+    String? recordingId,
+  }) async {
     final document = (await repository.create(
       taskId: taskId,
       title: 'Launch brief',
@@ -43,6 +45,7 @@ void main() {
       markdown: text,
       author: TaskDocumentAuthor.user,
       baseVersionId: null,
+      recordingId: recordingId,
     );
     return (documentId: document.id, versionId: written.version!.id);
   }
@@ -221,6 +224,97 @@ void main() {
       }
     },
   );
+
+  group('a dictation', () {
+    test(
+      'a document whose version is a dictation is listed and read as one',
+      () async {
+        final doc = await documentWith('so the launch is', recordingId: 'a-1');
+
+        expect((await source.documentsOf(taskId)).single.dictated, isTrue);
+        final text = await source.read(
+          taskId: taskId,
+          documentId: doc.documentId,
+        );
+        expect(text!.summary.dictated, isTrue);
+      },
+    );
+
+    test(
+      'a hand-written version, or no version yet, is no dictation',
+      () async {
+        await documentWith('# Brief');
+        await repository.create(taskId: taskId, title: 'Empty');
+
+        expect(
+          (await source.documentsOf(taskId)).map((d) => d.dictated),
+          [false, false],
+        );
+      },
+    );
+
+    test(
+      'once the agent writes it up, the document is no longer one',
+      () async {
+        final doc = await documentWith('so the launch is', recordingId: 'a-1');
+
+        await apply(
+          documentId: doc.documentId,
+          baseVersionId: doc.versionId,
+          markdown: '# Launch',
+        );
+
+        expect((await source.documentsOf(taskId)).single.dictated, isFalse);
+      },
+    );
+
+    test('a title given with the document renames it once written', () async {
+      final doc = await documentWith('so the launch is', recordingId: 'a-1');
+
+      final outcome = await apply(
+        documentId: doc.documentId,
+        baseVersionId: doc.versionId,
+        newTitle: '  Launch plan ',
+      );
+
+      expect(outcome, isA<TaskDocumentApplied>());
+      expect(
+        (await repository.document(doc.documentId))!.data.title,
+        'Launch plan',
+      );
+    });
+
+    test('a blank title given with the document keeps its title', () async {
+      final doc = await documentWith('so the launch is', recordingId: 'a-1');
+
+      await apply(
+        documentId: doc.documentId,
+        baseVersionId: doc.versionId,
+        newTitle: '  ',
+      );
+
+      expect(
+        (await repository.document(doc.documentId))!.data.title,
+        'Launch brief',
+      );
+    });
+
+    test('a write that comes back stale renames nothing', () async {
+      final doc = await documentWith('so the launch is', recordingId: 'a-1');
+
+      final outcome = await apply(
+        documentId: doc.documentId,
+        baseVersionId: 'an-older-version',
+        newTitle: 'Launch plan',
+      );
+
+      expect(outcome, isA<TaskDocumentApplyRefused>());
+      expect(
+        (await repository.document(doc.documentId))!.data.title,
+        'Launch brief',
+      );
+    });
+  });
 }
 
 /// The real repository, except that every version write ends with [status]
@@ -244,6 +338,7 @@ class _WritesWith extends TaskDocumentRepository {
     String? changeSummary,
     String? changeEffectKey,
     String? restoredFromVersionId,
+    String? recordingId,
     String? uuidV5Input,
   }) async => (status: status, version: null);
 }
