@@ -412,6 +412,26 @@ class TaskAgentWorkflow with AgentErrorLogging {
     }
   }
 
+  /// The documents the task held and the user deleted, for the wake's
+  /// `## Documents` section only; empty where the documents feature is not
+  /// wired or the read failed — the section then lists only the live ones.
+  Future<List<TaskDocumentSummary>> _deletedTaskDocuments(
+    String taskId,
+  ) async {
+    final source = taskDocuments;
+    if (source == null) return const [];
+    try {
+      return await source.deletedDocumentsOf(taskId);
+    } catch (error, stackTrace) {
+      logError(
+        'deleted task documents read failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
+  }
+
   /// The task's documents, for the wake's `## Documents` section, the
   /// document tools' gate and the validation of a document write; empty
   /// where the documents feature is not wired or the read failed.

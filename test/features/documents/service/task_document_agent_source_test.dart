@@ -76,6 +76,12 @@ void main() {
       expect(summary.title, 'Launch brief');
       expect(summary.versionId, doc.versionId);
       expect(summary.versionNumber, 1);
+      // Live, so neither deleted nor listed as deleted.
+      expect(summary.deletedAt, isNull);
+      expect(await source.deletedDocumentsOf(taskId), isEmpty);
+      // When that version was written, as the document's head records it.
+      final document = await repository.document(doc.documentId);
+      expect(summary.writtenAt, document!.data.current!.createdAt);
 
       final text = await source.read(
         taskId: taskId,
@@ -86,6 +92,25 @@ void main() {
         await source.read(taskId: 'another-task', documentId: doc.documentId),
         isNull,
       );
+    },
+  );
+
+  test(
+    'lists a document the user deleted with when its last version was '
+    'written and when it was deleted, and no longer as a live one',
+    () async {
+      final doc = await documentWith('# Brief');
+      final shown = await repository.document(doc.documentId);
+
+      await repository.delete(doc.documentId);
+
+      expect(await source.documentsOf(taskId), isEmpty);
+      final deleted = (await source.deletedDocumentsOf(taskId)).single;
+      expect(deleted.id, doc.documentId);
+      expect(deleted.title, 'Launch brief');
+      expect(deleted.versionNumber, 1);
+      expect(deleted.writtenAt, shown!.data.current!.createdAt);
+      expect(deleted.deletedAt, isNotNull);
     },
   );
 

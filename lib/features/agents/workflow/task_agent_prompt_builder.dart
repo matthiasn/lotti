@@ -571,6 +571,16 @@ could be better. `write_document_version` is not a proposal: the version
 becomes the document's text at once, with no confirmation, and the user finds
 the earlier ones in its history. So write only what was asked for.
 
+A request that asks to add, create, write or make a document asks for a NEW
+document: create it with `newTitle`, even when the task already holds
+documents. A listed document answers it only when the user names that
+document or asks to change it. Each listed document says when its version
+was written: a request made before that may be one it already answered, but
+a request made after every listed document was written is still open — act
+on it in this wake, whatever else did or did not change on the task. The
+documents the user deleted are listed too: a request one of them answered
+is closed, and the document is never written again.
+
 To revise one, call `read_document` with its id first — a version of a
 document you have not read in this wake is refused — then
 `write_document_version` with that `documentId` and the complete new text,

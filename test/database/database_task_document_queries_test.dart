@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/journal_db/config_flags.dart';
@@ -97,5 +98,48 @@ void main() {
     test('getTaskDocumentVersions is empty for a document with none', () async {
       expect(await db!.getTaskDocumentVersions('doc-1'), isEmpty);
     });
+
+    test(
+      "getDeletedTaskDocuments returns only that task's deleted documents, "
+      'oldest first',
+      () async {
+        Future<void> document(
+          String id, {
+          required int second,
+          bool deleted = false,
+          String taskId = 'task-1',
+        }) async {
+          final entry = taskDocumentEntry(clock: {'a': 1}, id: id);
+          final at = taskDocFixtureEpoch.add(Duration(seconds: second));
+          await db!.updateJournalEntity(
+            entry.copyWith(
+              meta: entry.meta.copyWith(
+                createdAt: at,
+                deletedAt: deleted ? at : null,
+              ),
+            ),
+          );
+          await db!.upsertEntryLink(
+            EntryLink.basic(
+              id: 'link-$id',
+              fromId: taskId,
+              toId: id,
+              createdAt: at,
+              updatedAt: at,
+              vectorClock: null,
+            ),
+          );
+        }
+
+        await document('deleted-late', second: 9, deleted: true);
+        await document('deleted-early', second: 1, deleted: true);
+        await document('live', second: 2);
+        await document('other-task', second: 3, deleted: true, taskId: 't-2');
+
+        final deleted = await db!.getDeletedTaskDocuments('task-1');
+
+        expect(deleted.map((d) => d.id), ['deleted-early', 'deleted-late']);
+      },
+    );
   });
 }

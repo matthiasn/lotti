@@ -464,5 +464,19 @@ void main() {
       expect(await repository.versions(document.id), isEmpty);
       expect(await repository.forTask(taskId), isEmpty);
     });
+
+    test('a deleted document is listed as deleted from its task, and a live '
+        'one is not', () async {
+      final kept = await created();
+      final removed = await created();
+
+      await repository.delete(removed.id);
+
+      expect(
+        (await repository.deletedForTask(taskId)).map((d) => d.id),
+        [removed.id],
+      );
+      expect((await repository.forTask(taskId)).map((d) => d.id), [kept.id]);
+    });
   });
 }

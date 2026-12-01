@@ -19,6 +19,12 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
   ];
 
   @override
+  Future<List<TaskDocumentSummary>> deletedDocumentsOf(String taskId) async => [
+    for (final document in await _repository.deletedForTask(taskId))
+      _summaryOf(document),
+  ];
+
+  @override
   Future<TaskDocumentText?> read({
     required String taskId,
     required String documentId,
@@ -122,5 +128,7 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
         title: document.data.title,
         versionId: document.data.current?.id,
         versionNumber: document.data.current?.number,
+        writtenAt: document.data.current?.createdAt,
+        deletedAt: document.meta.deletedAt,
       );
 }

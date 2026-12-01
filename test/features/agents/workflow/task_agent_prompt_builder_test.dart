@@ -35,6 +35,48 @@ void main() {
       },
     );
 
+    test(
+      'reads a request to add a document as one for a new document, open '
+      'until a document is written after it, and acted on in that wake',
+      () {
+        final prompt = TaskAgentPromptBuilder.buildSystemPrompt(
+          version: makeTestTemplateVersion(),
+          soulVersion: null,
+        );
+
+        expect(
+          prompt,
+          contains(
+            'A request that asks to add, create, write or make a document '
+            'asks for a NEW\ndocument: create it with `newTitle`, even when '
+            'the task already holds\ndocuments.',
+          ),
+        );
+        expect(
+          prompt,
+          contains(
+            'A listed document answers it only when the user names that\n'
+            'document or asks to change it.',
+          ),
+        );
+        expect(
+          prompt,
+          contains(
+            'a request made after every listed document was written is still '
+            'open — act\non it in this wake, whatever else did or did not '
+            'change on the task.',
+          ),
+        );
+        expect(
+          prompt,
+          contains(
+            'a request one of them answered\nis closed, and the document is '
+            'never written again.',
+          ),
+        );
+      },
+    );
+
     test('both scaffolds defer routine language writes on no-change wakes', () {
       for (final modelId in const [
         'glm-5.3-flash',

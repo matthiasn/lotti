@@ -422,6 +422,58 @@ void main() {
         );
       });
 
+      test('lists the documents the user deleted after the live ones, so a '
+          'request one answered is not written again', () async {
+        taskDocuments
+          ..documents = const [
+            TaskDocumentSummary(
+              id: 'doc-1',
+              title: 'Launch brief',
+              versionId: 'version-3',
+              versionNumber: 3,
+            ),
+          ]
+          ..deletedDocuments = [
+            TaskDocumentSummary(
+              id: 'doc-2',
+              title: 'Old plan',
+              versionId: 'version-1',
+              versionNumber: 1,
+              deletedAt: DateTime(2026, 11, 30, 9),
+            ),
+          ];
+
+        final message = await executeAndCaptureMessage();
+
+        expect(
+          message,
+          contains(
+            '- id `doc-1`, title "Launch brief", version 3\n'
+            'Documents the user deleted from this task.',
+          ),
+        );
+        expect(
+          message,
+          contains(
+            '- title "Old plan", version 1, deleted 2026-11-30T09:00:00.000',
+          ),
+        );
+      });
+
+      test('deleted documents that cannot be read leave the live ones '
+          'listed', () async {
+        taskDocuments
+          ..documents = const [
+            TaskDocumentSummary(id: 'doc-1', title: 'Launch brief'),
+          ]
+          ..deletedListError = Exception('db');
+
+        final message = await executeAndCaptureMessage();
+
+        expect(message, contains('- id `doc-1`, title "Launch brief"'));
+        expect(message, isNot(contains('Documents the user deleted')));
+      });
+
       test('a task without documents has no section', () async {
         expect(
           await executeAndCaptureMessage(),

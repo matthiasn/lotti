@@ -26,4 +26,29 @@ mixin _JournalDbTaskDocumentQueries on _$JournalDb {
     return rows.map(fromDbEntity).whereType<TaskDocumentVersionEntry>().toList()
       ..sort((a, b) => compareTaskDocumentVersionRefs(b.ref, a.ref));
   }
+
+  /// The deleted documents task [taskId] linked to, oldest first — what the
+  /// task agent is told the user removed, so a request one of them answered
+  /// is not written again. A deleted document keeps its link, so it is
+  /// found the way the task found it while it was live.
+  ///
+  /// Not private-filtered: only the agent reads it, as it reads the task.
+  Future<List<TaskDocumentEntry>> getDeletedTaskDocuments(
+    String taskId,
+  ) async {
+    final query =
+        select(journal).join([
+          innerJoin(linkedEntries, linkedEntries.toId.equalsExp(journal.id)),
+        ])..where(
+          linkedEntries.fromId.equals(taskId) &
+              journal.type.equals('TaskDocument') &
+              journal.deleted.equals(true),
+        );
+    final rows = await query.get();
+    return rows
+        .map((row) => fromDbEntity(row.readTable(journal)))
+        .whereType<TaskDocumentEntry>()
+        .toList()
+      ..sort((a, b) => a.meta.createdAt.compareTo(b.meta.createdAt));
+  }
 }

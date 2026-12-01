@@ -22,6 +22,12 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
   /// When set, [documentsOf] throws it instead, as a failed read would.
   Exception? listError;
 
+  /// What [deletedDocumentsOf] answers.
+  List<TaskDocumentSummary> deletedDocuments = const [];
+
+  /// When set, [deletedDocumentsOf] throws it instead.
+  Exception? deletedListError;
+
   /// What [read] answers, by document id.
   Map<String, TaskDocumentText> texts = const {};
 
@@ -37,6 +43,12 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
   Future<List<TaskDocumentSummary>> documentsOf(String taskId) async {
     if (listError case final Exception error) throw error;
     return documents;
+  }
+
+  @override
+  Future<List<TaskDocumentSummary>> deletedDocumentsOf(String taskId) async {
+    if (deletedListError case final Exception error) throw error;
+    return deletedDocuments;
   }
 
   @override
