@@ -19235,4 +19235,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Überspringen';
+
+  @override
+  String get taskDocumentsDictated => 'Dokument aus deiner Aufnahme erstellt';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Von dir diktiert';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Diktiertes Dokument';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Dokument aus deiner Aufnahme erstellt. Der Agent arbeitet es aus.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Aufnahme gespeichert. Daraus wird ein Dokument …';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Das Dokument konnte nicht erstellt werden. Die Aufnahme bleibt bei der Aufgabe.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Die Aufnahme konnte nicht transkribiert werden. Sie bleibt bei der Aufgabe.';
+
+  @override
+  String get taskDocumentsOpen => 'Öffnen';
+
+  @override
+  String get taskDocumentsRecordAction => 'Dokument einsprechen';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Sprich es ein, und es wird ein Dokument.';
 }

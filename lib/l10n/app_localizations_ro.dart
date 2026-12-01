@@ -19459,4 +19459,39 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Omiteți';
+
+  @override
+  String get taskDocumentsDictated => 'Document creat din înregistrarea dvs.';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dictat de dvs.';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Document dictat';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Document creat din înregistrarea dvs. Agentul îl redactează.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Înregistrare salvată. Se creează un document din ea…';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Documentul nu a putut fi creat. Înregistrarea rămâne la sarcină.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Înregistrarea nu a putut fi transcrisă. Rămâne la sarcină.';
+
+  @override
+  String get taskDocumentsOpen => 'Deschide';
+
+  @override
+  String get taskDocumentsRecordAction => 'Dictează un document';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Spune-l cu voce tare și devine un document.';
 }

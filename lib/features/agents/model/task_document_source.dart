@@ -7,6 +7,7 @@ class TaskDocumentSummary {
     required this.title,
     this.versionId,
     this.versionNumber,
+    this.dictated = false,
   });
 
   final String id;
@@ -15,6 +16,11 @@ class TaskDocumentSummary {
   /// The version the document shows; both null before its first one.
   final String? versionId;
   final int? versionNumber;
+
+  /// The version the document shows is the user's dictation: the
+  /// transcript of a recording made to start this document, which the user
+  /// asked the agent to write up.
+  final bool dictated;
 }
 
 /// The text of the version a document shows, with what identifies it.
@@ -80,7 +86,9 @@ abstract interface class TaskDocumentSource {
 
   /// Writes [markdown] as the next version of document [documentId] of
   /// [taskId] — or, with [newTitle] instead, creates a document with it as
-  /// the first version — as the agent's.
+  /// the first version — as the agent's. [newTitle] given with
+  /// [documentId] renames that document once the version is written: the
+  /// title of a dictation the agent wrote up.
   ///
   /// The version is written over [baseVersionId], the one the agent read,
   /// and only while the document still shows it. The two inputs derive the

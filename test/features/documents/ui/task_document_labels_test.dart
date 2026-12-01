@@ -33,6 +33,19 @@ void main() {
     );
   });
 
+  test('a dictated version says the user dictated it', () {
+    final dictated = taskDocumentVersionEntry();
+    expect(
+      taskDocumentAuthorship(
+        messages,
+        dictated.copyWith(
+          data: dictated.data.copyWith(recordingId: 'audio-1'),
+        ),
+      ),
+      'Dictated by you',
+    );
+  });
+
   test('the author line is who wrote it and its age, without its number', () {
     expect(
       taskDocumentAuthorLine(

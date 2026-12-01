@@ -19402,4 +19402,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Ignorer';
+
+  @override
+  String get taskDocumentsDictated =>
+      'Document créé à partir de ton enregistrement';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dicté par toi';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Document dicté';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Document créé à partir de ton enregistrement. L\'agent le met en forme.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Enregistrement sauvegardé. Le document est en préparation…';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Le document n\'a pas pu être créé. L\'enregistrement reste sur la tâche.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'L\'enregistrement n\'a pas pu être transcrit. Il reste sur la tâche.';
+
+  @override
+  String get taskDocumentsOpen => 'Ouvrir';
+
+  @override
+  String get taskDocumentsRecordAction => 'Dicter un document';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Dis-le à voix haute, il devient un document.';
 }

@@ -31660,6 +31660,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip'**
   String get whatsNewSkipButton;
+
+  /// Toast after a recording became a document, with no agent to write it up.
+  ///
+  /// In en, this message translates to:
+  /// **'Document created from your recording'**
+  String get taskDocumentsDictated;
+
+  /// Version byline for a version that is the transcript of the user's recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictated by you'**
+  String get taskDocumentsDictatedByYou;
+
+  /// Title of a document started from a recording, until the task's agent names it.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictated document'**
+  String get taskDocumentsDictatedTitle;
+
+  /// Toast after a recording became a document and the task's agent was asked to write it up.
+  ///
+  /// In en, this message translates to:
+  /// **'Document created from your recording. The agent is writing it up.'**
+  String get taskDocumentsDictatedWriting;
+
+  /// Toast once a recording for a document is saved, while it is transcribed into the document.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording saved. Making a document from it…'**
+  String get taskDocumentsDictating;
+
+  /// Error toast when a document could not be stored from a recording.
+  ///
+  /// In en, this message translates to:
+  /// **'The document couldn\'t be created. The recording is kept on the task.'**
+  String get taskDocumentsDictationFailed;
+
+  /// Error toast when a recording for a document produced no transcript.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording couldn\'t be transcribed. It\'s kept on the task.'**
+  String get taskDocumentsDictationNoWords;
+
+  /// Toast action that opens the document just created from a recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get taskDocumentsOpen;
+
+  /// Add-sheet row on a task that records a voice note which becomes a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a document'**
+  String get taskDocumentsRecordAction;
+
+  /// Subtitle of the add-sheet row that records a task document.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak it, and it becomes a document.'**
+  String get taskDocumentsRecordActionHint;
 }
 
 class _AppLocalizationsDelegate

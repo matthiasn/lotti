@@ -21,7 +21,11 @@ String renderTaskDocumentDirectory(List<TaskDocumentSummary> documents) {
 
 String _directoryLine(TaskDocumentSummary document) {
   final version = document.versionNumber;
-  final state = version == null ? 'no text yet' : 'version $version';
+  final state = version == null
+      ? 'no text yet'
+      : document.dictated
+      ? "version $version, the user's dictation to write up"
+      : 'version $version';
   return '- id `${document.id}`, title ${jsonEncode(document.title)}, $state';
 }
 

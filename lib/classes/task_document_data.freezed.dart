@@ -593,14 +593,17 @@ mixin _$TaskDocumentVersionData {
 /// still orders them (see [TaskDocumentVersionRef]).
  int get number;/// The document's full text, as markdown.
  String get markdown;@JsonKey(unknownEnumValue: TaskDocumentAuthor.user) TaskDocumentAuthor get author;/// The version this one was written over; null for a first version.
- String? get baseVersionId;/// What changed, in a sentence: the agent's summary of its proposal, or
+ String? get baseVersionId;/// What changed, in a sentence: the agent's summary of its version, or
 /// empty for a hand edit.
- String? get changeSummary;/// For an agent version, the effect key of the change item it was
-/// confirmed from (`ChangeItem.effectKeyIn`, `<changeSetId>:<index>`
-/// unless reopened): its provenance, the same on every device that
-/// applied the confirmation.
+ String? get changeSummary;/// For an agent version written from task chat, the effect key of the
+/// change item it was applied from (`ChangeItem.effectKeyIn`,
+/// `<changeSetId>:<index>` unless reopened): its provenance, the same on
+/// every device that applied it. Null for one a task agent wake wrote.
  String? get changeEffectKey;/// For a restore, the older version whose text this repeats.
- String? get restoredFromVersionId;
+ String? get restoredFromVersionId;/// For a version the user dictated, the recording whose transcript it
+/// is. While the document shows that version, the task's agent reads
+/// it as a request to write the dictation up.
+ String? get recordingId;
 /// Create a copy of TaskDocumentVersionData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -613,16 +616,16 @@ $TaskDocumentVersionDataCopyWith<TaskDocumentVersionData> get copyWith => _$Task
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentVersionData&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.number, number) || other.number == number)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.author, author) || other.author == author)&&(identical(other.baseVersionId, baseVersionId) || other.baseVersionId == baseVersionId)&&(identical(other.changeSummary, changeSummary) || other.changeSummary == changeSummary)&&(identical(other.changeEffectKey, changeEffectKey) || other.changeEffectKey == changeEffectKey)&&(identical(other.restoredFromVersionId, restoredFromVersionId) || other.restoredFromVersionId == restoredFromVersionId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentVersionData&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.number, number) || other.number == number)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.author, author) || other.author == author)&&(identical(other.baseVersionId, baseVersionId) || other.baseVersionId == baseVersionId)&&(identical(other.changeSummary, changeSummary) || other.changeSummary == changeSummary)&&(identical(other.changeEffectKey, changeEffectKey) || other.changeEffectKey == changeEffectKey)&&(identical(other.restoredFromVersionId, restoredFromVersionId) || other.restoredFromVersionId == restoredFromVersionId)&&(identical(other.recordingId, recordingId) || other.recordingId == recordingId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,documentId,number,markdown,author,baseVersionId,changeSummary,changeEffectKey,restoredFromVersionId);
+int get hashCode => Object.hash(runtimeType,documentId,number,markdown,author,baseVersionId,changeSummary,changeEffectKey,restoredFromVersionId,recordingId);
 
 @override
 String toString() {
-  return 'TaskDocumentVersionData(documentId: $documentId, number: $number, markdown: $markdown, author: $author, baseVersionId: $baseVersionId, changeSummary: $changeSummary, changeEffectKey: $changeEffectKey, restoredFromVersionId: $restoredFromVersionId)';
+  return 'TaskDocumentVersionData(documentId: $documentId, number: $number, markdown: $markdown, author: $author, baseVersionId: $baseVersionId, changeSummary: $changeSummary, changeEffectKey: $changeEffectKey, restoredFromVersionId: $restoredFromVersionId, recordingId: $recordingId)';
 }
 
 
@@ -633,7 +636,7 @@ abstract mixin class $TaskDocumentVersionDataCopyWith<$Res>  {
   factory $TaskDocumentVersionDataCopyWith(TaskDocumentVersionData value, $Res Function(TaskDocumentVersionData) _then) = _$TaskDocumentVersionDataCopyWithImpl;
 @useResult
 $Res call({
- String documentId, int number, String markdown,@JsonKey(unknownEnumValue: TaskDocumentAuthor.user) TaskDocumentAuthor author, String? baseVersionId, String? changeSummary, String? changeEffectKey, String? restoredFromVersionId
+ String documentId, int number, String markdown,@JsonKey(unknownEnumValue: TaskDocumentAuthor.user) TaskDocumentAuthor author, String? baseVersionId, String? changeSummary, String? changeEffectKey, String? restoredFromVersionId, String? recordingId
 });
 
 
@@ -650,7 +653,7 @@ class _$TaskDocumentVersionDataCopyWithImpl<$Res>
 
 /// Create a copy of TaskDocumentVersionData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? documentId = null,Object? number = null,Object? markdown = null,Object? author = null,Object? baseVersionId = freezed,Object? changeSummary = freezed,Object? changeEffectKey = freezed,Object? restoredFromVersionId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? documentId = null,Object? number = null,Object? markdown = null,Object? author = null,Object? baseVersionId = freezed,Object? changeSummary = freezed,Object? changeEffectKey = freezed,Object? restoredFromVersionId = freezed,Object? recordingId = freezed,}) {
   return _then(_self.copyWith(
 documentId: null == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
 as String,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
@@ -660,6 +663,7 @@ as TaskDocumentAuthor,baseVersionId: freezed == baseVersionId ? _self.baseVersio
 as String?,changeSummary: freezed == changeSummary ? _self.changeSummary : changeSummary // ignore: cast_nullable_to_non_nullable
 as String?,changeEffectKey: freezed == changeEffectKey ? _self.changeEffectKey : changeEffectKey // ignore: cast_nullable_to_non_nullable
 as String?,restoredFromVersionId: freezed == restoredFromVersionId ? _self.restoredFromVersionId : restoredFromVersionId // ignore: cast_nullable_to_non_nullable
+as String?,recordingId: freezed == recordingId ? _self.recordingId : recordingId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -745,10 +749,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String documentId,  int number,  String markdown, @JsonKey(unknownEnumValue: TaskDocumentAuthor.user)  TaskDocumentAuthor author,  String? baseVersionId,  String? changeSummary,  String? changeEffectKey,  String? restoredFromVersionId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String documentId,  int number,  String markdown, @JsonKey(unknownEnumValue: TaskDocumentAuthor.user)  TaskDocumentAuthor author,  String? baseVersionId,  String? changeSummary,  String? changeEffectKey,  String? restoredFromVersionId,  String? recordingId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TaskDocumentVersionData() when $default != null:
-return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.baseVersionId,_that.changeSummary,_that.changeEffectKey,_that.restoredFromVersionId);case _:
+return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.baseVersionId,_that.changeSummary,_that.changeEffectKey,_that.restoredFromVersionId,_that.recordingId);case _:
   return orElse();
 
 }
@@ -766,10 +770,10 @@ return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String documentId,  int number,  String markdown, @JsonKey(unknownEnumValue: TaskDocumentAuthor.user)  TaskDocumentAuthor author,  String? baseVersionId,  String? changeSummary,  String? changeEffectKey,  String? restoredFromVersionId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String documentId,  int number,  String markdown, @JsonKey(unknownEnumValue: TaskDocumentAuthor.user)  TaskDocumentAuthor author,  String? baseVersionId,  String? changeSummary,  String? changeEffectKey,  String? restoredFromVersionId,  String? recordingId)  $default,) {final _that = this;
 switch (_that) {
 case _TaskDocumentVersionData():
-return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.baseVersionId,_that.changeSummary,_that.changeEffectKey,_that.restoredFromVersionId);case _:
+return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.baseVersionId,_that.changeSummary,_that.changeEffectKey,_that.restoredFromVersionId,_that.recordingId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -786,10 +790,10 @@ return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String documentId,  int number,  String markdown, @JsonKey(unknownEnumValue: TaskDocumentAuthor.user)  TaskDocumentAuthor author,  String? baseVersionId,  String? changeSummary,  String? changeEffectKey,  String? restoredFromVersionId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String documentId,  int number,  String markdown, @JsonKey(unknownEnumValue: TaskDocumentAuthor.user)  TaskDocumentAuthor author,  String? baseVersionId,  String? changeSummary,  String? changeEffectKey,  String? restoredFromVersionId,  String? recordingId)?  $default,) {final _that = this;
 switch (_that) {
 case _TaskDocumentVersionData() when $default != null:
-return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.baseVersionId,_that.changeSummary,_that.changeEffectKey,_that.restoredFromVersionId);case _:
+return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.baseVersionId,_that.changeSummary,_that.changeEffectKey,_that.restoredFromVersionId,_that.recordingId);case _:
   return null;
 
 }
@@ -801,7 +805,7 @@ return $default(_that.documentId,_that.number,_that.markdown,_that.author,_that.
 @JsonSerializable()
 
 class _TaskDocumentVersionData implements TaskDocumentVersionData {
-  const _TaskDocumentVersionData({required this.documentId, required this.number, required this.markdown, @JsonKey(unknownEnumValue: TaskDocumentAuthor.user) required this.author, this.baseVersionId, this.changeSummary, this.changeEffectKey, this.restoredFromVersionId});
+  const _TaskDocumentVersionData({required this.documentId, required this.number, required this.markdown, @JsonKey(unknownEnumValue: TaskDocumentAuthor.user) required this.author, this.baseVersionId, this.changeSummary, this.changeEffectKey, this.restoredFromVersionId, this.recordingId});
   factory _TaskDocumentVersionData.fromJson(Map<String, dynamic> json) => _$TaskDocumentVersionDataFromJson(json);
 
 /// The `JournalEntity.taskDocument` this is a version of. Stored as the
@@ -816,16 +820,20 @@ class _TaskDocumentVersionData implements TaskDocumentVersionData {
 @override@JsonKey(unknownEnumValue: TaskDocumentAuthor.user) final  TaskDocumentAuthor author;
 /// The version this one was written over; null for a first version.
 @override final  String? baseVersionId;
-/// What changed, in a sentence: the agent's summary of its proposal, or
+/// What changed, in a sentence: the agent's summary of its version, or
 /// empty for a hand edit.
 @override final  String? changeSummary;
-/// For an agent version, the effect key of the change item it was
-/// confirmed from (`ChangeItem.effectKeyIn`, `<changeSetId>:<index>`
-/// unless reopened): its provenance, the same on every device that
-/// applied the confirmation.
+/// For an agent version written from task chat, the effect key of the
+/// change item it was applied from (`ChangeItem.effectKeyIn`,
+/// `<changeSetId>:<index>` unless reopened): its provenance, the same on
+/// every device that applied it. Null for one a task agent wake wrote.
 @override final  String? changeEffectKey;
 /// For a restore, the older version whose text this repeats.
 @override final  String? restoredFromVersionId;
+/// For a version the user dictated, the recording whose transcript it
+/// is. While the document shows that version, the task's agent reads
+/// it as a request to write the dictation up.
+@override final  String? recordingId;
 
 /// Create a copy of TaskDocumentVersionData
 /// with the given fields replaced by the non-null parameter values.
@@ -840,16 +848,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentVersionData&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.number, number) || other.number == number)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.author, author) || other.author == author)&&(identical(other.baseVersionId, baseVersionId) || other.baseVersionId == baseVersionId)&&(identical(other.changeSummary, changeSummary) || other.changeSummary == changeSummary)&&(identical(other.changeEffectKey, changeEffectKey) || other.changeEffectKey == changeEffectKey)&&(identical(other.restoredFromVersionId, restoredFromVersionId) || other.restoredFromVersionId == restoredFromVersionId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentVersionData&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.number, number) || other.number == number)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.author, author) || other.author == author)&&(identical(other.baseVersionId, baseVersionId) || other.baseVersionId == baseVersionId)&&(identical(other.changeSummary, changeSummary) || other.changeSummary == changeSummary)&&(identical(other.changeEffectKey, changeEffectKey) || other.changeEffectKey == changeEffectKey)&&(identical(other.restoredFromVersionId, restoredFromVersionId) || other.restoredFromVersionId == restoredFromVersionId)&&(identical(other.recordingId, recordingId) || other.recordingId == recordingId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,documentId,number,markdown,author,baseVersionId,changeSummary,changeEffectKey,restoredFromVersionId);
+int get hashCode => Object.hash(runtimeType,documentId,number,markdown,author,baseVersionId,changeSummary,changeEffectKey,restoredFromVersionId,recordingId);
 
 @override
 String toString() {
-  return 'TaskDocumentVersionData(documentId: $documentId, number: $number, markdown: $markdown, author: $author, baseVersionId: $baseVersionId, changeSummary: $changeSummary, changeEffectKey: $changeEffectKey, restoredFromVersionId: $restoredFromVersionId)';
+  return 'TaskDocumentVersionData(documentId: $documentId, number: $number, markdown: $markdown, author: $author, baseVersionId: $baseVersionId, changeSummary: $changeSummary, changeEffectKey: $changeEffectKey, restoredFromVersionId: $restoredFromVersionId, recordingId: $recordingId)';
 }
 
 
@@ -860,7 +868,7 @@ abstract mixin class _$TaskDocumentVersionDataCopyWith<$Res> implements $TaskDoc
   factory _$TaskDocumentVersionDataCopyWith(_TaskDocumentVersionData value, $Res Function(_TaskDocumentVersionData) _then) = __$TaskDocumentVersionDataCopyWithImpl;
 @override @useResult
 $Res call({
- String documentId, int number, String markdown,@JsonKey(unknownEnumValue: TaskDocumentAuthor.user) TaskDocumentAuthor author, String? baseVersionId, String? changeSummary, String? changeEffectKey, String? restoredFromVersionId
+ String documentId, int number, String markdown,@JsonKey(unknownEnumValue: TaskDocumentAuthor.user) TaskDocumentAuthor author, String? baseVersionId, String? changeSummary, String? changeEffectKey, String? restoredFromVersionId, String? recordingId
 });
 
 
@@ -877,7 +885,7 @@ class __$TaskDocumentVersionDataCopyWithImpl<$Res>
 
 /// Create a copy of TaskDocumentVersionData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? documentId = null,Object? number = null,Object? markdown = null,Object? author = null,Object? baseVersionId = freezed,Object? changeSummary = freezed,Object? changeEffectKey = freezed,Object? restoredFromVersionId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? documentId = null,Object? number = null,Object? markdown = null,Object? author = null,Object? baseVersionId = freezed,Object? changeSummary = freezed,Object? changeEffectKey = freezed,Object? restoredFromVersionId = freezed,Object? recordingId = freezed,}) {
   return _then(_TaskDocumentVersionData(
 documentId: null == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
 as String,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
@@ -887,6 +895,7 @@ as TaskDocumentAuthor,baseVersionId: freezed == baseVersionId ? _self.baseVersio
 as String?,changeSummary: freezed == changeSummary ? _self.changeSummary : changeSummary // ignore: cast_nullable_to_non_nullable
 as String?,changeEffectKey: freezed == changeEffectKey ? _self.changeEffectKey : changeEffectKey // ignore: cast_nullable_to_non_nullable
 as String?,restoredFromVersionId: freezed == restoredFromVersionId ? _self.restoredFromVersionId : restoredFromVersionId // ignore: cast_nullable_to_non_nullable
+as String?,recordingId: freezed == recordingId ? _self.recordingId : recordingId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

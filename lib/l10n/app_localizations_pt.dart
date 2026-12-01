@@ -19280,4 +19280,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Saltar';
+
+  @override
+  String get taskDocumentsDictated =>
+      'Documento criado a partir da tua gravação';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Ditado por ti';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Documento ditado';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Documento criado a partir da tua gravação. O agente está a redigi-lo.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Gravação guardada. A criar um documento a partir dela…';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Não foi possível criar o documento. A gravação fica na tarefa.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Não foi possível transcrever a gravação. Fica na tarefa.';
+
+  @override
+  String get taskDocumentsOpen => 'Abrir';
+
+  @override
+  String get taskDocumentsRecordAction => 'Ditar um documento';
+
+  @override
+  String get taskDocumentsRecordActionHint => 'Fala e torna-se um documento.';
 }

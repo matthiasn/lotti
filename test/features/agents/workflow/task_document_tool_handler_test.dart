@@ -68,6 +68,19 @@ void main() {
     expect(call.newTitle, 'Meeting summary');
   });
 
+  test('a dictation written up carries its title along with the document, '
+      'for the source to name it', () async {
+    await apply({
+      'documentId': 'doc-1',
+      'newTitle': 'Launch plan',
+      'markdown': '# Launch plan',
+    });
+
+    final call = source.applied.single;
+    expect(call.documentId, 'doc-1');
+    expect(call.newTitle, 'Launch plan');
+  });
+
   test(
     'a proposal that can never apply — no text, or no document and no '
     'title — fails for good, without asking the source',

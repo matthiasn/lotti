@@ -60,7 +60,7 @@ Future<ToolExecutionResult> applyDocumentVersion({
     taskId: taskId,
     markdown: markdown,
     documentId: documentId is String ? documentId : null,
-    newTitle: documentId is String ? null : newTitle as String,
+    newTitle: newTitle is String ? newTitle : null,
     baseVersionId: baseVersionId is String ? baseVersionId : null,
     changeSummary: changeSummary is String ? changeSummary : null,
     changeEffectKey: effect?.key,

@@ -244,6 +244,21 @@ void main() {
       },
     );
 
+    test('a dictated version keeps the recording it transcribes', () async {
+      final document = await created();
+
+      final result = await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'so the launch is on friday',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: null,
+        recordingId: 'audio-1',
+      );
+
+      final stored = await repository.version(result.version!.id);
+      expect(stored?.data.recordingId, 'audio-1');
+    });
+
     test(
       'numbers each version one past the one it was written over, and lists '
       'them newest first',

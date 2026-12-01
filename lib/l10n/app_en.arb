@@ -11790,6 +11790,34 @@
   "@taskDocumentsDeleteTitle": {
     "description": "Title of the confirmation before deleting a document."
   },
+  "taskDocumentsDictated": "Document created from your recording",
+  "@taskDocumentsDictated": {
+    "description": "Toast after a recording became a document, with no agent to write it up."
+  },
+  "taskDocumentsDictatedByYou": "Dictated by you",
+  "@taskDocumentsDictatedByYou": {
+    "description": "Version byline for a version that is the transcript of the user's recording."
+  },
+  "taskDocumentsDictatedTitle": "Dictated document",
+  "@taskDocumentsDictatedTitle": {
+    "description": "Title of a document started from a recording, until the task's agent names it."
+  },
+  "taskDocumentsDictatedWriting": "Document created from your recording. The agent is writing it up.",
+  "@taskDocumentsDictatedWriting": {
+    "description": "Toast after a recording became a document and the task's agent was asked to write it up."
+  },
+  "taskDocumentsDictating": "Recording saved. Making a document from it…",
+  "@taskDocumentsDictating": {
+    "description": "Toast once a recording for a document is saved, while it is transcribed into the document."
+  },
+  "taskDocumentsDictationFailed": "The document couldn't be created. The recording is kept on the task.",
+  "@taskDocumentsDictationFailed": {
+    "description": "Error toast when a document could not be stored from a recording."
+  },
+  "taskDocumentsDictationNoWords": "The recording couldn't be transcribed. It's kept on the task.",
+  "@taskDocumentsDictationNoWords": {
+    "description": "Error toast when a recording for a document produced no transcript."
+  },
   "taskDocumentsEdit": "Edit document",
   "@taskDocumentsEdit": {
     "description": "Title of the editor for an existing task document."
@@ -11813,6 +11841,18 @@
   "taskDocumentsNoText": "No text yet",
   "@taskDocumentsNoText": {
     "description": "Document row subtitle while the document has no version yet."
+  },
+  "taskDocumentsOpen": "Open",
+  "@taskDocumentsOpen": {
+    "description": "Toast action that opens the document just created from a recording."
+  },
+  "taskDocumentsRecordAction": "Record a document",
+  "@taskDocumentsRecordAction": {
+    "description": "Add-sheet row on a task that records a voice note which becomes a document."
+  },
+  "taskDocumentsRecordActionHint": "Speak it, and it becomes a document.",
+  "@taskDocumentsRecordActionHint": {
+    "description": "Subtitle of the add-sheet row that records a task document."
   },
   "taskDocumentsRestored": "Version restored",
   "@taskDocumentsRestored": {

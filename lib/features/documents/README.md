@@ -10,7 +10,8 @@ an older version, and copy the markdown out.
 The feature is being built in steps (ADR 0167). Today a user can write a
 document by hand, read it, edit it, look back through its versions, restore
 one, delete it and copy it out, and the task's agent writes and revises
-documents when a voice note, a note or the task's chat asks it to. A version
+documents when a voice note, a note or the task's chat asks it to, or
+when the user records a document. A version
 can be laid beside the one before it, and the document page opens the task's
 chat beside the document. Still to come: a notification that the agent wrote
 a version.
@@ -19,7 +20,7 @@ a version.
 
 All of it sits behind the `enable_task_documents` flag (Settings → Advanced →
 Config Flags, "Task documents"), which is off by default. Off, the section,
-the Add sheet row and the agent's document tools are all hidden; documents
+the Add sheet rows and the agent's document tools are all hidden; documents
 already written stay stored and keep syncing.
 
 - **Shows a Documents section on the task** while the task holds a
@@ -28,6 +29,11 @@ already written stay stored and keep syncing.
   the current markdown on the clipboard. The Add sheet's "Write a document"
   row and the section's + open an editor for a new one; tapping a document
   opens its page.
+- **Starts a document from a recording.** The Add sheet's "Record a
+  document" row records a voice note on the task. Its transcript becomes
+  the document's first version, "Dictated by you", and the task's agent,
+  when it has one, is woken to write it up into a structured version and
+  name it. Without an agent the dictation stands as the document.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
   and Edit, then its title, which version is on show and who wrote it, and
   its text. History lists the versions and opens one in the same sheet,
@@ -62,11 +68,13 @@ It owns the document repository
 (`repository/task_document_repository.dart`): creating, writing versions,
 restoring, renaming and deleting. It owns the section
 (`ui/task_documents_section.dart`), the editor (`ui/task_document_editor.dart`),
-the Add sheet row (`ui/new_document_item.dart`), and the document page with
+the Add sheet rows (`ui/new_document_item.dart`,
+`ui/record_document_item.dart`), the dictation that makes a recording a
+document (`service/task_document_dictation.dart`), and the document page with
 its history (`ui/task_document_page.dart`, `ui/task_document_history.dart`).
 The tasks feature shows the page in its detail pane, and the app shell routes
 `/tasks/:taskId/documents/:documentId` to it. The tasks feature places
-the section in its page, and the app shell wires the row into the journal's
+the section in its page, and the app shell wires the rows into the journal's
 Add sheet through `JournalDetailSlots.taskCreateActions`.
 
 It delegates storage and sync to the journal. The entities live in

@@ -150,7 +150,8 @@ class TaskDocumentRepository {
   /// document at it, the row is deleted again, so a version the document
   /// never showed does not linger in its history.
   ///
-  /// [author] and the provenance fields are stored on the version as given.
+  /// [author] and the provenance fields are stored on the version as given;
+  /// [recordingId] names the recording a dictated version transcribes.
   ///
   /// [uuidV5Input] derives the version's id, so a write from task chat applied
   /// twice — on two devices, or again after a crash — writes one version
@@ -167,6 +168,7 @@ class TaskDocumentRepository {
     String? changeSummary,
     String? changeEffectKey,
     String? restoredFromVersionId,
+    String? recordingId,
     String? uuidV5Input,
   }) async {
     if (uuidV5Input != null) {
@@ -199,6 +201,7 @@ class TaskDocumentRepository {
         changeSummary: changeSummary,
         changeEffectKey: changeEffectKey,
         restoredFromVersionId: restoredFromVersionId,
+        recordingId: recordingId,
       ),
     );
     final created = await _persistence.createDbEntity(

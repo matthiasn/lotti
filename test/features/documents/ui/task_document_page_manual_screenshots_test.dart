@@ -65,6 +65,56 @@ final TaskDocumentVersionEntry _second = taskDocumentVersionEntry(
       'Book the Thursday swim check for the whole colony.',
 );
 
+/// A document the user spoke: the raw transcript of the recording made to
+/// start it, as its first version.
+final TaskDocumentVersionEntry _dictation = () {
+  final version = taskDocumentVersionEntry(
+    id: 'version-1',
+    documentId: _key.documentId,
+    markdown:
+        'okay so the roll-call this morning, all 37 penguins answered, Pip '
+        'too, um, and we still have to recalibrate the ice-floe heaters '
+        'before the night cycle, and the fish delivery schedule needs to go '
+        'to Mission Control, oh and book the Thursday swim check for '
+        'everyone',
+  );
+  return version.copyWith(
+    data: version.data.copyWith(recordingId: 'roll-call-recording'),
+  );
+}();
+
+/// The agent's write-up of [_dictation], ten minutes later.
+final TaskDocumentVersionEntry _writeUp = taskDocumentVersionEntry(
+  number: 2,
+  id: 'version-2',
+  documentId: _key.documentId,
+  author: TaskDocumentAuthor.agent,
+  baseVersionId: 'version-1',
+  changeSummary: 'Wrote up the dictated roll-call notes.',
+  writtenSecond: 10 * 60,
+  markdown:
+      '# Morning roll-call\n\n'
+      'All 37 penguins answered the morning roll-call, Pip included.\n\n'
+      '## Next steps\n\n'
+      '- Recalibrate the ice-floe heaters before the night cycle\n'
+      '- Send the fish-delivery schedule to Mission Control\n'
+      '- Book the Thursday swim check for the whole colony',
+);
+
+/// What the page shows: its title, the version on show and the history.
+typedef _Story = ({
+  String title,
+  TaskDocumentVersionEntry current,
+  List<TaskDocumentVersionEntry> versions,
+});
+
+/// The agent's revision of the user's own first version.
+final _Story _revised = (
+  title: 'Habitat roll-call summary',
+  current: _second,
+  versions: [_second, _first],
+);
+
 void main() {
   if (!screenshotCaptureEnabled) {
     test(
@@ -124,6 +174,53 @@ void main() {
         }
         expect(find.text('Ask about this task'), findsNothing);
         await capture(tester, 'page');
+      });
+
+      _testAtCaptureTime('$viewport task document dictated — $theme', (
+        tester,
+      ) async {
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+          story: (
+            title: 'Dictated document',
+            current: _dictation,
+            versions: [_dictation],
+          ),
+        );
+        // The recording's words as they were said, and that the user
+        // dictated them.
+        expect(find.text('Dictated document'), findsOneWidget);
+        expect(find.textContaining('okay so the roll-call'), findsOneWidget);
+        expect(find.textContaining('Dictated by you'), findsOneWidget);
+        await capture(tester, 'dictated');
+      });
+
+      _testAtCaptureTime('$viewport task document written up — $theme', (
+        tester,
+      ) async {
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+          story: (
+            title: 'Morning roll-call',
+            current: _writeUp,
+            versions: [_writeUp, _dictation],
+          ),
+        );
+        await tester.tap(find.byKey(TaskDocumentPageKeys.review));
+        await settleFrames(tester, 30);
+
+        // The agent's write-up beside the dictation it came from, with the
+        // way back to it.
+        expect(find.textContaining('the Thursday swim check'), findsWidgets);
+        expect(find.textContaining('okay so the roll-call'), findsOneWidget);
+        expect(find.text('Restore v1'), findsOneWidget);
+        await capture(tester, 'written_up_review');
       });
 
       _testAtCaptureTime('$viewport task document history — $theme', (
@@ -196,7 +293,9 @@ Future<void> _pumpPage(
   required ScreenshotDevice device,
   required Brightness brightness,
   required bool largeText,
+  _Story? story,
 }) async {
+  final shown = story ?? _revised;
   applyScreenshotDevice(tester, device);
   if (largeText) {
     tester.platformDispatcher.textScaleFactorTestValue = _largeTextScale;
@@ -205,12 +304,15 @@ Future<void> _pumpPage(
   final document = taskDocumentEntry(
     clock: {'a': 1},
     id: _key.documentId,
-    title: 'Habitat roll-call summary',
-    current: _second.ref,
+    title: shown.title,
+    current: shown.current.ref,
   );
   final repository = MockTaskDocumentRepository();
-  when(() => repository.version('version-1')).thenAnswer((_) async => _first);
-  when(() => repository.version('version-2')).thenAnswer((_) async => _second);
+  for (final version in shown.versions) {
+    when(
+      () => repository.version(version.id),
+    ).thenAnswer((_) async => version);
+  }
   await tester.pumpWidget(
     RepaintBoundary(
       key: screenshotBoundaryKey,
@@ -230,10 +332,10 @@ Future<void> _pumpPage(
           taskDocumentGoneProvider(_key).overrideWith((ref) => false),
           taskDocumentCurrentVersionProvider(
             _key,
-          ).overrideWith((ref) async => _second),
+          ).overrideWith((ref) async => shown.current),
           taskDocumentVersionsProvider(
             _key,
-          ).overrideWith((ref) async => [_second, _first]),
+          ).overrideWith((ref) async => shown.versions),
           // The task's chat on, as for anyone who uses it.
           queryChatEnabledProvider.overrideWithValue(true),
         ],

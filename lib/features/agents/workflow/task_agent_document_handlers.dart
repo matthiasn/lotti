@@ -60,7 +60,8 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
   /// What stands in for a confirmation is checked here, fail-closed:
   ///
   /// - the text is there, and the call names either a document the wake's
-  ///   Documents section listed or a title for a new one;
+  ///   Documents section listed or a title for a new one — both only for a
+  ///   listed dictation, whose write-up names it;
   /// - a document that has text was read in this wake, so the new version
   ///   starts from what the document says now, not from nothing;
   /// - the version it is written over is the one that read returned (the
@@ -96,7 +97,7 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
     final rawTitle = args['newTitle'];
     final documentId = rawId is String ? rawId.trim() : '';
     final newTitle = rawTitle is String ? rawTitle.trim() : '';
-    if (documentId.isEmpty == newTitle.isEmpty) {
+    if (documentId.isEmpty && newTitle.isEmpty) {
       return refuse(
         'ERROR: give either "documentId" of a document the Documents '
         'section lists, or "newTitle" for a new document — one of them. '
@@ -115,6 +116,16 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
           'ERROR: this task holds no document `$documentId`. Use an id the '
           'Documents section lists, or "newTitle" to create one. Nothing '
           'was written.',
+        );
+      }
+      // Only a dictation being written up takes a title with it: any other
+      // document keeps the title the user gave it.
+      if (newTitle.isNotEmpty && !document.dictated) {
+        return refuse(
+          'ERROR: give either "documentId" of a document the Documents '
+          'section lists, or "newTitle" for a new document — one of them, '
+          "unless the document is the user's dictation. Nothing was "
+          'written.',
         );
       }
       writtenKey = 'id:$documentId';
@@ -138,6 +149,7 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
           : document.versionId;
       canonicalArgs = {
         'documentId': documentId,
+        if (newTitle.isNotEmpty) 'newTitle': newTitle,
         'baseVersionId': ?baseVersionId,
         'markdown': markdown,
         'changeSummary': changeSummary,

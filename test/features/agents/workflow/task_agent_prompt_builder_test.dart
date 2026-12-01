@@ -35,6 +35,30 @@ void main() {
       },
     );
 
+    test(
+      "reads a listed dictation as the user's request to write it up, "
+      'keeping its facts, and to name it',
+      () {
+        final prompt = TaskAgentPromptBuilder.buildSystemPrompt(
+          version: makeTestTemplateVersion(),
+          soulVersion: null,
+        );
+
+        expect(
+          prompt,
+          contains(
+            "A document the section lists as the user's dictation is such a "
+            'request',
+          ),
+        );
+        expect(prompt, contains('keeping every fact, name and number'));
+        expect(
+          prompt,
+          contains('Give `documentId` and, with it, a `newTitle`'),
+        );
+      },
+    );
+
     test('both scaffolds defer routine language writes on no-change wakes', () {
       for (final modelId in const [
         'glm-5.3-flash',

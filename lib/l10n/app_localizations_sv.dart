@@ -19119,4 +19119,39 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Hoppa över';
+
+  @override
+  String get taskDocumentsDictated => 'Dokument skapat från din inspelning';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dikterat av dig';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Dikterat dokument';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Dokument skapat från din inspelning. Agenten skriver ut det.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Inspelningen är sparad. Ett dokument skapas av den …';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Dokumentet kunde inte skapas. Inspelningen ligger kvar på uppgiften.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Inspelningen kunde inte transkriberas. Den ligger kvar på uppgiften.';
+
+  @override
+  String get taskDocumentsOpen => 'Öppna';
+
+  @override
+  String get taskDocumentsRecordAction => 'Läs in ett dokument';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Säg det, så blir det ett dokument.';
 }
