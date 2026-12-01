@@ -121,7 +121,10 @@ final _blankRun = RegExp(r'\n{3,}');
 /// - a fenced block — code, a diagram's source — is left out whole: read
 ///   out, it is punctuation;
 /// - a horizontal rule and a table's delimiter row are left out;
-/// - a table row says its cells, with a comma where each line stood;
+/// - a table row says its cells, with a comma where each line stood —
+///   a row with bars at its edges, or any row of a table whose header and
+///   delimiter row have been read, as Markdown makes the edge bars
+///   optional;
 /// - a task-list item says its words without its box;
 /// - an autolink says its address without the brackets, and struck text its
 ///   words.
@@ -134,7 +137,15 @@ String withoutDocumentMarkdown(String text) {
   // The open fence's whole run, which only a run of its own character, at
   // least as long and alone on its line, closes.
   String? fence;
+  // Inside a table, once its delimiter row is past: every row with a bar is
+  // a row of cells, whether or not it has bars at its edges.
+  var table = false;
+  String? previous;
+  String cells(String row) =>
+      row.replaceAll(_tableEdge, '').trim().replaceAll(_cellBreak, ', ');
   for (final line in text.split('\n')) {
+    final above = previous;
+    previous = line;
     final match = _fence.firstMatch(line);
     if (fence != null) {
       final run = match?.group(1);
@@ -151,12 +162,19 @@ String withoutDocumentMarkdown(String text) {
       continue;
     }
     if (_rule.hasMatch(line)) continue;
-    if (line.contains('|')) {
-      if (_tableDelimiter.hasMatch(line)) continue;
-      if (_tableEdge.hasMatch(line)) {
-        kept.add(
-          line.replaceAll(_tableEdge, '').trim().replaceAll(_cellBreak, ', '),
-        );
+    if (!line.contains('|')) {
+      table = false;
+    } else {
+      if (_tableDelimiter.hasMatch(line)) {
+        // The row above is the table's header, edge bars or not.
+        if (above != null && above.contains('|') && kept.isNotEmpty) {
+          kept[kept.length - 1] = cells(above);
+        }
+        table = true;
+        continue;
+      }
+      if (table || _tableEdge.hasMatch(line)) {
+        kept.add(cells(line));
         continue;
       }
     }

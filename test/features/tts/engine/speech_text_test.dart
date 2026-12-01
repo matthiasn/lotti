@@ -124,6 +124,16 @@ void main() {
       );
     });
 
+    test('a table without edge bars says its cells too, from its header '
+        'down to the first line without a bar', () {
+      expect(
+        withoutDocumentMarkdown(
+          'Penguin | Fish\n--- | ---\nPip | 3\nAda | 5\n\nEither a | b here.',
+        ),
+        'Penguin, Fish\nPip, 3\nAda, 5\n\nEither a | b here.',
+      );
+    });
+
     test('a bar inside a sentence is no table', () {
       expect(
         withoutDocumentMarkdown('Either a | b here.'),

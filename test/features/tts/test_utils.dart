@@ -313,7 +313,11 @@ class FixedTtsPlayback extends TtsPlaybackController {
 /// is recorded in [spoken] instead of reaching a voice, and [show] moves the
 /// playback to another state, as the voice would.
 class RecordingTtsPlayback extends FixedTtsPlayback {
-  RecordingTtsPlayback(super.initial, {super.events});
+  RecordingTtsPlayback(super.initial, {super.events, this.stopping});
+
+  /// What every [stop] waits for once it is recorded — a voice that takes
+  /// its time to fall silent; none when null.
+  final Future<void>? stopping;
 
   final spoken =
       <({String sourceId, String text, TtsCloudRoute? cloudRoute})>[];
@@ -338,9 +342,10 @@ class RecordingTtsPlayback extends FixedTtsPlayback {
   }
 
   @override
-  Future<void> stop({String? sourceId}) {
+  Future<void> stop({String? sourceId}) async {
     stopped.add(sourceId);
-    return super.stop(sourceId: sourceId);
+    await stopping;
+    await super.stop(sourceId: sourceId);
   }
 
   // ignore: use_setters_to_change_properties

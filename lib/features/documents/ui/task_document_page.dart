@@ -188,9 +188,12 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
         confirmLabel: messages.deleteButton,
       );
       if (!confirmed) return;
+      // Read while the page is surely mounted: the stop below can outlast
+      // it.
+      final repository = ref.read(taskDocumentRepositoryProvider);
       // A deleted document is not read on.
       await _voice.stop(sourceId: speechSourceId);
-      await ref.read(taskDocumentRepositoryProvider).delete(documentId);
+      await repository.delete(documentId);
       if (context.mounted) close();
     }
 

@@ -125,6 +125,7 @@ void main() {
     double? textScale,
     bool readAloud = false,
     bool reading = false,
+    Future<void>? stopping,
   }) async {
     if (textScale != null) {
       tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -192,6 +193,7 @@ void main() {
               ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
               ttsPlaybackControllerProvider.overrideWith(
                 () => voice = RecordingTtsPlayback(
+                  stopping: stopping,
                   reading
                       ? const TtsPlaybackState(
                           status: TtsPlaybackStatus.playing,
@@ -374,6 +376,26 @@ void main() {
       expect(voice.stopped, ['task-document:doc-brief']);
     },
   );
+
+  testWidgets('a confirmed delete still deletes when the page closes while '
+      'the voice is stopping', (tester) async {
+    final stopping = Completer<void>();
+    await pump(tester, stopping: stopping.future);
+
+    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Delete').last);
+    await tester.pump();
+    expect(voice.stopped, ['task-document:doc-brief']);
+
+    // The page goes while the stop is still under way.
+    await tester.pumpWidget(const SizedBox.shrink());
+    stopping.complete();
+    await tester.pump();
+
+    verify(() => repository.delete('doc-brief')).called(1);
+  });
 
   testWidgets('pushed without onClose, a confirmed delete pops back to '
       'where the page was opened from', (tester) async {
