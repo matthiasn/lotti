@@ -1,0 +1,52 @@
+name: Lean Proofs
+
+# Builds the Lean proofs under specs/lean (lean.sh: pinned, checksum-verified
+# release; core Lean only, so the build takes seconds). Runs when the proofs
+# or the Dart they model change.
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "specs/lean/**"
+      - "lib/classes/vector_clock.dart"
+      - "lib/classes/concurrent_content_key.dart"
+      - "lib/classes/task_document_merge.dart"
+      - "lib/classes/github/pull_request_order.dart"
+      - "lib/classes/notification_merge.dart"
+      - "lib/database/database_entity_ops.dart"
+      - "lib/logic/services/metadata_service.dart"
+      - ".github/workflows/lean-check.yml"
+  # A fork's pushes run in the fork; its pull request runs here.
+  pull_request:
+    paths:
+      - "specs/lean/**"
+      - "lib/classes/vector_clock.dart"
+      - "lib/classes/concurrent_content_key.dart"
+      - "lib/classes/task_document_merge.dart"
+      - "lib/classes/github/pull_request_order.dart"
+      - "lib/classes/notification_merge.dart"
+      - "lib/database/database_entity_ops.dart"
+      - "lib/logic/services/metadata_service.dart"
+      - ".github/workflows/lean-check.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lean build
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Cache the Lean release
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/lotti-lean
+          key: lean-${{ hashFiles('specs/lean/lean-toolchain') }}
+      - name: Build the proofs
+        run: specs/lean/lean.sh

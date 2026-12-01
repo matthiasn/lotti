@@ -1,0 +1,8 @@
+name = "LottiMerge"
+defaultTargets = ["LottiMerge"]
+
+[[lean_lib]]
+name = "LottiMerge"
+
+[leanOptions]
+warningAsError = true

@@ -23,42 +23,6 @@ void main() {
     newYork = tz.getLocation('America/New_York');
   });
 
-  group('relationshipStoredInstant', () {
-    // Written in Berlin at 09:20 summer time, read by any device: the
-    // components and the recorded offset name 07:20 UTC wherever the reader
-    // sits, which the device's own zone could not.
-    test('turns stored components and their offset into one instant', () {
-      expect(
-        relationshipStoredInstant(DateTime(2026, 8, 15, 9, 20, 5, 7, 9), 120),
-        DateTime.utc(2026, 8, 15, 7, 20, 5, 7, 9),
-      );
-      expect(
-        relationshipStoredInstant(DateTime(2026, 8, 15, 1, 30), -300),
-        DateTime.utc(2026, 8, 15, 6, 30),
-      );
-    });
-
-    test('names the same instant whichever zone parsed the components', () {
-      // "2026-08-18T00:30" as Berlin and Tokyo each parse it, beside the
-      // writer's offset of +02:00.
-      final inBerlin = tz.TZDateTime(berlin, 2026, 8, 18, 0, 30);
-      final inTokyo = tz.TZDateTime(tokyo, 2026, 8, 18, 0, 30);
-      expect(inBerlin.toUtc().isAtSameMomentAs(inTokyo.toUtc()), isFalse);
-
-      final meant = DateTime.utc(2026, 8, 17, 22, 30);
-      expect(relationshipStoredInstant(inBerlin, 120), meant);
-      expect(relationshipStoredInstant(inTokyo, 120), meant);
-    });
-
-    test('takes a UTC value, or one without an offset, as it is', () {
-      final utc = DateTime.utc(2026, 8, 15, 9, 20);
-      final local = DateTime(2026, 8, 15, 9, 20);
-
-      expect(relationshipStoredInstant(utc, 120), utc);
-      expect(relationshipStoredInstant(local, null), local.toUtc());
-    });
-  });
-
   group('relationshipCalendarDay', () {
     test("is the day the components name, not the instant's UTC day", () {
       // 00:30 in Berlin is 22:30 UTC the day before; the writer's calendar

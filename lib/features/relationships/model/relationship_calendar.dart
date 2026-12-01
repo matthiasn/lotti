@@ -14,30 +14,11 @@
 /// runtime uses: the calendar day the components name
 /// ([relationshipCalendarDay]), which is the day the writer saw on their
 /// own calendar, and the instant the writer meant, rebuilt from the
-/// components and the stored offset ([relationshipStoredInstant]). Days are
+/// components and the stored offset (`storedInstant`, in
+/// `lib/utils/stored_instant.dart`). Days are
 /// midnight-UTC day keys, so day arithmetic is component arithmetic in a
 /// calendar without DST: a day is always one day long.
 library;
-
-/// The instant a journal time [stored] names on every device.
-///
-/// The entry's own [utcOffsetMinutes] (the device's offset when the entry
-/// was last stamped) turns the stored components back into the instant the
-/// writer meant. A value already in UTC, or one without a recorded offset,
-/// is taken as it is.
-DateTime relationshipStoredInstant(DateTime stored, int? utcOffsetMinutes) {
-  if (stored.isUtc || utcOffsetMinutes == null) return stored.toUtc();
-  return DateTime.utc(
-    stored.year,
-    stored.month,
-    stored.day,
-    stored.hour,
-    stored.minute,
-    stored.second,
-    stored.millisecond,
-    stored.microsecond,
-  ).subtract(Duration(minutes: utcOffsetMinutes));
-}
 
 /// The calendar day [value]'s components name, as a midnight-UTC day key.
 ///

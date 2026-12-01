@@ -1774,6 +1774,47 @@ void main() {
       });
 
       test(
+        'three concurrent deletions leave the same row whatever order they '
+        'arrive in, though the joined clock would order them differently',
+        () async {
+          // A history that happens: A deletes the entry ({A: 1}) again after
+          // spending a counter elsewhere (w0), C syncs that and deletes it
+          // too (w1, a successor of w0, stamped after it), and B deletes the
+          // first version (w2). By clock, w0 beat w2, and the row of w0 under
+          // the join with w2 then outranked w1, which succeeds it: one device
+          // kept w0, the other w1.
+          JournalEntity at(JournalEntity e, int minute) => e.copyWith(
+            meta: e.meta.copyWith(
+              updatedAt: testDate.add(Duration(minutes: minute)),
+            ),
+          );
+          final w0 = at(version({'A': 3}, 'w0', deleted: true), 2);
+          final w1 = at(version({'A': 3, 'C': 1}, 'w1', deleted: true), 3);
+          final w2 = at(version({'A': 1, 'B': 1}, 'w2', deleted: true), 1);
+
+          Future<JournalEntity?> receive(List<JournalEntity> order) async {
+            await clearAllTables(db!);
+            for (final entity in order) {
+              await db!.updateJournalEntity(entity);
+            }
+            expect(await db!.conflictsForEntry(id), isEmpty);
+            return stored();
+          }
+
+          final w1Last = await receive([w0, w2, w1]);
+          final w2Last = await receive([w1, w2]);
+
+          expect(w1Last?.entryText?.plainText, 'w1');
+          expect(w2Last?.entryText?.plainText, 'w1');
+          expect(
+            w1Last?.meta.vectorClock,
+            const VectorClock({'A': 3, 'B': 1, 'C': 1}),
+          );
+          expect(w2Last?.meta.vectorClock, w1Last?.meta.vectorClock);
+        },
+      );
+
+      test(
         'two concurrent deletions merge to the same row in either order',
         () async {
           final onA = version({'a': 2, 'b': 1}, 'A', deleted: true);
@@ -1797,9 +1838,10 @@ void main() {
           const joined = VectorClock({'a': 2, 'b': 2});
           expect(aThenB?.meta.vectorClock, joined);
           expect(bThenA?.meta.vectorClock, joined);
-          // The canonically greater deletion's fields: `a` decides, 2 > 1.
-          expect(aThenB?.entryText?.plainText, 'A');
-          expect(bThenA?.entryText?.plainText, 'A');
+          // The fields of the deletion greater by content: 'B' > 'A',
+          // though the clock would pick A (`a`: 2 > 1).
+          expect(aThenB?.entryText?.plainText, 'B');
+          expect(bThenA?.entryText?.plainText, 'B');
           expect(aThenB?.meta.deletedAt, isNotNull);
         },
       );

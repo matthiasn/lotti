@@ -15,6 +15,7 @@ import 'package:lotti/features/relationships/model/relationship_calendar.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/service/check_in_transcription_service.dart'
     show checkInTranscriptTimeout;
+import 'package:lotti/utils/stored_instant.dart';
 
 /// Local hour at which the daily cadence tick fires — offset from the goal
 /// tick (`goalCadenceHour` is 6) so the two families never wake as one
@@ -46,7 +47,7 @@ typedef RelationshipCadenceDerivation = ({
   /// The instant the cadence counts from, in UTC: the newest check-in's
   /// `dateFrom`, or the person's own when there is none, rebuilt from the
   /// stored components and the entry's `utcOffset`
-  /// ([relationshipStoredInstant]) so every device derives the same instant
+  /// ([storedInstant]) so every device derives the same instant
   /// — see the normalization note in `deriveCadenceFacts`. The same on
   /// every device, but not always the instant the writer meant: the offset
   /// is the entry's latest stamp's (`updateMetadata`), so a touch from
@@ -71,7 +72,7 @@ typedef RelationshipCadenceDerivation = ({
   /// `updatedAt` among the person's check-ins and the rest of their timeline
   /// (ADR 0138), reconstructed from its stored
   /// wall-clock value and the entry's own `utcOffset`
-  /// ([relationshipStoredInstant]) so every device derives the same instant.
+  /// ([storedInstant]) so every device derives the same instant.
   /// Null when there is no evidence. A check-in is saved again whenever it gains an
   /// entry or one of its recordings or photos is described, so this moves
   /// for a backdated check-in, a second one on the same day, and a
@@ -375,7 +376,7 @@ class RelationshipAgentPhaseA {
   /// with different display settings must converge on the same register.
   ///
   /// Every stored time is read the way [relationshipCalendarDay] and
-  /// [relationshipStoredInstant] read it, for the same convergence reason —
+  /// [storedInstant] read it, for the same convergence reason —
   /// see the comment on the due-day arithmetic below.
   Future<RelationshipCadenceDerivation> deriveCadenceFacts({
     required String agentId,
@@ -395,7 +396,7 @@ class RelationshipAgentPhaseA {
           checkIn.meta.dateFrom.isAfter(newest.meta.dateFrom)) {
         newest = checkIn;
       }
-      final changed = relationshipStoredInstant(
+      final changed = storedInstant(
         checkIn.meta.updatedAt,
         checkIn.meta.utcOffset,
       );
@@ -411,7 +412,7 @@ class RelationshipAgentPhaseA {
     for (final entry in await _relationshipRepository.getAllTimelineEntries(
       relationship.meta.id,
     )) {
-      final changed = relationshipStoredInstant(
+      final changed = storedInstant(
         entry.meta.updatedAt,
         entry.meta.utcOffset,
       );
@@ -469,7 +470,7 @@ class RelationshipAgentPhaseA {
     // offset (`toIso8601String` drops the zone), so a peer would parse a
     // shifted instant. The instants are the ones the writers meant,
     // rebuilt from the stored components and each entry's own `utcOffset`
-    // (`relationshipStoredInstant`) rather than `.toUtc()`, so every device
+    // (`storedInstant`) rather than `.toUtc()`, so every device
     // derives the same values and `_upsertRegister`'s unchanged-check
     // compares like against like — a round-tripped row and a fresh
     // derivation carry the same instants and the same isUtc flag.
@@ -479,13 +480,13 @@ class RelationshipAgentPhaseA {
           ? existing.status
           : null,
       cadenceDays: cadenceDays,
-      referenceAt: relationshipStoredInstant(
+      referenceAt: storedInstant(
         reference.dateFrom,
         reference.utcOffset,
       ),
       lastCheckInAt: newest == null
           ? null
-          : relationshipStoredInstant(
+          : storedInstant(
               newest.meta.dateFrom,
               newest.meta.utcOffset,
             ),
@@ -585,7 +586,7 @@ class RelationshipAgentPhaseA {
             relationshipId,
           ))
         if (since == null ||
-            relationshipStoredInstant(
+            storedInstant(
               checkIn.meta.updatedAt,
               checkIn.meta.utcOffset,
             ).isAfter(since))
@@ -600,7 +601,7 @@ class RelationshipAgentPhaseA {
       if (entry is! JournalAudio) continue;
       final words = entry.entryText?.plainText.trim() ?? '';
       if (words.isNotEmpty) continue;
-      final until = relationshipStoredInstant(
+      final until = storedInstant(
         entry.meta.createdAt,
         entry.meta.utcOffset,
       ).add(checkInTranscriptTimeout);

@@ -11,6 +11,10 @@ sources:
   - id: spec
     resource: ../../specs/tla/PullRequestSnapshot.tla
     title: PullRequestSnapshot — the design model this feature conforms to
+  - id: lean-concurrent-merge
+    resource: ../../specs/lean/LottiMerge/ConcurrentMerge.lean
+    title: Lean proof that the concurrent-version merge converges in any arrival order
+    last_modified: 2026-11-30
   - id: assignment-spec
     resource: ../../specs/tla/PullRequestAssignment.tla
     title: PullRequestAssignment — which task a pull request belongs to, and the picker
@@ -248,7 +252,12 @@ journal rule would make that a `Conflict` row for the user to settle in
 Settings, which is wrong for data the app fetched itself. `updateJournalEntity`
 already merges one concurrent case on its own — two deletions — and the pull
 request entry is the second: the newer observation by the key above, deleted
-if either side is, under the join of both clocks. Two unlinks are ordered by
+if either side is (at the earlier time), under the join of both clocks. Two
+versions of the same observation can still differ in what the digest leaves
+out, the comment counts; that tie goes by `concurrentContentKey`, the row's
+JSON without the clock and the deletion, never by the joined clock, so three
+versions converge in any order of arrival
+(`specs/lean/LottiMerge/ConcurrentMerge.lean`). Two unlinks are ordered by
 observation too, not by clock. A purge reduces an unlinked entry to a
 `JournalEntry` tombstone (ADR 0095); against one, a live pull request version
 merges to the tombstone, so a device that was offline through the unlink and

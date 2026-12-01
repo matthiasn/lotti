@@ -8,7 +8,10 @@ import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/services/vector_clock_service.dart';
+import 'package:lotti/utils/stored_instant.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../mocks/mocks.dart';
 import 'metadata_service_test_helpers.dart';
@@ -352,6 +355,77 @@ void main() {
         final updated = await metadataService.updateMetadata(originalMetadata);
 
         expect(updated.id, equals(originalMetadata.id));
+      });
+
+      group('an edit is stamped after what it edits', () {
+        final now = DateTime(2024, 1, 15, 12);
+        final offset = now.timeZoneOffset.inMinutes;
+
+        Future<Metadata> editAt(Metadata previous) => withClock(
+          Clock.fixed(now),
+          () => metadataService.updateMetadata(previous),
+        );
+
+        test('just after the previous stamp, when this clock is behind the '
+            'device that wrote it', () async {
+          // Written by a peer in this zone whose clock runs ten minutes ahead.
+          final ahead = originalMetadata.copyWith(
+            updatedAt: DateTime(2024, 1, 15, 12, 10),
+            utcOffset: offset,
+          );
+
+          final updated = await editAt(ahead);
+
+          expect(
+            updated.updatedAt.isAtSameMomentAs(
+              ahead.updatedAt.add(const Duration(microseconds: 1)),
+            ),
+            isTrue,
+          );
+        });
+
+        test('with the offset of the stamp it writes, so a clamp across the '
+            'end of daylight saving still names a later instant', () async {
+          tz_data.initializeTimeZones();
+          final berlin = tz.getLocation('Europe/Berlin');
+          // 00:55Z is 02:55 summer time; at 01:00Z Berlin falls back.
+          final beforeFallBack = tz.TZDateTime.from(
+            DateTime.utc(2026, 10, 25, 0, 55),
+            berlin,
+          );
+          // Written by a peer at 01:05Z: 02:05 winter time, offset +01:00.
+          final previous = originalMetadata.copyWith(
+            updatedAt: DateTime(2026, 10, 25, 2, 5),
+            utcOffset: 60,
+          );
+
+          final updated = await withClock(
+            Clock.fixed(beforeFallBack),
+            () => metadataService.updateMetadata(previous),
+          );
+
+          expect(updated.utcOffset, 60);
+          expect(
+            editInstant(
+              updated.updatedAt,
+              updated.utcOffset,
+            ).isAfter(DateTime.utc(2026, 10, 25, 1, 5)),
+            isTrue,
+          );
+        });
+
+        test('at now, when the previous stamp only looks later: written in a '
+            'zone ahead, its components name an earlier instant', () async {
+          // 14:00 on a clock three hours ahead is 11:00 here.
+          final fromEast = originalMetadata.copyWith(
+            updatedAt: DateTime(2024, 1, 15, 14),
+            utcOffset: offset + 180,
+          );
+
+          final updated = await editAt(fromEast);
+
+          expect(updated.updatedAt, now);
+        });
       });
 
       test('preserves original createdAt', () async {

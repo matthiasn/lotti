@@ -101,10 +101,13 @@ abstract final class NotificationMerge {
   ///
   /// This is the convergence rule for the monotonic lifecycle fields: once any
   /// device records a transition, that time sticks and the earliest wins
-  /// across all hosts.
+  /// across all hosts. One instant in UTC and in local time is equal here but
+  /// not as a value, so a tie goes to the UTC one: either order of the
+  /// arguments returns the same value.
   static DateTime? earliestNonNull(DateTime? a, DateTime? b) {
     if (a == null) return b;
     if (b == null) return a;
+    if (a.isAtSameMomentAs(b)) return a.isUtc ? a : b;
     return a.isBefore(b) ? a : b;
   }
 

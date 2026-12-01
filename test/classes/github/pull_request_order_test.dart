@@ -263,7 +263,52 @@ void main() {
       );
     });
 
-    test('the same observation on both sides: the clock key decides', () {
+    test(
+      'three versions of one observation that differ only in comment counts '
+      'reach the same row whatever order they arrive in',
+      () {
+        // The digest leaves the counts out, so all three tie on the
+        // observation; the joined clock would order that tie differently on
+        // each device.
+        final a = prEntry(
+          clock: {'A': 1, 'B': 1},
+          snapshot: prSnapshot().copyWith(comments: 1),
+        );
+        final b = prEntry(
+          clock: {'A': 5},
+          snapshot: prSnapshot(second: -5),
+        );
+        final c = prEntry(
+          clock: {'A': 1, 'C': 1},
+          snapshot: prSnapshot().copyWith(comments: 2),
+        );
+        PullRequestEntry merge(PullRequestEntry x, PullRequestEntry y) =>
+            mergeConcurrentPullRequestVersions(x, y);
+
+        final bLast = merge(merge(a, c), b);
+        expect(merge(merge(a, b), c), bLast);
+        expect(bLast.data.snapshot?.comments, 2);
+      },
+    );
+
+    test('two unlinks keep the earlier time, in either order', () {
+      final early = prEntry(clock: {'a': 1}, deleted: true);
+      final unlinkedOnB = prEntry(clock: {'b': 1}, deleted: true);
+      final late = unlinkedOnB.copyWith(
+        meta: unlinkedOnB.meta.copyWith(
+          deletedAt: prFixtureEpoch.add(const Duration(seconds: 9)),
+        ),
+      );
+
+      for (final merged in [
+        mergeConcurrentPullRequestVersions(early, late),
+        mergeConcurrentPullRequestVersions(late, early),
+      ]) {
+        expect(merged.meta.deletedAt, early.meta.deletedAt);
+      }
+    });
+
+    test('the same observation on both sides: either row, in either order', () {
       final a = prEntry(clock: {'a': 1}, snapshot: prSnapshot());
       final b = prEntry(clock: {'b': 1}, snapshot: prSnapshot());
       final ab = mergeConcurrentPullRequestVersions(a, b);

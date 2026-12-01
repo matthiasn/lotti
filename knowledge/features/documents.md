@@ -83,7 +83,11 @@ sources:
   - id: document-merge
     resource: ../../lib/classes/task_document_merge.dart
     title: mergeConcurrentTaskDocumentVersions
-    last_modified: 2026-11-22
+    last_modified: 2026-11-30
+  - id: lean-concurrent-merge
+    resource: ../../specs/lean/LottiMerge/ConcurrentMerge.lean
+    title: Lean proof that the concurrent-version merges converge in any arrival order
+    last_modified: 2026-11-30
   - id: conversions
     resource: ../../lib/database/conversions.dart
     title: Journal row type and subtype for both variants
@@ -374,18 +378,28 @@ without a user-facing conflict, like the pull request pair already is, by
   version both produce the same number, and the id still picks one on every
   device. The other version keeps its row and stays in history.
 - **The title and the rest of the row** come from the later edit by
-  `meta.updatedAt`, ties broken by the clock's canonical key.
-- **A deletion on either side survives.** Against a purge's tombstone the
-  deletion wins under the joined clock, as for pull requests.
-- **The clock** is the join of both. Either argument order gives the same
-  row, which a property test checks.
+  `meta.updatedAt`, ties broken by `concurrentContentKey`: the row's JSON
+  without the clock, the deletion and `current`. Never by the clock: the
+  merged row carries the joined clock, so a clock tie-break compared a key
+  neither version had, and three devices receiving the same versions in
+  different orders kept different titles under one clock.
+- **A deletion on either side survives**, at the earlier time. Against a
+  purge's tombstone the deletion wins under the joined clock, as for pull
+  requests.
+- **The clock** is the join of both.
+
+Every field is a maximum, a minimum or a join, so any order of arguments
+or arrivals gives the same row. `specs/lean/LottiMerge/ConcurrentMerge.lean`
+proves that for every list of versions (`converges`) and shows the
+counterexample to the clock tie-break; property tests check the Dart for two
+and three versions.
 
 One chat write applied on two devices before either synced writes the same
 version row twice: both derive its id from the effect. Those two
 copies merge without a conflict too, by
 [`mergeConcurrentTaskDocumentVersionRows`](../../lib/classes/task_document_merge.dart):
-their text is the same by construction, so the later write is kept, under
-the joined clock — except that a live copy wins over one its device took
+their text is the same by construction, so the later write is kept (ties
+broken by content, as above), under the joined clock — except that a live copy wins over one its device took
 back (the document had moved on as it wrote), since the merged document may
 show that version.
 

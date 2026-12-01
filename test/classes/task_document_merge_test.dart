@@ -4,6 +4,9 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/classes/vector_clock.dart';
 
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
 import 'task_document_fixtures.dart';
 
 void main() {
@@ -135,9 +138,10 @@ void main() {
     });
 
     test(
-      'two edits at the same instant are broken by the clock, not by which '
-      'side the device held',
+      'two edits at the same instant are broken by their content, not by the '
+      'clock or by which side the device held',
       () {
+        // The clock would pick A (node `a`: 2 > 1); the content picks B.
         final onA = taskDocumentEntry(clock: {'a': 2}, title: 'From A');
         final onB = taskDocumentEntry(clock: {'a': 1, 'b': 1}, title: 'From B');
 
@@ -145,10 +149,155 @@ void main() {
         final ba = mergeConcurrentTaskDocumentVersions(onB, onA);
 
         expect(ab, ba);
-        // Node `a` decides the canonical order: 2 > 1.
-        expect(ab.data.title, 'From A');
+        expect(ab.data.title, 'From B');
       },
     );
+
+    test(
+      'the later edit is the later instant, not the later-looking clock '
+      'face: an edit from a zone ahead names an earlier moment',
+      () {
+        // As a row reads back: the writer's clock face, without a zone,
+        // beside the writer's offset.
+        TaskDocumentEntry inZone(TaskDocumentEntry e, int offsetMinutes) {
+          final t = e.meta.updatedAt;
+          return e.copyWith(
+            meta: e.meta.copyWith(
+              updatedAt: DateTime(
+                t.year,
+                t.month,
+                t.day,
+                t.hour,
+                t.minute,
+                t.second,
+              ),
+              utcOffset: offsetMinutes,
+            ),
+          );
+        }
+
+        // 10 s on a clock three hours ahead is before 5 s here.
+        final fromEast = inZone(
+          taskDocumentEntry(clock: {'a': 2}, title: 'East', editedSecond: 10),
+          180,
+        );
+        final here = inZone(
+          taskDocumentEntry(
+            clock: {'a': 1, 'b': 1},
+            title: 'Here',
+            editedSecond: 5,
+          ),
+          0,
+        );
+
+        expect(
+          mergeConcurrentTaskDocumentVersions(fromEast, here).data.title,
+          'Here',
+        );
+        expect(
+          mergeConcurrentTaskDocumentVersions(here, fromEast).data.title,
+          'Here',
+        );
+      },
+    );
+
+    test(
+      'two edits without an offset rank the same on every device: their '
+      "stamps are read as UTC, not in the reading device's zone",
+      () {
+        tz_data.initializeTimeZones();
+        // An older build's row, as a device in Tokyo parses it: 12:00 with
+        // no offset. Read in Tokyo's zone it would be 03:00Z, and lose.
+        final legacy = taskDocumentEntry(clock: {'a': 2}, title: 'Legacy');
+        final noOffset = legacy.copyWith(
+          meta: legacy.meta.copyWith(
+            updatedAt: tz.TZDateTime(
+              tz.getLocation('Asia/Tokyo'),
+              2026,
+              3,
+              15,
+              12,
+            ),
+            utcOffset: null,
+          ),
+        );
+        final here = taskDocumentEntry(clock: {'a': 1, 'b': 1}, title: 'Here');
+        final elevenUtc = here.copyWith(
+          meta: here.meta.copyWith(
+            updatedAt: DateTime(2026, 3, 15, 11),
+            utcOffset: 0,
+          ),
+        );
+
+        expect(
+          mergeConcurrentTaskDocumentVersions(noOffset, elevenUtc).data.title,
+          'Legacy',
+        );
+        expect(
+          mergeConcurrentTaskDocumentVersions(elevenUtc, noOffset).data.title,
+          'Legacy',
+        );
+      },
+    );
+
+    test(
+      'three concurrent versions reach the same row whichever arrives last, '
+      'though the joined clock would order the tie differently',
+      () {
+        // `a` and `c` were edited in the same second, `b` earlier. Joining
+        // `b`'s clock into `a` lifts `a`'s clock key above `c`'s, so a
+        // clock tie-break kept `a` on one device and `c` on the other,
+        // under one clock that never merged again.
+        final a = taskDocumentEntry(
+          clock: {'A': 1, 'B': 1},
+          title: 'a',
+          editedSecond: 10,
+        );
+        final b = taskDocumentEntry(
+          clock: {'A': 5},
+          title: 'b',
+          editedSecond: 5,
+        );
+        final c = taskDocumentEntry(
+          clock: {'A': 1, 'C': 1},
+          title: 'c',
+          editedSecond: 10,
+        );
+
+        final bLast = mergeConcurrentTaskDocumentVersions(
+          mergeConcurrentTaskDocumentVersions(a, c),
+          b,
+        );
+        final cLast = mergeConcurrentTaskDocumentVersions(
+          mergeConcurrentTaskDocumentVersions(a, b),
+          c,
+        );
+
+        expect(cLast, bLast);
+        expect(bLast.data.title, 'c');
+        expect(
+          bLast.meta.vectorClock,
+          const VectorClock({'A': 5, 'B': 1, 'C': 1}),
+        );
+      },
+    );
+
+    test('two deletions keep the earlier time, in either order', () {
+      final early = taskDocumentEntry(clock: {'a': 1}, deleted: true);
+      final late = taskDocumentEntry(
+        clock: {'b': 1},
+        deleted: true,
+        editedSecond: 9,
+      );
+
+      for (final merged in [
+        mergeConcurrentTaskDocumentVersions(early, late),
+        mergeConcurrentTaskDocumentVersions(late, early),
+      ]) {
+        expect(merged.meta.deletedAt, early.meta.deletedAt);
+        expect(merged.meta.updatedAt, late.meta.updatedAt);
+      }
+    });
 
     glados.Glados2<int, int>(
       glados.any.intInRange(0, 64),
@@ -192,6 +341,36 @@ void main() {
           ab.meta.vectorClock,
           VectorClock.merge(a.meta.vectorClock, b.meta.vectorClock),
         );
+      },
+      tags: 'glados',
+    );
+
+    glados.Glados3<int, int, int>(
+      glados.any.intInRange(0, 64),
+      glados.any.intInRange(0, 64),
+      glados.any.intInRange(0, 64),
+    ).test(
+      'three devices reach the same row whatever order the versions arrive in',
+      (first, second, third) {
+        TaskDocumentEntry version(int seed, String host) => taskDocumentEntry(
+          clock: {'shared': seed % 4, host: 1 + seed % 3},
+          title: 'Title ${seed % 4}',
+          current: seed % 5 == 0
+              ? null
+              : taskDocumentRef(1 + seed % 3, id: 'v${seed % 6}'),
+          editedSecond: seed % 2,
+        );
+        final a = version(first, 'a');
+        final b = version(second, 'b');
+        final c = version(third, 'c');
+        TaskDocumentEntry merge(TaskDocumentEntry x, TaskDocumentEntry y) =>
+            mergeConcurrentTaskDocumentVersions(x, y);
+
+        final reference = merge(merge(a, b), c);
+        expect(merge(a, merge(b, c)), reference);
+        expect(merge(merge(a, c), b), reference);
+        expect(merge(merge(b, c), a), reference);
+        expect(merge(reference, b), reference);
       },
       tags: 'glados',
     );
@@ -239,7 +418,36 @@ void main() {
       expect(merged.meta.vectorClock, joined);
     });
 
-    test('of two writes at the same instant, picks one by clock in either '
+    test(
+      'three copies reach the same row whatever order they arrive in, '
+      'though the joined clock would order the tie differently',
+      () {
+        final a = taskDocumentVersionEntry(
+          number: 4,
+          clock: {'A': 1, 'B': 1},
+          writtenSecond: 10,
+        );
+        final b = taskDocumentVersionEntry(
+          number: 4,
+          clock: {'A': 5},
+          writtenSecond: 5,
+        );
+        final c = taskDocumentVersionEntry(
+          number: 4,
+          clock: {'A': 1, 'C': 1},
+          writtenSecond: 10,
+          changeSummary: 'from c',
+        );
+        TaskDocumentVersionEntry merge(
+          TaskDocumentVersionEntry x,
+          TaskDocumentVersionEntry y,
+        ) => mergeConcurrentTaskDocumentVersionRows(x, y);
+
+        expect(merge(merge(a, b), c), merge(merge(a, c), b));
+      },
+    );
+
+    test('of two writes at the same instant, picks one by content in either '
         'order', () {
       final twin = taskDocumentVersionEntry(
         number: 4,
