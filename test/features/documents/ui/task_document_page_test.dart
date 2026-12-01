@@ -9,7 +9,9 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -25,8 +27,14 @@ import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_read_aloud.dart';
 import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
+import 'package:lotti/features/tts/model/tts_playback_state.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_play_button.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:mocktail/mocktail.dart';
@@ -36,6 +44,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_utils/screenshot_harness.dart';
 import '../../../widget_test_utils.dart';
+import '../../tts/test_utils.dart';
 
 void main() {
   setUpAll(() async {
@@ -47,6 +56,9 @@ void main() {
 
   const key = (taskId: 'task-1', documentId: 'doc-brief');
   late MockTaskDocumentRepository repository;
+  late RecordingTtsPlayback voice;
+  // A version that takes the place of the one on show, mid-test.
+  TaskDocumentVersionEntry? next;
 
   final first = taskDocumentVersionEntry(
     id: 'version-1',
@@ -80,6 +92,7 @@ void main() {
 
   setUp(() {
     repository = MockTaskDocumentRepository();
+    next = null;
     when(() => repository.delete(any())).thenAnswer((_) async => true);
     when(() => repository.document(any())).thenAnswer((_) async => document);
     when(
@@ -110,6 +123,9 @@ void main() {
     MarkdownBlockDiffStats? reviewStats,
     Locale? locale,
     double? textScale,
+    bool readAloud = false,
+    bool reading = false,
+    Future<void>? stopping,
   }) async {
     if (textScale != null) {
       tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -159,13 +175,36 @@ void main() {
               taskDocumentProvider(key).overrideWith((ref) => doc),
               taskDocumentGoneProvider(key).overrideWith((ref) => gone),
               taskDocumentCurrentVersionProvider(key).overrideWith(
-                (ref) async =>
-                    doc?.data.current == null ? null : (current ?? version),
+                (ref) async => doc?.data.current == null
+                    ? null
+                    : (next ?? current ?? version),
               ),
               taskDocumentVersionsProvider(key).overrideWith(
                 (ref) async => [version],
               ),
               queryChatEnabledProvider.overrideWithValue(chat),
+              // Read aloud as the user set it, with the on-device voice of
+              // a task that has no agent; the companion stays off.
+              configFlagProvider.overrideWith(
+                (ref, flagName) => Stream.value(
+                  flagName == enableAiSummaryTtsFlag && readAloud,
+                ),
+              ),
+              ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+              ttsPlaybackControllerProvider.overrideWith(
+                () => voice = RecordingTtsPlayback(
+                  stopping: stopping,
+                  reading
+                      ? const TtsPlaybackState(
+                          status: TtsPlaybackStatus.playing,
+                          sourceId: 'task-document:doc-brief',
+                          duration: Duration(seconds: 10),
+                          position: Duration(seconds: 4),
+                        )
+                      : const TtsPlaybackState(),
+                ),
+              ),
+              taskAgentProvider.overrideWith((ref, id) async => null),
               // The agent's version as a review that changed this much,
               // whatever its two texts would add up to.
               if (reviewStats != null)
@@ -185,6 +224,8 @@ void main() {
           ),
         );
         await tester.pump();
+        // The read-aloud waits for the task's agent, read a frame later.
+        if (readAloud) await tester.pump();
       },
     );
   }
@@ -244,6 +285,18 @@ void main() {
     expect(find.text('This document was deleted.'), findsNothing);
     expect(find.byKey(TaskDocumentPageKeys.edit), findsNothing);
     expect(find.byType(BackWidget), findsOneWidget);
+  });
+
+  testWidgets('Edit ends a read of the document before its editor covers '
+      'the page', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.byKey(TaskDocumentPageKeys.edit));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(voice.stopped, ['task-document:doc-brief']);
+    expect(find.byType(TaskDocumentEditor), findsOneWidget);
   });
 
   testWidgets('Edit opens the editor on this document', (tester) async {
@@ -318,8 +371,31 @@ void main() {
 
       verify(() => repository.delete('doc-brief')).called(1);
       expect(closed, 1);
+      // A deleted document is not read on: its own read is stopped, no
+      // other.
+      expect(voice.stopped, ['task-document:doc-brief']);
     },
   );
+
+  testWidgets('a confirmed delete still deletes when the page closes while '
+      'the voice is stopping', (tester) async {
+    final stopping = Completer<void>();
+    await pump(tester, stopping: stopping.future);
+
+    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Delete').last);
+    await tester.pump();
+    expect(voice.stopped, ['task-document:doc-brief']);
+
+    // The page goes while the stop is still under way.
+    await tester.pumpWidget(const SizedBox.shrink());
+    stopping.complete();
+    await tester.pump();
+
+    verify(() => repository.delete('doc-brief')).called(1);
+  });
 
   testWidgets('pushed without onClose, a confirmed delete pops back to '
       'where the page was opened from', (tester) async {
@@ -351,6 +427,7 @@ void main() {
 
     verifyNever(() => repository.delete(any()));
     expect(closed, 0);
+    expect(voice.stopped, isEmpty);
   });
 
   testWidgets('the back arrow leaves through onClose when given', (
@@ -421,6 +498,274 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('read aloud', () {
+    const title = 'Launch brief for Mission Control';
+
+    testWidgets('on a wide page it stands beside the title, in words, on '
+        'the trailing edge of the column and centred on the title', (
+      tester,
+    ) async {
+      await pump(tester, readAloud: true, width: 1200);
+      await tester.pump();
+
+      final readAloud = tester.widget<TaskDocumentReadAloud>(
+        find.byType(TaskDocumentReadAloud),
+      );
+      expect(readAloud.taskId, key.taskId);
+      expect(readAloud.documentId, key.documentId);
+      expect(readAloud.title, title);
+      expect(readAloud.markdown, version.data.markdown);
+      expect(readAloud.labelled, isTrue);
+      expect(find.text('Read document aloud'), findsOneWidget);
+
+      final control = tester.getRect(find.byType(TtsPlayButton));
+      final heading = tester.getRect(find.text(title));
+      // On the title's first line, however many it runs to.
+      final style = tester
+          .element(find.text(title))
+          .designTokens
+          .typography
+          .styles
+          .heading
+          .heading2;
+      expect(
+        control.center.dy,
+        moreOrLessEquals(heading.top + style.fontSize! * style.height! / 2),
+      );
+      // Where the notice under it ends: one edge for the whole column.
+      expect(
+        control.right,
+        tester.getRect(find.byKey(TaskDocumentPageKeys.notice)).right,
+      );
+      // The version line keeps the whole width under them.
+      expect(
+        tester.getRect(find.byType(TaskDocumentVersionLine)).top,
+        greaterThanOrEqualTo(control.bottom),
+      );
+    });
+
+    testWidgets('where the text is larger than the control, the control '
+        "drops to the centre of the title's first line", (tester) async {
+      await pump(tester, readAloud: true, width: 2400, textScale: 3);
+      await tester.pump();
+
+      final control = tester.getRect(find.byType(TtsPlayButton));
+      final heading = tester.getRect(find.text(title));
+      expect(control.top, greaterThan(heading.top));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('on a phone the title keeps the whole width, and it stands '
+        'beside the version line, centred on it, without words', (
+      tester,
+    ) async {
+      await pump(tester, readAloud: true, width: 390);
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<TaskDocumentReadAloud>(
+              find.byType(TaskDocumentReadAloud),
+            )
+            .labelled,
+        isFalse,
+      );
+      expect(find.text('Read document aloud'), findsNothing);
+      final control = tester.getRect(find.byType(TtsPlayButton));
+      final heading = tester.getRect(find.text(title));
+      final line = tester.getRect(find.byType(TaskDocumentVersionLine));
+      // One line: nothing beside the title to take its measure.
+      expect(heading.bottom, lessThanOrEqualTo(control.top));
+      expect(control.center.dy, moreOrLessEquals(line.center.dy));
+      expect(line.right, lessThanOrEqualTo(control.left));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a large text size folds a mid-width page to the phone '
+        'layout, as it folds the bar: the pair under the version line, in '
+        'words', (tester) async {
+      await pump(tester, readAloud: true, width: 700, textScale: 1.5);
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<TaskDocumentReadAloud>(
+              find.byType(TaskDocumentReadAloud),
+            )
+            .labelled,
+        isTrue,
+      );
+      expect(
+        tester.getRect(find.byType(TtsPlayButton)).top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byType(TaskDocumentVersionLine)).bottom,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('on a phone at the default size the pair keeps one gap from '
+        'the version line, and takes no more of its width', (
+      tester,
+    ) async {
+      await pump(tester, readAloud: true, width: 390);
+      await tester.pump();
+
+      final pair = tester.getRect(find.byType(TaskDocumentReadAloud));
+      final line = tester.getRect(find.byType(TaskDocumentVersionLine));
+      final spacing = tester
+          .element(find.byType(TaskDocumentReadAloud))
+          .designTokens
+          .spacing;
+      // One gap, the pair's own, and no more: the line keeps every
+      // pixel it can, so "Written by the agent · 30 min ago" stays one line
+      // on a phone.
+      expect(pair.left, line.right);
+      expect(
+        tester.getRect(find.byType(TtsPlayButton)).left - line.right,
+        spacing.step4,
+      );
+    });
+
+    testWidgets('shows no control while it is switched off, and takes no '
+        'room in the header', (tester) async {
+      await pump(tester, width: 1200);
+      await tester.pump();
+
+      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(tester.getSize(find.byType(TaskDocumentReadAloud)), Size.zero);
+    });
+
+    group('the way to stop, in the bar', () {
+      Finder barStop() => find.byKey(TaskDocumentReadAloudKeys.barStop);
+
+      testWidgets('is absent while nothing is read', (tester) async {
+        await pump(tester, readAloud: true);
+        await tester.pump();
+
+        expect(barStop(), findsNothing);
+      });
+
+      testWidgets('on a wide bar it leads the actions as a labelled button, '
+          'and stops the read', (tester) async {
+        await pump(tester, readAloud: true, reading: true, width: 1200);
+        await tester.pump();
+
+        expect(tester.widget(barStop()), isA<DesignSystemButton>());
+        expect(
+          tester.getRect(barStop()).right,
+          lessThanOrEqualTo(
+            tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).left,
+          ),
+        );
+        await tester.tap(barStop());
+        await tester.pump();
+
+        expect(voice.stopped, ['task-document:doc-brief']);
+      });
+
+      testWidgets('on a phone it leads the icons as the control itself', (
+        tester,
+      ) async {
+        await pump(tester, readAloud: true, reading: true, width: 390);
+        await tester.pump();
+
+        expect(tester.widget(barStop()), isA<DesignSystemIconAction>());
+        expect(
+          tester.getRect(barStop()).right,
+          lessThan(
+            tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).left,
+          ),
+        );
+      });
+
+      testWidgets('stays in a review, before its way out, where the '
+          "title's control is gone", (tester) async {
+        await pump(
+          tester,
+          readAloud: true,
+          reading: true,
+          initialReview: (
+            taskId: key.taskId,
+            documentId: key.documentId,
+            versionId: version.id,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.byType(TaskDocumentReadAloud), findsNothing);
+        expect(
+          tester.getRect(barStop()).right,
+          lessThanOrEqualTo(
+            tester.getRect(find.byKey(TaskDocumentPageKeys.closeReview)).left,
+          ),
+        );
+      });
+    });
+
+    testWidgets('at a large text size on a phone the version line keeps the '
+        'whole width, and the pair takes a row of its own on the trailing '
+        'edge', (tester) async {
+      await pump(tester, readAloud: true, width: 390, textScale: 1.5);
+      await tester.pump();
+
+      final line = tester.getRect(find.byType(TaskDocumentVersionLine));
+      final control = tester.getRect(find.byType(TtsPlayButton));
+      expect(control.top, greaterThanOrEqualTo(line.bottom));
+      expect(
+        control.right,
+        moreOrLessEquals(
+          tester.getRect(find.byKey(TaskDocumentPageKeys.notice)).right,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('another version taking the place of the one on show ends '
+        "the read: its words are no longer the document's", (tester) async {
+      await pump(tester, readAloud: true, current: byHand);
+      await tester.pump();
+      expect(voice.stopped, isEmpty);
+
+      next = first;
+      ProviderScope.containerOf(
+        tester.element(find.byType(TaskDocumentPage)),
+      ).invalidate(taskDocumentCurrentVersionProvider(key));
+      await tester.pump();
+      await tester.pump();
+
+      expect(voice.stopped, ['task-document:doc-brief']);
+    });
+
+    testWidgets('the first version arriving ends nothing', (tester) async {
+      await pump(tester, readAloud: true);
+      await tester.pump();
+
+      expect(voice.stopped, isEmpty);
+    });
+
+    testWidgets("leaving the page ends this document's read, and no other", (
+      tester,
+    ) async {
+      await pump(tester, readAloud: true);
+      expect(voice.stopped, isEmpty);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+
+      expect(voice.stopped, ['task-document:doc-brief']);
+    });
+
+    testWidgets('a document with no text yet has nothing to read', (
+      tester,
+    ) async {
+      await pump(tester, shown: empty, readAloud: true);
+
+      expect(find.byType(TaskDocumentReadAloud), findsNothing);
+    });
   });
 
   group('the bar', () {

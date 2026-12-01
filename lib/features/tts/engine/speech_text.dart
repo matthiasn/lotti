@@ -100,3 +100,93 @@ String withoutMarkdown(String text) => text
     .replaceAllMapped(_emphasis, (m) => m[2]!)
     .replaceAllMapped(_inlineCode, (m) => m[1]!)
     .replaceAll(_lineMarker, '');
+
+/// A fence: three or more backticks or tildes, then the rest of its line.
+final _fence = RegExp(r'^[ \t]*(`{3,}|~{3,})(.*)$');
+final _rule = RegExp(r'^[ \t]*([-*_])([ \t]*\1){2,}[ \t]*$');
+final _tableDelimiter = RegExp(
+  r'^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$',
+);
+final _tableEdge = RegExp(r'^[ \t]*\||\|[ \t]*$');
+final _cellBreak = RegExp(r'[ \t]*\|[ \t]*');
+final _checkbox = RegExp(r'^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+');
+final _autolink = RegExp(r'<((?:https?://|mailto:)[^>\s]+)>');
+final _strike = RegExp(r'~~(?=\S)(.+?)(?<=\S)~~');
+final _blankRun = RegExp(r'\n{3,}');
+
+/// [text] as a voice should get it when it is a whole Markdown document —
+/// [withoutMarkdown], and first the block constructs a document has and a
+/// chat answer does not:
+///
+/// - a fenced block — code, a diagram's source — is left out whole: read
+///   out, it is punctuation;
+/// - a horizontal rule and a table's delimiter row are left out;
+/// - a table row says its cells, with a comma where each line stood —
+///   a row with bars at its edges, or any row of a table whose header and
+///   delimiter row have been read, as Markdown makes the edge bars
+///   optional;
+/// - a task-list item says its words without its box;
+/// - an autolink says its address without the brackets, and struck text its
+///   words.
+///
+/// A fence closes only on a run of its own character at least as long,
+/// alone on its line, and one never closed takes the rest of the text with
+/// it, as it does when rendered. What is left out leaves one paragraph break, not a gap.
+String withoutDocumentMarkdown(String text) {
+  final kept = <String>[];
+  // The open fence's whole run, which only a run of its own character, at
+  // least as long and alone on its line, closes.
+  String? fence;
+  // Inside a table, once its delimiter row is past: every row with a bar is
+  // a row of cells, whether or not it has bars at its edges.
+  var table = false;
+  String? previous;
+  String cells(String row) =>
+      row.replaceAll(_tableEdge, '').trim().replaceAll(_cellBreak, ', ');
+  for (final line in text.split('\n')) {
+    final above = previous;
+    previous = line;
+    // A line without a bar ends a table, whatever else it is — a rule or a
+    // fence included.
+    if (!line.contains('|')) table = false;
+    final match = _fence.firstMatch(line);
+    if (fence != null) {
+      final run = match?.group(1);
+      if (run != null &&
+          run[0] == fence[0] &&
+          run.length >= fence.length &&
+          match!.group(2)!.trim().isEmpty) {
+        fence = null;
+      }
+      continue;
+    }
+    if (match != null) {
+      fence = match.group(1);
+      continue;
+    }
+    if (_rule.hasMatch(line)) continue;
+    if (line.contains('|')) {
+      // Only the row under the header delimits; inside the table a row of
+      // dashes is a row of cells.
+      if (!table && _tableDelimiter.hasMatch(line)) {
+        // The row above is the table's header, edge bars or not.
+        if (above != null && above.contains('|') && kept.isNotEmpty) {
+          kept[kept.length - 1] = cells(above);
+        }
+        table = true;
+        continue;
+      }
+      if (table || _tableEdge.hasMatch(line)) {
+        kept.add(cells(line));
+        continue;
+      }
+    }
+    kept.add(line.replaceFirstMapped(_checkbox, (m) => m[1]!));
+  }
+  return withoutMarkdown(
+    kept
+        .join('\n')
+        .replaceAllMapped(_autolink, (m) => m[1]!)
+        .replaceAllMapped(_strike, (m) => m[1]!),
+  ).replaceAll(_blankRun, '\n\n').trim();
+}

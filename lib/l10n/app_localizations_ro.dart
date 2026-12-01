@@ -18502,6 +18502,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsNoText => 'Încă nu există text';
 
   @override
+  String get taskDocumentsReadAloud => 'Citiți documentul cu voce tare';
+
+  @override
+  String get taskDocumentsReadAloudFirstPart =>
+      'Acest document este lung. Se citește prima parte.';
+
+  @override
+  String get taskDocumentsStopReading => 'Opriți citirea';
+
+  @override
   String get taskDocumentsRestored => 'Versiune restaurată';
 
   @override

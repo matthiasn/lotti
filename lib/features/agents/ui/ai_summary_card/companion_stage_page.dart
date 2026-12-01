@@ -26,7 +26,8 @@ import 'package:material_ui/material_ui.dart';
 /// that poses her ([mood], [holding] — a goal's status pose) passes the pose
 /// on, so the figure the bust was tapped on stands up in the same pose. She
 /// wears what the card dressed her in: a host that dresses her for another
-/// subject than [sourceId] names it as [dressedFor].
+/// subject than [sourceId] names it as [dressedFor], and one whose words are
+/// not a summary says what the control plays as [playLabel].
 Future<void> openCompanionStage(
   BuildContext context, {
   required String sourceId,
@@ -35,6 +36,7 @@ Future<void> openCompanionStage(
   GestureName? holding,
   TtsCloudRoute? cloudRoute,
   String? dressedFor,
+  String? playLabel,
 }) {
   return Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
@@ -46,6 +48,7 @@ Future<void> openCompanionStage(
         holding: holding,
         cloudRoute: cloudRoute,
         dressedFor: dressedFor,
+        playLabel: playLabel,
       ),
     ),
   );
@@ -71,6 +74,7 @@ class CompanionStagePage extends ConsumerWidget {
     this.mood = CompanionMood.calm,
     this.holding,
     this.cloudRoute,
+    this.playLabel,
     String? dressedFor,
     super.key,
   }) : dressedFor = dressedFor ?? sourceId;
@@ -80,6 +84,9 @@ class CompanionStagePage extends ConsumerWidget {
 
   final String sourceId;
   final String spokenText;
+
+  /// What the idle read-aloud control says it plays; a summary when null.
+  final String? playLabel;
 
   /// How she carries herself here: the host's pose, calm by default.
   final CompanionMood mood;
@@ -187,6 +194,7 @@ class CompanionStagePage extends ConsumerWidget {
                               sourceId: sourceId,
                               text: spokenText,
                               cloudRoute: cloudRoute,
+                              playLabel: playLabel,
                             ),
                           ),
                         ),
