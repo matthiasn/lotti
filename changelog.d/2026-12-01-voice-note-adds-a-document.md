@@ -5,4 +5,5 @@
   a document the task held, and nothing was created. The agent now treats a
   request to add, create or write a document as one for a new document, and
   acts on any request made after the task's documents were written. It is
-  also told about the documents you deleted, so it does not recreate one.
+  also told about the documents you deleted, to help it avoid recreating
+  one.
