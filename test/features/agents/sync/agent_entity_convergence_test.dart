@@ -284,6 +284,10 @@ void main() {
           ],
           dismissalHistory: [
             for (final e in stored.dismissalHistory) e.copyWith(order: null),
+            stored.dismissalHistory.single.copyWith(
+              id: 'legacy-dismiss',
+              order: null,
+            ),
           ],
           updatedAt: at(3),
         ),
@@ -294,7 +298,10 @@ void main() {
           resolveAgentEntityVersions(local: stored, incoming: rewritten)
               as RelationshipNudgeEntity;
 
-      expect(row.dismissalHistory.single.order, 1);
+      expect(
+        {for (final e in row.dismissalHistory) e.id: e.order},
+        {'b-dismiss': 1, 'legacy-dismiss': null},
+      );
       expect(
         {for (final e in row.snoozeHistory) e.id: e.order},
         {'b-snooze': 2, 'legacy': null},
