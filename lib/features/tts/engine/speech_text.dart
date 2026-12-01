@@ -146,6 +146,9 @@ String withoutDocumentMarkdown(String text) {
   for (final line in text.split('\n')) {
     final above = previous;
     previous = line;
+    // A line without a bar ends a table, whatever else it is — a rule or a
+    // fence included.
+    if (!line.contains('|')) table = false;
     final match = _fence.firstMatch(line);
     if (fence != null) {
       final run = match?.group(1);
@@ -162,10 +165,10 @@ String withoutDocumentMarkdown(String text) {
       continue;
     }
     if (_rule.hasMatch(line)) continue;
-    if (!line.contains('|')) {
-      table = false;
-    } else {
-      if (_tableDelimiter.hasMatch(line)) {
+    if (line.contains('|')) {
+      // Only the row under the header delimits; inside the table a row of
+      // dashes is a row of cells.
+      if (!table && _tableDelimiter.hasMatch(line)) {
         // The row above is the table's header, edge bars or not.
         if (above != null && above.contains('|') && kept.isNotEmpty) {
           kept[kept.length - 1] = cells(above);

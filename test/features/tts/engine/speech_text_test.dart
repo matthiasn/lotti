@@ -134,6 +134,29 @@ void main() {
       );
     });
 
+    test('a rule or a fence ends a table, so a sentence after it keeps '
+        'its bar', () {
+      expect(
+        withoutDocumentMarkdown(
+          'A | B\n--- | ---\n1 | 2\n***\nEither a | b here.',
+        ),
+        'A, B\n1, 2\nEither a | b here.',
+      );
+      expect(
+        withoutDocumentMarkdown(
+          'A | B\n--- | ---\n1 | 2\n```\ncode\n```\nEither a | b here.',
+        ),
+        'A, B\n1, 2\nEither a | b here.',
+      );
+    });
+
+    test('inside a table a row of dashes is cells, not a second delimiter', () {
+      expect(
+        withoutDocumentMarkdown('A | B\n--- | ---\n--- | ---'),
+        'A, B\n---, ---',
+      );
+    });
+
     test('a bar inside a sentence is no table', () {
       expect(
         withoutDocumentMarkdown('Either a | b here.'),
