@@ -343,6 +343,25 @@ DateTime? _latestInstant(DateTime? a, DateTime? b) {
     if (byUntil != 0) return byUntil > 0 ? a : b;
     return a.id.compareTo(b.id) >= 0 ? a : b;
   });
+  // An older client writes its quiet choices without an order. One made
+  // after the event in force is the user's later choice, and the fields
+  // that client wrote hold it: the caller keeps them, as for a history
+  // with no ordered event.
+  final bestAt = best.snooze?.snoozedAt ?? best.dismissal!.dismissedAt;
+  final laterUnordered =
+      snoozes.any(
+        (e) =>
+            e.activation == activation &&
+            e.order == null &&
+            e.snoozedAt.isAfter(bestAt),
+      ) ||
+      dismissals.any(
+        (e) =>
+            e.activation == activation &&
+            e.order == null &&
+            e.dismissedAt.isAfter(bestAt),
+      );
+  if (laterUnordered) return null;
   return (snooze: best.snooze, dismissal: best.dismissal);
 }
 

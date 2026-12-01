@@ -141,7 +141,15 @@ AgentDomainEntity resolveAgentEntityVersions({
     return incoming;
   }
   final resolved = switch (VectorClock.compare(localVc, incomingVc)) {
-    VclockStatus.a_gt_b || VclockStatus.equal => local,
+    // A nudge the local row dominates still lends it the event orders an
+    // older client's rewrite stripped from the local copy: received in the
+    // other order, the dominating side restores them, and the two devices
+    // would hold one clock with different orders (#5239). Nothing else of
+    // the incoming row is taken.
+    VclockStatus.a_gt_b || VclockStatus.equal =>
+      local is GoalNudgeEntity || local is RelationshipNudgeEntity
+          ? joinConvergentAgentFields(winner: local, other: incoming)
+          : local,
     VclockStatus.b_gt_a => _keepDescendantHead(
       joinConvergentAgentFields(winner: incoming, other: local),
       local: local,

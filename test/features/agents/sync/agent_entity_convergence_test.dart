@@ -308,6 +308,108 @@ void main() {
       );
     });
 
+    test('the stripped order comes back whichever of the rewrite and its '
+        'ordered predecessor arrives first', () {
+      final base = _nudgeSeed();
+      final snoozed =
+          _stamped(
+                snoozeNudgeBannerEntity(
+                  nudge: NudgeEntityView.of(base)!,
+                  now: at(1),
+                  until: at(61),
+                  eventId: 'b-snooze',
+                ),
+                {'A': 1, 'B': 2},
+              )
+              as GoalNudgeEntity;
+      final rewritten = _stamped(
+        snoozed.copyWith(
+          snoozeHistory: [
+            for (final e in snoozed.snoozeHistory) e.copyWith(order: null),
+          ],
+          updatedAt: at(2),
+        ),
+        {'A': 1, 'B': 2, 'C': 1},
+      );
+
+      final rewriteFirst =
+          [rewritten, snoozed].fold<AgentDomainEntity>(
+                base,
+                (held, v) =>
+                    resolveAgentEntityVersions(local: held, incoming: v),
+              )
+              as GoalNudgeEntity;
+
+      expect(rewriteFirst.snoozeHistory.single.order, 1);
+      _expectOneRowInEveryOrder(base, [snoozed, rewritten]);
+    });
+
+    for (final variant in ['goal', 'relationship']) {
+      test("$variant nudge: an older client's later snooze stands over an "
+          'ordered one that has ended', () {
+        // Ordered snooze until 10:00; at 11:00 an older client snoozes until
+        // 19:00 without an order (and drops the old event's); meanwhile
+        // another device records an impression on the first row.
+        final base = variant == 'goal'
+            ? _nudgeSeed()
+            : AgentDomainEntity.relationshipNudge(
+                id: 'rn-3',
+                agentId: 'agent-1',
+                status: NudgeStatus.active,
+                brief: const NudgeBrief(
+                  headline: 'Call Cleo?',
+                  tone: NudgeTone.nudge,
+                  animation: NudgeBannerAnimation.pulse,
+                ),
+                briefDigest: 'digest-3',
+                createdAt: t0,
+                updatedAt: t0,
+                vectorClock: const VectorClock({'A': 1}),
+              );
+        final snoozed = _stamped(
+          snoozeNudgeBannerEntity(
+            nudge: NudgeEntityView.of(base)!,
+            now: at(0),
+            until: at(60),
+            eventId: 'ordered',
+          ),
+          {'A': 1, 'B': 2},
+        );
+        final view = NudgeEntityView.of(snoozed)!;
+        final ordered = view.snoozeHistory.single;
+        final legacy = ordered.copyWith(
+          id: 'legacy',
+          snoozedAt: at(120),
+          snoozedUntil: at(600),
+          order: null,
+        );
+        final rewritten = _stamped(
+          view.copyWith(
+            snoozedUntil: at(600),
+            snoozeHistory: [ordered.copyWith(order: null), legacy],
+            updatedAt: at(120),
+          ),
+          {'A': 1, 'B': 2, 'C': 1},
+        );
+        final seen = _stamped(
+          view.copyWith(
+            impressionCount: view.impressionCount.increment('D'),
+            updatedAt: at(130),
+          ),
+          {'A': 1, 'B': 2, 'D': 1},
+        );
+
+        _expectOneRowInEveryOrder(base, [snoozed, rewritten, seen]);
+        final row = NudgeEntityView.of(
+          [snoozed, rewritten, seen].fold<AgentDomainEntity>(
+            base,
+            (held, v) => resolveAgentEntityVersions(local: held, incoming: v),
+          ),
+        )!;
+        expect(row.snoozedUntil, at(600));
+      });
+    }
+
     test('a tie on updatedAt between relationship nudges goes by the '
         "winner's own fields, not by what the merge joins", () {
       RelationshipNudgeEntity relationship(String reason, String host) =>
