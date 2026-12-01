@@ -835,10 +835,12 @@ appended proposals were lost, and a confirmed item read pending again.
 Because a merge can move an item, a decision addressed by index resolves the
 proposal the user saw first (`currentIndexOf`): `confirmItem`, `rejectItem`
 and `reopenItem` act on it where it now sits, or refuse when it is gone, and
-`transitionChangeSetItem` writes only while the item at the index is still
-the proposal the caller read. A decision records the position its item was
-written at, and the proposal ledger matches it by that position and its
-summary (`isDecidedBy`), so a rejection stays with the proposal it rejected. A new
+`transitionChangeSetItem` claims only while the item at the index is still
+the proposal the caller read, while a revert, retraction or Undo of a
+decision already made follows the proposal to where it moved. A decision
+records the position its item was written at, and the proposal ledger matches
+it by that position, its tool and its summary (`isDecidedBy`), so a rejection
+stays with the proposal it rejected. A new
 proposal a wake appends to a set that exists confirms under a key of its
 position and content (`appendedEffectKey`), so two different proposals
 appended at one position no longer share an effect key.

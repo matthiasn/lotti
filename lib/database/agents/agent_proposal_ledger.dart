@@ -132,6 +132,7 @@ class AgentProposalLedger {
               (d) => item.isDecidedBy(
                 i,
                 decisionIndex: d.itemIndex,
+                decidedTool: d.toolName,
                 decidedSummary: d.humanSummary,
               ),
             );

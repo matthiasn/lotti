@@ -58,17 +58,21 @@ items, so concurrent appends never happen there.
    again (`currentIndexOf`): the same index while it holds that proposal,
    otherwise where it moved, or a refusal when it is gone. By index alone, a
    tap on a card shown before a merge would decide whatever sits there now.
-   The transaction that claims or reverts an item checks it again
-   (`transitionChangeSetItem`): it writes only while the item at that index
-   is still the proposal the caller read, so a merge landing between the read
-   and the claim cannot get another proposal marked confirmed.
+   The transaction checks it again (`transitionChangeSetItem`). A claim
+   writes only while the item at that index is still the proposal the caller
+   read, so a merge landing between the read and the claim cannot get another
+   proposal marked confirmed. A writer acting on a decision already made — a
+   failed dispatch's revert or retraction, an Undo — follows the proposal to
+   where the merge moved it instead, or a moved item would stay confirmed
+   after its tool failed.
 5. **A decision records the position its item was written at.** A
    `ChangeDecisionEntity.itemIndex` is the item's origin (`originAt`), not its
    index at the time, and readers match a decision to an item by that
-   position and the decision's summary (`ChangeItemIdentity.isDecidedBy`):
+   position, tool and summary (`ChangeItemIdentity.isDecidedBy`):
    the proposal ledger and an Undo's lookup of the standing decision. Keyed by
    the current index, a rejection of a moved item would close the proposal
-   that took its place.
+   that took its place. The tool is matched too: two proposals written at
+   one position can share a summary.
 
 The whole-row fallback remains only against a tombstone.
 

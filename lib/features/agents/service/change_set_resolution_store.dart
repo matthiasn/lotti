@@ -3,6 +3,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/agents/service/change_item_position.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
@@ -248,9 +249,10 @@ class ChangeSetResolutionStore {
   /// [to], on the latest persisted state of [changeSet], and derives the set
   /// status and `resolvedAt` — all in one transaction. Returns the updated
   /// entity, or `null` when the item is out of range, no longer in a [from]
-  /// status, or no longer the proposal [changeSet] holds there (a merge
-  /// moved items since the caller read it), in which case nothing is
-  /// written.
+  /// status, or — for a claim, without [observed] — no longer the proposal
+  /// [changeSet] holds there, a merge having moved items since the caller
+  /// read it; in that case nothing is written. With [observed], the item is
+  /// followed to where the merge moved it ([_indexOfReadItem]).
   ///
   /// Every status change of a stored set goes through here, and changes
   /// only its own item: a read of the set followed by a later write of all
@@ -287,21 +289,17 @@ class ChangeSetResolutionStore {
       return null;
     }
     final current = latest is ChangeSetEntity ? latest : changeSet;
-    if (itemIndex < 0 ||
-        itemIndex >= current.items.length ||
-        // Still the proposal the caller read: a merge that landed since can
-        // have moved another item to this index (ADR 0177).
-        (itemIndex < changeSet.items.length &&
-            current.items[itemIndex].identityKey(itemIndex) !=
-                changeSet.items[itemIndex].identityKey(itemIndex)) ||
-        !from.contains(current.items[itemIndex].status) ||
+    final index = _indexOfReadItem(changeSet, itemIndex, current, observed);
+    if (index < 0 ||
+        index >= current.items.length ||
+        !from.contains(current.items[index].status) ||
         (observed != null &&
-            current.items[itemIndex].revision != observed.revision)) {
+            current.items[index].revision != observed.revision)) {
       return null;
     }
     final updated = _withItemStatus(
       current,
-      itemIndex,
+      index,
       to,
       args: args,
       edit: edit,
@@ -309,6 +307,32 @@ class ChangeSetResolutionStore {
     await _syncService.upsertEntity(updated);
     return updated;
   });
+
+  /// Where the item [changeSet] holds at [itemIndex] sits in [current], the
+  /// same set read in the transaction, or -1 to write nothing (ADR 0177).
+  ///
+  /// A merge that landed since the caller read the set can have moved that
+  /// proposal and put another at the index. A writer acting on a decision it
+  /// made or read ([observed]: a failed dispatch's revert or retraction, an
+  /// Undo) follows the proposal to where it sits now, or a moved item could
+  /// stay confirmed after its tool failed. A claim does not: it refuses, so
+  /// it never marks a proposal it did not read, and the caller's index stays
+  /// valid for the decision it records.
+  static int _indexOfReadItem(
+    ChangeSetEntity changeSet,
+    int itemIndex,
+    ChangeSetEntity current,
+    ChangeItem? observed,
+  ) {
+    if (itemIndex < 0 || itemIndex >= changeSet.items.length) return itemIndex;
+    final identity = changeSet.items[itemIndex].identityKey(itemIndex);
+    if (itemIndex < current.items.length &&
+        current.items[itemIndex].identityKey(itemIndex) == identity) {
+      return itemIndex;
+    }
+    if (observed == null) return -1;
+    return currentIndexOf(changeSet, itemIndex, current);
+  }
 
   /// [current] with the item at [itemIndex] set to [newStatus] — and to
   /// [args] and through [edit], when given — and the set status and

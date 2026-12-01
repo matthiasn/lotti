@@ -62,9 +62,11 @@ void main() {
     int clock = 100,
     DateTime? createdAt,
     String? humanSummary,
+    String toolName = 'update_task_estimate',
   }) async {
     final entity = makeTestChangeDecision(
       humanSummary: humanSummary,
+      toolName: toolName,
       id: id,
       agentId: agentId,
       changeSetId: changeSetId,
@@ -114,6 +116,7 @@ void main() {
         agentId: 'agent',
         taskId: 'person',
         changeSetId: 'handled',
+        toolName: 'create_and_link_task',
       );
       final result = await ledger.getProposalLedger('agent', taskId: 'person');
       expect(result.open.single.runKey, 'open-run');
@@ -207,6 +210,7 @@ void main() {
         itemIndex: 1,
         verdict: ChangeDecisionVerdict.rejected,
         humanSummary: 'Add z',
+        toolName: 'add_checklist_item',
       );
 
       final result = await ledger.getProposalLedger(
@@ -222,6 +226,43 @@ void main() {
       expect(result.resolved.single.verdict, ChangeDecisionVerdict.rejected);
     },
   );
+
+  test('two proposals written at one position with one summary but different '
+      'tools keep their own decisions (ADR 0177)', () async {
+    await insertChangeSet(
+      id: 'cs-1',
+      agentId: 'agent-1',
+      taskId: 'task-1',
+      items: const [
+        ChangeItem(
+          toolName: 'add_checklist_item',
+          args: {},
+          humanSummary: 'Tidy up',
+        ),
+        ChangeItem(
+          toolName: 'set_task_title',
+          args: {},
+          humanSummary: 'Tidy up',
+          status: ChangeItemStatus.rejected,
+          origin: 0,
+        ),
+      ],
+    );
+    await insertDecision(
+      id: 'cd-title',
+      agentId: 'agent-1',
+      taskId: 'task-1',
+      changeSetId: 'cs-1',
+      verdict: ChangeDecisionVerdict.rejected,
+      humanSummary: 'Tidy up',
+      toolName: 'set_task_title',
+    );
+
+    final result = await ledger.getProposalLedger('agent-1', taskId: 'task-1');
+
+    expect(result.open.single.toolName, 'add_checklist_item');
+    expect(result.resolved.single.toolName, 'set_task_title');
+  });
 
   test('empty ledger when the agent has no change sets', () async {
     final result = await ledger.getProposalLedger('agent-1', taskId: 'task-1');

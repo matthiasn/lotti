@@ -497,6 +497,42 @@ void main() {
 
   group('transitionChangeSetItem', () {
     test(
+      "reverts a failed dispatch's item where a merge moved it while the tool "
+      'ran (ADR 0177)',
+      () async {
+        // z was claimed at 1; a merge since kept a at 1 and moved z to 2.
+        final claimedZ = _proposal('z').withStatus(ChangeItemStatus.confirmed);
+        final confirmed = makeTestChangeSet(items: [_proposal('x'), claimedZ]);
+        final merged = confirmed.copyWith(
+          items: [
+            _proposal('x'),
+            _proposal('a'),
+            claimedZ.copyWith(origin: 1),
+          ],
+        );
+        when(
+          () => mockRepository.getEntity(confirmed.id),
+        ).thenAnswer((_) async => merged);
+
+        final reverted = await withClock(testClock, () {
+          return store.transitionChangeSetItem(
+            confirmed,
+            1,
+            from: const {ChangeItemStatus.confirmed},
+            to: ChangeItemStatus.pending,
+            observed: claimedZ,
+          );
+        });
+
+        expect(reverted, isNotNull);
+        expect(reverted!.items[1].humanSummary, 'Add a');
+        expect(reverted.items[1].status, ChangeItemStatus.pending);
+        expect(reverted.items[2].humanSummary, 'Add z');
+        expect(reverted.items[2].status, ChangeItemStatus.pending);
+      },
+    );
+
+    test(
       'writes nothing when a merge since the caller read the set put another '
       'proposal at its index (ADR 0177)',
       () async {

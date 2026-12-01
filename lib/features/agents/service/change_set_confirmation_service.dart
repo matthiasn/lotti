@@ -750,6 +750,7 @@ class ChangeSetConfirmationService {
           changeSet.items[itemIndex].isDecidedBy(
             itemIndex,
             decisionIndex: decision.itemIndex,
+            decidedTool: decision.toolName,
             decidedSummary: decision.humanSummary,
           ) &&
           decision.actor == DecisionActor.user,
