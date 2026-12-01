@@ -5,6 +5,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/journal_db/config_flags.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../classes/task_document_fixtures.dart';
@@ -37,6 +38,41 @@ void main() {
         createdAt: at,
         updatedAt: at,
         deletedAt: deleted ? at : null,
+      ),
+    );
+  }
+
+  /// Stores document [id], written at [second], linked from [taskId].
+  Future<void> document(
+    String id, {
+    required int second,
+    bool deleted = false,
+    bool private = false,
+    bool hidden = false,
+    bool linkRemoved = false,
+    String taskId = 'task-1',
+  }) async {
+    final entry = taskDocumentEntry(clock: {'a': 1}, id: id);
+    final at = taskDocFixtureEpoch.add(Duration(seconds: second));
+    await db!.updateJournalEntity(
+      entry.copyWith(
+        meta: entry.meta.copyWith(
+          createdAt: at,
+          deletedAt: deleted ? at : null,
+          private: private,
+        ),
+      ),
+    );
+    await db!.upsertEntryLink(
+      EntryLink.basic(
+        id: 'link-$id',
+        fromId: taskId,
+        toId: id,
+        createdAt: at,
+        updatedAt: at,
+        vectorClock: null,
+        hidden: hidden,
+        deletedAt: linkRemoved ? at : null,
       ),
     );
   }
@@ -95,6 +131,47 @@ void main() {
       },
     );
 
+    test(
+      'getDeletedTaskDocuments finds a deleted document only through a link '
+      'that is neither hidden nor removed',
+      () async {
+        await document('shown', second: 1, deleted: true);
+        await document('hidden', second: 2, deleted: true, hidden: true);
+        await document('unlinked', second: 3, deleted: true, linkRemoved: true);
+
+        final deleted = await db!.getDeletedTaskDocuments('task-1');
+
+        expect(deleted.map((d) => d.id), ['shown']);
+      },
+    );
+
+    test(
+      'getDeletedTaskDocuments leaves out a private document while private '
+      'entries are hidden, as the live documents do',
+      () async {
+        await document('public', second: 1, deleted: true);
+        await document('private', second: 2, deleted: true, private: true);
+
+        expect(
+          (await db!.getDeletedTaskDocuments('task-1')).map((d) => d.id),
+          ['public', 'private'],
+        );
+
+        await db!.upsertConfigFlag(
+          const ConfigFlag(
+            name: privateFlag,
+            description: 'Show private entries?',
+            status: false,
+          ),
+        );
+
+        expect(
+          (await db!.getDeletedTaskDocuments('task-1')).map((d) => d.id),
+          ['public'],
+        );
+      },
+    );
+
     test('getTaskDocumentVersions is empty for a document with none', () async {
       expect(await db!.getTaskDocumentVersions('doc-1'), isEmpty);
     });
@@ -103,34 +180,6 @@ void main() {
       "getDeletedTaskDocuments returns only that task's deleted documents, "
       'oldest first',
       () async {
-        Future<void> document(
-          String id, {
-          required int second,
-          bool deleted = false,
-          String taskId = 'task-1',
-        }) async {
-          final entry = taskDocumentEntry(clock: {'a': 1}, id: id);
-          final at = taskDocFixtureEpoch.add(Duration(seconds: second));
-          await db!.updateJournalEntity(
-            entry.copyWith(
-              meta: entry.meta.copyWith(
-                createdAt: at,
-                deletedAt: deleted ? at : null,
-              ),
-            ),
-          );
-          await db!.upsertEntryLink(
-            EntryLink.basic(
-              id: 'link-$id',
-              fromId: taskId,
-              toId: id,
-              createdAt: at,
-              updatedAt: at,
-              vectorClock: null,
-            ),
-          );
-        }
-
         await document('deleted-late', second: 9, deleted: true);
         await document('deleted-early', second: 1, deleted: true);
         await document('live', second: 2);
