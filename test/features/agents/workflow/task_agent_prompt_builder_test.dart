@@ -468,6 +468,31 @@ Use the task language and omit empty sections.
       expect(compact, contains(guidance));
     });
 
+    test('both scaffolds carry the document rules — the document tools are '
+        'offered to every model', () {
+      const rules = TaskAgentPromptBuilder.taskAgentScaffoldDocuments;
+      expect(rules, startsWith('## Documents'));
+      expect(rules, contains('ONLY when the user asks for it'));
+      expect(rules, contains('asks for a NEW\ndocument'));
+      expect(rules, contains('a request one of them answered\nis closed'));
+
+      for (final modelId in ['models/gemini-flash', 'qwen3.5-122b-a10b']) {
+        final prompt = TaskAgentPromptBuilder.buildSystemPrompt(
+          version: makeTestTemplateVersion(),
+          soulVersion: null,
+          modelId: modelId,
+        );
+        expect(prompt, contains(rules), reason: modelId);
+        // Once, not twice: the full scaffold carries it inside its project
+        // teaching, the compact one on its own.
+        expect(
+          RegExp(r'^## Documents$', multiLine: true).allMatches(prompt),
+          hasLength(1),
+          reason: modelId,
+        );
+      }
+    });
+
     test('both scaffolds tell the agent what the `## Project` section asks '
         'for — every model receives it', () {
       const rule = TaskAgentPromptBuilder.projectCueRule;

@@ -4,5 +4,5 @@
   note or chat message could be read by the task's agent as already done by
   a document the task held, and nothing was created. The agent now treats a
   request to add, create or write a document as one for a new document, and
-  acts on any request made after the task's documents were written. A
-  document you deleted is not written again.
+  acts on any request made after the task's documents were written. It is
+  also told about the documents you deleted, so it does not recreate one.

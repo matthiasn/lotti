@@ -299,9 +299,14 @@ flowchart TD
   request as already answered. The documents the user deleted are listed
   after the live ones, by title, with when each was last written and when
   it was deleted (`TaskDocumentSource.deletedDocumentsOf`,
-  `JournalDb.getDeletedTaskDocuments`): a request one of them answered is
-  closed, so a deleted document is never written again. They carry no id,
-  and the tools cannot reach them.
+  `JournalDb.getDeletedTaskDocuments`, through the same visible, live links
+  and private filter as the live ones): a request one of them answered is
+  closed, and the prompt tells the agent not to write it again. That is
+  guidance, not a check — a new-title write is not refused for matching a
+  deleted document, and a deleted list that cannot be read is left empty
+  for that wake. They carry no id, so the tools cannot reach them. Both
+  system-prompt scaffolds, the full one and the compact one, carry these
+  document rules (`TaskAgentPromptBuilder.taskAgentScaffoldDocuments`).
 - **What the agent reads.** Every wake gets a directory of the task's
   documents (id, quoted title, version, and when that version was written),
   then the documents the user deleted.

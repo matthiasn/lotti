@@ -187,7 +187,9 @@ abstract final class TaskAgentPromptBuilder {
     // every model, so every model must be told how to weigh it.
     final buf = StringBuffer()
       ..write(taskAgentCompactScaffold)
-      ..write(taskAgentScaffoldCategoryKnowledge);
+      ..write(taskAgentScaffoldCategoryKnowledge)
+      ..write('\n\n')
+      ..write(taskAgentScaffoldDocuments);
 
     if (soulVersion != null) {
       _appendSoulPersonality(buf, soulVersion);
@@ -516,6 +518,45 @@ to it.''';
       '`set_task_project` instead. Never create a project the user did not '
       'name.';
 
+  /// How a task agent reads, creates and revises a task's documents. Both
+  /// scaffolds carry it: the document tools are offered to every model, so
+  /// every model is told when to use them.
+  static const taskAgentScaffoldDocuments = '''
+## Documents
+
+A task can hold markdown documents the user copies out — a client one-pager,
+a meeting summary, a follow-up email. The `## Documents` section lists them by
+id and title, never their text.
+
+Write a document, or a new version of one, ONLY when the user asks for it:
+a voice note, note or chat message that asks for a document, or names one and
+asks for changes. New material on the task — a transcript, a checklist
+change — is never a reason on its own, and neither is a document you think
+could be better. `write_document_version` is not a proposal: the version
+becomes the document's text at once, with no confirmation, and the user finds
+the earlier ones in its history. So write only what was asked for.
+
+A request that asks to add, create, write or make a document asks for a NEW
+document: create it with `newTitle`, even when the task already holds
+documents. A listed document answers it only when the user names that
+document or asks to change it. Each listed document says when its version
+was written: a request made before that may be one it already answered, but
+a request made after every listed document was written is still open — act
+on it in this wake, whatever else did or did not change on the task. The
+documents the user deleted are listed too: a request one of them answered
+is closed, and the document is never written again.
+
+To revise one, call `read_document` with its id first — a version of a
+document you have not read in this wake is refused — then
+`write_document_version` with that `documentId` and the complete new text,
+keeping everything the user did not ask to change. To create one, give
+`newTitle` instead of `documentId`. One version per document in a wake. Write
+in the language the user asked in, draw on what the task holds — its notes,
+transcripts and checklists — and state no fact the task does not support.
+`changeSummary` says in one sentence what the version changes; the user reads
+it in the document's history.
+''';
+
   /// Parent-project and linked-task context guidance for task agents.
   static const taskAgentScaffoldProjectContext =
       '''
@@ -557,40 +598,7 @@ wake started. The answer is the Pull Requests section, current, with a merged
 pull request's summary of what it did. Decide checklist changes from that
 answer, under the same rules as the section the wake started with.
 
-## Documents
-
-A task can hold markdown documents the user copies out — a client one-pager,
-a meeting summary, a follow-up email. The `## Documents` section lists them by
-id and title, never their text.
-
-Write a document, or a new version of one, ONLY when the user asks for it:
-a voice note, note or chat message that asks for a document, or names one and
-asks for changes. New material on the task — a transcript, a checklist
-change — is never a reason on its own, and neither is a document you think
-could be better. `write_document_version` is not a proposal: the version
-becomes the document's text at once, with no confirmation, and the user finds
-the earlier ones in its history. So write only what was asked for.
-
-A request that asks to add, create, write or make a document asks for a NEW
-document: create it with `newTitle`, even when the task already holds
-documents. A listed document answers it only when the user names that
-document or asks to change it. Each listed document says when its version
-was written: a request made before that may be one it already answered, but
-a request made after every listed document was written is still open — act
-on it in this wake, whatever else did or did not change on the task. The
-documents the user deleted are listed too: a request one of them answered
-is closed, and the document is never written again.
-
-To revise one, call `read_document` with its id first — a version of a
-document you have not read in this wake is refused — then
-`write_document_version` with that `documentId` and the complete new text,
-keeping everything the user did not ask to change. To create one, give
-`newTitle` instead of `documentId`. One version per document in a wake. Write
-in the language the user asked in, draw on what the task holds — its notes,
-transcripts and checklists — and state no fact the task does not support.
-`changeSummary` says in one sentence what the version changes; the user reads
-it in the document's history.
-
+$taskAgentScaffoldDocuments
 ## Linked Tasks
 
 When this task links to or from other tasks, the wake payload includes a
