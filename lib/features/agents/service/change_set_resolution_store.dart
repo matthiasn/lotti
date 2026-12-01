@@ -177,7 +177,9 @@ class ChangeSetResolutionStore {
   }
 
   /// Persists a [ChangeDecisionEntity] recording the [verdict] for the item
-  /// at [itemIndex] of [changeSet] and returns it.
+  /// at [itemIndex] of [changeSet] and returns it. The decision records the
+  /// position the item was written at ([ChangeItemIdentity.originAt]), which a
+  /// merge does not change (ADR 0177).
   Future<ChangeDecisionEntity> persistDecision({
     required ChangeSetEntity changeSet,
     required int itemIndex,
@@ -194,7 +196,9 @@ class ChangeSetResolutionStore {
               id: _uuid.v4(),
               agentId: changeSet.agentId,
               changeSetId: changeSet.id,
-              itemIndex: itemIndex,
+              itemIndex: itemIndex >= 0 && itemIndex < changeSet.items.length
+                  ? changeSet.items[itemIndex].originAt(itemIndex)
+                  : itemIndex,
               toolName: toolName,
               verdict: verdict,
               actor: actor,
@@ -243,8 +247,10 @@ class ChangeSetResolutionStore {
   /// Moves the item at [itemIndex] from one of the statuses in [from] to
   /// [to], on the latest persisted state of [changeSet], and derives the set
   /// status and `resolvedAt` — all in one transaction. Returns the updated
-  /// entity, or `null` when the item is out of range or no longer in a
-  /// [from] status, in which case nothing is written.
+  /// entity, or `null` when the item is out of range, no longer in a [from]
+  /// status, or no longer the proposal [changeSet] holds there (a merge
+  /// moved items since the caller read it), in which case nothing is
+  /// written.
   ///
   /// Every status change of a stored set goes through here, and changes
   /// only its own item: a read of the set followed by a later write of all
@@ -283,6 +289,11 @@ class ChangeSetResolutionStore {
     final current = latest is ChangeSetEntity ? latest : changeSet;
     if (itemIndex < 0 ||
         itemIndex >= current.items.length ||
+        // Still the proposal the caller read: a merge that landed since can
+        // have moved another item to this index (ADR 0177).
+        (itemIndex < changeSet.items.length &&
+            current.items[itemIndex].identityKey(itemIndex) !=
+                changeSet.items[itemIndex].identityKey(itemIndex)) ||
         !from.contains(current.items[itemIndex].status) ||
         (observed != null &&
             current.items[itemIndex].revision != observed.revision)) {

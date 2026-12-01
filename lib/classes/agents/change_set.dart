@@ -238,6 +238,20 @@ extension ChangeItemIdentity on ChangeItem {
 
   static const _originDigits = 10;
 
+  /// Whether a decision recorded for the item at [decisionIndex] with
+  /// [decidedSummary] is about this item, as the item at [index]. A decision
+  /// records the position its item was written at ([originAt]), so it still
+  /// names the item after a merge moved it; the summary tells apart two items
+  /// written at one position. A decision without a summary (an older row) is
+  /// matched by position alone.
+  bool isDecidedBy(
+    int index, {
+    required int decisionIndex,
+    String? decidedSummary,
+  }) =>
+      decisionIndex == originAt(index) &&
+      (decidedSummary == null || decidedSummary == humanSummary);
+
   /// This item placed at [index] of the change set [changeSetId], having
   /// been written at [originIndex]: where it moved, it records that position
   /// and the key of it, so that its effect stays the one it had; where it did

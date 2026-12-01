@@ -371,7 +371,7 @@ class SuggestionRetractionService {
               id: _uuid.v4(),
               agentId: retraction.changeSet.agentId,
               changeSetId: retraction.changeSet.id,
-              itemIndex: retraction.itemIndex,
+              itemIndex: item.originAt(retraction.itemIndex),
               toolName: item.toolName,
               verdict: ChangeDecisionVerdict.retracted,
               actor: DecisionActor.agent,

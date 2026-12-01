@@ -455,6 +455,28 @@ void main() {
       },
     );
 
+    test('records the position a moved item was written at, which a merge '
+        'does not change (ADR 0177)', () async {
+      final changeSet = makeTestChangeSet(
+        items: [
+          _proposal('a'),
+          _proposal('b'),
+          _proposal('z').copyWith(origin: 1),
+        ],
+      );
+
+      final decision = await withClock(testClock, () {
+        return store.persistDecision(
+          changeSet: changeSet,
+          itemIndex: 2,
+          toolName: 'add_checklist_item',
+          verdict: ChangeDecisionVerdict.rejected,
+        );
+      });
+
+      expect(decision.itemIndex, 1);
+    });
+
     test('defaults to the user actor', () async {
       final changeSet = makeTestChangeSet();
 
@@ -474,6 +496,37 @@ void main() {
   });
 
   group('transitionChangeSetItem', () {
+    test(
+      'writes nothing when a merge since the caller read the set put another '
+      'proposal at its index (ADR 0177)',
+      () async {
+        // The caller read z at 1; a merge since kept a at 1 and moved z to 2.
+        final read = makeTestChangeSet(items: [_proposal('x'), _proposal('z')]);
+        final merged = read.copyWith(
+          items: [
+            _proposal('x'),
+            _proposal('a'),
+            _proposal('z').copyWith(origin: 1),
+          ],
+        );
+        when(
+          () => mockRepository.getEntity(read.id),
+        ).thenAnswer((_) async => merged);
+
+        final updated = await withClock(testClock, () {
+          return store.transitionChangeSetItem(
+            read,
+            1,
+            from: const {ChangeItemStatus.pending},
+            to: ChangeItemStatus.confirmed,
+          );
+        });
+
+        expect(updated, isNull);
+        verifyNever(() => mockSyncService.upsertEntity(any()));
+      },
+    );
+
     test(
       'moves the item on the latest persisted state, bumps its revision and '
       'derives resolution',
@@ -985,3 +1038,9 @@ void main() {
     );
   });
 }
+
+ChangeItem _proposal(String name) => ChangeItem(
+  toolName: 'add_checklist_item',
+  args: {'title': name},
+  humanSummary: 'Add $name',
+);

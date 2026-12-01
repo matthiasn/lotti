@@ -61,8 +61,10 @@ void main() {
     ChangeDecisionVerdict verdict = ChangeDecisionVerdict.confirmed,
     int clock = 100,
     DateTime? createdAt,
+    String? humanSummary,
   }) async {
     final entity = makeTestChangeDecision(
+      humanSummary: humanSummary,
       id: id,
       agentId: agentId,
       changeSetId: changeSetId,
@@ -166,6 +168,60 @@ void main() {
       reason: 'the later rejection must not be overridden by the older confirm',
     );
   });
+
+  test(
+    'a decision stays with the proposal it decided after a merge moved '
+    'it, and does not close the proposal now at its old index (ADR 0177)',
+    () async {
+      // Two wakes appended at position 1: a stayed, z moved to 2 and records
+      // that it was written at 1. The user had rejected z there.
+      await insertChangeSet(
+        id: 'cs-1',
+        agentId: 'agent-1',
+        taskId: 'task-1',
+        items: const [
+          ChangeItem(
+            toolName: 'add_checklist_item',
+            args: {},
+            humanSummary: 'Add x',
+          ),
+          ChangeItem(
+            toolName: 'add_checklist_item',
+            args: {},
+            humanSummary: 'Add a',
+          ),
+          ChangeItem(
+            toolName: 'add_checklist_item',
+            args: {},
+            humanSummary: 'Add z',
+            status: ChangeItemStatus.rejected,
+            origin: 1,
+          ),
+        ],
+      );
+      await insertDecision(
+        id: 'cd-z',
+        agentId: 'agent-1',
+        taskId: 'task-1',
+        changeSetId: 'cs-1',
+        itemIndex: 1,
+        verdict: ChangeDecisionVerdict.rejected,
+        humanSummary: 'Add z',
+      );
+
+      final result = await ledger.getProposalLedger(
+        'agent-1',
+        taskId: 'task-1',
+      );
+
+      expect(
+        result.open.map((e) => e.humanSummary),
+        containsAll(['Add x', 'Add a']),
+      );
+      expect(result.resolved.single.humanSummary, 'Add z');
+      expect(result.resolved.single.verdict, ChangeDecisionVerdict.rejected);
+    },
+  );
 
   test('empty ledger when the agent has no change sets', () async {
     final result = await ledger.getProposalLedger('agent-1', taskId: 'task-1');

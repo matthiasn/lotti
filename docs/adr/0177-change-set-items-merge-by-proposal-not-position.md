@@ -58,6 +58,17 @@ items, so concurrent appends never happen there.
    again (`currentIndexOf`): the same index while it holds that proposal,
    otherwise where it moved, or a refusal when it is gone. By index alone, a
    tap on a card shown before a merge would decide whatever sits there now.
+   The transaction that claims or reverts an item checks it again
+   (`transitionChangeSetItem`): it writes only while the item at that index
+   is still the proposal the caller read, so a merge landing between the read
+   and the claim cannot get another proposal marked confirmed.
+5. **A decision records the position its item was written at.** A
+   `ChangeDecisionEntity.itemIndex` is the item's origin (`originAt`), not its
+   index at the time, and readers match a decision to an item by that
+   position and the decision's summary (`ChangeItemIdentity.isDecidedBy`):
+   the proposal ledger and an Undo's lookup of the standing decision. Keyed by
+   the current index, a rejection of a moved item would close the proposal
+   that took its place.
 
 The whole-row fallback remains only against a tombstone.
 
@@ -67,6 +78,11 @@ The whole-row fallback remains only against a tombstone.
   and the confirmed item stays confirmed.
 - Items can move. The UI shows the merged order; a decision follows the
   proposal, not the position.
+- Items move only in sets a wake appends to (`ChangeSetBuilder`). The
+  relationship, event and day-plan proposal sets are written whole, so their
+  own index-keyed reads are unaffected.
+- A decision an older build records after a move carries the item's index at
+  the time, not its origin, and the ledger does not match it to the item.
 - An interrupted dispatch is resumed by index (`ChangeDispatchIntents`). If a
   merge moves its item in between, the resume finds another item there and,
   as for any item, re-dispatches it only while it is confirmed (tools are

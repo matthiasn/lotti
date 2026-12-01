@@ -746,7 +746,12 @@ class ChangeSetConfirmationService {
     return entities.whereType<ChangeDecisionEntity>().firstWhereOrNull(
       (decision) =>
           decision.changeSetId == changeSet.id &&
-          decision.itemIndex == itemIndex &&
+          itemIndex < changeSet.items.length &&
+          changeSet.items[itemIndex].isDecidedBy(
+            itemIndex,
+            decisionIndex: decision.itemIndex,
+            decidedSummary: decision.humanSummary,
+          ) &&
           decision.actor == DecisionActor.user,
     );
   }

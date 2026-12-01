@@ -797,7 +797,7 @@ class ChangeSetBuilder {
                 id: _uuid.v4(),
                 agentId: agentId,
                 changeSetId: match.changeSet.id,
-                itemIndex: match.itemIndex,
+                itemIndex: match.item.originAt(match.itemIndex),
                 toolName: match.item.toolName,
                 verdict: ChangeDecisionVerdict.retracted,
                 actor: DecisionActor.agent,
