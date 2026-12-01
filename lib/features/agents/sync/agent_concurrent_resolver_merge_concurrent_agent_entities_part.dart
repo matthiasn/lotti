@@ -141,7 +141,15 @@ AgentDomainEntity resolveAgentEntityVersions({
     return incoming;
   }
   final resolved = switch (VectorClock.compare(localVc, incomingVc)) {
-    VclockStatus.a_gt_b || VclockStatus.equal => local,
+    // A nudge the local row dominates still lends it the event orders an
+    // older client's rewrite stripped from the local copy: received in the
+    // other order, the dominating side restores them, and the two devices
+    // would hold one clock with different orders (#5239). Nothing else of
+    // the incoming row is taken.
+    VclockStatus.a_gt_b || VclockStatus.equal =>
+      local is GoalNudgeEntity || local is RelationshipNudgeEntity
+          ? joinConvergentAgentFields(winner: local, other: incoming)
+          : local,
     VclockStatus.b_gt_a => _keepDescendantHead(
       joinConvergentAgentFields(winner: incoming, other: local),
       local: local,
@@ -192,6 +200,7 @@ AgentDomainEntity mergeConcurrentAgentEntities({
 }) {
   final winnerSide =
       resolveConcurrentAgentEntityOverride(local: local, incoming: incoming) ??
+      _resolveNudgeTie(local: local, incoming: incoming) ??
       resolveConcurrent(
         localVc: local.vectorClock ?? _emptyClock,
         incomingVc: incoming.vectorClock ?? _emptyClock,
@@ -230,12 +239,6 @@ AgentDomainEntity mergeConcurrentAgentEntities({
       joinIdentityDecisions(
         winner: winner as AgentIdentityEntity,
         other: identical(winner, l) ? i : l,
-        otherWinsLifecycleTie:
-            VectorClock.compareCanonically(
-              (identical(winner, l) ? i : l).vectorClock ?? _emptyClock,
-              winner.vectorClock ?? _emptyClock,
-            ) >
-            0,
       ),
     // A cross-variant pair (a goal nudge and a relationship nudge sharing an
     // id) is unreachable — their id shapes are disjoint at mint time — and
@@ -262,8 +265,83 @@ AgentDomainEntity joinConvergentAgentFields({
     mergeAgentStateCounters(winner: w, local: o, incoming: w),
   (final AgentIdentityEntity w, final AgentIdentityEntity o) =>
     joinIdentityDecisions(winner: w, other: o),
+  (final GoalNudgeEntity w, final GoalNudgeEntity o) => _withNudgeOrders(
+    w,
+    (w.snoozeHistory, w.dismissalHistory),
+    (o.snoozeHistory, o.dismissalHistory),
+    (snoozes, dismissals) =>
+        w.copyWith(snoozeHistory: snoozes, dismissalHistory: dismissals),
+  ),
+  (final RelationshipNudgeEntity w, final RelationshipNudgeEntity o) =>
+    _withNudgeOrders(
+      w,
+      (w.snoozeHistory, w.dismissalHistory),
+      (o.snoozeHistory, o.dismissalHistory),
+      (snoozes, dismissals) =>
+          w.copyWith(snoozeHistory: snoozes, dismissalHistory: dismissals),
+    ),
   _ => winner,
 };
+
+/// `winner` with the event orders `other`'s histories carry restored
+/// (`_withQuietOrders`), or `winner` itself when none was missing, so an
+/// unchanged row is not written again.
+AgentDomainEntity _withNudgeOrders(
+  AgentDomainEntity winner,
+  (List<NudgeSnooze>, List<NudgeDayDismissal>) winnerHistory,
+  (List<NudgeSnooze>, List<NudgeDayDismissal>) otherHistory,
+  AgentDomainEntity Function(List<NudgeSnooze>, List<NudgeDayDismissal>)
+  rebuild,
+) {
+  final snoozes = _withQuietOrders(winnerHistory.$1, otherHistory.$1);
+  final dismissals = _withDismissalOrders(winnerHistory.$2, otherHistory.$2);
+  return identical(snoozes, winnerHistory.$1) &&
+          identical(dismissals, winnerHistory.$2)
+      ? winner
+      : rebuild(snoozes, dismissals);
+}
+
+/// [winner]'s snoozes with the [NudgeSnooze.order] an event carries in
+/// [other] restored where [winner]'s copy lost it: an older client drops the
+/// field when it rewrites a nudge, and a rewrite that dominates the stored row
+/// would otherwise strip it, where the concurrent merge keeps the ordered
+/// copy (#5239).
+List<NudgeSnooze> _withQuietOrders(
+  List<NudgeSnooze> winner,
+  List<NudgeSnooze> other,
+) {
+  final orders = {
+    for (final e in other)
+      if (e.order != null) e.id: e.order,
+  };
+  if (orders.isEmpty || winner.every((e) => e.order != null)) return winner;
+  return [
+    for (final e in winner)
+      if (e.order == null && orders.containsKey(e.id))
+        e.copyWith(order: orders[e.id])
+      else
+        e,
+  ];
+}
+
+/// [_withQuietOrders] for day dismissals.
+List<NudgeDayDismissal> _withDismissalOrders(
+  List<NudgeDayDismissal> winner,
+  List<NudgeDayDismissal> other,
+) {
+  final orders = {
+    for (final e in other)
+      if (e.order != null) e.id: e.order,
+  };
+  if (orders.isEmpty || winner.every((e) => e.order != null)) return winner;
+  return [
+    for (final e in winner)
+      if (e.order == null && orders.containsKey(e.id))
+        e.copyWith(order: orders[e.id])
+      else
+        e,
+  ];
+}
 
 /// When [identity]'s lifecycle was last decided: its stamp, or `updatedAt`
 /// for a row written before the stamp existed.
@@ -289,9 +367,14 @@ DateTime decisionStampAfter(DateTime now, Iterable<DateTime?> supersedes) {
 /// [winner] with the later decisions of [winner] and [other] (ADR 0111):
 ///
 /// - the lifecycle (and its `destroyedAt`) of the side with the later
-///   [identityLifecycleAt]; on equal stamps [winner]'s, or [other]'s when
-///   [otherWinsLifecycleTie] — the concurrent merge breaks that tie by the
-///   canonical clock order, so both replicas pick the same side;
+///   [identityLifecycleAt]; on equal stamps, the greater decision
+///   (`_lifecycleDecisionKey`), whichever side is the winner. Broken by the
+///   canonical clock order, or by which side was the winner, the tie went one
+///   way on a concurrent merge and the other on the dominance path: the
+///   merged row keeps the winner's clock, so a successor of that side looks
+///   like a successor of the row and its join kept its own lifecycle (#5239).
+///   A successor that changes the lifecycle is stamped past its predecessor
+///   and never ties;
 /// - the user's stop with the later `userStoppedAt` (on equal stamps the
 ///   more final lifecycle), and the later `userResumedAt`.
 ///
@@ -302,13 +385,16 @@ DateTime decisionStampAfter(DateTime now, Iterable<DateTime?> supersedes) {
 AgentIdentityEntity joinIdentityDecisions({
   required AgentIdentityEntity winner,
   required AgentIdentityEntity other,
-  bool otherWinsLifecycleTie = false,
 }) {
   final winnerAt = identityLifecycleAt(winner);
   final otherAt = identityLifecycleAt(other);
   final lifecycleFromOther =
       otherAt.isAfter(winnerAt) ||
-      (otherAt == winnerAt && otherWinsLifecycleTie);
+      (otherAt == winnerAt &&
+          _lifecycleDecisionKey(other).compareTo(
+                _lifecycleDecisionKey(winner),
+              ) >
+              0);
   final lifecycleSide = lifecycleFromOther ? other : winner;
   final stopSide = _laterUserStop(winner, other);
   final resumedAt = _later(winner.userResumedAt, other.userResumedAt);
@@ -324,6 +410,16 @@ AgentIdentityEntity joinIdentityDecisions({
   );
   return joined == winner ? winner : joined;
 }
+
+/// The order of two lifecycle decisions stamped at one instant: by the
+/// decision itself, never by a clock. The merged row keeps the winner's
+/// clock while its lifecycle may come from the other side, so a tie broken
+/// by the clock compared, at the next merge, a clock the lifecycle did not
+/// come with (#5239, #5240). A device whose clock is behind stamps just past
+/// the stamp it read, so two such devices tie exactly.
+String _lifecycleDecisionKey(AgentIdentityEntity e) =>
+    '${e.lifecycle.index.toString().padLeft(3, '0')}'
+    '|${e.destroyedAt?.toUtc().toIso8601String() ?? ''}';
 
 AgentIdentityEntity _laterUserStop(
   AgentIdentityEntity a,
@@ -494,6 +590,16 @@ ConcurrentWinner? resolveConcurrentNudgeLifecycle({
   final incomingSuperseded = incomingStatus == NudgeStatus.superseded;
   if (localSuperseded != incomingSuperseded) {
     return localSuperseded ? ConcurrentWinner.local : ConcurrentWinner.incoming;
+  }
+  // Two dismissals, or two supersessions, go to the later write without
+  // reading the activation. A row that won by being dismissed or superseded
+  // carries the merge's higher activation count beside its own, older
+  // fields, so its count says nothing about the version it is: read here, it
+  // made the winner depend on whether a device compared the raw version or
+  // the merged row (#5239).
+  if ((localDismissed && incomingDismissed) ||
+      (localSuperseded && incomingSuperseded)) {
+    return null;
   }
   // The HIGHER activation is the newer run: its lifecycle metadata
   // (activatedAt, staleAt, runKey) must win whole-row selection, or a
@@ -810,3 +916,71 @@ typedef NudgeAccumulatorView = ({
   DateTime? firstShownAt,
   DateTime? lastShownAt,
 });
+
+/// [e] with every field a merge of two nudge versions joins on its own
+/// ([mergeNudgeAccumulators]) cleared: what the whole-row winner gives the
+/// merged row. Cleared through `copyWith`, so a renamed or added accumulator
+/// fails to compile here rather than slipping into the tie key.
+AgentDomainEntity _withoutJoinedNudgeFields(AgentDomainEntity e) => switch (e) {
+  final GoalNudgeEntity n => n.copyWith(
+    vectorClock: null,
+    totalVisibleMs: const GCounter.empty(),
+    impressionCount: const GCounter.empty(),
+    ratings: const [],
+    snoozeHistory: const [],
+    snoozedUntil: null,
+    lastSnoozeDuration: null,
+    dismissalHistory: const [],
+    dismissedForDayAt: null,
+    staleAt: null,
+    activationCount: 0,
+    firstShownAt: null,
+    lastShownAt: null,
+  ),
+  final RelationshipNudgeEntity n => n.copyWith(
+    vectorClock: null,
+    totalVisibleMs: const GCounter.empty(),
+    impressionCount: const GCounter.empty(),
+    ratings: const [],
+    snoozeHistory: const [],
+    snoozedUntil: null,
+    lastSnoozeDuration: null,
+    dismissalHistory: const [],
+    dismissedForDayAt: null,
+    staleAt: null,
+    activationCount: 0,
+    firstShownAt: null,
+    lastShownAt: null,
+  ),
+  _ => e,
+};
+
+/// The winner of two concurrent versions of one nudge written at the same
+/// `updatedAt`, by the fields the winner gives the merged row — never by
+/// the clock, which the nudge merge joins. Null when they are not nudges of
+/// one variant, or not tied.
+///
+/// A tie is common, not a coincidence: a device whose clock is behind stamps
+/// its edit at the `updatedAt` of the row it edits, so two such devices
+/// editing one row tie exactly. Broken by the canonical clock, the merged
+/// row's joined clock outranked a version neither side had, and devices kept
+/// different rows under one clock (#5239). Every field this key reads is the
+/// winner's in the merged row, so the merged row has the same key as the
+/// version it took them from, and the choice does not depend on arrival
+/// order.
+ConcurrentWinner? _resolveNudgeTie({
+  required AgentDomainEntity local,
+  required AgentDomainEntity incoming,
+}) {
+  final nudges =
+      (local is GoalNudgeEntity && incoming is GoalNudgeEntity) ||
+      (local is RelationshipNudgeEntity && incoming is RelationshipNudgeEntity);
+  if (!nudges || local.effectiveUpdatedAt != incoming.effectiveUpdatedAt) {
+    return null;
+  }
+  String key(AgentDomainEntity e) =>
+      sortedJsonEncode(_withoutJoinedNudgeFields(e));
+  final byKey = key(incoming).compareTo(key(local));
+  if (byKey == 0) return null;
+  return byKey > 0 ? ConcurrentWinner.incoming : ConcurrentWinner.local;
+}

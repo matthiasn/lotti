@@ -2982,7 +2982,11 @@ void main() {
           expect(stored.deletedAt, isNull, reason: device.host);
           expect(stored.capacityMinutes, 300, reason: device.host);
           // It sorts after the removal it replaced.
-          expect(stored.updatedAt, removedAt, reason: device.host);
+          expect(
+            stored.updatedAt,
+            removedAt.add(const Duration(microseconds: 1)),
+            reason: device.host,
+          );
         }
         expect(
           VectorClock.compare(

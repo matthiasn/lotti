@@ -249,6 +249,13 @@ class NudgeInteractions {
         // firstShownAt past a dismissal that raced the disposal flush and
         // corrupt time-to-dismiss metrics.
         final shownAt = now.subtract(visibleFor);
+        // Never earlier than the last time it was recorded: a device whose
+        // clock is behind would move it back, and the merge, which keeps the
+        // later time, would then disagree with this successor (#5239).
+        final lastShown = nudge.lastShownAt;
+        final lastShownAt = lastShown != null && lastShown.isAfter(now.toUtc())
+            ? lastShown
+            : now.toUtc();
         await _syncService.upsertEntity(
           nudge.copyWith(
             totalVisibleMs: nudge.totalVisibleMs.increment(
@@ -257,7 +264,7 @@ class NudgeInteractions {
             ),
             impressionCount: nudge.impressionCount.increment(host),
             firstShownAt: nudge.firstShownAt ?? shownAt.toUtc(),
-            lastShownAt: now.toUtc(),
+            lastShownAt: lastShownAt,
             updatedAt: now,
           ),
         );

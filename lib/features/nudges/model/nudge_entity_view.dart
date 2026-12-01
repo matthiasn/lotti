@@ -66,6 +66,8 @@ extension type NudgeEntityView._(AgentDomainEntity entity) {
       _fold((e) => e.impressionCount, (e) => e.impressionCount);
   DateTime? get firstShownAt =>
       _fold((e) => e.firstShownAt, (e) => e.firstShownAt);
+  DateTime? get lastShownAt =>
+      _fold((e) => e.lastShownAt, (e) => e.lastShownAt);
   Map<String, String> get provenance =>
       _fold((e) => e.provenance, (e) => e.provenance);
 

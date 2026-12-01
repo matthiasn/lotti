@@ -82,6 +82,7 @@ _NudgeSnooze _$NudgeSnoozeFromJson(Map<String, dynamic> json) => _NudgeSnooze(
     json['reason'],
     unknownValue: JsonKey.nullForUndefinedEnumValue,
   ),
+  order: (json['order'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$NudgeSnoozeToJson(_NudgeSnooze instance) =>
@@ -95,6 +96,7 @@ Map<String, dynamic> _$NudgeSnoozeToJson(_NudgeSnooze instance) =>
       'utcOffsetMinutes': instance.utcOffsetMinutes,
       'returnUtcOffsetMinutes': instance.returnUtcOffsetMinutes,
       'reason': _$NudgeSnoozeReasonEnumMap[instance.reason],
+      'order': instance.order,
     };
 
 const _$NudgeBannerSnoozeDurationEnumMap = {
@@ -117,6 +119,7 @@ _NudgeDayDismissal _$NudgeDayDismissalFromJson(Map<String, dynamic> json) =>
       dismissedAt: DateTime.parse(json['dismissedAt'] as String),
       dismissedUntil: DateTime.parse(json['dismissedUntil'] as String),
       utcOffsetMinutes: _decodeUtcOffsetMinutes(json['utcOffsetMinutes']),
+      order: (json['order'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$NudgeDayDismissalToJson(_NudgeDayDismissal instance) =>
@@ -126,4 +129,5 @@ Map<String, dynamic> _$NudgeDayDismissalToJson(_NudgeDayDismissal instance) =>
       'dismissedAt': instance.dismissedAt.toIso8601String(),
       'dismissedUntil': instance.dismissedUntil.toIso8601String(),
       'utcOffsetMinutes': instance.utcOffsetMinutes,
+      'order': instance.order,
     };

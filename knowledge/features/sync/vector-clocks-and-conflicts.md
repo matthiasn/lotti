@@ -598,7 +598,9 @@ replica-independent canonical clock comparison on ties
 first: a retraction is terminal, a scheduled wake with a later target beats
 an earlier one, a day summary keeps its earliest testimony, a goal spec head
 prefers the higher ordinal, and a nudge's dismissal, supersession and higher
-activation outrank the timestamp, and an evolution session keeps the more
+activation outrank the timestamp (two dismissals, or two supersessions, go by
+the timestamp: a row that won by being dismissed carries the merge's higher
+activation count beside older fields), and an evolution session keeps the more
 final status — completed, then abandoned, then active — so a 1-on-1 whose
 proposal was adopted is never recorded as abandoned by a peer's concurrent
 sweep (ADR 0081). The cumulative counters on
@@ -767,7 +769,10 @@ joined separately (`joinIdentityDecisions`, ADR 0111), on the concurrent
 merge and on every dominating receive:
 
 - the lifecycle, and its `destroyedAt`, of the side with the later
-  `lifecycleUpdatedAt` (on a tie, the canonical clock order);
+  `lifecycleUpdatedAt`; on a tie, the greater decision (lifecycle, then
+  destruction time), whichever side won. A tie broken by the clock, or by
+  which side won, went one way on the concurrent merge and the other on the
+  dominance path, because the merged row keeps the winner's clock (#5239);
 - the user's stop (`userStoppedAt` with the `userStopLifecycle` it set) with
   the later stamp, and the later `userResumedAt`;
 - every other field from the row that won by `updatedAt`.
@@ -919,11 +924,37 @@ These cases stay open, recorded in `specs/tla/README.md` and ADRs 0068 and
   day agent's digest retry re-arming its consumed window at the same instant,
   a relationship retry moved to an earlier instant — can still let arrival
   order decide against a third concurrent version.
-- Nudges store the join of both clocks after a concurrent merge, so an exact
-  `updatedAt` tie between two nudge versions is broken on a history-dependent
-  clock.
 - Soul or improver assignments that the pre-ADR 0099 handoff tombstoned in
   place, without a clock, stay tombstoned on that device. The next assignment
   of the template converges the slot.
 - A hard delete (`hardDeleteAgent`, retention pruning) leaves no tombstone and
   is not synced, so a late copy can restore such a row.
+
+## Nudges and identities on realistic histories
+
+`test/features/agents/sync/agent_entity_convergence_test.dart` writes and
+syncs agent entities along histories that can happen (host-global counters,
+wall clocks minutes apart, writes built on the held row through
+`resolveLocalAgentWrite`), delivers every version in random orders, and
+requires one row everywhere and no lost increment, proposal or decision
+(#5239). It found, in nudges and identities:
+
+- **A successor must outrank what it replaces.** `withUpdatedAtNotBefore`
+  stamps a local write just past the row it replaces, not at it; at it, the
+  write tied its predecessor, and a tie broken by content could keep the
+  predecessor. `NudgeInteractions` never moves `lastShownAt` back.
+- **The quiet state is derived from its events.** A snooze clears a day
+  dismissal and a dismissal clears a snooze, so taking the later of each
+  field brought back what a later event cleared. Each `NudgeSnooze` and
+  `NudgeDayDismissal` carries a Lamport `order` (`nextNudgeQuietOrder`): the
+  events of the highest order are in force, among them the later deadline,
+  and `snoozedUntil`, `dismissedForDayAt` and `lastSnoozeDuration` follow
+  from them. Events from before the order do not compete (a history of them
+  keeps the fields' later values), and the merge keeps an event's ordered
+  copy over one an older client rewrote.
+- **Activation-scoped fields follow the merged activation.** When a
+  dismissal of an older activation outranks a rerun, the merged row's
+  quiet state and `staleAt` are the newer activation's, not the winner's.
+- **A nudge tie on `updatedAt` goes by content.** The winner's fields, with
+  every field the merge joins cleared (`_withoutJoinedNudgeFields`), decide
+  it; the joined clock no longer does.

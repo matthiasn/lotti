@@ -114,7 +114,7 @@ CONSTANTS
     ThrottleKeepsTimestamp,  \* device-local writes leave updatedAt alone
     CountersJoinAlways,      \* G-counters join on every delivery
     ResolveLocalWrites,      \* a write succeeds the row it replaces
-    ClampTimestamp,          \* ...and its updatedAt is not older
+    ClampTimestamp,          \* ...and its updatedAt is later than the row's
     IntentWrites,            \* are there writes meant to move the row back?
     IntentCarriesClock,      \* ...carrying the row's clock (0068 addendum)
     FirstCounter,            \* a new host's first counter: 1, or 0 (legacy)
@@ -295,8 +295,10 @@ NewVersion(r, B, t, tm, inc) ==
         succeeds == ResolveLocalWrites /\ Seen(P)
         vc == [(IF succeeds THEN Join(B.vc, P.vc) ELSE B.vc)
                  EXCEPT ![r] = hc[r] + 1]
-        ts == IF ClampTimestamp /\ Before(P.vc, vc)
-              THEN Max(fields.ts, P.ts) ELSE fields.ts
+        \* Strictly after the row it replaces (withUpdatedAtNotBefore): a
+        \* write stamped AT it tied its predecessor (#5239).
+        ts == IF ClampTimestamp /\ Before(P.vc, vc) /\ fields.ts <= P.ts
+              THEN P.ts + 1 ELSE fields.ts
         \* A merge may have joined counters into P without moving its
         \* clock, so a base that covers P's clock can still lack them.
         g == IF succeeds THEN Join(fields.g, P.g) ELSE fields.g

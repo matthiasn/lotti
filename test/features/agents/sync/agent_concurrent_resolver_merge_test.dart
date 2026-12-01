@@ -817,6 +817,108 @@ void main() {
     });
 
     test(
+      'a history from before the order keeps the deadline the user set last, '
+      'not the longest one in it',
+      () {
+        // An eight-hour snooze shortened to one hour, both recorded before
+        // events carried an order: the row says one hour. Two concurrent
+        // bookkeeping writes on that row must not bring back eight.
+        final long = snooze('long', hour: 9, durationHours: 8);
+        final short = snooze('short', hour: 10, durationHours: 1);
+        GoalNudgeEntity copy() => goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: short.snoozedUntil,
+          lastSnoozeDuration: short.duration,
+          snoozeHistory: [long, short],
+        );
+
+        final merged = mergeGoalNudgeAccumulators(
+          winner: copy(),
+          local: copy(),
+          incoming: copy(),
+        );
+
+        expect(merged.snoozedUntil, short.snoozedUntil);
+      },
+    );
+
+    test(
+      'takes the last snooze duration from the snooze in force, even when '
+      'another snooze ends at the same time and was recorded later',
+      () {
+        // The clock went back between the two: the later snooze (order 2)
+        // has the earlier timestamp. Both end at noon.
+        final first = snooze(
+          'first',
+          hour: 10,
+          durationHours: 2,
+        ).copyWith(order: 1);
+        final second = snooze(
+          'second',
+          hour: 9,
+          durationHours: 3,
+        ).copyWith(order: 2);
+        final withFirst = goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: first.snoozedUntil,
+          lastSnoozeDuration: first.duration,
+          snoozeHistory: [first],
+        );
+        final withBoth = goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: second.snoozedUntil,
+          lastSnoozeDuration: second.duration,
+          snoozeHistory: [first, second],
+        );
+
+        final merged = mergeGoalNudgeAccumulators(
+          winner: withFirst,
+          local: withFirst,
+          incoming: withBoth,
+        );
+
+        expect(merged.lastSnoozeDuration, second.duration);
+      },
+    );
+
+    test(
+      "keeps an event's ordered copy over one an older client rewrote "
+      'without its order, in either argument order',
+      () {
+        final ordered = snooze(
+          'only',
+          hour: 9,
+          durationHours: 2,
+        ).copyWith(order: 1);
+        final unordered = ordered.copyWith(order: null);
+        final withOrder = goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: ordered.snoozedUntil,
+          snoozeHistory: [ordered],
+        );
+        final rewritten = goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: ordered.snoozedUntil,
+          snoozeHistory: [unordered],
+        );
+
+        final ab = mergeGoalNudgeAccumulators(
+          winner: withOrder,
+          local: withOrder,
+          incoming: rewritten,
+        );
+        final ba = mergeGoalNudgeAccumulators(
+          winner: withOrder,
+          local: rewritten,
+          incoming: withOrder,
+        );
+
+        expect(ab.snoozeHistory, [ordered]);
+        expect(ba.snoozeHistory, [ordered]);
+      },
+    );
+
+    test(
       'unions snooze history and keeps the later effective quiet deadline',
       () {
         final short = snooze('short', hour: 10, durationHours: 1);
@@ -854,6 +956,8 @@ void main() {
         );
         expect(ab.snoozedUntil, long.snoozedUntil);
         expect(ab.lastSnoozeDuration, NudgeBannerSnoozeDuration.eightHours);
+        // Events without an order (recorded before it) do not compete: the
+        // fields keep their later values, as before (#5239).
         expect(ab.dismissedForDayAt, DateTime.utc(2026, 8, 13, 11));
         expect(
           ab.staleAt,
@@ -1194,6 +1298,7 @@ void main() {
       expect(merged.impressionCount.value, 10);
       expect(merged.ratings.single.rating, 5);
       expect(merged.snoozeHistory, [snoozeEvent]);
+      // Events without an order keep the fields' later values (#5239).
       expect(merged.snoozedUntil, DateTime.utc(2026, 8, 13, 13));
       expect(
         merged.lastSnoozeDuration,

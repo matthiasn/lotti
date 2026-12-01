@@ -506,7 +506,10 @@ void main() {
 
       final lifted = removed.withUpdatedAtNotBefore(floor);
 
-      expect((lifted as AgentReportHeadEntity).updatedAt, floor);
+      expect(
+        (lifted as AgentReportHeadEntity).updatedAt,
+        floor.add(const Duration(microseconds: 1)),
+      );
       expect(lifted.effectiveUpdatedAt, removedAt);
     });
   });
@@ -520,19 +523,38 @@ void main() {
       // deleted query event is ordered by its deletion, which is not.
       final mutable = c.expected == _updated && !c.label.startsWith('deleted');
 
-      test('${c.label}: ${mutable ? 'lifts' : 'leaves'} an older updatedAt '
-          'to the floor', () {
+      test('${c.label}: ${mutable ? 'lifts' : 'leaves'} an updatedAt not '
+          'after the floor to just past it', () {
         expect(c.entity.lwwOnUpdatedAt, mutable, reason: c.label);
 
         final lifted = c.entity.withUpdatedAtNotBefore(later);
         if (mutable) {
-          expect(lifted.effectiveUpdatedAt, later, reason: c.label);
+          // Strictly after: a write stamped AT the row it replaces tied it,
+          // and a merge broken by content could keep the predecessor (#5239).
+          expect(
+            lifted.effectiveUpdatedAt,
+            later.add(const Duration(microseconds: 1)),
+            reason: c.label,
+          );
           // Only the timestamp moves.
           expect(lifted.id, c.entity.id);
           expect(lifted.vectorClock, c.entity.vectorClock);
           expect(lifted.runtimeType, c.entity.runtimeType);
         } else {
           expect(lifted, same(c.entity), reason: c.label);
+        }
+
+        // A floor equal to the row's own timestamp lifts it past, so the
+        // write never ties the row it replaces.
+        if (mutable) {
+          final atFloor = c.entity.withUpdatedAtNotBefore(
+            c.entity.effectiveUpdatedAt,
+          );
+          expect(
+            atFloor.effectiveUpdatedAt,
+            c.entity.effectiveUpdatedAt.add(const Duration(microseconds: 1)),
+            reason: c.label,
+          );
         }
 
         // A floor below the row's own timestamp changes nothing.

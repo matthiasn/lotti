@@ -75,15 +75,18 @@ extension AgentDomainEntityLwwTimestamp on AgentDomainEntity {
   /// (rather than the fixed `createdAt` of an append-only variant).
   bool get lwwOnUpdatedAt => _updatedAtSetter != null;
 
-  /// This entity with `updatedAt` raised to [floor] when it is older, so a
-  /// local write never sorts before the row it replaces (ADR 0068). Variants
-  /// ordered by `createdAt` come back unchanged.
+  /// This entity with `updatedAt` raised just past [floor] when it is not
+  /// later, so a local write always sorts after the row it replaces (ADR
+  /// 0068). Raised only *to* [floor], a write on a device whose clock is
+  /// behind tied the row it succeeds, and a concurrent merge that broke the
+  /// tie by content could keep the predecessor's fields over its successor's
+  /// (#5239). Variants ordered by `createdAt` come back unchanged.
   AgentDomainEntity withUpdatedAtNotBefore(DateTime floor) {
     final setUpdatedAt = _updatedAtSetter;
-    if (setUpdatedAt == null || !_writeStamp.isBefore(floor)) {
+    if (setUpdatedAt == null || _writeStamp.isAfter(floor)) {
       return this;
     }
-    return setUpdatedAt(floor);
+    return setUpdatedAt(floor.add(const Duration(microseconds: 1)));
   }
 
   /// A copy-with for the variant's `updatedAt`, or null for the variants
