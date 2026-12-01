@@ -5437,6 +5437,9 @@
   "projectAgentNotProvisioned": "Nessun agente di progetto è stato fornito per questo progetto ancora.",
   "projectAgentSectionTitle": "Agente",
   "projectArchiveSuccess": "Progetto archiviato",
+  "projectBriefBlockedLabel": "Bloccata:",
+  "projectBriefBlockedMore": "{count, plural, one{+{count} altra} other{+{count} altre}}",
+  "projectBriefUpdated": "aggiornato {age}",
   "projectCountSummary": "{count, plural, one{{count} progetto} other{{count} progetti}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -5488,6 +5491,7 @@
     }
   },
   "projectManageTooltip": "Gestione dei progetti",
+  "projectNeedsYourOkTitle": "Serve il tuo OK",
   "projectNextStepAdded": "Aggiunto",
   "projectNextStepCreateFailed": "Impossibile creare l'attività. Aggiorna ora per caricare l'elenco attuale oppure riprova.",
   "projectNextStepCreating": "Creazione attività…",
@@ -5577,13 +5581,18 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Scorri un passo a destra per aggiungerlo, a sinistra per ignorarlo.",
   "projectNoProjects": "Nessun progetto ancora",
   "projectNotFound": "Progetto non trovato",
   "projectPickerLabel": "Progetto",
   "projectPickerOpenProject": "Apri {project}",
   "projectPickerUnassigned": "Nessun progetto",
   "projectPickerUpdateFailed": "Impossibile modificare il progetto dell'attività. Controlla categoria e privacy e riprova.",
-  "projectRecommendationsTitle": "Prossimi passi consigliati",
+  "projectProposalApply": "Applica",
+  "projectProposalKeep": "Lascia com’è",
+  "projectProposedTaskSubtitle": "Attività che l’agente vuole creare",
+  "projectProposedTaskTag": "Proposta",
+  "projectRecommendationsTitle": "Prossimi passi",
   "projectRecommendationUpdateError": "Non ho potuto aggiornare la raccomandazione, si prega di riprovare.",
   "projectsClearFilters": "Cancella filtri",
   "projectsEmptyBody": "Crea un progetto per riunire attività correlate, avanzamento e analisi dell’agente.",

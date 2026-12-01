@@ -1,19 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_inline_action.dart';
+import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
+import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/projects/ui/widgets/next_steps/project_next_step_row.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../../../../../widget_test_utils.dart';
 import '../../../../agents/test_data/change_set_factories.dart';
 
 void main() {
+  // These tests compare positions that depend on text width: pin the bundled
+  // fonts so they read the same whichever suite ran first (test/README.md,
+  // "Committed per-feature harnesses").
+  setUpAll(loadAppFonts);
   const title = 'Recalibrate the zero-gravity fish feeder';
   const rationale = 'It is the only launch blocker.';
   final step = makeTestProjectRecommendation(
     id: 'step-1',
     title: title,
     rationale: rationale,
+  );
+
+  /// The priority glyph, found by the label it announces.
+  Finder priorityGlyph(String label) => find.byWidgetPredicate(
+    (widget) => widget is Semantics && widget.properties.label == label,
   );
 
   Widget subject(
@@ -45,7 +58,8 @@ void main() {
 
     expect(find.text(title), findsOneWidget);
     expect(find.text(rationale), findsOneWidget);
-    expect(find.text('High'), findsOneWidget);
+    expect(priorityGlyph('High'), findsOneWidget);
+    expect(find.text('High'), findsNothing, reason: 'No priority line.');
     await tester.tap(find.text('Add task'));
     await tester.tap(find.text('Dismiss'));
     expect(added, 1);
@@ -180,7 +194,7 @@ void main() {
     );
 
     expect(find.text('Creating task…'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(DesignSystemSpinner), findsOneWidget);
     expect(find.text('Add task'), findsNothing);
     expect(find.text('Dismiss'), findsNothing);
   });
@@ -322,7 +336,7 @@ void main() {
       ),
     );
     expect(
-      find.text('Medium'),
+      priorityGlyph('Medium'),
       findsOneWidget,
       reason: 'A step without a priority creates a medium task.',
     );
@@ -340,8 +354,104 @@ void main() {
       ),
     );
     for (final label in ['Urgent', 'High', 'Medium', 'Low']) {
-      expect(find.text(label), findsNothing);
+      expect(priorityGlyph(label), findsNothing);
     }
+  });
+
+  testWidgets('the priority glyph leads the title', (tester) async {
+    await tester.pumpWidget(
+      subject(
+        ProjectNextStepRow(
+          step: makeTestProjectRecommendation(
+            id: 'urgent',
+            title: title,
+            priority: 'CRITICAL',
+          ),
+          state: ProjectNextStepRowState.pending,
+        ),
+      ),
+    );
+
+    final glyph = tester.getRect(priorityGlyph('Urgent'));
+    final titleRect = tester.getRect(find.text(title));
+    expect(glyph.right, lessThan(titleRect.left));
+    expect(glyph.top, lessThan(titleRect.bottom));
+  });
+
+  for (final width in [900.0, 340.0]) {
+    testWidgets('the rationale keeps to two lines at $width', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        subject(
+          ProjectNextStepRow(
+            step: step,
+            state: ProjectNextStepRowState.pending,
+            onAddTask: () {},
+            onDismiss: () {},
+          ),
+          width: width,
+        ),
+      );
+
+      final text = tester.widget<Text>(find.text(rationale));
+      expect(text.maxLines, 2);
+      expect(text.overflow, TextOverflow.ellipsis);
+    });
+  }
+
+  testWidgets('on a narrow row the actions and a failure hang off the '
+      "title's edge", (tester) async {
+    await tester.pumpWidget(
+      subject(
+        ProjectNextStepRow(
+          step: makeTestProjectRecommendation(
+            id: 'urgent',
+            title: title,
+            priority: 'CRITICAL',
+          ),
+          state: ProjectNextStepRowState.failed,
+          onAddTask: () {},
+          onDismiss: () {},
+        ),
+      ),
+    );
+
+    final titleLeft = tester.getTopLeft(find.text(title)).dx;
+    expect(
+      tester.getTopLeft(find.byType(Wrap)).dx,
+      titleLeft,
+      reason: 'One left edge after the glyph, not two.',
+    );
+    expect(tester.getTopLeft(find.byIcon(LottiIcons.warning)).dx, titleLeft);
+  });
+
+  testWidgets('on a wide row the words keep the prose measure', (
+    tester,
+  ) async {
+    const long =
+        'Recalibrate the feeder against Mission Control telemetry before '
+        'the emperor penguin roll call and the orbital habitat demo';
+    await tester.pumpWidget(
+      subject(
+        ProjectNextStepRow(
+          step: makeTestProjectRecommendation(id: 'long', title: long),
+          state: ProjectNextStepRowState.pending,
+          onAddTask: () {},
+          onDismiss: () {},
+        ),
+        width: 1200,
+      ),
+    );
+
+    expect(
+      tester.getSize(find.text(long)).width,
+      lessThanOrEqualTo(kProseMeasureWidth),
+    );
+    expect(
+      tester.getTopLeft(find.text('Add task')).dx,
+      greaterThan(tester.getTopRight(find.text(long)).dx),
+    );
   });
 
   testWidgets('the action strip sits beside the text only when wide', (

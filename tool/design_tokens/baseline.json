@@ -193,7 +193,7 @@
     "lib/features/plaza/ui/plaza_style.dart": {"color":22},
     "lib/features/plaza/ui/task_side_panel.dart": {"spacing":9,"typography":6,"color":13},
     "lib/features/plaza/ui/ticker_widget.dart": {"typography":1,"color":1},
-    "lib/features/projects/ui/widgets/project_agent_summary_card.dart": {"spacing":3},
+    "lib/features/projects/ui/widgets/project_agent_summary_card.dart": {"spacing":2},
     "lib/features/projects/ui/widgets/project_health_indicator.dart": {"spacing":1},
     "lib/features/projects/ui/widgets/project_list_detail_showcase.dart": {"spacing":2},
     "lib/features/projects/ui/widgets/project_list_pane.dart": {"spacing":5},

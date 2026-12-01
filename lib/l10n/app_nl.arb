@@ -5436,6 +5436,9 @@
   "projectAgentNotProvisioned": "Er is nog geen projectmanager voor dit project voorzien.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Project gearchiveerd",
+  "projectBriefBlockedLabel": "Geblokkeerd:",
+  "projectBriefBlockedMore": "+{count} meer",
+  "projectBriefUpdated": "bijgewerkt {age}",
   "projectCountSummary": "{count, plural, one{{count} project} other{{count} projecten}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -5487,6 +5490,7 @@
     }
   },
   "projectManageTooltip": "Projecten beheren",
+  "projectNeedsYourOkTitle": "Wacht op jouw akkoord",
   "projectNextStepAdded": "Toegevoegd",
   "projectNextStepCreateFailed": "De taak kon niet worden aangemaakt. Werk nu bij om de actuele lijst te laden, of probeer het opnieuw.",
   "projectNextStepCreating": "Taak wordt aangemaakt…",
@@ -5576,13 +5580,18 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Veeg een stap naar rechts om hem toe te voegen, naar links om hem te negeren.",
   "projectNoProjects": "Nog geen projecten",
   "projectNotFound": "Project niet gevonden",
   "projectPickerLabel": "Project",
   "projectPickerOpenProject": "{project} openen",
   "projectPickerUnassigned": "Geen project",
   "projectPickerUpdateFailed": "Het project van de taak kon niet worden gewijzigd. Controleer de categorie en privacy en probeer het opnieuw.",
-  "projectRecommendationsTitle": "Aanbevolen volgende stappen",
+  "projectProposalApply": "Toepassen",
+  "projectProposalKeep": "Laten zoals het is",
+  "projectProposedTaskSubtitle": "Taak die de agent wil aanmaken",
+  "projectProposedTaskTag": "Voorgesteld",
+  "projectRecommendationsTitle": "Hierna",
   "projectRecommendationUpdateError": "Ik kon de aanbeveling niet bijwerken.",
   "projectsClearFilters": "Filters wissen",
   "projectsEmptyBody": "Maak een project om samenhangende taken, voortgang en agentinzichten te bundelen.",

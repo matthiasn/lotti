@@ -4876,6 +4876,9 @@
   "projectAgentNotProvisioned": "Für dieses Projekt wurde noch kein Projekt-Agent eingerichtet.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Projekt archiviert",
+  "projectBriefBlockedLabel": "Blockiert:",
+  "projectBriefBlockedMore": "+{count} weitere",
+  "projectBriefUpdated": "aktualisiert {age}",
   "projectCountSummary": "{count, plural, one{{count} Projekt} other{{count} Projekte}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -4927,6 +4930,7 @@
     }
   },
   "projectManageTooltip": "Projekte verwalten",
+  "projectNeedsYourOkTitle": "Braucht dein OK",
   "projectNextStepAdded": "Hinzugefügt",
   "projectNextStepCreateFailed": "Die Aufgabe konnte nicht erstellt werden. Aktualisiere jetzt, um die aktuelle Liste zu laden, oder versuche es erneut.",
   "projectNextStepCreating": "Aufgabe wird erstellt…",
@@ -5016,13 +5020,18 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Wische einen Schritt nach rechts, um ihn hinzuzufügen, nach links, um ihn zu übergehen.",
   "projectNoProjects": "Noch keine Projekte",
   "projectNotFound": "Projekt nicht gefunden",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "{project} öffnen",
   "projectPickerUnassigned": "Kein Projekt",
   "projectPickerUpdateFailed": "Das Projekt der Aufgabe konnte nicht geändert werden. Prüfe Kategorie und Datenschutz und versuche es erneut.",
-  "projectRecommendationsTitle": "Empfohlene nächste Schritte",
+  "projectProposalApply": "Übernehmen",
+  "projectProposalKeep": "Beibehalten",
+  "projectProposedTaskSubtitle": "Aufgabe, die der Agent anlegen möchte",
+  "projectProposedTaskTag": "Vorgeschlagen",
+  "projectRecommendationsTitle": "Als Nächstes",
   "projectRecommendationUpdateError": "Die Empfehlung konnte nicht aktualisiert werden. Bitte versuche es erneut.",
   "projectsClearFilters": "Filter löschen",
   "projectsEmptyBody": "Erstelle ein Projekt, um zusammengehörige Aufgaben, Fortschritt und Agenten-Einblicke zu bündeln.",

@@ -13117,6 +13117,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get projectArchiveSuccess => 'Proiect arhivat';
 
   @override
+  String get projectBriefBlockedLabel => 'Blocată:';
+
+  @override
+  String projectBriefBlockedMore(int count) {
+    return '+$count în plus';
+  }
+
+  @override
+  String projectBriefUpdated(String age) {
+    return 'actualizat $age';
+  }
+
+  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13237,6 +13250,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get projectManageTooltip => 'Gestionați proiectele';
+
+  @override
+  String get projectNeedsYourOkTitle => 'Necesită aprobarea dumneavoastră';
 
   @override
   String get projectNextStepAdded => 'Adăugat';
@@ -13367,6 +13383,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Glisați un pas spre dreapta pentru a-l adăuga, spre stânga pentru a-l respinge.';
+
+  @override
   String get projectNoProjects => 'Niciun proiect încă';
 
   @override
@@ -13388,7 +13408,20 @@ class AppLocalizationsRo extends AppLocalizations {
       'Proiectul sarcinii nu a putut fi schimbat. Verificați categoria și confidențialitatea, apoi încercați din nou.';
 
   @override
-  String get projectRecommendationsTitle => 'Pași următori recomandați';
+  String get projectProposalApply => 'Aplicați';
+
+  @override
+  String get projectProposalKeep => 'Păstrați așa';
+
+  @override
+  String get projectProposedTaskSubtitle =>
+      'Sarcină pe care agentul vrea să o creeze';
+
+  @override
+  String get projectProposedTaskTag => 'Propusă';
+
+  @override
+  String get projectRecommendationsTitle => 'Urmează';
 
   @override
   String get projectRecommendationUpdateError =>

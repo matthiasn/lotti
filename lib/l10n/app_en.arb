@@ -8531,6 +8531,23 @@
   "projectAgentNotProvisioned": "No project agent has been provisioned for this project yet.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Project archived",
+  "projectBriefBlockedLabel": "Blocked:",
+  "projectBriefBlockedMore": "+{count} more",
+  "@projectBriefBlockedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectBriefUpdated": "updated {age}",
+  "@projectBriefUpdated": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
   "projectCountSummary": "{count, plural, one{{count} project} other{{count} projects}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -8589,6 +8606,7 @@
     }
   },
   "projectManageTooltip": "Manage projects",
+  "projectNeedsYourOkTitle": "Needs your OK",
   "projectNextStepAdded": "Added",
   "projectNextStepCreateFailed": "Couldn't create the task. Update now to load the current list, or retry.",
   "projectNextStepCreating": "Creating task…",
@@ -8678,6 +8696,7 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Swipe a step right to add it, left to dismiss it.",
   "projectNoProjects": "No projects yet",
   "projectNotFound": "Project not found",
   "projectPickerLabel": "Project",
@@ -8694,7 +8713,11 @@
   "@projectPickerUpdateFailed": {
     "description": "Error shown when a task-project assignment is rejected after the picker was opened."
   },
-  "projectRecommendationsTitle": "Recommended next steps",
+  "projectProposalApply": "Apply",
+  "projectProposalKeep": "Keep as is",
+  "projectProposedTaskSubtitle": "Task the agent wants to create",
+  "projectProposedTaskTag": "Proposed",
+  "projectRecommendationsTitle": "Up next",
   "projectRecommendationUpdateError": "Couldn't update the recommendation. Please try again.",
   "projectsClearFilters": "Clear filters",
   "projectsEmptyBody": "Create a project to bring related tasks, progress, and agent insight together.",

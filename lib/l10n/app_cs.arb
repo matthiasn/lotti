@@ -4883,6 +4883,9 @@
   "projectAgentNotProvisioned": "Pro tento projekt ještě nebyl nastaven žádný projektový agent.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Projekt archivován",
+  "projectBriefBlockedLabel": "Blokováno:",
+  "projectBriefBlockedMore": "{count, plural, one{+{count} další} few{+{count} další} other{+{count} dalších}}",
+  "projectBriefUpdated": "aktualizováno {age}",
   "projectCountSummary": "{count, plural, one{{count} projekt} few{{count} projekty} other{{count} projektů}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -4934,6 +4937,7 @@
     }
   },
   "projectManageTooltip": "Správa projektů",
+  "projectNeedsYourOkTitle": "Čeká na tvé schválení",
   "projectNextStepAdded": "Přidáno",
   "projectNextStepCreateFailed": "Úkol se nepodařilo vytvořit. Aktualizuj teď, aby se načetl aktuální seznam, nebo to zkus znovu.",
   "projectNextStepCreating": "Vytvářím úkol…",
@@ -5023,13 +5027,18 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Přejeď krokem doprava pro přidání, doleva pro zahození.",
   "projectNoProjects": "Zatím žádné projekty",
   "projectNotFound": "Projekt nenalezen",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "Otevřít {project}",
   "projectPickerUnassigned": "Žádný projekt",
   "projectPickerUpdateFailed": "Projekt úkolu se nepodařilo změnit. Zkontroluj kategorii a soukromí a zkus to znovu.",
-  "projectRecommendationsTitle": "Doporučené další kroky",
+  "projectProposalApply": "Použít",
+  "projectProposalKeep": "Ponechat",
+  "projectProposedTaskSubtitle": "Úkol, který chce agent vytvořit",
+  "projectProposedTaskTag": "Navrženo",
+  "projectRecommendationsTitle": "Na řadě",
   "projectRecommendationUpdateError": "Doporučení se nepodařilo aktualizovat. Zkus to prosím znovu.",
   "projectsClearFilters": "Vymazat filtry",
   "projectsEmptyBody": "Vytvoř projekt a spoj související úkoly, postup a poznatky agenta.",

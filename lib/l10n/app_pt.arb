@@ -5436,6 +5436,9 @@
   "projectAgentNotProvisioned": "Nenhum agente de projeto foi provisionado para este projeto ainda.",
   "projectAgentSectionTitle": "Agente",
   "projectArchiveSuccess": "Projeto arquivado",
+  "projectBriefBlockedLabel": "Bloqueada:",
+  "projectBriefBlockedMore": "+{count} mais",
+  "projectBriefUpdated": "atualizado {age}",
   "projectCountSummary": "{count, plural, one{{count} projeto} other{{count} projetos}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -5487,6 +5490,7 @@
     }
   },
   "projectManageTooltip": "Gerenciar projetos",
+  "projectNeedsYourOkTitle": "Precisa do teu OK",
   "projectNextStepAdded": "Adicionado",
   "projectNextStepCreateFailed": "Não foi possível criar a tarefa. Atualiza agora para carregar a lista atual ou tenta de novo.",
   "projectNextStepCreating": "Criando tarefa…",
@@ -5576,13 +5580,18 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Desliza um passo para a direita para o adicionar e para a esquerda para o descartar.",
   "projectNoProjects": "Ainda não há projetos",
   "projectNotFound": "Projeto não encontrado",
   "projectPickerLabel": "Projeto",
   "projectPickerOpenProject": "Abrir {project}",
   "projectPickerUnassigned": "Nenhum projeto",
   "projectPickerUpdateFailed": "Não foi possível alterar o projeto da tarefa. Verifica a categoria e a privacidade e tenta novamente.",
-  "projectRecommendationsTitle": "Próximas etapas recomendadas",
+  "projectProposalApply": "Aplicar",
+  "projectProposalKeep": "Manter como está",
+  "projectProposedTaskSubtitle": "Tarefa que o agente quer criar",
+  "projectProposedTaskTag": "Proposta",
+  "projectRecommendationsTitle": "A seguir",
   "projectRecommendationUpdateError": "Não foi possível atualizar a recomendação. Por favor, tente novamente.",
   "projectsClearFilters": "Limpar filtros",
   "projectsEmptyBody": "Cria um projeto para reunir tarefas relacionadas, progresso e informações do agente.",

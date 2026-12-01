@@ -13038,6 +13038,26 @@ class AppLocalizationsCs extends AppLocalizations {
   String get projectArchiveSuccess => 'Projekt archivován';
 
   @override
+  String get projectBriefBlockedLabel => 'Blokováno:';
+
+  @override
+  String projectBriefBlockedMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count dalších',
+      few: '+$count další',
+      one: '+$count další',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectBriefUpdated(String age) {
+    return 'aktualizováno $age';
+  }
+
+  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13157,6 +13177,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get projectManageTooltip => 'Správa projektů';
+
+  @override
+  String get projectNeedsYourOkTitle => 'Čeká na tvé schválení';
 
   @override
   String get projectNextStepAdded => 'Přidáno';
@@ -13297,6 +13320,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Přejeď krokem doprava pro přidání, doleva pro zahození.';
+
+  @override
   String get projectNoProjects => 'Zatím žádné projekty';
 
   @override
@@ -13318,7 +13345,19 @@ class AppLocalizationsCs extends AppLocalizations {
       'Projekt úkolu se nepodařilo změnit. Zkontroluj kategorii a soukromí a zkus to znovu.';
 
   @override
-  String get projectRecommendationsTitle => 'Doporučené další kroky';
+  String get projectProposalApply => 'Použít';
+
+  @override
+  String get projectProposalKeep => 'Ponechat';
+
+  @override
+  String get projectProposedTaskSubtitle => 'Úkol, který chce agent vytvořit';
+
+  @override
+  String get projectProposedTaskTag => 'Navrženo';
+
+  @override
+  String get projectRecommendationsTitle => 'Na řadě';
 
   @override
   String get projectRecommendationUpdateError =>

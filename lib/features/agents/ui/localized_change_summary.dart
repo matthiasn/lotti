@@ -94,7 +94,7 @@ String? localizedChangeSummary(
   ),
   ProjectAgentToolNames.updateProjectStatus =>
     messages.agentSummaryUpdateProjectStatus(
-      _projectStatus(messages, args['status']),
+      localizedProjectStatus(messages, args['status']),
     ),
   'create_and_link_task' => _string(args['title'], fallback: '?'),
   ProjectAgentToolNames.createTask => messages.agentSummaryCreateTask(
@@ -293,7 +293,7 @@ String _priority(AppLocalizations messages, Object? raw) {
 /// sets — `blocked` actually becomes On Hold. [canonicalProjectStatus] is the
 /// same normalization the dispatcher applies; a value outside the vocabulary
 /// passes through verbatim.
-String _projectStatus(AppLocalizations messages, Object? raw) {
+String localizedProjectStatus(AppLocalizations messages, Object? raw) {
   if (raw == null) return '?';
   final text = raw.toString();
   return switch (canonicalProjectStatus(text)) {

@@ -4,6 +4,8 @@ import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_inline_action.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_swipe_actions.dart';
+import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -17,10 +19,13 @@ import 'package:material_ui/material_ui.dart';
 /// is dismissed and is shown — and undone — from the band's history instead.
 enum ProjectNextStepRowState { pending, busy, added, done, failed }
 
-/// One recommended next step inside the project AI card.
+/// One recommended next step inside the project AI card's "Up next" list.
 ///
-/// The title, rationale and priority stay put whatever happens to the step;
-/// only the action strip changes. A pending step offers one labelled primary
+/// The priority leads as a glyph, so the list ranks at a glance without a
+/// line of its own, and the rationale is kept to a line (two on a phone).
+/// The row draws no frame of its own: the band groups its rows in one list
+/// with hairlines between them. The title, rationale and priority stay put
+/// whatever happens to the step; only the action strip changes. A pending step offers one labelled primary
 /// (**Add task**) and one labelled secondary (**Dismiss**), never a bare
 /// glyph. A step that produced something keeps its place with a quiet tag —
 /// *Added* with a link to the task, or *Done* — and, while the decision is
@@ -84,41 +89,52 @@ class ProjectNextStepRow extends StatelessWidget {
     final rationale = step.rationale?.trim() ?? '';
     final priority = parseTaskPriority(step.priority);
 
-    final text = Column(
+    // Everything under the title — rationale, and on a narrow row the actions
+    // and a failure — hangs off the title's edge, so the row has one left
+    // edge after its glyph.
+    Widget text({required List<Widget> below}) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          step.title,
-          style: tokens.typography.styles.body.bodyMedium.copyWith(
-            color: ai.titleText,
-          ),
-        ),
-        if (rationale.isNotEmpty) ...[
-          SizedBox(height: tokens.spacing.step1),
-          Text(
-            rationale,
-            style: tokens.typography.styles.body.bodySmall.copyWith(
-              color: ai.metaText,
+        if (priority != null) ...[
+          Padding(
+            // Centred on the title's first line.
+            padding: EdgeInsets.only(top: tokens.spacing.step1),
+            child: Semantics(
+              label: priority.localizedLabel(context),
+              child: TaskShowcasePriorityGlyph(priority: priority),
             ),
           ),
+          SizedBox(width: tokens.spacing.step3),
         ],
-        if (priority != null) ...[
-          SizedBox(height: tokens.spacing.step2),
-          Row(
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              TaskShowcasePriorityGlyph(priority: priority, size: IconSizes.xs),
-              SizedBox(width: tokens.spacing.step2),
               Text(
-                priority.localizedLabel(context),
-                style: tokens.typography.styles.others.caption.copyWith(
-                  color: ai.metaText,
+                step.title,
+                style: tokens.typography.styles.body.bodyMedium.copyWith(
+                  color: ai.titleText,
                 ),
               ),
+              if (rationale.isNotEmpty) ...[
+                SizedBox(height: tokens.spacing.step1),
+                Text(
+                  rationale,
+                  // The why is what earns the action: two lines of it at
+                  // every width, never cut mid-clause on one.
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.styles.body.bodySmall.copyWith(
+                    // Body ink: the reason is content, not chrome like Dismiss.
+                    color: ai.bodyText,
+                  ),
+                ),
+              ],
+              ...below,
             ],
           ),
-        ],
+        ),
       ],
     );
     final actions = _ActionStrip(row: this);
@@ -129,48 +145,59 @@ class ProjectNextStepRow extends StatelessWidget {
           )
         : null;
 
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-        color: _decided ? ai.subtleWash : ai.row,
-        borderRadius: BorderRadius.circular(tokens.radii.s),
-        border: Border.all(color: ai.rowBorder),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.step4,
-          vertical: tokens.spacing.step3,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= wideBreakpoint;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (wide)
-                  Row(
+    final card = ColoredBox(
+      color: _decided ? ai.subtleWash : ai.row,
+      // Measured at the row's full width — the band's content width — so the
+      // row and the band agree on compact or wide.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= wideBreakpoint;
+          // Stacked actions bring their own padded tap targets; a shorter
+          // bottom inset keeps the air under the row equal to above it.
+          final padding = EdgeInsets.fromLTRB(
+            tokens.spacing.step4,
+            tokens.spacing.step3,
+            tokens.spacing.step4,
+            wide ? tokens.spacing.step3 : tokens.spacing.step1,
+          );
+          final failureBelow = [
+            if (failure != null) ...[
+              SizedBox(height: tokens.spacing.step2),
+              failure,
+            ],
+          ];
+          return Padding(
+            padding: padding,
+            child: wide
+                ? Row(
                     children: [
-                      Expanded(child: text),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          // The words keep the prose measure; the actions
+                          // take the rest of the row beside them.
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: kProseMeasureWidth,
+                            ),
+                            child: text(below: failureBelow),
+                          ),
+                        ),
+                      ),
                       SizedBox(width: tokens.spacing.step4),
                       actions,
                     ],
                   )
-                else ...[
-                  text,
-                  SizedBox(height: tokens.spacing.step2),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: actions,
+                : text(
+                    // No spacer: the strip's padded tap targets already set it
+                    // apart from the reason.
+                    below: [
+                      actions,
+                      ...failureBelow,
+                    ],
                   ),
-                ],
-                if (failure != null) ...[
-                  SizedBox(height: tokens.spacing.step2),
-                  failure,
-                ],
-              ],
-            );
-          },
-        ),
+          );
+        },
       ),
     );
 
@@ -181,7 +208,8 @@ class ProjectNextStepRow extends StatelessWidget {
     final messages = context.messages;
     return DesignSystemSwipeActions(
       swipeKey: ValueKey('project-next-step-swipe-${step.id}'),
-      borderRadius: BorderRadius.circular(tokens.radii.s),
+      // The band's list clips the corners; a row is a flat slice of it.
+      borderRadius: BorderRadius.zero,
       startToEnd: !swipeable || onAddTask == null
           ? null
           : DesignSystemSwipeAction(
@@ -233,6 +261,7 @@ class _ActionStrip extends StatelessWidget {
         onTap: enabled ? row.onDismiss : null,
         semanticsLabel: messages.projectNextStepDismiss,
         label: messages.projectNextStepDismiss,
+        ink: ai.metaText,
         leadingIcon: LottiIcons.close,
       ),
     );
@@ -241,6 +270,7 @@ class _ActionStrip extends StatelessWidget {
         onTap: enabled ? row.onUndo : null,
         semanticsLabel: messages.designSystemUndoLabel,
         label: messages.designSystemUndoLabel,
+        ink: ai.metaText,
         leadingIcon: LottiIcons.undo,
       ),
     );
@@ -259,13 +289,7 @@ class _ActionStrip extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(
-              dimension: IconSizes.xs,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: ai.accent,
-              ),
-            ),
+            DesignSystemSpinner(size: IconSizes.xs, color: ai.accent),
             SizedBox(width: tokens.spacing.step3),
             Text(
               messages.projectNextStepCreating,

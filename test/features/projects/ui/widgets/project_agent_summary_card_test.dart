@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -9,6 +8,8 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
@@ -20,8 +21,14 @@ import 'package:lotti/features/agents/ui/task_agent_identity_region.dart';
 import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_ai_disc_button.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
 import 'package:lotti/features/projects/state/project_health_metrics.dart';
+import 'package:lotti/features/projects/ui/model/project_list_detail_models.dart';
 import 'package:lotti/features/projects/ui/widgets/project_agent_summary_card.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -112,7 +119,9 @@ void main() {
     expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
     expect(find.byType(TldrHeader), findsOneWidget);
     expect(find.byType(TldrBody), findsOneWidget);
-    expect(find.text('Project Planner'), findsOneWidget);
+    // The verdict leads the header; the agent is named by Agent details,
+    // not repeated there.
+    expect(find.text('Project Planner'), findsNothing);
     expect(find.text('At Risk'), findsOneWidget);
     expect(find.text('Project agent decisions'), findsOneWidget);
     // The card itself carries no maintenance controls: no switch, no
@@ -534,5 +543,305 @@ void main() {
     completion.complete();
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  group('the brief', () {
+    final now = DateTime(2026, 4, 2, 9, 30);
+
+    Task blockedTask(String title) {
+      final task = makeTestTask(id: 'blocked-$title', title: title);
+      return task.copyWith(
+        data: task.data.copyWith(
+          status: TaskStatus.blocked(
+            id: 'blocked-status-$title',
+            createdAt: DateTime(2026, 4),
+            utcOffset: 0,
+            reason: 'Waiting on telemetry',
+          ),
+        ),
+      );
+    }
+
+    Future<void> pumpBrief(
+      WidgetTester tester,
+      ProjectRecord record, {
+      VoidCallback? onViewBlocker,
+      bool isMutating = false,
+    }) async {
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: ProjectAgentSummaryCard(
+              projectId: 'project-1',
+              record: record,
+              identity: null,
+              hasProjectAgent: true,
+              isMutating: isMutating,
+              onViewBlocker: onViewBlocker,
+            ),
+          ),
+          overrides: [projectDetailNowProvider.overrideWithValue(() => now)],
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('the header leads with the verdict and the report age', (
+      tester,
+    ) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          healthMetrics: makeTestProjectHealthMetrics(
+            band: ProjectHealthBand.blocked,
+          ),
+          reportUpdatedAt: DateTime(2026, 4, 2, 7, 30),
+        ),
+      );
+
+      final header = find.byType(TldrHeader);
+      final verdict = find.descendant(
+        of: header,
+        matching: find.text('Blocked'),
+      );
+      final age = find.descendant(
+        of: header,
+        matching: find.text('updated 2 h ago'),
+      );
+      expect(verdict, findsOneWidget);
+      expect(age, findsOneWidget);
+      expect(
+        tester.getTopLeft(verdict).dx,
+        lessThan(tester.getTopLeft(age).dx),
+        reason: 'The verdict comes first on the line.',
+      );
+    });
+
+    testWidgets('without a verdict, a name or an age the header keeps only '
+        'its title', (tester) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(hasReportTimestamp: false),
+      );
+
+      expect(find.textContaining('updated'), findsNothing);
+      final context = tester.element(find.byType(ProjectAgentSummaryCard));
+      expect(
+        find.text(context.messages.projectHealthEmptyTitle),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the health reasoning waits behind Read more', (tester) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          aiSummary: 'Launch is on track.',
+          healthMetrics: makeTestProjectHealthMetrics(
+            rationale: 'Telemetry is stable.',
+            confidence: 0.91,
+          ),
+        ),
+      );
+
+      expect(find.text('Launch is on track.'), findsOneWidget);
+      expect(find.text('Telemetry is stable.'), findsNothing);
+      expect(find.textContaining('91%'), findsNothing);
+
+      await tester.tap(find.text('Read more'));
+      await tester.pump();
+
+      expect(find.text('Telemetry is stable.'), findsOneWidget);
+      expect(find.text('Project health · 91% confidence'), findsOneWidget);
+    });
+
+    testWidgets('without a report the rationale is the headline and is not '
+        'repeated behind the disclosure', (tester) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          aiSummary: '',
+          reportContent: '',
+          healthMetrics: makeTestProjectHealthMetrics(
+            rationale: 'Telemetry is stable.',
+            confidence: 0.5,
+          ),
+        ),
+      );
+
+      expect(find.text('Telemetry is stable.'), findsOneWidget);
+      await tester.tap(find.text('Read more'));
+      await tester.pump();
+      expect(find.text('Telemetry is stable.'), findsOneWidget);
+      expect(find.text('Project health · 50% confidence'), findsOneWidget);
+    });
+
+    testWidgets('a verdict with nothing to explain offers no Read more', (
+      tester,
+    ) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          aiSummary: 'Launch is on track.',
+          blockedTaskCount: 0,
+          healthMetrics: makeTestProjectHealthMetrics(rationale: '  '),
+        ),
+      );
+
+      expect(find.text('Launch is on track.'), findsOneWidget);
+      expect(find.text('Read more'), findsNothing);
+      expect(find.byIcon(LottiIcons.warning), findsNothing);
+    });
+
+    testWidgets('a blocked task is a chip that names it and opens it', (
+      tester,
+    ) async {
+      var opened = 0;
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          blockedTaskCount: 3,
+          highlightedTaskSummaries: [
+            makeTestTaskSummary(task: makeTestTask(id: 'open-task')),
+            makeTestTaskSummary(task: blockedTask('Recalibrate the feeder')),
+          ],
+        ),
+        onViewBlocker: () => opened++,
+      );
+
+      final chip = find.textContaining('Recalibrate the feeder');
+      expect(
+        tester.widget<Text>(chip).textSpan!.toPlainText(),
+        'Blocked: Recalibrate the feeder +2 more',
+      );
+      expect(find.byIcon(LottiIcons.chevronRight), findsOneWidget);
+      await tester.tap(chip);
+      expect(opened, 1);
+    });
+
+    testWidgets('a single blocked task names no others, and the chip is '
+        'inert while the page mutates', (tester) async {
+      var opened = 0;
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          highlightedTaskSummaries: [
+            makeTestTaskSummary(task: blockedTask('Recalibrate the feeder')),
+          ],
+        ),
+        onViewBlocker: () => opened++,
+        isMutating: true,
+      );
+
+      final chip = find.textContaining('Recalibrate the feeder');
+      expect(
+        tester.widget<Text>(chip).textSpan!.toPlainText(),
+        'Blocked: Recalibrate the feeder',
+      );
+      expect(find.byIcon(LottiIcons.chevronRight), findsNothing);
+      await tester.tap(chip);
+      expect(opened, 0);
+    });
+
+    testWidgets('a blocked task without a title falls back to the count', (
+      tester,
+    ) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          highlightedTaskSummaries: [
+            makeTestTaskSummary(task: blockedTask(' ')),
+          ],
+        ),
+      );
+
+      expect(find.text('1 task blocked'), findsOneWidget);
+      expect(find.textContaining('Blocked:'), findsNothing);
+    });
+
+    testWidgets('the summary is the headline, set at the prose measure', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1600, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(aiSummary: 'Launch is on track.'),
+      );
+
+      final body = tester.widget<TldrBody>(find.byType(TldrBody));
+      final context = tester.element(find.byType(TldrBody));
+      expect(
+        body.headlineStyle?.fontSize,
+        context.designTokens.typography.styles.body.bodyLarge.fontSize,
+      );
+      expect(
+        tester.getSize(find.byType(TldrBody)).width,
+        lessThanOrEqualTo(kProseMeasureWidth),
+      );
+    });
+
+    testWidgets("the chip wears the task list's blocked glyph", (
+      tester,
+    ) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          highlightedTaskSummaries: [
+            makeTestTaskSummary(task: blockedTask('Recalibrate the feeder')),
+          ],
+        ),
+      );
+
+      final glyph = tester.widget<TaskShowcaseStatusGlyph>(
+        find.byType(TaskShowcaseStatusGlyph),
+      );
+      expect(glyph.status, isA<TaskBlocked>());
+      expect(find.byIcon(LottiIcons.warning), findsNothing);
+    });
+
+    testWidgets('without a blocked task to show the chip keeps a warning '
+        'glyph', (tester) async {
+      await pumpBrief(tester, makeTestProjectRecord());
+
+      expect(find.text('1 task blocked'), findsOneWidget);
+      expect(find.byType(TaskShowcaseStatusGlyph), findsNothing);
+      expect(find.byIcon(LottiIcons.warning), findsOneWidget);
+    });
+
+    testWidgets('a health read arriving keeps the report where it is', (
+      tester,
+    ) async {
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(aiSummary: 'Launch is on track.'),
+      );
+      final before = tester.element(find.byType(TldrBody));
+
+      await pumpBrief(
+        tester,
+        makeTestProjectRecord(
+          aiSummary: 'Launch is on track.',
+          healthMetrics: makeTestProjectHealthMetrics(),
+        ),
+      );
+
+      expect(
+        identical(tester.element(find.byType(TldrBody)), before),
+        isTrue,
+        reason: 'Its element survives, so a selection in it does too.',
+      );
+    });
+
+    test('"+N more" agrees in number in Czech and Italian', () async {
+      final cs = await AppLocalizations.delegate.load(const Locale('cs'));
+      final it = await AppLocalizations.delegate.load(const Locale('it'));
+      expect(cs.projectBriefBlockedMore(1), '+1 další');
+      expect(cs.projectBriefBlockedMore(3), '+3 další');
+      expect(cs.projectBriefBlockedMore(5), '+5 dalších');
+      expect(it.projectBriefBlockedMore(1), '+1 altra');
+      expect(it.projectBriefBlockedMore(4), '+4 altre');
+    });
   });
 }

@@ -4876,6 +4876,9 @@
   "projectAgentNotProvisioned": "Încă nu a fost configurat niciun agent de proiect pentru acest proiect.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Proiect arhivat",
+  "projectBriefBlockedLabel": "Blocată:",
+  "projectBriefBlockedMore": "+{count} în plus",
+  "projectBriefUpdated": "actualizat {age}",
   "projectCountSummary": "{count, plural, one{{count} proiect} few{{count} proiecte} other{{count} de proiecte}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -4927,6 +4930,7 @@
     }
   },
   "projectManageTooltip": "Gestionați proiectele",
+  "projectNeedsYourOkTitle": "Necesită aprobarea dumneavoastră",
   "projectNextStepAdded": "Adăugat",
   "projectNextStepCreateFailed": "Sarcina nu a putut fi creată. Actualizați acum pentru a încărca lista curentă sau reîncercați.",
   "projectNextStepCreating": "Se creează sarcina…",
@@ -5016,13 +5020,18 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Glisați un pas spre dreapta pentru a-l adăuga, spre stânga pentru a-l respinge.",
   "projectNoProjects": "Niciun proiect încă",
   "projectNotFound": "Proiectul nu a fost găsit",
   "projectPickerLabel": "Proiect",
   "projectPickerOpenProject": "Deschideți {project}",
   "projectPickerUnassigned": "Fără proiect",
   "projectPickerUpdateFailed": "Proiectul sarcinii nu a putut fi schimbat. Verificați categoria și confidențialitatea, apoi încercați din nou.",
-  "projectRecommendationsTitle": "Pași următori recomandați",
+  "projectProposalApply": "Aplicați",
+  "projectProposalKeep": "Păstrați așa",
+  "projectProposedTaskSubtitle": "Sarcină pe care agentul vrea să o creeze",
+  "projectProposedTaskTag": "Propusă",
+  "projectRecommendationsTitle": "Urmează",
   "projectRecommendationUpdateError": "Recomandarea nu a putut fi actualizată. Vă rugăm să încercați din nou.",
   "projectsClearFilters": "Ștergeți filtrele",
   "projectsEmptyBody": "Creați un proiect pentru a reuni sarcinile asociate, progresul și informațiile agentului.",

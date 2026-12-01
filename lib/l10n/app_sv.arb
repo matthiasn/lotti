@@ -5437,6 +5437,9 @@
   "projectAgentNotProvisioned": "Ingen projektagent har ännu tilldelats detta projekt.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Projekt arkiverat",
+  "projectBriefBlockedLabel": "Blockerad:",
+  "projectBriefBlockedMore": "+{count} till",
+  "projectBriefUpdated": "uppdaterad {age}",
   "projectCountSummary": "{count, plural, one{{count} projekt} other{{count} projekt}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -5488,6 +5491,7 @@
     }
   },
   "projectManageTooltip": "Hantera projekt",
+  "projectNeedsYourOkTitle": "Behöver ditt OK",
   "projectNextStepAdded": "Tillagt",
   "projectNextStepCreateFailed": "Uppgiften kunde inte skapas. Uppdatera nu för att läsa in den aktuella listan, eller försök igen.",
   "projectNextStepCreating": "Skapar uppgift…",
@@ -5577,13 +5581,18 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Svep ett steg åt höger för att lägga till det, åt vänster för att avfärda det.",
   "projectNoProjects": "Inga projekt än",
   "projectNotFound": "Projekt ej hittat",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "Öppna {project}",
   "projectPickerUnassigned": "Inget projekt",
   "projectPickerUpdateFailed": "Det gick inte att ändra uppgiftens projekt. Kontrollera kategori och sekretess och försök igen.",
-  "projectRecommendationsTitle": "Rekommenderade nästa steg",
+  "projectProposalApply": "Tillämpa",
+  "projectProposalKeep": "Behåll som det är",
+  "projectProposedTaskSubtitle": "Uppgift som agenten vill skapa",
+  "projectProposedTaskTag": "Föreslagen",
+  "projectRecommendationsTitle": "Härnäst",
   "projectRecommendationUpdateError": "Kunde inte uppdatera rekommendationen. Försök igen, tack.",
   "projectsClearFilters": "Rensa filter",
   "projectsEmptyBody": "Skapa ett projekt för att samla relaterade uppgifter, framsteg och agentinsikter.",

@@ -5437,6 +5437,9 @@
   "projectAgentNotProvisioned": "Der er endnu ikke udpeget nogen projektagent til dette projekt.",
   "projectAgentSectionTitle": "Agent",
   "projectArchiveSuccess": "Projekt arkiveret",
+  "projectBriefBlockedLabel": "Blokeret:",
+  "projectBriefBlockedMore": "+{count} mere",
+  "projectBriefUpdated": "opdateret {age}",
   "projectCountSummary": "{count, plural, one{{count} projekt} other{{count} projekter}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -5488,6 +5491,7 @@
     }
   },
   "projectManageTooltip": "Styr projekter",
+  "projectNeedsYourOkTitle": "Kræver dit OK",
   "projectNextStepAdded": "Tilføjet",
   "projectNextStepCreateFailed": "Opgaven kunne ikke oprettes. Opdater nu for at hente den aktuelle liste, eller prøv igen.",
   "projectNextStepCreating": "Opretter opgave…",
@@ -5577,13 +5581,18 @@
       }
     }
   },
+  "projectNextStepsSwipeHint": "Swipe et skridt til højre for at tilføje det, til venstre for at afvise det.",
   "projectNoProjects": "Ingen projekter endnu",
   "projectNotFound": "Projekt ikke fundet",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "Åbn {project}",
   "projectPickerUnassigned": "Intet projekt",
   "projectPickerUpdateFailed": "Opgavens projekt kunne ikke ændres. Kontrollér kategori og privatliv, og prøv igen.",
-  "projectRecommendationsTitle": "Anbefalede næste skridt",
+  "projectProposalApply": "Anvend",
+  "projectProposalKeep": "Behold som det er",
+  "projectProposedTaskSubtitle": "Opgave, som agenten vil oprette",
+  "projectProposedTaskTag": "Foreslået",
+  "projectRecommendationsTitle": "Næste",
   "projectRecommendationUpdateError": "Kunne ikke opdatere anbefalingen. Prøv venligst igen.",
   "projectsClearFilters": "Ryd filtre",
   "projectsEmptyBody": "Opret et projekt for at samle relaterede opgaver, fremskridt og agentindsigt.",

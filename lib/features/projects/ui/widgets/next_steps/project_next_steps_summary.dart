@@ -45,7 +45,10 @@ class ProjectNextStepsSummary extends StatelessWidget {
   final DateTime? runCreatedAt;
   final DateTime now;
   final bool historyOpen;
-  final VoidCallback onToggleHistory;
+
+  /// Opens or closes the history; null keeps the disclosure visible but
+  /// inert, while the panel holds its controls.
+  final VoidCallback? onToggleHistory;
 
   /// Puts a dismissed step back on the open list. Omitted where the history
   /// is read-only.

@@ -198,6 +198,7 @@ class ProjectDetailsPage extends ConsumerWidget {
                           projectId: projectId,
                           enabled: enabled,
                           onOpenTask: focusTask,
+                          currentStatus: record.project.data.status,
                           onTaskCreated: (taskId) =>
                               focusTask(taskId, scroll: false),
                         ),

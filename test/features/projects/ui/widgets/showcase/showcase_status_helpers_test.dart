@@ -59,6 +59,21 @@ void main() {
       }
     });
 
+    test('a canonical wire value names the same glyph as its status', () {
+      const expected = {
+        'active': LottiIcons.play,
+        'monitoring': LottiIcons.visible,
+        'completed': LottiIcons.confirmCircled,
+        'archived': LottiIcons.archive,
+        'on_hold': LottiIcons.pauseCircled,
+        'open': LottiIcons.radioUnselected,
+      };
+      for (final entry in expected.entries) {
+        expect(projectStatusIconFor(entry.key), entry.value, reason: entry.key);
+      }
+      expect(projectStatusIconFor('stalled'), isNull);
+    });
+
     testWidgets('label and color resolve for every status variant', (
       tester,
     ) async {

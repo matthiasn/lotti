@@ -13036,6 +13036,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get projectArchiveSuccess => 'Progetto archiviato';
 
   @override
+  String get projectBriefBlockedLabel => 'Bloccata:';
+
+  @override
+  String projectBriefBlockedMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count altre',
+      one: '+$count altra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectBriefUpdated(String age) {
+    return 'aggiornato $age';
+  }
+
+  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13152,6 +13171,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get projectManageTooltip => 'Gestione dei progetti';
+
+  @override
+  String get projectNeedsYourOkTitle => 'Serve il tuo OK';
 
   @override
   String get projectNextStepAdded => 'Aggiunto';
@@ -13278,6 +13300,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Scorri un passo a destra per aggiungerlo, a sinistra per ignorarlo.';
+
+  @override
   String get projectNoProjects => 'Nessun progetto ancora';
 
   @override
@@ -13299,7 +13325,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile modificare il progetto dell\'attività. Controlla categoria e privacy e riprova.';
 
   @override
-  String get projectRecommendationsTitle => 'Prossimi passi consigliati';
+  String get projectProposalApply => 'Applica';
+
+  @override
+  String get projectProposalKeep => 'Lascia com’è';
+
+  @override
+  String get projectProposedTaskSubtitle =>
+      'Attività che l’agente vuole creare';
+
+  @override
+  String get projectProposedTaskTag => 'Proposta';
+
+  @override
+  String get projectRecommendationsTitle => 'Prossimi passi';
 
   @override
   String get projectRecommendationUpdateError =>

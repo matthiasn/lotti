@@ -12895,6 +12895,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get projectArchiveSuccess => 'Projekt arkiverat';
 
   @override
+  String get projectBriefBlockedLabel => 'Blockerad:';
+
+  @override
+  String projectBriefBlockedMore(int count) {
+    return '+$count till';
+  }
+
+  @override
+  String projectBriefUpdated(String age) {
+    return 'uppdaterad $age';
+  }
+
+  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13011,6 +13024,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get projectManageTooltip => 'Hantera projekt';
+
+  @override
+  String get projectNeedsYourOkTitle => 'Behöver ditt OK';
 
   @override
   String get projectNextStepAdded => 'Tillagt';
@@ -13137,6 +13153,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get projectNextStepsSwipeHint =>
+      'Svep ett steg åt höger för att lägga till det, åt vänster för att avfärda det.';
+
+  @override
   String get projectNoProjects => 'Inga projekt än';
 
   @override
@@ -13158,7 +13178,19 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att ändra uppgiftens projekt. Kontrollera kategori och sekretess och försök igen.';
 
   @override
-  String get projectRecommendationsTitle => 'Rekommenderade nästa steg';
+  String get projectProposalApply => 'Tillämpa';
+
+  @override
+  String get projectProposalKeep => 'Behåll som det är';
+
+  @override
+  String get projectProposedTaskSubtitle => 'Uppgift som agenten vill skapa';
+
+  @override
+  String get projectProposedTaskTag => 'Föreslagen';
+
+  @override
+  String get projectRecommendationsTitle => 'Härnäst';
 
   @override
   String get projectRecommendationUpdateError =>
