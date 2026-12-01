@@ -1715,12 +1715,7 @@ void main() {
       /// position and content.
       ChangeSetEntity append(ChangeSetEntity set, ChangeItem item) =>
           set.copyWith(
-            items: [
-              ...set.items,
-              item.copyWith(
-                effectKey: appendedEffectKey(set.id, set.items.length, item),
-              ),
-            ],
+            items: [...set.items, item.appendedAt(set.id, set.items.length)],
           );
 
       AgentDomainEntity fold(List<ChangeSetEntity> order) => order
@@ -1767,6 +1762,38 @@ void main() {
           );
         },
       );
+
+      test('two proposals with one tool and summary that edit different '
+          'entities are both kept, under their own keys', () {
+        // Same tool, same summary, different time entries: the identity and
+        // the key come from the content, not from tool and summary alone.
+        ChangeItem entry(String id) => ChangeItem(
+          toolName: 'update_time_entry',
+          args: {'entryId': id, 'minutes': 30},
+          humanSummary: 'Set time entry to 30 min',
+        );
+        final base = changeSet([estimate], {'x': 1});
+        final onA = append(
+          base,
+          entry('e1'),
+        ).copyWith(vectorClock: const VectorClock({'x': 1, 'a': 1}));
+        final onB = append(
+          base,
+          entry('e2'),
+        ).copyWith(vectorClock: const VectorClock({'x': 1, 'b': 1}));
+
+        final merged = fold([onA, onB]) as ChangeSetEntity;
+
+        expect(fold([onB, onA]), merged);
+        expect(
+          merged.items.skip(1).map((i) => i.args['entryId']),
+          unorderedEquals(['e1', 'e2']),
+        );
+        expect(
+          merged.items[1].effectKeyIn(merged.id, 1),
+          isNot(merged.items[2].effectKeyIn(merged.id, 2)),
+        );
+      });
 
       test('three devices reach one row whatever order the versions arrive '
           'in', () {

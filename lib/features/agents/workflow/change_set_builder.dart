@@ -571,24 +571,17 @@ class ChangeSetBuilder {
         }
       }
 
-      // A new proposal appended to a set that exists takes a key of its own
-      // content: another device's wake may append a different one at the
-      // same position, and the position alone would give both one effect
-      // (ADR 0177). A fresh proposal carries no key; a copy keeps its
-      // original's.
+      // A new proposal appended to a set that exists takes an identity and a
+      // key of its own content: another device's wake may append a different
+      // one at the same position, and the position alone would give both one
+      // (ADR 0177). A copy keeps its original's key.
       final appendAt = survivor.items.length + otherItems.length;
       final merged = survivor.copyWith(
         items: [
           ...survivor.items,
           ...otherItems,
           for (final (offset, item) in deduped.indexed)
-            item.copyWith(
-              effectKey: appendedEffectKey(
-                survivor.id,
-                appendAt + offset,
-                item,
-              ),
-            ),
+            item.appendedAt(survivor.id, appendAt + offset),
         ],
       );
       await syncService.upsertEntity(merged);

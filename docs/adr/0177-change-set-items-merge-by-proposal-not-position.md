@@ -36,8 +36,12 @@ items, so concurrent appends never happen there.
 ## Decision
 
 1. **Items are matched by the proposal they are.** An item's identity is the
-   position it was written at, its tool and its summary — not its arguments,
-   which a placeholder resolution rewrites (`ChangeItemIdentity.identityKey`).
+   position it was written at, its tool, its summary and, for a proposal
+   appended to an existing set, a digest of its content taken when it was
+   appended (`ChangeItem.proposalId`) — not its current arguments, which a
+   placeholder resolution rewrites (`ChangeItemIdentity.identityKey`). Two
+   appended proposals with one tool and summary that edit different entities
+   are two items.
    The merge keeps every item of either version, merges each matched pair as
    before (revision, then status rank, then content), and orders the result
    by position written at, then tool and summary. The order and every item are
@@ -50,9 +54,11 @@ items, so concurrent appends never happen there.
    effect. An item at its own position records neither, so two devices hold
    it the same way.
 3. **Appended proposals get keys of their own.** A proposal a wake appends to
-   a set that exists confirms under a key of its position, tool and summary
-   (`appendedEffectKey`): the same proposal appended on two devices shares one
-   key, and different proposals no longer do.
+   a set that exists confirms under a key of its position and its
+   `proposalId` digest of tool, summary and arguments
+   (`ChangeItemAppend.appendedAt`): the same proposal appended on two devices
+   shares one key, and different proposals, down to the entity they edit, no
+   longer do.
 4. **Decisions find the proposal the user saw.** `confirmItem`, `rejectItem`
    and `reopenItem` resolve the index the caller saw against the set they read
    again (`currentIndexOf`): the same index while it holds that proposal,
@@ -94,7 +100,7 @@ The whole-row fallback remains only against a tombstone.
   resumed. This needs a crash mid-dispatch and a concurrent append at once.
 - Items confirmed before this change under a shared positional key keep it;
   only new appends get keys of their own.
-- An older build drops `origin` when it rewrites a set, and would read a moved
+- An older build drops `origin` and `proposalId` when it rewrites a set, and would read a moved
   item as written where it sits. The order is then still the same on every
   device of that build, but a newer build may merge it differently until the
   next write.

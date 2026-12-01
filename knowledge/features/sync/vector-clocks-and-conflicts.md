@@ -799,8 +799,9 @@ concurrent branch (`mergeConcurrentChangeSets`).
 
 Items are matched by the proposal they are, not by their index:
 `ChangeItemIdentity.identityKey` is the position the item was written at, its
-tool and its summary (not its arguments, which a placeholder resolution
-rewrites). Every item of either version is kept, ordered by that position and
+tool, its summary and, for a proposal appended to an existing set, a digest of
+its content taken when it was appended (`ChangeItem.proposalId`) — not its
+current arguments, which a placeholder resolution rewrites. Every item of either version is kept, ordered by that position and
 then by tool and summary. Two wakes that ran apart and appended different
 items at one position therefore both survive, in one order on every device:
 one of them, and every item after it, moves, and records the position it was
@@ -842,8 +843,8 @@ records the position its item was written at, and the proposal ledger matches
 it by that position, its tool and its summary (`isDecidedBy`), so a rejection
 stays with the proposal it rejected. A new
 proposal a wake appends to a set that exists confirms under a key of its
-position and content (`appendedEffectKey`), so two different proposals
-appended at one position no longer share an effect key.
+position and that digest (`ChangeItemAppend.appendedAt`), so two different
+proposals appended at one position no longer share an effect key.
 
 Change sets are append-only for last-writer-wins (`createdAt`), so a local
 change-set write is not resolved by `resolveLocalAgentWrite`; every writer
