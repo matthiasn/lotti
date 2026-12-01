@@ -47,7 +47,10 @@ not change.
    user had already shortened. Without an ordered event the fields keep their
    later values, as before; a new event is ordered past every legacy one. When
    an older client rewrote an event without its order, the merge keeps the
-   ordered copy.
+   ordered copy, on every path: a concurrent merge, a dominating write, and a
+   local row that dominates the copy it receives. A quiet choice an older
+   client made after the ordered event in force, without an order, also
+   leaves the fields as that client wrote them.
 3. **Activation-scoped nudge fields follow the merged activation.** A dismissal
    of an older activation outranks a rerun, and the merge keeps the higher
    activation count; the quiet state and `staleAt` were taken from the winner,
