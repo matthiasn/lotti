@@ -15,10 +15,8 @@ import 'package:lotti/features/documents/ui/task_document_copy.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
-import 'package:lotti/features/documents/ui/widgets/task_document_read_aloud.dart';
 import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
-import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
@@ -42,12 +40,7 @@ abstract final class TaskDocumentPageKeys {
 /// One document of a task, for reading (ADR 0167): one bar with the way
 /// back and the document's actions — Delete, Copy, History and Edit — then
 /// its title, the version on show ([TaskDocumentVersionLine]), and its text
-/// rendered at the prose measure. In the header stands the way to hear the
-/// text, with the companion who reads it in small ([TaskDocumentReadAloud]),
-/// where read aloud is on; while it is read the bar carries the way to stop
-/// ([TaskDocumentReadingStop]), and the read ends when the page is left,
-/// the document deleted or edited, or another version takes its place. It
-/// offers no Ask of its own: it sits
+/// rendered at the prose measure. It offers no Ask of its own: it sits
 /// inside the task's chat companion ([QueryCompanion]), so a chat opened on
 /// the task page stays beside the document.
 ///
@@ -93,25 +86,10 @@ class TaskDocumentPage extends ConsumerStatefulWidget {
 }
 
 class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
-  // Held from the start: the page's end is too late to ask for it.
-  late final TtsPlaybackController _voice;
-
   @override
   void initState() {
     super.initState();
-    _voice = ref.read(ttsPlaybackControllerProvider.notifier);
     _openInitialReview();
-  }
-
-  @override
-  void dispose() {
-    // This document's read can only be stopped from its page — the control
-    // by the title, the one in the bar, her stage pushed over it — so
-    // leaving the page ends the read: after the frame, like every write to
-    // the voice from a page on its way out.
-    final sourceId = taskDocumentSpeechSourceId(widget.documentId);
-    Future.microtask(() => _voice.stop(sourceId: sourceId)).ignore();
-    super.dispose();
   }
 
   @override
@@ -148,16 +126,6 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     // says so, or ends a review.
     final gone = ref.watch(taskDocumentGoneProvider(key));
     final version = ref.watch(taskDocumentCurrentVersionProvider(key)).value;
-    final speechSourceId = taskDocumentSpeechSourceId(documentId);
-    // The words being read are a version's: once the page shows another —
-    // an edit saved, a restore, the agent's next one — they are no longer
-    // the document's, and the read ends.
-    ref.listen(
-      taskDocumentCurrentVersionProvider(key).select((v) => v.value?.id),
-      (was, now) {
-        if (was != null && was != now) _voice.stop(sourceId: speechSourceId);
-      },
-    );
     final review = ref.read(documentReviewOpenProvider(taskId).notifier);
     final open = ref.watch(documentReviewOpenProvider(taskId));
     final reviewing = open?.documentId == documentId ? open : null;
@@ -188,12 +156,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
         confirmLabel: messages.deleteButton,
       );
       if (!confirmed) return;
-      // Read while the page is surely mounted: the stop below can outlast
-      // it.
-      final repository = ref.read(taskDocumentRepositoryProvider);
-      // A deleted document is not read on.
-      await _voice.stop(sourceId: speechSourceId);
-      await repository.delete(documentId);
+      await ref.read(taskDocumentRepositoryProvider).delete(documentId);
       if (context.mounted) close();
     }
 
@@ -228,42 +191,22 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                   // The actions work on the text, so they stand only over
                   // it; a review has its one way out there instead, and a
                   // first load and a deleted document the way back alone.
-                  // Either is led by the way to stop this document's read
-                  // while it is read: the bar stays put over a scrolled
-                  // text and over a review, where the control by the title
-                  // is out of sight.
                   actions: showingReview
-                      ? ({required compact}) => Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TaskDocumentReadingStop(
-                              documentId: documentId,
-                              compact: compact,
-                            ),
-                            DesignSystemButton(
-                              key: TaskDocumentPageKeys.closeReview,
-                              label: messages.documentReviewClose,
-                              variant: DesignSystemButtonVariant.tertiary,
-                              onPressed: review.close,
-                            ),
-                          ],
+                      ? ({required compact}) => DesignSystemButton(
+                          key: TaskDocumentPageKeys.closeReview,
+                          label: messages.documentReviewClose,
+                          variant: DesignSystemButtonVariant.tertiary,
+                          onPressed: review.close,
                         )
                       : document == null
                       ? null
                       : ({required compact}) => _DocumentActions(
                           compact: compact,
-                          documentId: documentId,
-                          // The editor covers the page and its way to
-                          // stop, and rewrites the words being read.
-                          onEdit: () async {
-                            await _voice.stop(sourceId: speechSourceId);
-                            if (!context.mounted) return;
-                            await showTaskDocumentEditor(
-                              context,
-                              taskId: taskId,
-                              document: document,
-                            );
-                          },
+                          onEdit: () async => showTaskDocumentEditor(
+                            context,
+                            taskId: taskId,
+                            document: document,
+                          ),
                           onCopy: version == null
                               ? null
                               : () async => copyTaskDocumentMarkdown(
@@ -310,7 +253,6 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                                   ),
                                 ))
                         : _DocumentBody(
-                            taskId: taskId,
                             document: document,
                             version: version,
                             // Only for the agent's version: the user knows
@@ -427,12 +369,10 @@ class _Toolbar extends StatelessWidget {
 /// bar's one accent at every width, ending on the measure's trailing edge
 /// and as far from Delete as the bar allows. On a [compact] bar the three
 /// drop their labels to icons, Delete set a little apart, so the bar stays
-/// one row beside the back arrow. While the document is read aloud the row
-/// is led by the way to stop it ([TaskDocumentReadingStop]).
+/// one row beside the back arrow.
 class _DocumentActions extends StatelessWidget {
   const _DocumentActions({
     required this.compact,
-    required this.documentId,
     required this.onEdit,
     required this.onCopy,
     required this.onHistory,
@@ -442,9 +382,6 @@ class _DocumentActions extends StatelessWidget {
   /// The bar is narrower than [kPageHeaderFoldWidth] at the text size in
   /// use.
   final bool compact;
-
-  /// The document, whose read the row's leading control stops.
-  final String documentId;
   final VoidCallback onEdit;
 
   /// Null until there is text to copy.
@@ -461,7 +398,6 @@ class _DocumentActions extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TaskDocumentReadingStop(documentId: documentId, compact: compact),
         if (compact) ...[
           DesignSystemIconAction(
             key: TaskDocumentPageKeys.delete,
@@ -520,14 +456,12 @@ class _DocumentActions extends StatelessWidget {
 
 class _DocumentBody extends StatelessWidget {
   const _DocumentBody({
-    required this.taskId,
     required this.document,
     required this.version,
     required this.review,
     required this.onReview,
   });
 
-  final String taskId;
   final TaskDocumentEntry document;
 
   /// The version on show; null before the first one, or while it loads.
@@ -550,7 +484,7 @@ class _DocumentBody extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         tokens.spacing.step5,
-        tokens.spacing.step3,
+        tokens.spacing.step2,
         tokens.spacing.step5,
         tokens.spacing.step7,
       ),
@@ -563,19 +497,16 @@ class _DocumentBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _DocumentHeader(
-                  title: document.data.title,
-                  version: version,
-                  readAloud: version == null || !hasText
-                      ? null
-                      : ({required labelled}) => TaskDocumentReadAloud(
-                          taskId: taskId,
-                          documentId: document.id,
-                          title: document.data.title,
-                          markdown: version.data.markdown,
-                          labelled: labelled,
-                        ),
+                Text(
+                  document.data.title,
+                  style: tokens.typography.styles.heading.heading2.copyWith(
+                    color: tokens.colors.text.highEmphasis,
+                  ),
                 ),
+                if (version != null) ...[
+                  SizedBox(height: tokens.spacing.step3),
+                  TaskDocumentVersionLine(version: version),
+                ],
                 // The agent wrote this version without asking, so the way to
                 // see what it changed comes before the text.
                 if (review != null) ...[
@@ -617,120 +548,6 @@ class _DocumentBody extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The document's title and the version on show, with the way to hear the
-/// text ([readAloud]) on the trailing edge — placed by the room the header
-/// has, at the text size in use, as the bar above folds
-/// ([kPageHeaderFoldWidth]):
-///
-/// - **wide**, it stands beside the title, in words too (`labelled`),
-///   centred on the title's first line, and the version line keeps the
-///   whole width under them;
-/// - **narrow**, the title keeps the whole width — a heading is not set in
-///   two thirds of a phone — and it stands beside the version line,
-///   centred on it, without words, as the bar's actions are icons there;
-///   past [TextScales.large] the version line keeps the whole width as
-///   well, and it takes a row of its own under it, on the trailing edge,
-///   in words again.
-class _DocumentHeader extends StatelessWidget {
-  const _DocumentHeader({
-    required this.title,
-    required this.version,
-    required this.readAloud,
-  });
-
-  final String title;
-
-  /// The version on show; null before the first one, or while it loads.
-  final TaskDocumentVersionEntry? version;
-
-  /// Builds the way to hear the text; null while there is none to hear.
-  final Widget Function({required bool labelled})? readAloud;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final version = this.version;
-    final readAloud = this.readAloud;
-    final titleStyle = tokens.typography.styles.heading.heading2.copyWith(
-      color: tokens.colors.text.highEmphasis,
-    );
-    final heading = Text(title, style: titleStyle);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final textScaler = MediaQuery.textScalerOf(context);
-        final compact =
-            constraints.maxWidth / textScaler.scale(1) < kPageHeaderFoldWidth;
-        if (compact) {
-          // At a large text size the version line needs the whole width
-          // too: the pair takes a row of its own under it.
-          final large = textScaler.scale(1) > TextScales.large;
-          // In words where it has a row of its own: it has the room, and
-          // larger text is where the words help most.
-          final pair = readAloud?.call(labelled: large);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              heading,
-              if (version != null) ...[
-                SizedBox(height: tokens.spacing.step3),
-                if (large) ...[
-                  TaskDocumentVersionLine(version: version),
-                  if (pair != null) ...[
-                    SizedBox(height: tokens.spacing.step2),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: pair,
-                    ),
-                  ],
-                ] else
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TaskDocumentVersionLine(version: version),
-                      ),
-                      // It leads with its own gap from the line.
-                      ?pair,
-                    ],
-                  ),
-              ],
-            ],
-          );
-        }
-        // Level with the title means centred on its first line, whichever
-        // of the two is the taller at this text size.
-        final line =
-            textScaler.scale(titleStyle.fontSize!) * (titleStyle.height ?? 1);
-        final lead = (line - TapTargets.compact) / 2;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: math.max(0, -lead)),
-                    child: heading,
-                  ),
-                ),
-                if (readAloud != null)
-                  Padding(
-                    padding: EdgeInsets.only(top: math.max(0, lead)),
-                    child: readAloud(labelled: true),
-                  ),
-              ],
-            ),
-            if (version != null) ...[
-              SizedBox(height: tokens.spacing.step3),
-              TaskDocumentVersionLine(version: version),
-            ],
-          ],
-        );
-      },
     );
   }
 }

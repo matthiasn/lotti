@@ -18147,16 +18147,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsNoText => 'Ingen tekst endnu';
 
   @override
-  String get taskDocumentsReadAloud => 'Læs dokumentet højt';
-
-  @override
-  String get taskDocumentsReadAloudFirstPart =>
-      'Dokumentet er langt. Første del læses højt.';
-
-  @override
-  String get taskDocumentsStopReading => 'Stop oplæsningen';
-
-  @override
   String get taskDocumentsRestored => 'Version gendannet';
 
   @override

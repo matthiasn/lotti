@@ -16,6 +16,7 @@ _ChangeItem _$ChangeItemFromJson(Map<String, dynamic> json) => _ChangeItem(
   groupId: json['groupId'] as String?,
   revision: (json['revision'] as num?)?.toInt(),
   effectKey: json['effectKey'] as String?,
+  origin: (json['origin'] as num?)?.toInt(),
   base: json['base'] as Map<String, dynamic>?,
   targetBase: json['targetBase'] as Map<String, dynamic>?,
 );
@@ -29,6 +30,7 @@ Map<String, dynamic> _$ChangeItemToJson(_ChangeItem instance) =>
       'groupId': instance.groupId,
       'revision': instance.revision,
       'effectKey': instance.effectKey,
+      'origin': instance.origin,
       'base': instance.base,
       'targetBase': instance.targetBase,
     };

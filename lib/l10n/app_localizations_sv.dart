@@ -18174,16 +18174,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get taskDocumentsNoText => 'Ingen text ännu';
 
   @override
-  String get taskDocumentsReadAloud => 'Läs upp dokumentet';
-
-  @override
-  String get taskDocumentsReadAloudFirstPart =>
-      'Dokumentet är långt. Första delen läses upp.';
-
-  @override
-  String get taskDocumentsStopReading => 'Sluta läsa upp';
-
-  @override
   String get taskDocumentsRestored => 'Versionen återställd';
 
   @override

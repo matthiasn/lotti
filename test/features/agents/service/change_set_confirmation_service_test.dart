@@ -2296,6 +2296,68 @@ void main() {
         });
       });
 
+      const estimate = ChangeItem(
+        toolName: 'update_task_estimate',
+        args: {'minutes': 120},
+        humanSummary: 'Set estimate to 2 hours',
+      );
+
+      test(
+        'rejects the proposal the caller saw where a merge moved it, not '
+        'the one that now sits at its index (ADR 0177)',
+        () async {
+          const keep = ChangeItem(
+            toolName: 'add_checklist_item',
+            args: {'title': 'a'},
+            humanSummary: 'Add a',
+          );
+          const seenItem = ChangeItem(
+            toolName: 'add_checklist_item',
+            args: {'title': 'z'},
+            humanSummary: 'Add z',
+          );
+          // The card the user saw: z at 1.
+          final seen = makeChangeSetWith(items: const [estimate, seenItem]);
+          // Another device appended a at 1 too; the merge kept both and
+          // moved z to 2.
+          final merged = seen.copyWith(
+            items: [estimate, keep, seenItem.copyWith(origin: 1)],
+          );
+          when(
+            () => mockRepository.getEntity(seen.id),
+          ).thenAnswer((_) async => merged);
+
+          await withClock(testClock, () async {
+            expect(await service.rejectItem(seen, 1), isTrue);
+
+            final written =
+                verify(
+                      () => mockSyncService.upsertEntity(captureAny()),
+                    ).captured.first
+                    as ChangeSetEntity;
+            expect(written.items[1].status, ChangeItemStatus.pending);
+            expect(written.items[2].status, ChangeItemStatus.rejected);
+          });
+        },
+      );
+
+      test('refuses when the proposal the caller saw is gone', () async {
+        const gone = ChangeItem(
+          toolName: 'add_checklist_item',
+          args: {'title': 'z'},
+          humanSummary: 'Add z',
+        );
+        final seen = makeChangeSetWith(items: const [estimate, gone]);
+        when(() => mockRepository.getEntity(seen.id)).thenAnswer(
+          (_) async => seen.copyWith(items: const [estimate]),
+        );
+
+        await withClock(testClock, () async {
+          expect(await service.rejectItem(seen, 1), isFalse);
+          verifyNever(() => mockSyncService.upsertEntity(any()));
+        });
+      });
+
       test(
         'notifies post-resolution callback with the rejected change set',
         () async {

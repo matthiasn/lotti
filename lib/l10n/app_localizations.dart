@@ -30083,24 +30083,6 @@ abstract class AppLocalizations {
   /// **'No text yet'**
   String get taskDocumentsNoText;
 
-  /// Tooltip and screen-reader label of the control on a document page that reads the document aloud.
-  ///
-  /// In en, this message translates to:
-  /// **'Read document aloud'**
-  String get taskDocumentsReadAloud;
-
-  /// Toast shown when reading a long document aloud starts: only its first part is read.
-  ///
-  /// In en, this message translates to:
-  /// **'This document is long. Reading the first part.'**
-  String get taskDocumentsReadAloudFirstPart;
-
-  /// Label of the control that stops reading a document aloud, beside the title and in the page's bar.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop reading'**
-  String get taskDocumentsStopReading;
-
   /// Toast after an older version was restored.
   ///
   /// In en, this message translates to:

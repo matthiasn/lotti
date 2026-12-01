@@ -104,12 +104,14 @@ none.
   its copy back writes a deleted successor, which ranks lower. Two devices
   can then keep copies that differ in `createdAt` and `updatedAt`; the text is
   the same by construction.
-- Change sets (`mergeConcurrentChangeSets`) are not modelled. Simulation with
-  the real code found two divergences, not fixed here: the set status (two
-  closed versions keep the greater status, a closed and an open one re-derive
-  it from the items, which is not associative), and the whole-row fallback
-  when two devices append different items at one index, which still breaks
-  the tie by the clock.
+- Change sets (`mergeConcurrentChangeSets`) are not modelled in Lean, and
+  `ChangeSetLifecycle.tla` holds a fixed set of items per row, so neither sees
+  concurrent appends. Simulation with the real code found two divergences. The
+  whole-row fallback when two devices append different items at one index is
+  fixed (ADR 0177: items merge by proposal, with a three-way glados property
+  over every arrival order). The set status is not (#5236): two closed
+  versions keep the greater status, a closed and an open one re-derive it from
+  the items, which is not associative.
 
 ## Proofs and the code
 

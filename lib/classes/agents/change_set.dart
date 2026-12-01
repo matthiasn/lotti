@@ -47,11 +47,23 @@ abstract class ChangeItem with _$ChangeItem {
     int? revision,
 
     /// The identity of this proposal's effect, when it differs from its
-    /// position — see [ChangeItemEffect.effectKeyIn]. Set only on a copy a
-    /// wake consolidates into a newer set, to its original's key, so that
+    /// position — see [ChangeItemEffect.effectKeyIn]. Set on a copy a wake
+    /// consolidates into a newer set, to its original's key, so that
     /// confirming the copy on one device and the original on another
-    /// creates one entity, not two.
+    /// creates one entity, not two; on an item a wake appends to a set that
+    /// already exists, to a key of its own content ([appendedEffectKey]),
+    /// so that two devices appending different items at one position do not
+    /// share a key; and on an item a merge moved, to the key of the position
+    /// it was written at ([origin]).
     String? effectKey,
+
+    /// The index this item was first written at, while it no longer sits
+    /// there. Two devices that append different items at one position both
+    /// keep theirs: the merge orders items by this position and then by
+    /// [ChangeItemIdentity.identityKey], so one of the two, and every item
+    /// after it, moves (`mergeConcurrentChangeSets`, ADR 0177). `null` while
+    /// the item is where it was written.
+    int? origin,
 
     /// The task fields this proposal was made against, keyed as in
     /// `TaskMetadataSnapshot` (`title`, `status`, `priority`,
@@ -209,6 +221,44 @@ extension ChangeItemRevision on ChangeItem {
   ChangeItem withArgs(Map<String, dynamic> newArgs) =>
       copyWith(args: newArgs, revision: (revision ?? 0) + 1);
 }
+
+/// Which proposal a [ChangeItem] is, wherever a merge has moved it.
+extension ChangeItemIdentity on ChangeItem {
+  /// The position this item was written at, as the item at [index].
+  int originAt(int index) => origin ?? index;
+
+  /// The proposal this item is, as the item at [index]: the position it was
+  /// written at, then its tool and its summary — what a merge treats as one
+  /// proposal. Not its arguments, which a placeholder resolution rewrites.
+  /// Ordered as the merge orders items: by position, then by tool and
+  /// summary.
+  String identityKey(int index) =>
+      '${originAt(index).toString().padLeft(_originDigits, '0')}'
+      '\u0000$toolName\u0000$humanSummary';
+
+  static const _originDigits = 10;
+
+  /// This item placed at [index] of the change set [changeSetId], having
+  /// been written at [originIndex]: where it moved, it records that position
+  /// and the key of it, so that its effect stays the one it had; where it did
+  /// not, neither is recorded. Two devices that hold the same item therefore
+  /// write it the same way.
+  ChangeItem placedAt(String changeSetId, int index, int originIndex) {
+    final positional = '$changeSetId:$originIndex';
+    final key = effectKey == positional ? null : effectKey;
+    return index == originIndex
+        ? copyWith(origin: null, effectKey: key)
+        : copyWith(origin: originIndex, effectKey: key ?? positional);
+  }
+}
+
+/// The key an item a wake appends at [index] to the existing change set
+/// [changeSetId] confirms under: of its position and its content, so the same
+/// proposal appended on two devices has one key and different proposals have
+/// different keys, where the position alone gave both the same one (ADR
+/// 0177).
+String appendedEffectKey(String changeSetId, int index, ChangeItem item) =>
+    '$changeSetId:$index:${item.toolName}:${item.humanSummary}';
 
 /// The identity of what confirming a [ChangeItem] does.
 extension ChangeItemEffect on ChangeItem {

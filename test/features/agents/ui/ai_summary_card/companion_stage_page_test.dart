@@ -43,7 +43,6 @@ void main() {
     bool engineSupported = true,
     Stream<bool>? readAloudFlag,
     String? dressedFor,
-    String? playLabel,
     bool surprise = false,
   }) async {
     await tester.pumpWidget(
@@ -56,7 +55,6 @@ void main() {
                     sourceId: 'task-1',
                     spokenText: 'Two items left.',
                     dressedFor: dressedFor,
-                    playLabel: playLabel,
                   )
                 : openCompanionStage(
                     context,
@@ -159,22 +157,11 @@ void main() {
     );
     expect(readAloud.sourceId, 'task-1');
     expect(readAloud.text, 'Two items left.');
-    // A summary, unless the host says otherwise.
-    expect(readAloud.playLabel, isNull);
-    expect(find.byTooltip('Play summary'), findsOneWidget);
     // At her feet, below the close control.
     expect(
       tester.getCenter(find.byType(SummaryReadAloudButton)).dy,
       greaterThan(tester.getCenter(find.byTooltip('Close')).dy),
     );
-  });
-
-  testWidgets("the control says what a host's words are, when they are not "
-      'a summary', (tester) async {
-    await openStage(tester, playLabel: 'Read document aloud');
-
-    expect(find.byTooltip('Read document aloud'), findsOneWidget);
-    expect(find.byTooltip('Play summary'), findsNothing);
   });
 
   for (final (readAloud, engineSupported, why) in [

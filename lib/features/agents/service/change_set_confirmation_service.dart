@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/features/agents/service/change_dispatch_intents.dart';
+import 'package:lotti/features/agents/service/change_item_position.dart';
 import 'package:lotti/features/agents/service/change_set_resolution_store.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
@@ -94,8 +95,10 @@ class ChangeSetConfirmationService {
     domainLogger: _domainLogger,
   );
 
-  /// Confirms a single change item at [itemIndex], dispatching its tool call
-  /// and persisting the decision.
+  /// Confirms the change item the caller saw at [itemIndex] of [changeSet] —
+  /// where it sits now, if a merge has moved it, or not at all when it is
+  /// gone ([currentIndexOf]) — dispatching its tool call and persisting the
+  /// decision.
   ///
   /// Returns the [ToolExecutionResult] from the tool dispatch.
   ///
@@ -116,13 +119,15 @@ class ChangeSetConfirmationService {
 
   Future<ToolExecutionResult> _confirmItem(
     ChangeSetEntity changeSet,
-    int itemIndex,
+    int seenIndex,
     ChecklistApprovalMode approvalMode, {
     void Function(String effectKey)? onClaimed,
   }) async {
     // Re-read persisted state to guard against stale snapshots from the
-    // caller (e.g. rapid repeated taps or concurrent clients).
+    // caller (e.g. rapid repeated taps or concurrent clients), and find the
+    // item the caller saw, which a merge may have moved.
     final current = await _resolution.freshChangeSet(changeSet);
+    final itemIndex = currentIndexOf(changeSet, seenIndex, current);
 
     if (itemIndex < 0 || itemIndex >= current.items.length) {
       return const ToolExecutionResult(
@@ -560,7 +565,8 @@ class ChangeSetConfirmationService {
         '$detail';
   }
 
-  /// Puts a decided item back to [ChangeItemStatus.pending] — the user's Undo
+  /// Puts the decided item the caller saw at [seenIndex] of [changeSet]
+  /// ([currentIndexOf]) back to [ChangeItemStatus.pending] — the user's Undo
   /// on a confirmed or rejected proposal — and neutralises the verdict that
   /// stood for it: the newest user decision for the item is rewritten in
   /// place as [ChangeDecisionVerdict.deferred], dated now so the rewrite wins
@@ -598,11 +604,12 @@ class ChangeSetConfirmationService {
   /// refused, or when the item changed before it could be reopened.
   Future<bool> reopenItem(
     ChangeSetEntity changeSet,
-    int itemIndex, {
+    int seenIndex, {
     Future<bool> Function()? revert,
     String? effectKey,
   }) async {
     final current = await _resolution.freshChangeSet(changeSet);
+    final itemIndex = currentIndexOf(changeSet, seenIndex, current);
     if (itemIndex < 0 || itemIndex >= current.items.length) return false;
     final item = current.items[itemIndex];
     if (item.status != ChangeItemStatus.confirmed &&
@@ -748,18 +755,20 @@ class ChangeSetConfirmationService {
   /// standing verdict; a decided item's decision is always recent.
   static const _decisionLookupLimit = 200;
 
-  /// Rejects a single change item at [itemIndex] without dispatching
-  /// any tool call.
+  /// Rejects the change item the caller saw at [seenIndex] of [changeSet]
+  /// ([currentIndexOf]) without dispatching any tool call.
   ///
   /// Returns `true` if the rejection was applied, `false` if the item
   /// was already resolved (no-op).
   Future<bool> rejectItem(
     ChangeSetEntity changeSet,
-    int itemIndex, {
+    int seenIndex, {
     String? reason,
   }) async {
-    // Re-read persisted state to guard against stale snapshots.
+    // Re-read persisted state to guard against stale snapshots, and find the
+    // item the caller saw, which a merge may have moved.
     final current = await _resolution.freshChangeSet(changeSet);
+    final itemIndex = currentIndexOf(changeSet, seenIndex, current);
 
     if (itemIndex < 0 || itemIndex >= current.items.length) {
       return false;

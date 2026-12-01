@@ -306,7 +306,20 @@ class _GeneratedBuildScenario {
 
     return _ExpectedBuildResult(
       survivorId: survivor.id,
-      resultItems: [...survivor.items, ...otherItems, ...deduped],
+      resultItems: [
+        ...survivor.items,
+        ...otherItems,
+        // A new proposal appended to an existing set takes a key of its
+        // position and content (ADR 0177).
+        for (final (offset, item) in deduped.indexed)
+          item.copyWith(
+            effectKey: appendedEffectKey(
+              survivor.id,
+              survivor.items.length + otherItems.length + offset,
+              item,
+            ),
+          ),
+      ],
       resolvedSets: [
         for (final spec in existingSets)
           if (spec.id != survivorSpec.id)
@@ -3264,7 +3277,10 @@ void main() {
           'set_task_status': 'cs-newer:0',
           'create_follow_up_task': 'cs-older:1',
           'add_checklist_item': 'cs-oldest:4',
-          'update_task_estimate': 'cs-newer:3',
+          // Appended to an existing set: a key of its position and content,
+          // which no different proposal appended there elsewhere shares.
+          'update_task_estimate':
+              'cs-newer:3:update_task_estimate:Set estimate to 45 min',
         });
       },
     );

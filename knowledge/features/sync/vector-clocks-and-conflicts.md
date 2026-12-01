@@ -795,7 +795,17 @@ last-writer-wins timestamp is its `createdAt`, so the canonical clock order
 decided), and an item confirmed and applied on one device read `pending`
 everywhere again. The receive decision therefore merges two concurrent
 versions item by item — the change-set case of `resolveAgentEntityVersions`'
-concurrent branch (`mergeConcurrentChangeSets`):
+concurrent branch (`mergeConcurrentChangeSets`).
+
+Items are matched by the proposal they are, not by their index:
+`ChangeItemIdentity.identityKey` is the position the item was written at, its
+tool and its summary (not its arguments, which a placeholder resolution
+rewrites). Every item of either version is kept, ordered by that position and
+then by tool and summary. Two wakes that ran apart and appended different
+items at one position therefore both survive, in one order on every device:
+one of them, and every item after it, moves, and records the position it was
+written at (`ChangeItem.origin`) and that position's effect key, so its effect
+stays the one it had (ADR 0177). A matched pair merges:
 
 | Per item | Kept |
 |----------|------|
@@ -805,8 +815,8 @@ concurrent branch (`mergeConcurrentChangeSets`):
 | same revision and status | a fixed order on the item's content — never the clock order |
 
 Every writer bumps an item's `revision` when it changes the item's status or
-arguments (`ChangeItemRevision.withStatus` / `withArgs`). Items only one
-version appended are kept, the set status is derived from the merged items,
+arguments (`ChangeItemRevision.withStatus` / `withArgs`). The set status is
+derived from the merged items,
 and the merged row carries the join of both clocks, so the two devices compute
 the same row and a later write on either dominates it; a version that
 succeeds only one side is concurrent with the merged row and merges again.
@@ -815,10 +825,19 @@ Unlike the nudge residual below, the joined clock is safe here. No step of the
 item merge reads the canonical clock order: each item is the maximum of a
 total order on (revision, status rank, content), so the merged row depends
 only on the versions' contents, not on the order a replica received them in.
-Two cases fall outside that order and keep the whole-row winner's
-history-dependence: versions that disagree on which proposal an index holds
-(or a tombstone), which fall back to the whole-row winner, and items an older
-build wrote without a revision, which are compared by status alone.
+Two cases fall outside that order: a tombstone, which falls back to the
+whole-row winner, and items an older build wrote without a revision, which are
+compared by status alone. Versions that disagree on which proposal an index
+holds fell back to the whole-row winner too, until ADR 0177. That winner was
+chosen by a clock that may already be a join, so one device's decisions and
+appended proposals were lost, and a confirmed item read pending again.
+
+Because a merge can move an item, a decision addressed by index resolves the
+proposal the user saw first (`currentIndexOf`): `confirmItem`, `rejectItem`
+and `reopenItem` act on it where it now sits, or refuse when it is gone. A new
+proposal a wake appends to a set that exists confirms under a key of its
+position and content (`appendedEffectKey`), so two different proposals
+appended at one position no longer share an effect key.
 
 Change sets are append-only for last-writer-wins (`createdAt`), so a local
 change-set write is not resolved by `resolveLocalAgentWrite`; every writer

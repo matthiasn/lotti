@@ -581,7 +581,10 @@ const Set<NudgeStatus> _terminalNudgeStatuses = {
 /// A change set is edited on every device that shows it, and a whole-row
 /// winner would drop the other device's decisions: an item confirmed and
 /// applied there would read `pending` again everywhere and could be applied
-/// a second time. For each index:
+/// a second time. Items are matched by the proposal they are
+/// ([ChangeItemIdentity.identityKey]: the position they were written at,
+/// their tool and their summary), not by their index, and each matched pair
+/// merges:
 ///
 /// - the version that changed the item last wins — the higher
 ///   [ChangeItem.revision];
@@ -593,7 +596,14 @@ const Set<NudgeStatus> _terminalNudgeStatuses = {
 ///   beats an older build's copy without one;
 /// - otherwise a fixed order on the item's content decides.
 ///
-/// Items one version appended beyond the other's are kept. The set status is
+/// Every item of either version is kept, ordered by the position it was
+/// written at and then by tool and summary. Two devices that appended
+/// different items at one position — two wakes that ran apart — keep both:
+/// one of them, and every item after it, moves, recording the position it
+/// was written at and that position's effect key, so its effect stays the
+/// one it had (ADR 0177). The order is a function of the items alone, so it
+/// is the same on every device whatever order the versions arrived in. The
+/// set status is
 /// derived from the merged items — two closed versions (`resolved`,
 /// `expired`) stay closed, so a row retired before retirement retracted its
 /// items is not reopened — and `resolvedAt` is the later of the two (the
@@ -607,31 +617,39 @@ const Set<NudgeStatus> _terminalNudgeStatuses = {
 /// replica received the versions — the trap ADR 0068 names for a joined
 /// clock under a clock tiebreak.
 ///
-/// Returns `null` when the versions cannot be merged item by item — either
-/// is a tombstone, or they disagree on which proposal an index holds — and
-/// the whole-row winner decides.
+/// Returns `null` when either is a tombstone, and the whole-row winner
+/// decides. Two versions that disagreed on which proposal an index holds
+/// went to that winner too, chosen by a clock that may already be a join:
+/// one device's decisions and appended items were lost, and a confirmed
+/// item read pending again (ADR 0177).
 ChangeSetEntity? mergeConcurrentChangeSets({
   required ChangeSetEntity local,
   required ChangeSetEntity incoming,
 }) {
   if (local.deletedAt != null || incoming.deletedAt != null) return null;
-  final common = local.items.length < incoming.items.length
-      ? local.items.length
-      : incoming.items.length;
-  for (var i = 0; i < common; i++) {
-    final a = local.items[i];
-    final b = incoming.items[i];
-    if (a.toolName != b.toolName || a.humanSummary != b.humanSummary) {
-      return null;
+  final byIdentity = <String, ({ChangeItem item, int origin})>{};
+  for (final items in [local.items, incoming.items]) {
+    for (final (index, item) in items.indexed) {
+      final identity = item.identityKey(index);
+      final origin = item.originAt(index);
+      // Where the item sits is not part of it: compared unplaced, a copy a
+      // merge moved and one that did not move are the same item.
+      final unplaced = item.placedAt(local.id, origin, origin);
+      final held = byIdentity[identity];
+      byIdentity[identity] = (
+        item: held == null ? unplaced : _mergeChangeItem(held.item, unplaced),
+        origin: origin,
+      );
     }
   }
-  final longer = local.items.length >= incoming.items.length ? local : incoming;
+  final identities = byIdentity.keys.toList()..sort();
   final items = [
-    for (var i = 0; i < longer.items.length; i++)
-      if (i < common)
-        _mergeChangeItem(local.items[i], incoming.items[i])
-      else
-        longer.items[i],
+    for (final (index, identity) in identities.indexed)
+      byIdentity[identity]!.item.placedAt(
+        local.id,
+        index,
+        byIdentity[identity]!.origin,
+      ),
   ];
   final bothClosed =
       !_isOpenChangeSetStatus(local.status) &&
