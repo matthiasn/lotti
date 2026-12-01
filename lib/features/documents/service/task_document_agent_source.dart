@@ -87,12 +87,20 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
       changeEffectKey: changeEffectKey,
       uuidV5Input: versionUuidV5Input,
     );
-    // A title given with the document names the dictation written up.
+    // A title given with the document names the dictation written up. A
+    // rename that does not land is a write still to finish: applying it
+    // again finds the version written already, and renames again.
     final title = newTitle?.trim() ?? '';
     if (result.status == TaskDocumentWriteStatus.written &&
         documentId != null &&
-        title.isNotEmpty) {
-      await _repository.rename(documentId, title);
+        title.isNotEmpty &&
+        !await _repository.rename(documentId, title)) {
+      return const TaskDocumentApplyRefused(
+        reason:
+            'the version was written, but the document could not be '
+            'renamed',
+        permanent: false,
+      );
     }
     return switch (result.status) {
       TaskDocumentWriteStatus.written => TaskDocumentApplied(

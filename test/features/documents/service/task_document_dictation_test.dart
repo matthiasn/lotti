@@ -234,6 +234,29 @@ void main() {
       verify(() => store.delete('doc-1')).called(1);
     });
 
+    test('whose first version throws is deleted again, and says why in the '
+        'log', () async {
+      await recording('so the launch is on friday');
+      final store = _storeWhoseWriteThrows();
+      when(() => store.delete('doc-1')).thenAnswer((_) async => true);
+
+      expect(await start(store: store), isA<TaskDocumentDictationFailed>());
+      verify(() => store.delete('doc-1')).called(1);
+      expectLogged('Failed to store a dictated document');
+    });
+
+    test(
+      'that cannot be deleted again is left, and says why in the log',
+      () async {
+        await recording('so the launch is on friday');
+        final store = _storeWhoseWriteThrows();
+        when(() => store.delete('doc-1')).thenThrow(Exception('disk full'));
+
+        expect(await start(store: store), isA<TaskDocumentDictationFailed>());
+        expectLogged('Failed to delete an empty dictated document');
+      },
+    );
+
     test(
       'that throws while stored is a failure, and says why in the log',
       () async {
@@ -333,4 +356,31 @@ void main() {
       },
     );
   });
+}
+
+/// A repository that creates the document and then throws writing its
+/// first version.
+MockTaskDocumentRepository _storeWhoseWriteThrows() {
+  final store = MockTaskDocumentRepository();
+  when(
+    () => store.create(
+      taskId: any(named: 'taskId'),
+      title: any(named: 'title'),
+    ),
+  ).thenAnswer(
+    (_) async => TaskDocumentEntry(
+      meta: testTask.meta.copyWith(id: 'doc-1'),
+      data: const TaskDocumentData(title: 'Dictated document'),
+    ),
+  );
+  when(
+    () => store.writeVersion(
+      documentId: any(named: 'documentId'),
+      markdown: any(named: 'markdown'),
+      author: any(named: 'author'),
+      baseVersionId: any(named: 'baseVersionId'),
+      recordingId: any(named: 'recordingId'),
+    ),
+  ).thenThrow(Exception('version row refused'));
+  return store;
 }

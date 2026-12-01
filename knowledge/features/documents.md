@@ -342,7 +342,7 @@ flowchart TD
   TR -->|no words, or it failed| NW[Toast: kept on the task, no document]
   TR --> C["Create the document: title Dictated document"]
   C --> V1["v1: the transcript, the user's, recordingId set"]
-  V1 -->|could not be stored| F[Delete the document, toast]
+  V1 -->|could not be stored, or threw| F[Delete the document, toast]
   V1 --> A{Task agent?}
   A -->|no| D[Toast: created, Open]
   A -->|yes| W["Wake: transcriptionComplete, initiator user"]
@@ -372,7 +372,9 @@ flowchart TD
 - **A dictation is the one write that renames.** With `documentId`,
   `newTitle` is refused unless the listed document is a dictation; then the
   version is written and the document renamed to it
-  (`TaskDocumentAgentSource.apply`). Task chat never sends both.
+  (`TaskDocumentAgentSource.apply`). A rename that does not land comes back
+  as a refusal that may be retried: applying it again finds the version
+  written already and renames again. Task chat never sends both.
 - **Review shows the write-up.** v2 is an agent version over v1, so the page
   offers Review changes, and Restore v1 goes back to the dictation.
 

@@ -299,6 +299,42 @@ void main() {
       );
     });
 
+    test('a rename that does not land is a write still to finish, and '
+        'applying it again names the document', () async {
+      final renames = _RenameFails(
+        journalDb: harness.journalDb,
+        persistenceLogic: harness.persistenceLogic,
+        journalRepository: harness.journalRepository(),
+      );
+      repository = renames;
+      source = TaskDocumentAgentSource(renames);
+      final doc = await documentWith(
+        'so the launch is on friday',
+        recordingId: 'a-1',
+      );
+
+      final first = await apply(
+        documentId: doc.documentId,
+        baseVersionId: doc.versionId,
+        newTitle: 'Launch plan',
+      );
+      expect(first, isA<TaskDocumentApplyRefused>());
+      expect((first as TaskDocumentApplyRefused).permanent, isFalse);
+
+      renames.fails = false;
+      final again = await apply(
+        documentId: doc.documentId,
+        baseVersionId: doc.versionId,
+        newTitle: 'Launch plan',
+      );
+      expect(again, isA<TaskDocumentApplied>());
+      expect(
+        (await renames.document(doc.documentId))!.data.title,
+        'Launch plan',
+      );
+      expect(await renames.versions(doc.documentId), hasLength(2));
+    });
+
     test('a write that comes back stale renames nothing', () async {
       final doc = await documentWith('so the launch is', recordingId: 'a-1');
 
@@ -341,4 +377,20 @@ class _WritesWith extends TaskDocumentRepository {
     String? recordingId,
     String? uuidV5Input,
   }) async => (status: status, version: null);
+}
+
+/// The real repository, except that a rename fails while [fails] is set —
+/// a metadata update that could not be stored.
+class _RenameFails extends TaskDocumentRepository {
+  _RenameFails({
+    required super.journalDb,
+    required super.persistenceLogic,
+    required super.journalRepository,
+  });
+
+  bool fails = true;
+
+  @override
+  Future<bool> rename(String documentId, String title) async =>
+      !fails && await super.rename(documentId, title);
 }
