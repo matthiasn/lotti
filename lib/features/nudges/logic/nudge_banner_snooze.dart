@@ -107,6 +107,7 @@ AgentDomainEntity snoozeNudgeBannerEntity({
     returnUtcOffsetMinutes:
         returnUtcOffsetMinutes ?? until.timeZoneOffset.inMinutes,
     reason: reason,
+    order: nextNudgeQuietOrder(nudge.snoozeHistory, nudge.dismissalHistory),
   );
   final staleAfterSnooze = _staleAtAfterQuietPeriod(until);
   return nudge.copyWith(
@@ -138,6 +139,7 @@ AgentDomainEntity dismissNudgeBannerForDayEntity({
     dismissedAt: now.toUtc(),
     dismissedUntil: hiddenUntil.toUtc(),
     utcOffsetMinutes: now.timeZoneOffset.inMinutes,
+    order: nextNudgeQuietOrder(nudge.snoozeHistory, nudge.dismissalHistory),
   );
   return nudge.copyWith(
     snoozedUntil: null,

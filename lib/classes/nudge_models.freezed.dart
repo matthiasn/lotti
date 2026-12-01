@@ -571,7 +571,12 @@ mixin _$NudgeSnooze {
 
  String get id;@JsonKey(fromJson: _decodeActivation) int get activation; DateTime get snoozedAt; DateTime get snoozedUntil; NudgeBannerSnoozeDuration get duration;@JsonKey(fromJson: _decodePositiveMinutes) int get durationMinutes;@JsonKey(fromJson: _decodeUtcOffsetMinutes) int get utcOffsetMinutes;@JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes) int? get returnUtcOffsetMinutes;/// Why it was snoozed; null for events recorded before reasons were
 /// kept, which were all [NudgeSnoozeReason.chosen].
-@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) NudgeSnoozeReason? get reason;
+@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) NudgeSnoozeReason? get reason;/// One past the highest [order] of the quiet events (snoozes and day
+/// dismissals) the writer's row held ([nextNudgeQuietOrder]): a Lamport
+/// order, so an event made after seeing another always ranks above it,
+/// whatever the clocks say. `null` for events recorded before it, read
+/// as 0.
+ int? get order;
 /// Create a copy of NudgeSnooze
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -584,16 +589,16 @@ $NudgeSnoozeCopyWith<NudgeSnooze> get copyWith => _$NudgeSnoozeCopyWithImpl<Nudg
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeSnooze&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.snoozedAt, snoozedAt) || other.snoozedAt == snoozedAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.returnUtcOffsetMinutes, returnUtcOffsetMinutes) || other.returnUtcOffsetMinutes == returnUtcOffsetMinutes)&&(identical(other.reason, reason) || other.reason == reason));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeSnooze&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.snoozedAt, snoozedAt) || other.snoozedAt == snoozedAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.returnUtcOffsetMinutes, returnUtcOffsetMinutes) || other.returnUtcOffsetMinutes == returnUtcOffsetMinutes)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.order, order) || other.order == order));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activation,snoozedAt,snoozedUntil,duration,durationMinutes,utcOffsetMinutes,returnUtcOffsetMinutes,reason);
+int get hashCode => Object.hash(runtimeType,id,activation,snoozedAt,snoozedUntil,duration,durationMinutes,utcOffsetMinutes,returnUtcOffsetMinutes,reason,order);
 
 @override
 String toString() {
-  return 'NudgeSnooze(id: $id, activation: $activation, snoozedAt: $snoozedAt, snoozedUntil: $snoozedUntil, duration: $duration, durationMinutes: $durationMinutes, utcOffsetMinutes: $utcOffsetMinutes, returnUtcOffsetMinutes: $returnUtcOffsetMinutes, reason: $reason)';
+  return 'NudgeSnooze(id: $id, activation: $activation, snoozedAt: $snoozedAt, snoozedUntil: $snoozedUntil, duration: $duration, durationMinutes: $durationMinutes, utcOffsetMinutes: $utcOffsetMinutes, returnUtcOffsetMinutes: $returnUtcOffsetMinutes, reason: $reason, order: $order)';
 }
 
 
@@ -604,7 +609,7 @@ abstract mixin class $NudgeSnoozeCopyWith<$Res>  {
   factory $NudgeSnoozeCopyWith(NudgeSnooze value, $Res Function(NudgeSnooze) _then) = _$NudgeSnoozeCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(fromJson: _decodeActivation) int activation, DateTime snoozedAt, DateTime snoozedUntil, NudgeBannerSnoozeDuration duration,@JsonKey(fromJson: _decodePositiveMinutes) int durationMinutes,@JsonKey(fromJson: _decodeUtcOffsetMinutes) int utcOffsetMinutes,@JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes) int? returnUtcOffsetMinutes,@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) NudgeSnoozeReason? reason
+ String id,@JsonKey(fromJson: _decodeActivation) int activation, DateTime snoozedAt, DateTime snoozedUntil, NudgeBannerSnoozeDuration duration,@JsonKey(fromJson: _decodePositiveMinutes) int durationMinutes,@JsonKey(fromJson: _decodeUtcOffsetMinutes) int utcOffsetMinutes,@JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes) int? returnUtcOffsetMinutes,@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) NudgeSnoozeReason? reason, int? order
 });
 
 
@@ -621,7 +626,7 @@ class _$NudgeSnoozeCopyWithImpl<$Res>
 
 /// Create a copy of NudgeSnooze
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? activation = null,Object? snoozedAt = null,Object? snoozedUntil = null,Object? duration = null,Object? durationMinutes = null,Object? utcOffsetMinutes = null,Object? returnUtcOffsetMinutes = freezed,Object? reason = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? activation = null,Object? snoozedAt = null,Object? snoozedUntil = null,Object? duration = null,Object? durationMinutes = null,Object? utcOffsetMinutes = null,Object? returnUtcOffsetMinutes = freezed,Object? reason = freezed,Object? order = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,activation: null == activation ? _self.activation : activation // ignore: cast_nullable_to_non_nullable
@@ -632,7 +637,8 @@ as NudgeBannerSnoozeDuration,durationMinutes: null == durationMinutes ? _self.du
 as int,utcOffsetMinutes: null == utcOffsetMinutes ? _self.utcOffsetMinutes : utcOffsetMinutes // ignore: cast_nullable_to_non_nullable
 as int,returnUtcOffsetMinutes: freezed == returnUtcOffsetMinutes ? _self.returnUtcOffsetMinutes : returnUtcOffsetMinutes // ignore: cast_nullable_to_non_nullable
 as int?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
-as NudgeSnoozeReason?,
+as NudgeSnoozeReason?,order: freezed == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -717,10 +723,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime snoozedAt,  DateTime snoozedUntil,  NudgeBannerSnoozeDuration duration, @JsonKey(fromJson: _decodePositiveMinutes)  int durationMinutes, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes, @JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes)  int? returnUtcOffsetMinutes, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  NudgeSnoozeReason? reason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime snoozedAt,  DateTime snoozedUntil,  NudgeBannerSnoozeDuration duration, @JsonKey(fromJson: _decodePositiveMinutes)  int durationMinutes, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes, @JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes)  int? returnUtcOffsetMinutes, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  NudgeSnoozeReason? reason,  int? order)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NudgeSnooze() when $default != null:
-return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_that.duration,_that.durationMinutes,_that.utcOffsetMinutes,_that.returnUtcOffsetMinutes,_that.reason);case _:
+return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_that.duration,_that.durationMinutes,_that.utcOffsetMinutes,_that.returnUtcOffsetMinutes,_that.reason,_that.order);case _:
   return orElse();
 
 }
@@ -738,10 +744,10 @@ return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime snoozedAt,  DateTime snoozedUntil,  NudgeBannerSnoozeDuration duration, @JsonKey(fromJson: _decodePositiveMinutes)  int durationMinutes, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes, @JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes)  int? returnUtcOffsetMinutes, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  NudgeSnoozeReason? reason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime snoozedAt,  DateTime snoozedUntil,  NudgeBannerSnoozeDuration duration, @JsonKey(fromJson: _decodePositiveMinutes)  int durationMinutes, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes, @JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes)  int? returnUtcOffsetMinutes, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  NudgeSnoozeReason? reason,  int? order)  $default,) {final _that = this;
 switch (_that) {
 case _NudgeSnooze():
-return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_that.duration,_that.durationMinutes,_that.utcOffsetMinutes,_that.returnUtcOffsetMinutes,_that.reason);case _:
+return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_that.duration,_that.durationMinutes,_that.utcOffsetMinutes,_that.returnUtcOffsetMinutes,_that.reason,_that.order);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -758,10 +764,10 @@ return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime snoozedAt,  DateTime snoozedUntil,  NudgeBannerSnoozeDuration duration, @JsonKey(fromJson: _decodePositiveMinutes)  int durationMinutes, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes, @JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes)  int? returnUtcOffsetMinutes, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  NudgeSnoozeReason? reason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime snoozedAt,  DateTime snoozedUntil,  NudgeBannerSnoozeDuration duration, @JsonKey(fromJson: _decodePositiveMinutes)  int durationMinutes, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes, @JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes)  int? returnUtcOffsetMinutes, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  NudgeSnoozeReason? reason,  int? order)?  $default,) {final _that = this;
 switch (_that) {
 case _NudgeSnooze() when $default != null:
-return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_that.duration,_that.durationMinutes,_that.utcOffsetMinutes,_that.returnUtcOffsetMinutes,_that.reason);case _:
+return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_that.duration,_that.durationMinutes,_that.utcOffsetMinutes,_that.returnUtcOffsetMinutes,_that.reason,_that.order);case _:
   return null;
 
 }
@@ -773,7 +779,7 @@ return $default(_that.id,_that.activation,_that.snoozedAt,_that.snoozedUntil,_th
 @JsonSerializable()
 
 class _NudgeSnooze extends NudgeSnooze {
-  const _NudgeSnooze({required this.id, @JsonKey(fromJson: _decodeActivation) required this.activation, required this.snoozedAt, required this.snoozedUntil, required this.duration, @JsonKey(fromJson: _decodePositiveMinutes) required this.durationMinutes, @JsonKey(fromJson: _decodeUtcOffsetMinutes) required this.utcOffsetMinutes, @JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes) this.returnUtcOffsetMinutes, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.reason}): super._();
+  const _NudgeSnooze({required this.id, @JsonKey(fromJson: _decodeActivation) required this.activation, required this.snoozedAt, required this.snoozedUntil, required this.duration, @JsonKey(fromJson: _decodePositiveMinutes) required this.durationMinutes, @JsonKey(fromJson: _decodeUtcOffsetMinutes) required this.utcOffsetMinutes, @JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes) this.returnUtcOffsetMinutes, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.reason, this.order}): super._();
   factory _NudgeSnooze.fromJson(Map<String, dynamic> json) => _$NudgeSnoozeFromJson(json);
 
 @override final  String id;
@@ -787,6 +793,12 @@ class _NudgeSnooze extends NudgeSnooze {
 /// Why it was snoozed; null for events recorded before reasons were
 /// kept, which were all [NudgeSnoozeReason.chosen].
 @override@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  NudgeSnoozeReason? reason;
+/// One past the highest [order] of the quiet events (snoozes and day
+/// dismissals) the writer's row held ([nextNudgeQuietOrder]): a Lamport
+/// order, so an event made after seeing another always ranks above it,
+/// whatever the clocks say. `null` for events recorded before it, read
+/// as 0.
+@override final  int? order;
 
 /// Create a copy of NudgeSnooze
 /// with the given fields replaced by the non-null parameter values.
@@ -801,16 +813,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeSnooze&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.snoozedAt, snoozedAt) || other.snoozedAt == snoozedAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.returnUtcOffsetMinutes, returnUtcOffsetMinutes) || other.returnUtcOffsetMinutes == returnUtcOffsetMinutes)&&(identical(other.reason, reason) || other.reason == reason));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeSnooze&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.snoozedAt, snoozedAt) || other.snoozedAt == snoozedAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.returnUtcOffsetMinutes, returnUtcOffsetMinutes) || other.returnUtcOffsetMinutes == returnUtcOffsetMinutes)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.order, order) || other.order == order));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activation,snoozedAt,snoozedUntil,duration,durationMinutes,utcOffsetMinutes,returnUtcOffsetMinutes,reason);
+int get hashCode => Object.hash(runtimeType,id,activation,snoozedAt,snoozedUntil,duration,durationMinutes,utcOffsetMinutes,returnUtcOffsetMinutes,reason,order);
 
 @override
 String toString() {
-  return 'NudgeSnooze(id: $id, activation: $activation, snoozedAt: $snoozedAt, snoozedUntil: $snoozedUntil, duration: $duration, durationMinutes: $durationMinutes, utcOffsetMinutes: $utcOffsetMinutes, returnUtcOffsetMinutes: $returnUtcOffsetMinutes, reason: $reason)';
+  return 'NudgeSnooze(id: $id, activation: $activation, snoozedAt: $snoozedAt, snoozedUntil: $snoozedUntil, duration: $duration, durationMinutes: $durationMinutes, utcOffsetMinutes: $utcOffsetMinutes, returnUtcOffsetMinutes: $returnUtcOffsetMinutes, reason: $reason, order: $order)';
 }
 
 
@@ -821,7 +833,7 @@ abstract mixin class _$NudgeSnoozeCopyWith<$Res> implements $NudgeSnoozeCopyWith
   factory _$NudgeSnoozeCopyWith(_NudgeSnooze value, $Res Function(_NudgeSnooze) _then) = __$NudgeSnoozeCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(fromJson: _decodeActivation) int activation, DateTime snoozedAt, DateTime snoozedUntil, NudgeBannerSnoozeDuration duration,@JsonKey(fromJson: _decodePositiveMinutes) int durationMinutes,@JsonKey(fromJson: _decodeUtcOffsetMinutes) int utcOffsetMinutes,@JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes) int? returnUtcOffsetMinutes,@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) NudgeSnoozeReason? reason
+ String id,@JsonKey(fromJson: _decodeActivation) int activation, DateTime snoozedAt, DateTime snoozedUntil, NudgeBannerSnoozeDuration duration,@JsonKey(fromJson: _decodePositiveMinutes) int durationMinutes,@JsonKey(fromJson: _decodeUtcOffsetMinutes) int utcOffsetMinutes,@JsonKey(fromJson: _decodeOptionalUtcOffsetMinutes) int? returnUtcOffsetMinutes,@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) NudgeSnoozeReason? reason, int? order
 });
 
 
@@ -838,7 +850,7 @@ class __$NudgeSnoozeCopyWithImpl<$Res>
 
 /// Create a copy of NudgeSnooze
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? activation = null,Object? snoozedAt = null,Object? snoozedUntil = null,Object? duration = null,Object? durationMinutes = null,Object? utcOffsetMinutes = null,Object? returnUtcOffsetMinutes = freezed,Object? reason = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? activation = null,Object? snoozedAt = null,Object? snoozedUntil = null,Object? duration = null,Object? durationMinutes = null,Object? utcOffsetMinutes = null,Object? returnUtcOffsetMinutes = freezed,Object? reason = freezed,Object? order = freezed,}) {
   return _then(_NudgeSnooze(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,activation: null == activation ? _self.activation : activation // ignore: cast_nullable_to_non_nullable
@@ -849,7 +861,8 @@ as NudgeBannerSnoozeDuration,durationMinutes: null == durationMinutes ? _self.du
 as int,utcOffsetMinutes: null == utcOffsetMinutes ? _self.utcOffsetMinutes : utcOffsetMinutes // ignore: cast_nullable_to_non_nullable
 as int,returnUtcOffsetMinutes: freezed == returnUtcOffsetMinutes ? _self.returnUtcOffsetMinutes : returnUtcOffsetMinutes // ignore: cast_nullable_to_non_nullable
 as int?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
-as NudgeSnoozeReason?,
+as NudgeSnoozeReason?,order: freezed == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -860,7 +873,8 @@ as NudgeSnoozeReason?,
 /// @nodoc
 mixin _$NudgeDayDismissal {
 
- String get id;@JsonKey(fromJson: _decodeActivation) int get activation; DateTime get dismissedAt; DateTime get dismissedUntil;@JsonKey(fromJson: _decodeUtcOffsetMinutes) int get utcOffsetMinutes;
+ String get id;@JsonKey(fromJson: _decodeActivation) int get activation; DateTime get dismissedAt; DateTime get dismissedUntil;@JsonKey(fromJson: _decodeUtcOffsetMinutes) int get utcOffsetMinutes;/// The Lamport order of this quiet event, as [NudgeSnooze.order].
+ int? get order;
 /// Create a copy of NudgeDayDismissal
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -873,16 +887,16 @@ $NudgeDayDismissalCopyWith<NudgeDayDismissal> get copyWith => _$NudgeDayDismissa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeDayDismissal&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.dismissedUntil, dismissedUntil) || other.dismissedUntil == dismissedUntil)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeDayDismissal&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.dismissedUntil, dismissedUntil) || other.dismissedUntil == dismissedUntil)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.order, order) || other.order == order));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activation,dismissedAt,dismissedUntil,utcOffsetMinutes);
+int get hashCode => Object.hash(runtimeType,id,activation,dismissedAt,dismissedUntil,utcOffsetMinutes,order);
 
 @override
 String toString() {
-  return 'NudgeDayDismissal(id: $id, activation: $activation, dismissedAt: $dismissedAt, dismissedUntil: $dismissedUntil, utcOffsetMinutes: $utcOffsetMinutes)';
+  return 'NudgeDayDismissal(id: $id, activation: $activation, dismissedAt: $dismissedAt, dismissedUntil: $dismissedUntil, utcOffsetMinutes: $utcOffsetMinutes, order: $order)';
 }
 
 
@@ -893,7 +907,7 @@ abstract mixin class $NudgeDayDismissalCopyWith<$Res>  {
   factory $NudgeDayDismissalCopyWith(NudgeDayDismissal value, $Res Function(NudgeDayDismissal) _then) = _$NudgeDayDismissalCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(fromJson: _decodeActivation) int activation, DateTime dismissedAt, DateTime dismissedUntil,@JsonKey(fromJson: _decodeUtcOffsetMinutes) int utcOffsetMinutes
+ String id,@JsonKey(fromJson: _decodeActivation) int activation, DateTime dismissedAt, DateTime dismissedUntil,@JsonKey(fromJson: _decodeUtcOffsetMinutes) int utcOffsetMinutes, int? order
 });
 
 
@@ -910,14 +924,15 @@ class _$NudgeDayDismissalCopyWithImpl<$Res>
 
 /// Create a copy of NudgeDayDismissal
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? activation = null,Object? dismissedAt = null,Object? dismissedUntil = null,Object? utcOffsetMinutes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? activation = null,Object? dismissedAt = null,Object? dismissedUntil = null,Object? utcOffsetMinutes = null,Object? order = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,activation: null == activation ? _self.activation : activation // ignore: cast_nullable_to_non_nullable
 as int,dismissedAt: null == dismissedAt ? _self.dismissedAt : dismissedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,dismissedUntil: null == dismissedUntil ? _self.dismissedUntil : dismissedUntil // ignore: cast_nullable_to_non_nullable
 as DateTime,utcOffsetMinutes: null == utcOffsetMinutes ? _self.utcOffsetMinutes : utcOffsetMinutes // ignore: cast_nullable_to_non_nullable
-as int,
+as int,order: freezed == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -1002,10 +1017,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime dismissedAt,  DateTime dismissedUntil, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime dismissedAt,  DateTime dismissedUntil, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes,  int? order)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NudgeDayDismissal() when $default != null:
-return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil,_that.utcOffsetMinutes);case _:
+return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil,_that.utcOffsetMinutes,_that.order);case _:
   return orElse();
 
 }
@@ -1023,10 +1038,10 @@ return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime dismissedAt,  DateTime dismissedUntil, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime dismissedAt,  DateTime dismissedUntil, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes,  int? order)  $default,) {final _that = this;
 switch (_that) {
 case _NudgeDayDismissal():
-return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil,_that.utcOffsetMinutes);case _:
+return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil,_that.utcOffsetMinutes,_that.order);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1043,10 +1058,10 @@ return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime dismissedAt,  DateTime dismissedUntil, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(fromJson: _decodeActivation)  int activation,  DateTime dismissedAt,  DateTime dismissedUntil, @JsonKey(fromJson: _decodeUtcOffsetMinutes)  int utcOffsetMinutes,  int? order)?  $default,) {final _that = this;
 switch (_that) {
 case _NudgeDayDismissal() when $default != null:
-return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil,_that.utcOffsetMinutes);case _:
+return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil,_that.utcOffsetMinutes,_that.order);case _:
   return null;
 
 }
@@ -1058,7 +1073,7 @@ return $default(_that.id,_that.activation,_that.dismissedAt,_that.dismissedUntil
 @JsonSerializable()
 
 class _NudgeDayDismissal extends NudgeDayDismissal {
-  const _NudgeDayDismissal({required this.id, @JsonKey(fromJson: _decodeActivation) required this.activation, required this.dismissedAt, required this.dismissedUntil, @JsonKey(fromJson: _decodeUtcOffsetMinutes) required this.utcOffsetMinutes}): super._();
+  const _NudgeDayDismissal({required this.id, @JsonKey(fromJson: _decodeActivation) required this.activation, required this.dismissedAt, required this.dismissedUntil, @JsonKey(fromJson: _decodeUtcOffsetMinutes) required this.utcOffsetMinutes, this.order}): super._();
   factory _NudgeDayDismissal.fromJson(Map<String, dynamic> json) => _$NudgeDayDismissalFromJson(json);
 
 @override final  String id;
@@ -1066,6 +1081,8 @@ class _NudgeDayDismissal extends NudgeDayDismissal {
 @override final  DateTime dismissedAt;
 @override final  DateTime dismissedUntil;
 @override@JsonKey(fromJson: _decodeUtcOffsetMinutes) final  int utcOffsetMinutes;
+/// The Lamport order of this quiet event, as [NudgeSnooze.order].
+@override final  int? order;
 
 /// Create a copy of NudgeDayDismissal
 /// with the given fields replaced by the non-null parameter values.
@@ -1080,16 +1097,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeDayDismissal&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.dismissedUntil, dismissedUntil) || other.dismissedUntil == dismissedUntil)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeDayDismissal&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.dismissedUntil, dismissedUntil) || other.dismissedUntil == dismissedUntil)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.order, order) || other.order == order));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activation,dismissedAt,dismissedUntil,utcOffsetMinutes);
+int get hashCode => Object.hash(runtimeType,id,activation,dismissedAt,dismissedUntil,utcOffsetMinutes,order);
 
 @override
 String toString() {
-  return 'NudgeDayDismissal(id: $id, activation: $activation, dismissedAt: $dismissedAt, dismissedUntil: $dismissedUntil, utcOffsetMinutes: $utcOffsetMinutes)';
+  return 'NudgeDayDismissal(id: $id, activation: $activation, dismissedAt: $dismissedAt, dismissedUntil: $dismissedUntil, utcOffsetMinutes: $utcOffsetMinutes, order: $order)';
 }
 
 
@@ -1100,7 +1117,7 @@ abstract mixin class _$NudgeDayDismissalCopyWith<$Res> implements $NudgeDayDismi
   factory _$NudgeDayDismissalCopyWith(_NudgeDayDismissal value, $Res Function(_NudgeDayDismissal) _then) = __$NudgeDayDismissalCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(fromJson: _decodeActivation) int activation, DateTime dismissedAt, DateTime dismissedUntil,@JsonKey(fromJson: _decodeUtcOffsetMinutes) int utcOffsetMinutes
+ String id,@JsonKey(fromJson: _decodeActivation) int activation, DateTime dismissedAt, DateTime dismissedUntil,@JsonKey(fromJson: _decodeUtcOffsetMinutes) int utcOffsetMinutes, int? order
 });
 
 
@@ -1117,14 +1134,15 @@ class __$NudgeDayDismissalCopyWithImpl<$Res>
 
 /// Create a copy of NudgeDayDismissal
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? activation = null,Object? dismissedAt = null,Object? dismissedUntil = null,Object? utcOffsetMinutes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? activation = null,Object? dismissedAt = null,Object? dismissedUntil = null,Object? utcOffsetMinutes = null,Object? order = freezed,}) {
   return _then(_NudgeDayDismissal(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,activation: null == activation ? _self.activation : activation // ignore: cast_nullable_to_non_nullable
 as int,dismissedAt: null == dismissedAt ? _self.dismissedAt : dismissedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,dismissedUntil: null == dismissedUntil ? _self.dismissedUntil : dismissedUntil // ignore: cast_nullable_to_non_nullable
 as DateTime,utcOffsetMinutes: null == utcOffsetMinutes ? _self.utcOffsetMinutes : utcOffsetMinutes // ignore: cast_nullable_to_non_nullable
-as int,
+as int,order: freezed == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

@@ -79,21 +79,58 @@ NudgeAccumulatorView mergeNudgeAccumulators({
           ),
     );
   final sameActivation = local.activationCount == incoming.activationCount;
-  final snoozedUntil = sameActivation
+  final activationCount = local.activationCount > incoming.activationCount
+      ? local.activationCount
+      : incoming.activationCount;
+  // The quiet state and `staleAt` belong to an activation, so the merged
+  // row's are those of the activation it ends up with — the newer one —
+  // whatever row won the rest: a dismissal of an older activation outranks
+  // a rerun (ADR 0055). Taken from such a winner, the row held one
+  // activation's count and another's quiet state, and the next merge read
+  // them as one (#5239).
+  final newer = local.activationCount >= incoming.activationCount
+      ? local
+      : incoming;
+  // A snooze clears a day dismissal and a dismissal clears a snooze, so the
+  // later of each field alone brought back what a later event cleared. The
+  // quiet events in force decide both: those of the highest Lamport order
+  // (an event outranks every one its writer saw), and among them, made
+  // concurrently, the later deadline. Rows with no events of the activation
+  // (older clients) keep the later of each field, or the newer
+  // activation's.
+  final inForce = _quietEventInForce(
+    mergedSnoozes,
+    mergedDismissals,
+    activation: activationCount,
+  );
+  final snoozedUntil = inForce != null
+      ? inForce.snooze?.snoozedUntil
+      : sameActivation
       ? _latestInstant(local.snoozedUntil, incoming.snoozedUntil)
-      : winner.snoozedUntil;
+      : newer.snoozedUntil;
+  final dismissedForDayAt = inForce != null
+      ? inForce.dismissal?.dismissedAt
+      : sameActivation
+      ? _latestInstant(local.dismissedForDayAt, incoming.dismissedForDayAt)
+      : newer.dismissedForDayAt;
   NudgeSnooze? effectiveSnooze;
   if (snoozedUntil != null) {
     for (final event in mergedSnoozes) {
       if (event.snoozedUntil == snoozedUntil) effectiveSnooze = event;
     }
   }
-  final activationCount = local.activationCount > incoming.activationCount
-      ? local.activationCount
-      : incoming.activationCount;
+  // The duration the user last chose on this activation, which a day
+  // dismissal leaves as it was: the latest snooze of the activation, by the
+  // same order as the event in force.
+  final lastSnooze =
+      effectiveSnooze ??
+      _latestSnoozeOf(mergedSnoozes, activation: activationCount);
+  final lastSnoozeDuration =
+      lastSnooze?.duration ??
+      (sameActivation ? winner.lastSnoozeDuration : newer.lastSnoozeDuration);
   final mergedStaleAt = sameActivation
       ? _latestInstant(local.staleAt, incoming.staleAt)
-      : winner.staleAt;
+      : newer.staleAt;
   return (
     // The merged row observed BOTH branches, so its clock must be their
     // join: keeping only the winner's clock would let that device's next
@@ -105,15 +142,10 @@ NudgeAccumulatorView mergeNudgeAccumulators({
     ratings: onePerActivation,
     snoozeHistory: mergedSnoozes,
     snoozedUntil: snoozedUntil,
-    lastSnoozeDuration: effectiveSnooze?.duration ?? winner.lastSnoozeDuration,
+    lastSnoozeDuration: lastSnoozeDuration,
     dismissalHistory: mergedDismissals,
     staleAt: mergedStaleAt,
-    dismissedForDayAt: sameActivation
-        ? _latestInstant(
-            local.dismissedForDayAt,
-            incoming.dismissedForDayAt,
-          )
-        : winner.dismissedForDayAt,
+    dismissedForDayAt: dismissedForDayAt,
     activationCount: activationCount,
     firstShownAt: _earliestInstant(local.firstShownAt, incoming.firstShownAt),
     lastShownAt: _latestInstant(local.lastShownAt, incoming.lastShownAt),
@@ -254,4 +286,64 @@ DateTime? _latestInstant(DateTime? a, DateTime? b) {
   if (a == null) return b;
   if (b == null) return a;
   return a.isAfter(b) ? a : b;
+}
+
+/// The quiet event in force among [snoozes] and [dismissals] of
+/// [activation]: of the highest [NudgeSnooze.order], the one with the later
+/// deadline (a snooze's return, a dismissal's end of day), then the greater
+/// id. `null` when the activation has none.
+({NudgeSnooze? snooze, NudgeDayDismissal? dismissal})? _quietEventInForce(
+  List<NudgeSnooze> snoozes,
+  List<NudgeDayDismissal> dismissals, {
+  required int activation,
+}) {
+  final events = [
+    for (final s in snoozes)
+      if (s.activation == activation)
+        (
+          order: s.order ?? 0,
+          until: s.snoozedUntil,
+          id: s.id,
+          snooze: s,
+          dismissal: null,
+        ),
+    for (final d in dismissals)
+      if (d.activation == activation)
+        (
+          order: d.order ?? 0,
+          until: d.dismissedUntil,
+          id: d.id,
+          snooze: null,
+          dismissal: d,
+        ),
+  ];
+  if (events.isEmpty) return null;
+  final best = events.reduce((a, b) {
+    if (a.order != b.order) return a.order > b.order ? a : b;
+    final byUntil = a.until.compareTo(b.until);
+    if (byUntil != 0) return byUntil > 0 ? a : b;
+    return a.id.compareTo(b.id) >= 0 ? a : b;
+  });
+  return (snooze: best.snooze, dismissal: best.dismissal);
+}
+
+/// The latest snooze of [activation] among [snoozes], by Lamport order, then
+/// time, then id; `null` when there is none.
+NudgeSnooze? _latestSnoozeOf(
+  List<NudgeSnooze> snoozes, {
+  required int activation,
+}) {
+  NudgeSnooze? latest;
+  for (final snooze in snoozes) {
+    if (snooze.activation != activation) continue;
+    if (latest == null || _snoozeRank(snooze, latest) > 0) latest = snooze;
+  }
+  return latest;
+}
+
+int _snoozeRank(NudgeSnooze a, NudgeSnooze b) {
+  final byOrder = (a.order ?? 0).compareTo(b.order ?? 0);
+  if (byOrder != 0) return byOrder;
+  final byTime = a.snoozedAt.compareTo(b.snoozedAt);
+  return byTime != 0 ? byTime : a.id.compareTo(b.id);
 }

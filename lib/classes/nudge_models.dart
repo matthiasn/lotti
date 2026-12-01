@@ -160,6 +160,13 @@ abstract class NudgeSnooze with _$NudgeSnooze {
     /// kept, which were all [NudgeSnoozeReason.chosen].
     @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     NudgeSnoozeReason? reason,
+
+    /// One past the highest [order] of the quiet events (snoozes and day
+    /// dismissals) the writer's row held ([nextNudgeQuietOrder]): a Lamport
+    /// order, so an event made after seeing another always ranks above it,
+    /// whatever the clocks say. `null` for events recorded before it, read
+    /// as 0.
+    int? order,
   }) = _NudgeSnooze;
 
   const NudgeSnooze._();
@@ -194,6 +201,9 @@ abstract class NudgeDayDismissal with _$NudgeDayDismissal {
     required DateTime dismissedAt,
     required DateTime dismissedUntil,
     @JsonKey(fromJson: _decodeUtcOffsetMinutes) required int utcOffsetMinutes,
+
+    /// The Lamport order of this quiet event, as [NudgeSnooze.order].
+    int? order,
   }) = _NudgeDayDismissal;
 
   const NudgeDayDismissal._();
@@ -305,3 +315,16 @@ List<String> nudgeDayDismissalJsonIssues(Map<String, dynamic> json) {
   }
   return const [];
 }
+
+/// The [NudgeSnooze.order] of a quiet event written on a row holding
+/// [snoozes] and [dismissals]: one past the highest, so it ranks above every
+/// event its writer saw, and the merge takes it as the one in force.
+int nextNudgeQuietOrder(
+  Iterable<NudgeSnooze> snoozes,
+  Iterable<NudgeDayDismissal> dismissals,
+) =>
+    [
+      for (final snooze in snoozes) snooze.order ?? 0,
+      for (final dismissal in dismissals) dismissal.order ?? 0,
+    ].fold(0, (highest, order) => order > highest ? order : highest) +
+    1;

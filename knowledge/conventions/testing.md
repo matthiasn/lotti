@@ -151,6 +151,26 @@ exclude the slow ones and CI can run them on their own step.
 
 An untagged property test lands in the fast lane and slows every run.
 
+## Sync merges: generate the histories
+
+A property over a sync merge must generate **histories that can happen**, not
+clocks picked by hand: hosts with host-global counters (other entities spend
+them too) and wall clocks minutes apart, each write built on the row its host
+holds and resolved through the real write path, versions synced in any order.
+Hand-picked clocks are easy to make impossible, and a property over impossible
+inputs either fails for no reason or passes for one.
+[`agent_entity_convergence_test.dart`](../../test/features/agents/sync/agent_entity_convergence_test.dart)
+is the template (ADR 0178). Three rules it learned the hard way:
+
+- **Each mutation mirrors a real writer, or calls it.** Most of its failures
+  were mutations no writer makes: check the writer's guards (which statuses it
+  acts from, which fields it clears) before calling a divergence a bug.
+- **Converging is not enough.** A merge that keeps one side's counter
+  converges and loses the other's increments; assert that nothing written is
+  lost as well.
+- **Content labels are random.** Names in write order make content order
+  follow causality and hide exactly the bugs a content tie-break can have.
+
 # Mutation testing
 
 **Line coverage says a line ran; it does not say any test would notice the line

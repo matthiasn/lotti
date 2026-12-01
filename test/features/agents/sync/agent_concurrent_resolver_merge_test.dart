@@ -854,7 +854,9 @@ void main() {
         );
         expect(ab.snoozedUntil, long.snoozedUntil);
         expect(ab.lastSnoozeDuration, NudgeBannerSnoozeDuration.eightHours);
-        expect(ab.dismissedForDayAt, DateTime.utc(2026, 8, 13, 11));
+        // The snooze in force clears the day dismissal, as the snooze writer
+        // does: one quiet state, not both (#5239).
+        expect(ab.dismissedForDayAt, isNull);
         expect(
           ab.staleAt,
           DateTime.utc(2026, 8, 16, 17),
@@ -1194,7 +1196,10 @@ void main() {
       expect(merged.impressionCount.value, 10);
       expect(merged.ratings.single.rating, 5);
       expect(merged.snoozeHistory, [snoozeEvent]);
-      expect(merged.snoozedUntil, DateTime.utc(2026, 8, 13, 13));
+      // Two quiet choices made concurrently: the one with the later
+      // deadline is in force — the day dismissal, until 22:00 — and clears
+      // the snooze, as the writers do (#5239).
+      expect(merged.snoozedUntil, isNull);
       expect(
         merged.lastSnoozeDuration,
         NudgeBannerSnoozeDuration.threeHours,

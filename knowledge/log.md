@@ -2,6 +2,13 @@
 
 ## 2026-12-01
 * **Update**: [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md)
+  — a realistic-history convergence property for agent entities (#5239) and
+  what it found: local writes stamped strictly after the row they replace,
+  nudge quiet state derived from Lamport-ordered events, activation-scoped
+  nudge fields from the merged activation, nudge and identity ties broken by
+  content rather than clocks; the nudge tie residual is gone.
+
+* **Update**: [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md)
   — change-set items merge by proposal (position written at, tool, summary),
   not by index: two wakes that appended at one position keep both, a moved
   item keeps its origin and effect key, appended proposals get keys of their

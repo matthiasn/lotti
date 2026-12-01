@@ -808,7 +808,12 @@ void main() {
           updatedAt: DateTime(2024, 3, 18),
         );
         final row = resolveLocalAgentWrite(persisted: persisted, write: write);
-        expect(row.effectiveUpdatedAt, DateTime(2024, 3, 20));
+        // Just past the row it replaces, never at it: a tie with its
+        // predecessor could lose a content tie-break (#5239).
+        expect(
+          row.effectiveUpdatedAt,
+          DateTime(2024, 3, 20).add(const Duration(microseconds: 1)),
+        );
         expect((row as AgentStateEntity).revision, 2);
       });
 
@@ -836,7 +841,10 @@ void main() {
         expect(row.revision, 9);
         expect(row.deletedAt, isNull);
         // It still sorts after the removal it replaces.
-        expect(row.updatedAt, DateTime(2024, 3, 20));
+        expect(
+          row.updatedAt,
+          DateTime(2024, 3, 20).add(const Duration(microseconds: 1)),
+        );
       });
 
       test('an edit built on a snapshot from before a removal is resolved '
