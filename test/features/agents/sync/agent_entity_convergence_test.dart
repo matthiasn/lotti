@@ -236,6 +236,71 @@ void main() {
       expect(row.impressionCount.value, 1);
     });
 
+    test('a relationship nudge restores both kinds of stripped event order, '
+        'and leaves an event the stored row never had as it is', () {
+      final base =
+          AgentDomainEntity.relationshipNudge(
+                id: 'rn-2',
+                agentId: 'agent-1',
+                status: NudgeStatus.active,
+                brief: const NudgeBrief(
+                  headline: 'Write to Ben?',
+                  tone: NudgeTone.nudge,
+                  animation: NudgeBannerAnimation.pulse,
+                ),
+                briefDigest: 'digest-2',
+                createdAt: t0,
+                updatedAt: t0,
+                vectorClock: const VectorClock({'A': 1}),
+              )
+              as RelationshipNudgeEntity;
+      final dismissed = dismissNudgeBannerForDayEntity(
+        nudge: NudgeEntityView.of(base)!,
+        now: at(1),
+        eventId: 'b-dismiss',
+      );
+      final stored =
+          _stamped(
+                snoozeNudgeBannerEntity(
+                  nudge: NudgeEntityView.of(dismissed)!,
+                  now: at(2),
+                  until: at(62),
+                  eventId: 'b-snooze',
+                ),
+                {'A': 1, 'B': 2},
+              )
+              as RelationshipNudgeEntity;
+      final legacy = stored.snoozeHistory.single.copyWith(
+        id: 'legacy',
+        order: null,
+      );
+      // An older client's successor: both events lost their order, and it
+      // carries a snooze of its own from before the order existed.
+      final rewritten = _stamped(
+        stored.copyWith(
+          snoozeHistory: [
+            for (final e in stored.snoozeHistory) e.copyWith(order: null),
+            legacy,
+          ],
+          dismissalHistory: [
+            for (final e in stored.dismissalHistory) e.copyWith(order: null),
+          ],
+          updatedAt: at(3),
+        ),
+        {'A': 1, 'B': 2, 'C': 1},
+      );
+
+      final row =
+          resolveAgentEntityVersions(local: stored, incoming: rewritten)
+              as RelationshipNudgeEntity;
+
+      expect(row.dismissalHistory.single.order, 1);
+      expect(
+        {for (final e in row.snoozeHistory) e.id: e.order},
+        {'b-snooze': 2, 'legacy': null},
+      );
+    });
+
     test('a tie on updatedAt between relationship nudges goes by the '
         "winner's own fields, not by what the merge joins", () {
       RelationshipNudgeEntity relationship(String reason, String host) =>
