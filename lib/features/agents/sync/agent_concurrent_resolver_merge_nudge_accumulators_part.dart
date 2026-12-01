@@ -120,8 +120,11 @@ NudgeAccumulatorView mergeNudgeAccumulators({
       : sameActivation
       ? _latestInstant(local.dismissedForDayAt, incoming.dismissedForDayAt)
       : newer.dismissedForDayAt;
-  NudgeSnooze? effectiveSnooze;
-  if (snoozedUntil != null) {
+  // The snooze in force, when one is; only a legacy history, with no
+  // ordered event, is matched by its deadline. Two snoozes can share a
+  // deadline, and the one in force need not be the last recorded.
+  var effectiveSnooze = inForce?.snooze;
+  if (inForce == null && snoozedUntil != null) {
     for (final event in mergedSnoozes) {
       if (event.snoozedUntil == snoozedUntil) effectiveSnooze = event;
     }

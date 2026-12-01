@@ -843,6 +843,45 @@ void main() {
     );
 
     test(
+      'takes the last snooze duration from the snooze in force, even when '
+      'another snooze ends at the same time and was recorded later',
+      () {
+        // The clock went back between the two: the later snooze (order 2)
+        // has the earlier timestamp. Both end at noon.
+        final first = snooze(
+          'first',
+          hour: 10,
+          durationHours: 2,
+        ).copyWith(order: 1);
+        final second = snooze(
+          'second',
+          hour: 9,
+          durationHours: 3,
+        ).copyWith(order: 2);
+        final withFirst = goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: first.snoozedUntil,
+          lastSnoozeDuration: first.duration,
+          snoozeHistory: [first],
+        );
+        final withBoth = goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: second.snoozedUntil,
+          lastSnoozeDuration: second.duration,
+          snoozeHistory: [first, second],
+        );
+
+        final merged = mergeGoalNudgeAccumulators(
+          winner: withFirst,
+          local: withFirst,
+          incoming: withBoth,
+        );
+
+        expect(merged.lastSnoozeDuration, second.duration);
+      },
+    );
+
+    test(
       "keeps an event's ordered copy over one an older client rewrote "
       'without its order, in either argument order',
       () {
