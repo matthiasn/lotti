@@ -817,6 +817,69 @@ void main() {
     });
 
     test(
+      'a history from before the order keeps the deadline the user set last, '
+      'not the longest one in it',
+      () {
+        // An eight-hour snooze shortened to one hour, both recorded before
+        // events carried an order: the row says one hour. Two concurrent
+        // bookkeeping writes on that row must not bring back eight.
+        final long = snooze('long', hour: 9, durationHours: 8);
+        final short = snooze('short', hour: 10, durationHours: 1);
+        GoalNudgeEntity copy() => goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: short.snoozedUntil,
+          lastSnoozeDuration: short.duration,
+          snoozeHistory: [long, short],
+        );
+
+        final merged = mergeGoalNudgeAccumulators(
+          winner: copy(),
+          local: copy(),
+          incoming: copy(),
+        );
+
+        expect(merged.snoozedUntil, short.snoozedUntil);
+      },
+    );
+
+    test(
+      "keeps an event's ordered copy over one an older client rewrote "
+      'without its order, in either argument order',
+      () {
+        final ordered = snooze(
+          'only',
+          hour: 9,
+          durationHours: 2,
+        ).copyWith(order: 1);
+        final unordered = ordered.copyWith(order: null);
+        final withOrder = goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: ordered.snoozedUntil,
+          snoozeHistory: [ordered],
+        );
+        final rewritten = goalNudge(
+          status: NudgeStatus.active,
+          snoozedUntil: ordered.snoozedUntil,
+          snoozeHistory: [unordered],
+        );
+
+        final ab = mergeGoalNudgeAccumulators(
+          winner: withOrder,
+          local: withOrder,
+          incoming: rewritten,
+        );
+        final ba = mergeGoalNudgeAccumulators(
+          winner: withOrder,
+          local: rewritten,
+          incoming: withOrder,
+        );
+
+        expect(ab.snoozeHistory, [ordered]);
+        expect(ba.snoozeHistory, [ordered]);
+      },
+    );
+
+    test(
       'unions snooze history and keeps the later effective quiet deadline',
       () {
         final short = snooze('short', hour: 10, durationHours: 1);
@@ -854,9 +917,9 @@ void main() {
         );
         expect(ab.snoozedUntil, long.snoozedUntil);
         expect(ab.lastSnoozeDuration, NudgeBannerSnoozeDuration.eightHours);
-        // The snooze in force clears the day dismissal, as the snooze writer
-        // does: one quiet state, not both (#5239).
-        expect(ab.dismissedForDayAt, isNull);
+        // Events without an order (recorded before it) do not compete: the
+        // fields keep their later values, as before (#5239).
+        expect(ab.dismissedForDayAt, DateTime.utc(2026, 8, 13, 11));
         expect(
           ab.staleAt,
           DateTime.utc(2026, 8, 16, 17),
@@ -1196,10 +1259,8 @@ void main() {
       expect(merged.impressionCount.value, 10);
       expect(merged.ratings.single.rating, 5);
       expect(merged.snoozeHistory, [snoozeEvent]);
-      // Two quiet choices made concurrently: the one with the later
-      // deadline is in force — the day dismissal, until 22:00 — and clears
-      // the snooze, as the writers do (#5239).
-      expect(merged.snoozedUntil, isNull);
+      // Events without an order keep the fields' later values (#5239).
+      expect(merged.snoozedUntil, DateTime.utc(2026, 8, 13, 13));
       expect(
         merged.lastSnoozeDuration,
         NudgeBannerSnoozeDuration.threeHours,

@@ -63,9 +63,16 @@ NudgeAccumulatorView mergeNudgeAccumulators({
         ...local.dismissalHistory,
         ...incoming.dismissalHistory,
       ]..sort(
-        (a, b) => _dayDismissalOrderKey(a).compareTo(
-          _dayDismissalOrderKey(b),
-        ),
+        (a, b) {
+          // Of two copies of one event, the one that kept its `order` first:
+          // an older client drops the field when it rewrites a nudge, and
+          // which copy the dedupe keeps must not depend on argument order.
+          final byId = a.id.compareTo(b.id);
+          if (byId != 0) return byId;
+          final byOrder = (b.order ?? -1).compareTo(a.order ?? -1);
+          if (byOrder != 0) return byOrder;
+          return _dayDismissalOrderKey(a).compareTo(_dayDismissalOrderKey(b));
+        },
       );
   final dismissalsById = <String, NudgeDayDismissal>{};
   for (final dismissal in dismissals) {
@@ -248,6 +255,10 @@ String _dayDismissalOrderKey(NudgeDayDismissal event) =>
 int _compareNudgeSnoozes(NudgeSnooze a, NudgeSnooze b) {
   final byId = a.id.compareTo(b.id);
   if (byId != 0) return byId;
+  // Of two copies of one event, the one that kept its `order` first: an
+  // older client drops the field when it rewrites a nudge.
+  final byOrder = (b.order ?? -1).compareTo(a.order ?? -1);
+  if (byOrder != 0) return byOrder;
   final byStart = a.snoozedAt.compareTo(b.snoozedAt);
   if (byStart != 0) return byStart;
   final byUntil = a.snoozedUntil.compareTo(b.snoozedUntil);
@@ -288,18 +299,23 @@ DateTime? _latestInstant(DateTime? a, DateTime? b) {
   return a.isAfter(b) ? a : b;
 }
 
-/// The quiet event in force among [snoozes] and [dismissals] of
+/// The quiet event in force among the ordered [snoozes] and [dismissals] of
 /// [activation]: of the highest [NudgeSnooze.order], the one with the later
 /// deadline (a snooze's return, a dismissal's end of day), then the greater
-/// id. `null` when the activation has none.
+/// id. `null` when the activation has no ordered event.
 ({NudgeSnooze? snooze, NudgeDayDismissal? dismissal})? _quietEventInForce(
   List<NudgeSnooze> snoozes,
   List<NudgeDayDismissal> dismissals, {
   required int activation,
 }) {
+  // Only events that carry an order compete. A history from before the
+  // order holds choices made one after another as well as concurrently,
+  // and read as concurrent it would bring back a deadline the user had
+  // already changed; without ordered events the caller keeps the fields
+  // as they were. A new event is ordered past every unordered one.
   final events = [
     for (final s in snoozes)
-      if (s.activation == activation)
+      if (s.activation == activation && s.order != null)
         (
           order: s.order ?? 0,
           until: s.snoozedUntil,
@@ -308,7 +324,7 @@ DateTime? _latestInstant(DateTime? a, DateTime? b) {
           dismissal: null,
         ),
     for (final d in dismissals)
-      if (d.activation == activation)
+      if (d.activation == activation && d.order != null)
         (
           order: d.order ?? 0,
           until: d.dismissedUntil,

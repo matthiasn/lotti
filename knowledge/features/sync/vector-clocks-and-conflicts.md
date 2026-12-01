@@ -949,7 +949,9 @@ requires one row everywhere and no lost increment, proposal or decision
   `NudgeDayDismissal` carries a Lamport `order` (`nextNudgeQuietOrder`): the
   events of the highest order are in force, among them the later deadline,
   and `snoozedUntil`, `dismissedForDayAt` and `lastSnoozeDuration` follow
-  from them.
+  from them. Events from before the order do not compete (a history of them
+  keeps the fields' later values), and the merge keeps an event's ordered
+  copy over one an older client rewrote.
 - **Activation-scoped fields follow the merged activation.** When a
   dismissal of an older activation outranks a rerun, the merged row's
   quiet state and `staleAt` are the newer activation's, not the winner's.

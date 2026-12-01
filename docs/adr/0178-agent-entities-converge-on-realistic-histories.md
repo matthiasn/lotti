@@ -41,7 +41,13 @@ not change.
    past the highest the writer saw). The events of the activation with the
    highest order are in force, and among those, chosen concurrently, the later
    deadline — the documented intent. `snoozedUntil`, `dismissedForDayAt` and
-   `lastSnoozeDuration` follow from them. Events without an order read as 0.
+   `lastSnoozeDuration` follow from them. Events recorded before the order
+   do not compete: a legacy history mixes choices made one after another with
+   concurrent ones, and read as concurrent it would bring back a deadline the
+   user had already shortened. Without an ordered event the fields keep their
+   later values, as before; a new event is ordered past every legacy one. When
+   an older client rewrote an event without its order, the merge keeps the
+   ordered copy.
 3. **Activation-scoped nudge fields follow the merged activation.** A dismissal
    of an older activation outranks a rerun, and the merge keeps the higher
    activation count; the quiet state and `staleAt` were taken from the winner,
@@ -68,7 +74,10 @@ not change.
   real writer makes (retiring a dismissed nudge, lowering `staleAt`,
   reactivating without clearing the snooze). A mutation in the test must
   mirror a real writer, or call it.
-- An older build drops `order` when it rewrites a nudge; its events read as 0.
+- An older build drops `order` when it rewrites a nudge; the merge keeps the
+  ordered copy where one exists. A history of only unordered events keeps the
+  old field rule, and with it the old residual (a snooze and a dismissal
+  clearing each other) until the next quiet event is written.
 - A local write's `updatedAt` can sit a microsecond after the row it replaces
   rather than at the writer's clock.
 - Two concurrent quiet choices on one activation now leave one quiet state,
