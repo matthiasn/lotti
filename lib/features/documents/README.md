@@ -30,10 +30,7 @@ already written stay stored and keep syncing.
   opens its page.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
   and Edit, then its title, which version is on show and who wrote it, and
-  its text. Where read aloud is on, a control in the header reads the
-  document aloud in the voice the task's summary is read in, with the
-  companion's small portrait beside it while she is on, and a stop control
-  in the bar while it reads. History lists the versions and opens one in the same sheet,
+  its text. History lists the versions and opens one in the same sheet,
   with Restore pinned under it; a restore over a version the document
   showed can be undone from its toast. While the version on show is the
   agent's, the page shows the agent's own summary of it when it left one,

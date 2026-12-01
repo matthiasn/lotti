@@ -1,5 +1,13 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-01
+* **Update**: [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md)
+  — change-set items merge by proposal (position written at, tool, summary),
+  not by index: two wakes that appended at one position keep both, a moved
+  item keeps its origin and effect key, appended proposals get keys of their
+  content, and decisions resolve the proposal the user saw
+  ([ADR 0177](../docs/adr/0177-change-set-items-merge-by-proposal-not-position.md)).
+
 ## 2026-11-30
 * **Update**: [Task documents](features/documents.md),
   [GitHub pull requests](features/github.md) and

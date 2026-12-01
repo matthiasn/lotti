@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
@@ -104,12 +105,14 @@ class AgentProposalLedger {
         .whereType<ChangeDecisionEntity>()
         .toList();
 
-    final decisionByKey = <String, ChangeDecisionEntity>{};
+    // Rows are newest-first, and stay so per position. A decision records
+    // the position its item was written at, which two items share after
+    // concurrent appends; the newest one that names the item stands, so an
+    // older retry/audit row must not reopen a later rejection or retraction
+    // in the prompt ledger (ADR 0177).
+    final decisionsByPosition = <String, List<ChangeDecisionEntity>>{};
     for (final d in decisions) {
-      // Rows are newest-first. Keep the newest decision for each item;
-      // older retry/audit rows must not reopen a later rejection or
-      // retraction in the prompt ledger.
-      decisionByKey.putIfAbsent('${d.changeSetId}:${d.itemIndex}', () => d);
+      (decisionsByPosition['${d.changeSetId}:${d.itemIndex}'] ??= []).add(d);
     }
 
     final open = <LedgerEntry>[];
@@ -124,7 +127,15 @@ class AgentProposalLedger {
           : null;
       for (var i = 0; i < set.items.length; i++) {
         final item = set.items[i];
-        final decision = decisionByKey['${set.id}:$i'];
+        final decision = decisionsByPosition['${set.id}:${item.originAt(i)}']
+            ?.firstWhereOrNull(
+              (d) => item.isDecidedBy(
+                i,
+                decisionIndex: d.itemIndex,
+                decidedTool: d.toolName,
+                decidedSummary: d.humanSummary,
+              ),
+            );
         final effectiveStatus = effectiveLedgerStatus(
           setIsActive: setIsActive,
           item: item,

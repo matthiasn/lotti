@@ -462,48 +462,7 @@ A device on an older build skips both variants as undeserializable.
   an outlined tag, "v2", then who wrote it and when, "Written by the agent
   · 2 h ago" — the one way a version is named on the page, in History and
   in the review), then the text rendered by `AgentMarkdownView`, with no
-  rule between the header and it. In the header stands the way to hear the
-  text
-  ([`TaskDocumentReadAloud`](../../lib/features/documents/ui/widgets/task_document_read_aloud.dart)):
-  the task summary's own read-aloud control, and — while the companion is
-  on — her bust before it, a `ControlSizes.avatarCompact` tile in a target
-  as large as the control's, mouthing the words while they play. The two
-  are one thing: at rest a tap on her starts the read as a tap on the
-  control does, and her tile wears the control's quiet surface; while the
-  voice is still being prepared she waits and the control cancels; once it
-  is heard her tile takes the agent's accent and an expand mark in its
-  corner, a tap on her stands her up full screen as on the summary card,
-  and the control is the way to stop. Where the header is at least
-  `kPageHeaderFoldWidth` wide at the text size in use it stands beside the
-  title, centred on the title's first line, with what the control does in
-  words between her and it — a quiet button, "Read document aloud", "Stop
-  reading" while reading, in a slot as wide as the longer so nothing moves
-  when a read starts — and the version line keeps the whole width under
-  them; narrower, the title keeps the whole width and it stands beside the
-  version line, without words — as the bar's actions
-  fold to icons there — or, past `TextScales.large`, on a row of its own
-  under it, in words again.
-  It reads the version on show — the title, then the text without the
-  heading that repeats it and without Markdown's markers, code blocks,
-  rules and table lines (`taskDocumentSpeechText`, on
-  `withoutDocumentMarkdown`) — under the document's own utterance
-  (`taskDocumentSpeechSourceId`), so the task summary's control never
-  animates for it, with the voice the task's summary speaks with (see
-  [text-to-speech](tts.md#which-voice-speaks)). It shows only where the
-  summary's control would — read aloud switched on and a voice to speak
-  with — and only once the document has text; otherwise it takes no room.
-  A read is one utterance, so a document longer than
-  `taskDocumentSpeechMaxLength` (6,000 characters, about six minutes) is
-  read up to its first part — cut at a paragraph, else a line, else a word
-  — and a toast says so once the voice is heard. A read can only be
-  started and stopped, and only from this page: while the document is read
-  the bar is led by a way to stop it (`TaskDocumentReadingStop`) in the
-  bar's neutral — a quiet "Stop reading" button on a wide bar, an icon
-  action on a compact one, set further apart from the document's actions
-  than they are from each other — over a scrolled text and over a review
-  alike, and the read ends when the page
-  is left, the document is deleted, its editor opens, or another version
-  takes the place of the one on show.
+  rule between the header and it.
   Header and text share `kProseMeasureWidth`. A leading `# heading` that only
   repeats the title is not shown a second time (`withoutRepeatedTitle` in
   [`markdown_title.dart`](../../lib/widgets/markdown/markdown_title.dart));

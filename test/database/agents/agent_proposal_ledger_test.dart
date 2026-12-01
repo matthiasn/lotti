@@ -61,8 +61,12 @@ void main() {
     ChangeDecisionVerdict verdict = ChangeDecisionVerdict.confirmed,
     int clock = 100,
     DateTime? createdAt,
+    String? humanSummary,
+    String toolName = 'update_task_estimate',
   }) async {
     final entity = makeTestChangeDecision(
+      humanSummary: humanSummary,
+      toolName: toolName,
       id: id,
       agentId: agentId,
       changeSetId: changeSetId,
@@ -112,6 +116,7 @@ void main() {
         agentId: 'agent',
         taskId: 'person',
         changeSetId: 'handled',
+        toolName: 'create_and_link_task',
       );
       final result = await ledger.getProposalLedger('agent', taskId: 'person');
       expect(result.open.single.runKey, 'open-run');
@@ -165,6 +170,98 @@ void main() {
       ChangeDecisionVerdict.rejected,
       reason: 'the later rejection must not be overridden by the older confirm',
     );
+  });
+
+  test(
+    'a decision stays with the proposal it decided after a merge moved '
+    'it, and does not close the proposal now at its old index (ADR 0177)',
+    () async {
+      // Two wakes appended at position 1: a stayed, z moved to 2 and records
+      // that it was written at 1. The user had rejected z there.
+      await insertChangeSet(
+        id: 'cs-1',
+        agentId: 'agent-1',
+        taskId: 'task-1',
+        items: const [
+          ChangeItem(
+            toolName: 'add_checklist_item',
+            args: {},
+            humanSummary: 'Add x',
+          ),
+          ChangeItem(
+            toolName: 'add_checklist_item',
+            args: {},
+            humanSummary: 'Add a',
+          ),
+          ChangeItem(
+            toolName: 'add_checklist_item',
+            args: {},
+            humanSummary: 'Add z',
+            status: ChangeItemStatus.rejected,
+            origin: 1,
+          ),
+        ],
+      );
+      await insertDecision(
+        id: 'cd-z',
+        agentId: 'agent-1',
+        taskId: 'task-1',
+        changeSetId: 'cs-1',
+        itemIndex: 1,
+        verdict: ChangeDecisionVerdict.rejected,
+        humanSummary: 'Add z',
+        toolName: 'add_checklist_item',
+      );
+
+      final result = await ledger.getProposalLedger(
+        'agent-1',
+        taskId: 'task-1',
+      );
+
+      expect(
+        result.open.map((e) => e.humanSummary),
+        containsAll(['Add x', 'Add a']),
+      );
+      expect(result.resolved.single.humanSummary, 'Add z');
+      expect(result.resolved.single.verdict, ChangeDecisionVerdict.rejected);
+    },
+  );
+
+  test('two proposals written at one position with one summary but different '
+      'tools keep their own decisions (ADR 0177)', () async {
+    await insertChangeSet(
+      id: 'cs-1',
+      agentId: 'agent-1',
+      taskId: 'task-1',
+      items: const [
+        ChangeItem(
+          toolName: 'add_checklist_item',
+          args: {},
+          humanSummary: 'Tidy up',
+        ),
+        ChangeItem(
+          toolName: 'set_task_title',
+          args: {},
+          humanSummary: 'Tidy up',
+          status: ChangeItemStatus.rejected,
+          origin: 0,
+        ),
+      ],
+    );
+    await insertDecision(
+      id: 'cd-title',
+      agentId: 'agent-1',
+      taskId: 'task-1',
+      changeSetId: 'cs-1',
+      verdict: ChangeDecisionVerdict.rejected,
+      humanSummary: 'Tidy up',
+      toolName: 'set_task_title',
+    );
+
+    final result = await ledger.getProposalLedger('agent-1', taskId: 'task-1');
+
+    expect(result.open.single.toolName, 'add_checklist_item');
+    expect(result.resolved.single.toolName, 'set_task_title');
   });
 
   test('empty ledger when the agent has no change sets', () async {

@@ -1606,45 +1606,48 @@ void main() {
     });
 
     test(
-      'falls back to the whole-row winner when the versions do not align',
+      'two different proposals at one position are both kept, in one order '
+      'on every device, and the moved one keeps its effect (ADR 0177)',
       () {
-        // Different proposals at one index, or a tombstone: nothing to merge
-        // item by item.
         final onA = changeSet([estimate], {'a': 2});
-        final misaligned = changeSet([title], {'a': 1, 'b': 1});
-        final deleted = changeSet(
-          [estimate],
-          {'a': 1, 'b': 1},
-          deletedAt: DateTime(2026, 9, 4),
-        );
+        final onB = changeSet([title], {'a': 1, 'b': 1});
 
-        // A wins the canonical order of the misaligned pair: keep local, or
-        // apply A as incoming.
-        expect(
-          resolveIncomingChangeSet(local: onA, incoming: misaligned),
-          isNull,
-        );
-        expect(
-          resolveIncomingChangeSet(local: misaligned, incoming: onA),
-          same(onA),
-        );
-        // A removal is ordered by the instant it was made, which is after
-        // the set was created: it wins over the concurrent live version on
-        // every replica, whichever holds which (ADR 0081, addendum).
-        expect(
-          resolveIncomingChangeSet(local: onA, incoming: deleted),
-          same(deleted),
-        );
-        expect(
-          resolveIncomingChangeSet(local: deleted, incoming: onA),
-          isNull,
-        );
-        expect(
-          mergeConcurrentChangeSets(local: onA, incoming: deleted),
-          isNull,
-        );
+        final atA = resolveIncomingChangeSet(local: onA, incoming: onB)!;
+        final atB = resolveIncomingChangeSet(local: onB, incoming: onA)!;
+
+        expect(atA, atB);
+        // Ordered by position, then tool: set_task_title before
+        // update_task_estimate, which moves to 1.
+        expect(atA.items.map((i) => i.toolName), [
+          'set_task_title',
+          'update_task_estimate',
+        ]);
+        expect(atA.items[0].origin, isNull);
+        expect(atA.items[1].origin, 0);
+        // Its effect is still the one of the position it was written at.
+        expect(atA.items[1].effectKeyIn(atA.id, 1), '${atA.id}:0');
+        expect(atA.vectorClock, const VectorClock({'a': 2, 'b': 1}));
       },
     );
+
+    test('falls back to the whole-row winner only against a tombstone', () {
+      final onA = changeSet([estimate], {'a': 2});
+      final deleted = changeSet(
+        [estimate],
+        {'a': 1, 'b': 1},
+        deletedAt: DateTime(2026, 9, 4),
+      );
+
+      // A removal is ordered by the instant it was made, which is after
+      // the set was created: it wins over the concurrent live version on
+      // every replica, whichever holds which (ADR 0081, addendum).
+      expect(
+        resolveIncomingChangeSet(local: onA, incoming: deleted),
+        same(deleted),
+      );
+      expect(resolveIncomingChangeSet(local: deleted, incoming: onA), isNull);
+      expect(mergeConcurrentChangeSets(local: onA, incoming: deleted), isNull);
+    });
 
     glados.Glados2(
       glados.any.list(glados.any.intInRange(0, 6)),
@@ -1700,5 +1703,183 @@ void main() {
       },
       tags: 'glados',
     );
+
+    group('two wakes that ran apart append at one position (ADR 0177)', () {
+      ChangeItem proposal(String name) => ChangeItem(
+        toolName: 'add_checklist_item',
+        args: {'title': name},
+        humanSummary: 'Add $name',
+      );
+
+      /// [set] with [item] appended as a wake appends it: under a key of its
+      /// position and content.
+      ChangeSetEntity append(ChangeSetEntity set, ChangeItem item) =>
+          set.copyWith(
+            items: [...set.items, item.appendedAt(set.id, set.items.length)],
+          );
+
+      AgentDomainEntity fold(List<ChangeSetEntity> order) => order
+          .skip(1)
+          .fold<AgentDomainEntity>(
+            order.first,
+            (stored, v) =>
+                resolveAgentEntityVersions(local: stored, incoming: v),
+          );
+
+      test(
+        "a confirmation and both devices' proposals survive, in either "
+        'order',
+        () {
+          // A's wake appended p. B confirmed the estimate, then B's wake
+          // appended q. At index 1 the two disagreed, and the whole-row
+          // winner by clock took A's row on every device: the estimate read
+          // pending again, though B had applied it, and q was gone.
+          final base = changeSet([estimate], {'x': 1});
+          final onA = append(base, proposal('p')).copyWith(
+            vectorClock: const VectorClock({'x': 1, 'a': 1}),
+          );
+          final onB = append(
+            base.copyWith(
+              items: [estimate.withStatus(ChangeItemStatus.confirmed)],
+            ),
+            proposal('q'),
+          ).copyWith(vectorClock: const VectorClock({'x': 1, 'b': 1}));
+
+          final atA = fold([onA, onB]) as ChangeSetEntity;
+          final atB = fold([onB, onA]) as ChangeSetEntity;
+
+          expect(atA, atB);
+          expect(atA.items.map((i) => (i.humanSummary, i.status)), [
+            ('Set estimate', ChangeItemStatus.confirmed),
+            ('Add p', ChangeItemStatus.pending),
+            ('Add q', ChangeItemStatus.pending),
+          ]);
+          // p and q confirm under different effects, where the position
+          // alone gave both the same one.
+          expect(
+            atA.items[1].effectKeyIn(atA.id, 1),
+            isNot(atA.items[2].effectKeyIn(atA.id, 2)),
+          );
+        },
+      );
+
+      test('two proposals with one tool and summary that edit different '
+          'entities are both kept, under their own keys', () {
+        // Same tool, same summary, different time entries: the identity and
+        // the key come from the content, not from tool and summary alone.
+        ChangeItem entry(String id) => ChangeItem(
+          toolName: 'update_time_entry',
+          args: {'entryId': id, 'minutes': 30},
+          humanSummary: 'Set time entry to 30 min',
+        );
+        final base = changeSet([estimate], {'x': 1});
+        final onA = append(
+          base,
+          entry('e1'),
+        ).copyWith(vectorClock: const VectorClock({'x': 1, 'a': 1}));
+        final onB = append(
+          base,
+          entry('e2'),
+        ).copyWith(vectorClock: const VectorClock({'x': 1, 'b': 1}));
+
+        final merged = fold([onA, onB]) as ChangeSetEntity;
+
+        expect(fold([onB, onA]), merged);
+        expect(
+          merged.items.skip(1).map((i) => i.args['entryId']),
+          unorderedEquals(['e1', 'e2']),
+        );
+        expect(
+          merged.items[1].effectKeyIn(merged.id, 1),
+          isNot(merged.items[2].effectKeyIn(merged.id, 2)),
+        );
+      });
+
+      test('three devices reach one row whatever order the versions arrive '
+          'in', () {
+        final base = changeSet([estimate], {'x': 1});
+        final a = append(
+          base,
+          proposal('p'),
+        ).copyWith(vectorClock: const VectorClock({'x': 1, 'a': 1}));
+        final b = base.copyWith(
+          items: [estimate.withStatus(ChangeItemStatus.confirmed)],
+          vectorClock: const VectorClock({'x': 1, 'b': 1}),
+        );
+        final c = append(
+          base,
+          proposal('q'),
+        ).copyWith(vectorClock: const VectorClock({'x': 1, 'c': 1}));
+
+        final rows = {
+          for (final order in [
+            [a, b, c],
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+          ])
+            fold(order),
+        };
+
+        expect(rows, hasLength(1));
+        final row = rows.single as ChangeSetEntity;
+        expect(row.items.first.status, ChangeItemStatus.confirmed);
+        expect(row.items, hasLength(3));
+      });
+
+      glados.Glados3(
+        glados.any.list(glados.any.intInRange(0, 9)),
+        glados.any.list(glados.any.intInRange(0, 9)),
+        glados.any.list(glados.any.intInRange(0, 9)),
+        glados.ExploreConfig(numRuns: 150),
+      ).test(
+        'concurrent appends and decisions on three devices converge in any '
+        'order of arrival',
+        (opsA, opsB, opsC) {
+          // From one base, each device decides items or appends proposals;
+          // an op below 3 decides item op % length, otherwise it appends a
+          // proposal named by the op.
+          final base = changeSet([estimate, title], {'x': 1});
+          const statuses = [
+            ChangeItemStatus.confirmed,
+            ChangeItemStatus.rejected,
+            ChangeItemStatus.deferred,
+          ];
+          ChangeSetEntity run(List<int> ops, String host) {
+            var set = base;
+            for (final (step, op) in ops.take(4).indexed) {
+              if (op < 3) {
+                final index = (op + step) % set.items.length;
+                final items = [...set.items];
+                items[index] = items[index].withStatus(statuses[op]);
+                set = set.copyWith(items: items);
+              } else {
+                set = append(set, proposal('$host$op'));
+              }
+            }
+            return set.copyWith(
+              vectorClock: VectorClock({'x': 1, host: 1 + ops.length}),
+            );
+          }
+
+          final a = run(opsA, 'a');
+          final b = run(opsB, 'b');
+          final c = run(opsC, 'c');
+          final reference = fold([a, b, c]);
+          for (final order in [
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+          ]) {
+            expect(fold(order), reference);
+          }
+        },
+        tags: 'glados',
+      );
+    });
   });
 }

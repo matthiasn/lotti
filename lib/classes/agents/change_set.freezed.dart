@@ -35,11 +35,30 @@ mixin _$ChangeItem {
 /// by status alone rather than as revision 0, which would lose a
 /// decision an older build made to any newer-build change.
  int? get revision;/// The identity of this proposal's effect, when it differs from its
-/// position — see [ChangeItemEffect.effectKeyIn]. Set only on a copy a
-/// wake consolidates into a newer set, to its original's key, so that
+/// position — see [ChangeItemEffect.effectKeyIn]. Set on a copy a wake
+/// consolidates into a newer set, to its original's key, so that
 /// confirming the copy on one device and the original on another
-/// creates one entity, not two.
- String? get effectKey;/// The task fields this proposal was made against, keyed as in
+/// creates one entity, not two; on an item a wake appends to a set that
+/// already exists, to a key of its position and [proposalId]
+/// ([ChangeItemAppend.appendedAt]), so that two devices appending
+/// different items at one position do not share a key; and on an item a
+/// merge moved, to the key of the position it was written at ([origin]).
+ String? get effectKey;/// A digest of the proposal as a wake appended it to a set that already
+/// exists — its tool, summary and arguments then — and never changed
+/// after, though a placeholder resolution rewrites the arguments. Part of
+/// the item's identity ([ChangeItemIdentity.identityKey]): two devices
+/// can append proposals with one tool and summary at one position that
+/// edit different entities, and the merge keeps both. The same proposal
+/// appended on two devices has one digest, and stays one item. `null` on
+/// an item written with its set, which no other write shares a position
+/// with (ADR 0177).
+ String? get proposalId;/// The index this item was first written at, while it no longer sits
+/// there. Two devices that append different items at one position both
+/// keep theirs: the merge orders items by this position and then by
+/// [ChangeItemIdentity.identityKey], so one of the two, and every item
+/// after it, moves (`mergeConcurrentChangeSets`, ADR 0177). `null` while
+/// the item is where it was written.
+ int? get origin;/// The task fields this proposal was made against, keyed as in
 /// `TaskMetadataSnapshot` (`title`, `status`, `priority`,
 /// `estimateMinutes`, `dueDate`, `languageCode`). Confirming applies the
 /// change only while the task still holds these values, so a late second
@@ -69,16 +88,16 @@ $ChangeItemCopyWith<ChangeItem> get copyWith => _$ChangeItemCopyWithImpl<ChangeI
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeItem&&(identical(other.toolName, toolName) || other.toolName == toolName)&&const DeepCollectionEquality().equals(other.args, args)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&(identical(other.status, status) || other.status == status)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.effectKey, effectKey) || other.effectKey == effectKey)&&const DeepCollectionEquality().equals(other.base, base)&&const DeepCollectionEquality().equals(other.targetBase, targetBase));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeItem&&(identical(other.toolName, toolName) || other.toolName == toolName)&&const DeepCollectionEquality().equals(other.args, args)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&(identical(other.status, status) || other.status == status)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.effectKey, effectKey) || other.effectKey == effectKey)&&(identical(other.proposalId, proposalId) || other.proposalId == proposalId)&&(identical(other.origin, origin) || other.origin == origin)&&const DeepCollectionEquality().equals(other.base, base)&&const DeepCollectionEquality().equals(other.targetBase, targetBase));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,toolName,const DeepCollectionEquality().hash(args),humanSummary,status,groupId,revision,effectKey,const DeepCollectionEquality().hash(base),const DeepCollectionEquality().hash(targetBase));
+int get hashCode => Object.hash(runtimeType,toolName,const DeepCollectionEquality().hash(args),humanSummary,status,groupId,revision,effectKey,proposalId,origin,const DeepCollectionEquality().hash(base),const DeepCollectionEquality().hash(targetBase));
 
 @override
 String toString() {
-  return 'ChangeItem(toolName: $toolName, args: $args, humanSummary: $humanSummary, status: $status, groupId: $groupId, revision: $revision, effectKey: $effectKey, base: $base, targetBase: $targetBase)';
+  return 'ChangeItem(toolName: $toolName, args: $args, humanSummary: $humanSummary, status: $status, groupId: $groupId, revision: $revision, effectKey: $effectKey, proposalId: $proposalId, origin: $origin, base: $base, targetBase: $targetBase)';
 }
 
 
@@ -89,7 +108,7 @@ abstract mixin class $ChangeItemCopyWith<$Res>  {
   factory $ChangeItemCopyWith(ChangeItem value, $Res Function(ChangeItem) _then) = _$ChangeItemCopyWithImpl;
 @useResult
 $Res call({
- String toolName, Map<String, dynamic> args, String humanSummary, ChangeItemStatus status, String? groupId, int? revision, String? effectKey, Map<String, dynamic>? base, Map<String, dynamic>? targetBase
+ String toolName, Map<String, dynamic> args, String humanSummary, ChangeItemStatus status, String? groupId, int? revision, String? effectKey, String? proposalId, int? origin, Map<String, dynamic>? base, Map<String, dynamic>? targetBase
 });
 
 
@@ -106,7 +125,7 @@ class _$ChangeItemCopyWithImpl<$Res>
 
 /// Create a copy of ChangeItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? toolName = null,Object? args = null,Object? humanSummary = null,Object? status = null,Object? groupId = freezed,Object? revision = freezed,Object? effectKey = freezed,Object? base = freezed,Object? targetBase = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? toolName = null,Object? args = null,Object? humanSummary = null,Object? status = null,Object? groupId = freezed,Object? revision = freezed,Object? effectKey = freezed,Object? proposalId = freezed,Object? origin = freezed,Object? base = freezed,Object? targetBase = freezed,}) {
   return _then(_self.copyWith(
 toolName: null == toolName ? _self.toolName : toolName // ignore: cast_nullable_to_non_nullable
 as String,args: null == args ? _self.args : args // ignore: cast_nullable_to_non_nullable
@@ -115,7 +134,9 @@ as String,status: null == status ? _self.status : status // ignore: cast_nullabl
 as ChangeItemStatus,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String?,revision: freezed == revision ? _self.revision : revision // ignore: cast_nullable_to_non_nullable
 as int?,effectKey: freezed == effectKey ? _self.effectKey : effectKey // ignore: cast_nullable_to_non_nullable
-as String?,base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
+as String?,proposalId: freezed == proposalId ? _self.proposalId : proposalId // ignore: cast_nullable_to_non_nullable
+as String?,origin: freezed == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
+as int?,base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,targetBase: freezed == targetBase ? _self.targetBase : targetBase // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,
   ));
@@ -202,10 +223,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String toolName,  Map<String, dynamic> args,  String humanSummary,  ChangeItemStatus status,  String? groupId,  int? revision,  String? effectKey,  Map<String, dynamic>? base,  Map<String, dynamic>? targetBase)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String toolName,  Map<String, dynamic> args,  String humanSummary,  ChangeItemStatus status,  String? groupId,  int? revision,  String? effectKey,  String? proposalId,  int? origin,  Map<String, dynamic>? base,  Map<String, dynamic>? targetBase)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChangeItem() when $default != null:
-return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.groupId,_that.revision,_that.effectKey,_that.base,_that.targetBase);case _:
+return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.groupId,_that.revision,_that.effectKey,_that.proposalId,_that.origin,_that.base,_that.targetBase);case _:
   return orElse();
 
 }
@@ -223,10 +244,10 @@ return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String toolName,  Map<String, dynamic> args,  String humanSummary,  ChangeItemStatus status,  String? groupId,  int? revision,  String? effectKey,  Map<String, dynamic>? base,  Map<String, dynamic>? targetBase)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String toolName,  Map<String, dynamic> args,  String humanSummary,  ChangeItemStatus status,  String? groupId,  int? revision,  String? effectKey,  String? proposalId,  int? origin,  Map<String, dynamic>? base,  Map<String, dynamic>? targetBase)  $default,) {final _that = this;
 switch (_that) {
 case _ChangeItem():
-return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.groupId,_that.revision,_that.effectKey,_that.base,_that.targetBase);case _:
+return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.groupId,_that.revision,_that.effectKey,_that.proposalId,_that.origin,_that.base,_that.targetBase);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -243,10 +264,10 @@ return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String toolName,  Map<String, dynamic> args,  String humanSummary,  ChangeItemStatus status,  String? groupId,  int? revision,  String? effectKey,  Map<String, dynamic>? base,  Map<String, dynamic>? targetBase)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String toolName,  Map<String, dynamic> args,  String humanSummary,  ChangeItemStatus status,  String? groupId,  int? revision,  String? effectKey,  String? proposalId,  int? origin,  Map<String, dynamic>? base,  Map<String, dynamic>? targetBase)?  $default,) {final _that = this;
 switch (_that) {
 case _ChangeItem() when $default != null:
-return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.groupId,_that.revision,_that.effectKey,_that.base,_that.targetBase);case _:
+return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.groupId,_that.revision,_that.effectKey,_that.proposalId,_that.origin,_that.base,_that.targetBase);case _:
   return null;
 
 }
@@ -258,7 +279,7 @@ return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.
 @JsonSerializable()
 
 class _ChangeItem implements ChangeItem {
-  const _ChangeItem({required this.toolName, required final  Map<String, dynamic> args, required this.humanSummary, this.status = ChangeItemStatus.pending, this.groupId, this.revision, this.effectKey, final  Map<String, dynamic>? base, final  Map<String, dynamic>? targetBase}): _args = args,_base = base,_targetBase = targetBase;
+  const _ChangeItem({required this.toolName, required final  Map<String, dynamic> args, required this.humanSummary, this.status = ChangeItemStatus.pending, this.groupId, this.revision, this.effectKey, this.proposalId, this.origin, final  Map<String, dynamic>? base, final  Map<String, dynamic>? targetBase}): _args = args,_base = base,_targetBase = targetBase;
   factory _ChangeItem.fromJson(Map<String, dynamic> json) => _$ChangeItemFromJson(json);
 
 /// The tool name for this mutation (e.g., `add_checklist_item`).
@@ -294,11 +315,32 @@ class _ChangeItem implements ChangeItem {
 /// decision an older build made to any newer-build change.
 @override final  int? revision;
 /// The identity of this proposal's effect, when it differs from its
-/// position — see [ChangeItemEffect.effectKeyIn]. Set only on a copy a
-/// wake consolidates into a newer set, to its original's key, so that
+/// position — see [ChangeItemEffect.effectKeyIn]. Set on a copy a wake
+/// consolidates into a newer set, to its original's key, so that
 /// confirming the copy on one device and the original on another
-/// creates one entity, not two.
+/// creates one entity, not two; on an item a wake appends to a set that
+/// already exists, to a key of its position and [proposalId]
+/// ([ChangeItemAppend.appendedAt]), so that two devices appending
+/// different items at one position do not share a key; and on an item a
+/// merge moved, to the key of the position it was written at ([origin]).
 @override final  String? effectKey;
+/// A digest of the proposal as a wake appended it to a set that already
+/// exists — its tool, summary and arguments then — and never changed
+/// after, though a placeholder resolution rewrites the arguments. Part of
+/// the item's identity ([ChangeItemIdentity.identityKey]): two devices
+/// can append proposals with one tool and summary at one position that
+/// edit different entities, and the merge keeps both. The same proposal
+/// appended on two devices has one digest, and stays one item. `null` on
+/// an item written with its set, which no other write shares a position
+/// with (ADR 0177).
+@override final  String? proposalId;
+/// The index this item was first written at, while it no longer sits
+/// there. Two devices that append different items at one position both
+/// keep theirs: the merge orders items by this position and then by
+/// [ChangeItemIdentity.identityKey], so one of the two, and every item
+/// after it, moves (`mergeConcurrentChangeSets`, ADR 0177). `null` while
+/// the item is where it was written.
+@override final  int? origin;
 /// The task fields this proposal was made against, keyed as in
 /// `TaskMetadataSnapshot` (`title`, `status`, `priority`,
 /// `estimateMinutes`, `dueDate`, `languageCode`). Confirming applies the
@@ -365,16 +407,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangeItem&&(identical(other.toolName, toolName) || other.toolName == toolName)&&const DeepCollectionEquality().equals(other._args, _args)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&(identical(other.status, status) || other.status == status)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.effectKey, effectKey) || other.effectKey == effectKey)&&const DeepCollectionEquality().equals(other._base, _base)&&const DeepCollectionEquality().equals(other._targetBase, _targetBase));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangeItem&&(identical(other.toolName, toolName) || other.toolName == toolName)&&const DeepCollectionEquality().equals(other._args, _args)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&(identical(other.status, status) || other.status == status)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.effectKey, effectKey) || other.effectKey == effectKey)&&(identical(other.proposalId, proposalId) || other.proposalId == proposalId)&&(identical(other.origin, origin) || other.origin == origin)&&const DeepCollectionEquality().equals(other._base, _base)&&const DeepCollectionEquality().equals(other._targetBase, _targetBase));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,toolName,const DeepCollectionEquality().hash(_args),humanSummary,status,groupId,revision,effectKey,const DeepCollectionEquality().hash(_base),const DeepCollectionEquality().hash(_targetBase));
+int get hashCode => Object.hash(runtimeType,toolName,const DeepCollectionEquality().hash(_args),humanSummary,status,groupId,revision,effectKey,proposalId,origin,const DeepCollectionEquality().hash(_base),const DeepCollectionEquality().hash(_targetBase));
 
 @override
 String toString() {
-  return 'ChangeItem(toolName: $toolName, args: $args, humanSummary: $humanSummary, status: $status, groupId: $groupId, revision: $revision, effectKey: $effectKey, base: $base, targetBase: $targetBase)';
+  return 'ChangeItem(toolName: $toolName, args: $args, humanSummary: $humanSummary, status: $status, groupId: $groupId, revision: $revision, effectKey: $effectKey, proposalId: $proposalId, origin: $origin, base: $base, targetBase: $targetBase)';
 }
 
 
@@ -385,7 +427,7 @@ abstract mixin class _$ChangeItemCopyWith<$Res> implements $ChangeItemCopyWith<$
   factory _$ChangeItemCopyWith(_ChangeItem value, $Res Function(_ChangeItem) _then) = __$ChangeItemCopyWithImpl;
 @override @useResult
 $Res call({
- String toolName, Map<String, dynamic> args, String humanSummary, ChangeItemStatus status, String? groupId, int? revision, String? effectKey, Map<String, dynamic>? base, Map<String, dynamic>? targetBase
+ String toolName, Map<String, dynamic> args, String humanSummary, ChangeItemStatus status, String? groupId, int? revision, String? effectKey, String? proposalId, int? origin, Map<String, dynamic>? base, Map<String, dynamic>? targetBase
 });
 
 
@@ -402,7 +444,7 @@ class __$ChangeItemCopyWithImpl<$Res>
 
 /// Create a copy of ChangeItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? toolName = null,Object? args = null,Object? humanSummary = null,Object? status = null,Object? groupId = freezed,Object? revision = freezed,Object? effectKey = freezed,Object? base = freezed,Object? targetBase = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? toolName = null,Object? args = null,Object? humanSummary = null,Object? status = null,Object? groupId = freezed,Object? revision = freezed,Object? effectKey = freezed,Object? proposalId = freezed,Object? origin = freezed,Object? base = freezed,Object? targetBase = freezed,}) {
   return _then(_ChangeItem(
 toolName: null == toolName ? _self.toolName : toolName // ignore: cast_nullable_to_non_nullable
 as String,args: null == args ? _self._args : args // ignore: cast_nullable_to_non_nullable
@@ -411,7 +453,9 @@ as String,status: null == status ? _self.status : status // ignore: cast_nullabl
 as ChangeItemStatus,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String?,revision: freezed == revision ? _self.revision : revision // ignore: cast_nullable_to_non_nullable
 as int?,effectKey: freezed == effectKey ? _self.effectKey : effectKey // ignore: cast_nullable_to_non_nullable
-as String?,base: freezed == base ? _self._base : base // ignore: cast_nullable_to_non_nullable
+as String?,proposalId: freezed == proposalId ? _self.proposalId : proposalId // ignore: cast_nullable_to_non_nullable
+as String?,origin: freezed == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
+as int?,base: freezed == base ? _self._base : base // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,targetBase: freezed == targetBase ? _self._targetBase : targetBase // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,
   ));

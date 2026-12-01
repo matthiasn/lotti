@@ -29,6 +29,11 @@ String concurrentContentKey(
   return jsonEncode(_sorted(json));
 }
 
+/// [value] as JSON with every map's keys sorted: the same text on every
+/// device and app version for the same value.
+String sortedJsonEncode(Object? value) =>
+    jsonEncode(_sorted(jsonDecode(jsonEncode(value))));
+
 /// [value] with every map's keys sorted, so two app versions that write
 /// fields in another order still produce the same key.
 Object? _sorted(Object? value) => switch (value) {

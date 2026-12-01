@@ -18208,16 +18208,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get taskDocumentsNoText => 'Nog geen tekst';
 
   @override
-  String get taskDocumentsReadAloud => 'Document voorlezen';
-
-  @override
-  String get taskDocumentsReadAloudFirstPart =>
-      'Dit document is lang. Het eerste deel wordt voorgelezen.';
-
-  @override
-  String get taskDocumentsStopReading => 'Stoppen met voorlezen';
-
-  @override
   String get taskDocumentsRestored => 'Versie hersteld';
 
   @override

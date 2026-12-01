@@ -571,8 +571,18 @@ class ChangeSetBuilder {
         }
       }
 
+      // A new proposal appended to a set that exists takes an identity and a
+      // key of its own content: another device's wake may append a different
+      // one at the same position, and the position alone would give both one
+      // (ADR 0177). A copy keeps its original's key.
+      final appendAt = survivor.items.length + otherItems.length;
       final merged = survivor.copyWith(
-        items: [...survivor.items, ...otherItems, ...deduped],
+        items: [
+          ...survivor.items,
+          ...otherItems,
+          for (final (offset, item) in deduped.indexed)
+            item.appendedAt(survivor.id, appendAt + offset),
+        ],
       );
       await syncService.upsertEntity(merged);
 
@@ -780,7 +790,7 @@ class ChangeSetBuilder {
                 id: _uuid.v4(),
                 agentId: agentId,
                 changeSetId: match.changeSet.id,
-                itemIndex: match.itemIndex,
+                itemIndex: match.item.originAt(match.itemIndex),
                 toolName: match.item.toolName,
                 verdict: ChangeDecisionVerdict.retracted,
                 actor: DecisionActor.agent,

@@ -1,6 +1,9 @@
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/retired_tool_calls.dart';
+import 'package:lotti/classes/concurrent_content_key.dart';
 
 part 'change_set.freezed.dart';
 part 'change_set.g.dart';
@@ -47,11 +50,34 @@ abstract class ChangeItem with _$ChangeItem {
     int? revision,
 
     /// The identity of this proposal's effect, when it differs from its
-    /// position — see [ChangeItemEffect.effectKeyIn]. Set only on a copy a
-    /// wake consolidates into a newer set, to its original's key, so that
+    /// position — see [ChangeItemEffect.effectKeyIn]. Set on a copy a wake
+    /// consolidates into a newer set, to its original's key, so that
     /// confirming the copy on one device and the original on another
-    /// creates one entity, not two.
+    /// creates one entity, not two; on an item a wake appends to a set that
+    /// already exists, to a key of its position and [proposalId]
+    /// ([ChangeItemAppend.appendedAt]), so that two devices appending
+    /// different items at one position do not share a key; and on an item a
+    /// merge moved, to the key of the position it was written at ([origin]).
     String? effectKey,
+
+    /// A digest of the proposal as a wake appended it to a set that already
+    /// exists — its tool, summary and arguments then — and never changed
+    /// after, though a placeholder resolution rewrites the arguments. Part of
+    /// the item's identity ([ChangeItemIdentity.identityKey]): two devices
+    /// can append proposals with one tool and summary at one position that
+    /// edit different entities, and the merge keeps both. The same proposal
+    /// appended on two devices has one digest, and stays one item. `null` on
+    /// an item written with its set, which no other write shares a position
+    /// with (ADR 0177).
+    String? proposalId,
+
+    /// The index this item was first written at, while it no longer sits
+    /// there. Two devices that append different items at one position both
+    /// keep theirs: the merge orders items by this position and then by
+    /// [ChangeItemIdentity.identityKey], so one of the two, and every item
+    /// after it, moves (`mergeConcurrentChangeSets`, ADR 0177). `null` while
+    /// the item is where it was written.
+    int? origin,
 
     /// The task fields this proposal was made against, keyed as in
     /// `TaskMetadataSnapshot` (`title`, `status`, `priority`,
@@ -208,6 +234,72 @@ extension ChangeItemRevision on ChangeItem {
   /// This item with [newArgs], one [ChangeItem.revision] later.
   ChangeItem withArgs(Map<String, dynamic> newArgs) =>
       copyWith(args: newArgs, revision: (revision ?? 0) + 1);
+}
+
+/// Which proposal a [ChangeItem] is, wherever a merge has moved it.
+extension ChangeItemIdentity on ChangeItem {
+  /// The position this item was written at, as the item at [index].
+  int originAt(int index) => origin ?? index;
+
+  /// The proposal this item is, as the item at [index]: the position it was
+  /// written at, its tool, its summary and its [ChangeItem.proposalId] —
+  /// what a merge treats as one proposal. Not its current arguments, which a
+  /// placeholder resolution rewrites. Ordered as the merge orders items: by
+  /// position, then by the rest.
+  String identityKey(int index) =>
+      '${originAt(index).toString().padLeft(_originDigits, '0')}'
+      '\u0000$toolName\u0000$humanSummary\u0000${proposalId ?? ''}';
+
+  static const _originDigits = 10;
+
+  /// Whether a decision recorded for the item at [decisionIndex] with
+  /// [decidedTool] and [decidedSummary] is about this item, as the item at
+  /// [index]. A decision records the position its item was written at
+  /// ([originAt]), so it still names the item after a merge moved it; the
+  /// tool and the summary — what [identityKey] holds besides the position —
+  /// tell apart two items written at one position. A decision without a
+  /// summary (an older row) is matched by position and tool alone.
+  bool isDecidedBy(
+    int index, {
+    required int decisionIndex,
+    required String decidedTool,
+    String? decidedSummary,
+  }) =>
+      decisionIndex == originAt(index) &&
+      decidedTool == toolName &&
+      (decidedSummary == null || decidedSummary == humanSummary);
+
+  /// This item placed at [index] of the change set [changeSetId], having
+  /// been written at [originIndex]: where it moved, it records that position
+  /// and the key of it, so that its effect stays the one it had; where it did
+  /// not, neither is recorded. Two devices that hold the same item therefore
+  /// write it the same way.
+  ChangeItem placedAt(String changeSetId, int index, int originIndex) {
+    final positional = '$changeSetId:$originIndex';
+    final key = effectKey == positional ? null : effectKey;
+    return index == originIndex
+        ? copyWith(origin: null, effectKey: key)
+        : copyWith(origin: originIndex, effectKey: key ?? positional);
+  }
+}
+
+/// Proposals a wake appends to a change set that already exists.
+extension ChangeItemAppend on ChangeItem {
+  /// This proposal appended at [index] of the existing change set
+  /// [changeSetId]: with a [ChangeItem.proposalId] digest of its tool,
+  /// summary and arguments, and an effect key of its position and that
+  /// digest. The same proposal appended on two devices has one identity and
+  /// one key; proposals that differ in anything — an entry they edit, say —
+  /// have their own, where the position alone gave them one (ADR 0177).
+  ChangeItem appendedAt(String changeSetId, int index) {
+    final digest = sha256
+        .convert(utf8.encode(sortedJsonEncode([toolName, humanSummary, args])))
+        .toString();
+    return copyWith(
+      proposalId: digest,
+      effectKey: '$changeSetId:$index:$digest',
+    );
+  }
 }
 
 /// The identity of what confirming a [ChangeItem] does.
