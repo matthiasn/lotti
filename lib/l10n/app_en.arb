@@ -4573,9 +4573,9 @@
   "@documentReviewRewritten": {
     "description": "Screen-reader label of a review row whose paragraph the version under review rewrote."
   },
-  "documentReviewUndo": "Go back to v{number}",
+  "documentReviewUndo": "Restore v{number}",
   "@documentReviewUndo": {
-    "description": "Button in a document review that restores the version before the reviewed one.",
+    "description": "Button that restores the numbered version of a task document, in a document review and on a version opened in History.",
     "placeholders": {
       "number": {
         "type": "int",
@@ -11813,10 +11813,6 @@
   "taskDocumentsNoText": "No text yet",
   "@taskDocumentsNoText": {
     "description": "Document row subtitle while the document has no version yet."
-  },
-  "taskDocumentsRestore": "Restore this version",
-  "@taskDocumentsRestore": {
-    "description": "Button that writes an older version's text as the document's newest version."
   },
   "taskDocumentsRestored": "Version restored",
   "@taskDocumentsRestored": {

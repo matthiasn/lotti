@@ -1,5 +1,4 @@
 import 'package:gpt_markdown/gpt_markdown.dart';
-import 'package:lotti/features/design_system/components/ds_dashed_border.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
 import 'package:lotti/features/documents/logic/rewrite_word_marks.dart';
@@ -8,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// One side of one review row (ADR 0167, direction B): a block rendered as
 /// markdown on the surface its change calls for, or — where the other side
-/// has a block and this one has none — a dashed empty slot saying so.
+/// has a block and this one has none — a quiet empty slot saying so.
 ///
 /// An unchanged block sits on no surface, in medium ink, with no vertical
 /// padding — so plain text keeps its paragraph rhythm and the space gathers
@@ -19,17 +18,19 @@ import 'package:material_ui/material_ui.dart';
 /// surface; the row's gutter mark says which, so colour is never the only
 /// signal.
 ///
-/// Inside a rewritten block, the words [markRewrittenWords] marked sit on
-/// [wordMark] — the removed surface on the earlier side, the added one on
-/// the later side — so the eye finds the words that changed without
-/// reading the paragraph twice.
+/// Inside a rewritten block, the words [markRewrittenWords] marked carry
+/// [wordDecoration] in [wordInk] — struck through in the removed ink on the
+/// earlier side, underlined in the added ink on the later one — so the eye
+/// finds the words that changed without reading the paragraph twice, and
+/// not by colour alone.
 class ReviewBlockCell extends StatelessWidget {
   const ReviewBlockCell({
     required this.kind,
     required this.block,
     required this.emptyLabel,
     this.quiet = false,
-    this.wordMark,
+    this.wordDecoration,
+    this.wordInk,
     super.key,
   });
 
@@ -37,8 +38,12 @@ class ReviewBlockCell extends StatelessWidget {
   /// its new half, which reads first.
   final bool quiet;
 
-  /// The surface a marked word sits on; null leaves marked words plain.
-  final Color? wordMark;
+  /// The line a marked word carries, in [wordInk] — struck through on the
+  /// earlier side, underlined on the later one. A line and not a tint: a
+  /// second tint on the rewrite's own surface loses its hue. Null leaves
+  /// marked words plain.
+  final TextDecoration? wordDecoration;
+  final Color? wordInk;
 
   final MarkdownBlockChange kind;
 
@@ -55,20 +60,17 @@ class ReviewBlockCell extends StatelessWidget {
     final inset = tokens.spacing.cardItemSpacing;
     final block = this.block;
     if (block == null) {
-      return DsDashedBorder(
-        color: tokens.colors.decorative.level03,
-        radius: radius,
-        // A statement, not a field: centred in the slot, which stands as
-        // tall as the block beside it.
-        child: Padding(
-          padding: EdgeInsets.all(inset),
-          child: Center(
-            child: Text(
-              emptyLabel,
-              textAlign: TextAlign.center,
-              style: tokens.typography.styles.body.bodySmall.copyWith(
-                color: tokens.colors.text.mediumEmphasis,
-              ),
+      // A statement, not a field: plain medium ink on the cell's text edge,
+      // level with the block beside it — no outline, so the mark in the
+      // gutter beside it is never mistaken for a button on a box.
+      return Padding(
+        padding: EdgeInsets.all(inset),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            emptyLabel,
+            style: tokens.typography.styles.body.bodySmall.copyWith(
+              color: tokens.colors.text.mediumEmphasis,
             ),
           ),
         ),
@@ -103,7 +105,10 @@ class ReviewBlockCell extends StatelessWidget {
               close: rewriteWordMarkClose,
               builder: (context, words, style) => TextSpan(
                 text: words,
-                style: style.copyWith(backgroundColor: wordMark),
+                style: style.copyWith(
+                  decoration: wordDecoration,
+                  decorationColor: wordInk,
+                ),
               ),
             ),
           ],

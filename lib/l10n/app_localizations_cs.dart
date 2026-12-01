@@ -7197,7 +7197,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String documentReviewUndo(int number) {
-    return 'Vrátit se k v$number';
+    return 'Obnovit v$number';
   }
 
   @override
@@ -18384,9 +18384,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskDocumentsNoText => 'Zatím bez textu';
-
-  @override
-  String get taskDocumentsRestore => 'Obnovit tuto verzi';
 
   @override
   String get taskDocumentsRestored => 'Verze obnovena';

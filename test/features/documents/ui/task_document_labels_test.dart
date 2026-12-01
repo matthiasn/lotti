@@ -33,6 +33,34 @@ void main() {
     );
   });
 
+  test('the author line is who wrote it and its age, without its number', () {
+    expect(
+      taskDocumentAuthorLine(
+        messages,
+        taskDocumentVersionEntry(
+          number: 4,
+          author: TaskDocumentAuthor.agent,
+        ),
+        now: taskDocFixtureEpoch.add(const Duration(hours: 3)),
+      ),
+      'Written by the agent · 3 h ago',
+    );
+  });
+
+  test('the author line of a restore says the user restored it', () {
+    final restored = taskDocumentVersionEntry(number: 3);
+    expect(
+      taskDocumentAuthorLine(
+        messages,
+        restored.copyWith(
+          data: restored.data.copyWith(restoredFromVersionId: 'version-1'),
+        ),
+        now: taskDocFixtureEpoch.add(const Duration(minutes: 5)),
+      ),
+      'Restored by you · 5 min ago',
+    );
+  });
+
   test('the version line is its number, its author and its age', () {
     expect(
       taskDocumentVersionLine(

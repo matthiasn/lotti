@@ -112,7 +112,10 @@ class ModalUtils {
             : dsTokensLight);
   }
 
-  static Widget _navigationButton({
+  /// A glyph button for a sheet's nav bar — the close and back affordances,
+  /// and a page's own leading control ([showSinglePageModal]'s
+  /// `leadingNavBarWidget`) that should match them.
+  static Widget navBarButton({
     required BuildContext context,
     required String tooltip,
     required IconData icon,
@@ -165,7 +168,7 @@ class ModalUtils {
           titleWidget ?? (title != null ? modalTitle(context, title) : null),
       isTopBarLayerAlwaysVisible: isTopBarLayerAlwaysVisible,
       leadingNavBarWidget: onTapBack != null
-          ? _navigationButton(
+          ? navBarButton(
               context: context,
               tooltip: materialLocalizations.backButtonTooltip,
               icon: LottiIcons.back,
@@ -174,7 +177,7 @@ class ModalUtils {
           : leadingNavBarWidget,
       trailingNavBarWidget: showCloseButton
           ? Builder(
-              builder: (navigationContext) => _navigationButton(
+              builder: (navigationContext) => navBarButton(
                 context: navigationContext,
                 tooltip: materialLocalizations.closeButtonTooltip,
                 icon: LottiIcons.close,
@@ -352,7 +355,7 @@ class ModalUtils {
           titleWidget ?? (title != null ? modalTitle(context, title) : null),
       isTopBarLayerAlwaysVisible: isTopBarLayerAlwaysVisible,
       leadingNavBarWidget: onTapBack != null
-          ? _navigationButton(
+          ? navBarButton(
               context: context,
               tooltip: materialLocalizations.backButtonTooltip,
               icon: LottiIcons.back,
@@ -361,7 +364,7 @@ class ModalUtils {
           : null,
       trailingNavBarWidget: showCloseButton
           ? Builder(
-              builder: (navigationContext) => _navigationButton(
+              builder: (navigationContext) => navBarButton(
                 context: navigationContext,
                 tooltip: materialLocalizations.closeButtonTooltip,
                 icon: LottiIcons.close,

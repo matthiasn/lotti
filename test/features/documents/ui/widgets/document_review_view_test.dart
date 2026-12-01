@@ -13,7 +13,10 @@ import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
+import 'package:lotti/features/documents/ui/widgets/review_block_cell.dart';
 import 'package:lotti/features/documents/ui/widgets/review_block_row.dart';
+import 'package:lotti/features/documents/ui/widgets/review_side_head.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_host.dart';
@@ -150,6 +153,12 @@ void main() {
   DesignSystemButton button(WidgetTester tester, Key key) =>
       tester.widget<DesignSystemButton>(find.byKey(key));
 
+  /// The header's version line: its tag and what follows it.
+  (String, String) versionLine(WidgetTester tester) => (
+    tester.widget<DsPill>(find.byKey(TaskDocumentVersionLineKeys.tag)).label!,
+    tester.widget<Text>(find.byKey(TaskDocumentVersionLineKeys.author)).data!,
+  );
+
   group('the gate', () {
     testWidgets('a pane wide enough for two columns shows the versions side '
         'by side under their heads, each naming its version', (tester) async {
@@ -216,26 +225,13 @@ void main() {
   ) async {
     await pump(tester);
 
-    expect(
-      tester.widget<Text>(find.byKey(DocumentReviewViewKeys.provenance)).data,
-      startsWith('v2 · Written by the agent · '),
-    );
+    expect(versionLine(tester).$1, 'v2');
+    expect(versionLine(tester).$2, startsWith('Written by the agent · '));
     expect(find.text('Feeds later, reports to the council.'), findsOneWidget);
-    // Tags for the kinds there are, each with the gutter's own mark.
+    // What changed, as the page's notice says it: a sentence.
     expect(
-      tester
-          .widgetList<DsPill>(
-            find.descendant(
-              of: find.byType(ExcludeSemantics),
-              matching: find.byType(DsPill),
-            ),
-          )
-          .map((pill) => ((pill.leading! as Icon).icon, pill.label)),
-      [(LottiIcons.add, '1'), (LottiIcons.compare, '1')],
-    );
-    expect(
-      find.bySemanticsLabel('1 added, 0 removed, 1 rewritten'),
-      findsOneWidget,
+      tester.widget<Text>(find.byKey(DocumentReviewViewKeys.counts)).data,
+      '1 added, 0 removed, 1 rewritten',
     );
     // The agent's version wears its spark: on its summary and its head.
     expect(find.byIcon(LottiIcons.aiSpark), findsNWidgets(2));
@@ -246,10 +242,8 @@ void main() {
     document = documentShowing(v3);
     await pump(tester, versionId: 'version-3');
 
-    expect(
-      tester.widget<Text>(find.byKey(DocumentReviewViewKeys.provenance)).data,
-      startsWith('v3 · Written by you · '),
-    );
+    expect(versionLine(tester).$1, 'v3');
+    expect(versionLine(tester).$2, startsWith('Written by you · '));
     expect(find.text('Shortened by hand.'), findsOneWidget);
     expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
     expect(
@@ -261,15 +255,13 @@ void main() {
   });
 
   group('the bar', () {
-    testWidgets('Go back names the version it lands on, restores it over '
+    testWidgets('Restore names the version it lands on, restores it over '
         'the reviewed one, says so and closes', (tester) async {
       stubRestore(TaskDocumentWriteStatus.written);
       await pump(tester);
 
       final undo = button(tester, DocumentReviewViewKeys.undo);
-      expect(undo.label, 'Go back to v1');
-      // Beside Ask for changes it is the quiet one.
-      expect(undo.variant, DesignSystemButtonVariant.quiet);
+      expect(undo.label, 'Restore v1');
 
       await tester.tap(find.byKey(DocumentReviewViewKeys.undo));
       await tester.pump();
@@ -313,7 +305,7 @@ void main() {
     }
 
     testWidgets('once another version landed there is nothing to go back '
-        'from: the rows stay and Go back leaves', (tester) async {
+        'from: the rows stay and Restore leaves', (tester) async {
       await pump(tester);
       expect(find.byKey(DocumentReviewViewKeys.undo), findsOneWidget);
 
@@ -351,22 +343,80 @@ void main() {
       expect(closed, 0);
     });
 
-    testWidgets('without the task chat, Go back is the one action, filled; '
-        'with neither there is no bar', (tester) async {
+    for (final chat in [true, false]) {
+      testWidgets('Restore is an outlined button under the undo mark — a '
+          'write, never the filled way on — with the task chat '
+          '${chat ? 'on' : 'off'}', (tester) async {
+        chatEnabled = chat;
+        await pump(tester);
+
+        final undo = button(tester, DocumentReviewViewKeys.undo);
+        expect(undo.variant, DesignSystemButtonVariant.outlined);
+        expect(undo.leadingIcon, LottiIcons.undo);
+      });
+    }
+
+    testWidgets('without the task chat, Restore is the one action', (
+      tester,
+    ) async {
       chatEnabled = false;
       await pump(tester);
 
       expect(find.byKey(DocumentReviewViewKeys.ask), findsNothing);
-      expect(
-        button(tester, DocumentReviewViewKeys.undo).variant,
-        DesignSystemButtonVariant.primary,
-      );
+      expect(find.byKey(DocumentReviewViewKeys.undo), findsOneWidget);
+    });
+
+    testWidgets('with neither chat nor a version to restore there is no '
+        'bar, and so no button at all', (tester) async {
+      chatEnabled = false;
+      await pump(tester);
 
       await moveTo(tester, v3);
 
       expect(find.byKey(DocumentReviewViewKeys.undo), findsNothing);
-      expect(find.byType(DesignSystemButton), findsOneWidget); // Close review
+      expect(find.byType(DesignSystemButton), findsNothing);
     });
+
+    testWidgets('side by side, the bar starts past the gutter, on the '
+        'columns', (tester) async {
+      await pump(tester);
+
+      expect(
+        tester.getRect(find.byKey(DocumentReviewViewKeys.undo)).left,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byKey(ReviewBlockRowKeys.gutter).first).right,
+        ),
+      );
+    });
+
+    testWidgets('in one column the bar is symmetric, on the page margin '
+        'at both ends', (tester) async {
+      await pump(tester, width: 400);
+
+      final rows = tester.getRect(find.byType(ReviewBlockRow).first);
+      expect(
+        tester.getRect(find.byKey(DocumentReviewViewKeys.undo)).left,
+        moreOrLessEquals(rows.left, epsilon: 1),
+      );
+      expect(
+        tester.getRect(find.byKey(DocumentReviewViewKeys.ask)).right,
+        moreOrLessEquals(rows.right, epsilon: 1),
+      );
+    });
+
+    for (final width in [1100.0, 400.0]) {
+      testWidgets("both of the bar's buttons are medium in a "
+          '${width.toInt()} px pane', (tester) async {
+        await pump(tester, width: width);
+
+        for (final key in [
+          DocumentReviewViewKeys.undo,
+          DocumentReviewViewKeys.ask,
+        ]) {
+          expect(button(tester, key).size, DesignSystemButtonSize.medium);
+        }
+      });
+    }
   });
 
   testWidgets('a key that names no version of the document closes the '
@@ -377,77 +427,197 @@ void main() {
     expect(closed, 1);
   });
 
-  testWidgets('Close review and Escape both close', (tester) async {
+  testWidgets('Escape closes', (tester) async {
     await pump(tester);
-
-    await tester.tap(find.byKey(DocumentReviewViewKeys.close));
-    expect(closed, 1);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
-    expect(closed, 2);
+    expect(closed, 1);
   });
 
-  testWidgets('a version that rewrites the title keeps its title row', (
+  for (final width in [1100.0, 400.0]) {
+    testWidgets("the header carries no way out of its own — the page's bar "
+        'has the one — in a ${width.toInt()} px pane', (tester) async {
+      await pump(tester, width: width);
+
+      expect(find.text('Close review'), findsNothing);
+      expect(find.byTooltip('Close review'), findsNothing);
+      expect(find.byIcon(LottiIcons.close), findsNothing);
+    });
+  }
+
+  testWidgets('side by side, the header keeps one text edge: the title, '
+      "the version line and the counts start where the rows' text does", (
     tester,
   ) async {
-    final retitled = taskDocumentVersionEntry(
-      number: 2,
-      id: 'version-retitled',
-      documentId: documentId,
-      baseVersionId: 'version-1',
-      markdown:
-          '# Penguin brief\n\nFeed the penguins at noon.\n\nCount them at '
-          'dusk.',
-    );
-    when(
-      () => repository.version('version-retitled'),
-    ).thenAnswer((_) async => retitled);
-    document = documentShowing(retitled);
-    await pump(tester, versionId: 'version-retitled');
-
-    expect(
-      tester
-          .widgetList<ReviewBlockRow>(find.byType(ReviewBlockRow))
-          .first
-          .pair
-          .kind,
-      MarkdownBlockChange.rewritten,
-    );
-    expect(find.textContaining('Penguin brief'), findsOneWidget);
-  });
-
-  testWidgets('the column heads are pinned over the rows', (tester) async {
     await pump(tester);
 
+    final title = tester.getTopLeft(find.text('Brief')).dx;
     expect(
-      find.ancestor(
-        of: find.byKey(DocumentReviewViewKeys.columnHeads),
-        matching: find.byType(PinnedHeaderSliver),
+      tester.getTopLeft(find.byKey(TaskDocumentVersionLineKeys.tag)).dx,
+      moreOrLessEquals(title, epsilon: 1),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(DocumentReviewViewKeys.counts)).dx,
+      moreOrLessEquals(title, epsilon: 1),
+    );
+    // Clear of the gutter, which holds marks only.
+    expect(
+      title,
+      greaterThan(
+        tester.getRect(find.byKey(ReviewBlockRowKeys.gutter).first).right,
       ),
-      findsOneWidget,
     );
   });
 
-  testWidgets('on a narrow pane Close review is an icon, its label the '
-      'tooltip, and the bar keeps both actions', (tester) async {
+  testWidgets('in one column, the title and the version line keep to the '
+      "page margin, where the page's own title stood", (tester) async {
     await pump(tester, width: 400);
 
+    final margin = tester.getRect(find.byType(ReviewBlockRow).first).left;
+    expect(tester.getTopLeft(find.text('Brief')).dx, margin);
     expect(
-      find.descendant(
-        of: find.byKey(DocumentReviewViewKeys.close),
-        matching: find.byTooltip('Close review'),
-      ),
-      findsOneWidget,
+      tester.getTopLeft(find.byKey(TaskDocumentVersionLineKeys.tag)).dx,
+      margin,
     );
-    for (final key in [
-      DocumentReviewViewKeys.undo,
-      DocumentReviewViewKeys.ask,
-    ]) {
-      expect(button(tester, key).size, DesignSystemButtonSize.medium);
-    }
-    await tester.tap(find.byKey(DocumentReviewViewKeys.close));
-    expect(closed, 1);
+    // The counts stay with the rows' text.
+    expect(
+      tester.getTopLeft(find.byKey(DocumentReviewViewKeys.counts)).dx,
+      greaterThan(margin),
+    );
+  });
+
+  testWidgets('the counts are a quiet sentence, not chips: no pill in the '
+      'header but the version tags', (tester) async {
+    await pump(tester);
+
+    final tokens = tester.element(find.byType(DocumentReviewView)).designTokens;
+    expect(
+      tester
+          .widget<Text>(find.byKey(DocumentReviewViewKeys.counts))
+          .style
+          ?.color,
+      tokens.colors.text.mediumEmphasis,
+    );
+    expect(
+      tester.widgetList<DsPill>(find.byType(DsPill)).map((pill) => pill.label),
+      // The version line's tag and Current, then the two column heads.
+      ['v2', 'Current', 'v1', 'v2'],
+    );
+  });
+
+  testWidgets('a version that changed nothing countable still says so in '
+      'full', (tester) async {
+    document = documentShowing(v1);
+    await pump(tester, versionId: 'version-1');
+
+    expect(
+      tester.widget<Text>(find.byKey(DocumentReviewViewKeys.counts)).data,
+      matches(RegExp(r'^\d+ added, 0 removed, 0 rewritten$')),
+    );
+  });
+
+  group('whether the version is live', () {
+    testWidgets('the version the document shows is tagged Current', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(find.byKey(TaskDocumentVersionLineKeys.current), findsOneWidget);
+    });
+
+    testWidgets('once another version landed, the reviewed one is no longer '
+        'tagged', (tester) async {
+      await pump(tester);
+
+      await moveTo(tester, v3);
+
+      expect(find.byKey(TaskDocumentVersionLineKeys.current), findsNothing);
+    });
+
+    testWidgets('an older version opened for review is not tagged', (
+      tester,
+    ) async {
+      document = documentShowing(v3);
+      await pump(tester);
+
+      expect(find.byKey(TaskDocumentVersionLineKeys.current), findsNothing);
+    });
+  });
+
+  group('the sides', () {
+    List<(bool, int?, bool)> heads(WidgetTester tester) => tester
+        .widgetList<ReviewSideHead>(find.byType(ReviewSideHead))
+        .map((head) => (head.after, head.number, head.byAgent))
+        .toList();
+
+    testWidgets('side by side, the column heads name both versions, the '
+        "agent's under its spark", (tester) async {
+      await pump(tester);
+
+      expect(
+        heads(tester).take(2),
+        [(false, 1, false), (true, 2, true)],
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(DocumentReviewViewKeys.columnHeads),
+          matching: find.byType(ReviewSideHead),
+        ),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets("each head stands on its column's text edge", (tester) async {
+      await pump(tester);
+
+      final row = find.byWidgetPredicate(
+        (widget) =>
+            widget is ReviewBlockRow &&
+            widget.pair.kind == MarkdownBlockChange.rewritten,
+      );
+      final cells = find.descendant(
+        of: row.first,
+        matching: find.byType(ReviewBlockCell),
+      );
+      final inset = tester
+          .element(find.byType(DocumentReviewView))
+          .designTokens
+          .spacing
+          .cardItemSpacing;
+      final headFinder = find.descendant(
+        of: find.byKey(DocumentReviewViewKeys.columnHeads),
+        matching: find.byType(ReviewSideHead),
+      );
+      for (final i in [0, 1]) {
+        expect(
+          tester.getRect(headFinder.at(i)).left,
+          moreOrLessEquals(
+            tester.getRect(cells.at(i)).left + inset,
+            epsilon: 1,
+          ),
+        );
+      }
+    });
+
+    testWidgets('in one column there are no column heads: each changed '
+        'block names its own side and version', (tester) async {
+      await pump(tester, width: 400);
+
+      expect(find.byKey(DocumentReviewViewKeys.columnHeads), findsNothing);
+      expect(heads(tester), isNotEmpty);
+      expect(
+        heads(tester).map((head) => head.$2).toSet(),
+        {1, 2},
+      );
+    });
+
+    testWidgets('a first version has no earlier one to name', (tester) async {
+      document = documentShowing(v1);
+      await pump(tester, versionId: 'version-1');
+
+      expect(heads(tester).first, (false, null, false));
+    });
   });
 
   testWidgets('the rows are found by their index key, which is their '
