@@ -257,8 +257,83 @@ AgentDomainEntity joinConvergentAgentFields({
     mergeAgentStateCounters(winner: w, local: o, incoming: w),
   (final AgentIdentityEntity w, final AgentIdentityEntity o) =>
     joinIdentityDecisions(winner: w, other: o),
+  (final GoalNudgeEntity w, final GoalNudgeEntity o) => _withNudgeOrders(
+    w,
+    (w.snoozeHistory, w.dismissalHistory),
+    (o.snoozeHistory, o.dismissalHistory),
+    (snoozes, dismissals) =>
+        w.copyWith(snoozeHistory: snoozes, dismissalHistory: dismissals),
+  ),
+  (final RelationshipNudgeEntity w, final RelationshipNudgeEntity o) =>
+    _withNudgeOrders(
+      w,
+      (w.snoozeHistory, w.dismissalHistory),
+      (o.snoozeHistory, o.dismissalHistory),
+      (snoozes, dismissals) =>
+          w.copyWith(snoozeHistory: snoozes, dismissalHistory: dismissals),
+    ),
   _ => winner,
 };
+
+/// `winner` with the event orders `other`'s histories carry restored
+/// (`_withQuietOrders`), or `winner` itself when none was missing, so an
+/// unchanged row is not written again.
+AgentDomainEntity _withNudgeOrders(
+  AgentDomainEntity winner,
+  (List<NudgeSnooze>, List<NudgeDayDismissal>) winnerHistory,
+  (List<NudgeSnooze>, List<NudgeDayDismissal>) otherHistory,
+  AgentDomainEntity Function(List<NudgeSnooze>, List<NudgeDayDismissal>)
+  rebuild,
+) {
+  final snoozes = _withQuietOrders(winnerHistory.$1, otherHistory.$1);
+  final dismissals = _withDismissalOrders(winnerHistory.$2, otherHistory.$2);
+  return identical(snoozes, winnerHistory.$1) &&
+          identical(dismissals, winnerHistory.$2)
+      ? winner
+      : rebuild(snoozes, dismissals);
+}
+
+/// [winner]'s snoozes with the [NudgeSnooze.order] an event carries in
+/// [other] restored where [winner]'s copy lost it: an older client drops the
+/// field when it rewrites a nudge, and a rewrite that dominates the stored row
+/// would otherwise strip it, where the concurrent merge keeps the ordered
+/// copy (#5239).
+List<NudgeSnooze> _withQuietOrders(
+  List<NudgeSnooze> winner,
+  List<NudgeSnooze> other,
+) {
+  final orders = {
+    for (final e in other)
+      if (e.order != null) e.id: e.order,
+  };
+  if (orders.isEmpty || winner.every((e) => e.order != null)) return winner;
+  return [
+    for (final e in winner)
+      if (e.order == null && orders.containsKey(e.id))
+        e.copyWith(order: orders[e.id])
+      else
+        e,
+  ];
+}
+
+/// [_withQuietOrders] for day dismissals.
+List<NudgeDayDismissal> _withDismissalOrders(
+  List<NudgeDayDismissal> winner,
+  List<NudgeDayDismissal> other,
+) {
+  final orders = {
+    for (final e in other)
+      if (e.order != null) e.id: e.order,
+  };
+  if (orders.isEmpty || winner.every((e) => e.order != null)) return winner;
+  return [
+    for (final e in winner)
+      if (e.order == null && orders.containsKey(e.id))
+        e.copyWith(order: orders[e.id])
+      else
+        e,
+  ];
+}
 
 /// When [identity]'s lifecycle was last decided: its stamp, or `updatedAt`
 /// for a row written before the stamp existed.

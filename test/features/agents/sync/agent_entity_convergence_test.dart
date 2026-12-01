@@ -201,6 +201,41 @@ void main() {
       _expectOneRowInEveryOrder(base, [rerun, dismissedRerun, dismissedFirst]);
     });
 
+    test('a successor an older client wrote without the event order keeps '
+        "the stored event's order", () {
+      final base = _nudgeSeed();
+      final snoozed =
+          _stamped(
+                snoozeNudgeBannerEntity(
+                  nudge: NudgeEntityView.of(base)!,
+                  now: at(1),
+                  until: at(61),
+                  eventId: 'b-snooze',
+                ),
+                {'A': 1, 'B': 2},
+              )
+              as GoalNudgeEntity;
+      // An older client read the row, dropped the field it does not know,
+      // and recorded an impression on top: a successor of the snoozed row.
+      final rewritten = _stamped(
+        snoozed.copyWith(
+          snoozeHistory: [
+            for (final e in snoozed.snoozeHistory) e.copyWith(order: null),
+          ],
+          impressionCount: snoozed.impressionCount.increment('C'),
+          updatedAt: at(2),
+        ),
+        {'A': 1, 'B': 2, 'C': 1},
+      );
+
+      final row =
+          resolveAgentEntityVersions(local: snoozed, incoming: rewritten)
+              as GoalNudgeEntity;
+
+      expect(row.snoozeHistory.single.order, 1);
+      expect(row.impressionCount.value, 1);
+    });
+
     test('a tie on updatedAt between relationship nudges goes by the '
         "winner's own fields, not by what the merge joins", () {
       RelationshipNudgeEntity relationship(String reason, String host) =>
