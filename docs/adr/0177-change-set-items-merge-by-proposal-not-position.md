@@ -100,6 +100,11 @@ The whole-row fallback remains only against a tombstone.
   resumed. This needs a crash mid-dispatch and a concurrent append at once.
 - Items confirmed before this change under a shared positional key keep it;
   only new appends get keys of their own.
+- A decision records position, tool and summary, not `proposalId`. Two
+  appended proposals that share all three and differ only in the entity they
+  edit both match the other's decision in the proposal ledger, the agent's
+  view; the items' own statuses stay right. Recording the digest on the
+  decision would close it.
 - An older build drops `origin` and `proposalId` when it rewrites a set, and would read a moved
   item as written where it sits. The order is then still the same on every
   device of that build, but a newer build may merge it differently until the
