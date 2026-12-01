@@ -186,6 +186,7 @@ together with the text's language:
 |---|---|---|
 | Task summary card and its companion stage | the task agent's resolved setup | the task's `languageCode`, else the app's |
 | Generated coding prompt, expanded (`TaskPromptReadAloudButton`, under the prompt's own id) | the owning task's agent, as for its summary; on-device without a task | the task's `languageCode`, else the app's |
+| Task document page ([`TaskDocumentReadAloud`](../../lib/features/documents/ui/widgets/task_document_read_aloud.dart), under the document's own id, with the companion's bust beside it; at most the first 6,000 characters of a document, see [task documents](documents.md)) | the owning task's agent, as for its summary; on-device without an agent | the task's `languageCode`, else the app's |
 | Goal report | the goal agent's resolved setup | the app's |
 | Query answer | `queryProfileProvider` for the chat | the scope task's `languageCode`, else the app's |
 | Day briefing | the Daily OS planner's resolved setup | the app's |

@@ -11,18 +11,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_read_aloud.dart';
+import 'package:lotti/features/tts/model/tts_playback_state.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_play_button.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../classes/task_document_fixtures.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../../companion/companion_overrides.dart';
 import '../../daily_os_next/screenshot_harness.dart';
+import '../../tts/test_utils.dart';
 
 const ({String taskId, String documentId}) _key = (
   taskId: 'task-1',
@@ -123,7 +134,39 @@ void main() {
           expect(find.byKey(action), findsOneWidget);
         }
         expect(find.text('Ask about this task'), findsNothing);
+        // The way to hear it, and the companion who reads it, in small.
+        expect(find.byType(TtsPlayButton), findsOneWidget);
+        expect(find.byType(CompanionSpeaker), findsOneWidget);
         await capture(tester, 'page');
+      });
+
+      _testAtCaptureTime('$viewport task document being read — $theme', (
+        tester,
+      ) async {
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+          reading: true,
+        );
+        // Partway through: the control is the way to stop, with its arc.
+        // By the title, with her stage a tap away, and in the bar, which
+        // stays put over the text.
+        final control = tester.widget<TtsPlayButton>(
+          find.descendant(
+            of: find.byType(TaskDocumentReadAloud),
+            matching: find.byType(TtsPlayButton),
+          ),
+        );
+        expect(control.mode, TtsButtonMode.playing);
+        expect(control.progress, 0.4);
+        expect(
+          find.byKey(TaskDocumentReadAloudKeys.expandBadge),
+          findsOneWidget,
+        );
+        expect(find.byKey(TaskDocumentReadAloudKeys.barStop), findsOneWidget);
+        await capture(tester, 'page_reading');
       });
 
       _testAtCaptureTime('$viewport task document history — $theme', (
@@ -196,6 +239,7 @@ Future<void> _pumpPage(
   required ScreenshotDevice device,
   required Brightness brightness,
   required bool largeText,
+  bool reading = false,
 }) async {
   applyScreenshotDevice(tester, device);
   if (largeText) {
@@ -236,6 +280,30 @@ Future<void> _pumpPage(
           ).overrideWith((ref) async => [_second, _first]),
           // The task's chat on, as for anyone who uses it.
           queryChatEnabledProvider.overrideWithValue(true),
+          // Read aloud and the companion on, with the on-device voice of a
+          // task that has no agent, and her in one fixed outfit.
+          configFlagProvider.overrideWith(
+            (ref, flagName) => Stream.value(
+              flagName == enableAiSummaryTtsFlag ||
+                  flagName == enableCompanionFlag,
+            ),
+          ),
+          ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+          // The voice held still: silent, or partway through this document.
+          ttsPlaybackControllerProvider.overrideWith(
+            () => RecordingTtsPlayback(
+              reading
+                  ? TtsPlaybackState(
+                      status: TtsPlaybackStatus.playing,
+                      sourceId: taskDocumentSpeechSourceId(_key.documentId),
+                      duration: const Duration(seconds: 100),
+                      position: const Duration(seconds: 40),
+                    )
+                  : const TtsPlaybackState(),
+            ),
+          ),
+          taskAgentProvider.overrideWith((ref, id) async => null),
+          ...companionLookOverrides(),
         ],
       ),
     ),

@@ -100,3 +100,62 @@ String withoutMarkdown(String text) => text
     .replaceAllMapped(_emphasis, (m) => m[2]!)
     .replaceAllMapped(_inlineCode, (m) => m[1]!)
     .replaceAll(_lineMarker, '');
+
+final _fence = RegExp(r'^[ \t]*(```|~~~)');
+final _rule = RegExp(r'^[ \t]*([-*_])([ \t]*\1){2,}[ \t]*$');
+final _tableDelimiter = RegExp(
+  r'^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$',
+);
+final _tableEdge = RegExp(r'^[ \t]*\||\|[ \t]*$');
+final _cellBreak = RegExp(r'[ \t]*\|[ \t]*');
+final _checkbox = RegExp(r'^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+');
+final _autolink = RegExp(r'<((?:https?://|mailto:)[^>\s]+)>');
+final _strike = RegExp(r'~~(?=\S)(.+?)(?<=\S)~~');
+final _blankRun = RegExp(r'\n{3,}');
+
+/// [text] as a voice should get it when it is a whole Markdown document —
+/// [withoutMarkdown], and first the block constructs a document has and a
+/// chat answer does not:
+///
+/// - a fenced block — code, a diagram's source — is left out whole: read
+///   out, it is punctuation;
+/// - a horizontal rule and a table's delimiter row are left out;
+/// - a table row says its cells, with a comma where each line stood;
+/// - a task-list item says its words without its box;
+/// - an autolink says its address without the brackets, and struck text its
+///   words.
+///
+/// A fence never closed takes the rest of the text with it, as it does when
+/// rendered. What is left out leaves one paragraph break, not a gap.
+String withoutDocumentMarkdown(String text) {
+  final kept = <String>[];
+  String? fence;
+  for (final line in text.split('\n')) {
+    final opened = _fence.firstMatch(line)?.group(1);
+    if (fence != null) {
+      if (opened == fence) fence = null;
+      continue;
+    }
+    if (opened != null) {
+      fence = opened;
+      continue;
+    }
+    if (_rule.hasMatch(line)) continue;
+    if (line.contains('|')) {
+      if (_tableDelimiter.hasMatch(line)) continue;
+      if (_tableEdge.hasMatch(line)) {
+        kept.add(
+          line.replaceAll(_tableEdge, '').trim().replaceAll(_cellBreak, ', '),
+        );
+        continue;
+      }
+    }
+    kept.add(line.replaceFirstMapped(_checkbox, (m) => m[1]!));
+  }
+  return withoutMarkdown(
+    kept
+        .join('\n')
+        .replaceAllMapped(_autolink, (m) => m[1]!)
+        .replaceAllMapped(_strike, (m) => m[1]!),
+  ).replaceAll(_blankRun, '\n\n').trim();
+}

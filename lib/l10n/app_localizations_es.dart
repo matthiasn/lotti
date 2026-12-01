@@ -18382,6 +18382,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taskDocumentsNoText => 'Aún no hay texto';
 
   @override
+  String get taskDocumentsReadAloud => 'Leer el documento en voz alta';
+
+  @override
+  String get taskDocumentsReadAloudFirstPart =>
+      'Este documento es largo. Se lee la primera parte.';
+
+  @override
+  String get taskDocumentsStopReading => 'Dejar de leer';
+
+  @override
   String get taskDocumentsRestored => 'Versión restaurada';
 
   @override

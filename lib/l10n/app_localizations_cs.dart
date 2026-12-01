@@ -18386,6 +18386,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsNoText => 'Zatím bez textu';
 
   @override
+  String get taskDocumentsReadAloud => 'Přečíst dokument nahlas';
+
+  @override
+  String get taskDocumentsReadAloudFirstPart =>
+      'Tento dokument je dlouhý. Čte se první část.';
+
+  @override
+  String get taskDocumentsStopReading => 'Zastavit čtení';
+
+  @override
   String get taskDocumentsRestored => 'Verze obnovena';
 
   @override

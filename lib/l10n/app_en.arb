@@ -11814,6 +11814,14 @@
   "@taskDocumentsNoText": {
     "description": "Document row subtitle while the document has no version yet."
   },
+  "taskDocumentsReadAloud": "Read document aloud",
+  "@taskDocumentsReadAloud": {
+    "description": "Tooltip and screen-reader label of the control on a document page that reads the document aloud."
+  },
+  "taskDocumentsReadAloudFirstPart": "This document is long. Reading the first part.",
+  "@taskDocumentsReadAloudFirstPart": {
+    "description": "Toast shown when reading a long document aloud starts: only its first part is read."
+  },
   "taskDocumentsRestored": "Version restored",
   "@taskDocumentsRestored": {
     "description": "Toast after an older version was restored."
@@ -11829,6 +11837,10 @@
   "taskDocumentsStale": "This document changed while you were editing. Save again to keep your text; the other version stays in History.",
   "@taskDocumentsStale": {
     "description": "Editor error: the document changed on this or another device while it was being edited, so the save was refused. Saving again writes over the newer version, which stays in the history."
+  },
+  "taskDocumentsStopReading": "Stop reading",
+  "@taskDocumentsStopReading": {
+    "description": "Label of the control that stops reading a document aloud, beside the title and in the page's bar."
   },
   "taskDocumentsTextHint": "Write in markdown",
   "@taskDocumentsTextHint": {

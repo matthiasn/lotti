@@ -69,4 +69,77 @@ void main() {
       expect(withoutMarkdown(text), text);
     });
   });
+
+  group('withoutDocumentMarkdown', () {
+    test('a fenced block is left out whole, whatever its fence', () {
+      expect(
+        withoutDocumentMarkdown(
+          'Before.\n\n```dart\nprint(1);\n```\n\nBetween.\n\n'
+          '~~~mermaid\ngraph TD; A-->B;\n~~~\n\nAfter.',
+        ),
+        'Before.\n\nBetween.\n\nAfter.',
+      );
+    });
+
+    test('a fence closes only on its own kind', () {
+      expect(
+        withoutDocumentMarkdown('```\n~~~\nstill code\n```\nAfter.'),
+        'After.',
+      );
+    });
+
+    test('a fence never closed takes the rest with it', () {
+      expect(withoutDocumentMarkdown('Before.\n```\ncode\nmore'), 'Before.');
+    });
+
+    test('a rule is not read, in any of its spellings', () {
+      expect(
+        withoutDocumentMarkdown('One.\n\n---\n\nTwo.\n\n* * *\n\nThree.\n___'),
+        'One.\n\nTwo.\n\nThree.',
+      );
+    });
+
+    test('a table says its cells and not its lines', () {
+      expect(
+        withoutDocumentMarkdown(
+          '| Penguin | Fish |\n|:--------|-----:|\n| Pip | 3 |\n| Ada | 5 |',
+        ),
+        'Penguin, Fish\nPip, 3\nAda, 5',
+      );
+    });
+
+    test('a bar inside a sentence is no table', () {
+      expect(
+        withoutDocumentMarkdown('Either a | b here.'),
+        'Either a | b here.',
+      );
+    });
+
+    test('a task-list item says its words without its box', () {
+      expect(
+        withoutDocumentMarkdown('- [ ] Feed\n- [x] Count\n* [X] Nap'),
+        'Feed\nCount\nNap',
+      );
+    });
+
+    test('an autolink says its address, struck text its words', () {
+      expect(
+        withoutDocumentMarkdown(
+          'See <https://example.com/a>, ~~not~~ <mailto:pip@example.com>.',
+        ),
+        'See https://example.com/a, not mailto:pip@example.com.',
+      );
+    });
+
+    test('inline marks and line markers go as in withoutMarkdown', () {
+      expect(
+        withoutDocumentMarkdown('## Today\n\n- **Feed** the [colony](x://y)'),
+        'Today\n\nFeed the colony',
+      );
+    });
+
+    test('plain prose is returned as it is, trimmed', () {
+      expect(withoutDocumentMarkdown('\nOne.\n\nTwo.\n'), 'One.\n\nTwo.');
+    });
+  });
 }
