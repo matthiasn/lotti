@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
@@ -83,6 +84,8 @@ void main() {
     bool engineSupported = true,
     bool hasAgent = true,
     ResolvedAgentSetup? setup,
+    Future<AgentDomainEntity?>? agentLookup,
+    Future<ResolvedAgentSetup?>? setupLookup,
     TtsPlaybackState state = const TtsPlaybackState(),
     bool labelled = false,
   }) async {
@@ -109,11 +112,16 @@ void main() {
             FakeTtsEngine(supported: engineSupported),
           ),
           taskAgentProvider.overrideWith(
-            (ref, id) async =>
-                hasAgent ? makeTestIdentity(agentId: 'agent-1') : null,
+            (ref, id) =>
+                agentLookup ??
+                Future.value(
+                  hasAgent ? makeTestIdentity(agentId: 'agent-1') : null,
+                ),
           ),
           taskAgentResolvedSetupProvider.overrideWith(
-            (ref, agentId) async => agentId == 'agent-1' ? setup : null,
+            (ref, agentId) =>
+                setupLookup ??
+                Future.value(agentId == 'agent-1' ? setup : null),
           ),
           skillEntityProvider('task-1').overrideWithValue(
             testTask.copyWith(
@@ -438,6 +446,34 @@ void main() {
 
       expect(find.byType(TtsPlayButton), findsNothing);
       expect(find.byType(CompanionSpeaker), findsNothing);
+    });
+
+    testWidgets("until the task's agent has been read: a read started "
+        'before would speak with the wrong voice', (tester) async {
+      final lookup = Completer<AgentDomainEntity?>();
+      await pump(tester, setup: cloudSetup, agentLookup: lookup.future);
+
+      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(find.byType(CompanionSpeaker), findsNothing);
+
+      lookup.complete(makeTestIdentity(agentId: 'agent-1'));
+      await _pumpFrames(tester);
+
+      button(tester).onPlay();
+      expect(playback.spoken.single.cloudRoute?.model, voice);
+    });
+
+    testWidgets("until the agent's setup has been read", (tester) async {
+      final lookup = Completer<ResolvedAgentSetup?>();
+      await pump(tester, setupLookup: lookup.future);
+
+      expect(find.byType(TtsPlayButton), findsNothing);
+
+      lookup.complete(cloudSetup);
+      await _pumpFrames(tester);
+
+      button(tester).onPlay();
+      expect(playback.spoken.single.cloudRoute?.model, voice);
     });
 
     testWidgets('while there is nothing to read', (tester) async {

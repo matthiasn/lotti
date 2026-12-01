@@ -88,6 +88,22 @@ void main() {
       );
     });
 
+    test('a longer fence is closed only by a run at least as long', () {
+      expect(
+        withoutDocumentMarkdown(
+          'Before.\n\n````md\n```dart\ninner();\n```\n````\n\nAfter.',
+        ),
+        'Before.\n\nAfter.',
+      );
+    });
+
+    test('a line that only starts with the fence is code, not its close', () {
+      expect(
+        withoutDocumentMarkdown('```\n```still code\nmore\n```\nAfter.'),
+        'After.',
+      );
+    });
+
     test('a fence never closed takes the rest with it', () {
       expect(withoutDocumentMarkdown('Before.\n```\ncode\nmore'), 'Before.');
     });

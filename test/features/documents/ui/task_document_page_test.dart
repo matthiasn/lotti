@@ -222,6 +222,8 @@ void main() {
           ),
         );
         await tester.pump();
+        // The read-aloud waits for the task's agent, read a frame later.
+        if (readAloud) await tester.pump();
       },
     );
   }

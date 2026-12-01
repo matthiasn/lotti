@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
@@ -105,8 +106,8 @@ const taskDocumentSpeechMaxLength = 6000;
 /// than one read speaks ([taskDocumentSpeechMaxLength]) it reads the first
 /// part, and says so in a toast once the voice starts — never for a read
 /// that did not start. Nothing shows where the summary's control would not
-/// either — read aloud switched off, or no voice to speak with — or while
-/// there is nothing to read, and then it takes no room either: it leads
+/// either — read aloud switched off, or no voice to speak with — while the
+/// voice is still being worked out, or while there is nothing to read, and then it takes no room either: it leads
 /// with its own gap from what it stands beside. A read that fails says so
 /// in a toast.
 class TaskDocumentReadAloud extends ConsumerWidget {
@@ -133,13 +134,22 @@ class TaskDocumentReadAloud extends ConsumerWidget {
     final messages = context.messages;
     final ai = tokens.colors.aiCard;
     final sourceId = taskDocumentSpeechSourceId(documentId);
-    final agent = ref.watch(taskAgentProvider(taskId)).value;
+    final agentAsync = ref.watch(taskAgentProvider(taskId));
+    final agent = agentAsync.value;
+    final agentId = agent is AgentIdentityEntity ? agent.agentId : null;
     final voice = SummaryReadAloudButton.taskVoice(
       ref,
       context,
-      agentId: agent is AgentIdentityEntity ? agent.agentId : null,
+      agentId: agentId,
       taskId: taskId,
     );
+    // The voice is known only once the task's agent — and, with one, its
+    // setup — has been read: a read started before would fall back to the
+    // on-device voice where the agent names a cloud one.
+    final voiceKnown =
+        agentAsync.hasValue &&
+        (agentId == null ||
+            ref.watch(agentResolvedSetupProvider(agentId)).hasValue);
     final companion =
         ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false;
     final speech = taskDocumentSpeechText(title: title, markdown: markdown);
@@ -165,7 +175,9 @@ class TaskDocumentReadAloud extends ConsumerWidget {
         }
       },
     );
-    if (text.isEmpty || !SummaryReadAloudButton.canSpeak(ref, voice)) {
+    if (!voiceKnown ||
+        text.isEmpty ||
+        !SummaryReadAloudButton.canSpeak(ref, voice)) {
       return const SizedBox.shrink();
     }
 

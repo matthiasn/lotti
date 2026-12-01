@@ -101,7 +101,8 @@ String withoutMarkdown(String text) => text
     .replaceAllMapped(_inlineCode, (m) => m[1]!)
     .replaceAll(_lineMarker, '');
 
-final _fence = RegExp(r'^[ \t]*(```|~~~)');
+/// A fence: three or more backticks or tildes, then the rest of its line.
+final _fence = RegExp(r'^[ \t]*(`{3,}|~{3,})(.*)$');
 final _rule = RegExp(r'^[ \t]*([-*_])([ \t]*\1){2,}[ \t]*$');
 final _tableDelimiter = RegExp(
   r'^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$',
@@ -125,19 +126,28 @@ final _blankRun = RegExp(r'\n{3,}');
 /// - an autolink says its address without the brackets, and struck text its
 ///   words.
 ///
-/// A fence never closed takes the rest of the text with it, as it does when
-/// rendered. What is left out leaves one paragraph break, not a gap.
+/// A fence closes only on a run of its own character at least as long,
+/// alone on its line, and one never closed takes the rest of the text with
+/// it, as it does when rendered. What is left out leaves one paragraph break, not a gap.
 String withoutDocumentMarkdown(String text) {
   final kept = <String>[];
+  // The open fence's whole run, which only a run of its own character, at
+  // least as long and alone on its line, closes.
   String? fence;
   for (final line in text.split('\n')) {
-    final opened = _fence.firstMatch(line)?.group(1);
+    final match = _fence.firstMatch(line);
     if (fence != null) {
-      if (opened == fence) fence = null;
+      final run = match?.group(1);
+      if (run != null &&
+          run[0] == fence[0] &&
+          run.length >= fence.length &&
+          match!.group(2)!.trim().isEmpty) {
+        fence = null;
+      }
       continue;
     }
-    if (opened != null) {
-      fence = opened;
+    if (match != null) {
+      fence = match.group(1);
       continue;
     }
     if (_rule.hasMatch(line)) continue;
