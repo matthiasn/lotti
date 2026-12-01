@@ -58,12 +58,14 @@ Future<void> recordTaskDocument(
   final container = ProviderScope.containerOf(context, listen: false);
   final messages = context.messages;
   TaskDocumentDictationOutcome outcome;
+  // Whether a recording was saved: a failure before then keeps nothing.
+  String? audioId;
   try {
     final task = await container
         .read(journalDbProvider)
         .journalEntityById(taskId);
     if (task is! Task || !context.mounted) return;
-    final audioId = await recordAudio(
+    audioId = await recordAudio(
       context,
       taskId: taskId,
       categoryId: task.meta.categoryId,
@@ -93,6 +95,16 @@ Future<void> recordTaskDocument(
           subDomain: 'recordTaskDocument',
           message: 'Failed to record a document',
         );
+    if (audioId == null) {
+      if (context.mounted) {
+        context.showToast(
+          tone: DesignSystemToastTone.error,
+          title: messages.taskDocumentsRecordFailed,
+          replaceCurrent: true,
+        );
+      }
+      return;
+    }
     outcome = const TaskDocumentDictationFailed();
   }
   if (!context.mounted) return;

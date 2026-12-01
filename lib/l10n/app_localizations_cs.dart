@@ -18368,6 +18368,31 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Smazat tento dokument?';
 
   @override
+  String get taskDocumentsDictated => 'Dokument vytvořen z tvé nahrávky';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Nadiktováno tebou';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Nadiktovaný dokument';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Dokument vytvořen z tvé nahrávky. Agent byl požádán, aby ho zpracoval.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Nahrávka uložena. Vytváří se z ní dokument…';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Dokument se nepodařilo vytvořit. Nahrávka zůstává u úkolu.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Nahrávku se nepodařilo přepsat. Zůstává u úkolu.';
+
+  @override
   String get taskDocumentsEdit => 'Upravit dokument';
 
   @override
@@ -18384,6 +18409,16 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskDocumentsNoText => 'Zatím bez textu';
+
+  @override
+  String get taskDocumentsOpen => 'Otevřít';
+
+  @override
+  String get taskDocumentsRecordAction => 'Nadiktovat dokument';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Řekni to nahlas a vznikne z toho dokument.';
 
   @override
   String get taskDocumentsRestored => 'Verze obnovena';
@@ -19338,37 +19373,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get whatsNewSkipButton => 'Přeskočit';
 
   @override
-  String get taskDocumentsDictated => 'Dokument vytvořen z tvé nahrávky';
-
-  @override
-  String get taskDocumentsDictatedByYou => 'Nadiktováno tebou';
-
-  @override
-  String get taskDocumentsDictatedTitle => 'Nadiktovaný dokument';
-
-  @override
-  String get taskDocumentsDictatedWriting =>
-      'Dokument vytvořen z tvé nahrávky. Agent ho zpracovává.';
-
-  @override
-  String get taskDocumentsDictating =>
-      'Nahrávka uložena. Vytváří se z ní dokument…';
-
-  @override
-  String get taskDocumentsDictationFailed =>
-      'Dokument se nepodařilo vytvořit. Nahrávka zůstává u úkolu.';
-
-  @override
-  String get taskDocumentsDictationNoWords =>
-      'Nahrávku se nepodařilo přepsat. Zůstává u úkolu.';
-
-  @override
-  String get taskDocumentsOpen => 'Otevřít';
-
-  @override
-  String get taskDocumentsRecordAction => 'Nadiktovat dokument';
-
-  @override
-  String get taskDocumentsRecordActionHint =>
-      'Řekni to nahlas a vznikne z toho dokument.';
+  String get taskDocumentsRecordFailed =>
+      'Dokument se nepodařilo nahrát. Nic se neuložilo.';
 }

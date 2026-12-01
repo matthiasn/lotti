@@ -109,15 +109,21 @@ class TaskDocumentDictation {
       _log(error, stackTrace, 'Failed to store a dictated document');
     }
     // A document with no text is no use to anyone; the recording is kept.
-    if (createdId != null) await _discard(createdId);
+    if (createdId != null) await _discardIfEmpty(createdId);
     return null;
   }
 
-  /// Deletes document [documentId], which never got its text; a delete
-  /// that fails is logged, and the empty document is left.
-  Future<void> _discard(String documentId) async {
+  /// Deletes document [documentId] while it still shows no version. One
+  /// that does was written meanwhile by someone else — the user's own
+  /// edit, or a device that synced one — and stays, with what they wrote;
+  /// the transcript stays on the recording. A delete that fails is logged,
+  /// and the empty document is left.
+  Future<void> _discardIfEmpty(String documentId) async {
+    final repository = _ref.read(taskDocumentRepositoryProvider);
     try {
-      await _ref.read(taskDocumentRepositoryProvider).delete(documentId);
+      final document = await repository.document(documentId);
+      if (document == null || document.data.current != null) return;
+      await repository.delete(documentId);
     } catch (error, stackTrace) {
       _log(error, stackTrace, 'Failed to delete an empty dictated document');
     }

@@ -18190,6 +18190,31 @@ class AppLocalizationsNl extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Dit document verwijderen?';
 
   @override
+  String get taskDocumentsDictated => 'Document gemaakt van je opname';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Door jou ingesproken';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Ingesproken document';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Document gemaakt van je opname. De agent is gevraagd het uit te werken.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Opname opgeslagen. Er wordt een document van gemaakt…';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Het document kon niet worden gemaakt. De opname blijft bij de taak.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'De opname kon niet worden getranscribeerd. Hij blijft bij de taak.';
+
+  @override
   String get taskDocumentsEdit => 'Document bewerken';
 
   @override
@@ -18206,6 +18231,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get taskDocumentsNoText => 'Nog geen tekst';
+
+  @override
+  String get taskDocumentsOpen => 'Openen';
+
+  @override
+  String get taskDocumentsRecordAction => 'Document inspreken';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Spreek het in en het wordt een document.';
 
   @override
   String get taskDocumentsRestored => 'Versie hersteld';
@@ -19154,37 +19189,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get whatsNewSkipButton => 'Overslaan';
 
   @override
-  String get taskDocumentsDictated => 'Document gemaakt van je opname';
-
-  @override
-  String get taskDocumentsDictatedByYou => 'Door jou ingesproken';
-
-  @override
-  String get taskDocumentsDictatedTitle => 'Ingesproken document';
-
-  @override
-  String get taskDocumentsDictatedWriting =>
-      'Document gemaakt van je opname. De agent werkt het uit.';
-
-  @override
-  String get taskDocumentsDictating =>
-      'Opname opgeslagen. Er wordt een document van gemaakt…';
-
-  @override
-  String get taskDocumentsDictationFailed =>
-      'Het document kon niet worden gemaakt. De opname blijft bij de taak.';
-
-  @override
-  String get taskDocumentsDictationNoWords =>
-      'De opname kon niet worden getranscribeerd. Hij blijft bij de taak.';
-
-  @override
-  String get taskDocumentsOpen => 'Openen';
-
-  @override
-  String get taskDocumentsRecordAction => 'Document inspreken';
-
-  @override
-  String get taskDocumentsRecordActionHint =>
-      'Spreek het in en het wordt een document.';
+  String get taskDocumentsRecordFailed =>
+      'Kon geen document opnemen. Er is niets opgeslagen.';
 }

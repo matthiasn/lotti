@@ -228,11 +228,36 @@ void main() {
       ).thenAnswer(
         (_) async => (status: TaskDocumentWriteStatus.failed, version: null),
       );
+      when(() => store.document('doc-1')).thenAnswer((_) async => document);
       when(() => store.delete('doc-1')).thenAnswer((_) async => true);
 
       expect(await start(store: store), isA<TaskDocumentDictationFailed>());
       verify(() => store.delete('doc-1')).called(1);
     });
+
+    test(
+      'that someone else wrote meanwhile is kept, with what they wrote',
+      () async {
+        await recording('so the launch is on friday');
+        final store = _storeWhoseWriteThrows();
+        when(() => store.document('doc-1')).thenAnswer(
+          (_) async => TaskDocumentEntry(
+            meta: testTask.meta.copyWith(id: 'doc-1'),
+            data: TaskDocumentData(
+              title: 'Dictated document',
+              current: TaskDocumentVersionRef(
+                id: 'their-version',
+                number: 1,
+                createdAt: testTask.meta.createdAt,
+              ),
+            ),
+          ),
+        );
+
+        expect(await start(store: store), isA<TaskDocumentDictationFailed>());
+        verifyNever(() => store.delete(any()));
+      },
+    );
 
     test('whose first version throws is deleted again, and says why in the '
         'log', () async {
@@ -382,5 +407,12 @@ MockTaskDocumentRepository _storeWhoseWriteThrows() {
       recordingId: any(named: 'recordingId'),
     ),
   ).thenThrow(Exception('version row refused'));
+  // Still empty when it is taken back.
+  when(() => store.document('doc-1')).thenAnswer(
+    (_) async => TaskDocumentEntry(
+      meta: testTask.meta.copyWith(id: 'doc-1'),
+      data: const TaskDocumentData(title: 'Dictated document'),
+    ),
+  );
   return store;
 }

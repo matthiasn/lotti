@@ -11802,9 +11802,9 @@
   "@taskDocumentsDictatedTitle": {
     "description": "Title of a document started from a recording, until the task's agent names it."
   },
-  "taskDocumentsDictatedWriting": "Document created from your recording. The agent is writing it up.",
+  "taskDocumentsDictatedWriting": "Document created from your recording. The agent was asked to write it up.",
   "@taskDocumentsDictatedWriting": {
-    "description": "Toast after a recording became a document and the task's agent was asked to write it up."
+    "description": "Toast after a recording became a document and the task's agent was asked to write it up; the agent may not have started yet."
   },
   "taskDocumentsDictating": "Recording saved. Making a document from it…",
   "@taskDocumentsDictating": {
@@ -11853,6 +11853,10 @@
   "taskDocumentsRecordActionHint": "Speak it, and it becomes a document.",
   "@taskDocumentsRecordActionHint": {
     "description": "Subtitle of the add-sheet row that records a task document."
+  },
+  "taskDocumentsRecordFailed": "Couldn't record a document. Nothing was saved.",
+  "@taskDocumentsRecordFailed": {
+    "description": "Error toast when recording a document failed before any recording was saved."
   },
   "taskDocumentsRestored": "Version restored",
   "@taskDocumentsRestored": {

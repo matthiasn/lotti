@@ -342,11 +342,11 @@ flowchart TD
   TR -->|no words, or it failed| NW[Toast: kept on the task, no document]
   TR --> C["Create the document: title Dictated document"]
   C --> V1["v1: the transcript, the user's, recordingId set"]
-  V1 -->|could not be stored, or threw| F[Delete the document, toast]
+  V1 -->|could not be stored, or threw| F[Delete it while it shows no version, toast]
   V1 --> A{Task agent?}
   A -->|no| D[Toast: created, Open]
   A -->|yes| W["Wake: transcriptionComplete, initiator user"]
-  W --> D2[Toast: created, the agent is writing it up, Open]
+  W --> D2[Toast: created, the agent was asked to write it up, Open]
   W --> L["Directory lists it as the user's dictation to write up"]
   L --> V2["v2: the agent's write-up, with newTitle naming it"]
 ```
@@ -354,7 +354,10 @@ flowchart TD
 - **The transcript is the first version.** The document is there with the
   user's words with no agent at all, offline, and its page says "Dictated by
   you". A recording that yields no words starts no document; the recording
-  stays on the task either way.
+  stays on the task either way. A document whose first version could not
+  be stored is deleted only while it still shows no version: one that
+  someone else wrote meanwhile is kept, with what they wrote. A take that
+  fails before anything is saved says so, and claims no recording.
 - **The marker is the version, not the document.** A document whose current
   version names its recording is listed in the wake's `## Documents` section
   as "the user's dictation to write up", and the system prompt reads that as

@@ -18129,6 +18129,31 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Slet dette dokument?';
 
   @override
+  String get taskDocumentsDictated => 'Dokument oprettet ud fra din optagelse';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dikteret af dig';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Dikteret dokument';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Dokument oprettet ud fra din optagelse. Agenten er blevet bedt om at skrive det ud.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Optagelsen er gemt. Der laves et dokument ud fra den …';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Dokumentet kunne ikke oprettes. Optagelsen bliver på opgaven.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Optagelsen kunne ikke transskriberes. Den bliver på opgaven.';
+
+  @override
   String get taskDocumentsEdit => 'Rediger dokument';
 
   @override
@@ -18145,6 +18170,16 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get taskDocumentsNoText => 'Ingen tekst endnu';
+
+  @override
+  String get taskDocumentsOpen => 'Åbn';
+
+  @override
+  String get taskDocumentsRecordAction => 'Indtal et dokument';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Sig det, så bliver det et dokument.';
 
   @override
   String get taskDocumentsRestored => 'Version gendannet';
@@ -19093,37 +19128,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get whatsNewSkipButton => 'Spring over';
 
   @override
-  String get taskDocumentsDictated => 'Dokument oprettet ud fra din optagelse';
-
-  @override
-  String get taskDocumentsDictatedByYou => 'Dikteret af dig';
-
-  @override
-  String get taskDocumentsDictatedTitle => 'Dikteret dokument';
-
-  @override
-  String get taskDocumentsDictatedWriting =>
-      'Dokument oprettet ud fra din optagelse. Agenten skriver det ud.';
-
-  @override
-  String get taskDocumentsDictating =>
-      'Optagelsen er gemt. Der laves et dokument ud fra den …';
-
-  @override
-  String get taskDocumentsDictationFailed =>
-      'Dokumentet kunne ikke oprettes. Optagelsen bliver på opgaven.';
-
-  @override
-  String get taskDocumentsDictationNoWords =>
-      'Optagelsen kunne ikke transskriberes. Den bliver på opgaven.';
-
-  @override
-  String get taskDocumentsOpen => 'Åbn';
-
-  @override
-  String get taskDocumentsRecordAction => 'Indtal et dokument';
-
-  @override
-  String get taskDocumentsRecordActionHint =>
-      'Sig det, så bliver det et dokument.';
+  String get taskDocumentsRecordFailed =>
+      'Kunne ikke optage et dokument. Intet blev gemt.';
 }

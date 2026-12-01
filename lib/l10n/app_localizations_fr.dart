@@ -18429,6 +18429,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Supprimer ce document ?';
 
   @override
+  String get taskDocumentsDictated =>
+      'Document créé à partir de ton enregistrement';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dicté par toi';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Document dicté';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Document créé à partir de ton enregistrement. L\'agent a été chargé de le mettre en forme.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Enregistrement sauvegardé. Le document est en préparation…';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Le document n\'a pas pu être créé. L\'enregistrement reste sur la tâche.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'L\'enregistrement n\'a pas pu être transcrit. Il reste sur la tâche.';
+
+  @override
   String get taskDocumentsEdit => 'Modifier le document';
 
   @override
@@ -18445,6 +18471,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taskDocumentsNoText => 'Pas encore de texte';
+
+  @override
+  String get taskDocumentsOpen => 'Ouvrir';
+
+  @override
+  String get taskDocumentsRecordAction => 'Dicter un document';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Dis-le à voix haute, il devient un document.';
 
   @override
   String get taskDocumentsRestored => 'Version restaurée';
@@ -19404,38 +19440,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get whatsNewSkipButton => 'Ignorer';
 
   @override
-  String get taskDocumentsDictated =>
-      'Document créé à partir de ton enregistrement';
-
-  @override
-  String get taskDocumentsDictatedByYou => 'Dicté par toi';
-
-  @override
-  String get taskDocumentsDictatedTitle => 'Document dicté';
-
-  @override
-  String get taskDocumentsDictatedWriting =>
-      'Document créé à partir de ton enregistrement. L\'agent le met en forme.';
-
-  @override
-  String get taskDocumentsDictating =>
-      'Enregistrement sauvegardé. Le document est en préparation…';
-
-  @override
-  String get taskDocumentsDictationFailed =>
-      'Le document n\'a pas pu être créé. L\'enregistrement reste sur la tâche.';
-
-  @override
-  String get taskDocumentsDictationNoWords =>
-      'L\'enregistrement n\'a pas pu être transcrit. Il reste sur la tâche.';
-
-  @override
-  String get taskDocumentsOpen => 'Ouvrir';
-
-  @override
-  String get taskDocumentsRecordAction => 'Dicter un document';
-
-  @override
-  String get taskDocumentsRecordActionHint =>
-      'Dis-le à voix haute, il devient un document.';
+  String get taskDocumentsRecordFailed =>
+      'Impossible d\'enregistrer un document. Rien n\'a été sauvegardé.';
 }

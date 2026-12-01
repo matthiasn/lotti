@@ -18365,6 +18365,32 @@ class AppLocalizationsIt extends AppLocalizations {
   String get taskDocumentsDeleteTitle => 'Eliminare questo documento?';
 
   @override
+  String get taskDocumentsDictated =>
+      'Documento creato dalla tua registrazione';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dettato da te';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Documento dettato';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Documento creato dalla tua registrazione. All\'agente è stato chiesto di riscriverlo.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Registrazione salvata. Sto creando un documento…';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'Non è stato possibile creare il documento. La registrazione resta nel compito.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'Non è stato possibile trascrivere la registrazione. Resta nel compito.';
+
+  @override
   String get taskDocumentsEdit => 'Modifica documento';
 
   @override
@@ -18381,6 +18407,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get taskDocumentsNoText => 'Ancora nessun testo';
+
+  @override
+  String get taskDocumentsOpen => 'Apri';
+
+  @override
+  String get taskDocumentsRecordAction => 'Detta un documento';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Dillo a voce e diventa un documento.';
 
   @override
   String get taskDocumentsRestored => 'Versione ripristinata';
@@ -19332,38 +19368,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get whatsNewSkipButton => 'Salta';
 
   @override
-  String get taskDocumentsDictated =>
-      'Documento creato dalla tua registrazione';
-
-  @override
-  String get taskDocumentsDictatedByYou => 'Dettato da te';
-
-  @override
-  String get taskDocumentsDictatedTitle => 'Documento dettato';
-
-  @override
-  String get taskDocumentsDictatedWriting =>
-      'Documento creato dalla tua registrazione. L\'agente lo sta riscrivendo.';
-
-  @override
-  String get taskDocumentsDictating =>
-      'Registrazione salvata. Sto creando un documento…';
-
-  @override
-  String get taskDocumentsDictationFailed =>
-      'Non è stato possibile creare il documento. La registrazione resta nel compito.';
-
-  @override
-  String get taskDocumentsDictationNoWords =>
-      'Non è stato possibile trascrivere la registrazione. Resta nel compito.';
-
-  @override
-  String get taskDocumentsOpen => 'Apri';
-
-  @override
-  String get taskDocumentsRecordAction => 'Detta un documento';
-
-  @override
-  String get taskDocumentsRecordActionHint =>
-      'Dillo a voce e diventa un documento.';
+  String get taskDocumentsRecordFailed =>
+      'Impossibile registrare un documento. Non è stato salvato nulla.';
 }

@@ -132,7 +132,8 @@ void main() {
 
       expect(
         find.text(
-          'Document created from your recording. The agent is writing it up.',
+          'Document created from your recording. The agent was asked to write it '
+          'up.',
         ),
         findsOneWidget,
       );
@@ -210,7 +211,8 @@ void main() {
       );
       expect(
         find.text(
-          'Document created from your recording. The agent is writing it up.',
+          'Document created from your recording. The agent was asked to write it '
+          'up.',
         ),
         findsOneWidget,
       );
@@ -236,6 +238,41 @@ void main() {
           message: 'Failed to record a document',
         ),
       ).called(1);
+    });
+
+    testWidgets('a recording that fails to start says nothing was saved, and '
+        'starts no document', (tester) async {
+      final dictation = _FakeDictation(const TaskDocumentDictationFailed());
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => recordTaskDocument(
+                context,
+                taskId: taskId,
+                recordAudio: (context, {required taskId, categoryId}) =>
+                    Future.error(Exception('microphone')),
+              ),
+              child: const Text('record'),
+            ),
+          ),
+          overrides: [
+            journalDbProvider.overrideWithValue(db),
+            domainLoggerProvider.overrideWithValue(logger),
+            taskDocumentDictationProvider.overrideWithValue(dictation),
+          ],
+        ),
+      );
+      await tester.tap(find.text('record'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.text("Couldn't record a document. Nothing was saved."),
+        findsOneWidget,
+      );
+      expect(find.textContaining('kept on the task'), findsNothing);
+      expect(dictation.asked, isEmpty);
     });
 
     testWidgets('a take discarded or undone starts no document', (

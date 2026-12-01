@@ -18364,6 +18364,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taskDocumentsDeleteTitle => '¿Eliminar este documento?';
 
   @override
+  String get taskDocumentsDictated =>
+      'Documento creado a partir de tu grabación';
+
+  @override
+  String get taskDocumentsDictatedByYou => 'Dictado por ti';
+
+  @override
+  String get taskDocumentsDictatedTitle => 'Documento dictado';
+
+  @override
+  String get taskDocumentsDictatedWriting =>
+      'Documento creado a partir de tu grabación. Se le pidió al agente que lo redacte.';
+
+  @override
+  String get taskDocumentsDictating =>
+      'Grabación guardada. Creando un documento a partir de ella…';
+
+  @override
+  String get taskDocumentsDictationFailed =>
+      'No se pudo crear el documento. La grabación se queda en la tarea.';
+
+  @override
+  String get taskDocumentsDictationNoWords =>
+      'No se pudo transcribir la grabación. Se queda en la tarea.';
+
+  @override
   String get taskDocumentsEdit => 'Editar documento';
 
   @override
@@ -18380,6 +18406,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get taskDocumentsNoText => 'Aún no hay texto';
+
+  @override
+  String get taskDocumentsOpen => 'Abrir';
+
+  @override
+  String get taskDocumentsRecordAction => 'Dictar un documento';
+
+  @override
+  String get taskDocumentsRecordActionHint =>
+      'Dilo en voz alta y se convierte en un documento.';
 
   @override
   String get taskDocumentsRestored => 'Versión restaurada';
@@ -19333,38 +19369,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get whatsNewSkipButton => 'Omitir';
 
   @override
-  String get taskDocumentsDictated =>
-      'Documento creado a partir de tu grabación';
-
-  @override
-  String get taskDocumentsDictatedByYou => 'Dictado por ti';
-
-  @override
-  String get taskDocumentsDictatedTitle => 'Documento dictado';
-
-  @override
-  String get taskDocumentsDictatedWriting =>
-      'Documento creado a partir de tu grabación. El agente lo está redactando.';
-
-  @override
-  String get taskDocumentsDictating =>
-      'Grabación guardada. Creando un documento a partir de ella…';
-
-  @override
-  String get taskDocumentsDictationFailed =>
-      'No se pudo crear el documento. La grabación se queda en la tarea.';
-
-  @override
-  String get taskDocumentsDictationNoWords =>
-      'No se pudo transcribir la grabación. Se queda en la tarea.';
-
-  @override
-  String get taskDocumentsOpen => 'Abrir';
-
-  @override
-  String get taskDocumentsRecordAction => 'Dictar un documento';
-
-  @override
-  String get taskDocumentsRecordActionHint =>
-      'Dilo en voz alta y se convierte en un documento.';
+  String get taskDocumentsRecordFailed =>
+      'No se pudo grabar un documento. No se guardó nada.';
 }
