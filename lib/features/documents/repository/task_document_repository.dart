@@ -68,6 +68,10 @@ class TaskDocumentRepository {
   Future<List<TaskDocumentEntry>> forTask(String taskId) async =>
       liveTaskDocuments(await _db.getLinkedEntities(taskId));
 
+  /// The documents task [taskId] held and the user deleted, oldest first.
+  Future<List<TaskDocumentEntry>> deletedForTask(String taskId) =>
+      _db.getDeletedTaskDocuments(taskId);
+
   /// Document [documentId] as stored now, or null once it is deleted.
   Future<TaskDocumentEntry?> document(String documentId) async {
     final entry = await _db.journalEntityById(documentId);

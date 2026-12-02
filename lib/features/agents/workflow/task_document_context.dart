@@ -3,26 +3,55 @@ import 'dart:convert';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 
 /// The body of a wake's `## Documents` section: the task's documents by id,
-/// title and version — never their text, which the agent reads on request
-/// with `read_document` (ADR 0167 decision 7). Empty for a task with none.
+/// title, version and when that version was written — never their text,
+/// which the agent reads on request with `read_document` (ADR 0167
+/// decision 7) — then the documents the user [deleted], by title, with when
+/// each was last written and when it was deleted. Empty for a task that
+/// holds and held none. The times are what tell a request a document
+/// already answered — even one deleted since — from one made after it.
 ///
 /// Titles are the user's words, so they are JSON-quoted: data, never a line
 /// of instructions.
-String renderTaskDocumentDirectory(List<TaskDocumentSummary> documents) {
-  if (documents.isEmpty) return '';
+String renderTaskDocumentDirectory(
+  List<TaskDocumentSummary> documents, {
+  List<TaskDocumentSummary> deleted = const [],
+}) {
+  if (documents.isEmpty && deleted.isEmpty) return '';
   const intro =
       'The documents this task holds. Read one with `read_document` before '
       'proposing a new version of it.';
+  const deletedIntro =
+      'Documents the user deleted from this task. They can be neither read '
+      'nor written, and a request one of them answered is closed.';
   return [
-    intro,
-    for (final document in documents) _directoryLine(document),
+    if (documents.isNotEmpty) ...[
+      intro,
+      for (final document in documents) _directoryLine(document),
+    ],
+    if (deleted.isNotEmpty) ...[
+      deletedIntro,
+      for (final document in deleted) _deletedLine(document),
+    ],
   ].join('\n');
 }
 
-String _directoryLine(TaskDocumentSummary document) {
+String _directoryLine(TaskDocumentSummary document) =>
+    '- id `${document.id}`, title ${jsonEncode(document.title)}, '
+    '${_versionState(document)}';
+
+String _deletedLine(TaskDocumentSummary document) {
+  final deletedAt = document.deletedAt;
+  return '- title ${jsonEncode(document.title)}, ${_versionState(document)}'
+      '${deletedAt == null ? '' : ', deleted ${deletedAt.toIso8601String()}'}';
+}
+
+/// Which version a document shows and when it was written.
+String _versionState(TaskDocumentSummary document) {
   final version = document.versionNumber;
-  final state = version == null ? 'no text yet' : 'version $version';
-  return '- id `${document.id}`, title ${jsonEncode(document.title)}, $state';
+  final writtenAt = document.writtenAt;
+  if (version == null) return 'no text yet';
+  if (writtenAt == null) return 'version $version';
+  return 'version $version, written ${writtenAt.toIso8601String()}';
 }
 
 /// The answer to `read_document`: which version it is, then its markdown

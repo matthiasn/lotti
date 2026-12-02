@@ -238,6 +238,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       categoryKnowledge,
       pullRequestsContext,
       documents,
+      deletedDocuments,
     ) = await (
       // Compacted wakes get the task STATE as compact markdown (the log is
       // event material supplied separately); legacy wakes keep the full JSON
@@ -250,6 +251,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       this.aiInputRepository.buildCategoryKnowledge(taskId),
       _buildPullRequestsContext(taskId),
       _taskDocumentDirectory(taskId),
+      _deletedTaskDocuments(taskId),
     ).wait;
 
     if (taskDetails == null) {
@@ -301,7 +303,10 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       linkedTasksJson: linkedTasks.json,
       categoryKnowledge: categoryKnowledge,
       pullRequestsContext: pullRequestsContext,
-      documentsContext: renderTaskDocumentDirectory(documents),
+      documentsContext: renderTaskDocumentDirectory(
+        documents,
+        deleted: deletedDocuments,
+      ),
       triggerTokens: triggerTokens,
       taskId: taskId,
       ledger: ledger,

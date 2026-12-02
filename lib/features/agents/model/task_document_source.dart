@@ -7,6 +7,8 @@ class TaskDocumentSummary {
     required this.title,
     this.versionId,
     this.versionNumber,
+    this.writtenAt,
+    this.deletedAt,
   });
 
   final String id;
@@ -15,6 +17,16 @@ class TaskDocumentSummary {
   /// The version the document shows; both null before its first one.
   final String? versionId;
   final int? versionNumber;
+
+  /// When the version the document shows was written; null before its
+  /// first one. Against it the agent tells a request this document already
+  /// answered from one made after it.
+  final DateTime? writtenAt;
+
+  /// When the user deleted the document; null for one the task still
+  /// holds. A deleted document is listed only so a request it answered is
+  /// not written again — it can be neither read nor written.
+  final DateTime? deletedAt;
 }
 
 /// The text of the version a document shows, with what identifies it.
@@ -70,6 +82,11 @@ class TaskDocumentApplyRefused extends TaskDocumentApplyOutcome {
 abstract interface class TaskDocumentSource {
   /// The live documents of [taskId], oldest first.
   Future<List<TaskDocumentSummary>> documentsOf(String taskId);
+
+  /// The documents task [taskId] held and the user deleted, each with when
+  /// its last version was written and when it was deleted — for the
+  /// wake's `## Documents` section only.
+  Future<List<TaskDocumentSummary>> deletedDocumentsOf(String taskId);
 
   /// The current text of document [documentId] of [taskId]; null when the
   /// task holds no such document.

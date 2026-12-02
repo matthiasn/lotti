@@ -35,6 +35,48 @@ void main() {
       },
     );
 
+    test(
+      'reads a request to add a document as one for a new document, open '
+      'until a document is written after it, and acted on in that wake',
+      () {
+        final prompt = TaskAgentPromptBuilder.buildSystemPrompt(
+          version: makeTestTemplateVersion(),
+          soulVersion: null,
+        );
+
+        expect(
+          prompt,
+          contains(
+            'A request that asks to add, create, write or make a document '
+            'asks for a NEW\ndocument: create it with `newTitle`, even when '
+            'the task already holds\ndocuments.',
+          ),
+        );
+        expect(
+          prompt,
+          contains(
+            'A listed document answers it only when the user names that\n'
+            'document or asks to change it.',
+          ),
+        );
+        expect(
+          prompt,
+          contains(
+            'a request made after every listed document was written is still '
+            'open — act\non it in this wake, whatever else did or did not '
+            'change on the task.',
+          ),
+        );
+        expect(
+          prompt,
+          contains(
+            'a request one of them answered\nis closed, and the document is '
+            'never written again.',
+          ),
+        );
+      },
+    );
+
     test('both scaffolds defer routine language writes on no-change wakes', () {
       for (final modelId in const [
         'glm-5.3-flash',
@@ -424,6 +466,31 @@ Use the task language and omit empty sections.
         contains(TaskAgentPromptBuilder.taskAgentCompactScaffold),
       );
       expect(compact, contains(guidance));
+    });
+
+    test('both scaffolds carry the document rules — the document tools are '
+        'offered to every model', () {
+      const rules = TaskAgentPromptBuilder.taskAgentScaffoldDocuments;
+      expect(rules, startsWith('## Documents'));
+      expect(rules, contains('ONLY when the user asks for it'));
+      expect(rules, contains('asks for a NEW\ndocument'));
+      expect(rules, contains('a request one of them answered\nis closed'));
+
+      for (final modelId in ['models/gemini-flash', 'qwen3.5-122b-a10b']) {
+        final prompt = TaskAgentPromptBuilder.buildSystemPrompt(
+          version: makeTestTemplateVersion(),
+          soulVersion: null,
+          modelId: modelId,
+        );
+        expect(prompt, contains(rules), reason: modelId);
+        // Once, not twice: the full scaffold carries it inside its project
+        // teaching, the compact one on its own.
+        expect(
+          RegExp(r'^## Documents$', multiLine: true).allMatches(prompt),
+          hasLength(1),
+          reason: modelId,
+        );
+      }
     });
 
     test('both scaffolds tell the agent what the `## Project` section asks '

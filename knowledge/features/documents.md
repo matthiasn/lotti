@@ -19,15 +19,15 @@ sources:
   - id: document-context
     resource: ../../lib/features/agents/workflow/task_document_context.dart
     title: The wake's Documents section and the read answer
-    last_modified: 2026-11-23
+    last_modified: 2026-12-01
   - id: source-port
     resource: ../../lib/features/agents/model/task_document_source.dart
     title: TaskDocumentSource — the port the documents feature implements
-    last_modified: 2026-11-23
+    last_modified: 2026-12-01
   - id: agent-source
     resource: ../../lib/features/documents/service/task_document_agent_source.dart
     title: TaskDocumentAgentSource
-    last_modified: 2026-11-23
+    last_modified: 2026-12-01
   - id: apply-handler
     resource: ../../lib/features/agents/workflow/task_document_tool_handler.dart
     title: applyDocumentVersion
@@ -71,11 +71,11 @@ sources:
   - id: repository
     resource: ../../lib/features/documents/repository/task_document_repository.dart
     title: TaskDocumentRepository
-    last_modified: 2026-11-22
+    last_modified: 2026-12-01
   - id: version-query
     resource: ../../lib/database/database_task_document_queries.dart
-    title: getTaskDocumentVersions
-    last_modified: 2026-11-22
+    title: getTaskDocumentVersions and getDeletedTaskDocuments
+    last_modified: 2026-12-01
   - id: document-data
     resource: ../../lib/classes/task_document_data.dart
     title: TaskDocumentData, TaskDocumentVersionRef, TaskDocumentVersionData
@@ -289,8 +289,28 @@ flowchart TD
   rules and the tool description carry this; nothing in code can tell a
   request from other text, and no confirmation stands behind it any more
   (ADR 0167, decision 6). What bounds a misjudged wake is below.
+- **A request to add a document asks for a new one.** "Add", "create",
+  "write" or "make a document" is created with `newTitle` even when the
+  task already holds documents; a listed document answers it only when the
+  user names it or asks to change it. The directory says when each
+  document's version was written, so a request made after every listed
+  document is read as still open and acted on in that wake, whatever else
+  changed. Without that, a task holding an earlier document read a new
+  request as already answered. The documents the user deleted are listed
+  after the live ones, by title, with when each was last written and when
+  it was deleted (`TaskDocumentSource.deletedDocumentsOf`,
+  `JournalDb.getDeletedTaskDocuments`, through the same visible, live links
+  and private filter as the live ones): a request one of them answered is
+  closed, and the prompt tells the agent not to write it again. That is
+  guidance, not a check — a new-title write is not refused for matching a
+  deleted document, and a deleted list that cannot be read is left empty
+  for that wake. They carry no id, so the tools cannot reach them. Both
+  system-prompt scaffolds, the full one and the compact one, carry these
+  document rules (`TaskAgentPromptBuilder.taskAgentScaffoldDocuments`).
 - **What the agent reads.** Every wake gets a directory of the task's
-  documents (id, quoted title, version). Full text comes only
+  documents (id, quoted title, version, and when that version was written),
+  then the documents the user deleted.
+  Full text comes only
   through the local read tool `read_document(id)`. This is a deliberate
   exception to the task agent omitting its prior report's prose (see
   [Task agents](agents/task-agents.md)), and the ADR gives the reason.

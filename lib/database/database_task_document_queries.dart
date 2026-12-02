@@ -4,7 +4,7 @@ part of 'database.dart';
 /// versions, resolved through the denormalized `subtype` column, which
 /// carries the owning document id for `TaskDocumentVersion` rows — the goal
 /// snapshot precedent, served by `idx_journal_type_subtype`.
-mixin _JournalDbTaskDocumentQueries on _$JournalDb {
+mixin _JournalDbTaskDocumentQueries on _$JournalDb, _JournalDbConfigFlags {
   /// Every live version of document [documentId], newest first by
   /// [compareTaskDocumentVersionRefs] — the order the merge picks the
   /// current version by, so the first row is the one a merged document
@@ -25,5 +25,37 @@ mixin _JournalDbTaskDocumentQueries on _$JournalDb {
             .get();
     return rows.map(fromDbEntity).whereType<TaskDocumentVersionEntry>().toList()
       ..sort((a, b) => compareTaskDocumentVersionRefs(b.ref, a.ref));
+  }
+
+  /// The deleted documents task [taskId] linked to, oldest first — what the
+  /// task agent is told the user removed, so a request one of them answered
+  /// is not written again. A deleted document keeps its link, so it is
+  /// found the way the task found it while it was live: through a link that
+  /// is neither hidden nor removed, and only when the private-entries
+  /// setting shows it — the filter `getLinkedEntities` applies to the live
+  /// ones, so a document the agent was never shown is never named.
+  Future<List<TaskDocumentEntry>> getDeletedTaskDocuments(
+    String taskId,
+  ) async {
+    final privateStatuses = await _visiblePrivateStatuses();
+    final query =
+        select(journal).join([
+          innerJoin(linkedEntries, linkedEntries.toId.equalsExp(journal.id)),
+        ])..where(
+          linkedEntries.fromId.equals(taskId) &
+              linkedEntries.hidden.equals(false) &
+              const CustomExpression<String>(
+                r"json_extract(linked_entries.serialized, '$.deletedAt')",
+              ).isNull() &
+              journal.type.equals('TaskDocument') &
+              journal.deleted.equals(true) &
+              journal.private.isIn(privateStatuses),
+        );
+    final rows = await query.get();
+    return rows
+        .map((row) => fromDbEntity(row.readTable(journal)))
+        .whereType<TaskDocumentEntry>()
+        .toList()
+      ..sort((a, b) => a.meta.createdAt.compareTo(b.meta.createdAt));
   }
 }

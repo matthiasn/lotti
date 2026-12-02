@@ -23,6 +23,52 @@ void main() {
       );
     });
 
+    test('says when the version each document shows was written, so a '
+        'request made after it reads as still open', () {
+      final written = TaskDocumentSummary(
+        id: 'doc-3',
+        title: 'Event page redesign',
+        versionId: 'version-2',
+        versionNumber: 2,
+        writtenAt: DateTime(2026, 11, 23, 21, 30, 5),
+      );
+      expect(
+        renderTaskDocumentDirectory([written]).split('\n').last,
+        '- id `doc-3`, title "Event page redesign", version 2, written '
+        '2026-11-23T21:30:05.000',
+      );
+    });
+
+    test('lists the documents the user deleted by title, with when each '
+        'was written and deleted, and no id to read or write', () {
+      final deleted = TaskDocumentSummary(
+        id: 'doc-9',
+        title: 'Old plan',
+        versionId: 'version-2',
+        versionNumber: 2,
+        writtenAt: DateTime(2026, 11, 20, 10),
+        deletedAt: DateTime(2026, 11, 21, 8),
+      );
+
+      expect(
+        renderTaskDocumentDirectory(const [], deleted: [deleted]),
+        'Documents the user deleted from this task. They can be neither read '
+        'nor written, and a request one of them answered is closed.\n'
+        '- title "Old plan", version 2, written 2026-11-20T10:00:00.000, '
+        'deleted 2026-11-21T08:00:00.000',
+      );
+    });
+
+    test('a deleted document with no deletion time is still listed', () {
+      expect(
+        renderTaskDocumentDirectory(
+          const [],
+          deleted: const [TaskDocumentSummary(id: 'doc-9', title: 'Old plan')],
+        ).split('\n').last,
+        '- title "Old plan", no text yet',
+      );
+    });
+
     test('is empty for a task with no documents, so no section is written', () {
       expect(renderTaskDocumentDirectory(const []), isEmpty);
     });

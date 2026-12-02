@@ -30,6 +30,10 @@ class ActionEvalDocuments implements TaskDocumentSource {
   Future<List<TaskDocumentSummary>> documentsOf(String taskId) async => [];
 
   @override
+  Future<List<TaskDocumentSummary>> deletedDocumentsOf(String taskId) async =>
+      [];
+
+  @override
   Future<TaskDocumentText?> read({
     required String taskId,
     required String documentId,
