@@ -43,6 +43,7 @@ import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/navigation/resizable_divider.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -2120,11 +2121,19 @@ void main() {
             .dy,
       ),
     );
+    // Summary, reflection and next steps are separated by rules.
+    final rulesCollapsed = find.byType(DesignSystemDivider).evaluate().length;
+    expect(rulesCollapsed, greaterThanOrEqualTo(2));
     await tester.tap(find.text('Show more'));
     await tester.pumpAndSettle();
     // Sections, under headings the APP supplies — the sentences are authored
     // in the user's language, so the composer could never wrap them in
     // headings without injecting English.
+    // Expanding adds the rule above the sections and between them.
+    expect(
+      find.byType(DesignSystemDivider).evaluate().length,
+      greaterThan(rulesCollapsed),
+    );
     expect(find.text('Where things stand'), findsOneWidget);
     expect(find.text('One walk logged today.'), findsOneWidget);
     expect(find.text('The wider window'), findsOneWidget);
@@ -2138,6 +2147,8 @@ void main() {
     // A slot the model left empty gets no heading rather than an empty one.
     expect(find.text('Data coverage'), findsNothing);
     // ...and it closes again, easing shut rather than snapping.
+    // The rules lengthen the open card, so bring the toggle into view.
+    await tester.ensureVisible(find.text('Show less'));
     await tester.tap(find.text('Show less'));
     await tester.pumpAndSettle();
     expect(find.text('Where things stand'), findsNothing);

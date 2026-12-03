@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_briefing_card.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
@@ -102,6 +103,40 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('goal-today-briefing-walk')));
     expect(navigated, ['/goals/details/walk']);
+  });
+
+  testWidgets('gives each goal a card of its own and clips a long read', (
+    tester,
+  ) async {
+    final longRead = List.filled(60, 'steady').join(' ');
+    await withClock(
+      fixedClock,
+      () => tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          SingleChildScrollView(
+            child: GoalTodayBriefingCard(
+              identities: [identity('walk'), identity('sleep')],
+            ),
+          ),
+          overrides: overrides(
+            statuses: {
+              'walk': GoalTrackStatus.onTrack,
+              'sleep': GoalTrackStatus.onTrack,
+            },
+            reports: {
+              'walk': report(longRead, ['Walk.']),
+              'sleep': report('Short.', ['Sleep.']),
+            },
+          ),
+        ),
+      ),
+    );
+    await withClock(fixedClock, tester.pumpAndSettle);
+
+    expect(find.byType(DesignSystemSectionCard), findsNWidgets(2));
+    final read = tester.widget<Text>(find.text(longRead));
+    expect(read.maxLines, 3);
+    expect(read.overflow, TextOverflow.ellipsis);
   });
 
   testWidgets('with no goal briefed yet, the card takes no room at all', (

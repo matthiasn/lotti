@@ -55,24 +55,30 @@ class GoalTodayBriefingCard extends ConsumerWidget {
     final tokens = context.designTokens;
     // The gap below travels with the card: absent, it leaves no hole.
     return Padding(
+      key: const ValueKey('goal-today-briefing'),
       padding: EdgeInsets.only(bottom: tokens.spacing.sectionGap),
-      child: DesignSystemSectionCard(
-        key: const ValueKey('goal-today-briefing'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(
+              left: tokens.spacing.step2,
+              bottom: tokens.spacing.step3,
+            ),
+            child: Text(
               context.messages.goalTodayBriefingTitle,
               style: tokens.typography.styles.subtitle.subtitle1.copyWith(
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
-            for (final item in items) ...[
-              SizedBox(height: tokens.spacing.cardItemSpacing),
-              _BriefingRow(item: item),
-            ],
+          ),
+          // One card per goal, so each reads as a unit of its own rather
+          // than a paragraph in a shared block.
+          for (final (index, item) in items.indexed) ...[
+            if (index > 0) SizedBox(height: tokens.spacing.step3),
+            DesignSystemSectionCard(child: _BriefingRow(item: item)),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -121,15 +127,19 @@ class _BriefingRow extends StatelessWidget {
               SizedBox(height: tokens.spacing.step1),
               Text(
                 item.read,
+                maxLines: _readMaxLines,
+                overflow: TextOverflow.ellipsis,
                 style: tokens.typography.styles.body.bodySmall.copyWith(
                   color: tokens.colors.text.mediumEmphasis,
                 ),
               ),
             ],
             if (item.nextStep case final step?) ...[
-              SizedBox(height: tokens.spacing.step1),
+              SizedBox(height: tokens.spacing.step2),
               Text(
                 context.messages.goalTodayBriefingNext(step),
+                maxLines: _readMaxLines,
+                overflow: TextOverflow.ellipsis,
                 style: tokens.typography.styles.body.bodySmall.copyWith(
                   color: tokens.colors.interactive.enabled,
                 ),
@@ -141,3 +151,7 @@ class _BriefingRow extends StatelessWidget {
     );
   }
 }
+
+/// Lines of a goal's read or next step the list shows before clipping; the
+/// whole text is one tap away on the goal's page.
+const _readMaxLines = 3;

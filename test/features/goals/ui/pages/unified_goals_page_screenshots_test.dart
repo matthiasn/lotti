@@ -13,6 +13,7 @@
 /// ```
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -23,11 +24,13 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/pages/unified_goals_page.dart';
+import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:lotti/features/habits/state/heatmap/habit_heatmap_controller.dart';
@@ -42,6 +45,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/entity_factories.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../../habits/test_utils.dart';
 
@@ -91,6 +95,35 @@ AgentIdentityEntity _identity(String id, String name) =>
           vectorClock: null,
         )
         as AgentIdentityEntity;
+
+/// Today's standing report for a goal: what its agent wrote on the day's
+/// first tick, which the list's Today briefing quotes.
+AgentReportEntity? _briefing(String agentId) {
+  final (read, step) = switch (agentId) {
+    'goal-stretch' => (
+      'Two of four stretching sessions this week, and the weekend is still '
+          'open. One more by Sunday keeps the goal on its feet.',
+      'Stretch for ten minutes after the morning swim.',
+    ),
+    'goal-read' => (
+      'No reading logged for three evenings; the ice shelf has been busy.',
+      'Read one chapter before the krill feed tonight.',
+    ),
+    _ => (null, null),
+  };
+  if (read == null) return null;
+  return makeTestReport(
+    agentId: agentId,
+    oneLiner: read,
+    provenance: {
+      'periodKey': '2026-08-15',
+      'specVersionId': '$agentId:spec-v1',
+      GoalReportProvenanceKeys.sections: {
+        GoalReportSectionKeys.nextActions: [step],
+      },
+    },
+  );
+}
 
 GoalSpecVersionEntity _spec(String agentId, String title, String habitId) =>
     AgentDomainEntity.goalSpecVersion(
@@ -211,6 +244,7 @@ Future<void> _capture(
         id,
       ).overrideWith((ref) async => _progress(habit, done)),
       goalAssessmentHistoryProvider(id).overrideWith((ref) async => []),
+      agentReportProvider(id).overrideWith((ref) async => _briefing(id)),
     ],
   ];
 
@@ -228,7 +262,7 @@ Future<void> _capture(
       ),
     ),
   );
-  await settleFrames(tester, 30);
+  await withClock(Clock.fixed(_now), () => settleFrames(tester, 30));
   await captureScreenshot(tester, name, subdir: _subdir);
 }
 
