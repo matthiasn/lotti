@@ -4,6 +4,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.119]
+
+### Added
+
+- **Daily OS now lets you choose how long it waits for your day draft.** The
+  planner used to give up on a draft after 30 seconds, which is too short for a
+  model running on your own device, so those users could never get a plan. In
+  *Settings → Daily OS* you can now pick a planning time limit of 30 seconds,
+  1, 2 or 5 minutes. The default stays at 30 seconds, so nothing changes unless
+  you change it.
+
+### Changed
+
+- **The Goals page and a goal's report are easier to scan.** Today's
+  briefing on the Goals list used to be one card holding a paragraph for every
+  goal. Each goal now has a card of its own, with a long read clipped to three
+  lines. On a goal's page, the summary, what the agent made of your check-ins,
+  what comes next and each expanded section are now separated by rules instead
+  of running together as one block of text.
+
+### Fixed
+
+- **A document's history now matches on every device.** When the same chat
+  change wrote a document version on several devices before they synced,
+  and one of them then removed its copy, the devices could disagree for good
+  about whether that version was still there. They now settle on the same
+  answer.
+- **Loading the links of a very large set of entries at once no longer fails.**
+  When many views asked for linked entries in the same instant — for example
+  Daily OS preparing several days together — the combined request could exceed
+  what the database accepts in one query and error out. The request is now
+  split into batches, so every link still arrives.
+
 ## [1.1.118]
 
 ### Changed
