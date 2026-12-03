@@ -96,7 +96,7 @@ class _GoalReportCardState extends State<_GoalReportCard>
         // report written about the person's own words instead of the
         // numbers — on a journal goal, the part they came for.
         if (goalReportReflection(sections) case final reflection?) ...[
-          SizedBox(height: tokens.spacing.step3),
+          const _GoalReportRule(),
           Text(
             context.messages.goalReportSectionReflection,
             key: const ValueKey('goal-report-reflection-heading'),
@@ -136,7 +136,7 @@ class _GoalReportCardState extends State<_GoalReportCard>
         // never make — the one part of a standing report that asks
         // something of you, gated behind the part that only informs.
         if (goalReportActions(sections) case final actions?) ...[
-          SizedBox(height: tokens.spacing.step3),
+          const _GoalReportRule(),
           // Named, so the briefing's weight reads at a glance: what stands
           // is a sentence above; what comes next is this list.
           Text(
@@ -171,7 +171,7 @@ class _GoalReportCardState extends State<_GoalReportCard>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: tokens.spacing.step3),
+                const _GoalReportRule(),
                 // Sections when the report carries them, the flat text when
                 // it does not. The sentences are model-authored in the
                 // user's own language, so the composer cannot wrap them in
@@ -415,7 +415,7 @@ class _GoalReportSections extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (index, (heading, body)) in ordered.indexed) ...[
-          if (index > 0) SizedBox(height: tokens.spacing.step4),
+          if (index > 0) const _GoalReportRule(),
           Text(
             heading,
             style: tokens.typography.styles.subtitle.subtitle2.copyWith(
@@ -435,6 +435,22 @@ class _GoalReportSections extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The rule between the parts of a report — summary, reflection, next steps
+/// and each expanded section — so they read as separate blocks rather than
+/// one run of text.
+class _GoalReportRule extends StatelessWidget {
+  const _GoalReportRule();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
+      child: const DesignSystemDivider(),
     );
   }
 }
