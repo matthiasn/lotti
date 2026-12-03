@@ -10671,18 +10671,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get journalDateToLabel => 'Data até:';
 
   @override
-  String get journalDeleteConfirm => 'Sim, excluir esta entrada';
+  String get journalDeleteConfirm => 'Sim, eliminar esta entrada';
 
   @override
   String get journalDeleteFailed =>
       'Não foi possível eliminar a entrada — tenta novamente';
 
   @override
-  String get journalDeleteHint => 'Excluir entrada';
+  String get journalDeleteHint => 'Eliminar entrada';
 
   @override
-  String get journalDeleteQuestion =>
-      'Deseja excluir este lançamento contábil manual?';
+  String get journalDeleteQuestion => 'Queres eliminar esta entrada do diário?';
 
   @override
   String get journalDurationLabel => 'Duração';
