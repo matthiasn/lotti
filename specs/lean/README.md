@@ -100,10 +100,6 @@ none.
 
 ## Residuals
 
-- A version row keeps a live copy over a deleted one, and a device that takes
-  its copy back writes a deleted successor, which ranks lower. Two devices
-  can then keep copies that differ in `createdAt` and `updatedAt`; the text is
-  the same by construction.
 - Change sets (`mergeConcurrentChangeSets`) are not modelled in Lean, and
   `ChangeSetLifecycle.tla` holds a fixed set of items per row, so neither sees
   concurrent appends. Simulation with the real code found two divergences. The

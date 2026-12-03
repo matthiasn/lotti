@@ -278,12 +278,10 @@ _journalCases = [
           ),
         );
       },
-      // The document moved on meanwhile, so the write takes its copy back;
-      // or the document was deleted with every version.
+      // The document was deleted with every version.
       _delete,
     ],
-    'a live copy beats a deleted one, which no joined clock can decide '
-        'for three copies: #5255',
+    null,
   ),
   (
     'pull requests',

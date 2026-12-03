@@ -1,6 +1,11 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-03
+* **Update**: [Task documents](features/documents.md) and
+  [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md)
+  — a deleted version-row copy now wins the merge and `writeVersion` no longer
+  takes its copy back, so version rows converge (#5255).
+
 * **Update**: [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md),
   [GitHub pull requests](features/github.md),
   [Task documents](features/documents.md) and

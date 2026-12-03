@@ -401,21 +401,19 @@ void main() {
       expect(merged.meta.vectorClock, joined);
     });
 
-    test('keeps a live copy over one its device took back, even when the '
-        'deletion is the later write, in either order', () {
-      final takenBack = taskDocumentVersionEntry(
+    test('keeps a deleted copy over a live one, even when the live copy is '
+        'the later write, in either order (#5255)', () {
+      final deleted = taskDocumentVersionEntry(
         number: 4,
         clock: {'b': 1},
-        writtenSecond: 30,
         deleted: true,
       );
 
-      final merged = mergeConcurrentTaskDocumentVersionRows(early, takenBack);
+      final merged = mergeConcurrentTaskDocumentVersionRows(late, deleted);
 
-      expect(mergeConcurrentTaskDocumentVersionRows(takenBack, early), merged);
-      expect(merged.meta.deletedAt, isNull);
-      expect(merged.meta.updatedAt, early.meta.updatedAt);
-      expect(merged.meta.vectorClock, joined);
+      expect(mergeConcurrentTaskDocumentVersionRows(deleted, late), merged);
+      expect(merged.isDeleted, isTrue);
+      expect(merged.meta.updatedAt, deleted.meta.updatedAt);
     });
 
     test(

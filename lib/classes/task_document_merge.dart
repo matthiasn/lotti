@@ -80,12 +80,12 @@ TaskDocumentEntry mergeConcurrentTaskDocumentVersions(
 /// devices before either synced, both deriving the version's id from it.
 ///
 /// A version's text never changes, so the copies differ only in when each
-/// device wrote it, and in deletion: a device whose document moved on while
-/// it wrote deletes its copy again. The live copy wins over a deleted one,
-/// since the merged document may show that version — at worst a version the
-/// document never showed stays in its history. Otherwise the later write by
-/// `meta.updatedAt` wins, ties broken by [concurrentContentKey]. The clock is
-/// the join of both.
+/// device wrote it, and in deletion. A deleted copy wins over a live one: the
+/// only deletion of a version row is its document's own, which every copy
+/// must follow. Otherwise the later write by `meta.updatedAt` wins, ties
+/// broken by [concurrentContentKey]. Deleted first, then later, is one total
+/// order, so the kept copy is the same whichever copies a joined clock has
+/// already dropped as dominated (#5255). The clock is the join of both.
 ///
 /// Any order of arguments or arrivals gives the same row. Two deleted copies
 /// come here too; the deletion time is the kept copy's own, not joined.
@@ -95,7 +95,7 @@ TaskDocumentVersionEntry mergeConcurrentTaskDocumentVersionRows(
 ) {
   final kept = a.isDeleted == b.isDeleted
       ? laterConcurrentEdit(a, b, _versionContentKey)
-      : (a.isDeleted ? b : a);
+      : (a.isDeleted ? a : b);
   return kept.copyWith(
     meta: kept.meta.copyWith(
       vectorClock: VectorClock.merge(a.meta.vectorClock, b.meta.vectorClock),

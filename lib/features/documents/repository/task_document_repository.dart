@@ -151,18 +151,22 @@ class TaskDocumentRepository {
   /// landed meanwhile. A base that no longer matches comes back
   /// [TaskDocumentWriteStatus.stale], with nothing changed. When the
   /// document moves on between storing the version row and pointing the
-  /// document at it, the row is deleted again, so a version the document
-  /// never showed does not linger in its history.
+  /// document at it, the row stays, unshown, in the document's history: a
+  /// peer may have written the same derived row and shown it, and a deletion
+  /// wins over every copy (#5255).
   ///
   /// [author] and the provenance fields are stored on the version as given.
   ///
   /// [uuidV5Input] derives the version's id, so a write from task chat applied
   /// twice — on two devices, or again after a crash — writes one version
-  /// (ADR 0075). When the version that id names is there already, the
-  /// effect happened, and it comes back [TaskDocumentWriteStatus.written]
-  /// with nothing written. When it is there deleted, an earlier attempt
-  /// found the document moved on and took its version back: it comes back
-  /// [TaskDocumentWriteStatus.stale], as that attempt did.
+  /// (ADR 0075). When the version that id names is there already and the
+  /// document shows it, or a later version was written over it, the effect
+  /// happened: it comes back [TaskDocumentWriteStatus.written] with nothing
+  /// written. When it is there unshown, an earlier attempt stopped short, and
+  /// this one points the document at it under the same compare-and-set, over
+  /// the base that row was drafted on, not the one this attempt passes. When
+  /// it is there deleted, its document was deleted: it comes back
+  /// [TaskDocumentWriteStatus.stale].
   Future<TaskDocumentWriteResult> writeVersion({
     required String documentId,
     required String markdown,
@@ -173,43 +177,52 @@ class TaskDocumentRepository {
     String? restoredFromVersionId,
     String? uuidV5Input,
   }) async {
+    TaskDocumentVersionEntry? existing;
     if (uuidV5Input != null) {
-      final existing = await _byDerivedId(uuidV5Input);
-      if (existing is TaskDocumentVersionEntry) {
-        return existing.isDeleted
-            ? _result(TaskDocumentWriteStatus.stale)
-            : (status: TaskDocumentWriteStatus.written, version: existing);
+      final found = await _byDerivedId(uuidV5Input);
+      if (found is TaskDocumentVersionEntry) {
+        if (found.isDeleted) return _result(TaskDocumentWriteStatus.stale);
+        existing = found;
       }
     }
     final stored = await document(documentId);
     if (stored == null) return _result(TaskDocumentWriteStatus.missing);
-    if (stored.data.current?.id != baseVersionId) {
+    if (existing != null && await _shownOrBuiltOn(stored, existing)) {
+      return (status: TaskDocumentWriteStatus.written, version: existing);
+    }
+    // A stored row was drafted over its own base, whatever base a retry
+    // passes: a new document's retry passes what the document shows now.
+    final base = existing == null ? baseVersionId : existing.data.baseVersionId;
+    if (stored.data.current?.id != base) {
       return _result(TaskDocumentWriteStatus.stale);
     }
 
-    final meta = await _persistence.createMetadata(
-      categoryId: stored.meta.categoryId,
-      private: stored.meta.private,
-      uuidV5Input: uuidV5Input,
-    );
-    final version = TaskDocumentVersionEntry(
-      meta: meta,
-      data: TaskDocumentVersionData(
-        documentId: documentId,
-        number: (stored.data.current?.number ?? 0) + 1,
-        markdown: markdown,
-        author: author,
-        baseVersionId: baseVersionId,
-        changeSummary: changeSummary,
-        changeEffectKey: changeEffectKey,
-        restoredFromVersionId: restoredFromVersionId,
-      ),
-    );
-    final created = await _persistence.createDbEntity(
-      version,
-      shouldAddGeolocation: false,
-    );
-    if (!(created ?? false)) return _result(TaskDocumentWriteStatus.failed);
+    final version =
+        existing ??
+        TaskDocumentVersionEntry(
+          meta: await _persistence.createMetadata(
+            categoryId: stored.meta.categoryId,
+            private: stored.meta.private,
+            uuidV5Input: uuidV5Input,
+          ),
+          data: TaskDocumentVersionData(
+            documentId: documentId,
+            number: (stored.data.current?.number ?? 0) + 1,
+            markdown: markdown,
+            author: author,
+            baseVersionId: baseVersionId,
+            changeSummary: changeSummary,
+            changeEffectKey: changeEffectKey,
+            restoredFromVersionId: restoredFromVersionId,
+          ),
+        );
+    if (existing == null) {
+      final created = await _persistence.createDbEntity(
+        version,
+        shouldAddGeolocation: false,
+      );
+      if (!(created ?? false)) return _result(TaskDocumentWriteStatus.failed);
+    }
 
     var movedOn = false;
     final pointed = await writeOnStored(
@@ -219,12 +232,14 @@ class TaskDocumentRepository {
       // Rebuilt on every version stored meanwhile, so the flag is set on
       // each pass and reflects the last one.
       build: (current) async {
-        if (current is! TaskDocumentEntry ||
-            current.data.current?.id != baseVersionId) {
+        if (current is! TaskDocumentEntry) {
           movedOn = true;
           return null;
         }
-        movedOn = false;
+        final shown = current.data.current?.id;
+        // A peer that applied the same write may have shown it already.
+        movedOn = shown != base && shown != version.id;
+        if (movedOn || shown == version.id) return null;
         return current.copyWith(
           meta: await _persistence.updateMetadata(current.meta),
           data: current.data.copyWith(current: version.ref),
@@ -235,14 +250,25 @@ class TaskDocumentRepository {
     if (pointed && !movedOn) {
       return (status: TaskDocumentWriteStatus.written, version: version);
     }
-    await _journal.deleteJournalEntity(version.id);
     if (movedOn) return _result(TaskDocumentWriteStatus.stale);
-    return _result(
-      await document(documentId) == null
-          ? TaskDocumentWriteStatus.missing
-          : TaskDocumentWriteStatus.failed,
-    );
+    if (await document(documentId) != null) {
+      return _result(TaskDocumentWriteStatus.failed);
+    }
+    // The document was deleted meanwhile: its versions go with it.
+    await _journal.deleteJournalEntity(version.id);
+    return _result(TaskDocumentWriteStatus.missing);
   }
+
+  /// Whether [document] shows [version], or a later version was written
+  /// over it: either way the write that stored [version] took effect.
+  Future<bool> _shownOrBuiltOn(
+    TaskDocumentEntry document,
+    TaskDocumentVersionEntry version,
+  ) async =>
+      document.data.current?.id == version.id ||
+      (await versions(
+        document.id,
+      )).any((v) => v.data.baseVersionId == version.id);
 
   /// Writes the text of older version [versionId] as the next version of
   /// its document, written by the user — the restore keeps history whole

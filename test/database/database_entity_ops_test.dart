@@ -2052,23 +2052,23 @@ void main() {
         test(
           'two copies of one version row, written by applying one confirmed '
           'proposal on two devices, merge without a conflict in either '
-          'order, the live copy kept over one taken back',
+          'order, the deleted copy kept over a later live one (#5255)',
           () async {
             final applied = taskDocumentVersionEntry(
               number: 4,
               clock: {'a': 1},
-              writtenSecond: 10,
+              writtenSecond: 20,
             );
-            final takenBack = taskDocumentVersionEntry(
+            final deleted = taskDocumentVersionEntry(
               number: 4,
               clock: {'b': 1},
-              writtenSecond: 20,
+              writtenSecond: 10,
               deleted: true,
             );
 
             for (final (first, second) in [
-              (applied, takenBack),
-              (takenBack, applied),
+              (applied, deleted),
+              (deleted, applied),
             ]) {
               await clearAllTables(db!);
               await db!.updateJournalEntity(first);
@@ -2076,8 +2076,10 @@ void main() {
 
               expect(result.applied, isTrue);
               expect(await db!.conflictsForEntry(applied.meta.id), isEmpty);
-              final stored = await db!.journalEntityById(applied.meta.id);
-              expect(stored?.meta.deletedAt, isNull);
+              final stored = await db!.journalEntityByIdIncludingDeleted(
+                applied.meta.id,
+              );
+              expect(stored?.meta.deletedAt, isNotNull);
               expect(
                 stored?.meta.vectorClock,
                 const VectorClock({'a': 1, 'b': 1}),

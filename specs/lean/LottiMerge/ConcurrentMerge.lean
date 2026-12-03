@@ -24,7 +24,7 @@ a tie by the clock's canonical key, failing for three versions.
 A `Key` is `(rank, time, content)` in lexicographic order:
 
 * documents: `(0, updatedAt, content key)`;
-* version rows: `(1 if live else 0, updatedAt, content key)`;
+* version rows: `(1 if deleted else 0, updatedAt, content key)`;
 * pull requests: `(0, observation order, (updatedAt, content key))`.
 
 The content key is `concurrentContentKey`: the row's JSON without the

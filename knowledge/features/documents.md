@@ -239,8 +239,12 @@ recorded as such.
   past the base, the document's category and private flag), then points the
   document at it through `writeOnStored`, which rebuilds on every version
   stored meanwhile and checks the base again each time. If the document
-  moved on in that window, the version row is deleted and the write comes
-  back `stale`. If it was deleted, the result is `missing`.
+  moved on in that window, the write comes back `stale` and the version row
+  stays, unshown, in history: a peer applying the same chat write may hold
+  the same derived row and show it, and a deletion would win over its copy
+  too ([Merging across devices](#merging-across-devices)). A document that
+  already shows this very version is `written`. If the document was deleted,
+  the row is deleted with it and the result is `missing`.
 - **`restore`** writes an older version's text as the next version, by the
   user, with `restoredFromVersionId`.
 - **`rename`** is built on the stored row, so a version written meanwhile
@@ -258,10 +262,11 @@ flowchart TD
   B -->|no| S1[stale, nothing stored]
   B -->|yes| R[Store version row]
   R --> P[Point document at it, rebuilt on every stored version]
-  P --> C{Base still shown?}
+  P --> C{Base, or this version, still shown?}
   C -->|yes| OK[written]
-  C -->|no| D[Delete the version row]
-  D --> S2[stale, or missing if the document is gone]
+  C -->|moved on| S2[stale, row kept unshown]
+  C -->|document gone| D[Delete the version row]
+  D --> M[missing]
 ```
 
 ## How a version is made
@@ -369,11 +374,16 @@ Both ways in end at `TaskToolDispatcher`, which hands the arguments to
   on two devices before they sync, so the document and the version take ids
   derived from its effect (`entityInput('task-document')`,
   `entityInput('task-document-version')`). `create` and `writeVersion`
-  given a `uuidV5Input` first look for the entity that id names: a version
-  already there is the effect having happened and comes back `written` with
-  nothing written. A version there deleted is an earlier attempt that found
-  the document moved on and took its row back, and comes back `stale`, as
-  that attempt did. A new document deleted since is not brought back.
+  given a `uuidV5Input` first look for the entity that id names. A version
+  already there that the document shows, or that a later version was written
+  over, is the effect having happened and comes back `written` with nothing
+  written. One there unshown is an attempt that stopped short — or that found
+  the document moved on — and the compare-and-set runs again with that row,
+  over the base it was drafted on rather than the one the retry passes: a
+  new document's retry passes what the document shows now. Still over that
+  base, the document is pointed at it; moved on, `stale`. A
+  version there deleted went with its document, and comes back `stale`. A
+  new document deleted since is not brought back.
 - **Over its base.** The version is written with the repository's
   compare-and-set, as the agent's (`author: agent`), with its
   `changeSummary` and, from chat, the effect key as `changeEffectKey`. A new
@@ -419,12 +429,19 @@ version row twice: both derive its id from the effect. Those two
 copies merge without a conflict too, by
 [`mergeConcurrentTaskDocumentVersionRows`](../../lib/classes/task_document_merge.dart):
 their text is the same by construction, so the later write is kept (ties
-broken by content, as above), under the joined clock — except that a live copy wins over one its device took
-back (the document had moved on as it wrote), since the merged document may
-show that version. That exception does not converge: under a joined clock the
+broken by content, as above), under the joined clock — except that a deleted
+copy wins over a live one. Deleted first, then later, is one total order, so
+devices keep the same copy whichever copies the joined clock already dropped
+as dominated. It used to be the other way round: a live copy won over one its
+device took back because the document had moved on. Under a joined clock the
 merge cannot tell which copies a deletion covers, so three copies and one
-deletion can leave devices with different copies, or different liveness, for
-good ([#5255](https://github.com/matthiasn/lotti/issues/5255)).
+deletion left devices with different copies, or different liveness, for good
+([#5255](https://github.com/matthiasn/lotti/issues/5255)). That is why
+`writeVersion` no longer takes a copy back. The only deletion of a version row
+is now its document's own, which every copy should follow. The cost is an
+orphan, a version the document never showed, left in its history, which ADR
+0167 accepts. An older build still takes its copy back, and against a newer
+device's shown copy that deletion now wins.
 
 A device on an older build skips both variants as undeserializable.
 
