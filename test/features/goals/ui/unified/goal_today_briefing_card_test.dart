@@ -137,6 +137,11 @@ void main() {
     final read = tester.widget<Text>(find.text(longRead));
     expect(read.maxLines, 3);
     expect(read.overflow, TextOverflow.ellipsis);
+    // The clipped read stays complete in a tooltip.
+    expect(
+      find.byWidgetPredicate((w) => w is Tooltip && w.message == longRead),
+      findsOneWidget,
+    );
   });
 
   testWidgets('with no goal briefed yet, the card takes no room at all', (

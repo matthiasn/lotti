@@ -125,12 +125,18 @@ class _BriefingRow extends StatelessWidget {
             ),
             if (item.read.isNotEmpty) ...[
               SizedBox(height: tokens.spacing.step1),
-              Text(
-                item.read,
-                maxLines: _readMaxLines,
-                overflow: TextOverflow.ellipsis,
-                style: tokens.typography.styles.body.bodySmall.copyWith(
-                  color: tokens.colors.text.mediumEmphasis,
+              // The clipped text stays whole in the tooltip (hover or long
+              // press); the Text itself already hands screen readers all of it.
+              Tooltip(
+                message: item.read,
+                excludeFromSemantics: true,
+                child: Text(
+                  item.read,
+                  maxLines: _readMaxLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.styles.body.bodySmall.copyWith(
+                    color: tokens.colors.text.mediumEmphasis,
+                  ),
                 ),
               ),
             ],
