@@ -713,8 +713,9 @@ const Set<NudgeStatus> _terminalNudgeStatuses = {
 /// `expired` when either version expired, and otherwise derived from the
 /// merged items, so it depends only on which versions were seen (#5236). A
 /// `resolved` version's pending items — a row retired before retirement
-/// retracted its items — merge as retracted at their own revision, so such
-/// a row is not reopened by the merge. `resolvedAt` is the later of the two
+/// retracted its items — merge as retracted one revision later, as
+/// retirement writes them today, so such a row is not reopened by the merge
+/// while a concurrent confirm or a later reopen still wins. `resolvedAt` is the later of the two
 /// (the set's `createdAt` when neither had resolved it). The vector clock is the
 /// join of both, so the merged row covers both versions: a later write on
 /// either device dominates it, and a version that succeeds only one side is
@@ -739,12 +740,13 @@ ChangeSetEntity? mergeConcurrentChangeSets({
   for (final version in [local, incoming]) {
     for (final (index, stored) in version.items.indexed) {
       // A set retired before retirement retracted its items is resolved
-      // with pending items: read them as the retraction it meant, at their
-      // own revision, so a later decision or reopen still wins.
+      // with pending items: read them as retirement writes them today, one
+      // revision later. A null revision would skip the revision order, and
+      // the retraction would outrank a later reopen in one arrival order.
       final item =
           version.status == ChangeSetStatus.resolved &&
               stored.status == ChangeItemStatus.pending
-          ? stored.copyWith(status: ChangeItemStatus.retracted)
+          ? stored.withStatus(ChangeItemStatus.retracted)
           : stored;
       final identity = item.identityKey(index);
       final origin = item.originAt(index);

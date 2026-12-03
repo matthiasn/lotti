@@ -2001,17 +2001,55 @@ void main() {
         expect(merged.resolvedAt, DateTime(2026, 9, 2));
       });
 
+      test('a reopen after a concurrent confirm survives a legacy retirement '
+          'in every arrival order', () {
+        // A retired the set before retirement retracted its items; B
+        // confirmed the estimate; C saw B's confirm and reopened it. Read
+        // without a revision, A's retraction outranked C's reopen when the
+        // two met first, and the set resolved in that order only.
+        final a = changeSet(
+          [estimate],
+          {'x': 1, 'a': 1},
+          status: ChangeSetStatus.resolved,
+          resolvedAt: DateTime(2026, 9, 2),
+        );
+        final confirmed = estimate.withStatus(ChangeItemStatus.confirmed);
+        final b = changeSet([confirmed], {'x': 1, 'b': 1});
+        final c = changeSet(
+          [confirmed.withStatus(ChangeItemStatus.pending)],
+          {'x': 1, 'b': 1, 'c': 1},
+        );
+
+        final rows = {
+          for (final order in [
+            [a, b, c],
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+          ])
+            fold(order),
+        };
+
+        expect(rows, hasLength(1));
+        final row = rows.single as ChangeSetEntity;
+        expect(row.status, ChangeSetStatus.pending, reason: 'the reopen wins');
+        expect(row.items.single.revision, 2);
+      });
+
       glados.Glados3(
-        glados.any.list(glados.any.intInRange(0, 11)),
-        glados.any.list(glados.any.intInRange(0, 11)),
-        glados.any.list(glados.any.intInRange(0, 11)),
+        glados.any.list(glados.any.intInRange(0, 12)),
+        glados.any.list(glados.any.intInRange(0, 12)),
+        glados.any.list(glados.any.intInRange(0, 12)),
         glados.ExploreConfig(numRuns: 150),
       ).test(
         'concurrent appends and decisions on three devices converge in any '
         'order of arrival',
         (opsA, opsB, opsC) {
           // From one base, each device decides items or appends proposals;
-          // an op below 3 decides item op % length, 9 expires the set, 10
+          // an op below 3 decides item op % length, 11 reopens item
+          // step % length, 9 expires the set, 10
           // retires it as a build before retirement retracted its items did
           // (resolved, pending items kept), and the rest append a proposal
           // named by the op. A closed set takes no further ops (#5236).
@@ -2024,6 +2062,18 @@ void main() {
           ChangeSetEntity run(List<int> ops, String host) {
             var set = base;
             for (final (step, op) in ops.take(4).indexed) {
+              if (op == 11) {
+                final index = step % set.items.length;
+                final items = [...set.items];
+                items[index] = items[index].withStatus(
+                  ChangeItemStatus.pending,
+                );
+                set = set.copyWith(
+                  items: items,
+                  status: ChangeItem.deriveSetStatus(items),
+                );
+                continue;
+              }
               if (op >= 9) {
                 set = set.copyWith(
                   status: op == 9
