@@ -4118,6 +4118,24 @@
   "dailyOsSettingsSetupRequiredBody": "Daily OS needs your provider choice before it can process your planning context.",
   "dailyOsSettingsSetupRequiredTitle": "Choose an inference profile",
   "dailyOsSettingsSubtitle": "Choose how Daily OS addresses you and which inference profile plans your days.",
+  "dailyOsSettingsTimeoutDescription": "How long Daily OS waits for the model to draft your day before giving up. Slower models, such as local ones, may need longer.",
+  "dailyOsSettingsTimeoutMinutes": "{count} min",
+  "@dailyOsSettingsTimeoutMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsSettingsTimeoutSeconds": "{count} s",
+  "@dailyOsSettingsTimeoutSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsSettingsTimeoutTitle": "Planning time limit",
   "dailyOsSettingsTitle": "Daily OS",
   "dailyOsSettingsTreeSubtitle": "Planning, personalization, and AI provider",
   "dailyOsSettingsUseDefault": "Use Daily OS default",

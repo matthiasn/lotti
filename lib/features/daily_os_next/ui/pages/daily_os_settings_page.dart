@@ -9,8 +9,10 @@ import 'package:lotti/features/agents/state/template_query_providers.dart';
 import 'package:lotti/features/agents/ui/task_agent_model_identity.dart';
 import 'package:lotti/features/ai/ui/widgets/inference_profile_picker_modal.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
+import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
+import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/components/inputs/design_system_text_input.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_grouped_list.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
@@ -184,6 +186,35 @@ class _DailyOsSettingsBodyState extends ConsumerState<DailyOsSettingsBody> {
           _Disclosure(route: route),
           SizedBox(height: tokens.spacing.sectionGap),
           _SectionTitle(
+            icon: LottiIcons.timer,
+            title: context.messages.dailyOsSettingsTimeoutTitle,
+          ),
+          SizedBox(height: tokens.spacing.step3),
+          Text(
+            context.messages.dailyOsSettingsTimeoutDescription,
+            style: tokens.typography.styles.body.bodySmall.copyWith(
+              color: tokens.colors.text.mediumEmphasis,
+            ),
+          ),
+          SizedBox(height: tokens.spacing.step3),
+          DsSegmentedToggle<Duration>(
+            key: const Key('daily_os_draft_timeout'),
+            expand: true,
+            selected: ref.watch(
+              dailyOsPreferencesControllerProvider.select(
+                (preferences) => preferences.draftTimeout,
+              ),
+            ),
+            segments: [
+              for (final choice in DayAgentInferenceTimeoutPolicy.draftChoices)
+                DsSegment(choice, _timeoutLabel(context, choice)),
+            ],
+            onChanged: ref
+                .read(dailyOsPreferencesControllerProvider.notifier)
+                .setDraftTimeout,
+          ),
+          SizedBox(height: tokens.spacing.sectionGap),
+          _SectionTitle(
             icon: LottiIcons.person,
             title: context.messages.settingsAboutDailyOsPersonalizationTitle,
           ),
@@ -203,6 +234,12 @@ class _DailyOsSettingsBodyState extends ConsumerState<DailyOsSettingsBody> {
       ),
     );
   }
+
+  /// "30 s" below a minute, "2 min" from there.
+  String _timeoutLabel(BuildContext context, Duration timeout) =>
+      timeout < const Duration(minutes: 1)
+      ? context.messages.dailyOsSettingsTimeoutSeconds(timeout.inSeconds)
+      : context.messages.dailyOsSettingsTimeoutMinutes(timeout.inMinutes);
 
   _DailyOsRoute? _profileRoute(
     AiConfigInferenceProfile profile,

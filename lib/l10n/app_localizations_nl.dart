@@ -6098,6 +6098,23 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies hoe Daily OS u aanspreekt en welk gevolggevingsprofiel uw dagen plant.';
 
   @override
+  String get dailyOsSettingsTimeoutDescription =>
+      'Hoe lang Daily OS op het model wacht om je dag uit te werken voordat het opgeeft. Tragere modellen, zoals lokale, hebben soms meer tijd nodig.';
+
+  @override
+  String dailyOsSettingsTimeoutMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String dailyOsSettingsTimeoutSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get dailyOsSettingsTimeoutTitle => 'Tijdslimiet voor de planning';
+
+  @override
   String get dailyOsSettingsTitle => 'Daily OS';
 
   @override

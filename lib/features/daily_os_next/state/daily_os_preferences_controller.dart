@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -19,14 +20,16 @@ import 'package:lotti/utils/daily_os_preferences_keys.dart';
 export 'package:lotti/utils/daily_os_preferences_keys.dart';
 
 /// User-scoped Daily OS settings, persisted in [SettingsDb]: the greeting
-/// name, the set of category ids excluded from the day flow, and one-shot
-/// coachmark flags. Immutable; mutated through [DailyOsPreferencesController].
+/// name, the set of category ids excluded from the day flow, how long one day
+/// draft may take, and one-shot coachmark flags. Immutable; mutated through
+/// [DailyOsPreferencesController].
 @immutable
 class DailyOsPreferences {
   DailyOsPreferences({
     this.userName = '',
     Set<String> excludedCategoryIds = const <String>{},
     this.timelineGesturesLearned = false,
+    this.draftTimeout = DayAgentInferenceTimeoutPolicy.defaultDraft,
   }) : excludedCategoryIds = Set<String>.unmodifiable(excludedCategoryIds);
 
   final String userName;
@@ -36,6 +39,11 @@ class DailyOsPreferences {
   /// pinch-zoomed, or toggled the lane mode — the "Swipe for actual ·
   /// pinch to zoom" hint retires permanently after the first use.
   final bool timelineGesturesLearned;
+
+  /// How long the planner may spend on one day draft before the attempt is
+  /// abandoned: one of [DayAgentInferenceTimeoutPolicy.draftChoices], the
+  /// default unless the user chose longer for a slower model.
+  final Duration draftTimeout;
 
   bool get hasUserName => userName.trim().isNotEmpty;
 
@@ -49,21 +57,23 @@ class DailyOsPreferences {
     String? userName,
     Set<String>? excludedCategoryIds,
     bool? timelineGesturesLearned,
+    Duration? draftTimeout,
   }) {
     return DailyOsPreferences(
       userName: userName ?? this.userName,
       excludedCategoryIds: excludedCategoryIds ?? this.excludedCategoryIds,
       timelineGesturesLearned:
           timelineGesturesLearned ?? this.timelineGesturesLearned,
+      draftTimeout: draftTimeout ?? this.draftTimeout,
     );
   }
 }
 
 /// Loads [DailyOsPreferences] from [SettingsDb] on build and writes each
-/// mutation straight back. The `_userNameEdited`/`_categoriesEdited` guards
-/// ensure an in-flight async load never clobbers a value the user has already
-/// changed in this session; coachmark flags need no guard because they only
-/// ever flip false→true.
+/// mutation straight back. The `_userNameEdited`/`_categoriesEdited`/
+/// `_draftTimeoutEdited` guards ensure an in-flight async load never clobbers
+/// a value the user has already changed in this session; coachmark flags need
+/// no guard because they only ever flip false→true.
 ///
 /// The greeting name additionally syncs across a user's devices: [setUserName]
 /// stamps a last-write timestamp and enqueues a debounced
@@ -78,6 +88,24 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
 
   bool _userNameEdited = false;
   bool _categoriesEdited = false;
+  bool _draftTimeoutEdited = false;
+
+  /// Whether the stored values have been applied. Until then the shown state
+  /// is the default, not what is stored.
+  bool _loaded = false;
+
+  /// Counts the user's draft-limit selections, so a failed save can tell
+  /// whether it is still the latest one even when the same value was chosen
+  /// again in between.
+  int _draftSelection = 0;
+
+  /// Whether a save has confirmed the draft limit, which a slower load must
+  /// not replace with what it read earlier.
+  bool _draftWriteConfirmed = false;
+
+  /// The draft limit the settings table is known to hold: what the load found,
+  /// or the last choice whose write succeeded. A failed write falls back to it.
+  Duration _confirmedDraftTimeout = DayAgentInferenceTimeoutPolicy.defaultDraft;
 
   StreamSubscription<Set<String>>? _settingsNotificationSub;
   final _syncDebounceKey =
@@ -106,6 +134,7 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
         dailyOsUserNameSyncedAtSettingsKey,
         dailyOsExcludedCategoryIdsSettingsKey,
         dailyOsTimelineGesturesLearnedSettingsKey,
+        dailyOsDraftTimeoutSecondsSettingsKey,
       ],
     );
     if (!ref.mounted) return;
@@ -123,6 +152,13 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
         ),
       );
     }
+    if (!_draftTimeoutEdited) {
+      next = next.copyWith(
+        draftTimeout: DayAgentInferenceTimeoutPolicy.draftFromStoredSeconds(
+          values[dailyOsDraftTimeoutSecondsSettingsKey],
+        ),
+      );
+    }
     // The coachmark flags only ever go from false to true, so a stored
     // true always wins — no edited-guard needed.
     next = next.copyWith(
@@ -131,6 +167,16 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
           values[dailyOsTimelineGesturesLearnedSettingsKey] == 'true',
     );
     state = next;
+    _loaded = true;
+    // What storage held is the fallback for a failed save, whether or not the
+    // user chose a limit while this load was still reading — unless a save
+    // has already confirmed a newer value.
+    if (!_draftWriteConfirmed) {
+      _confirmedDraftTimeout =
+          DayAgentInferenceTimeoutPolicy.draftFromStoredSeconds(
+            values[dailyOsDraftTimeoutSecondsSettingsKey],
+          );
+    }
 
     _bootstrapUserNameSyncIfNeeded(
       name: values[dailyOsUserNameSettingsKey]?.trim() ?? '',
@@ -172,6 +218,54 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
     if (state.timelineGesturesLearned) return;
     state = state.copyWith(timelineGesturesLearned: true);
     _save(dailyOsTimelineGesturesLearnedSettingsKey, 'true');
+  }
+
+  /// Sets how long the planner may spend on one day draft. A value that is not
+  /// one of [DayAgentInferenceTimeoutPolicy.draftChoices] is ignored, so the
+  /// stored setting is always one the workflow can honour inside the
+  /// orchestrator's run cap.
+  ///
+  /// Choosing the value already shown is a no-op once the stored value has
+  /// loaded; before that the shown value is only the default, so the choice is
+  /// kept and saved, or the load would replace it with a different stored one.
+  void setDraftTimeout(Duration value) {
+    if (!DayAgentInferenceTimeoutPolicy.draftChoices.contains(value)) return;
+    if (value == state.draftTimeout && (_loaded || _draftTimeoutEdited)) return;
+    _draftTimeoutEdited = true;
+    state = state.copyWith(draftTimeout: value);
+    unawaited(_persistDraftTimeout(value, ++_draftSelection));
+  }
+
+  /// Writes the chosen draft limit. The workflow reads the stored value, so a
+  /// choice that could not be written must not stay on screen as if it held:
+  /// the shown limit goes back to the confirmed one — unless the user has
+  /// chosen another since, which a late failure must not undo, even when that
+  /// choice repeats [value] — and choosing it again retries. [selection] is
+  /// this choice's number among the user's.
+  Future<void> _persistDraftTimeout(Duration value, int selection) async {
+    try {
+      final write = _save(
+        dailyOsDraftTimeoutSecondsSettingsKey,
+        value.inSeconds.toString(),
+      );
+      if (write == null) return;
+      await write;
+      _confirmedDraftTimeout = value;
+      _draftWriteConfirmed = true;
+    } catch (error, stackTrace) {
+      _logger.error(
+        LogDomain.dailyOs,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'persistDraftTimeout',
+      );
+      if (ref.mounted && selection == _draftSelection) {
+        state = state.copyWith(draftTimeout: _confirmedDraftTimeout);
+        // Before the load has landed the fallback is only the default, so
+        // let the load decide what to show.
+        if (!_loaded) _draftTimeoutEdited = false;
+      }
+    }
   }
 
   void setUserName(String value) {
@@ -233,7 +327,7 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
               );
           if (!ref.mounted) return;
           // Record what we published so this name is not bootstrapped again.
-          _save(dailyOsUserNameSyncedAtSettingsKey, updatedAt.toString());
+          await _save(dailyOsUserNameSyncedAtSettingsKey, updatedAt.toString());
         } catch (e, st) {
           _logger.error(
             LogDomain.dailyOs,
@@ -305,9 +399,11 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
     );
   }
 
-  void _save(String key, String value) {
-    if (!getIt.isRegistered<SettingsDb>()) return;
-    unawaited(ref.read(settingsDbProvider).saveSettingsItem(key, value));
+  /// Starts the write of [key] and returns it, or null when no settings
+  /// store is wired. Callers that do not need the outcome ignore the result.
+  Future<int>? _save(String key, String value) {
+    if (!getIt.isRegistered<SettingsDb>()) return null;
+    return ref.read(settingsDbProvider).saveSettingsItem(key, value);
   }
 
   Set<String> _decodeCategoryIds(String? raw) {

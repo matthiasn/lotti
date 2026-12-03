@@ -6198,6 +6198,23 @@ class AppLocalizationsRo extends AppLocalizations {
       'Alegeți cum să vi se adreseze Daily OS și ce profil de inferență să vă planifice zilele.';
 
   @override
+  String get dailyOsSettingsTimeoutDescription =>
+      'Cât timp așteaptă Daily OS ca modelul să schițeze ziua dumneavoastră înainte de a renunța. Modelele mai lente, de exemplu cele locale, pot avea nevoie de mai mult timp.';
+
+  @override
+  String dailyOsSettingsTimeoutMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String dailyOsSettingsTimeoutSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get dailyOsSettingsTimeoutTitle => 'Limită de timp pentru planificare';
+
+  @override
   String get dailyOsSettingsTitle => 'Daily OS';
 
   @override

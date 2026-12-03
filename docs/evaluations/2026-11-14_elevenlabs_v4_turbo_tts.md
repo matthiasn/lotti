@@ -192,6 +192,31 @@ ones. Each id was checked live to speak.
 | **George** | `JBFqnCBsd6RMkjVDRZzb` | middle-aged, British, warm narrator — reports and long answers | 5.77 / 4.89 st |
 | **River** | `SAz9YHcvj6GT2YYXdXww` | American, gender-neutral, relaxed — fits a companion of no fixed gender | 4.89 / 5.16 st |
 
+> **Update 2026-12-03.** ElevenLabs retires all of its *Default* voices on
+> 2026-12-31, and they are available only to accounts created before March
+> 2026
+> ([source](https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices)).
+> Every id in this section stops resolving then, and the "premade, every
+> account has them" claim below holds only for those older accounts, and only
+> until that date.
+>
+> The app pins none of these ids: it takes its voices from the account's own
+> catalog (`GET voices`, `ElevenLabsTtsService.fetchVoices`). It is still
+> affected in two ways. A catalog cached on a device stays valid for a day
+> (`CloudVoiceCatalog.maxAge`), so until it refreshes a profile that names a
+> retired voice still sends that id and the synthesis fails. Once a refreshed
+> catalog no longer lists the voice, the profile's choice no longer resolves
+> and the app falls back to another voice (`TtsCloudRoute.voiceId`).
+>
+> The benchmark scripts do pin Sarah, George and River —
+> `tool/benchmarks/tts_latency.dart` and
+> `tool/benchmarks/tts_listening_samples.py` — so repeating this evaluation
+> after the date means choosing voices from the catalog first. The latency
+> benchmark used only Sarah, so whether latency varies by voice was not
+> measured. The expressiveness figures do depend on the voice (Sarah and George
+> differ in English F0 spread, 4.79 against 5.77 st), so a replacement voice
+> will not reproduce them; the results above stay as measured.
+
 All are premade, so every account has them, and every ElevenLabs voice
 speaks all 94 of v4 Turbo's languages. Other premade ids that spoke with
 this key: Alice `Xb7hH8MSUJpSbSDYk0k2`, Matilda `XrExE9yKIg1WjnnlVkGX`,

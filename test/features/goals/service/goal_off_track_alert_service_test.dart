@@ -253,10 +253,11 @@ void main() {
         // 2026-10-25 switch would land at 08:00.
         final scheduledFor = await armedInstant();
 
-        // The exact local instant, not day + hour: on a DST-observing host
+        // The exact local instant, not day + hour: in a DST-observing zone
         // (Europe/Berlin falls back that night) `now + 24h` is 08:00 and
-        // fails this. Dart cannot pin the native zone from inside a test,
-        // so on a UTC host — CI — the two agree and this is a calendar check.
+        // fails this. Dart cannot pin the native zone from inside a test; CI
+        // sets TZ=Europe/Berlin for the unit shards, which is what makes this
+        // bite. On a UTC host it degrades to a calendar check.
         expect(scheduledFor, DateTime(2026, 10, 25, goalOffTrackAlertHour));
         expect(scheduledFor.isUtc, isFalse);
       },

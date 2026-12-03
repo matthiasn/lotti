@@ -24,3 +24,9 @@ const dailyOsExcludedCategoryIdsSettingsKey = 'DAILY_OS_EXCLUDED_CATEGORY_IDS';
 /// One-shot coachmark flag: the timeline gesture hint has been retired.
 const dailyOsTimelineGesturesLearnedSettingsKey =
     'DAILY_OS_TIMELINE_GESTURES_LEARNED';
+
+/// Key for how many seconds the planner may spend on one day draft before the
+/// attempt is abandoned. Absent means the default
+/// (`DayAgentInferenceTimeoutPolicy.defaultDraft`); device-local, since it
+/// follows the hardware this device runs inference on.
+const dailyOsDraftTimeoutSecondsSettingsKey = 'DAILY_OS_DRAFT_TIMEOUT_SECONDS';

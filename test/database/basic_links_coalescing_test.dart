@@ -133,6 +133,28 @@ void main() {
     );
 
     test(
+      'a wave far above the bind-variable cap is queried in chunks and still '
+      'returns every link exactly once',
+      () async {
+        // Links sit in the first chunk, across a chunk boundary and in the
+        // last one, so a dropped or repeated chunk shows.
+        // Above SQLite's 32,766 bind-variable cap (999 before 3.32).
+        const total = 33000;
+        final ids = {for (var i = 0; i < total; i++) 'te-$i'};
+        const linked = ['te-0', 'te-499', 'te-500', 'te-32999'];
+        for (final toId in linked) {
+          await insertBasicLink(fromId: 'task-$toId', toId: toId);
+        }
+
+        final links = await db.basicLinksForEntryIds(ids);
+
+        expect(links.map((l) => l.toId).toList()..sort(), [...linked]..sort());
+        expect(db.lastMergedIds, ids);
+        expect(db.basicLinkQueryCount, 1);
+      },
+    );
+
+    test(
       'query error propagates to every caller waiting on the wave',
       () async {
         await db.close();

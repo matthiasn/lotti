@@ -199,21 +199,33 @@ mixin _JournalDbLinksRatings
 
   _PendingLinksWave? _pendingBasicLinksWave;
 
-  /// Single-shot query executed by the basic-links coalescer. Extracted as a
-  /// protected seam so tests can count DB round-trips without depending on
-  /// a query interceptor.
+  /// Query executed by the basic-links coalescer for one merged wave.
+  /// Extracted as a protected seam so tests can count DB round-trips without
+  /// depending on a query interceptor.
+  ///
+  /// A wave merges every concurrent caller's ids, so it can hold far more than
+  /// SQLite's bind-variable cap (999 by default). The ids are queried in
+  /// [_sqliteInListChunk]-sized batches; the wave is a set, so no link is
+  /// returned twice.
   @protected
   @visibleForTesting
   Future<List<EntryLink>> runBasicLinksQueryForIds(Set<String> ids) async {
-    final rows =
-        await (select(linkedEntries)..where(
-              (t) =>
-                  t.toId.isIn(ids.toList()) &
-                  t.type.equals('BasicLink') &
-                  _linkIsLive,
-            ))
-            .get();
-    return rows.map(entryLinkFromLinkedDbEntry).toList();
+    final idList = ids.toList(growable: false);
+    final links = <EntryLink>[];
+    for (var i = 0; i < idList.length; i += _sqliteInListChunk) {
+      final end = (i + _sqliteInListChunk).clamp(0, idList.length);
+      final chunk = idList.sublist(i, end);
+      final rows =
+          await (select(linkedEntries)..where(
+                (t) =>
+                    t.toId.isIn(chunk) &
+                    t.type.equals('BasicLink') &
+                    _linkIsLive,
+              ))
+              .get();
+      links.addAll(rows.map(entryLinkFromLinkedDbEntry));
+    }
+    return links;
   }
 
   Future<List<EntryLink>> _coalesceBasicLinks(Set<String> ids) {

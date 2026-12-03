@@ -75,6 +75,12 @@ jobs:
             ~/.pub-cache/hosted/pub.dev/flutter_scene-*
           key: ${{ runner.os }}-${{ runner.arch }}-test-hooks-v1-${{ hashFiles('.fvmrc', 'pubspec.yaml', 'pubspec.lock') }}
       - name: Run Flutter tests (standard)
+        env:
+          # A zone that observes daylight saving, so tests that pin calendar-day
+          # scheduling across a clock change can fail (a UTC host cannot tell
+          # `now + 24h` from the next calendar day). The suite is
+          # host-zone independent, so this must stay green in any zone.
+          TZ: Europe/Berlin
         run: |
           mkdir -p reports
           echo "Ordering seed: $TEST_ORDER_SEED" | tee reports/seed.txt
