@@ -109,9 +109,13 @@ none.
   concurrent appends. Simulation with the real code found two divergences. The
   whole-row fallback when two devices append different items at one index is
   fixed (ADR 0177: items merge by proposal, with a three-way glados property
-  over every arrival order). The set status is not (#5236): two closed
-  versions keep the greater status, a closed and an open one re-derive it from
-  the items, which is not associative.
+  over every arrival order). So is the set status (#5236): it kept the greater
+  of two closed statuses but re-derived it from the items against an open
+  one, which is not associative. Expiry is now sticky and the status otherwise
+  derives from the merged items, and the same property varies it. One
+  residual: `resolvedAt` is cleared on an open row, so a resolved version
+  merged first with an open one and then with a resolver can keep an earlier
+  `resolvedAt` than another arrival order.
 
 ## Proofs and the code
 
