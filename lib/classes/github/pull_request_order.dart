@@ -75,8 +75,9 @@ int _mergedRank(PullRequestSnapshot s) =>
 /// The row every device writes for two concurrent versions of one pull
 /// request entry, whichever it held first (`Merge` in the model).
 ///
-/// The newer observation wins, ties broken by [concurrentContentKey] — never
-/// by the clock, which the merge itself joins; an unlink on either side
+/// The newer observation wins, ties broken by the later edit and then by
+/// [concurrentContentKey] ([laterConcurrentEdit]) — never by the clock,
+/// which the merge itself joins; an unlink on either side
 /// survives, at the earlier time, because the unlink is the user's and the
 /// refresh only the app's; the clock is the join of both. Any order of
 /// arguments or arrivals gives the same row, so a merge needs no message
@@ -93,9 +94,10 @@ PullRequestEntry mergeConcurrentPullRequestVersions(
   final winner = switch (bySnapshot) {
     > 0 => a,
     < 0 => b,
-    // The same observation on both sides, which can still differ in what
+    // The same observation on both sides: an unlink keeps the snapshot it
+    // was built on, so the later edit wins, as it does by clock; then what
     // the digest leaves out (the comment counts).
-    _ => _contentKey(a).compareTo(_contentKey(b)) >= 0 ? a : b,
+    _ => laterConcurrentEdit(a, b, _contentKey),
   };
   return winner.copyWith(
     meta: winner.meta.copyWith(

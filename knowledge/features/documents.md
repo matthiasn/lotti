@@ -421,7 +421,10 @@ copies merge without a conflict too, by
 their text is the same by construction, so the later write is kept (ties
 broken by content, as above), under the joined clock — except that a live copy wins over one its device took
 back (the document had moved on as it wrote), since the merged document may
-show that version.
+show that version. That exception does not converge: under a joined clock the
+merge cannot tell which copies a deletion covers, so three copies and one
+deletion can leave devices with different copies, or different liveness, for
+good ([#5255](https://github.com/matthiasn/lotti/issues/5255)).
 
 A device on an older build skips both variants as undeserializable.
 

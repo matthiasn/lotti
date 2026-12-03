@@ -958,3 +958,30 @@ requires one row everywhere and no lost increment, proposal or decision
 - **A nudge tie on `updatedAt` goes by content.** The winner's fields, with
   every field the merge joins cleared (`_withoutJoinedNudgeFields`), decide
   it; the joined clock no longer does.
+
+## Journal entries, notifications, AI configs and definitions on realistic histories
+
+The same kind of property drives every other merge with a receive path,
+through the real stores ([`RealisticHistory`](../../../test/helpers/realistic_history.dart)
+generates the histories):
+
+| Property | Receive path | Writers |
+|----------|--------------|---------|
+| [`journal_db_convergence_test.dart`](../../../test/database/journal_db_convergence_test.dart) | `JournalDb.updateJournalEntity`: task documents, version rows, pull requests, two deletions | `MetadataService.updateMetadata` stamps, mirroring `TaskDocumentRepository`, `PullRequestRepository.persistObservation` and `JournalRepository.deleteJournalEntity` |
+| same file | `JournalDb.upsertEntityDefinition` | `PersistenceDefinitionOps` stamping (strictly after the stored stamp, on its clock) |
+| [`notification_merge_convergence_test.dart`](../../../test/classes/notification_merge_convergence_test.dart) | `NotificationMerge.mergeFull` and `mergeState` | `NotificationRepository` restate and lifecycle marks |
+| [`ai_config_convergence_test.dart`](../../../test/features/ai/database/ai_config_convergence_test.dart) | `AiConfigDb.applyConfigVersion` and `applyConfigDeletion` | `AiConfigDb.saveConfig` and `deleteConfig` on the held clock |
+
+Only pairs a path merges on its own are generated: a live edit concurrent with
+a deletion of a plain entry is a conflict for the user. Which host last sent
+a notification patch (`originatingHostId`) is arrival-dependent by design and
+not compared. It found:
+
+- **A pull request unlink lost a tie to the refresh it was built on.** Both
+  carry one observation, and the content key compares timestamps as text,
+  in which `12:08:00.000Z` sorts after `12:08:00.000001Z`. The tie now goes to
+  the later edit first (`laterConcurrentEdit`), as task documents and two
+  deletions already did.
+- **Task document version rows do not converge** when a copy is deleted
+  concurrently with others ([#5255](https://github.com/matthiasn/lotti/issues/5255)).
+  Their case is skipped until that is decided.

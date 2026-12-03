@@ -253,11 +253,15 @@ Settings, which is wrong for data the app fetched itself. `updateJournalEntity`
 already merges one concurrent case on its own — two deletions — and the pull
 request entry is the second: the newer observation by the key above, deleted
 if either side is (at the earlier time), under the join of both clocks. Two
-versions of the same observation can still differ in what the digest leaves
-out, the comment counts; that tie goes by `concurrentContentKey`, the row's
-JSON without the clock and the deletion, never by the joined clock, so three
-versions converge in any order of arrival
-(`specs/lean/LottiMerge/ConcurrentMerge.lean`). Two unlinks are ordered by
+versions of the same observation — an unlink keeps the snapshot it was built
+on, and the digest leaves out the comment counts — go to the later edit by
+`meta.updatedAt`, then by `concurrentContentKey`, the row's JSON without the
+clock and the deletion (`laterConcurrentEdit`), never by the joined clock, so
+three versions converge in any order of arrival
+(`specs/lean/LottiMerge/ConcurrentMerge.lean`). The edit time comes first
+because an unlink is stamped after the refresh it is built on: by content
+alone the refresh could win the merge while a device that replaced it by
+clock kept the unlink (#5239). Two unlinks are ordered by
 observation too, not by clock. A purge reduces an unlinked entry to a
 `JournalEntry` tombstone (ADR 0095); against one, a live pull request version
 merges to the tombstone, so a device that was offline through the unlink and
