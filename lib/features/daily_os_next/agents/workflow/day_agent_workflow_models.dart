@@ -22,15 +22,44 @@ enum DayAgentWakeKind { capture, draft, refine, digest, general }
 ///
 /// This deadline includes streamed reasoning. A model that keeps emitting
 /// thought chunks without producing the terminal artifact cannot extend the
-/// user's wait to the wake orchestrator's two-minute hard abort.
+/// user's wait to the wake orchestrator's ten-minute run cap
+/// (`WakeOrchestrator.wakeRunMaxDuration`).
+///
+/// Only the draft deadline is the user's to set (Daily OS settings), from
+/// [draftChoices]: a local model on modest hardware may need minutes where a
+/// hosted one needs seconds. Every choice stays well inside that run cap, so
+/// the model's deadline, not the orchestrator's abort, ends a slow draft.
 class DayAgentInferenceTimeoutPolicy {
   const DayAgentInferenceTimeoutPolicy({
     this.capture = const Duration(seconds: 20),
-    this.draft = const Duration(seconds: 30),
+    this.draft = defaultDraft,
     this.refine = const Duration(seconds: 30),
     this.digest = const Duration(seconds: 60),
     this.general = const Duration(seconds: 60),
   });
+
+  /// The draft deadline when the user has not chosen one.
+  static const defaultDraft = Duration(seconds: 30);
+
+  /// The draft deadlines the user may choose, shortest first; the first is
+  /// [defaultDraft].
+  static const draftChoices = <Duration>[
+    defaultDraft,
+    Duration(minutes: 1),
+    Duration(minutes: 2),
+    Duration(minutes: 5),
+  ];
+
+  /// The draft deadline stored as [seconds] (the persisted form of the
+  /// user's choice): the matching entry of [draftChoices], or [defaultDraft]
+  /// when nothing is stored or the stored value is not (or no longer) offered.
+  static Duration draftFromStoredSeconds(String? seconds) {
+    final parsed = int.tryParse(seconds ?? '');
+    return draftChoices.firstWhere(
+      (choice) => choice.inSeconds == parsed,
+      orElse: () => defaultDraft,
+    );
+  }
 
   final Duration capture;
   final Duration draft;
@@ -46,6 +75,12 @@ class DayAgentInferenceTimeoutPolicy {
     DayAgentWakeKind.general => general,
   };
 }
+
+/// The fixed [DayAgentInferenceTimeoutPolicy], for a workflow whose deadlines
+/// are not user-set.
+Future<DayAgentInferenceTimeoutPolicy>
+defaultDayAgentInferenceTimeouts() async =>
+    const DayAgentInferenceTimeoutPolicy();
 
 /// Per-provider-turn output ceilings selected from measured Daily OS wakes.
 ///

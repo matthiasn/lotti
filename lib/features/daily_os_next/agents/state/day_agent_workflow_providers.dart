@@ -9,12 +9,14 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_audio_entry_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
+import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart'
-    show domainLoggerProvider, journalDbProvider;
+    show domainLoggerProvider, journalDbProvider, settingsDbProvider;
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/utils/daily_os_preferences_keys.dart';
 
 /// The Daily OS day-agent workflow with all dependencies resolved.
 ///
@@ -28,6 +30,7 @@ final dayAgentWorkflowProvider = Provider<DayAgentWorkflow>(
 );
 DayAgentWorkflow dayAgentWorkflow(Ref ref) {
   final notifications = ref.watch(updateNotificationsProvider);
+  final settingsDb = ref.watch(settingsDbProvider);
   return DayAgentWorkflow(
     agentRepository: ref.watch(agentRepositoryProvider),
     conversationRepository: ref.watch(conversationRepositoryProvider.notifier),
@@ -55,6 +58,16 @@ DayAgentWorkflow dayAgentWorkflow(Ref ref) {
     // transcripts, observations) are already synced log entities, projected as
     // inline events.
     progressBus: ref.watch(dayAgentWakeProgressBusProvider),
+    // Read from the settings table when each wake starts its inference, not
+    // from the preferences controller's state: that state is the default until
+    // its asynchronous load lands, so a draft dispatched right after launch
+    // would otherwise cancel a slow model at the default instead of the user's
+    // choice.
+    inferenceTimeouts: () async => DayAgentInferenceTimeoutPolicy(
+      draft: DayAgentInferenceTimeoutPolicy.draftFromStoredSeconds(
+        await settingsDb.itemByKey(dailyOsDraftTimeoutSecondsSettingsKey),
+      ),
+    ),
   );
 }
 

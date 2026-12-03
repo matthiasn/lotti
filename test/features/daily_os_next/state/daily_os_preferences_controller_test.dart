@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -173,6 +174,301 @@ void main() {
           '["cat_meals"]',
         ),
       ).called(1);
+    });
+
+    /// The controller's draft limit after its load has settled, in fake time.
+    Duration loadedDraftTimeout(String? stored) {
+      when(() => mocks.settingsDb.itemsByKeys(any())).thenAnswer(
+        (_) async => {
+          dailyOsDraftTimeoutSecondsSettingsKey: ?stored,
+        },
+      );
+      late Duration result;
+      fakeAsync((async) {
+        container.read(dailyOsPreferencesControllerProvider);
+        async.flushMicrotasks();
+        result = container
+            .read(dailyOsPreferencesControllerProvider)
+            .draftTimeout;
+      });
+      return result;
+    }
+
+    test('the draft time limit defaults to the policy default', () {
+      expect(
+        container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+        DayAgentInferenceTimeoutPolicy.defaultDraft,
+      );
+    });
+
+    for (final choice in DayAgentInferenceTimeoutPolicy.draftChoices.skip(1)) {
+      test('loads a stored draft limit of ${choice.inSeconds} s', () {
+        expect(loadedDraftTimeout('${choice.inSeconds}'), choice);
+      });
+    }
+
+    for (final stored in const ['', 'abc', '45', '3600']) {
+      test('a stored draft limit of "$stored" that is not on offer falls '
+          'back to the default', () {
+        expect(
+          loadedDraftTimeout(stored),
+          DayAgentInferenceTimeoutPolicy.defaultDraft,
+        );
+      });
+    }
+
+    test('setDraftTimeout keeps the choice and persists it in seconds', () {
+      fakeAsync((async) {
+        container
+            .read(dailyOsPreferencesControllerProvider.notifier)
+            .setDraftTimeout(const Duration(minutes: 2));
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          const Duration(minutes: 2),
+        );
+        verify(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            '120',
+          ),
+        ).called(1);
+      });
+    });
+
+    test('setDraftTimeout ignores a value that is not on offer and a '
+        'repeat of the loaded one', () {
+      fakeAsync((async) {
+        final notifier = container.read(
+          dailyOsPreferencesControllerProvider.notifier,
+        );
+        async.flushMicrotasks();
+
+        notifier
+          ..setDraftTimeout(const Duration(minutes: 7))
+          ..setDraftTimeout(DayAgentInferenceTimeoutPolicy.defaultDraft);
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          DayAgentInferenceTimeoutPolicy.defaultDraft,
+        );
+        verifyNever(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            any(),
+          ),
+        );
+      });
+    });
+
+    test('choosing the shown default while a different stored value is still '
+        'loading keeps the choice and saves it', () {
+      fakeAsync((async) {
+        final load = Completer<Map<String, String>>();
+        when(
+          () => mocks.settingsDb.itemsByKeys(any()),
+        ).thenAnswer((_) => load.future);
+        container
+            .read(dailyOsPreferencesControllerProvider.notifier)
+            // The segment shown selected is the default; the stored value is
+            // not known to the user yet.
+            .setDraftTimeout(DayAgentInferenceTimeoutPolicy.defaultDraft);
+
+        load.complete({dailyOsDraftTimeoutSecondsSettingsKey: '120'});
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          DayAgentInferenceTimeoutPolicy.defaultDraft,
+        );
+        verify(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            '30',
+          ),
+        ).called(1);
+      });
+    });
+
+    test('a load that lands after the user chose a limit does not '
+        'overwrite it', () {
+      fakeAsync((async) {
+        final load = Completer<Map<String, String>>();
+        when(
+          () => mocks.settingsDb.itemsByKeys(any()),
+        ).thenAnswer((_) => load.future);
+        container
+            .read(dailyOsPreferencesControllerProvider.notifier)
+            .setDraftTimeout(const Duration(minutes: 5));
+
+        load.complete({dailyOsDraftTimeoutSecondsSettingsKey: '60'});
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          const Duration(minutes: 5),
+        );
+      });
+    });
+
+    test('a choice that could not be saved goes back to the stored limit, and '
+        'choosing it again retries', () {
+      fakeAsync((async) {
+        when(() => mocks.settingsDb.itemsByKeys(any())).thenAnswer(
+          (_) async => {dailyOsDraftTimeoutSecondsSettingsKey: '60'},
+        );
+        final notifier = container.read(
+          dailyOsPreferencesControllerProvider.notifier,
+        );
+        async.flushMicrotasks();
+        when(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            '120',
+          ),
+        ).thenAnswer((_) async => throw StateError('disk full'));
+
+        notifier.setDraftTimeout(const Duration(minutes: 2));
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          const Duration(minutes: 1),
+        );
+
+        when(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            '120',
+          ),
+        ).thenAnswer((_) async => 1);
+        notifier.setDraftTimeout(const Duration(minutes: 2));
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          const Duration(minutes: 2),
+        );
+      });
+    });
+
+    test('a late failure does not undo a newer choice', () {
+      fakeAsync((async) {
+        final firstWrite = Completer<int>();
+        when(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            '120',
+          ),
+        ).thenAnswer((_) => firstWrite.future);
+        final notifier = container.read(
+          dailyOsPreferencesControllerProvider.notifier,
+        );
+        async.flushMicrotasks();
+
+        notifier
+          ..setDraftTimeout(const Duration(minutes: 2))
+          ..setDraftTimeout(const Duration(minutes: 5));
+        firstWrite.completeError(StateError('disk full'));
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          const Duration(minutes: 5),
+        );
+      });
+    });
+
+    test('a late failure does not undo a newer choice that repeats its '
+        'value', () {
+      fakeAsync((async) {
+        final firstWrite = Completer<int>();
+        var writes = 0;
+        when(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            any(),
+          ),
+        ).thenAnswer(
+          (_) => writes++ == 0 ? firstWrite.future : Future.value(1),
+        );
+        final notifier = container.read(
+          dailyOsPreferencesControllerProvider.notifier,
+        );
+        async.flushMicrotasks();
+
+        notifier
+          ..setDraftTimeout(const Duration(minutes: 2))
+          ..setDraftTimeout(const Duration(minutes: 5))
+          ..setDraftTimeout(const Duration(minutes: 2));
+        firstWrite.completeError(StateError('disk full'));
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          const Duration(minutes: 2),
+        );
+      });
+    });
+
+    test('a save that fails while the stored limit is still loading ends up '
+        'showing the stored limit', () {
+      fakeAsync((async) {
+        final load = Completer<Map<String, String>>();
+        when(
+          () => mocks.settingsDb.itemsByKeys(any()),
+        ).thenAnswer((_) => load.future);
+        when(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            any(),
+          ),
+        ).thenAnswer((_) async => throw StateError('disk full'));
+
+        container
+            .read(dailyOsPreferencesControllerProvider.notifier)
+            .setDraftTimeout(DayAgentInferenceTimeoutPolicy.defaultDraft);
+        async.flushMicrotasks();
+        load.complete({dailyOsDraftTimeoutSecondsSettingsKey: '120'});
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          const Duration(minutes: 2),
+        );
+      });
+    });
+
+    test('a failure after a load that raced the choice falls back to what '
+        'was stored', () {
+      fakeAsync((async) {
+        final load = Completer<Map<String, String>>();
+        final write = Completer<int>();
+        when(
+          () => mocks.settingsDb.itemsByKeys(any()),
+        ).thenAnswer((_) => load.future);
+        when(
+          () => mocks.settingsDb.saveSettingsItem(
+            dailyOsDraftTimeoutSecondsSettingsKey,
+            any(),
+          ),
+        ).thenAnswer((_) => write.future);
+
+        container
+            .read(dailyOsPreferencesControllerProvider.notifier)
+            .setDraftTimeout(const Duration(minutes: 5));
+        load.complete({dailyOsDraftTimeoutSecondsSettingsKey: '60'});
+        async.flushMicrotasks();
+        write.completeError(StateError('disk full'));
+        async.flushMicrotasks();
+
+        expect(
+          container.read(dailyOsPreferencesControllerProvider).draftTimeout,
+          const Duration(minutes: 1),
+        );
+      });
     });
 
     test('markTimelineGesturesLearned retires the hint once and persists '

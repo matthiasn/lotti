@@ -6172,6 +6172,23 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zvol, jak tě má Daily OS oslovovat a který inferenční profil má plánovat tvé dny.';
 
   @override
+  String get dailyOsSettingsTimeoutDescription =>
+      'Jak dlouho Daily OS čeká, až model navrhne tvůj den, než to vzdá. Pomalejší modely, například lokální, mohou potřebovat více času.';
+
+  @override
+  String dailyOsSettingsTimeoutMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String dailyOsSettingsTimeoutSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get dailyOsSettingsTimeoutTitle => 'Časový limit plánování';
+
+  @override
   String get dailyOsSettingsTitle => 'Daily OS';
 
   @override

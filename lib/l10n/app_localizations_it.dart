@@ -6165,6 +6165,23 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scegli come Daily OS ti chiama e quale profilo di inferenza pianifica le tue giornate.';
 
   @override
+  String get dailyOsSettingsTimeoutDescription =>
+      'Per quanto tempo Daily OS aspetta che il modello prepari la tua giornata prima di rinunciare. I modelli più lenti, come quelli locali, possono richiedere più tempo.';
+
+  @override
+  String dailyOsSettingsTimeoutMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String dailyOsSettingsTimeoutSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get dailyOsSettingsTimeoutTitle => 'Tempo limite di pianificazione';
+
+  @override
   String get dailyOsSettingsTitle => 'Daily OS';
 
   @override

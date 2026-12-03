@@ -7,6 +7,7 @@ import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_trigger_tokens.dart';
 import 'package:lotti/classes/day_directive_models.dart';
+import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
@@ -282,6 +283,43 @@ void main() {
   });
 
   group('day-agent inference timeout', () {
+    for (final (stored, expected) in <(String?, Duration)>[
+      (null, DayAgentInferenceTimeoutPolicy.defaultDraft),
+      ('', DayAgentInferenceTimeoutPolicy.defaultDraft),
+      ('abc', DayAgentInferenceTimeoutPolicy.defaultDraft),
+      ('45', DayAgentInferenceTimeoutPolicy.defaultDraft),
+      ('30', const Duration(seconds: 30)),
+      ('60', const Duration(minutes: 1)),
+      ('120', const Duration(minutes: 2)),
+      ('300', const Duration(minutes: 5)),
+      ('600', DayAgentInferenceTimeoutPolicy.defaultDraft),
+    ]) {
+      test('a stored draft deadline of "$stored" reads as $expected', () {
+        expect(
+          DayAgentInferenceTimeoutPolicy.draftFromStoredSeconds(stored),
+          expected,
+        );
+      });
+    }
+
+    test('the offered draft deadlines start at the default, ascend, and stay '
+        'well inside the orchestrator run cap', () {
+      const choices = DayAgentInferenceTimeoutPolicy.draftChoices;
+
+      expect(choices.first, DayAgentInferenceTimeoutPolicy.defaultDraft);
+      expect(
+        const DayAgentInferenceTimeoutPolicy().draft,
+        DayAgentInferenceTimeoutPolicy.defaultDraft,
+      );
+      expect([...choices]..sort(), choices);
+      // A draft that outlives the run cap would be aborted by the
+      // orchestrator, not timed out by the model's own deadline.
+      expect(
+        choices.last * 2,
+        lessThanOrEqualTo(WakeOrchestrator.wakeRunMaxDuration),
+      );
+    });
+
     test('uses a materially shorter bound for drafting than general wakes', () {
       const policy = DayAgentInferenceTimeoutPolicy();
 

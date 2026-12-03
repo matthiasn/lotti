@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/database/fts5_db.dart';
@@ -15,6 +16,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_servi
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_workflow_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
+import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/get_it.dart';
@@ -24,10 +26,12 @@ import 'package:lotti/providers/service_providers.dart'
     show domainLoggerProvider, journalDbProvider;
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/daily_os_preferences_keys.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/service_overrides.dart';
+import '../../../../helpers/test_get_it.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/entity_factories.dart';
@@ -36,8 +40,10 @@ void main() {
   setUpAll(registerAllFallbackValues);
 
   group('dayAgentWorkflowProvider', () {
+    late TestGetItMocks mocks;
+
     setUp(() async {
-      await setUpTestGetIt(
+      mocks = await setUpTestGetIt(
         additionalSetup: () {
           getIt
             ..registerSingleton<Fts5Db>(MockFts5Db())
@@ -48,19 +54,24 @@ void main() {
 
     tearDown(tearDownTestGetIt);
 
-    test('resolves dependencies and wires persisted-state notifications', () {
-      final repository = MockAgentRepository();
-      final syncService = MockAgentSyncService();
-      final journalDb = MockJournalDb();
-      final journalRepository = MockJournalRepository();
-      final aiConfigRepository = MockAiConfigRepository();
-      final cloudInferenceRepository = MockCloudInferenceRepository();
-      final templateService = MockAgentTemplateService();
-      final soulDocumentService = MockSoulDocumentService();
-      final domainLogger = MockDomainLogger();
-      final wakeOrchestrator = MockWakeOrchestrator();
-      final notifications = MockUpdateNotifications();
-      final dayProcessingOutbox = MockDayProcessingOutboxRepository();
+    late MockAgentRepository repository;
+    late MockAgentSyncService syncService;
+    late MockJournalDb journalDb;
+    late MockJournalRepository journalRepository;
+    late MockDomainLogger domainLogger;
+    late MockUpdateNotifications notifications;
+    late MockDayProcessingOutboxRepository dayProcessingOutbox;
+
+    /// A container with every collaborator of the workflow mocked, plus
+    /// [extra] overrides.
+    ProviderContainer buildContainer([List<Override> extra = const []]) {
+      repository = MockAgentRepository();
+      syncService = MockAgentSyncService();
+      journalDb = MockJournalDb();
+      journalRepository = MockJournalRepository();
+      domainLogger = MockDomainLogger();
+      notifications = MockUpdateNotifications();
+      dayProcessingOutbox = MockDayProcessingOutboxRepository();
       final container = ProviderContainer(
         overrides: withServiceOverrides([
           dayProcessingOutboxRepositoryProvider.overrideWithValue(
@@ -70,21 +81,33 @@ void main() {
           conversationRepositoryProvider.overrideWith(
             ConversationRepository.new,
           ),
-          aiConfigRepositoryProvider.overrideWithValue(aiConfigRepository),
+          aiConfigRepositoryProvider.overrideWithValue(
+            MockAiConfigRepository(),
+          ),
           cloudInferenceRepositoryProvider.overrideWithValue(
-            cloudInferenceRepository,
+            MockCloudInferenceRepository(),
           ),
           agentSyncServiceProvider.overrideWithValue(syncService),
           journalDbProvider.overrideWithValue(journalDb),
           journalRepositoryProvider.overrideWithValue(journalRepository),
-          wakeOrchestratorProvider.overrideWithValue(wakeOrchestrator),
-          agentTemplateServiceProvider.overrideWithValue(templateService),
-          soulDocumentServiceProvider.overrideWithValue(soulDocumentService),
+          wakeOrchestratorProvider.overrideWithValue(MockWakeOrchestrator()),
+          agentTemplateServiceProvider.overrideWithValue(
+            MockAgentTemplateService(),
+          ),
+          soulDocumentServiceProvider.overrideWithValue(
+            MockSoulDocumentService(),
+          ),
           domainLoggerProvider.overrideWithValue(domainLogger),
           updateNotificationsProvider.overrideWithValue(notifications),
+          ...extra,
         ]),
       );
       addTearDown(container.dispose);
+      return container;
+    }
+
+    test('resolves dependencies and wires persisted-state notifications', () {
+      final container = buildContainer();
 
       final workflow = container.read(dayAgentWorkflowProvider);
 
@@ -127,6 +150,59 @@ void main() {
         }),
       ).called(1);
     });
+
+    Future<DayAgentInferenceTimeoutPolicy> resolvedTimeouts(
+      String? stored, {
+      DayAgentWorkflow? workflow,
+    }) {
+      when(
+        () => mocks.settingsDb.itemByKey(dailyOsDraftTimeoutSecondsSettingsKey),
+      ).thenAnswer((_) async => stored);
+      // ignore: omit_local_variable_types
+      final DayAgentWorkflow target =
+          workflow ?? buildContainer().read(dayAgentWorkflowProvider);
+      return target.inferenceTimeouts.call();
+    }
+
+    test(
+      'the draft deadline is the default until the user chooses another',
+      () async {
+        final timeouts = await resolvedTimeouts(null);
+
+        expect(timeouts.draft, DayAgentInferenceTimeoutPolicy.defaultDraft);
+      },
+    );
+
+    test('the draft deadline follows the stored Daily OS setting, and only '
+        'it', () async {
+      final timeouts = await resolvedTimeouts('300');
+
+      expect(timeouts.draft, const Duration(minutes: 5));
+      expect(timeouts.refine, const DayAgentInferenceTimeoutPolicy().refine);
+    });
+
+    test(
+      'a stored value that is not on offer resolves to the default',
+      () async {
+        final timeouts = await resolvedTimeouts('45');
+
+        expect(timeouts.draft, DayAgentInferenceTimeoutPolicy.defaultDraft);
+      },
+    );
+
+    test(
+      'the stored choice is read when a wake asks, not when the workflow '
+      'is built — a workflow built at launch must not pin the default',
+      () async {
+        final workflow = buildContainer().read(dayAgentWorkflowProvider);
+
+        final beforeLoad = await resolvedTimeouts(null, workflow: workflow);
+        final afterChoice = await resolvedTimeouts('120', workflow: workflow);
+
+        expect(beforeLoad.draft, DayAgentInferenceTimeoutPolicy.defaultDraft);
+        expect(afterChoice.draft, const Duration(minutes: 2));
+      },
+    );
   });
 
   group('dayAgentWakeRunnersProvider', () {

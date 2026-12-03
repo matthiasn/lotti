@@ -10145,6 +10145,30 @@ abstract class AppLocalizations {
   /// **'Choose how Daily OS addresses you and which inference profile plans your days.'**
   String get dailyOsSettingsSubtitle;
 
+  /// No description provided for @dailyOsSettingsTimeoutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How long Daily OS waits for the model to draft your day before giving up. Slower models, such as local ones, may need longer.'**
+  String get dailyOsSettingsTimeoutDescription;
+
+  /// No description provided for @dailyOsSettingsTimeoutMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String dailyOsSettingsTimeoutMinutes(int count);
+
+  /// No description provided for @dailyOsSettingsTimeoutSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String dailyOsSettingsTimeoutSeconds(int count);
+
+  /// No description provided for @dailyOsSettingsTimeoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning time limit'**
+  String get dailyOsSettingsTimeoutTitle;
+
   /// No description provided for @dailyOsSettingsTitle.
   ///
   /// In en, this message translates to:

@@ -103,7 +103,12 @@ their own contract. This prevents a draft model from following an advertised
 capture instruction for a tool that is intentionally absent.
 
 Inference also has a mode-specific **total** bound: 20 seconds for capture,
-30 seconds for draft/refine, and 60 seconds for a general wake. Streamed
+30 seconds for refine, 60 seconds for a general wake, and 30 seconds for a draft
+unless the user chose longer. The draft bound is the one setting
+(*Settings → Daily OS → Planning time limit*: 30 s, 1, 2 or 5 minutes,
+device-local, `DailyOsPreferences.draftTimeout`), because a local model on
+modest hardware may need minutes to serialise a day; every choice stays well
+inside the orchestrator's ten-minute run cap. Streamed
 reasoning does not extend the deadline: reasoning that never reaches the
 terminal artifact is still user-visible waiting. Crossing the bound cancels the
 provider stream inside the conversation. This is distinct from the

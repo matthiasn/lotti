@@ -175,6 +175,16 @@ display name is edited in *Settings → Daily OS* and read by the Capture greeti
 It **syncs**: an edit stamps a last-write timestamp and enqueues a debounced
 `SyncMessage.dailyOsUserName`, and an inbound change reloads under last-write-wins.
 
+The same page holds the **planning time limit**, how long one day draft may take
+before the attempt is abandoned: 30 seconds, or 1, 2 or 5 minutes for a slower
+(typically local) model. It is device-local — it follows the hardware that runs
+inference. The day-agent workflow reads the stored value from `SettingsDb` when
+each wake starts its inference (`DayAgentWorkflow.inferenceTimeouts`, wired in
+`dayAgentWorkflowProvider`), not from the preferences controller's state: that
+state is the default until its asynchronous load lands, which would pin a
+draft started right after launch to 30 seconds. Only the draft bound is
+user-set; the other wake kinds keep their fixed bounds.
+
 A name that exists locally but was never published — a pre-sync name, or one
 edited while the outbox was unavailable — is bootstrapped once on load, stamped
 as the oldest-possible write so an explicit edit elsewhere always wins.

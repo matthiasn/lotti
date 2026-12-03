@@ -105,7 +105,7 @@ class DayAgentWorkflow with AgentErrorLogging {
     this.logSummarizer,
     this.compactionTailBudgetTokens = 50000,
     this.compactionTailRetainTokens = 20000,
-    this.inferenceTimeouts = const DayAgentInferenceTimeoutPolicy(),
+    this.inferenceTimeouts = defaultDayAgentInferenceTimeouts,
     this.outputTokenBudgets = const DayAgentOutputTokenBudgetPolicy(),
     this.progressBus,
   });
@@ -174,8 +174,11 @@ class DayAgentWorkflow with AgentErrorLogging {
   final int compactionTailBudgetTokens;
   final int compactionTailRetainTokens;
 
-  /// Per-mode provider-stream total deadlines.
-  final DayAgentInferenceTimeoutPolicy inferenceTimeouts;
+  /// Per-mode provider-stream total deadlines, resolved when a wake starts its
+  /// inference rather than when the workflow is built: the user may set the
+  /// draft deadline, and a workflow built at launch must not hold the default
+  /// while the stored choice is still loading.
+  final Future<DayAgentInferenceTimeoutPolicy> Function() inferenceTimeouts;
 
   /// Per-wake-kind provider output ceilings.
   final DayAgentOutputTokenBudgetPolicy outputTokenBudgets;
@@ -587,7 +590,7 @@ class DayAgentWorkflow with AgentErrorLogging {
       inferenceRepo = DayAgentTimeoutInferenceRepository(
         delegate: outputBudgetRepo,
         wakeKind: wakeKind,
-        timeout: inferenceTimeouts.forKind(wakeKind),
+        timeout: (await inferenceTimeouts()).forKind(wakeKind),
       );
 
       if (templateCtx != null) {
