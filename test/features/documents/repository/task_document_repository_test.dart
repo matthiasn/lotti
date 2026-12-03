@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -20,6 +21,29 @@ class _RacingPersistenceLogic extends PersistenceLogic {
 
   /// When set, storing a version row fails, as a full disk would.
   bool refuseVersions = false;
+
+  /// When set, pointing a document at a version fails, as a full disk would.
+  bool refuseDocumentUpdates = false;
+
+  @override
+  Future<bool?> updateDbEntity(
+    JournalEntity journalEntity, {
+    String? linkedId,
+    bool enqueueSync = true,
+    Future<void> Function()? beforeNotify,
+    Future<bool> Function()? precondition,
+  }) async {
+    if (refuseDocumentUpdates && journalEntity is TaskDocumentEntry) {
+      return null;
+    }
+    return super.updateDbEntity(
+      journalEntity,
+      linkedId: linkedId,
+      enqueueSync: enqueueSync,
+      beforeNotify: beforeNotify,
+      precondition: precondition,
+    );
+  }
 
   @override
   Future<bool?> createDbEntity(
@@ -313,35 +337,188 @@ void main() {
       },
     );
 
+    const effect = 'change-effect:set:0:task-document-version';
+
+    Future<TaskDocumentWriteResult> applied(
+      TaskDocumentEntry document, {
+      required String? base,
+    }) => repository.writeVersion(
+      documentId: document.id,
+      markdown: 'mine',
+      author: TaskDocumentAuthor.agent,
+      baseVersionId: base,
+      uuidV5Input: effect,
+    );
+
     test(
-      'a derived version an earlier attempt took back, the document having '
-      'moved on, is stale when applied again, not written',
+      'a derived version an earlier attempt left unshown, the document having '
+      'moved on, is stale when applied again, and its row stays live',
       () async {
         final document = await created();
         final v1 = await written(document, 'one');
         persistence.afterVersionCreated = () async {
           await written(document, 'theirs', base: v1.id);
         };
-        Future<TaskDocumentWriteResult> write() => repository.writeVersion(
-          documentId: document.id,
-          markdown: 'mine',
-          author: TaskDocumentAuthor.agent,
-          baseVersionId: v1.id,
-          uuidV5Input: 'change-effect:set:0:task-document-version',
-        );
 
-        expect((await write()).status, TaskDocumentWriteStatus.stale);
-        final again = await write();
+        expect(
+          (await applied(document, base: v1.id)).status,
+          TaskDocumentWriteStatus.stale,
+        );
+        final again = await applied(document, base: v1.id);
 
         expect(again.status, TaskDocumentWriteStatus.stale);
         expect(again.version, isNull);
+        expect(
+          (await repository.versions(document.id)).map((v) => v.data.markdown),
+          containsAll(<String>['mine', 'theirs', 'one']),
+        );
+      },
+    );
+
+    test(
+      'a derived version found unshown while the document still shows its '
+      'base is pointed at, finishing the earlier attempt',
+      () async {
+        final document = await created();
+        final v1 = await written(document, 'one');
+        // A peer's copy of the same write, synced before its document.
+        final copy = TaskDocumentVersionEntry(
+          meta: await persistence.createMetadata(uuidV5Input: effect),
+          data: TaskDocumentVersionData(
+            documentId: document.id,
+            number: 2,
+            markdown: 'mine',
+            author: TaskDocumentAuthor.agent,
+            baseVersionId: v1.id,
+          ),
+        );
+        await persistence.createDbEntity(copy, shouldAddGeolocation: false);
+
+        final result = await applied(document, base: v1.id);
+
+        expect(result.status, TaskDocumentWriteStatus.written);
+        expect(result.version?.id, copy.id);
+        expect(
+          (await repository.document(document.id))?.data.current?.id,
+          copy.id,
+        );
+        expect((await repository.versions(document.id)).length, 2);
+      },
+    );
+
+    test(
+      'a write whose document cannot be pointed at its version fails and '
+      'keeps the row, which applying it again finishes',
+      () async {
+        final document = await created();
+        final v1 = await written(document, 'one');
+        persistence.refuseDocumentUpdates = true;
+
+        final first = await applied(document, base: v1.id);
+
+        expect(first.status, TaskDocumentWriteStatus.failed);
+        expect(
+          (await repository.document(document.id))?.data.current?.id,
+          v1.id,
+        );
+        final kept = (await repository.versions(
+          document.id,
+        )).firstWhere((v) => v.data.markdown == 'mine');
+
+        persistence.refuseDocumentUpdates = false;
+        final again = await applied(document, base: v1.id);
+
+        expect(again.status, TaskDocumentWriteStatus.written);
+        expect(again.version?.id, kept.id);
+        expect(
+          (await repository.document(document.id))?.data.current?.id,
+          kept.id,
+        );
+        expect((await repository.versions(document.id)).length, 2);
+      },
+    );
+
+    test(
+      'a derived version left unshown over another base is stale when a '
+      'retry passes what the document shows now, and the document keeps '
+      'the newer text',
+      () async {
+        final document = await created();
+        // The first attempt stored its version over no base, then stopped.
+        final draft = TaskDocumentVersionEntry(
+          meta: await persistence.createMetadata(uuidV5Input: effect),
+          data: TaskDocumentVersionData(
+            documentId: document.id,
+            number: 1,
+            markdown: 'mine',
+            author: TaskDocumentAuthor.agent,
+          ),
+        );
+        await persistence.createDbEntity(draft, shouldAddGeolocation: false);
+        final theirs = await written(document, 'theirs');
+
+        // A new document's retry passes what the document shows now.
+        final result = await applied(document, base: theirs.id);
+
+        expect(result.status, TaskDocumentWriteStatus.stale);
+        expect(
+          (await repository.document(document.id))?.data.current?.id,
+          theirs.id,
+        );
+      },
+    );
+
+    test(
+      'a derived version a later version was written over comes back '
+      'written when applied again, not stale',
+      () async {
+        final document = await created();
+        final v1 = await written(document, 'one');
+        final mine = (await applied(document, base: v1.id)).version!;
+        await written(document, 'next', base: mine.id);
+
+        final again = await applied(document, base: v1.id);
+
+        expect(again.status, TaskDocumentWriteStatus.written);
+        expect(again.version?.id, mine.id);
+      },
+    );
+
+    test(
+      'a peer that applied the same write and showed its version while this '
+      'one stored it makes the write written, not stale',
+      () async {
+        final document = await created();
+        final v1 = await written(document, 'one');
+        persistence.afterVersionCreated = () async {
+          final stored = (await repository.document(document.id))!;
+          final mine = (await repository.versions(
+            document.id,
+          )).firstWhere((v) => v.data.markdown == 'mine');
+          await persistence.updateDbEntity(
+            stored.copyWith(
+              meta: await persistence.updateMetadata(stored.meta),
+              data: stored.data.copyWith(current: mine.ref),
+            ),
+          );
+        };
+
+        final result = await applied(document, base: v1.id);
+
+        expect(result.status, TaskDocumentWriteStatus.written);
+        final shown = (await repository.document(document.id))?.data.current;
+        expect(shown?.id, result.version?.id);
+        expect(
+          (await repository.versions(document.id)).map((v) => v.id),
+          contains(shown?.id),
+        );
       },
     );
 
     test(
       'when the document moves on while the version is being stored, the '
-      'write comes back stale and its row is deleted, so history holds only '
-      'versions the document showed',
+      'write comes back stale and its row stays, unshown, in history: a '
+      "peer's copy of it may be shown, and a deletion would win (#5255)",
       () async {
         final document = await created();
         final v1 = await written(document, 'one');
@@ -364,7 +541,7 @@ void main() {
         );
         expect(
           (await repository.versions(document.id)).map((v) => v.data.markdown),
-          ['theirs', 'one'],
+          containsAll(<String>['mine', 'theirs', 'one']),
         );
       },
     );

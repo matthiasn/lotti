@@ -986,6 +986,8 @@ not compared. It found:
   in which `12:08:00.000Z` sorts after `12:08:00.000001Z`. The tie now goes to
   the later edit first (`laterConcurrentEdit`), as task documents and two
   deletions already did.
-- **Task document version rows do not converge** when a copy is deleted
-  concurrently with others ([#5255](https://github.com/matthiasn/lotti/issues/5255)).
-  Their case is skipped until that is decided.
+- **Task document version rows did not converge** when a copy was deleted
+  concurrently with others ([#5255](https://github.com/matthiasn/lotti/issues/5255)):
+  a live copy beat a deleted one, which a joined clock cannot decide for
+  three copies. A deletion now wins, and `writeVersion` no longer deletes its
+  own copy, so the only deletion is the document's.
