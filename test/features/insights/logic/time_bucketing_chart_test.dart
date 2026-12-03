@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
+import 'package:lotti/utils/time_range_utils.dart';
 import 'time_bucketing_test_helpers.dart';
 
 void main() {
@@ -238,7 +239,7 @@ void main() {
     for (final cells in buckets.days.values) {
       for (final cell in cells.values) {
         // Idempotence: merging an already-merged list is a no-op.
-        expect(mergeIntervals(cell.intervals), cell.intervals);
+        expect(mergeOverlappingRanges(cell.intervals), cell.intervals);
         // Disjoint and sorted.
         for (var i = 1; i < cell.intervals.length; i++) {
           expect(

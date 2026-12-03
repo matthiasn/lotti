@@ -1,3 +1,4 @@
 import LottiMerge.VectorClock
 import LottiMerge.ConcurrentMerge
 import LottiMerge.Receive
+import LottiMerge.IntervalUnion

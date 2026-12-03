@@ -10,24 +10,6 @@ class TimeRange {
 
   Duration get duration => end.difference(start);
 
-  /// Returns true if this range overlaps with [other].
-  ///
-  /// Two ranges overlap if they share any common time, including touching
-  /// at endpoints (to allow merging adjacent ranges).
-  bool overlaps(TimeRange other) {
-    return !end.isBefore(other.start) && !other.end.isBefore(start);
-  }
-
-  /// Merges this range with [other], returning a new range that covers both.
-  ///
-  /// Should only be called when the ranges overlap (or are adjacent).
-  TimeRange merge(TimeRange other) {
-    return TimeRange(
-      start: start.isBefore(other.start) ? start : other.start,
-      end: end.isAfter(other.end) ? end : other.end,
-    );
-  }
-
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -43,10 +25,10 @@ class TimeRange {
   String toString() => 'TimeRange($start - $end)';
 }
 
-/// Calculates the union of overlapping time ranges.
-///
-/// Given a list of potentially overlapping ranges, returns a list of
-/// non-overlapping ranges that cover the same total time span.
+/// The union of [ranges]: sorted by start, each non-empty, and each ending
+/// strictly before the next starts, holding exactly the instants the input
+/// holds. Overlapping and touching ranges merge; empty and inverted ranges
+/// hold no time and are dropped.
 ///
 /// Example:
 /// ```text
@@ -55,36 +37,24 @@ class TimeRange {
 /// Output:  |======| |=========|
 /// ```
 ///
-/// The algorithm:
-/// 1. Sort ranges by start time
-/// 2. Iterate through ranges, merging any that overlap with the current range
-/// 3. When a gap is found, start a new merged range
+/// Its laws (idempotent, independent of input order and of how the sort
+/// orders equal starts, total at most the sum and at least the longest) are
+/// proved in `specs/lean/LottiMerge/IntervalUnion.lean`.
 List<TimeRange> mergeOverlappingRanges(List<TimeRange> ranges) {
-  if (ranges.isEmpty) return [];
-  if (ranges.length == 1) return ranges;
-
-  // Sort by start time
-  final sorted = [...ranges]..sort((a, b) => a.start.compareTo(b.start));
-
+  final sorted = [
+    for (final range in ranges)
+      if (range.end.isAfter(range.start)) range,
+  ]..sort((a, b) => a.start.compareTo(b.start));
   final merged = <TimeRange>[];
-  var current = sorted.first;
-
-  for (var i = 1; i < sorted.length; i++) {
-    final next = sorted[i];
-
-    if (current.overlaps(next)) {
-      // Ranges overlap or touch - merge them
-      current = current.merge(next);
+  for (final range in sorted) {
+    if (merged.isNotEmpty && !range.start.isAfter(merged.last.end)) {
+      if (range.end.isAfter(merged.last.end)) {
+        merged.last = TimeRange(start: merged.last.start, end: range.end);
+      }
     } else {
-      // Gap found - save current and start new
-      merged.add(current);
-      current = next;
+      merged.add(range);
     }
   }
-
-  // Don't forget the last range
-  merged.add(current);
-
   return merged;
 }
 
@@ -93,12 +63,8 @@ List<TimeRange> mergeOverlappingRanges(List<TimeRange> ranges) {
 ///
 /// This is the core function for preventing double-counting of overlapping
 /// time entries within the same category.
-Duration calculateUnionDuration(List<TimeRange> ranges) {
-  if (ranges.isEmpty) return Duration.zero;
-
-  final merged = mergeOverlappingRanges(ranges);
-  return merged.fold(
-    Duration.zero,
-    (total, range) => total + range.duration,
-  );
-}
+Duration calculateUnionDuration(List<TimeRange> ranges) =>
+    mergeOverlappingRanges(ranges).fold(
+      Duration.zero,
+      (total, range) => total + range.duration,
+    );

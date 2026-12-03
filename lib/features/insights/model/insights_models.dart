@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:lotti/utils/time_range_utils.dart';
 import 'package:meta/meta.dart';
 
 /// Sentinel category key used for the "Other" rollup series in charts.
@@ -47,28 +48,6 @@ class InsightsTimeRow {
   String toString() => 'InsightsTimeRow($dateFrom → $dateTo, $categoryId)';
 }
 
-/// A half-open absolute time interval `[start, end)`.
-@immutable
-class TimeInterval {
-  const TimeInterval(this.start, this.end)
-    : assert(!(start == end), 'TimeInterval must not be empty');
-
-  final DateTime start;
-  final DateTime end;
-
-  Duration get duration => end.difference(start);
-
-  @override
-  bool operator ==(Object other) =>
-      other is TimeInterval && other.start == start && other.end == end;
-
-  @override
-  int get hashCode => Object.hash(start, end);
-
-  @override
-  String toString() => 'TimeInterval($start → $end)';
-}
-
 /// Merged, non-overlapping intervals plus their total length for one
 /// (day, category) cell.
 @immutable
@@ -81,7 +60,7 @@ class InsightsDayCell {
 
   /// Merged, chronologically sorted intervals. Kept so the hourly (1d) view
   /// can re-bucket without another database round trip.
-  final List<TimeInterval> intervals;
+  final List<TimeRange> intervals;
 
   @override
   bool operator ==(Object other) =>

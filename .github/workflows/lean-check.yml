@@ -15,6 +15,7 @@ on:
       - "lib/classes/notification_merge.dart"
       - "lib/database/database_entity_ops.dart"
       - "lib/logic/services/metadata_service.dart"
+      - "lib/utils/time_range_utils.dart"
       - ".github/workflows/lean-check.yml"
   # A fork's pushes run in the fork; its pull request runs here.
   pull_request:
@@ -27,6 +28,7 @@ on:
       - "lib/classes/notification_merge.dart"
       - "lib/database/database_entity_ops.dart"
       - "lib/logic/services/metadata_service.dart"
+      - "lib/utils/time_range_utils.dart"
       - ".github/workflows/lean-check.yml"
   workflow_dispatch:
 

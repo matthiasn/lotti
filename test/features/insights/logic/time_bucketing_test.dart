@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
+import 'package:lotti/utils/time_range_utils.dart';
 
 void main() {
   group('epochDay / dayStart', () {
@@ -45,25 +46,49 @@ void main() {
     });
   });
 
-  group('mergeIntervals', () {
+  group('intervalSeconds', () {
     test('merges overlapping and touching intervals', () {
-      final merged = mergeIntervals([
-        TimeInterval(DateTime(2024, 3, 1, 10), DateTime(2024, 3, 1, 11)),
-        TimeInterval(DateTime(2024, 3, 1, 10, 30), DateTime(2024, 3, 1, 12)),
-        TimeInterval(DateTime(2024, 3, 1, 12), DateTime(2024, 3, 1, 13)),
-        TimeInterval(DateTime(2024, 3, 1, 15), DateTime(2024, 3, 1, 16)),
+      final merged = mergeOverlappingRanges([
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10),
+          end: DateTime(2024, 3, 1, 11),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10, 30),
+          end: DateTime(2024, 3, 1, 12),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 12),
+          end: DateTime(2024, 3, 1, 13),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 15),
+          end: DateTime(2024, 3, 1, 16),
+        ),
       ]);
       expect(merged, [
-        TimeInterval(DateTime(2024, 3, 1, 10), DateTime(2024, 3, 1, 13)),
-        TimeInterval(DateTime(2024, 3, 1, 15), DateTime(2024, 3, 1, 16)),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10),
+          end: DateTime(2024, 3, 1, 13),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 15),
+          end: DateTime(2024, 3, 1, 16),
+        ),
       ]);
       expect(intervalSeconds(merged), 4 * 3600);
     });
 
     test('nested interval does not extend the container', () {
-      final merged = mergeIntervals([
-        TimeInterval(DateTime(2024, 3, 1, 10), DateTime(2024, 3, 1, 11, 30)),
-        TimeInterval(DateTime(2024, 3, 1, 10, 30), DateTime(2024, 3, 1, 11)),
+      final merged = mergeOverlappingRanges([
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10),
+          end: DateTime(2024, 3, 1, 11, 30),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10, 30),
+          end: DateTime(2024, 3, 1, 11),
+        ),
       ]);
       expect(intervalSeconds(merged), 90 * 60);
     });
