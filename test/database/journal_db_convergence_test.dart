@@ -139,7 +139,8 @@ void main() {
           final held = (await db.definitionById(id))! as CategoryDefinition;
           final edit = switch (history.rnd.nextInt(3)) {
             _ when held.deletedAt != null => null,
-            0 => held.copyWith(name: history.label(), updatedAt: now),
+            // Names are unique across the shared store: keep this run's apart.
+            0 => held.copyWith(name: '$id ${history.label()}', updatedAt: now),
             1 => held.copyWith(active: !held.active, updatedAt: now),
             // A deletion that keeps the old stamp, as some editors save it.
             _ => held.copyWith(deletedAt: now),
