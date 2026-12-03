@@ -17,17 +17,22 @@ nothing) means job 1 against `origin/main`.
 
 ## Job 1 — a code change made concepts wrong
 
-1. List what changed, outside the bundle:
+1. List what changed, outside the bundle — committed, staged, unstaged and
+   untracked alike, since the concepts belong in the same change as the code:
 
    ```bash
-   git diff --name-only origin/main...HEAD -- . ':!knowledge' ':!*.g.dart' ':!*.freezed.dart'
+   changed() {
+     git diff --name-only "$(git merge-base origin/main HEAD)" -- "$@"
+     git ls-files --others --exclude-standard -- "$@"
+   }
+   changed . ':!knowledge' ':!*.g.dart' ':!*.freezed.dart' | sort -u
    ```
 
 2. Find every concept that cites a changed path or its directory — in `sources`,
    `resource` or a body link (all are relative paths that contain the repo path):
 
    ```bash
-   for f in $(git diff --name-only origin/main...HEAD -- lib tool test); do
+   for f in $(changed lib tool test | sort -u); do
      grep -rlF --include='*.md' "$f" knowledge
      grep -rlF --include='*.md' "$(dirname "$f")" knowledge
    done | sort -u
