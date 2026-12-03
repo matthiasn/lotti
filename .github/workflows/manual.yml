@@ -654,6 +654,10 @@ jobs:
   # chain (a `needs` edge delays a job even when the needed job ends up
   # skipped), while a release deploy strictly follows its snapshot publish.
   # The shared github-pages concurrency group serializes them.
+  #
+  # Both get 25 minutes: mirroring the kept snapshots from R2 (about 14,000
+  # files, 195 MB) takes four to seven, and the Pages sync up to a few more.
+  # Ten cancelled both deploys of 1.1.119 while Pages was still syncing.
   deploy:
     name: Publish GitHub Pages
     needs: [metadata, build]
@@ -663,7 +667,7 @@ jobs:
        (github.event_name == 'workflow_dispatch' && inputs.deploy &&
         needs.metadata.outputs.version == 'development'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       pages: write
@@ -774,7 +778,7 @@ jobs:
        github.ref_type == 'tag') &&
       needs.metadata.outputs.version != 'development'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       pages: write
