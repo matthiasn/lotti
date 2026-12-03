@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
+import 'package:lotti/utils/time_range_utils.dart';
+
+import 'time_bucketing_test_helpers.dart';
 
 void main() {
   group('epochDay / dayStart', () {
@@ -45,28 +49,85 @@ void main() {
     });
   });
 
-  group('mergeIntervals', () {
+  group('intervalSeconds', () {
     test('merges overlapping and touching intervals', () {
-      final merged = mergeIntervals([
-        TimeInterval(DateTime(2024, 3, 1, 10), DateTime(2024, 3, 1, 11)),
-        TimeInterval(DateTime(2024, 3, 1, 10, 30), DateTime(2024, 3, 1, 12)),
-        TimeInterval(DateTime(2024, 3, 1, 12), DateTime(2024, 3, 1, 13)),
-        TimeInterval(DateTime(2024, 3, 1, 15), DateTime(2024, 3, 1, 16)),
+      final merged = mergeOverlappingRanges([
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10),
+          end: DateTime(2024, 3, 1, 11),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10, 30),
+          end: DateTime(2024, 3, 1, 12),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 12),
+          end: DateTime(2024, 3, 1, 13),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 15),
+          end: DateTime(2024, 3, 1, 16),
+        ),
       ]);
       expect(merged, [
-        TimeInterval(DateTime(2024, 3, 1, 10), DateTime(2024, 3, 1, 13)),
-        TimeInterval(DateTime(2024, 3, 1, 15), DateTime(2024, 3, 1, 16)),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10),
+          end: DateTime(2024, 3, 1, 13),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 15),
+          end: DateTime(2024, 3, 1, 16),
+        ),
       ]);
       expect(intervalSeconds(merged), 4 * 3600);
     });
 
     test('nested interval does not extend the container', () {
-      final merged = mergeIntervals([
-        TimeInterval(DateTime(2024, 3, 1, 10), DateTime(2024, 3, 1, 11, 30)),
-        TimeInterval(DateTime(2024, 3, 1, 10, 30), DateTime(2024, 3, 1, 11)),
+      final merged = mergeOverlappingRanges([
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10),
+          end: DateTime(2024, 3, 1, 11, 30),
+        ),
+        TimeRange(
+          start: DateTime(2024, 3, 1, 10, 30),
+          end: DateTime(2024, 3, 1, 11),
+        ),
       ]);
       expect(intervalSeconds(merged), 90 * 60);
     });
+  });
+
+  group('splitByLocalDay', () {
+    // The laws of specs/lean/LottiMerge/DaySplit.lean, against the Dart and
+    // this machine's time zone; the generator crosses both March 2024 DST
+    // changes.
+    glados.Glados(glados.any.entrySpec).test(
+      'keeps the duration, stays within local days, and merges back',
+      (spec) {
+        final segments = splitByLocalDay(spec.start, spec.end);
+
+        expect(
+          segments.fold(Duration.zero, (sum, s) => sum + s.duration),
+          spec.end.difference(spec.start),
+        );
+        expect(segments.first.start, spec.start);
+        expect(segments.last.end, spec.end);
+        for (var i = 0; i < segments.length; i++) {
+          final segment = segments[i];
+          expect(segment.end.isAfter(segment.start), isTrue);
+          expect(
+            segment.end.isAfter(nextLocalMidnight(segment.start)),
+            isFalse,
+            reason: 'a segment must end by the next local midnight',
+          );
+          if (i > 0) expect(segment.start, segments[i - 1].end);
+        }
+        expect(mergeOverlappingRanges(segments), [
+          TimeRange(start: spec.start, end: spec.end),
+        ]);
+      },
+      tags: 'glados',
+    );
   });
 
   group('bucketize', () {

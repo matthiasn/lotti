@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
+import 'package:lotti/utils/time_range_utils.dart';
 
 void main() {
   group('value equality', () {
@@ -36,7 +37,10 @@ void main() {
             'work': InsightsDayCell(
               seconds: 3600,
               intervals: [
-                TimeInterval(DateTime(2024, 3, 1, 9), DateTime(2024, 3, 1, 10)),
+                TimeRange(
+                  start: DateTime(2024, 3, 1, 9),
+                  end: DateTime(2024, 3, 1, 10),
+                ),
               ],
             ),
           },
@@ -61,9 +65,9 @@ void main() {
             null: InsightsDayCell(
               seconds: 60,
               intervals: [
-                TimeInterval(
-                  DateTime(2024, 3, 1, 9),
-                  DateTime(2024, 3, 1, 9, 1),
+                TimeRange(
+                  start: DateTime(2024, 3, 1, 9),
+                  end: DateTime(2024, 3, 1, 9, 1),
                 ),
               ],
             ),
@@ -119,18 +123,6 @@ void main() {
       expect(range.dayCount, 7);
       expect(
         () => InsightsRange(startDay: 10, endDayExclusive: 10),
-        throwsA(isA<AssertionError>()),
-      );
-    });
-
-    test('TimeInterval duration and empty rejection', () {
-      final interval = TimeInterval(
-        DateTime(2024, 3, 1, 9),
-        DateTime(2024, 3, 1, 10, 30),
-      );
-      expect(interval.duration, const Duration(minutes: 90));
-      expect(
-        () => TimeInterval(DateTime(2024, 3), DateTime(2024, 3)),
         throwsA(isA<AssertionError>()),
       );
     });
@@ -263,11 +255,6 @@ void main() {
         categoryId: 'work',
       );
       expect(row.toString(), contains('work'));
-      final interval = TimeInterval(
-        DateTime(2024, 3, 1, 9),
-        DateTime(2024, 3, 1, 10),
-      );
-      expect(interval.toString(), contains('TimeInterval'));
       const range = InsightsRange(startDay: 10, endDayExclusive: 17);
       expect(range.toString(), contains('10'));
       expect(range.toString(), contains('17'));

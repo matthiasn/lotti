@@ -27,13 +27,9 @@ class EntrySpec {
     startMinutesFromAnchor,
   );
 
-  DateTime get end => DateTime(
-    anchor.year,
-    anchor.month,
-    anchor.day,
-    0,
-    startMinutesFromAnchor + durationMinutes,
-  );
+  /// Elapsed time from [start]: a calendar-minute end could land before a
+  /// start inside a DST spring-forward gap.
+  DateTime get end => start.add(Duration(minutes: durationMinutes));
 
   String? get categoryId => categorySeed == 0 ? null : 'cat-$categorySeed';
 

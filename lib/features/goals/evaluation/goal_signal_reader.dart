@@ -7,11 +7,11 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
-import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:lotti/logic/signals/signal_day_buckets.dart';
 import 'package:lotti/logic/signals/signal_reader.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/time_service.dart';
+import 'package:lotti/utils/time_range_utils.dart';
 
 /// Reads the journal into a [GoalSignalWindow] for one criteria tree —
 /// the seam between the pure evaluator and the database (Phase A of
@@ -429,7 +429,7 @@ class GoalSignalReader {
     required DateTime rangeStart,
     required DateTime rangeEnd,
   }) {
-    final intervalsByDay = <DateTime, List<TimeInterval>>{};
+    final intervalsByDay = <DateTime, List<TimeRange>>{};
     for (final row in rows) {
       if (row.categoryId != criterion.categoryId) continue;
       final start = row.dateFrom.isBefore(rangeStart)
@@ -452,7 +452,7 @@ class GoalSignalReader {
 
     final hoursByDay = <DateTime, num>{};
     for (final entry in intervalsByDay.entries) {
-      final seconds = intervalSeconds(mergeIntervals(entry.value));
+      final seconds = intervalSeconds(mergeOverlappingRanges(entry.value));
       if (seconds > 0) {
         hoursByDay[entry.key] = seconds / Duration.secondsPerHour;
       }
@@ -472,7 +472,7 @@ class GoalSignalReader {
     required DateTime rangeEnd,
     required bool includeEvidence,
   }) {
-    final intervalsByDay = <DateTime, List<TimeInterval>>{};
+    final intervalsByDay = <DateTime, List<TimeRange>>{};
     final evidence = <GoalLabelTimeEntryEvidence>[];
     for (final row in rows) {
       if (row.labelId != criterion.labelId ||
@@ -512,7 +512,7 @@ class GoalSignalReader {
           final day = GoalWindow.dayUtc(aggregateSegmentStart);
           intervalsByDay
               .putIfAbsent(day, () => [])
-              .add(TimeInterval(aggregateSegmentStart, clipped.end));
+              .add(TimeRange(start: aggregateSegmentStart, end: clipped.end));
         }
       }
     }
@@ -523,7 +523,7 @@ class GoalSignalReader {
     });
     final hoursByDay = <DateTime, num>{};
     for (final entry in intervalsByDay.entries) {
-      final seconds = intervalSeconds(mergeIntervals(entry.value));
+      final seconds = intervalSeconds(mergeOverlappingRanges(entry.value));
       if (seconds > 0) {
         hoursByDay[entry.key] = seconds / Duration.secondsPerHour;
       }
@@ -531,8 +531,8 @@ class GoalSignalReader {
     return (hoursByDay: hoursByDay, evidence: evidence);
   }
 
-  List<TimeInterval> _clipToDailyTimeRange(
-    TimeInterval segment,
+  List<TimeRange> _clipToDailyTimeRange(
+    TimeRange segment,
     GoalDailyTimeRange? timeRange,
   ) {
     if (timeRange == null) return [segment];
@@ -560,13 +560,13 @@ class GoalSignalReader {
             (start: _atMinuteOfDay(day, timeRange.startMinute), end: nextDay),
           ];
 
-    final clipped = <TimeInterval>[];
+    final clipped = <TimeRange>[];
     for (final window in windows) {
       final start = segment.start.isAfter(window.start)
           ? segment.start
           : window.start;
       final end = segment.end.isBefore(window.end) ? segment.end : window.end;
-      if (end.isAfter(start)) clipped.add(TimeInterval(start, end));
+      if (end.isAfter(start)) clipped.add(TimeRange(start: start, end: end));
     }
     return clipped;
   }

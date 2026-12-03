@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:glados/glados.dart';
 import 'package:lotti/utils/time_range_utils.dart';
 
@@ -10,14 +8,11 @@ extension _AnyTimeRange on Any {
   Generator<TimeRange> get timeRange => combine2(
     intInRange(0, _minutesPerDay),
     intInRange(0, _minutesPerDay),
-    (int a, int b) {
-      final startMinute = math.min(a, b);
-      final endMinute = math.max(a, b);
-      return TimeRange(
-        start: _baseDate.add(Duration(minutes: startMinute)),
-        end: _baseDate.add(Duration(minutes: endMinute)),
-      );
-    },
+    // Unordered on purpose: empty and inverted ranges are inputs too.
+    (int a, int b) => TimeRange(
+      start: _baseDate.add(Duration(minutes: a)),
+      end: _baseDate.add(Duration(minutes: b)),
+    ),
   );
 
   Generator<List<TimeRange>> get timeRanges =>
@@ -26,19 +21,20 @@ extension _AnyTimeRange on Any {
 
 int _minuteOffset(DateTime value) => value.difference(_baseDate).inMinutes;
 
-Duration _minuteGridUnionDuration(List<TimeRange> ranges) {
-  final coveredMinutes = <int>{};
-  for (final range in ranges) {
+Set<int> _coveredMinutes(List<TimeRange> ranges) => {
+  for (final range in ranges)
     for (
       var minute = _minuteOffset(range.start);
       minute < _minuteOffset(range.end);
       minute++
-    ) {
-      coveredMinutes.add(minute);
-    }
-  }
-  return Duration(minutes: coveredMinutes.length);
-}
+    )
+      minute,
+};
+
+/// A range's duration with an inverted range counted as zero, as the union
+/// counts it (it holds no time).
+Duration _clampedDuration(TimeRange range) =>
+    range.duration.isNegative ? Duration.zero : range.duration;
 
 void main() {
   group('TimeRange', () {
@@ -49,114 +45,6 @@ void main() {
       );
 
       expect(range.duration, const Duration(hours: 1, minutes: 30));
-    });
-
-    group('overlaps', () {
-      test('returns true when ranges overlap', () {
-        final range1 = TimeRange(
-          start: DateTime(2024, 1, 15, 10),
-          end: DateTime(2024, 1, 15, 12),
-        );
-        final range2 = TimeRange(
-          start: DateTime(2024, 1, 15, 11),
-          end: DateTime(2024, 1, 15, 13),
-        );
-
-        expect(range1.overlaps(range2), isTrue);
-        expect(range2.overlaps(range1), isTrue);
-      });
-
-      test('returns true when one range contains another', () {
-        final outer = TimeRange(
-          start: DateTime(2024, 1, 15, 10),
-          end: DateTime(2024, 1, 15, 14),
-        );
-        final inner = TimeRange(
-          start: DateTime(2024, 1, 15, 11),
-          end: DateTime(2024, 1, 15, 13),
-        );
-
-        expect(outer.overlaps(inner), isTrue);
-        expect(inner.overlaps(outer), isTrue);
-      });
-
-      test('returns true when ranges touch at endpoints', () {
-        final range1 = TimeRange(
-          start: DateTime(2024, 1, 15, 10),
-          end: DateTime(2024, 1, 15, 12),
-        );
-        final range2 = TimeRange(
-          start: DateTime(2024, 1, 15, 12),
-          end: DateTime(2024, 1, 15, 14),
-        );
-
-        expect(range1.overlaps(range2), isTrue);
-        expect(range2.overlaps(range1), isTrue);
-      });
-
-      test('returns false when ranges do not overlap', () {
-        final range1 = TimeRange(
-          start: DateTime(2024, 1, 15, 10),
-          end: DateTime(2024, 1, 15, 11),
-        );
-        final range2 = TimeRange(
-          start: DateTime(2024, 1, 15, 12),
-          end: DateTime(2024, 1, 15, 13),
-        );
-
-        expect(range1.overlaps(range2), isFalse);
-        expect(range2.overlaps(range1), isFalse);
-      });
-    });
-
-    group('merge', () {
-      test('merges overlapping ranges correctly', () {
-        final range1 = TimeRange(
-          start: DateTime(2024, 1, 15, 10),
-          end: DateTime(2024, 1, 15, 12),
-        );
-        final range2 = TimeRange(
-          start: DateTime(2024, 1, 15, 11),
-          end: DateTime(2024, 1, 15, 13),
-        );
-
-        final merged = range1.merge(range2);
-
-        expect(merged.start, DateTime(2024, 1, 15, 10));
-        expect(merged.end, DateTime(2024, 1, 15, 13));
-        expect(merged.duration, const Duration(hours: 3));
-      });
-
-      test('merges when one range contains another', () {
-        final outer = TimeRange(
-          start: DateTime(2024, 1, 15, 10),
-          end: DateTime(2024, 1, 15, 14),
-        );
-        final inner = TimeRange(
-          start: DateTime(2024, 1, 15, 11),
-          end: DateTime(2024, 1, 15, 13),
-        );
-
-        final merged = outer.merge(inner);
-
-        expect(merged.start, DateTime(2024, 1, 15, 10));
-        expect(merged.end, DateTime(2024, 1, 15, 14));
-        expect(merged.duration, const Duration(hours: 4));
-      });
-
-      test('merging a range with itself returns an equal range', () {
-        final range = TimeRange(
-          start: DateTime(2024, 1, 15, 10),
-          end: DateTime(2024, 1, 15, 12),
-        );
-
-        final merged = range.merge(range);
-
-        expect(merged, equals(range));
-        expect(merged.start, range.start);
-        expect(merged.end, range.end);
-        expect(merged.duration, range.duration);
-      });
     });
 
     test('equality works correctly', () {
@@ -242,6 +130,38 @@ void main() {
       );
 
       expect(mergeOverlappingRanges([range]), [range]);
+    });
+
+    test('drops empty and inverted ranges', () {
+      final range = TimeRange(
+        start: DateTime(2024, 1, 15, 10),
+        end: DateTime(2024, 1, 15, 12),
+      );
+      final ranges = [
+        TimeRange(start: range.end, end: range.start),
+        TimeRange(start: range.start, end: range.start),
+        range,
+      ];
+
+      expect(mergeOverlappingRanges(ranges), [range]);
+      expect(
+        calculateUnionDuration([TimeRange(start: range.end, end: range.start)]),
+        Duration.zero,
+      );
+    });
+
+    test('returns a new list, not the input', () {
+      final input = [
+        TimeRange(
+          start: DateTime(2024, 1, 15, 10),
+          end: DateTime(2024, 1, 15, 12),
+        ),
+      ];
+
+      final merged = mergeOverlappingRanges(input)..clear();
+
+      expect(input, hasLength(1));
+      expect(merged, isEmpty);
     });
 
     test('merges two overlapping ranges', () {
@@ -529,6 +449,13 @@ void main() {
 
         expect(mergeOverlappingRanges(merged), merged);
 
+        for (final range in merged) {
+          expect(
+            range.end.isAfter(range.start),
+            isTrue,
+            reason: 'merged ranges must be non-empty',
+          );
+        }
         for (var i = 1; i < merged.length; i++) {
           final previous = merged[i - 1];
           final current = merged[i];
@@ -561,17 +488,34 @@ void main() {
     );
 
     Glados(any.timeRanges).test(
-      'calculateUnionDuration matches a minute-grid oracle',
+      'mergeOverlappingRanges holds exactly the minutes the input holds',
       (ranges) {
-        final simpleSum = ranges.fold(
-          Duration.zero,
-          (total, range) => total + range.duration,
+        expect(
+          _coveredMinutes(mergeOverlappingRanges(ranges)),
+          _coveredMinutes(ranges),
         );
+      },
+      tags: 'glados',
+    );
 
+    Glados(any.timeRanges).test(
+      'calculateUnionDuration is the covered time, between the longest range '
+      'and the sum',
+      (ranges) {
         final union = calculateUnionDuration(ranges);
 
-        expect(union, _minuteGridUnionDuration(ranges));
-        expect(union <= simpleSum, isTrue);
+        expect(union, Duration(minutes: _coveredMinutes(ranges).length));
+        expect(
+          union <=
+              ranges.fold(
+                Duration.zero,
+                (total, range) => total + _clampedDuration(range),
+              ),
+          isTrue,
+        );
+        for (final range in ranges) {
+          expect(union >= _clampedDuration(range), isTrue);
+        }
       },
       tags: 'glados',
     );

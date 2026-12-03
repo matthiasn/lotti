@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:lotti/features/insights/model/insights_models.dart';
+import 'package:lotti/utils/time_range_utils.dart';
 
 /// Pure bucketing logic for the Insights time analysis dashboard.
 ///
@@ -43,35 +44,8 @@ DateTime nextLocalMidnight(DateTime dt) => dt.isUtc
     ? DateTime.utc(dt.year, dt.month, dt.day + 1)
     : DateTime(dt.year, dt.month, dt.day + 1);
 
-/// Merges overlapping or touching intervals into a sorted, disjoint list.
-///
-/// This is the union semantic used across the app (see
-/// `calculateUnionDuration` in the Daily OS feature): a 90-minute entry
-/// containing a parallel 45-minute entry counts 90 minutes, not 135.
-///
-/// Scope note: the union applies **within one (day, category) cell**.
-/// Parallel entries in *different* categories each count fully toward
-/// their own category — correct for a stacked per-category breakdown,
-/// which means a day's summed total can exceed wall-clock time.
-List<TimeInterval> mergeIntervals(List<TimeInterval> intervals) {
-  if (intervals.length <= 1) return List.of(intervals);
-  final sorted = List.of(intervals)..sort((a, b) => a.start.compareTo(b.start));
-  final merged = <TimeInterval>[sorted.first];
-  for (final interval in sorted.skip(1)) {
-    final last = merged.last;
-    if (!interval.start.isAfter(last.end)) {
-      if (interval.end.isAfter(last.end)) {
-        merged[merged.length - 1] = TimeInterval(last.start, interval.end);
-      }
-    } else {
-      merged.add(interval);
-    }
-  }
-  return merged;
-}
-
 /// Total length of a disjoint interval list, in whole seconds.
-int intervalSeconds(List<TimeInterval> intervals) {
+int intervalSeconds(List<TimeRange> intervals) {
   var total = 0;
   for (final interval in intervals) {
     total += interval.duration.inSeconds;
@@ -84,13 +58,13 @@ int intervalSeconds(List<TimeInterval> intervals) {
 /// The sum of segment durations is exactly `end - start` — local midnights
 /// are absolute instants, so no time is created or lost across DST
 /// transitions.
-List<TimeInterval> splitByLocalDay(DateTime start, DateTime end) {
-  final segments = <TimeInterval>[];
+List<TimeRange> splitByLocalDay(DateTime start, DateTime end) {
+  final segments = <TimeRange>[];
   var cursor = start;
   while (cursor.isBefore(end)) {
     final boundary = nextLocalMidnight(cursor);
     final segmentEnd = boundary.isBefore(end) ? boundary : end;
-    segments.add(TimeInterval(cursor, segmentEnd));
+    segments.add(TimeRange(start: cursor, end: segmentEnd));
     cursor = segmentEnd;
   }
   return segments;
@@ -100,13 +74,16 @@ List<TimeInterval> splitByLocalDay(DateTime start, DateTime end) {
 ///
 /// Rows are clipped to the window start (rows can overlap the window edge
 /// because the query loads by interval overlap), split at local midnights,
-/// and union-merged per (day, category) cell.
+/// and union-merged per (day, category) cell (`mergeOverlappingRanges`): a
+/// 90-minute entry containing a parallel 45-minute one counts 90 minutes.
+/// Parallel entries in *different* categories each count fully toward their
+/// own category, so a day's summed total can exceed wall-clock time.
 InsightsDayBuckets bucketize(
   List<InsightsTimeRow> rows, {
   required int windowStartDay,
 }) {
   final windowStart = dayStart(windowStartDay);
-  final raw = <int, Map<String?, List<TimeInterval>>>{};
+  final raw = <int, Map<String?, List<TimeRange>>>{};
 
   for (final row in rows) {
     var start = row.dateFrom;
@@ -120,9 +97,9 @@ InsightsDayBuckets bucketize(
       raw
           .putIfAbsent(
             epochDay(segment.start),
-            () => <String?, List<TimeInterval>>{},
+            () => <String?, List<TimeRange>>{},
           )
-          .putIfAbsent(row.categoryId, () => <TimeInterval>[])
+          .putIfAbsent(row.categoryId, () => <TimeRange>[])
           .add(segment);
     }
   }
@@ -131,7 +108,7 @@ InsightsDayBuckets bucketize(
   raw.forEach((day, byCategory) {
     final cells = <String?, InsightsDayCell>{};
     byCategory.forEach((categoryId, intervals) {
-      final merged = mergeIntervals(intervals);
+      final merged = mergeOverlappingRanges(intervals);
       final seconds = intervalSeconds(merged);
       if (seconds > 0) {
         cells[categoryId] = InsightsDayCell(

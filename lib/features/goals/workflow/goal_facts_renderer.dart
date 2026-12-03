@@ -15,10 +15,9 @@ import 'package:lotti/features/goals/logic/goal_aggregate_rounding.dart';
 import 'package:lotti/features/goals/logic/goal_briefing_language.dart';
 import 'package:lotti/features/goals/logic/goal_user_voice.dart';
 import 'package:lotti/features/goals/runtime/goal_wake_facts.dart';
-import 'package:lotti/features/insights/logic/time_bucketing.dart';
-import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:lotti/features/nudges/logic/nudge_banner_snooze.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
+import 'package:lotti/utils/time_range_utils.dart';
 
 // The dismissal quiet window is the REST OF THE LOCAL CALENDAR DAY (see
 // `GoalFactsRenderer.dismissalCooldownActive`): a rolling duration would
@@ -572,9 +571,9 @@ class GoalFactsRenderer {
   ) {
     final secondsByLocalHour = List<int>.filled(24, 0);
     final secondsByLocalWeekday = List<int>.filled(7, 0);
-    final merged = mergeIntervals([
+    final merged = mergeOverlappingRanges([
       for (final session in sessions)
-        TimeInterval(session.dateFrom, session.dateTo),
+        TimeRange(start: session.dateFrom, end: session.dateTo),
     ]);
     var totalSeconds = 0;
     for (final interval in merged) {

@@ -86,6 +86,44 @@ faces instead; `RelationshipCadence.tla`'s conformance test failed on it. A pull
 with the server's observation time instead, which only grows (`GuardNewer` in
 `PullRequestSnapshot.tla`).
 
+### `LottiMerge/IntervalUnion.lean` — `mergeOverlappingRanges`
+
+The one union of time ranges (`lib/utils/time_range_utils.dart`), behind
+`calculateUnionDuration`, the insights buckets and the goal time facts. Time is
+an integer instant and a range `[s, e)` holds `s ≤ t < e`, so an empty or
+inverted range holds nothing; the function drops those, sorts by start, and
+folds touching or overlapping ranges together.
+
+| Theorem | Claim |
+|---|---|
+| `union_normal` | the result is sorted, every range non-empty, and each ends strictly before the next starts |
+| `union_covers` | it holds exactly the instants the input holds |
+| `total_le_sum`, `len_le_total` | its duration is at most the sum of the input durations and at least the longest one |
+| `union_idem`, `union_perm` | merging the result changes nothing, and the input order does not matter |
+| `run_sorted_eq` | any sorted arrangement of equal starts folds to the same result, so Dart's unstable sort is safe |
+
+The last four follow from `normal_unique`: a sorted, gapped list is
+determined by the instants it holds. A duration is `(e - s).toNat`, so an
+inverted range counts 0; the Dart property compares against that clamped sum.
+
+### `LottiMerge/DaySplit.lean` — `splitByLocalDay`
+
+Insights cut an entry at each local midnight before bucketing it by day. Lean
+cannot see time zones, so the next local midnight is an abstract function with
+one premise: it lies strictly after the instant. `nextLocalMidnight` meets it
+in every zone, including those where a DST start skips midnight (Dart resolves
+it forward to 01:00; probed under `America/Santiago`, `America/Asuncion`,
+`Asia/Beirut` and `America/Havana`), and the Dart loop needs it to terminate.
+
+| Theorem | Claim |
+|---|---|
+| `split_total` | the segments add up to the range's duration: a 23- or 25-hour day loses or creates nothing |
+| `split_in_day` | every segment is non-empty and ends by the boundary after its start |
+| `split_covers` | the segments hold exactly the range's instants |
+| `union_split` | merging the segments gives back the range |
+
+The glados mirror is in `test/features/insights/logic/time_bucketing_test.dart`.
+
 ## How the bugs were found
 
 The proofs say what must hold; finding where the code broke it took a
@@ -117,7 +155,9 @@ none.
 
 A proof covers the Lean model, not the Dart. Each law is also a glados
 property test against the Dart function (`test/classes/task_document_merge_test.dart`,
-`test/classes/github/pull_request_order_test.dart`), so a change to the Dart
+`test/classes/github/pull_request_order_test.dart`,
+`test/utils/time_range_utils_test.dart`,
+`test/features/insights/logic/time_bucketing_test.dart`), so a change to the Dart
 that breaks a law fails a test even when nobody touches the proof. A change
 to modelled code updates the model in the same pull request, as for TLA+.
 
