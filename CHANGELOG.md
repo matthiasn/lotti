@@ -4,6 +4,87 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.118]
+
+### Changed
+
+- **A project's AI card leads with its verdict.** The header shows how the
+  project is doing and how long ago the agent reported, and the summary is the
+  headline in larger type. A blocked task is a chip that names it, with the
+  same red Blocked mark as the task list, and opens it; the health reasoning
+  and confidence wait behind Read more instead of repeating the summary above
+  it.
+- **A proposed change to the project asks plainly, and first.** It sits at the
+  top under Needs your OK as a before and after, such as "Status Active →
+  Monitoring", with a clear Apply and a quiet Keep as is instead of unlabelled
+  ✕ and ✓ — and it can no longer be applied by an accidental swipe.
+- **Next steps are one compact Up next list.** Priority leads each row as an
+  icon, reasons show in full up to two lines, and on a wide screen every
+  button lines up in one column. A task the agent wants to create joins the
+  same list at its priority, marked Proposed, with the same Add task and
+  Dismiss. On a phone the list shows three rows before Show more, and a line
+  says the steps can be swiped.
+- **A task document's page is tidier, and restoring a version is clearer.**
+  Delete, Copy, History and Edit now sit in one bar at the top, next to the
+  back arrow, with Edit last and Delete farthest from it; where the page
+  is narrow the first three are icons. Under the title, the version on
+  show is a small tag followed by who wrote it and when. When the agent
+  wrote the version,
+  one card says what it did in the agent's own words and how much changed
+  — blocks added, removed and rewritten — and the whole card opens "Review
+  changes". In History, opening a version shows it in the same sheet, with
+  an arrow back to the list in the sheet's title bar, and its Restore
+  button stays pinned at the bottom however long the version is; the
+  agent's versions carry its mark in the list.
+- **Restoring a version can be undone.** "Go back to v1" is now "Restore
+  v1", in History and in the review alike, and the "Version restored"
+  message offers Undo for a few seconds, which brings back the version the
+  document showed before.
+- **The review of what a version changed is easier to read.** It says
+  whether the version is the current one, "Close review" is always a
+  labelled button at the top, and on a phone every changed block says
+  which side it is and of which version ("Before v1", "After v2"). The
+  words a rewrite changed are struck through or underlined instead of
+  tinted, and the count of changes is a sentence instead of symbols.
+
+### Removed
+
+- **A task document's page no longer shows "Ask about this task".** Its
+  actions are Edit, Copy and History. The task's chat is still on the task
+  page, and a chat you open there stays beside the document.
+
+### Fixed
+
+- **Lotti no longer crashes on launch on iPhone and iPad running iOS 27.**
+  Since 1.1.115 the app closed the moment it was opened, before showing
+  anything. Those versions were the first built with Apple's newest tools,
+  and iOS 27 refuses to start an app built with them unless it sets up its
+  window the current way. Lotti now does, and opens again.
+- **Asking for a document in a voice note now creates one, even on a task
+  that already has documents.** Saying "add a document…" in a voice note,
+  note or chat message could be read by the task's agent as already done by
+  a document the task held, and nothing was created. The agent now treats a
+  request to add, create or write a document as one for a new document, and
+  acts on any request made after the task's documents were written. It is
+  also told about the documents you deleted, to help it avoid recreating
+  one.
+- **A suggestion you confirmed no longer comes back as pending.** When the
+  agent ran on two devices at once and both added suggestions, syncing could
+  drop one device's suggestions and your decisions on it, so a change you had
+  already applied asked to be confirmed again. Both devices' suggestions and
+  decisions are now kept, and a tap always acts on the suggestion you saw.
+- **Banners and agents look the same on every device.** When devices synced
+  out of order, a snoozed or dismissed-for-today banner could stay hidden on
+  one device and show on another, and an agent paused on one device and
+  resumed on another at the same moment could end up paused on some devices
+  and running on others. Every device now settles on the same state.
+- **Every device now ends with the same task document, pull request and
+  deleted entry.** When three devices changed one of them at about the same
+  moment, or one device's clock was behind, two devices could keep different
+  titles (or comment counts) for good. An edit is now always stamped after
+  the version it edits, and ties between simultaneous edits are settled by
+  their content, so the order in which edits arrive no longer matters.
+
 ## [1.1.117]
 
 ### Added
