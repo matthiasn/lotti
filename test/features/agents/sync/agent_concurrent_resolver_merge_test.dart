@@ -1934,18 +1934,125 @@ void main() {
         expect(row.items, hasLength(3));
       });
 
+      test('an expiry, a deferral and a resolution reach one status whatever '
+          'order they arrive in (#5236)', () {
+        // Two closed versions kept the greater status, a closed and an open
+        // one re-derived it from the items: A, C, B ended resolved and
+        // B, C, A expired, under the same joined clock.
+        final base = changeSet([estimate, title], {'x': 1});
+        final a = base.copyWith(
+          status: ChangeSetStatus.expired,
+          vectorClock: const VectorClock({'x': 1, 'a': 1}),
+        );
+        final b = changeSet(
+          [estimate, title.withStatus(ChangeItemStatus.deferred)],
+          {'x': 1, 'b': 1},
+        );
+        final c = changeSet(
+          [
+            estimate.withStatus(ChangeItemStatus.confirmed),
+            title.withStatus(ChangeItemStatus.rejected),
+          ],
+          {'x': 1, 'c': 1},
+          resolvedAt: DateTime(2026, 9, 2),
+        );
+
+        final rows = {
+          for (final order in [
+            [a, b, c],
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+          ])
+            fold(order),
+        };
+
+        expect(rows, hasLength(1));
+        final row = rows.single as ChangeSetEntity;
+        expect(row.status, ChangeSetStatus.expired, reason: 'expiry sticks');
+        expect(row.resolvedAt, isNull);
+      });
+
+      test('a set retired before retirement retracted its items is not '
+          'reopened by a concurrent open version', () {
+        final retired = changeSet(
+          [estimate, title],
+          {'x': 1, 'a': 1},
+          status: ChangeSetStatus.resolved,
+          resolvedAt: DateTime(2026, 9, 2),
+        );
+        // Another device confirmed the estimate meanwhile: the confirm took
+        // effect and survives, the item it left pending stays retired.
+        final confirmed = changeSet(
+          [estimate.withStatus(ChangeItemStatus.confirmed), title],
+          {'x': 1, 'b': 1},
+        );
+
+        final merged = fold([retired, confirmed]) as ChangeSetEntity;
+
+        expect(fold([confirmed, retired]), merged);
+        expect(merged.status, ChangeSetStatus.resolved);
+        expect(merged.items.map((i) => i.status), [
+          ChangeItemStatus.confirmed,
+          ChangeItemStatus.retracted,
+        ]);
+        expect(merged.resolvedAt, DateTime(2026, 9, 2));
+      });
+
+      test('a reopen after a concurrent confirm survives a legacy retirement '
+          'in every arrival order', () {
+        // A retired the set before retirement retracted its items; B
+        // confirmed the estimate; C saw B's confirm and reopened it. Read
+        // without a revision, A's retraction outranked C's reopen when the
+        // two met first, and the set resolved in that order only.
+        final a = changeSet(
+          [estimate],
+          {'x': 1, 'a': 1},
+          status: ChangeSetStatus.resolved,
+          resolvedAt: DateTime(2026, 9, 2),
+        );
+        final confirmed = estimate.withStatus(ChangeItemStatus.confirmed);
+        final b = changeSet([confirmed], {'x': 1, 'b': 1});
+        final c = changeSet(
+          [confirmed.withStatus(ChangeItemStatus.pending)],
+          {'x': 1, 'b': 1, 'c': 1},
+        );
+
+        final rows = {
+          for (final order in [
+            [a, b, c],
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+          ])
+            fold(order),
+        };
+
+        expect(rows, hasLength(1));
+        final row = rows.single as ChangeSetEntity;
+        expect(row.status, ChangeSetStatus.pending, reason: 'the reopen wins');
+        expect(row.items.single.revision, 2);
+      });
+
       glados.Glados3(
-        glados.any.list(glados.any.intInRange(0, 9)),
-        glados.any.list(glados.any.intInRange(0, 9)),
-        glados.any.list(glados.any.intInRange(0, 9)),
+        glados.any.list(glados.any.intInRange(0, 12)),
+        glados.any.list(glados.any.intInRange(0, 12)),
+        glados.any.list(glados.any.intInRange(0, 12)),
         glados.ExploreConfig(numRuns: 150),
       ).test(
         'concurrent appends and decisions on three devices converge in any '
         'order of arrival',
         (opsA, opsB, opsC) {
           // From one base, each device decides items or appends proposals;
-          // an op below 3 decides item op % length, otherwise it appends a
-          // proposal named by the op.
+          // an op below 3 decides item op % length, 11 reopens item
+          // step % length, 9 expires the set, 10
+          // retires it as a build before retirement retracted its items did
+          // (resolved, pending items kept), and the rest append a proposal
+          // named by the op. A closed set takes no further ops (#5236).
           final base = changeSet([estimate, title], {'x': 1});
           const statuses = [
             ChangeItemStatus.confirmed,
@@ -1955,6 +2062,26 @@ void main() {
           ChangeSetEntity run(List<int> ops, String host) {
             var set = base;
             for (final (step, op) in ops.take(4).indexed) {
+              if (op == 11) {
+                final index = step % set.items.length;
+                final items = [...set.items];
+                items[index] = items[index].withStatus(
+                  ChangeItemStatus.pending,
+                );
+                set = set.copyWith(
+                  items: items,
+                  status: ChangeItem.deriveSetStatus(items),
+                );
+                continue;
+              }
+              if (op >= 9) {
+                set = set.copyWith(
+                  status: op == 9
+                      ? ChangeSetStatus.expired
+                      : ChangeSetStatus.resolved,
+                );
+                break;
+              }
               if (op < 3) {
                 final index = (op + step) % set.items.length;
                 final items = [...set.items];
@@ -1963,6 +2090,7 @@ void main() {
               } else {
                 set = append(set, proposal('$host$op'));
               }
+              set = set.copyWith(status: ChangeItem.deriveSetStatus(set.items));
             }
             return set.copyWith(
               vectorClock: VectorClock({'x': 1, host: 1 + ops.length}),

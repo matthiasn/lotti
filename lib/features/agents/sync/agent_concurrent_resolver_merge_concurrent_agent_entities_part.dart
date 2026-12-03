@@ -710,10 +710,13 @@ const Set<NudgeStatus> _terminalNudgeStatuses = {
 /// one it had (ADR 0177). The order is a function of the items alone, so it
 /// is the same on every device whatever order the versions arrived in. The
 /// set status is
-/// derived from the merged items — two closed versions (`resolved`,
-/// `expired`) stay closed, so a row retired before retirement retracted its
-/// items is not reopened — and `resolvedAt` is the later of the two (the
-/// set's `createdAt` when neither had resolved it). The vector clock is the
+/// `expired` when either version expired, and otherwise derived from the
+/// merged items, so it depends only on which versions were seen (#5236). A
+/// `resolved` version's pending items — a row retired before retirement
+/// retracted its items — merge as retracted one revision later, as
+/// retirement writes them today, so such a row is not reopened by the merge
+/// while a concurrent confirm or a later reopen still wins. `resolvedAt` is the later of the two
+/// (the set's `createdAt` when neither had resolved it). The vector clock is the
 /// join of both, so the merged row covers both versions: a later write on
 /// either device dominates it, and a version that succeeds only one side is
 /// concurrent with it and merges again.
@@ -734,8 +737,17 @@ ChangeSetEntity? mergeConcurrentChangeSets({
 }) {
   if (local.deletedAt != null || incoming.deletedAt != null) return null;
   final byIdentity = <String, ({ChangeItem item, int origin})>{};
-  for (final items in [local.items, incoming.items]) {
-    for (final (index, item) in items.indexed) {
+  for (final version in [local, incoming]) {
+    for (final (index, stored) in version.items.indexed) {
+      // A set retired before retirement retracted its items is resolved
+      // with pending items: read them as retirement writes them today, one
+      // revision later. A null revision would skip the revision order, and
+      // the retraction would outrank a later reopen in one arrival order.
+      final item =
+          version.status == ChangeSetStatus.resolved &&
+              stored.status == ChangeItemStatus.pending
+          ? stored.withStatus(ChangeItemStatus.retracted)
+          : stored;
       final identity = item.identityKey(index);
       final origin = item.originAt(index);
       // Where the item sits is not part of it: compared unplaced, a copy a
@@ -757,13 +769,12 @@ ChangeSetEntity? mergeConcurrentChangeSets({
         byIdentity[identity]!.origin,
       ),
   ];
-  final bothClosed =
-      !_isOpenChangeSetStatus(local.status) &&
-      !_isOpenChangeSetStatus(incoming.status);
-  final status = bothClosed
-      ? (local.status.index >= incoming.status.index
-            ? local.status
-            : incoming.status)
+  // Expiry is sticky: once any version expired the set stays expired, so
+  // the status depends on which versions were seen, not their order (#5236).
+  final status =
+      local.status == ChangeSetStatus.expired ||
+          incoming.status == ChangeSetStatus.expired
+      ? ChangeSetStatus.expired
       : ChangeItem.deriveSetStatus(items);
   final resolvedAt = status == ChangeSetStatus.resolved
       ? _latestInstant(local.resolvedAt, incoming.resolvedAt) ?? local.createdAt
@@ -776,9 +787,6 @@ ChangeSetEntity? mergeConcurrentChangeSets({
   );
 }
 
-bool _isOpenChangeSetStatus(ChangeSetStatus status) =>
-    status == ChangeSetStatus.pending ||
-    status == ChangeSetStatus.partiallyResolved;
 ChangeItem _mergeChangeItem(ChangeItem local, ChangeItem incoming) {
   final localRevision = local.revision;
   final incomingRevision = incoming.revision;

@@ -822,8 +822,12 @@ stays the one it had (ADR 0177). A matched pair merges:
 
 Every writer bumps an item's `revision` when it changes the item's status or
 arguments (`ChangeItemRevision.withStatus` / `withArgs`). The set status is
-derived from the merged items,
-and the merged row carries the join of both clocks, so the two devices compute
+`expired` when either version expired — expiry is sticky — and otherwise
+derived from the merged items, so it depends on which versions were seen, not
+on their order (#5236). A `resolved` version's pending items, left by a build
+from before retirement retracted them, merge as retracted one revision later
+— as retirement writes them today — so a retired set is not reopened while a later decision or reopen
+still wins. The merged row carries the join of both clocks, so the two devices compute
 the same row and a later write on either dominates it; a version that
 succeeds only one side is concurrent with the merged row and merges again.
 
