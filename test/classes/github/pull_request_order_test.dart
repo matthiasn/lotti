@@ -308,6 +308,30 @@ void main() {
       }
     });
 
+    test('an unlink keeps the snapshot it was built on, and wins the tie as '
+        'the later edit, in either order (#5239)', () {
+      final refreshed = prEntry(clock: {'a': 2}, snapshot: prSnapshot());
+      // Stamped on a clock behind, so raised just past what it edits — a
+      // stamp whose text sorts before its predecessor's.
+      final unlinked = refreshed.copyWith(
+        meta: refreshed.meta.copyWith(
+          updatedAt: refreshed.meta.updatedAt.add(
+            const Duration(microseconds: 1),
+          ),
+          deletedAt: prFixtureEpoch,
+          vectorClock: const VectorClock({'a': 2, 'c': 5}),
+        ),
+      );
+
+      for (final merged in [
+        mergeConcurrentPullRequestVersions(refreshed, unlinked),
+        mergeConcurrentPullRequestVersions(unlinked, refreshed),
+      ]) {
+        // What a device that replaced the refresh by clock holds.
+        expect(merged.meta.updatedAt, unlinked.meta.updatedAt);
+      }
+    });
+
     test('the same observation on both sides: either row, in either order', () {
       final a = prEntry(clock: {'a': 1}, snapshot: prSnapshot());
       final b = prEntry(clock: {'b': 1}, snapshot: prSnapshot());

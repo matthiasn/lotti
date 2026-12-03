@@ -159,8 +159,12 @@ them too) and wall clocks minutes apart, each write built on the row its host
 holds and resolved through the real write path, versions synced in any order.
 Hand-picked clocks are easy to make impossible, and a property over impossible
 inputs either fails for no reason or passes for one.
-[`agent_entity_convergence_test.dart`](../../test/features/agents/sync/agent_entity_convergence_test.dart)
-is the template (ADR 0178). Three rules it learned the hard way:
+[`RealisticHistory`](../../test/helpers/realistic_history.dart) generates
+them; [`agent_entity_convergence_test.dart`](../../test/features/agents/sync/agent_entity_convergence_test.dart)
+(ADR 0178) and
+[`journal_db_convergence_test.dart`](../../test/database/journal_db_convergence_test.dart)
+use it, the latter on one in-memory store per device, a fresh entity per run.
+Three rules learned the hard way:
 
 - **Each mutation mirrors a real writer, or calls it.** Most of its failures
   were mutations no writer makes: check the writer's guards (which statuses it

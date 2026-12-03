@@ -13,6 +13,7 @@ import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 import 'package:lotti/features/nudges/logic/nudge_banner_snooze.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 
+import '../../../helpers/realistic_history.dart';
 import '../test_data/change_set_factories.dart';
 import '../test_data/entity_factories.dart';
 
@@ -20,17 +21,11 @@ import '../test_data/entity_factories.dart';
 /// the real write and receive paths, must leave every device with one row
 /// (#5239).
 ///
-/// Three hosts with host-global counters (other entities spend them too) and
-/// wall clocks that disagree by minutes. A write is built on the row the host
-/// holds, resolved as `AgentSyncService` resolves it
+/// The histories are [RealisticHistory]'s. A write is built on the row the
+/// host holds, resolved as `AgentSyncService` resolves it
 /// ([resolveLocalAgentWrite]) and stamped with the join of both clocks and
-/// the host's next counter. Hosts sync the versions written so far in any
-/// order ([resolveAgentEntityVersions]). At the end every host, and a device
-/// that saw only the first version, receives every version in its own random
-/// order, and all of them must hold the same row.
-///
-/// Hand-picked clocks are easy to get wrong in a way no history produces;
-/// generating the histories is what made the bugs of #5230 and #5243 show.
+/// the host's next counter; versions are received through
+/// [resolveAgentEntityVersions].
 void main() {
   for (final (name, seed, mutations) in _cases) {
     glados.Glados(
@@ -38,33 +33,37 @@ void main() {
       glados.ExploreConfig(numRuns: 120),
     ).test(
       '$name: every device converges on one row, whatever it received when',
-      (runSeed) {
-        final world = _World(Random(runSeed), seed());
-        final steps = 4 + world.rnd.nextInt(10);
-        for (var step = 0; step < steps; step++) {
-          final host = world.pickHost();
-          if (world.sent.isEmpty || world.rnd.nextInt(3) > 0) {
-            world.write(host, mutations[world.rnd.nextInt(mutations.length)]);
-          } else {
-            world.receive(
-              host,
-              world.sent[world.rnd.nextInt(world.sent.length)],
+      (runSeed) async {
+        final history = RealisticHistory<AgentDomainEntity>(Random(runSeed));
+        final first = seed();
+        final held = {
+          for (final device in RealisticHistory.devices) device: first,
+        };
+        await history.play(
+          write: (host, now) {
+            final persisted = held[host]!;
+            final mutate = mutations[history.rnd.nextInt(mutations.length)];
+            final write = mutate(persisted, now, host);
+            final fields = resolveLocalAgentWrite(
+              persisted: persisted,
+              write: write,
             );
-          }
-        }
+            return held[host] = fields.copyWith(
+              vectorClock: history.nextClock(
+                host,
+                VectorClock.merge(write.vectorClock, persisted.vectorClock),
+              ),
+            );
+          },
+          receive: (device, version) =>
+              held[device] = resolveAgentEntityVersions(
+                local: held[device]!,
+                incoming: version,
+              ),
+        );
 
-        final first = world.seed;
-        final rows = <String, AgentDomainEntity>{};
-        for (final host in [..._hosts, 'fresh']) {
-          var held = world.held[host] ?? first;
-          for (final version in [...world.sent]..shuffle(world.rnd)) {
-            held = resolveAgentEntityVersions(local: held, incoming: version);
-          }
-          rows[host] = held;
-        }
-
-        final reference = rows['fresh']!;
-        for (final MapEntry(key: host, value: row) in rows.entries) {
+        final reference = held[RealisticHistory.fresh]!;
+        for (final MapEntry(key: host, value: row) in held.entries) {
           expect(
             row,
             reference,
@@ -75,7 +74,7 @@ void main() {
         }
         // Converging is not enough: a merge that keeps one side's counter
         // converges too, and loses the other's increments.
-        nothingLost(reference, world.sent, runSeed);
+        nothingLost(reference, history.sent, runSeed);
       },
       tags: 'glados',
     );
@@ -472,8 +471,6 @@ void _expectOneRowInEveryOrder(
 AgentDomainEntity _stamped(AgentDomainEntity e, Map<String, int> clock) =>
     e.copyWith(vectorClock: VectorClock(clock));
 
-const _hosts = ['A', 'B', 'C'];
-
 /// The top-level JSON fields in which [a] and [b] differ, to say where two
 /// devices diverged.
 List<String> _differingFields(AgentDomainEntity a, AgentDomainEntity b) {
@@ -546,46 +543,7 @@ typedef _Mutation =
       String host,
     );
 
-final _epoch = DateTime.utc(2026, 9, 1, 12);
-
-class _World {
-  _World(this.rnd, this.seed) : held = {for (final h in _hosts) h: seed};
-
-  final Random rnd;
-  final AgentDomainEntity seed;
-  final Map<String, AgentDomainEntity> held;
-  final sent = <AgentDomainEntity>[];
-  final Map<String, int> _counters = {for (final h in _hosts) h: 1};
-  final _skewMinutes = {'A': 0, 'B': -7, 'C': 5};
-  int _tick = 0;
-
-  String pickHost() => _hosts[rnd.nextInt(_hosts.length)];
-
-  DateTime _now(String host) =>
-      _epoch.add(Duration(minutes: _tick * 3 + _skewMinutes[host]!));
-
-  void write(String host, _Mutation mutate) {
-    _tick++;
-    final persisted = held[host]!;
-    final write = mutate(persisted, _now(host), host);
-    final fields = resolveLocalAgentWrite(persisted: persisted, write: write);
-    // Counters are per host, not per entity: other writes spend some.
-    _counters[host] = _counters[host]! + 1 + rnd.nextInt(2);
-    final clock = VectorClock.merge(write.vectorClock, persisted.vectorClock);
-    final stamped = fields.copyWith(
-      vectorClock: VectorClock({...clock.vclock, host: _counters[host]!}),
-    );
-    held[host] = stamped;
-    sent.add(stamped);
-  }
-
-  void receive(String host, AgentDomainEntity version) {
-    held[host] = resolveAgentEntityVersions(
-      local: held[host]!,
-      incoming: version,
-    );
-  }
-}
+final DateTime _epoch = RealisticHistory.epoch;
 
 ChangeItem _proposal(String name) => ChangeItem(
   toolName: 'add_checklist_item',

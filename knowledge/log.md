@@ -1,5 +1,14 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-03
+* **Update**: [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md),
+  [GitHub pull requests](features/github.md),
+  [Task documents](features/documents.md) and
+  [Testing](conventions/testing.md) — realistic-history convergence properties
+  for journal entries, definitions, notifications and AI configs (#5239); a
+  pull request tie goes to the later edit before content; the version-row
+  merge does not converge on a concurrent deletion (#5255).
+
 ## 2026-12-01
 * **Update**: [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md)
   — a realistic-history convergence property for agent entities (#5239) and

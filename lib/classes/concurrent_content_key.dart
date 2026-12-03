@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/utils/stored_instant.dart';
 
 /// [entity] as JSON with every map's keys sorted, and without [metaFields]
 /// and [dataFields]: what a merge of two concurrent versions compares when
@@ -27,6 +28,28 @@ String concurrentContentKey(
     (key, _) => dataFields.contains(key),
   );
   return jsonEncode(_sorted(json));
+}
+
+/// The later edit of two concurrent versions [a] and [b]: by the instant
+/// `meta.updatedAt` names ([editInstant]), ties broken by [key] — never by
+/// the clock, which the merge itself joins — and [a] on equal keys.
+///
+/// Time comes first because an edit is stamped after what it edits
+/// (`MetadataService.updateMetadata`): a version that succeeds one side of a
+/// merged row then outranks it, as it outranks that side alone, so a device
+/// that merges and one that replaces by clock keep the same row. A content
+/// key alone does not order a successor after its predecessor.
+T laterConcurrentEdit<T extends JournalEntity>(
+  T a,
+  T b,
+  String Function(T entity) key,
+) {
+  final byTime = editInstant(
+    a.meta.updatedAt,
+    a.meta.utcOffset,
+  ).compareTo(editInstant(b.meta.updatedAt, b.meta.utcOffset));
+  if (byTime != 0) return byTime > 0 ? a : b;
+  return key(a).compareTo(key(b)) >= 0 ? a : b;
 }
 
 /// [value] as JSON with every map's keys sorted: the same text on every

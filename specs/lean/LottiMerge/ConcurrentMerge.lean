@@ -25,12 +25,13 @@ A `Key` is `(rank, time, content)` in lexicographic order:
 
 * documents: `(0, updatedAt, content key)`;
 * version rows: `(1 if live else 0, updatedAt, content key)`;
-* pull requests: `(0, observation order, content key)`.
+* pull requests: `(0, observation order, (updatedAt, content key))`.
 
 The content key is `concurrentContentKey`: the row's JSON without the
 fields the merge joins, keys sorted. Equal keys therefore mean equal content,
-which is why `Key` can stand for the whole rest of the row. A string or an
-observation stands here as its position in its order, a `Nat`; any finite set
+which is why `Key` can stand for the whole rest of the row. A string, an
+observation or a pair of them stands here as its position in its order, a
+`Nat`; any finite set
 of versions maps into `Nat` that way without changing which is greater.
 Version rows and pull requests leave `current` at `none`. A version row also
 leaves `deletedAt` at `none`: its deletion is part of what it keeps (the
