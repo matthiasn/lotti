@@ -5,7 +5,7 @@ description: How causal order is represented, why coveredVectorClocks is separat
 resource: ../../../lib/classes/vector_clock.dart
 tags: [sync, vector-clock, conflicts, causality]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-04T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-05T09:00:00Z }
 stale_after: 2027-01-04
 sources:
   - id: tla-relationship-lifecycle
