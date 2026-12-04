@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/ai/ui/animation/ai_state_shader_animation.dart';
-import 'package:lotti/features/ai/ui/animation/ai_voice_orb_palette.dart';
 import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/voice_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -35,12 +33,11 @@ void main() {
     );
   }
 
-  testWidgets('idle state renders the mic button without a shader ticker', (
+  testWidgets('idle state renders the mic button inside its resting frame', (
     tester,
   ) async {
     await pumpVoiceButton(tester);
 
-    expect(find.byType(AiVoiceInputShader), findsNothing);
     expect(find.byKey(VoiceButton.listeningFrameKey), findsNothing);
     expect(find.byKey(VoiceButton.restingFrameKey), findsOneWidget);
     expect(find.byIcon(LottiIcons.mic), findsOneWidget);
@@ -58,7 +55,7 @@ void main() {
     );
   });
 
-  testWidgets('listening state wraps the button in the dBFS tension loop', (
+  testWidgets('listening state frames the button and drops the resting frame', (
     tester,
   ) async {
     const buttonSize = 88.0;
@@ -71,32 +68,17 @@ void main() {
       dbfsFloor: -72,
     );
 
-    final shaderFinder = find.byType(AiVoiceInputShader);
-    final shader = tester.widget<AiVoiceInputShader>(shaderFinder);
-    expect(shader.dbfs, -18);
-    expect(shader.dbfsFloor, -72);
-    expect(shader.size, VoiceButton.shaderSizeFor(buttonSize));
-    expect(shader.size, greaterThan(VoiceButton.fieldSizeFor(buttonSize)));
-    expect(shader.speed, 2);
-    expect(shader.intensity, 0.84);
-    expect(shader.lineDensity, 24);
-    expect(shader.orbitalMix, 0.60);
-    // The theme's own palette, so a light surface never glints in ink.
+    // −18 dBFS over the −72 floor → norm 0.75: the ring sits at the same
+    // share of its full size as the core does of its fullest swell.
     expect(
-      shader.palette,
-      AiVoiceOrbPalette.fromTokens(tester.element(shaderFinder).designTokens),
-    );
-    expect(
-      tester
-          .widget<ClipPath>(
-            find.ancestor(of: shaderFinder, matching: find.byType(ClipPath)),
-          )
-          .clipper,
-      isA<CustomClipper<Path>>(),
-    );
-    expect(
-      tester.getSize(find.byKey(VoiceButton.listeningFrameKey)),
-      Size.square(VoiceButton.listeningFrameSizeFor(buttonSize)),
+      tester.getSize(find.byKey(VoiceButton.listeningFrameKey)).width,
+      closeTo(
+        VoiceButton.listeningFrameSizeFor(buttonSize) *
+            (VoiceButton.listeningCoreScale +
+                VoiceButton.listeningSwellSpan * 0.75) /
+            (VoiceButton.listeningCoreScale + VoiceButton.listeningSwellSpan),
+        0.01,
+      ),
     );
     expect(find.byKey(VoiceButton.restingFrameKey), findsNothing);
     expect(
@@ -104,24 +86,20 @@ void main() {
       Size.square(VoiceButton.fieldSizeFor(buttonSize)),
     );
     expect(
-      VoiceButton.shaderHoleSizeFor(buttonSize),
-      greaterThan(buttonSize),
+      VoiceButton.fieldSizeFor(buttonSize),
+      greaterThan(VoiceButton.listeningFrameSizeFor(buttonSize)),
+      reason: 'the layout field leaves clearance around the frame',
     );
-    expect(
-      VoiceButton.listeningFrameSizeFor(buttonSize),
-      greaterThan(VoiceButton.shaderHoleSizeFor(buttonSize)),
-    );
-    // While listening the core rests back inside the field and swells
-    // with the voice: −18 dBFS over the −72 floor → norm 0.75, with the
-    // slow idle breath (±listeningIdleBreath) riding on top.
+    // While listening the core rests back inside the frame and swells with
+    // the voice: −18 dBFS over the −72 floor → norm 0.75.
     await tester.pump(const Duration(milliseconds: 300));
     expect(
       tester.getSize(find.byKey(VoiceButton.coreButtonKey)).width,
       closeTo(
         buttonSize *
             (VoiceButton.listeningCoreScale +
-                VoiceButton.listeningBreathSpan * 0.75),
-        buttonSize * VoiceButton.listeningIdleBreath + 0.01,
+                VoiceButton.listeningSwellSpan * 0.75),
+        0.01,
       ),
     );
   });
@@ -163,7 +141,7 @@ void main() {
       final tokens = tester.element(find.byType(VoiceButton)).designTokens;
       final teal = tokens.colors.interactive.enabled;
 
-      // The stop square is drawn in the orb's own teal (inverted), not the
+      // The stop square is drawn in the button's own teal (inverted), not the
       // light on-interactive color it used to punch out of the disc, and
       // larger than the mic glyph since there is no disc to sit inside.
       final stopIcon = tester.widget<Icon>(find.byIcon(LottiIcons.stop));
@@ -172,7 +150,7 @@ void main() {
       expect(stopIcon.size, 132 * 0.57);
 
       // The filled disc is gone: the core decoration has no fill and no
-      // shadow while listening — just the teal square sits in the field.
+      // shadow while listening — just the teal square sits in its frame.
       final decoration =
           tester
                   .widget<Ink>(
@@ -187,7 +165,7 @@ void main() {
       expect(decoration.boxShadow, isNull);
 
       // Idle keeps the solid teal disc, so the inversion is scoped to
-      // listening rather than flattening the orb everywhere.
+      // listening rather than flattening the button everywhere.
       await pumpVoiceButton(tester);
       final idleDecoration =
           tester
@@ -204,11 +182,10 @@ void main() {
   );
 
   testWidgets(
-    'captured state returns to the mic glyph and removes the shader',
+    'captured state returns to the mic glyph and drops both frames',
     (tester) async {
       await pumpVoiceButton(tester, phase: CapturePhase.captured);
 
-      expect(find.byType(AiVoiceInputShader), findsNothing);
       expect(find.byKey(VoiceButton.listeningFrameKey), findsNothing);
       expect(find.byKey(VoiceButton.restingFrameKey), findsNothing);
       // Tap re-records, so the glyph advertises talking — not "stop".
@@ -299,50 +276,80 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   });
 
-  testWidgets(
-    'while listening the core breathes with the voice level: rests '
-    'smaller at silence, swells with dBFS, full size in other phases',
-    (tester) async {
-      double scaleTarget() => tester
-          .widget<TweenAnimationBuilder<double>>(
-            find.byKey(VoiceButton.pressScaleKey),
-          )
-          .tween
-          .end!;
+  group('listening core scale follows the voice level', () {
+    double scaleTarget(WidgetTester tester) => tester
+        .widget<TweenAnimationBuilder<double>>(
+          find.byKey(VoiceButton.pressScaleKey),
+        )
+        .tween
+        .end!;
 
-      // Silence (dbfs == floor): the disc rests at the listening scale so
-      // the shader owns the field. (The slow idle-breath sine multiplies
-      // in OUTSIDE this tween, so the target stays exact.)
+    testWidgets('rests at the listening scale at silence', (tester) async {
       await pumpVoiceButton(tester, phase: CapturePhase.listening);
-      expect(scaleTarget(), VoiceButton.listeningCoreScale);
 
-      // Loud speech (-8 dBFS over the -80 floor → norm 0.9): the disc
-      // swells with the same signal that drives the shader.
-      await pumpVoiceButton(
-        tester,
-        phase: CapturePhase.listening,
-        dbfs: -8,
-      );
+      expect(scaleTarget(tester), VoiceButton.listeningCoreScale);
+    });
+
+    testWidgets('swells in proportion to dBFS over the floor', (tester) async {
+      // -8 dBFS over the -80 floor → norm 0.9.
+      await pumpVoiceButton(tester, phase: CapturePhase.listening, dbfs: -8);
+
       expect(
-        scaleTarget(),
+        scaleTarget(tester),
         closeTo(
-          VoiceButton.listeningCoreScale +
-              VoiceButton.listeningBreathSpan * 0.9,
+          VoiceButton.listeningCoreScale + VoiceButton.listeningSwellSpan * 0.9,
           1e-9,
         ),
       );
+    });
 
-      // Outside listening the breathing is inert and the ticker stops.
-      await pumpVoiceButton(tester, phase: CapturePhase.captured);
-      expect(scaleTarget(), 1.0);
-      await tester.pump(const Duration(milliseconds: 300));
-    },
-  );
+    testWidgets('clamps a level above 0 dBFS to the full swell', (
+      tester,
+    ) async {
+      await pumpVoiceButton(tester, phase: CapturePhase.listening, dbfs: 6);
 
-  testWidgets(
-    'reduced motion: the listening orb settles (no perpetual ticker) yet the '
-    'core still tracks the live voice level',
-    (tester) async {
+      expect(
+        scaleTarget(tester),
+        closeTo(
+          VoiceButton.listeningCoreScale + VoiceButton.listeningSwellSpan,
+          1e-9,
+        ),
+      );
+    });
+
+    testWidgets('clamps a level below the floor to the resting scale', (
+      tester,
+    ) async {
+      await pumpVoiceButton(
+        tester,
+        phase: CapturePhase.listening,
+        dbfs: -90,
+        dbfsFloor: -60,
+      );
+
+      expect(scaleTarget(tester), VoiceButton.listeningCoreScale);
+    });
+
+    testWidgets('ignores a floor at or above 0 dBFS', (tester) async {
+      await pumpVoiceButton(
+        tester,
+        phase: CapturePhase.listening,
+        dbfs: -10,
+        dbfsFloor: 0,
+      );
+
+      expect(scaleTarget(tester), VoiceButton.listeningCoreScale);
+    });
+
+    testWidgets('is full size in every other phase', (tester) async {
+      await pumpVoiceButton(tester, phase: CapturePhase.captured, dbfs: -8);
+
+      expect(scaleTarget(tester), 1.0);
+    });
+
+    testWidgets('keeps tracking the level when animations are disabled', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         WidgetTestBench(
           child: MediaQuery(
@@ -362,32 +369,108 @@ void main() {
           ),
         ),
       );
-
-      // With reduced motion BOTH the idle-breath ticker and the shader's time
-      // ticker are held still, so the listening frame has no perpetual
-      // animation: pumpAndSettle returns instead of timing out.
+      // Nothing runs perpetually, so this settles instead of timing out.
       await tester.pumpAndSettle();
 
-      // The voice field is still mounted (it just no longer swirls) and the
-      // core still rests at the dBFS-driven scale — direct feedback is kept,
-      // only the decorative motion is dropped.
-      expect(find.byType(AiVoiceInputShader), findsOneWidget);
-      final scaleEnd = tester
-          .widget<TweenAnimationBuilder<double>>(
-            find.byKey(VoiceButton.pressScaleKey),
-          )
-          .tween
-          .end!;
+      expect(find.byKey(VoiceButton.listeningFrameKey), findsOneWidget);
       expect(
-        scaleEnd,
+        scaleTarget(tester),
         closeTo(
-          VoiceButton.listeningCoreScale +
-              VoiceButton.listeningBreathSpan * 0.9,
+          VoiceButton.listeningCoreScale + VoiceButton.listeningSwellSpan * 0.9,
           1e-9,
         ),
       );
-    },
-  );
+    });
+  });
+
+  group('listening ring follows the voice level', () {
+    double ringWidth(WidgetTester tester) =>
+        tester.getSize(find.byKey(VoiceButton.listeningFrameKey)).width;
+
+    testWidgets('is at its smallest at silence and full size at the top', (
+      tester,
+    ) async {
+      await pumpVoiceButton(tester, phase: CapturePhase.listening);
+      final quiet = ringWidth(tester);
+
+      await pumpVoiceButton(tester, phase: CapturePhase.listening, dbfs: 0);
+      await tester.pump(const Duration(milliseconds: 300));
+      final loud = ringWidth(tester);
+
+      expect(loud, closeTo(VoiceButton.listeningFrameSizeFor(132), 0.01));
+      expect(quiet, lessThan(loud));
+    });
+
+    testWidgets('eases toward a new level instead of jumping', (
+      tester,
+    ) async {
+      await pumpVoiceButton(tester, phase: CapturePhase.listening);
+      final quiet = ringWidth(tester);
+
+      await pumpVoiceButton(tester, phase: CapturePhase.listening, dbfs: 0);
+      await tester.pump(const Duration(milliseconds: 40));
+      final midway = ringWidth(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      final settled = ringWidth(tester);
+
+      expect(midway, greaterThan(quiet));
+      expect(midway, lessThan(settled));
+    });
+  });
+
+  testWidgets('error phase shows the mic glyph in the resting frame', (
+    tester,
+  ) async {
+    await pumpVoiceButton(tester, phase: CapturePhase.error);
+
+    expect(find.byIcon(LottiIcons.mic), findsOneWidget);
+    expect(find.byKey(VoiceButton.restingFrameKey), findsOneWidget);
+    expect(find.byKey(VoiceButton.listeningFrameKey), findsNothing);
+  });
+
+  testWidgets('captured phase is demoted to a teal outline', (tester) async {
+    await pumpVoiceButton(tester, phase: CapturePhase.captured);
+
+    final tokens = tester.element(find.byType(VoiceButton)).designTokens;
+    final teal = tokens.colors.interactive.enabled;
+    final decoration =
+        tester
+                .widget<Ink>(
+                  find.ancestor(
+                    of: find.byKey(VoiceButton.coreButtonKey),
+                    matching: find.byType(Ink),
+                  ),
+                )
+                .decoration!
+            as BoxDecoration;
+    expect(decoration.color, teal.withValues(alpha: 0.08));
+    expect(decoration.border, isNotNull);
+    expect(tester.widget<Icon>(find.byIcon(LottiIcons.mic)).color, teal);
+  });
+
+  testWidgets('without onTap the button is disabled and ignores presses', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const WidgetTestBench(
+        child: Center(
+          child: VoiceButton(
+            phase: CapturePhase.idle,
+            onTap: null,
+            semanticLabel: 'Record voice',
+          ),
+        ),
+      ),
+    );
+
+    final inkWell = tester.widget<InkWell>(
+      find.byKey(VoiceButton.coreButtonKey),
+    );
+    expect(inkWell.onTap, isNull);
+    expect(inkWell.onTapDown, isNull);
+    expect(inkWell.onTapUp, isNull);
+    expect(inkWell.onTapCancel, isNull);
+  });
 
   testWidgets('ink ripple is configured above the gradient surface', (
     tester,

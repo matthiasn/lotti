@@ -8,8 +8,6 @@ String? manualScreenshotCzechText(String english) => _copy[english];
 const _copy = <String, String>{
   'Theming': 'Vzhled',
   'Recording Style': 'Styl nahrávání',
-  'Modern — energy orb': 'Moderní — energetická koule',
-  'Analogue — VU meter': 'Analogový — VU metr',
   'Speech': 'Řeč',
   'Voice': 'Hlas',
   'Male 3': 'Mužský 3',

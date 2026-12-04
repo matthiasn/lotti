@@ -111,7 +111,7 @@ class OnboardingFirstTaskView extends StatelessWidget {
   /// Label for the type-instead escape hatch.
   final String ratherTypeLabel;
 
-  /// Accessibility label for the record affordance (orb or VU meter).
+  /// Accessibility label for the record affordance.
   final String recordSemanticLabel;
 
   /// The main button at the prompt ("Tap to talk").

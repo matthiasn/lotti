@@ -10,8 +10,6 @@ String? manualScreenshotFrenchText(String english) => _copy[english];
 const _copy = <String, String>{
   "Theming": "Apparence",
   "Recording Style": "Style d'enregistrement",
-  "Modern — energy orb": "Moderne — orbe d'énergie",
-  "Analogue — VU meter": "Analogique — vumètre",
   "Speech": "Parole",
   "Voice": "Voix",
   "Male 3": "Homme 3",

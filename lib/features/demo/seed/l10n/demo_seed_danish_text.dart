@@ -8,8 +8,6 @@ String? manualScreenshotDanishText(String english) => _copy[english];
 const _copy = <String, String>{
   "Theming": "Tematisering",
   "Recording Style": "Indspilningsstil",
-  "Modern — energy orb": "Moderne — energikugle",
-  "Analogue — VU meter": "Analog — VU-måler",
   "Speech": "Tale",
   "Voice": "Stemme",
   "Male 3": "Mand 3",

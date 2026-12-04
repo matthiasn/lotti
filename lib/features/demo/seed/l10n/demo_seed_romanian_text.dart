@@ -8,8 +8,6 @@ String? manualScreenshotRomanianText(String english) => _copy[english];
 const _copy = <String, String>{
   'Theming': 'Aspect',
   'Recording Style': 'Stil de înregistrare',
-  'Modern — energy orb': 'Modern — orbul de energie',
-  'Analogue — VU meter': 'Analog — vumetru',
   'Speech': 'Vorbire',
   'Voice': 'Voce',
   'Male 3': 'Masculin 3',

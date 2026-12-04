@@ -4,14 +4,12 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 export 'package:lotti/features/ai/ui/animation/ai_thinking_line_shader.dart';
-export 'package:lotti/features/ai/ui/animation/ai_voice_input_shader.dart';
 
 typedef AiShaderProgramLoader = Future<ui.FragmentProgram> Function();
 
 /// Writes an RGBA [color] into four consecutive shader floats starting
-/// at [index]. Shared by the voice-input and thinking-line shader
-/// painters so both encode colors into their fragment uniforms the
-/// same way.
+/// at [index], the way the thinking-line painter encodes colors into its
+/// fragment uniforms.
 void aiSetShaderColor(ui.FragmentShader shader, int index, Color color) {
   shader
     ..setFloat(index, color.r)
@@ -42,7 +40,6 @@ extension AiThinkingShaderRouteLabel on AiThinkingShaderRoute {
 
 @visibleForTesting
 abstract final class AiStateShaderAssets {
-  static const voiceInput = 'shaders/ai_voice_input.frag';
   static const thinkingLine = 'shaders/ai_thinking_line.frag';
 }
 
@@ -58,12 +55,6 @@ abstract final class AiStateShaderProgramCache {
   static _AiStateShaderPrograms get _programs =>
       _programsByZone[Zone.current] ??= _AiStateShaderPrograms();
 
-  static Future<ui.FragmentProgram> loadVoiceInput() {
-    return _programs.voiceInput ??= ui.FragmentProgram.fromAsset(
-      AiStateShaderAssets.voiceInput,
-    );
-  }
-
   static Future<ui.FragmentProgram> loadThinkingLine() {
     return _programs.thinkingLine ??= ui.FragmentProgram.fromAsset(
       AiStateShaderAssets.thinkingLine,
@@ -72,6 +63,5 @@ abstract final class AiStateShaderProgramCache {
 }
 
 final class _AiStateShaderPrograms {
-  Future<ui.FragmentProgram>? voiceInput;
   Future<ui.FragmentProgram>? thinkingLine;
 }
