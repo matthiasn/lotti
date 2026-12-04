@@ -47,6 +47,42 @@ void main() {
     );
   }
 
+  test('accepts a block in the last hour of the day the clock falls back '
+      '(a 25-hour day), and rejects one past its end', () {
+    // Europe/Berlin falls back on 2026-10-25. Local midnight plus 24 hours
+    // is 23:00 that day, which rejected the day's last hour (the test lane
+    // runs under TZ=Europe/Berlin).
+    final fallBack = DateTime(2026, 10, 25);
+    PlannedBlock parseOn(DateTime start, DateTime end) => parsePlannedBlock(
+      raw: {
+        'categoryId': 'cat-1',
+        'title': 'Late reading',
+        'start': start.toIso8601String(),
+        'end': end.toIso8601String(),
+        'reason': 'wind down',
+      },
+      day: fallBack,
+      allowedCategoryIds: const {'cat-1'},
+      decidedTaskIds: const {},
+      allowedExistingTaskIds: const {},
+    );
+
+    expect(
+      parseOn(
+        DateTime(2026, 10, 25, 23, 15),
+        DateTime(2026, 10, 25, 23, 45),
+      ).startTime,
+      DateTime(2026, 10, 25, 23, 15),
+    );
+    expect(
+      () => parseOn(
+        DateTime(2026, 10, 25, 23, 30),
+        DateTime(2026, 10, 26, 0, 30),
+      ),
+      throwsA(isA<DayAgentCaptureException>()),
+    );
+  });
+
   group('objectListArg', () {
     test('decodes a list the model wrapped in a string', () {
       expect(

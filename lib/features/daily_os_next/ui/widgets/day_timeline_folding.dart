@@ -1,4 +1,5 @@
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 
 /// Smart-folding model for the day timeline: clusters occupied hours into
 /// visible regions, folds long empty gaps into collapsible regions, and maps
@@ -22,7 +23,7 @@ class TimelineFoldingState {
   }) {
     final occupiedHours = <int>{};
     final dayStart = DateTime(dayDate.year, dayDate.month, dayDate.day);
-    final dayEnd = dayStart.add(const Duration(days: 1));
+    final dayEnd = dayStart.addCalendarDays(1);
 
     for (final block in blocks) {
       final effectiveStart = block.start.isBefore(dayStart)

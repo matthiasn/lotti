@@ -150,7 +150,9 @@ List<String> getDayStrings(int rangeDays, DateTime rangeStart) {
   // otherwise throw `RangeError` on a negative length.
   if (rangeDays <= 0) return const <String>[];
   return List<String>.generate(rangeDays, (days) {
-    final day = rangeStart.add(Duration(days: days));
+    // Calendar days: 24 hours from a local midnight land on 23:00 the day a
+    // clock falls back, listing a day twice and dropping the last.
+    final day = rangeStart.addCalendarDays(days);
     return day.ymd;
   });
 }

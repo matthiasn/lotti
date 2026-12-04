@@ -47,12 +47,11 @@ List<HabitResult> habitResultsByDay(
   final rangeEndAtMidnight = rangeEnd.dayAtMidnight;
 
   final resultsByDay = <String, HabitResult>{};
-  final range = rangeEndAtMidnight.dayAtMidnight.difference(
-    rangeStartAtMidnight,
-  );
-  final dayStrings = List<String>.generate(range.inDays + 1, (days) {
-    final day = rangeStartAtMidnight.add(Duration(days: days));
-    return day.ymd;
+  // Calendar days, both in the count and in each step: across a DST change
+  // `difference().inDays` drops a day and 24-hour steps list one twice.
+  final dayCount = rangeStartAtMidnight.calendarDaysUntil(rangeEndAtMidnight);
+  final dayStrings = List<String>.generate(dayCount + 1, (days) {
+    return rangeStartAtMidnight.addCalendarDays(days).ymd;
   });
 
   final activeFrom = habitDefinition.activeFrom ?? DateTime(0);

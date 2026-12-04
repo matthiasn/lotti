@@ -66,7 +66,7 @@ final dailyOsActualTimeBlocksProvider = FutureProvider.autoDispose
       final inputs = await loadRecordedTimeInputs(
         ref.watch(journalDbProvider),
         rangeStart: dayStart,
-        rangeEnd: dayStart.add(const Duration(days: 1)),
+        rangeEnd: dayStart.addCalendarDays(1),
       );
       return actualTimeBlocksForEntries(
         entries: inputs.entries,

@@ -194,6 +194,41 @@ void main() {
       expect(result.single.data.completionType, HabitCompletionType.fail);
     });
 
+    test('orders two edits by the instant each names, not its wall clock', () {
+      // The phone edits at 10:00 in Berlin (09:00 UTC); the laptop, on UTC,
+      // edits at 09:30 — the later edit. Compared as wall clocks the phone's
+      // 10:00 would win, and a device in a third zone would agree with
+      // neither.
+      final day = DateTime(2024, 3, 15, 7);
+      final berlin = _completion(
+        id: 'phone',
+        habitId: 'habit-1',
+        day: day,
+        writtenAt: DateTime(2024, 3, 15, 10),
+        completionType: HabitCompletionType.success,
+      );
+      final utc = _completion(
+        id: 'laptop',
+        habitId: 'habit-1',
+        day: day,
+        writtenAt: DateTime(2024, 3, 15, 9, 30),
+        completionType: HabitCompletionType.skip,
+      );
+      final phone = berlin.copyWith(
+        meta: berlin.meta.copyWith(utcOffset: 60),
+      );
+      final laptop = utc.copyWith(meta: utc.meta.copyWith(utcOffset: 0));
+
+      expect(
+        latestHabitCompletionsByDay([phone, laptop]).single.meta.id,
+        'laptop',
+      );
+      expect(
+        latestHabitCompletionsByDay([laptop, phone]).single.meta.id,
+        'laptop',
+      );
+    });
+
     test('keeps separate habits and days independent', () {
       final firstDay = DateTime(2024, 3, 15, 21);
       final secondDay = DateTime(2024, 3, 16, 21);
