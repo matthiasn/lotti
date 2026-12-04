@@ -47,6 +47,9 @@ import 'support/front_agent_routing_scenarios.dart';
 /// ```
 ///
 /// `FRONT_AGENT_EVAL_SCENARIOS` (comma-separated) narrows a run.
+/// `FRONT_AGENT_EVAL_PROVIDER_TYPE` (default `melious`) picks another
+/// provider, with `FRONT_AGENT_EVAL_API_KEY` and, if not its default,
+/// `FRONT_AGENT_EVAL_BASE_URL`.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
@@ -59,12 +62,18 @@ void main() {
       addTearDown(tearDownTestGetIt);
 
       final env = Platform.environment;
+      final providerType = InferenceProviderType.values.byName(
+        env['FRONT_AGENT_EVAL_PROVIDER_TYPE'] ?? 'melious',
+      );
+      final melious = providerType == InferenceProviderType.melious;
       final apiKey =
-          env['FRONT_AGENT_EVAL_API_KEY'] ?? env['MELIOUS_API_KEY'] ?? '';
+          env['FRONT_AGENT_EVAL_API_KEY'] ??
+          (melious ? env['MELIOUS_API_KEY'] : null) ??
+          '';
       final baseUrl =
           env['FRONT_AGENT_EVAL_BASE_URL'] ??
-          env['MELIOUS_BASE_URL'] ??
-          ProviderConfig.defaultBaseUrls[InferenceProviderType.melious]!;
+          (melious ? env['MELIOUS_BASE_URL'] : null) ??
+          ProviderConfig.defaultBaseUrls[providerType]!;
       final modelId =
           env['FRONT_AGENT_EVAL_MODEL'] ?? meliousDeepseekV41FlashModelId;
       final output = env['FRONT_AGENT_EVAL_JSON'];
@@ -105,7 +114,7 @@ void main() {
                 name: 'Front agent eval',
                 baseUrl: baseUrl,
                 apiKey: apiKey,
-                inferenceProviderType: InferenceProviderType.melious,
+                inferenceProviderType: providerType,
                 createdAt: DateTime(2026, 10, 23),
               )
               as AiConfigInferenceProvider;
