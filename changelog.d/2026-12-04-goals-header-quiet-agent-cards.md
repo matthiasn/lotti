@@ -11,5 +11,6 @@
 - **AI summary cards are quieter.** The agent's cards — on a goal, a task, a
   project, an event, a person and the day — used to be filled violet under a
   wash of the same colour, which made them the loudest block on every page.
-  They now sit on the same surface as the cards around them and are told
-  apart by a violet outline and the sparkle.
+  They now sit on almost the same surface as the cards around them, with
+  only a trace of violet in it, and are told apart by a clear violet outline
+  and the sparkle.

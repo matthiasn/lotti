@@ -265,18 +265,20 @@ cards, its sparkle, its tile on a timeline. Its `accent`, `accentSoft`,
   (`PersonaAccentHues`) is muted, so a person with a violet face is never
   read as the agent.
 
-**The violet is ink and edge, never fill.** `aiCard.background` is the value
-of `background.level02`, and `aiCard.backgroundRaised` and `aiCard.row` are
-`background.level01` (the row at its own alpha) — an agent's card stands on
-the surface every other card wears and is told apart by its `aiCard.border`
-hairline and its sparkle. The fills used to be a violet ramp of their own
-(`#15132A` dark, `#ECE9FB` light) under a wash of the accent, which made the
-agent's panel the loudest block on every page that had one (product owner,
-2026-12-04). The tokens stay separate names so a surface still says "this is
-the agent's" in code; the dark `border` is 32 % of the accent, up from 14 %,
-because on a neutral card the hairline is all that carries the hue.
-`ai_card_chrome_test.dart` pins the three fills to the neutral levels in both
-themes.
+**The violet is ink and outline, and only a trace of fill.**
+`aiCard.background` is `background.level02` with 5 % of the accent over it
+(`#29282D` dark, `#E9ECF1` light), and `aiCard.backgroundRaised` and
+`aiCard.row` are `background.level01` (the row at its own alpha) — an agent's
+card stands on very nearly the surface every other card wears and is told
+apart by its `aiCard.border` outline and its sparkle. The fills used to be a
+violet ramp of their own (`#15132A` dark, `#ECE9FB` light) under a wash of
+the accent, which made the agent's panel the loudest block on every page that
+had one; fully neutral with a 14–32 % hairline it no longer read as the
+agent's (product owner, both 2026-12-04). So the `border` carries the hue: 60 %
+of the accent in dark and 50 % in light, up from 14 % and 22 %.
+`ai_card_chrome_test.dart` pins the fill's 5 %, the outline's strength and
+the two neutral inner fills in both themes; retune them there and here
+together.
 
 # The alert ramp: `default` fills, `ink` writes
 

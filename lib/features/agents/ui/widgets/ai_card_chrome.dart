@@ -6,12 +6,13 @@ import 'package:material_ui/material_ui.dart';
 /// the SAME surface, so a change to the fill, border or radius lands on
 /// both in unison.
 ///
-/// The fill is the neutral card surface every other card on the page wears
-/// (`aiCard.background` resolves to it); what says "the agent wrote this" is
-/// the violet hairline around it and the sparkle inside it. The card used to
-/// be violet all through, under a wash of the accent, which made the agent's
-/// panel the loudest thing on every page that had one (product owner,
-/// 2026-12-04).
+/// The fill is the neutral card surface with a trace of the agent's violet
+/// in it (`aiCard.background`: 5 % of the accent over `background.level02`);
+/// what says "the agent wrote this" is the violet outline around it and the
+/// sparkle inside it. The card used to be violet all through, under a wash
+/// of the accent, which made the agent's panel the loudest thing on every
+/// page that had one; fully neutral, it stopped reading as the agent's at
+/// all (product owner, 2026-12-04).
 BoxDecoration aiCardDecoration(BuildContext context) {
   final ai = context.designTokens.colors.aiCard;
   return BoxDecoration(

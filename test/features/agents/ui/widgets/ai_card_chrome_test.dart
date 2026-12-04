@@ -42,9 +42,21 @@ void main() {
     expect(reportTop, lessThan(controlsTop));
   });
 
+  /// The largest difference between two colours on any 8-bit channel.
+  int channelGap(Color a, Color b) {
+    final x = a.toARGB32();
+    final y = b.toARGB32();
+    return [
+      for (final shift in [24, 16, 8, 0])
+        (((x >> shift) & 0xFF) - ((y >> shift) & 0xFF)).abs(),
+    ].reduce((m, d) => m > d ? m : d);
+  }
+
   for (final brightness in Brightness.values) {
-    testWidgets('the ${brightness.name} AI card is the neutral card surface; '
-        'only its hairline is the agent violet', (tester) async {
+    testWidgets('the ${brightness.name} AI card is the neutral card surface '
+        'with a trace of violet, inside a plainly violet outline', (
+      tester,
+    ) async {
       late BuildContext context;
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
@@ -62,17 +74,30 @@ void main() {
       final colors = context.designTokens.colors;
       final chrome = aiCardDecoration(context);
 
-      // No fill of its own and no wash: the surface every other card wears.
+      // No wash, and a fill one faint step from the surface every other
+      // card wears: 5 % of the accent over it, to the nearest 8-bit value.
       expect(chrome.gradient, isNull);
-      expect(chrome.color, colors.background.level02);
-      // The agent's identity is the border, in its own hue rather than the
-      // neutral hairline of a section card.
+      expect(chrome.color, colors.aiCard.background);
+      expect(
+        channelGap(
+          colors.aiCard.background,
+          Color.alphaBlend(
+            colors.aiCard.accent.withValues(alpha: 0.05),
+            colors.background.level02,
+          ),
+        ),
+        lessThanOrEqualTo(1),
+      );
+      expect(colors.aiCard.background, isNot(colors.background.level02));
+      // The agent's identity is the outline: its own hue, at half strength or
+      // more, where a section card's neutral hairline is a faint 12 %.
       expect(chrome.border, Border.all(color: colors.aiCard.border));
       expect(
         colors.aiCard.border.withValues(alpha: 1),
         colors.aiCard.accent.withValues(alpha: 1),
       );
-      expect(colors.aiCard.border, isNot(colors.decorative.level01));
+      expect(colors.aiCard.border.a, greaterThanOrEqualTo(0.5));
+      expect(colors.aiCard.border.a, greaterThan(colors.decorative.level01.a));
       // What sits inside the card is neutral too: a raised well and a row
       // are steps of the page's own greys, not of a violet ramp.
       expect(colors.aiCard.backgroundRaised, colors.background.level01);

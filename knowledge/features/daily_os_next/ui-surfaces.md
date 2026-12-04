@@ -716,8 +716,8 @@ the plan and shows a countdown Undo toast.
 `DayBriefingStrip`
 ([day_briefing_strip.dart](../../../lib/features/daily_os_next/ui/widgets/day_briefing_strip.dart))
 sits under the header on all three tabs and is the page's one agent
-(`aiCard`) surface — the neutral card fill inside the violet hairline — inset
-as the rows below it are.
+(`aiCard`) surface — the card fill with a trace of violet, inside the violet
+outline — inset as the rows below it are.
 
 - **One sentence, shared with her voice.** `composeDayHeadline` — the block
   count and what is next, named by its task's live title as its agenda row
@@ -761,7 +761,7 @@ neutral ink, so green never reads as a category; `alert.error`/`alert.warning`
 for over-capacity, overdue, a stalled step, a network wait's glyph and the
 setup nudge;
 everything else is `text.*` emphasis and `decorative.*` hairlines. The strip's
-fill is neutral in both themes; its violet is the hairline.
+fill is all but neutral in both themes; its violet is the outline.
 `day_page_palette_test.dart` renders every
 tab in both themes and fails on any colour painted outside that table —
 including category hues on text — so a stray link blue cannot creep back.
