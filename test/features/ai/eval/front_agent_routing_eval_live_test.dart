@@ -19,6 +19,7 @@ import 'package:lotti/features/front_agent/workflow/front_agent_contract.dart';
 import 'package:lotti/features/front_agent/workflow/front_agent_strategy.dart';
 import 'package:lotti/features/front_agent/workflow/front_agent_workflow.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:openai_dart/openai_dart.dart' show ReasoningEffort;
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
@@ -48,6 +49,12 @@ import 'support/front_agent_routing_scenarios.dart';
 /// ```
 ///
 /// `FRONT_AGENT_EVAL_SCENARIOS` (comma-separated) narrows a run.
+/// `FRONT_AGENT_EVAL_MODEL` may name several models, comma-separated, run
+/// side by side, and `FRONT_AGENT_EVAL_RUNS` runs each scenario that many
+/// times: one sample of a turn says little, even at temperature zero.
+/// `FRONT_AGENT_EVAL_PARALLEL` runs that many scenarios of a model at once,
+/// and `FRONT_AGENT_EVAL_REASONING_EFFORT` (`minimal`, `low`, `medium`,
+/// `high`) asks for that effort where the provider and model take one.
 /// `FRONT_AGENT_EVAL_PROVIDER_TYPE` (default `melious`) picks another
 /// provider, with `FRONT_AGENT_EVAL_API_KEY` and, if not its default,
 /// `FRONT_AGENT_EVAL_BASE_URL`.
@@ -75,8 +82,14 @@ void main() {
           env['FRONT_AGENT_EVAL_BASE_URL'] ??
           (melious ? env['MELIOUS_BASE_URL'] : null) ??
           ProviderConfig.defaultBaseUrls[providerType]!;
-      final modelId =
-          env['FRONT_AGENT_EVAL_MODEL'] ?? meliousDeepseekV41FlashModelId;
+      final models =
+          (env['FRONT_AGENT_EVAL_MODEL'] ?? meliousDeepseekV41FlashModelId)
+              .split(',')
+              .map((id) => id.trim())
+              .toList();
+      final runs = int.parse(env['FRONT_AGENT_EVAL_RUNS'] ?? '1');
+      final parallel = int.parse(env['FRONT_AGENT_EVAL_PARALLEL'] ?? '1');
+      final effort = env['FRONT_AGENT_EVAL_REASONING_EFFORT'];
       final output = env['FRONT_AGENT_EVAL_JSON'];
       expect(apiKey, isNotEmpty, reason: 'Set MELIOUS_API_KEY');
       expect(output, isNotNull, reason: 'Set FRONT_AGENT_EVAL_JSON');
@@ -121,6 +134,9 @@ void main() {
               as AiConfigInferenceProvider;
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: container.read(cloudInferenceRepositoryProvider),
+        reasoningEffort: effort == null
+            ? null
+            : ReasoningEffort.values.byName(effort),
       );
       final conversations = container.read(
         conversationRepositoryProvider.notifier,
@@ -132,58 +148,72 @@ void main() {
       ];
       final now = frontEvalNow;
 
-      final rows = <Map<String, Object?>>[];
-      var passed = 0;
-      for (final scenario in scenarios) {
-        final strategy = FrontAgentStrategy(
-          syncService: syncService,
-          domainLogger: MockDomainLogger(),
-          agentId: 'front-agent-eval',
-          threadId: 'thread-${scenario.id}',
-          runKey: 'run-${scenario.id}',
-          input: scenario.input,
-          index: frontEvalIndex,
-          now: now,
-          // The closed task is not in the corpus either: a match finds nothing.
-          corpusMatcher: (_) async => const [],
-        );
-        final conversationId = conversations.createConversation(
-          systemMessage: frontAgentSystemMessage(CompanionSass.warm),
-        );
+      Future<Map<String, Object?>> runOne(
+        String model,
+        FrontEvalScenario scenario,
+        int run,
+      ) async {
         final watch = Stopwatch()..start();
         InferenceUsage? usage;
         Object? failure;
         var providerCalls = 0;
+        final exchange = <Map<String, dynamic>>[];
+        // A retry after a 429 is a new turn: a strategy kept from the failed
+        // attempt would still count its lookups.
+        late FrontAgentStrategy strategy;
         try {
-          final turn = await runFrontEvalTurn(
-            conversations: conversations,
-            conversationId: conversationId,
-            strategy: strategy,
-            message: renderFrontTurn(
-              index: frontEvalIndex,
-              recent: scenario.recent,
+          await withCapacityBackoff(() async {
+            strategy = FrontAgentStrategy(
+              syncService: syncService,
+              domainLogger: MockDomainLogger(),
+              agentId: 'front-agent-eval',
+              threadId: 'thread-${scenario.id}',
+              runKey: 'run-${scenario.id}-$run',
               input: scenario.input,
+              index: frontEvalIndex,
               now: now,
-              conversationTasks: scenario.conversationTasks,
-            ),
-            model: modelId,
-            provider: provider,
-            inferenceRepo: inferenceRepo,
-            tools: tools,
-          );
-          usage = turn.usage;
-          providerCalls = turn.providerCalls;
+              // The closed task is not in the corpus either: a match finds
+              // nothing.
+              corpusMatcher: (_) async => const [],
+            );
+            exchange.clear();
+            final conversationId = conversations.createConversation(
+              systemMessage: frontAgentSystemMessage(CompanionSass.warm),
+            );
+            try {
+              final turn = await runFrontEvalTurn(
+                conversations: conversations,
+                conversationId: conversationId,
+                strategy: strategy,
+                message: renderFrontTurn(
+                  index: frontEvalIndex,
+                  recent: scenario.recent,
+                  input: scenario.input,
+                  now: now,
+                  conversationTasks: scenario.conversationTasks,
+                ),
+                model: model,
+                provider: provider,
+                inferenceRepo: inferenceRepo,
+                tools: tools,
+                exchange: exchange,
+              );
+              usage = turn.usage;
+              providerCalls = turn.providerCalls;
+            } finally {
+              conversations.deleteConversation(conversationId);
+            }
+          });
         } catch (error) {
           failure = error;
         }
-        conversations.deleteConversation(conversationId);
         watch.stop();
 
         final verdict = _judge(scenario, strategy);
-        if (verdict.isEmpty) passed++;
-        rows.add({
+        return {
           'scenarioId': scenario.id,
-          'modelId': modelId,
+          'modelId': model,
+          'run': run,
           'passed': verdict.isEmpty,
           'note': scenario.note,
           'input': scenario.input,
@@ -207,6 +237,10 @@ void main() {
               '${option.kind.wireName}:${option.id}',
           ],
           'reply': strategy.replyToUser,
+          // Whether a dispatch came with her line about it.
+          'said': strategy.dispatch == null
+              ? null
+              : strategy.replyToUser != null,
           'lookupCalls': strategy.lookupCalls,
           'rejectedDispatches': strategy.rejectedDispatches,
           'providerCalls': providerCalls,
@@ -216,17 +250,40 @@ void main() {
           'latencyMs': watch.elapsedMilliseconds,
           'error': failure?.toString(),
           'failedChecks': verdict,
-        });
-        artifactFile.writeAsStringSync(
-          const JsonEncoder.withIndent('  ').convert({
-            'schemaVersion': 1,
-            'model': modelId,
-            'scenarios': scenarios.length,
-            'passed': passed,
-            'results': rows,
-          }),
-        );
+          // What was said and called, and what each call was answered with.
+          'exchange': exchange,
+        };
       }
+
+      // Models side by side, each one's scenarios in order, a scenario's
+      // runs together: a model meets its own warm prompt cache, and a
+      // comparison of three models takes as long as the slowest.
+      final rows = <Map<String, Object?>>[];
+      void write() => artifactFile.writeAsStringSync(
+        const JsonEncoder.withIndent('  ').convert({
+          'schemaVersion': 1,
+          'model': models.join(','),
+          'scenarios': scenarios.length,
+          'runs': runs,
+          'passed': rows.where((r) => r['passed'] == true).length,
+          'results': rows,
+        }),
+      );
+      await Future.wait([
+        for (final model in models)
+          () async {
+            for (var i = 0; i < scenarios.length; i += parallel) {
+              rows.addAll(
+                await Future.wait([
+                  for (final scenario in scenarios.skip(i).take(parallel))
+                    for (var run = 0; run < runs; run++)
+                      runOne(model, scenario, run),
+                ]),
+              );
+              write();
+            }
+          }(),
+      ]);
       // The artifact is the result; a cheap model is allowed to lose a
       // scenario without the run being a failure, but a run that never
       // reached the model is.
@@ -243,8 +300,7 @@ void main() {
 /// The checks a scenario's outcome fails, by name; empty when it passed.
 List<String> _judge(FrontEvalScenario scenario, FrontAgentStrategy strategy) {
   final failed = <String>[];
-  // As the workflow stores it: with the ways she wrote beside it.
-  final dispatch = strategy.dispatch?.withWays(strategy.inboxWays);
+  final dispatch = strategy.dispatch;
   final ask = strategy.askUser;
   final destinationIds = {
     for (final segment in dispatch?.segments ?? const <FrontDispatchSegment>[])
@@ -256,6 +312,12 @@ List<String> _judge(FrontEvalScenario scenario, FrontAgentStrategy strategy) {
       if (dispatch == null) {
         failed.add('expected dispatch');
       } else {
+        // A task waits for the user's tap: one she says nothing about is
+        // a card nobody was told of.
+        if (strategy.replyToUser == null &&
+            dispatch.segments.any((s) => s.task != null)) {
+          failed.add('a task made ready without a word');
+        }
         for (final expected in scenario.expectedSegments) {
           final hit = dispatch.segments.any(
             (s) =>

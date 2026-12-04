@@ -370,17 +370,19 @@ class FrontAgentWorkflow with AgentErrorLogging {
       if (strategy.replyToUser == null && !strategy.showLookups()) {
         onLiveAnswer?.call(null);
       }
-      // The one repair the budget allows: a turn that ended without an
-      // answer or a terminal call, or whose dispatch was invalid, gets the
-      // instruction once — and only while a call is left of the three.
-      final callsSoFar = manager?.turnCount ?? frontProviderCallsPerTurn;
-      if (!strategy.hasTerminalOutput &&
-          callsSoFar < frontProviderCallsPerTurn) {
+      // A turn that has not ended — a lookup made, a dispatch refused, a
+      // message that was no answer — is told how to go on, while a call is
+      // left of the three: a lookup and a refused dispatch still leave the
+      // repair.
+      int callsSoFar() => manager?.turnCount ?? frontProviderCallsPerTurn;
+      while (!strategy.hasTerminalOutput &&
+          callsSoFar() < frontProviderCallsPerTurn) {
         usage = _merge(
           usage,
           await _conversationRepository.sendMessage(
             conversationId: conversationId,
             message: frontContinuationInstruction(
+              lookups: strategy.lookupCalls,
               answerLookups: strategy.answerLookupCalls,
               rejectedDispatches: strategy.rejectedDispatches,
             ),
@@ -394,7 +396,7 @@ class FrontAgentWorkflow with AgentErrorLogging {
             consumptionWakeRunKey: recordConsumption ? runKey : null,
             consumptionThreadId: recordConsumption ? threadId : null,
             rethrowInferenceErrors: true,
-            turnBudget: frontProviderCallsPerTurn - callsSoFar,
+            turnBudget: frontProviderCallsPerTurn - callsSoFar(),
           ),
         );
         frontTakeAnswer(strategy, manager);
@@ -705,12 +707,7 @@ class FrontAgentWorkflow with AgentErrorLogging {
           messageId: frontAgentDispatchMessageId(agentId, runKey),
           payloadId: _dispatchPayloadId(agentId, runKey),
           toolName: FrontAgentToolNames.dispatch,
-          // With the ways she picked for each part, from the message that
-          // carried the dispatch.
-          content: {
-            'input': strategy.input,
-            ...dispatch.withWays(strategy.inboxWays).toJson(),
-          },
+          content: {'input': strategy.input, ...dispatch.toJson()},
         );
       }
       if (strategy.askUser case final ask?) {

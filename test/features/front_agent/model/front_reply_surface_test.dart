@@ -328,10 +328,10 @@ void main() {
         'ways:d:door:0',
       );
     }
-    // Hers to write, beside a dispatch.
+    // Never hers to place: she names the ways in her dispatch.
     expect(
       FrontReplyComponents.composable,
-      contains(FrontReplyComponents.inboxWays),
+      isNot(contains(FrontReplyComponents.inboxWays)),
     );
   });
 }

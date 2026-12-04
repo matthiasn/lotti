@@ -205,13 +205,21 @@ class FrontTaskDraft {
   }) {
     final title = _text(args['title'], frontTaskTitleMaxLength);
     if (title == null) return null;
-    final categoryId = _text(args['categoryId'], 200);
+    // The index lists a category as `category:<id>`, and Mistral Large 4
+    // copies the prefix along; likewise `task:<id>` below.
+    final categoryId = _text(args['categoryId'], 200)?.replaceFirst(
+      RegExp('^category:'),
+      '',
+    );
     final minutesAgo = _intIn(
       args['startedMinutesAgo'],
       0,
       frontTaskMaxStartedMinutesAgo,
     );
-    final followsUp = _text(args['followsUpTaskId'], 200);
+    final followsUp = _text(
+      args['followsUpTaskId'],
+      200,
+    )?.replaceFirst(RegExp('^task:'), '');
     final estimate = _intIn(
       args['estimateMinutes'],
       1,

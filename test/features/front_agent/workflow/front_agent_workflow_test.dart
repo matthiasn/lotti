@@ -338,18 +338,17 @@ void main() {
       ),
     )!.segments.single;
 
-    test('the ways she wrote beside the dispatch are stored with its '
-        'segments, and are no part of her reply', () async {
+    test('the call alone ends a routed turn: its `say` is stored as her '
+        'reply, the ways of a part with its segment', () async {
       seedMessage();
+      final args = dispatchArgs();
+      // A part that waits for the tap: a routed one carries no ways.
+      (args['segments'] as List).cast<Map<String, dynamic>>().single
+        ..['destination'] = {'kind': 'journal'}
+        ..['ways'] = ['event'];
       stubModel(
         (_) => [
-          answer('''
-<a2ui>
-surface("reply")
-root = InboxWays(0, ["event"])
-</a2ui>
-Filed under Garden.'''),
-          call('dispatch', dispatchArgs()),
+          call('dispatch', {...args, 'say': 'Filed under Garden.'}),
         ],
       );
 
@@ -365,7 +364,7 @@ Filed under Garden.'''),
       );
     });
 
-    test('a dispatch she wrote no ways beside stores none', () async {
+    test('a dispatch that names no ways stores none', () async {
       seedMessage();
       stubModel(
         (_) => [
@@ -935,8 +934,60 @@ Filed under Garden.'''),
   });
 
   group('the repair round', () {
-    test('a turn that ends without a terminal call gets the repair '
-        'instruction once, within the remaining budget', () async {
+    test('a lookup, then a refused dispatch, still leaves the repair: each '
+        'call that does not end the turn is told how to go on, while one '
+        'is left of the three', () async {
+      seedMessage();
+      final messages = <String>[];
+      var calls = 0;
+      conversationRepository
+        ..maxDelegateCalls = 3
+        ..sendMessageDelegate =
+            ({
+              required conversationId,
+              required message,
+              required model,
+              required provider,
+              required inferenceRepo,
+              tools,
+              toolChoice,
+              temperature = 0.7,
+              strategy,
+            }) async {
+              calls++;
+              messages.add(message);
+              when(() => manager.turnCount).thenReturn(calls);
+              await (strategy! as FrontAgentStrategy).processToolCalls(
+                toolCalls: [
+                  switch (calls) {
+                    1 => call('read_tldr', {
+                      'ids': ['task:garden'],
+                    }),
+                    2 => call('dispatch', {'segments': <Object?>[]}),
+                    _ => call('dispatch', dispatchArgs()),
+                  },
+                ],
+                manager: manager,
+              );
+              return null;
+            };
+
+      final result = await run();
+
+      expect(result.success, isTrue);
+      expect(messages.skip(1), [
+        frontLookupInstruction,
+        frontDispatchRepairInstruction,
+      ]);
+      expect(conversationRepository.turnBudgets, [
+        frontProviderCallsPerTurn,
+        frontProviderCallsPerTurn - 1,
+        frontProviderCallsPerTurn - 2,
+      ]);
+    });
+
+    test('a turn that ends on a lookup is told to go on, within the '
+        'remaining budget', () async {
       seedMessage();
       final messages = <String>[];
       var calls = 0;
@@ -976,7 +1027,7 @@ Filed under Garden.'''),
       final result = await run();
 
       expect(result.success, isTrue);
-      expect(messages.last, frontDispatchRepairInstruction);
+      expect(messages.last, frontLookupInstruction);
       expect(conversationRepository.turnBudgets, [
         frontProviderCallsPerTurn,
         frontProviderCallsPerTurn - 1,

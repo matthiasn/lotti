@@ -58,23 +58,55 @@ void main() {
     expect(frontAgentSystemPrompt, contains('never read aloud'));
     expect(frontAgentSystemPrompt, isNot(contains('reply_to_user')));
     expect(frontDispatchRepairInstruction, contains('write your answer now'));
-    // A turn that looked something up is asked for its answer; one that has
-    // not is asked to route.
+    // A turn that looked something up to answer with is asked for its
+    // answer; one that looked something up to route with goes on, with no
+    // outcome preferred; one that ended on nothing is asked to route.
     expect(
-      frontContinuationInstruction(answerLookups: 1, rejectedDispatches: 0),
+      frontContinuationInstruction(
+        lookups: 1,
+        answerLookups: 1,
+        rejectedDispatches: 0,
+      ),
       frontAnswerInstruction,
     );
     expect(
-      frontContinuationInstruction(answerLookups: 0, rejectedDispatches: 0),
+      frontContinuationInstruction(
+        lookups: 1,
+        answerLookups: 0,
+        rejectedDispatches: 0,
+      ),
+      frontLookupInstruction,
+    );
+    expect(frontLookupInstruction, isNot(contains('dispatch')));
+    expect(
+      frontContinuationInstruction(
+        lookups: 0,
+        answerLookups: 0,
+        rejectedDispatches: 0,
+      ),
       frontDispatchRepairInstruction,
     );
     // A rejected dispatch meant to route: it is repaired even after a
     // lookup, never told not to dispatch.
     expect(
-      frontContinuationInstruction(answerLookups: 1, rejectedDispatches: 1),
+      frontContinuationInstruction(
+        lookups: 1,
+        answerLookups: 1,
+        rejectedDispatches: 1,
+      ),
       frontDispatchRepairInstruction,
     );
     expect(frontAnswerInstruction, contains('Do not dispatch'));
+    // An empty corpus match says what follows from it, either way it was
+    // asked.
+    expect(
+      frontNoCorpusMatchAnswer('the fence'),
+      allOf(
+        startsWith('No open task matches "the fence".'),
+        contains('send its words to no other task'),
+        contains('dispatch it as new'),
+      ),
+    );
   });
 
   test('the system message is the contract, then how to write UI, then her '
@@ -100,11 +132,18 @@ void main() {
         (dispatch.parameters['properties'] as Map)['segments'] as Map;
     expect(segments['maxItems'], frontMaxSegments);
     final item = segments['items'] as Map;
-    expect(
-      item['required'],
-      ['start', 'end', 'text', 'intent', 'destination', 'confidence'],
-    );
+    // No offsets — a model copies words far better than it counts
+    // characters — and no confidence demanded: left out, it is a strong
+    // match.
+    expect(item['required'], ['text', 'intent', 'destination', 'ways']);
     final properties = item['properties'] as Map;
+    expect(properties.keys, isNot(anyOf(contains('start'), contains('end'))));
+    expect((properties['ways'] as Map)['items'], {
+      'type': 'string',
+      'enum': [for (final way in FrontInboxWay.values) way.name],
+    });
+    // Her line about the dispatch rides in the call.
+    expect(dispatch.parameters['required'], ['segments', 'say']);
     expect(
       (properties['intent'] as Map)['enum'],
       ['question', 'statement', 'instruction'],
@@ -436,14 +475,23 @@ void main() {
     expect(task['required'], ['title']);
   });
 
-  test('the ways of a part that waits are hers to pick for its words, '
-      'beside the dispatch, each named with when it fits — and may stand '
-      'without prose', () {
+  test('a turn ends one way, and a turn that routes ends on the call '
+      'alone: its line is the `say`, the ways of a part that waits are in '
+      'its segment, each named with when it fits', () {
+    expect(frontAgentSystemPrompt, contains('## How a turn ends'));
     expect(
       frontAgentSystemPrompt,
       contains(
-        '`InboxWays` goes with a `dispatch`: one for each part you send as '
-        '`new`, `unrouted` or a `journal` statement',
+        'Call the tool and write no message: what you say about it is the '
+        "call's `say`",
+      ),
+    );
+    expect(frontAgentSystemPrompt, isNot(contains('InboxWays')));
+    expect(
+      frontAgentSystemPrompt,
+      contains(
+        'A segment sent as `new`, `unrouted` or a `journal` statement waits '
+        "for the user's tap, and always carries `ways`",
       ),
     );
     for (final way in FrontInboxWay.values) {
@@ -453,16 +501,7 @@ void main() {
         reason: way.name,
       );
     }
-    expect(frontAgentSystemPrompt, contains('When none fits, `ways` is empty'));
-    expect(
-      frontAgentSystemPrompt,
-      contains('the one block that may stand without prose'),
-    );
-    // The notation's own part of the prompt names the same ways.
-    expect(
-      frontAgentSystemMessage(CompanionSass.values.first),
-      contains('Any of prompt, goal, project, event'),
-    );
+    expect(frontAgentSystemPrompt, contains('and `[]` when none fits'));
   });
 
   test('dates are written as the tools give them, and a misheard name '
@@ -503,7 +542,12 @@ void main() {
     );
     expect(
       frontAgentSystemPrompt,
-      contains('Closed tasks are not destinations'),
+      contains('closed tasks are not destinations'),
+    );
+    // A row that only mentions a named task is not that task.
+    expect(
+      frontAgentSystemPrompt,
+      contains('never route to it, and never offer it in a question'),
     );
     // A question no single owner holds is hers, answered from the journal;
     // an owner's question stays the owner's.

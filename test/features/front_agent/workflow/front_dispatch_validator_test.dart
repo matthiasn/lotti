@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/front_agent/model/front_dispatch.dart';
+import 'package:lotti/features/front_agent/model/front_inbox_way.dart';
 import 'package:lotti/features/front_agent/workflow/front_dispatch_validator.dart';
 
 void main() {
@@ -147,7 +150,220 @@ void main() {
     test('rejects non-integer offsets when the text is not in the message', () {
       final bad = segment(span: gardenSpan, text: 'Buy a hose')
         ..['start'] = '0';
-      expect(validate([bad]).error, contains('integer start and end'));
+      expect(validate([bad]).error, contains('word for word'));
+    });
+  });
+
+  group('what a model evidently meant', () {
+    Map<String, dynamic> bare({
+      (int, int) span = gardenSpan,
+      Object? destination = const {'kind': 'task', 'id': 'garden'},
+    }) => {
+      'text': input.substring(span.$1, span.$2),
+      'intent': 'instruction',
+      'destination': destination,
+    };
+
+    test('a segment without a confidence is a strong match, and a routed '
+        'one passes the floor', () {
+      final result = validate([bare()]);
+      expect(result.error, isNull);
+      expect(result.dispatch!.segments.first.confidence, frontStrongConfidence);
+    });
+
+    test('a confidence sent as text is read as its number, and still has '
+        'to be one', () {
+      expect(
+        validate([
+          {...bare(), 'confidence': '0.6'},
+        ]).dispatch!.segments.first.confidence,
+        0.6,
+      );
+      expect(
+        validate([
+          {...bare(), 'confidence': '0.2'},
+        ]).error,
+        contains('below $frontLowConfidence'),
+      );
+    });
+
+    test('a destination sent as a JSON string, its kind named `type`, or '
+        'its id with the kind the index lists it under, is that '
+        'destination', () {
+      for (final destination in <Object>[
+        '{"kind": "task", "id": "garden"}',
+        {'type': 'task', 'id': 'garden'},
+        {'kind': 'task', 'id': 'task:garden'},
+      ]) {
+        final result = validate([bare(destination: destination)]);
+        expect(result.error, isNull, reason: '$destination');
+        expect(
+          result.dispatch!.segments.first.destinationId,
+          'garden',
+          reason: '$destination',
+        );
+      }
+      expect(
+        validate([bare(destination: 'the garden')]).error,
+        contains('destination.kind'),
+      );
+    });
+
+    test('a task put inside the destination, or sent as a JSON string, is '
+        'the new task', () {
+      for (final segment in <Map<String, dynamic>>[
+        {
+          ...bare(
+            destination: {
+              'kind': 'new',
+              'newKind': 'task',
+              'task': {'title': 'Buy the hose'},
+            },
+          ),
+        },
+        {
+          ...bare(destination: {'kind': 'new', 'newKind': 'task'}),
+          'task': '{"title": "Buy the hose"}',
+        },
+      ]) {
+        expect(
+          validate([segment]).dispatch!.segments.first.task!.title,
+          'Buy the hose',
+        );
+      }
+    });
+
+    test('one segment sent flat, as the arguments themselves, is that '
+        'segment', () {
+      final result = validateFrontDispatch(
+        args: bare(),
+        input: input,
+        destinationExists: exists,
+      );
+      expect(result.error, isNull);
+      expect(result.dispatch!.segments.first.destinationId, 'garden');
+      // Its words alone name no segment.
+      expect(
+        validateFrontDispatch(
+          args: {'intent': 'instruction'},
+          input: input,
+          destinationExists: exists,
+        ).error,
+        contains('non-empty segments array'),
+      );
+    });
+
+    test('fields sent beside the one segment belong to it; beside two they '
+        'belong to neither', () {
+      final words = {'text': input.substring(0, 28)};
+      final beside = {
+        'intent': 'instruction',
+        'destination': {'kind': 'task', 'id': 'garden'},
+      };
+      final one = validateFrontDispatch(
+        args: {
+          'segments': [words],
+          ...beside,
+        },
+        input: input,
+        destinationExists: exists,
+      );
+      expect(one.error, isNull);
+      expect(one.dispatch!.segments.first.destinationId, 'garden');
+
+      final two = validateFrontDispatch(
+        args: {
+          'segments': [
+            words,
+            {'text': input.substring(29)},
+          ],
+          ...beside,
+        },
+        input: input,
+        destinationExists: exists,
+      );
+      expect(two.error, contains('segment 0 intent'));
+    });
+
+    test('the ways of a segment are kept as she named them: none named is '
+        'not the same as naming none', () {
+      List<FrontInboxWay>? ways(Object? sent) => validate([
+        {
+          ...bare(destination: {'kind': 'journal'}),
+          'ways': ?sent,
+        },
+      ]).dispatch!.segments.first.ways;
+      expect(ways(null), isNull);
+      expect(ways(<String>[]), isEmpty);
+      expect(ways(['goal', 'hologram', 'event']), [
+        FrontInboxWay.goal,
+        FrontInboxWay.event,
+      ]);
+      // Sent as a JSON string, they are the list it holds.
+      expect(ways('["goal"]'), [FrontInboxWay.goal]);
+      // A routed part waits for no tap: it has none, whatever was sent.
+      expect(
+        validate([
+          {
+            ...bare(),
+            'ways': ['goal'],
+          },
+        ]).dispatch!.segments.first.ways,
+        isNull,
+      );
+    });
+
+    test('her line comes back with the dispatch, trimmed; none, or a '
+        'refused dispatch, has none', () {
+      FrontDispatchValidation said(Object? say, {String id = 'garden'}) =>
+          validateFrontDispatch(
+            args: {
+              'segments': [
+                bare(destination: {'kind': 'task', 'id': id}),
+              ],
+              'say': ?say,
+            },
+            input: input,
+            destinationExists: exists,
+          );
+      expect(said(' Noted on the garden. ').say, 'Noted on the garden.');
+      expect(said(null).say, isNull);
+      expect(said('  ').say, isNull);
+      expect(said('Noted.', id: 'no-such-task').say, isNull);
+    });
+
+    test('arguments whose tail arrived inside `segments` as a string are '
+        'made whole: the segments and the line after them', () {
+      final tail = '${jsonEncode([bare()])}, "say": "Noted on the garden."}';
+      final result = validateFrontDispatch(
+        args: {'segments': tail},
+        input: input,
+        destinationExists: exists,
+      );
+      expect(result.error, isNull);
+      expect(result.dispatch!.segments.first.destinationId, 'garden');
+      expect(result.say, 'Noted on the garden.');
+
+      // A list sent as a string is that list; a string that is neither is
+      // no segments at all.
+      expect(
+        validateFrontDispatch(
+          args: {
+            'segments': jsonEncode([bare()]),
+          },
+          input: input,
+          destinationExists: exists,
+        ).dispatch!.segments.first.destinationId,
+        'garden',
+      );
+      expect(
+        validateFrontDispatch(
+          args: {'segments': 'the garden'},
+          input: input,
+          destinationExists: exists,
+        ).error,
+        contains('non-empty segments array'),
+      );
     });
   });
 

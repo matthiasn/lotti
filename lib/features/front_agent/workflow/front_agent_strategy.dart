@@ -9,7 +9,6 @@ import 'package:lotti/features/ai/util/think_blocks.dart';
 import 'package:lotti/features/front_agent/model/front_closed_task_card.dart';
 import 'package:lotti/features/front_agent/model/front_dispatch.dart';
 import 'package:lotti/features/front_agent/model/front_due_section.dart';
-import 'package:lotti/features/front_agent/model/front_inbox_way.dart';
 import 'package:lotti/features/front_agent/model/front_logged_time_chart.dart';
 import 'package:lotti/features/front_agent/model/front_pull_requests.dart';
 import 'package:lotti/features/front_agent/model/front_reference_links.dart';
@@ -167,7 +166,6 @@ class FrontAgentStrategy extends ConversationStrategy
   FrontDueSection? _dueSection;
   List<FrontIndexRow> _dueRows = const [];
   List<Map<String, Object?>> _replyComponents = const [];
-  Map<int, List<FrontInboxWay>> _inboxWays = const {};
 
   FrontDispatch? get dispatch => _dispatch;
   FrontAskUser? get askUser => _askUser;
@@ -196,17 +194,12 @@ class FrontAgentStrategy extends ConversationStrategy
   /// [readFrontReply]). Empty until her answer was taken ([acceptAnswer]).
   List<Map<String, Object?>> get replyComponents => _replyComponents;
 
-  /// The ways she offers for the parts of her dispatch, by position: what
-  /// the `InboxWays` of the message that carried it name
-  /// ([readFrontInboxWays]). Empty until that message was read
-  /// ([acceptAnswer]).
-  Map<int, List<FrontInboxWay>> get inboxWays => _inboxWays;
-
   /// Whether the turn has ended: on a dispatch, a question, or her answer.
   bool get hasTerminalOutput =>
       _dispatch != null || _askUser != null || _replyToUser != null;
 
-  /// How many `dispatch` calls failed validation this turn.
+  /// How many `dispatch` calls this turn came to nothing: refused by
+  /// validation, unreadable, or written into the message instead of called.
   int get rejectedDispatches => _rejectedDispatches;
 
   /// How many lookup calls ran (refused ones excluded).
@@ -239,6 +232,8 @@ class FrontAgentStrategy extends ConversationStrategy
   }) async {
     await recordAssistantMessage();
 
+    // A `dispatch` call per part, in one round, is one dispatch.
+    var roundDispatched = false;
     for (final call in toolCalls) {
       final toolName = call.function.name;
       Map<String, dynamic> args;
@@ -253,6 +248,9 @@ class FrontAgentStrategy extends ConversationStrategy
           subDomain: 'FrontAgentStrategy',
           level: InsightLevel.warn,
         );
+        // A dispatch that could not be read meant to route: it is repaired
+        // like one that was refused.
+        if (toolName == FrontAgentToolNames.dispatch) _rejectedDispatches++;
         await _reject(
           call,
           manager,
@@ -266,7 +264,21 @@ class FrontAgentStrategy extends ConversationStrategy
 
       switch (toolName) {
         case FrontAgentToolNames.dispatch:
-          await _handleDispatch(call, args, manager);
+          if (roundDispatched) {
+            await _accept(
+              call,
+              manager,
+              'Read with the first dispatch call of this round.',
+            );
+            continue;
+          }
+          roundDispatched = true;
+          final round = [
+            for (final other in toolCalls)
+              if (other.function.name == toolName)
+                ?tryParseAgentToolArguments(other.function.arguments),
+          ];
+          await _handleDispatch(call, args, manager, round: round);
         case FrontAgentToolNames.readTldr:
           await _handleReadTldr(call, args, manager);
         case FrontAgentToolNames.matchToCorpus:
@@ -334,8 +346,9 @@ class FrontAgentStrategy extends ConversationStrategy
   Future<void> _handleDispatch(
     ChatCompletionMessageToolCall call,
     Map<String, dynamic> args,
-    ConversationManager manager,
-  ) async {
+    ConversationManager manager, {
+    required List<Map<String, dynamic>> round,
+  }) async {
     if (_dispatch != null) {
       await _reject(
         call,
@@ -353,14 +366,23 @@ class FrontAgentStrategy extends ConversationStrategy
       );
       return;
     }
-    final (:dispatch, :error) = validateFrontDispatch(
-      args: args,
-      input: input,
-      destinationExists: _destinationExists,
-      categoryExists: _categoryExists,
-      followUpExists: _followUpExists,
-      now: now,
-    );
+    FrontDispatchValidation validate(Map<String, dynamic> args) =>
+        validateFrontDispatch(
+          args: args,
+          input: input,
+          destinationExists: _destinationExists,
+          categoryExists: _categoryExists,
+          followUpExists: _followUpExists,
+          now: now,
+        );
+    // The round's calls as one dispatch where that is one; else this call
+    // alone, as when a model sends the same dispatch twice.
+    final merged = round.length > 1
+        ? validate(mergeFrontDispatchArgs(round))
+        : null;
+    final (:dispatch, :say, :error) = merged?.dispatch != null
+        ? merged!
+        : validate(args);
     if (dispatch == null) {
       _rejectedDispatches++;
       await _reject(call, manager, error!);
@@ -373,6 +395,9 @@ class FrontAgentStrategy extends ConversationStrategy
       'Dispatched ${dispatch.segments.length} '
       'segment(s).',
     );
+    // Her line about it rides in the call: one channel for a turn that
+    // routes, since a model that starts writing rarely goes on to call.
+    if (say != null) acceptAnswer(say);
   }
 
   Future<void> _handleReadTldr(
@@ -455,7 +480,7 @@ class FrontAgentStrategy extends ConversationStrategy
     final rows = await matcher(phrase);
     _lookupRows.addAll(rows);
     if (rows.isEmpty) {
-      await _accept(call, manager, 'No open task matches "$phrase".');
+      await _accept(call, manager, frontNoCorpusMatchAnswer(phrase));
       return;
     }
     final buffer = StringBuffer();
@@ -821,22 +846,37 @@ class FrontAgentStrategy extends ConversationStrategy
   /// prose, a question already asked, or an answer already taken.
   bool acceptAnswer(String content) {
     if (_askUser != null || _replyToUser != null) return false;
-    final streamed = parseFrontReplyStream(content);
-    // Taken with or without prose: they belong to the dispatch, which
-    // stands whatever she said beside it.
-    if (_dispatch != null) {
-      _inboxWays = readFrontInboxWays(streamed.components);
+    if (_writtenCall.hasMatch(content)) {
+      // A tool call that arrived as text files nothing, and read aloud it
+      // is markup: the turn stays open for the repair round, as after a
+      // dispatch that was refused.
+      _logFormatFailure('a tool call was written as text');
+      if (_dispatch == null) _rejectedDispatches++;
+      return false;
+    }
+    var streamed = parseFrontReplyStream(content);
+    if (streamed.prose.trim().isEmpty) {
+      // An answer written wholly as `Text` blocks (Mistral Large 4, now and
+      // then) is said, not drawn: losing it would fail the turn.
+      final texts = [
+        for (final component in streamed.components)
+          if (component['component'] == FrontReplyComponents.text)
+            if (component['text'] case final String text) text,
+      ];
+      streamed = (
+        prose: texts.join(' '),
+        components: [
+          for (final component in streamed.components)
+            if (component['component'] != FrontReplyComponents.text) component,
+        ],
+        errors: streamed.errors,
+      );
     }
     final FrontReply reply;
     try {
       reply = _read(streamed);
     } on FrontReplyException {
-      // The ways of a dispatch may stand without prose: they are not a
-      // reply.
-      if (streamed.errors.isNotEmpty ||
-          streamed.components.any(
-            (c) => c['component'] != FrontReplyComponents.inboxWays,
-          )) {
+      if (streamed.errors.isNotEmpty || streamed.components.isNotEmpty) {
         _logFormatFailure('her answer had UI but no prose');
       }
       return false;
@@ -914,6 +954,14 @@ class FrontAgentStrategy extends ConversationStrategy
 
   /// Logs that her answer did not follow the reply format. Never its words:
   /// they are the user's conversation.
+  /// A `dispatch` or `ask_user` written into the message instead of called:
+  /// as a tag, as GLM 5.3 Flash's own call notation leaking through, or as
+  /// the arguments' JSON (Mistral Large 4). Seen in about one turn in ten
+  /// (live runs, 2026-12-04).
+  static final _writtenCall = RegExp(
+    r'<(dispatch|ask_user)\b|</arg_(key|value)>|"segments"\s*:',
+  );
+
   void _logFormatFailure(String what) => domainLogger.log(
     LogDomain.agentWorkflow,
     'front reply format: $what',

@@ -11,7 +11,7 @@ sources:
   - id: workflow
     resource: ../../lib/features/front_agent/workflow/front_agent_workflow.dart
     title: FrontAgentWorkflow — one routing turn per wake
-    last_modified: 2026-11-15
+    last_modified: 2026-12-04
   - id: stall-guard
     resource: ../../lib/features/front_agent/workflow/front_inference_stall_guard.dart
     title: FrontInferenceStallGuard — a silent provider call is sent once more
@@ -27,15 +27,15 @@ sources:
   - id: strategy
     resource: ../../lib/features/front_agent/workflow/front_agent_strategy.dart
     title: FrontAgentStrategy — accumulating, count-capped tool handling, her words linked
-    last_modified: 2026-11-15
+    last_modified: 2026-12-04
   - id: contract
     resource: ../../lib/features/front_agent/workflow/front_agent_contract.dart
     title: The tool contract, caps and system prompt
-    last_modified: 2026-11-15
+    last_modified: 2026-12-04
   - id: validator
     resource: ../../lib/features/front_agent/workflow/front_dispatch_validator.dart
     title: validateFrontDispatch — the dispatch rules in code
-    last_modified: 2026-11-15
+    last_modified: 2026-12-04
   - id: index
     resource: ../../lib/features/front_agent/model/front_routing_index.dart
     title: FrontRoutingIndex — the bounded, byte-stable catalogue
@@ -103,7 +103,7 @@ sources:
   - id: task-draft
     resource: ../../lib/features/front_agent/model/front_task_draft.dart
     title: FrontTaskDraft — the task the router read from the words, how the user set it up, and what is generated with it
-    last_modified: 2026-11-14
+    last_modified: 2026-12-04
   - id: task-setup
     resource: ../../lib/features/front_agent/ui/front_task_setup.dart
     title: FrontTaskSetup — status, priority, due day and cover art asked on the card before a task is made
@@ -123,6 +123,9 @@ sources:
   - id: adr-0164
     resource: ../../docs/adr/0164-the-companion-writes-her-answer-ui-blocks-then-prose.md
     title: ADR 0164 — the companion writes her answer, UI blocks then prose
+  - id: adr-0179
+    resource: ../../docs/adr/0179-a-routed-turn-ends-on-the-dispatch-call-alone.md
+    title: ADR 0179 — a routed turn ends on the dispatch call alone
     last_modified: 2026-11-12
   - id: adr-0162
     resource: ../../docs/adr/0162-she-says-the-task-is-made.md
@@ -187,11 +190,11 @@ sources:
   - id: reply-reader
     resource: ../../lib/features/front_agent/workflow/front_reply_reader.dart
     title: readFrontReply — her prose and the components she wrote checked against what the turn saw, task lists in her prose made cards, nothing a lookup found lost
-    last_modified: 2026-11-15
+    last_modified: 2026-12-04
   - id: reply-stream
     resource: ../../lib/features/front_agent/workflow/front_reply_stream.dart
     title: parseFrontReplyStream — her message split into Express UI blocks and prose, the authoring catalog and the prompt snippet that teaches it
-    last_modified: 2026-11-15
+    last_modified: 2026-12-04
   - id: live-answer
     resource: ../../lib/features/front_agent/model/front_live_answer.dart
     title: FrontLiveAnswer — her answer while a turn is still writing it, and the thread it is shown in
@@ -388,7 +391,8 @@ flowchart TD
   X --> C[ConversationRepository.sendMessage<br/>turnBudget 3, temperature 0,<br/>through FrontInferenceStallGuard]
   C --> S[FrontAgentStrategy]
   S -->|dispatch / ask_user / her answer, the message she ends on| E{ended?}
-  E -->|no, and a call is left| P[one more instruction:<br/>her answer after an answer lookup,<br/>else the dispatch repair]
+  E -->|no, and a call is left| P[one more instruction, per call left:<br/>the repair after a refused dispatch or no call,<br/>her answer after an answer lookup,<br/>else go on from the lookup]
+  P --> C
   E -->|no, budget spent| F[WakeResult failed, no agent output persisted;<br/>the user turn stays durable]
   E -->|yes| O[one transaction: dispatch, ask, reply records<br/>deterministic ids per agent and run]
   O --> D
@@ -537,12 +541,32 @@ send the workflow hands the last assistant message to
 `FrontAgentStrategy.acceptAnswer` (`frontTakeAnswer`), which takes it as
 her answer when it has prose (see *Her reply is an A2UI surface*). A
 question already asked, or an answer already taken, is never replaced. A
-message beside tool calls is her line with an accepted dispatch and is
-taken only then: beside a lookup, or a dispatch that was rejected, it is
-left, so the turn stays open instead of ending on a sentence about a
-routing that never happened. The stored row keeps the record name
-`reply_to_user`, which is what the thread, the inbox and `<recent_turns>`
-read.
+message beside tool calls is taken only with an accepted dispatch that
+carried no line of its own: beside a lookup, or a dispatch that was
+rejected, it is left, so the turn stays open instead of ending on a
+sentence about a routing that never happened. The stored row keeps the
+record name `reply_to_user`, which is what the thread, the inbox and
+`<recent_turns>` read.
+
+**A routed turn ends on the `dispatch` call alone** (ADR 0179). The call
+carries everything the turn produces: the segments, per waiting part the
+`ways` it could become (see *The ways of an inbox item are hers to pick*),
+and `say` — her one line about where things went, which
+`validateFrontDispatch` hands back with an accepted dispatch and the
+strategy takes as her answer. A refused dispatch has no `say`: it describes
+a routing that did not happen. Before, a routed turn had to be a tool call,
+prose and an `InboxWays` block in one message, and no model on the
+companion's list wrote all three reliably: DeepSeek V4.1 Flash sent the
+call and no words (45 of 45 dispatches), while Mistral Large 4 and GLM 5.3
+Flash wrote the block and the prose and then the call as text, or not at
+all.
+
+**A tool call written as text is not her answer.** `acceptAnswer` refuses a
+message holding `<dispatch` / `<ask_user`, a model's own call notation
+(`</arg_value>`) or the call's JSON (`"segments":`), logs it as a format
+failure and counts it in `rejectedDispatches`, so the next call is the
+repair rather than those tags being spoken to the user. An answer written
+wholly as `Text` components is said as their text.
 
 ## Talking back, and offering a task
 
@@ -571,8 +595,8 @@ a drafted item ([the tap](#the-tap-filing-and-the-inbox)).
 
 In a message that both talks to her and asks for something ("who said I was
 recalibrating them? But do make a task for the thermostat"), the words for
-her are a segment of their own with destination `you`, answered in her line
-beside the dispatch. Left uncovered, they would be a gap the validator keeps
+her are a segment of their own with destination `you`, answered in the
+dispatch's `say`. Left uncovered, they would be a gap the validator keeps
 as an `unrouted` inbox item, since it cannot tell a correction from words the
 model skipped. A `you` door settles at once as `FrontDoorSkipped(noDoor)`, so
 the turn counts as walked, and `FrontChatThreadBuilder` never draws it: a turn
@@ -596,15 +620,29 @@ flowchart TD
 
 ## What `validateFrontDispatch` enforces
 
-In code, not prompt: at most `frontMaxSegments` (8) segments; spans by offset,
+In code, not prompt: at most `frontMaxSegments` (8) segments; spans
 **ordered and non-overlapping**, with `text` equal to the input slice, so a
 repeated or overlapping phrase can never stand in for words the model
-skipped. Offsets that miscount are not a failure when the words are right:
-a segment whose `text` is found verbatim after the previous segment is
-placed there, its first occurrence (a model copies words far better than it
-counts characters — Mistral Large 4 put a 63-character message at
-`[0, 54)`, then at `[0, 64)`, and every turn failed). Offsets that agree with
-the words are kept, so a phrase said twice is the one the model meant; a `task` / `project` / `goal` / `person` destination needs an id
+skipped. **The words place a segment, not offsets**: the schema asks for no
+`start` / `end`, and a segment's `text` is placed where it is found verbatim
+after the previous segment, its first occurrence (a model copies words far
+better than it counts characters — Mistral Large 4 put a 63-character
+message at `[0, 54)`, then at `[0, 64)`, and every turn failed). Offsets a
+model still sends are kept when they agree with the words, so a phrase said
+twice is the one it meant. A segment sent without a `confidence` is a strong
+match; one sent as a string is that number. **What a model evidently meant
+is read, not refused**: a single segment sent flat as the arguments, or
+with its fields beside a one-element `segments`; an object, list or number
+sent as a JSON string, which GLM 5.3 Flash does with `destination` and
+`ways`; `type` for `kind`; an id copied with the kind the index lists it
+under (`task:…`, and `category:…` in a task draft); and arguments whose
+tail arrived inside `segments` as one string, which DeepSeek V4.1 Flash
+sends about one call in forty and repeats when told. `ways` are kept only
+on a part that waits for the tap. **A `dispatch` call per part, in one
+round, is one dispatch** (`mergeFrontDispatchArgs`, GLM 5.3 Flash now and
+then): the strategy validates the round's calls as one and falls back to
+the first alone when that does not hold, as when the same dispatch is sent
+twice. A `task` / `project` / `goal` / `person` destination needs an id
 the index or a lookup listed, at confidence ≥ `frontLowConfidence` (0.5);
 `new` needs a `newKind`, and a `new` task needs a `task` object with a
 title — a task the user asked for — else the dispatch is sent back with a
@@ -1063,10 +1101,13 @@ with no correction pass that would keep her waiting.
 
 `frontProviderCallsPerTurn` is 3, passed as `turnBudget`. The common turn is
 one completion. A turn that has not ended — no dispatch, no question, no
-answer — gets one more instruction (`frontContinuationInstruction`: her
-answer after an answer lookup, otherwise `frontDispatchRepairInstruction`),
-with whatever is left of the three. A turn that has still not ended after
-that **fails closed**: the wake
+answer — gets one more instruction **for each call left of the three**
+(`frontContinuationInstruction`): `frontDispatchRepairInstruction` after a
+refused dispatch or a call that did nothing, `frontAnswerInstruction` after
+an answer lookup, otherwise `frontLookupInstruction`, which only says to go
+on. So a lookup followed by a refused dispatch still gets its repair; a
+single round used to spend the last call on the lookup. A turn that has
+still not ended when the three are spent **fails closed**: the wake
 returns a failed `WakeResult` and persists **no agent output** — no
 dispatch, no question, no invented reply. What `FrontChatService` wrote
 before the wake — the user payload and the user message — stays durable,
@@ -1336,7 +1377,7 @@ walker died. Outcomes:
 | `new`, `journal` statement, `unrouted` | none | `FrontDoorInbox(newKind?)` — what the router thought it would become leads the chips; a `new` task's draft rides the record for the tap ([a task from her words](#a-task-from-her-words)) |
 | `day` statement or instruction, while `enable_daily_os_page` is on | none — the walker writes nothing | `FrontDoorDay()`: waits for the user's tap |
 | `day` question, or anything about the day while the Daily OS is off | — | `FrontDoorSkipped(noDoor)` |
-| `you` — words meant for her beside a dispatch | — | `FrontDoorSkipped(noDoor)`, never drawn ([talking back](#talking-back-and-offering-a-task)) |
+| `you` — words meant for her in a message that also routes | — | `FrontDoorSkipped(noDoor)`, never drawn ([talking back](#talking-back-and-offering-a-task)) |
 | no agent, or a retired one | — | `FrontDoorSkipped(noAgent)` |
 | owner without a usable inference setup | — | `FrontDoorSkipped(inferenceUnavailable)` |
 | a door that throws | — | `FrontDoorFailed(errorType)` — the type, never the text |
@@ -1414,7 +1455,7 @@ flowchart LR
   M -->|draft follows a task| L[(followsUp link to it;<br/>its category when none was read;<br/>its project, when it has one)]
   M --> A[category default agent<br/>autoAssignCategoryAgentWith, last]
   A -->|creation wake: the title is content| G[the agent's first run]
-  R -->|her line beside the dispatch| S[spoken on a spoken turn]
+  R -->|the dispatch's say| S[spoken on a spoken turn]
 ```
 
 | Field | Who fills it | From |
@@ -1621,7 +1662,7 @@ without one. Both are written **before** the agent: `createTaskAgent` enqueues t
 at once, and the content gate lets it run — a non-empty title counts as
 content — so the first run sees the link, the project, the words and the timer.
 
-**What she says** is the line she writes beside the dispatch, spoken
+**What she says** is the dispatch's `say`, spoken
 as every reply to a spoken turn is ([her voice](#her-voice)): the task is
 ready to confirm, and the timer when one will start. It names the task by
 its title, never as a link — the task has no id yet (the live eval caught
@@ -2138,13 +2179,13 @@ Two things are due today, and the ice survey is the one that cannot wait.
 what she may write — `Reply` (children, top to bottom), `Text` (a short
 label between parts), `TaskCards(caption, ids, notes?)`,
 `PullRequestCards(caption, ids)`, `ClosedTasks(caption)`, `LoggedTimeChart(caption)`,
-`PullRequestChart(caption)`, `ReportSections(caption, task, sections)`,
-`QuickReplies(options)` and
-`InboxWays(part, ways)`, which goes with a dispatch and is never drawn in
-her reply — flat, with no
-data in it: **she never passes data to a component**. The catalog has one
-component she cannot write: `CitedPoints`, which only the app composes, for a
-journal answer's points (see *Her journal answer is drawn as its points*). A card names a task
+`PullRequestChart(caption)`, `ReportSections(caption, task, sections)`
+and `QuickReplies(options)` — flat, with no
+data in it: **she never passes data to a component**. The catalog has two
+components she cannot write: `CitedPoints`, which only the app composes, for a
+journal answer's points (see *Her journal answer is drawn as its points*),
+and `InboxWays`, which the app composes for an inbox card from the ways a
+dispatch stored (below). A card names a task
 or project by id and reads it live; a lookup's component only places what
 the app wrote from that lookup. `frontReplyPromptSnippet` is the library's
 description of that catalog and three examples in the exact format, which
@@ -2156,21 +2197,20 @@ the order she laid them out, and an error per block it could not read.
 **The ways of an inbox item are hers to pick.** A part that waits for the
 user's tap — `new`, `unrouted`, a `journal` statement — could become
 several things, and most do not fit most words: "buy milk" is no coding
-prompt. Beside her `dispatch`, in the same message, she writes one
-`InboxWays(part, ways)` per such part: `part` is its position in
-`segments`, `ways` any of `FrontInboxWay` — `prompt`, `goal`, `project`,
-`event` — and empty when none fits. It is the one block that may stand
-without prose. `readFrontInboxWays` reads them by part (a part past the
-last segment names nothing, an unknown way is left out, the first for a
-part stands), `FrontAgentStrategy.inboxWays` keeps them once the message
-that carried an accepted dispatch is read, and the workflow stores them
-with the dispatch (`FrontDispatch.withWays`), so the walker copies them to
-the door's record (`FrontDoorRecord.ways`). `readFrontReply` passes an
-`InboxWays` over: it is no part of what her reply draws or stores.
+prompt. On each such segment of her `dispatch` she names `ways`: any of
+`FrontInboxWay` — `prompt`, `goal`, `project`, `event` — and `[]` when none
+fits. The schema requires the field on every segment, because a model fills
+what a schema requires far more reliably than what a prompt asks for
+(Mistral Large 4 at low effort left it out of four new tasks in six);
+`validateFrontDispatch` keeps it only where a part waits for the tap and
+leaves out a name it does not know. The ways are stored with the segment in
+the dispatch record, and the walker copies them to the door's record
+(`FrontDoorRecord.ways`). An `InboxWays` block she writes into her message
+is dropped and logged like any component outside her catalog.
 
 ```mermaid
 flowchart LR
-  M["her message:<br/>InboxWays(0, [prompt]) + dispatch"] --> R[readFrontInboxWays]
+  M["dispatch call:<br/>segments[0].ways = [prompt]"] --> R[validateFrontDispatch]
   R --> S["dispatch record:<br/>segments[0].ways"]
   S --> W["walker:<br/>FrontDoorRecord.ways"]
   W --> T["FrontChatThread.surfaces:<br/>ways:&lt;doorId&gt;"]
@@ -2226,11 +2266,15 @@ answer.** The send loop stops after a lookup batch, so a lookup answer is
 always a second call. `frontContinuationInstruction` picks what that call
 is told: `frontAnswerInstruction` when the turn ran a lookup made for an
 answer (`answerLookupCalls`: due or closed tasks, logged time, pull
-requests) and rejected no dispatch, otherwise
-`frontDispatchRepairInstruction`. A TLDR read or a corpus match serves
-routing as much as answering and keeps the repair wording; so does a turn
-whose dispatch was rejected, which meant to route something and would lose
-that action if told not to dispatch. Leading with *dispatch* after a due lookup had a model route, now
+requests) and rejected no dispatch. A TLDR read or a corpus match serves
+routing as much as answering and gets `frontLookupInstruction`, "go on from
+what the lookup returned": told to *call dispatch now* after a corpus match
+that found nothing, a model sent the words of a closed task to whatever
+open task stood nearest. `frontNoCorpusMatchAnswer` says what an empty
+match means instead — a named task is closed or never was one, a task being
+made is new. A turn whose dispatch was rejected, or that made no call at
+all, gets `frontDispatchRepairInstruction`: it meant to route something and
+would lose that action if told not to dispatch. Leading with *dispatch* after a due lookup had a model route, now
 and then, the question it had just looked up
 (`test/features/ai/eval/front_agent_answer_eval_live_test.dart` runs the
 production strategy, prompt and parser against live models).

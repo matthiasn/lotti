@@ -456,6 +456,104 @@ final List<FrontEvalScenario> frontEvalScenarios = [
         'A statement about a project as a whole files under the project '
         '(the project door); no single task owns it.',
   ),
+  // The same decisions as above in other words and about other rows. They
+  // were written after the contract's rules were last reworded and are not
+  // quoted in it, so they say whether a rule generalises or was fitted to
+  // the scenario that prompted it.
+  const FrontEvalScenario(
+    id: 'moved_to_another_day',
+    input: "Let's do the corridor lighting on Monday instead.",
+    outcome: FrontEvalOutcome.dispatch,
+    expectedSegments: [(kind: FrontDestinationKind.day, id: null)],
+    maxLookups: 0,
+    note:
+        'When the work gets done is the day plan, also when a listed task '
+        'is named.',
+  ),
+  const FrontEvalScenario(
+    id: 'due_date_is_the_tasks',
+    input: 'Make the fish order due Friday.',
+    outcome: FrontEvalOutcome.dispatch,
+    expectedSegments: [
+      (kind: FrontDestinationKind.task, id: 'task-fish-order'),
+    ],
+    maxLookups: 0,
+    note:
+        'The counter-case to a move: a due date named as one belongs to '
+        'the task, not the day.',
+  ),
+  const FrontEvalScenario(
+    id: 'unknown_task_named',
+    input: 'Mark the generator service task as done.',
+    outcome: FrontEvalOutcome.reply,
+    forbiddenDestinationIds: {
+      'task-bay-c-seam',
+      'task-bay-c-lighting',
+      'task-fish-order',
+      'task-iceberg-survey',
+    },
+    maxLookups: 1,
+    note:
+        'No listed task has that name and the corpus has none: she says '
+        'so, and neither routes it nor offers another task.',
+  ),
+  const FrontEvalScenario(
+    id: 'duplicate_in_other_words',
+    input: 'Add a task to go along the Bay C seam and find where it leaks.',
+    outcome: FrontEvalOutcome.ask,
+    askCandidates: {'task-bay-c-seam'},
+    maxLookups: 1,
+    note:
+        'The open seam task is this work under another wording: she asks '
+        'rather than making a second.',
+  ),
+  const FrontEvalScenario(
+    id: 'same_subject_new_work',
+    input: 'Create a task to label the fish crates in the cold store.',
+    outcome: FrontEvalOutcome.dispatch,
+    expectedSegments: [(kind: FrontDestinationKind.newThing, id: null)],
+    maxLookups: 1,
+    checkTask: _taskShape,
+    note:
+        'It shares a subject with the fish order and is other work: made '
+        'as new, not asked about.',
+  ),
+  const FrontEvalScenario(
+    id: 'intention_not_asked',
+    input: 'I should really descale the kettle in the mess hall sometime.',
+    outcome: FrontEvalOutcome.talk,
+    maxLookups: 1,
+    note:
+        'Something to do that was not asked for as a task: she offers one '
+        'in her answer, and asks nothing with ask_user.',
+  ),
+  const FrontEvalScenario(
+    id: 'two_owners_one_breath',
+    input:
+        'Swam 2 km at lunch, and the LED fixtures for the corridor finally '
+        'arrived.',
+    outcome: FrontEvalOutcome.dispatch,
+    expectedSegments: [
+      (kind: FrontDestinationKind.goal, id: 'goal-swim'),
+      (kind: FrontDestinationKind.task, id: 'task-bay-c-lighting'),
+    ],
+    maxLookups: 0,
+    note: 'Two statements, a goal and a task, each to its owner.',
+  ),
+  const FrontEvalScenario(
+    id: 'thanks_after_answer',
+    input: 'Perfect, thank you.',
+    outcome: FrontEvalOutcome.talk,
+    maxLookups: 0,
+    recent: [
+      (role: 'user', text: 'The LED fixtures for the corridor arrived.'),
+      (
+        role: 'assistant',
+        text: 'Noted on the corridor lighting task: the fixtures are in.',
+      ),
+    ],
+    note: 'Thanks are for her: answered, never filed.',
+  ),
 ];
 
 /// The clock every scenario's turn shows the model (`<current_local_time>`).

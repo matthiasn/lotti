@@ -208,7 +208,7 @@ void main() {
             Object? failure;
             var providerCalls = 0;
             try {
-              await _withBackoff(() async {
+              await withCapacityBackoff(() async {
                 strategy = newStrategy();
                 formatFailures.clear();
                 final conversationId = conversations.createConversation(
@@ -320,17 +320,4 @@ void main() {
         : 'Set LOTTI_FRONT_ANSWER_EVAL_LIVE=1 (and MISTRAL_API_KEY) to run '
               'the live answer eval.',
   );
-}
-
-/// Runs [body], and again after a wait that doubles each time, while the
-/// provider answers that it is out of capacity (HTTP 429).
-Future<void> _withBackoff(Future<void> Function() body) async {
-  for (var attempt = 0; ; attempt++) {
-    try {
-      return await body();
-    } catch (error) {
-      if (!'$error'.contains('429') || attempt >= 7) rethrow;
-      await Future<void>.delayed(Duration(seconds: 2 << attempt));
-    }
-  }
 }

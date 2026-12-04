@@ -53,9 +53,9 @@ abstract final class FrontReplyComponents {
   static const citedPoints = 'CitedPoints';
 
   /// The ways one part of the dispatch may go while it waits in the inbox
-  /// (`ways`), picked for its words. Hers to write beside a dispatch, with
-  /// the part's position (`part`); never drawn in her reply — the app
-  /// stores it with the part and draws it in that item's card
+  /// (`ways`), picked for its words. Never hers to write: she names the
+  /// ways in the part's segment of her `dispatch`, the app stores them with
+  /// the part and draws this in that item's card
   /// ([FrontReplySurface.inboxWays]).
   static const inboxWays = 'InboxWays';
 
@@ -69,7 +69,6 @@ abstract final class FrontReplyComponents {
     pullRequestChart,
     reportSections,
     quickReplies,
-    inboxWays,
   ];
 
   /// The components drawn from what a lookup of the turn made: the app
