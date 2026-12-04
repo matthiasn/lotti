@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the anchored voice
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-06T12:00:00Z }
+generated: { by: claude-code/sonnet-5.5, at: 2026-12-04T17:00:00Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -75,13 +75,13 @@ template's minimum the body scrolls from a bottom anchor rather than overflowing
 so the orb, caption and sticky actions remain reachable.
 
 `CaptureState` keeps two live audio signals while the mic is open: normalized
-`amplitudes` for the compact waveform bars and raw `dbfs` for the shader voice
-affordance. `VoiceButton` mounts the AI tension-loop shader **only during
-`listening`** and removes the shader subtree for other phases.
+`amplitudes` for the compact waveform bars and raw `dbfs` for the voice button's
+ring and core swell. `VoiceButton` draws its ring frame, sized by the level,
+**only during `listening`**.
 
 The glyph is bound to the state machine — mic (idle/error), an inverted stop mark
 (listening: the filled teal disc drops away and the stop square is drawn in the
-orb's teal, sitting in the shader field), dimmed mic (transcribing), outlined mic
+button's teal, inside its ring frame), dimmed mic (transcribing), outlined mic
 (captured — demoted so the advance CTA carries primary weight). Presses scale the
 core down with an overshoot release, and the ink ripple paints *above* the
 gradient so taps read as alive.

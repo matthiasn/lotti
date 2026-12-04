@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/ai/ui/animation/ai_state_shader_animation.dart';
-import 'package:lotti/features/ai/ui/animation/ai_voice_orb_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ai_state_shader_animation_test_helpers.dart';
@@ -14,321 +13,46 @@ void main() {
     test('are registered in pubspec.yaml', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
 
-      expect(pubspec, contains(AiStateShaderAssets.voiceInput));
       expect(pubspec, contains(AiStateShaderAssets.thinkingLine));
       expect(pubspec, contains('shaders:'));
     });
 
-    test('voice shader ships the bounded shared-field production program', () {
-      final source = File(AiStateShaderAssets.voiceInput).readAsStringSync();
-
-      expect(source, contains('vec4 pressure = vec4('));
-      expect(source, contains('float crossingMask = max('));
-      expect(source, isNot(contains('uVariant')));
-      expect(source, isNot(contains('vec4 elasticMembrane(')));
-      expect(source, isNot(contains('vec4 impactRipples(')));
-      expect(source, isNot(contains('vec4 liquidPulse(')));
-      expect(source, isNot(contains('vec4 resonanceBraid(')));
-      expect(source, isNot(contains('pressureField(')));
-      expect(source, isNot(contains('contourRing(')));
-      expect(RegExp(r'\bsin\(').allMatches(source), hasLength(5));
-      expect(RegExp(r'\bcos\(').allMatches(source), hasLength(9));
-      expect(source, isNot(contains('pow(')));
-      expect(source, isNot(contains('exp(')));
-      expect(source.length, lessThan(13000));
-    });
-
     testWidgets('compile as Flutter runtime-effect shaders', (tester) async {
-      final voiceProgram = await ui.FragmentProgram.fromAsset(
-        AiStateShaderAssets.voiceInput,
-      );
       final thinkingProgram = await ui.FragmentProgram.fromAsset(
         AiStateShaderAssets.thinkingLine,
       );
 
-      expect(voiceProgram, isA<ui.FragmentProgram>());
       expect(thinkingProgram, isA<ui.FragmentProgram>());
     });
 
     testWidgets('cache is reused within a zone but isolated between zones', (
       tester,
     ) async {
-      late Future<ui.FragmentProgram> firstZoneVoice;
-      late Future<ui.FragmentProgram> secondZoneVoice;
+      late Future<ui.FragmentProgram> firstZoneThinking;
+      late Future<ui.FragmentProgram> secondZoneThinking;
 
       runZoned(() {
-        firstZoneVoice = AiStateShaderProgramCache.loadVoiceInput();
+        firstZoneThinking = AiStateShaderProgramCache.loadThinkingLine();
         expect(
-          AiStateShaderProgramCache.loadVoiceInput(),
-          same(firstZoneVoice),
+          AiStateShaderProgramCache.loadThinkingLine(),
+          same(firstZoneThinking),
         );
       });
       runZoned(() {
-        secondZoneVoice = AiStateShaderProgramCache.loadVoiceInput();
+        secondZoneThinking = AiStateShaderProgramCache.loadThinkingLine();
         expect(
-          AiStateShaderProgramCache.loadVoiceInput(),
-          same(secondZoneVoice),
+          AiStateShaderProgramCache.loadThinkingLine(),
+          same(secondZoneThinking),
         );
       });
 
-      expect(secondZoneVoice, isNot(same(firstZoneVoice)));
-      final programs = await Future.wait([firstZoneVoice, secondZoneVoice]);
+      expect(secondZoneThinking, isNot(same(firstZoneThinking)));
+      final programs = await Future.wait([
+        firstZoneThinking,
+        secondZoneThinking,
+      ]);
       expect(programs, everyElement(isA<ui.FragmentProgram>()));
     });
-  });
-
-  group('AiVoiceInputShader', () {
-    test('uses the production tension-loop speed', () {
-      const shader = AiVoiceInputShader(
-        dbfs: -24,
-        size: 160,
-        palette: AiVoiceOrbPalette(
-          body: Color(0xFF63D7C7),
-          glint: Color(0xFFE9EEF2),
-          halo: Color(0xFF63D7C7),
-          onLightSurface: false,
-        ),
-      );
-
-      expect(shader.speed, 2);
-    });
-
-    testWidgets('renders shader-backed painter when the program loads', (
-      tester,
-    ) async {
-      final program = await ui.FragmentProgram.fromAsset(
-        AiStateShaderAssets.voiceInput,
-      );
-
-      await tester.pumpWidget(
-        TestSurface(
-          child: AiVoiceInputShader(
-            dbfs: -18,
-            size: 160,
-            intensity: 0.9,
-            lineDensity: 24,
-            orbitalMix: 0.6,
-            palette: const AiVoiceOrbPalette(
-              body: Color(0xFF63D7C7),
-              glint: Color(0xFFE9EEF2),
-              halo: Color(0xFF63D7C7),
-              onLightSurface: false,
-            ),
-            timeOverride: 1.25,
-            programLoader: () async => program,
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(
-        hCustomPaintUnder<AiVoiceInputShader>(tester).painter,
-        isA<AiVoiceInputShaderPainter>(),
-      );
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('reuses one fragment shader across widget updates', (
-      tester,
-    ) async {
-      final program = await ui.FragmentProgram.fromAsset(
-        AiStateShaderAssets.voiceInput,
-      );
-      Future<ui.FragmentProgram> loadProgram() async => program;
-
-      Widget build(double dbfs) => TestSurface(
-        child: AiVoiceInputShader(
-          dbfs: dbfs,
-          size: 160,
-          palette: const AiVoiceOrbPalette(
-            body: Color(0xFF63D7C7),
-            glint: Color(0xFFE9EEF2),
-            halo: Color(0xFF63D7C7),
-            onLightSurface: false,
-          ),
-          timeOverride: 1.25,
-          programLoader: loadProgram,
-        ),
-      );
-
-      await tester.pumpWidget(build(-24));
-      await tester.pump();
-      final first =
-          hCustomPaintUnder<AiVoiceInputShader>(tester).painter!
-              as AiVoiceInputShaderPainter;
-
-      await tester.pumpWidget(build(-12));
-      await tester.pump();
-      final second =
-          hCustomPaintUnder<AiVoiceInputShader>(tester).painter!
-              as AiVoiceInputShaderPainter;
-
-      expect(identical(second.shader, first.shader), isTrue);
-      expect(second.dbfs, -12);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-
-      expect(second.shader.debugDisposed, isTrue);
-    });
-
-    testWidgets('wraps output in Semantics with the provided label', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-
-      await tester.pumpWidget(
-        const TestSurface(
-          child: AiVoiceInputShader(
-            dbfs: -24,
-            size: 160,
-            palette: AiVoiceOrbPalette(
-              body: Color(0xFF63D7C7),
-              glint: Color(0xFFE9EEF2),
-              halo: Color(0xFF63D7C7),
-              onLightSurface: false,
-            ),
-            timeOverride: 1,
-            programLoader: hFailingProgramLoader,
-            semanticsLabel: 'Voice level indicator',
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(
-        find.bySemanticsLabel('Voice level indicator'),
-        findsOneWidget,
-      );
-
-      semantics.dispose();
-    });
-
-    testWidgets('renders a deterministic fallback when shader loading fails', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        const TestSurface(
-          child: AiVoiceInputShader(
-            dbfs: -24,
-            size: 160,
-            intensity: 0.8,
-            lineDensity: 20,
-            orbitalMix: 0.5,
-            palette: AiVoiceOrbPalette(
-              body: Color(0xFF63D7C7),
-              glint: Color(0xFFE9EEF2),
-              halo: Color(0xFF63D7C7),
-              onLightSurface: false,
-            ),
-            timeOverride: 1.5,
-            programLoader: hFailingProgramLoader,
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final customPaint = tester.widget<CustomPaint>(
-        find.descendant(
-          of: find.byType(AiVoiceInputShader),
-          matching: find.byType(CustomPaint),
-        ),
-      );
-
-      expect(customPaint.painter, isNotNull);
-      expect(customPaint.painter, isA<AiVoiceInputFallbackPainter>());
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets(
-      'reloads programs and stops animation when time override is set',
-      (tester) async {
-        var loadCount = 0;
-
-        Future<ui.FragmentProgram> firstLoader() {
-          loadCount += 1;
-          return Future<ui.FragmentProgram>.error(StateError('first'));
-        }
-
-        Future<ui.FragmentProgram> secondLoader() {
-          loadCount += 1;
-          return Future<ui.FragmentProgram>.error(StateError('second'));
-        }
-
-        await tester.pumpWidget(
-          TestSurface(
-            child: AiVoiceInputShader(
-              dbfs: -34,
-              size: 120,
-              palette: const AiVoiceOrbPalette(
-                body: Color(0xFF63D7C7),
-                glint: Color(0xFFE9EEF2),
-                halo: Color(0xFF63D7C7),
-                onLightSurface: false,
-              ),
-              programLoader: firstLoader,
-            ),
-          ),
-        );
-        await tester.pump(const Duration(milliseconds: 16));
-
-        await tester.pumpWidget(
-          TestSurface(
-            child: AiVoiceInputShader(
-              dbfs: -28,
-              size: 120,
-              palette: const AiVoiceOrbPalette(
-                body: Color(0xFF63D7C7),
-                glint: Color(0xFFE9EEF2),
-                halo: Color(0xFF63D7C7),
-                onLightSurface: false,
-              ),
-              timeOverride: 2,
-              programLoader: secondLoader,
-            ),
-          ),
-        );
-        await tester.pump();
-
-        expect(loadCount, 2);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'does not reload the program when programLoader is unchanged',
-      (tester) async {
-        var loadCount = 0;
-
-        Future<ui.FragmentProgram> loader() {
-          loadCount += 1;
-          return Future<ui.FragmentProgram>.error(StateError('loader'));
-        }
-
-        Widget build({required double dbfs}) => TestSurface(
-          child: AiVoiceInputShader(
-            dbfs: dbfs,
-            size: 120,
-            palette: const AiVoiceOrbPalette(
-              body: Color(0xFF63D7C7),
-              glint: Color(0xFFE9EEF2),
-              halo: Color(0xFF63D7C7),
-              onLightSurface: false,
-            ),
-            programLoader: loader,
-          ),
-        );
-
-        await tester.pumpWidget(build(dbfs: -34));
-        await tester.pump(const Duration(milliseconds: 16));
-
-        // Same loader identity → didUpdateWidget must reuse the program.
-        await tester.pumpWidget(build(dbfs: -20));
-        await tester.pump(const Duration(milliseconds: 16));
-
-        expect(loadCount, 1);
-        expect(tester.takeException(), isNull);
-      },
-    );
   });
 
   group('AiThinkingLineShader', () {

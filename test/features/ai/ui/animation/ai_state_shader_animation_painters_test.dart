@@ -10,80 +10,12 @@ import 'ai_state_shader_animation_test_helpers.dart';
 void main() {
   group('AI state shader painters', () {
     // One shared load per program instead of per-test asset reads.
-    late ui.FragmentProgram voiceProgram;
-    late ui.FragmentShader voiceShader;
     late ui.FragmentProgram thinkingProgram;
 
     setUpAll(() async {
-      voiceProgram = await ui.FragmentProgram.fromAsset(
-        AiStateShaderAssets.voiceInput,
-      );
-      voiceShader = voiceProgram.fragmentShader();
       thinkingProgram = await ui.FragmentProgram.fromAsset(
         AiStateShaderAssets.thinkingLine,
       );
-    });
-
-    testWidgets('paint voice shader and compare repaint inputs', (
-      _,
-    ) async {
-      final painter = AiVoiceInputShaderPainter(
-        shader: voiceShader,
-        dbfs: -18,
-        dbfsFloor: -80,
-        time: 1.4,
-        intensity: 0.9,
-        lineDensity: 24,
-        orbitalMix: 0.55,
-        primaryColor: const Color(0xFF63D7C7),
-        secondaryColor: const Color(0xFFE9EEF2),
-        haloColor: const Color(0x00000000),
-      );
-      final samePainter = AiVoiceInputShaderPainter(
-        shader: voiceShader,
-        dbfs: -18,
-        dbfsFloor: -80,
-        time: 1.4,
-        intensity: 0.9,
-        lineDensity: 24,
-        orbitalMix: 0.55,
-        primaryColor: const Color(0xFF63D7C7),
-        secondaryColor: const Color(0xFFE9EEF2),
-        haloColor: const Color(0x00000000),
-      );
-      final changedPainter = AiVoiceInputShaderPainter(
-        shader: voiceShader,
-        dbfs: -12,
-        dbfsFloor: -80,
-        time: 1.4,
-        intensity: 0.9,
-        lineDensity: 24,
-        orbitalMix: 0.55,
-        primaryColor: const Color(0xFF63D7C7),
-        secondaryColor: const Color(0xFFE9EEF2),
-        haloColor: const Color(0x00000000),
-      );
-
-      hPaintWith(painter, const Size(96, 96));
-
-      expect(samePainter.shouldRepaint(painter), isFalse);
-      expect(changedPainter.shouldRepaint(painter), isTrue);
-      // A light surface is its own repaint: the shader composes for paper.
-      final onPaper = AiVoiceInputShaderPainter(
-        shader: voiceShader,
-        dbfs: -18,
-        dbfsFloor: -80,
-        time: 1.4,
-        intensity: 0.9,
-        lineDensity: 24,
-        orbitalMix: 0.55,
-        primaryColor: const Color(0xFF63D7C7),
-        secondaryColor: const Color(0xFFE9EEF2),
-        haloColor: const Color(0x00000000),
-        lightSurface: 1,
-      );
-      expect(onPaper.shouldRepaint(painter), isTrue);
-      hPaintWith(onPaper, const Size(96, 96));
     });
 
     testWidgets('paint thinking shader and compare repaint inputs', (
@@ -187,36 +119,6 @@ void main() {
     });
 
     test('paint fallback painters and compare repaint inputs', () {
-      final voicePainter = AiVoiceInputFallbackPainter(
-        dbfs: -22,
-        dbfsFloor: -80,
-        time: 1.1,
-        intensity: 0.8,
-        lineDensity: 20,
-        orbitalMix: 0.5,
-        primaryColor: const Color(0xFF63D7C7),
-        secondaryColor: const Color(0xFFE9EEF2),
-      );
-      final sameVoicePainter = AiVoiceInputFallbackPainter(
-        dbfs: -22,
-        dbfsFloor: -80,
-        time: 1.1,
-        intensity: 0.8,
-        lineDensity: 20,
-        orbitalMix: 0.5,
-        primaryColor: const Color(0xFF63D7C7),
-        secondaryColor: const Color(0xFFE9EEF2),
-      );
-      final changedVoicePainter = AiVoiceInputFallbackPainter(
-        dbfs: -22,
-        dbfsFloor: -60,
-        time: 1.1,
-        intensity: 0.8,
-        lineDensity: 20,
-        orbitalMix: 0.5,
-        primaryColor: const Color(0xFF63D7C7),
-        secondaryColor: const Color(0xFFE9EEF2),
-      );
       final thinkingPainter = AiThinkingLineFallbackPainter(
         time: 1.4,
         speed: 2.3,
@@ -279,12 +181,9 @@ void main() {
         backgroundColor: const Color(0x11000000),
       );
 
-      hPaintWith(voicePainter, const Size(96, 96));
       hPaintWith(thinkingPainter, const Size(320, 72));
       hPaintWith(singleLineThinkingPainter, const Size(320, 72));
 
-      expect(sameVoicePainter.shouldRepaint(voicePainter), isFalse);
-      expect(changedVoicePainter.shouldRepaint(voicePainter), isTrue);
       expect(sameThinkingPainter.shouldRepaint(thinkingPainter), isFalse);
       expect(changedThinkingPainter.shouldRepaint(thinkingPainter), isTrue);
       expect(
@@ -295,45 +194,13 @@ void main() {
   });
 
   group('shouldRepaint properties', () {
-    late ui.FragmentProgram voiceProgram;
-    late ui.FragmentShader voiceShader;
     late ui.FragmentProgram thinkingProgram;
 
     setUpAll(() async {
-      voiceProgram = await ui.FragmentProgram.fromAsset(
-        AiStateShaderAssets.voiceInput,
-      );
-      voiceShader = voiceProgram.fragmentShader();
       thinkingProgram = await ui.FragmentProgram.fromAsset(
         AiStateShaderAssets.thinkingLine,
       );
     });
-
-    AiVoiceInputShaderPainter voicePainter({
-      required int seed,
-      int? bumpField,
-    }) {
-      // Field i gets a deterministic base value from the seed; bumpField
-      // (when set) perturbs exactly that field.
-      double f(int i) => (seed % 97) + i + (bumpField == i ? 0.5 : 0.0);
-      Color c(int i) => Color(
-        0xFF000000 |
-            ((((seed + i) * 2654435761) & 0x00FFFFFF) ^
-                (bumpField == i ? 1 : 0)),
-      );
-      return AiVoiceInputShaderPainter(
-        shader: voiceShader,
-        dbfs: f(0),
-        dbfsFloor: f(1),
-        time: f(2),
-        intensity: f(3),
-        lineDensity: f(4),
-        orbitalMix: f(5),
-        primaryColor: c(6),
-        secondaryColor: c(7),
-        haloColor: c(8),
-      );
-    }
 
     AiThinkingLineShaderPainter thinkingPainter({
       required int seed,
@@ -362,31 +229,6 @@ void main() {
         backgroundColor: c(10),
       );
     }
-
-    glados.Glados2<int, int>(
-      glados.IntAnys(glados.any).intInRange(0, 1 << 16),
-      glados.IntAnys(glados.any).intInRange(0, 9),
-      glados.ExploreConfig(numRuns: 120),
-    ).test(
-      'voice painter repaints iff any field differs',
-      (seed, field) {
-        final base = voicePainter(seed: seed);
-        final equal = voicePainter(seed: seed);
-        expect(
-          base.shouldRepaint(equal),
-          isFalse,
-          reason: 'identical fields must not repaint (seed=$seed)',
-        );
-
-        final bumped = voicePainter(seed: seed, bumpField: field);
-        expect(
-          base.shouldRepaint(bumped),
-          isTrue,
-          reason: 'field $field changed (seed=$seed)',
-        );
-      },
-      tags: 'glados',
-    );
 
     glados.Glados2<int, int>(
       glados.IntAnys(glados.any).intInRange(0, 1 << 16),

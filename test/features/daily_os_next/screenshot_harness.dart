@@ -104,12 +104,9 @@ Future<void> captureScreenshot(
   String subdir = 'daily_os_next',
 }) async {
   // Runtime-effect loading is tied to the active widget-test render context.
-  // Await both programs here (inside the test body), then pump the
+  // Await the program here (inside the test body), then pump the
   // FutureBuilders once more before inspecting or rasterizing the tree.
-  await Future.wait([
-    AiStateShaderProgramCache.loadVoiceInput(),
-    AiStateShaderProgramCache.loadThinkingLine(),
-  ]);
+  await AiStateShaderProgramCache.loadThinkingLine();
   await tester.pump();
   _expectProductionShaderPainters(tester, screenshotName: name);
   var boundary =
@@ -163,11 +160,7 @@ void _expectProductionShaderPainters(
       .byType(CustomPaint)
       .evaluate()
       .map((element) => (element.widget as CustomPaint).painter)
-      .where(
-        (painter) =>
-            painter is AiVoiceInputFallbackPainter ||
-            painter is AiThinkingLineFallbackPainter,
-      )
+      .whereType<AiThinkingLineFallbackPainter>()
       .map((painter) => painter.runtimeType)
       .toList(growable: false);
 
