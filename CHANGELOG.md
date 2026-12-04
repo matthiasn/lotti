@@ -4,6 +4,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.121]
+
+### Changed
+
+- **The Goals list keeps its title and filters in view, and reads in clearer
+  blocks.** The title and the Due / Later / Done / All tabs now stay at the
+  top, above a hairline, while the list scrolls under them, so the filter is
+  in reach however far down you are. Each goal in *Today* is a card of its
+  own with its status as a coloured left edge — amber for a goal behind or
+  at risk, green for one on track — and the step to take is set heavier than
+  the *Next:* that introduces it. *Habits done today* is titled like the
+  charts below it and carries the streak beside its title instead of under
+  the count.
+- **AI summary cards are quieter.** The agent's cards — on a goal, a task, a
+  project, an event, a person and the day — used to be filled violet under a
+  wash of the same colour, which made them the loudest block on every page.
+  They now sit on almost the same surface as the cards around them, with
+  only a trace of violet in it, and are told apart by a clear violet outline
+  and the sparkle.
+
+### Fixed
+
+- **A change could fail to reach one of your devices for good.** When a
+  device asked another device (not the one that made the change) to resend
+  something it had missed, it could be told it already had it, and never
+  asked again. Devices now only answer for changes they actually hold.
+- **An agent could keep reading a source you had removed.** When the device
+  that ran the agent's wake had a clock behind the one that first captured a
+  note or task for it, the removal sorted before the capture and the agent
+  kept the old content in its context on every device; a re-added source
+  could likewise stay missing. Each removal or capture now sorts after
+  everything the wake saw.
+- **Days around a daylight-saving change counted wrong.** Several places took a
+  day to be 24 hours, so on the 25-hour day in autumn the day plan rejected a
+  block in its last hour, charts listed that day twice and dropped the last day
+  of the range, and habit and measurement ranges ended an hour early; in spring
+  they ran an hour into the next day. Days now step by the calendar.
+- **The habit heatmap could disagree with the habit list.** When a day held two
+  completions written within one second, written on devices in different time
+  zones, or recorded on two days that fall on one day after travelling, the
+  heatmap could show a different outcome from the list and the goals. Both now
+  settle a day by the same rule.
+- **An agent's time entry at an hour daylight saving skips was moved an hour.**
+  A start such as 02:30 on the night the clocks go forward became 03:30; it is
+  now refused like any other invalid time.
+
 ## [1.1.120]
 
 ### Removed
