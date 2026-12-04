@@ -743,6 +743,8 @@ Map<String, Object?> _result(
       for (final MapEntry(:key, :value)
           in (arm['verdict']! as Map<String, bool>).entries)
         if (!value) '${arm['arm']}: $key',
+    // A case with no recorded arm checked nothing: never a free pass.
+    if (arms.isEmpty) 'no arm ran',
   ];
   return {
     'scenarioId': id,

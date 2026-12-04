@@ -89,7 +89,15 @@ void main() {
                   'mistral-large-4-0,deepseek-v4-1-flash-1017,zai-glm-5-3-flash')
               .split(',');
       final runs = int.parse(env['FRONT_ANSWER_EVAL_RUNS'] ?? '1');
-      final selected = env['FRONT_ANSWER_EVAL_SCENARIOS']?.split(',').toSet();
+      final selected = env['FRONT_ANSWER_EVAL_SCENARIOS']
+          ?.split(',')
+          .map((id) => id.trim())
+          .toSet();
+      expect(
+        selected?.difference({for (final s in frontAnswerScenarios) s.id}),
+        anyOf(isNull, isEmpty),
+        reason: 'FRONT_ANSWER_EVAL_SCENARIOS names an unknown scenario',
+      );
       final scenarios = frontAnswerScenarios
           .where((s) => selected == null || selected.contains(s.id))
           .toList();

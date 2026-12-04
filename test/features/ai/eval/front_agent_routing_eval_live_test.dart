@@ -77,7 +77,15 @@ void main() {
         isFalse,
         reason: 'Generated model output must stay outside the repository',
       );
-      final selected = env['FRONT_AGENT_EVAL_SCENARIOS']?.split(',').toSet();
+      final selected = env['FRONT_AGENT_EVAL_SCENARIOS']
+          ?.split(',')
+          .map((id) => id.trim())
+          .toSet();
+      expect(
+        selected?.difference({for (final s in frontEvalScenarios) s.id}),
+        anyOf(isNull, isEmpty),
+        reason: 'FRONT_AGENT_EVAL_SCENARIOS names an unknown scenario',
+      );
       final scenarios = frontEvalScenarios
           .where((s) => selected == null || selected.contains(s.id))
           .toList();

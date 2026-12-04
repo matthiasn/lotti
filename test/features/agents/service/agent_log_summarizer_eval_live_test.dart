@@ -28,9 +28,10 @@
 /// `_FOLDS` (default 12, at most 12) and `_MAX_TOKENS` (the completion cap;
 /// default the summarizer's own) narrow a run. Writes every fold to
 /// `AGENT_SUMMARY_EVAL_JSON` (the system temp dir by default), with one
-/// result: passed when, after the last fold, a wake is shown every decision
-/// planted so far — what every model on record does. The test itself does
-/// not gate on it.
+/// result: passed when, after the last fold, the text a wake is shown still
+/// names every planted decision's material — the one word found nowhere else
+/// in the log, so a keyword check, not a reading of what the sentence says.
+/// Every model on record passes it. The test itself does not gate on it.
 @Tags(['eval-live'])
 library;
 
@@ -382,6 +383,10 @@ void main() {
                 'modelId': model,
                 'passed': lost.isEmpty,
                 'failedChecks': lost,
+                // Every fold refused wrote no summary at all: an execution
+                // error LottiGym retries, not a measured quality result.
+                if (rows.every((row) => row.containsKey('refused')))
+                  'error': 'no fold was summarised',
               },
             ],
             'folds': rows,
