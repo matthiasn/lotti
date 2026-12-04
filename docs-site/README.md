@@ -74,8 +74,8 @@ On every matching push to `main`, GitHub Actions validates and builds the
 site, uploads it to the R2 site-snapshot store (`manual-site/development/`) and
 redeploys Pages. Every release tag publishes `manual-site/<x.y.z>/` — rebuilt
 and recaptured when the manual's sources changed, otherwise reusing the
-previous release's snapshot — and Pages keeps the newest ten release
-snapshots. Generated Docusaurus output is never committed: it exists only in
+previous release's snapshot — then has `main` redeploy Pages and waits until
+the release's URL is served. Pages keeps the newest ten release snapshots. Generated Docusaurus output is never committed: it exists only in
 the Actions runner, the R2 store, and the Pages deployment artifact. The
 publishing lane, its reuse rule and the 404 fallback are described in
 [`knowledge/architecture/platform-and-release.md`](../knowledge/architecture/platform-and-release.md).
