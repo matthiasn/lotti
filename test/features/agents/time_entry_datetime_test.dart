@@ -262,6 +262,16 @@ extension _AnyTimeEntryDateTime on glados.Any {
 
 void main() {
   group('parseTimeEntryLocalDateTime', () {
+    test('rejects a wall clock the start of daylight saving skips', () {
+      // Europe/Berlin (the test lane's TZ) has no 02:30 on 2026-03-29; the
+      // parse used to move it to 03:30, an hour the agent never named.
+      final skipped = DateTime(2026, 3, 29, 2, 30).hour != 2;
+      expect(
+        parseTimeEntryLocalDateTime('2026-03-29T02:30:00'),
+        skipped ? isNull : DateTime(2026, 3, 29, 2, 30),
+      );
+    });
+
     test('parses a valid local ISO 8601 datetime', () {
       final result = parseTimeEntryLocalDateTime('2026-03-17T14:00:00');
       expect(result, equals(DateTime(2026, 3, 17, 14)));

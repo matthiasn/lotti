@@ -16,6 +16,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 
 DayAgentLearningCard _gentleNudgeCard({
   required bool plansIsEmpty,
@@ -595,7 +596,7 @@ class DayAgentPlanWriter {
       );
     }
     final asOfDay = localDay(asOf);
-    final start = asOfDay.subtract(Duration(days: lookbackDays - 1));
+    final start = asOfDay.addCalendarDays(-(lookbackDays - 1));
     // Ask for exactly the window's days rather than every plan the agent
     // ever wrote: dayPlan stores its day as the indexed subtype, so the
     // lookback costs one indexed read of `lookbackDays` keys.
@@ -613,7 +614,7 @@ class DayAgentPlanWriter {
       final day = localDay(plan.planDate);
       return !day.isBefore(start) && !day.isAfter(asOfDay);
     }).toList()..sort((a, b) => a.planDate.compareTo(b.planDate));
-    final yesterday = asOfDay.subtract(const Duration(days: 1));
+    final yesterday = asOfDay.addCalendarDays(-1);
     final yesterdayPlan = plans
         .where((plan) => localDay(plan.planDate) == yesterday)
         .firstOrNull;

@@ -8,6 +8,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart'
     show DayAgentCaptureException;
+import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:uuid/uuid.dart';
 
 const _uuid = Uuid();
@@ -319,7 +320,7 @@ PlannedBlock parsePlannedBlock({
   }
   final blockState = state ?? PlannedBlockState.drafted;
   final dayStart = localDay(day);
-  final dayEnd = dayStart.add(const Duration(days: 1));
+  final dayEnd = dayStart.addCalendarDays(1);
   if (start.isBefore(dayStart) || end.isAfter(dayEnd)) {
     throw const DayAgentCaptureException(
       'blocks must stay within the planDate day',
@@ -525,7 +526,7 @@ DayAgentEnergyBand parseEnergyBand({
     );
   }
   final dayStart = localDay(day);
-  final dayEnd = dayStart.add(const Duration(days: 1));
+  final dayEnd = dayStart.addCalendarDays(1);
   if (start.isBefore(dayStart) || end.isAfter(dayEnd)) {
     throw const DayAgentCaptureException(
       'energyBands must stay within the planDate day',

@@ -801,7 +801,7 @@ day by hand, the signal lands on device 2 before that row does, device 2's
 engine sees an empty day and writes an automatic success with a later stamp,
 and once it syncs it outranks the person's entry on every replica. With a skip
 that is "skip beats data" broken. Ranking a person's entry above any automatic
-one, in `compareHabitCompletionPrecedence` and the SQL ranking alike, closes
+one, in `compareHabitCompletionPrecedence`, which the heatmap query applies too, closes
 it; `habit_completion_resolution_test.dart` and
 `database_data_queries_test.dart` pin the counterexample, each failing with
 the rank removed. Not modelled: clock skew between devices, which reorders any

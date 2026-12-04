@@ -90,15 +90,13 @@ mixin _JournalDbDataQueries on _$JournalDb, _JournalDbConfigFlags {
   /// the wall clock it was recorded with. A completion entered at 23:30 in
   /// Berlin and later read in Auckland reconstructs from the column as 11:30
   /// the *next* day — moving it between heatmap cells, "completed today"
-  /// buckets and streak windows. The consumers previously read
-  /// `meta.dateFrom`, and still do.
+  /// buckets and streak windows.
   ///
-  /// Ranking is unaffected: `PARTITION BY`/`ORDER BY` still use the indexed
-  /// column, exactly as before.
-  ///
-  /// Rank only row IDs first, then extract the display fields from winning
-  /// rows. This avoids carrying serialized payloads through the window sort
-  /// and parsing display fields for superseded completions.
+  /// The winner is picked in Dart, by `compareHabitCompletionPrecedenceKeys`
+  /// over the serialized write times. A window in SQL ranked whole-second
+  /// columns and grouped by the column's day, so it settled some days
+  /// differently from every other reader of the same rows. A day rarely holds
+  /// more than one completion, so the rows that cross are about the winners.
   ///
   /// See `docs/perf/2026-09-05-habit-refreshes.md`.
   Future<List<HabitCompletionRecord>> getHabitCompletionRecordsInRange({
@@ -106,39 +104,28 @@ mixin _JournalDbDataQueries on _$JournalDb, _JournalDbConfigFlags {
   }) async {
     final rows = await customSelect(
       r'''
-        WITH ranked AS (
-          SELECT id,
-            ROW_NUMBER() OVER (
-              PARTITION BY
-                json_extract(serialized, '$.data.habitId'),
-                date(date_from, 'unixepoch', 'localtime')
-              ORDER BY
-                CASE json_extract(serialized, '$.data.source')
-                  WHEN 'auto' THEN 0 ELSE 1 END DESC,
-                updated_at DESC,
-                created_at DESC,
-                date_to DESC,
-                id DESC
-            ) AS rn
-          FROM journal
-          WHERE type = 'HabitCompletionEntry'
-            AND private IN (
-              0,
-              (SELECT status FROM config_flags WHERE name = 'private')
-            )
-            AND date_from >= ?
-            AND deleted = FALSE
-        )
         SELECT
-          json_extract(j.serialized, '$.data.habitId') AS habit_id,
-          json_extract(j.serialized, '$.meta.dateFrom') AS recorded_at,
-          json_extract(j.serialized, '$.data.completionType') AS completion_type,
-          json_extract(j.serialized, '$.data.source') AS source,
-          json_extract(j.serialized, '$.data.autoCompleteReason') AS auto_reason
-        FROM ranked
-        JOIN journal AS j ON j.id = ranked.id
-        WHERE rn = 1
-        ORDER BY j.date_from ASC, habit_id ASC
+          id,
+          created_at,
+          updated_at,
+          date_to,
+          json_extract(serialized, '$.data.habitId') AS habit_id,
+          json_extract(serialized, '$.meta.dateFrom') AS recorded_at,
+          json_extract(serialized, '$.meta.updatedAt') AS meta_updated_at,
+          json_extract(serialized, '$.meta.utcOffset') AS utc_offset,
+          json_extract(serialized, '$.meta.createdAt') AS meta_created_at,
+          json_extract(serialized, '$.meta.dateTo') AS meta_date_to,
+          json_extract(serialized, '$.data.completionType') AS completion_type,
+          json_extract(serialized, '$.data.source') AS source,
+          json_extract(serialized, '$.data.autoCompleteReason') AS auto_reason
+        FROM journal
+        WHERE type = 'HabitCompletionEntry'
+          AND private IN (
+            0,
+            (SELECT status FROM config_flags WHERE name = 'private')
+          )
+          AND date_from >= ?
+          AND deleted = FALSE
       ''',
       variables: [Variable<DateTime>(rangeStart)],
       readsFrom: {journal, configFlags},
@@ -148,29 +135,53 @@ mixin _JournalDbDataQueries on _$JournalDb, _JournalDbConfigFlags {
     // missing `data.habitId` or `meta.dateFrom` yields NULL rather than
     // failing the query. Such a row cannot be placed on the heatmap at all, so
     // it is skipped — same principle as an unrecognised completion type: one
-    // malformed row must not take out every habit's history.
-    final records = <HabitCompletionRecord>[];
+    // malformed row must not take out every habit's history. A missing write
+    // time falls back to its column.
+    final winners =
+        <String, (HabitCompletionPrecedence, HabitCompletionRecord)>{};
     for (final row in rows) {
       final habitId = row.readNullable<String>('habit_id');
       final recordedAt = row.readNullable<String>('recorded_at');
       if (habitId == null || recordedAt == null) continue;
       final dateFrom = DateTime.tryParse(recordedAt);
       if (dateFrom == null) continue;
-      records.add(
+      DateTime written(String json, String column) =>
+          DateTime.tryParse(row.readNullable<String>(json) ?? '') ??
+          row.read<DateTime>(column);
+      final source = _habitCompletionSourceFromDb(
+        row.readNullable<String>('source'),
+      );
+      final precedence = (
+        source: source,
+        updatedAt: written('meta_updated_at', 'updated_at'),
+        utcOffset: row.readNullable<int>('utc_offset'),
+        createdAt: written('meta_created_at', 'created_at'),
+        dateTo: written('meta_date_to', 'date_to'),
+        id: row.read<String>('id'),
+      );
+      final key = habitDayKey(habitId, dateFrom);
+      final existing = winners[key];
+      if (existing != null &&
+          compareHabitCompletionPrecedenceKeys(existing.$1, precedence) >= 0) {
+        continue;
+      }
+      winners[key] = (
+        precedence,
         HabitCompletionRecord(
           habitId: habitId,
           dateFrom: dateFrom,
           completionType: _habitCompletionTypeFromDb(
             row.readNullable<String>('completion_type'),
           ),
-          source: _habitCompletionSourceFromDb(
-            row.readNullable<String>('source'),
-          ),
+          source: source,
           autoCompleteReason: row.readNullable<String>('auto_reason'),
         ),
       );
     }
-    return records;
+    return [for (final (_, record) in winners.values) record]..sort((a, b) {
+      final byDay = a.dateFrom.compareTo(b.dateFrom);
+      return byDay != 0 ? byDay : a.habitId.compareTo(b.habitId);
+    });
   }
 
   /// Maps the serialized enum name back to [HabitCompletionSource]; missing

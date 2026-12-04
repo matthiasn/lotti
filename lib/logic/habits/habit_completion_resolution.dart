@@ -1,10 +1,39 @@
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
+import 'package:lotti/utils/stored_instant.dart';
 
 /// Stable key for the daily last-write-wins habit completion contract.
 String habitCompletionDayKey(HabitCompletionEntry entry) =>
-    '${entry.data.habitId}:${entry.meta.dateFrom.ymd}';
+    habitDayKey(entry.data.habitId, entry.meta.dateFrom);
+
+/// The habit/day [habitId] recorded at [dateFrom] settles: the day of the
+/// recorded wall clock, as every consumer reads it.
+String habitDayKey(String habitId, DateTime dateFrom) =>
+    '$habitId:${dateFrom.ymd}';
+
+/// The fields that decide which completion settles a habit/day, read from a
+/// whole entry ([habitCompletionPrecedenceOf]) or from the columns the
+/// heatmap query projects, so both apply one rule.
+typedef HabitCompletionPrecedence = ({
+  HabitCompletionSource source,
+  DateTime updatedAt,
+  int? utcOffset,
+  DateTime createdAt,
+  DateTime dateTo,
+  String id,
+});
+
+HabitCompletionPrecedence habitCompletionPrecedenceOf(
+  HabitCompletionEntry entry,
+) => (
+  source: entry.data.source,
+  updatedAt: entry.meta.updatedAt,
+  utcOffset: entry.meta.utcOffset,
+  createdAt: entry.meta.createdAt,
+  dateTo: entry.meta.dateTo,
+  id: entry.meta.id,
+);
 
 /// Orders the completions of one habit/day by which one settles the day: a
 /// person's own entry above any automatic one, then write recency.
@@ -16,32 +45,45 @@ String habitCompletionDayKey(HabitCompletionEntry entry) =>
 /// finds under its "recency" order. Ranking the source first keeps "manual
 /// beats auto" true across devices, not only on the one that wrote.
 ///
-/// The effective day is carried by `dateFrom`; write recency is carried by
-/// metadata timestamps. Tie-breakers keep legacy rows deterministic even when
-/// old imports have coarse timestamps, and the id makes this a total order, so
-/// every replica settles the same rows the same way. The SQL ranking in
-/// `getHabitCompletionRecordsInRange` must order identically.
+/// Write recency is the instant `updatedAt` names ([editInstant]), not its
+/// wall clock: an edit stamped 10:00 in Berlin is earlier than one stamped
+/// 09:30 in UTC, on every device. Tie-breakers keep legacy rows deterministic
+/// even when old imports have coarse timestamps, and the id makes this a
+/// total order, so every replica settles the same rows the same way.
+/// `getHabitCompletionRecordsInRange` ranks its rows with this comparator.
 int compareHabitCompletionPrecedence(
   HabitCompletionEntry a,
   HabitCompletionEntry b,
+) => compareHabitCompletionPrecedenceKeys(
+  habitCompletionPrecedenceOf(a),
+  habitCompletionPrecedenceOf(b),
+);
+
+/// [compareHabitCompletionPrecedence] over the deciding fields alone.
+int compareHabitCompletionPrecedenceKeys(
+  HabitCompletionPrecedence a,
+  HabitCompletionPrecedence b,
 ) {
-  final sourceCompare = _sourceRank(a).compareTo(_sourceRank(b));
+  final sourceCompare = _sourceRank(a.source).compareTo(_sourceRank(b.source));
   if (sourceCompare != 0) return sourceCompare;
 
-  final updatedAtCompare = a.meta.updatedAt.compareTo(b.meta.updatedAt);
+  final updatedAtCompare = editInstant(
+    a.updatedAt,
+    a.utcOffset,
+  ).compareTo(editInstant(b.updatedAt, b.utcOffset));
   if (updatedAtCompare != 0) return updatedAtCompare;
 
-  final createdAtCompare = a.meta.createdAt.compareTo(b.meta.createdAt);
+  final createdAtCompare = a.createdAt.compareTo(b.createdAt);
   if (createdAtCompare != 0) return createdAtCompare;
 
-  final dateToCompare = a.meta.dateTo.compareTo(b.meta.dateTo);
+  final dateToCompare = a.dateTo.compareTo(b.dateTo);
   if (dateToCompare != 0) return dateToCompare;
 
-  return a.meta.id.compareTo(b.meta.id);
+  return a.id.compareTo(b.id);
 }
 
-int _sourceRank(HabitCompletionEntry entry) =>
-    entry.data.source == HabitCompletionSource.auto ? 0 : 1;
+int _sourceRank(HabitCompletionSource source) =>
+    source == HabitCompletionSource.auto ? 0 : 1;
 
 /// Returns one habit completion per habit/day: the one that settles it under
 /// [compareHabitCompletionPrecedence].

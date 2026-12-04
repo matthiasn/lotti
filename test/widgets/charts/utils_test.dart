@@ -604,4 +604,17 @@ void main() {
       expect(start, DateTime(2026, 6, 17));
     });
   });
+
+  test('getDayStrings lists each calendar day once across the end of '
+      'daylight saving', () {
+    // Europe/Berlin falls back on 2026-10-25 (the test lane's TZ): 24-hour
+    // steps from a local midnight listed the 25th twice and dropped the
+    // range's last day.
+    expect(getDayStrings(4, DateTime(2026, 10, 24)), [
+      '2026-10-24',
+      '2026-10-25',
+      '2026-10-26',
+      '2026-10-27',
+    ]);
+  });
 }

@@ -35,11 +35,11 @@ sources:
   - id: settlement
     resource: ../../lib/logic/habits/habit_completion_resolution.dart
     title: Habit completion settlement — precedence and collapse
-    last_modified: 2026-09-25
+    last_modified: 2026-12-04
   - id: settlement-sql
     resource: ../../lib/database/database_data_queries.dart
-    title: getHabitCompletionRecordsInRange — the SQL ranking
-    last_modified: 2026-09-25
+    title: getHabitCompletionRecordsInRange — the heatmap projection
+    last_modified: 2026-12-04
   - id: settlement-model
     resource: ../../specs/tla/HabitDaySettlement.tla
     title: HabitDaySettlement — the cross-device model
@@ -110,9 +110,10 @@ For a numeric leaf with canonical aggregate `a`, target `t` and `n` sampled days
 
 A **habit day is credited** when the completion that settles it is a `success`.
 `compareHabitCompletionPrecedence` settles a habit/day on a person's own entry
-above any automatic one, then on `updatedAt`, `createdAt`, `dateTo` and finally
-the id — a total order, so every replica settles the same rows alike. The SQL
-ranking behind the habits page orders identically. Each day is worth at most
+above any automatic one, then on the instant `updatedAt` names (`editInstant`),
+`createdAt`, `dateTo` and finally the id — a total order, so every replica
+settles the same rows alike. The habits page's query picks with the same
+comparator. Each day is worth at most
 one success. With `D` the credited days in the period and
 `T` the target:
 
@@ -215,7 +216,7 @@ The checks use three methods:
 | A habit bound equal to the exact decimal amount is met, whether the basis is today, the seven-day mean, or either | property | [habit rule test](../../test/logic/signals/habit_rule_evaluator_test.dart) |
 | The completion collapse settles each habit/day on the person's latest entry, else the latest automatic one, under any arrival order, and is idempotent under re-delivery — so replicas converge | property | [resolution test](../../test/logic/habits/habit_completion_resolution_test.dart) |
 | Across devices, with the engine filling empty days and sync delivering in any order: replicas converge, no automatic success ever replaces a person's entry, the person's last entry stands, and every device eventually records the day | model check (TLC), 2 and 3 devices | [`HabitDaySettlement.tla`](../../specs/tla/HabitDaySettlement.tla) |
-| The SQL ranking settles a raced day exactly as the Dart collapse does | directed | [query test](../../test/database/database_data_queries_test.dart) |
+| The heatmap query settles a raced day, two edits within one second and two recorded days that fall on one local day exactly as the Dart collapse does | directed | [query test](../../test/database/database_data_queries_test.dart) |
 | The authoring validator accepts a habit quota **iff** perfect adherence meets it in the shortest period of its window | exhaustive over window shapes × targets 1–40 (600 cases) | [validator test](../../test/classes/goal_spec_validator_test.dart) |
 | `goalWindowCreditableDays` is the shortest period length, 2024–2026 | exhaustive | [window test](../../test/classes/goal_window_test.dart) |
 
@@ -237,13 +238,6 @@ The checks use three methods:
   person's own entries included.
 
 # Gotchas
-
-- The two settlement implementations do not share a day definition. The Dart
-  collapse keys a completion by its recorded wall-clock date
-  (`meta.dateFrom`); the SQL ranking partitions by `date_from` in the reading
-  device's current zone. After a time-zone change the SQL can put a
-  late-evening entry in the next day's partition and drop one of the two days'
-  rows, while the goal reader keeps both.
 
 - Put a new threshold on the canonical value, never on a raw sum. A raw
   `a ≥ t` on binary sums reopens the 0.1-litre bug.

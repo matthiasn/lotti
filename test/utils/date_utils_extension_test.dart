@@ -172,4 +172,16 @@ void main() {
       tags: 'glados',
     );
   });
+
+  group('calendarDaysUntil', () {
+    test('counts the 23-hour day of a spring-forward as one day', () {
+      // Europe/Berlin springs forward on 2026-03-29 (the test lane's TZ).
+      final before = DateTime(2026, 3, 29);
+      final after = DateTime(2026, 3, 30);
+
+      expect(before.calendarDaysUntil(after), 1);
+      expect(after.calendarDaysUntil(before), -1);
+      expect(before.calendarDaysUntil(DateTime(2026, 3, 29, 23, 59)), 0);
+    });
+  });
 }

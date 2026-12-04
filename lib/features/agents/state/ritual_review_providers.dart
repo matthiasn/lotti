@@ -10,6 +10,7 @@ import 'package:lotti/features/agents/model/ritual_summary.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 
 /// Returns the most recent active [EvolutionSessionEntity] for a template,
 /// or `null` if there is no active session pending review.
@@ -180,7 +181,7 @@ Future<RitualSummaryMetrics> ritualSummaryMetrics(
 
   final now = clock.now();
   final today = truncateToDay(now);
-  final chartStart = today.subtract(const Duration(days: 29));
+  final chartStart = today.addCalendarDays(-29);
 
   final lifetimeWakeCount = await templateService.getLifetimeWakeCount(
     templateId,
@@ -245,7 +246,7 @@ List<DailyWakeCountBucket> buildDailyWakeCounts({
         wakeCount: countsByDay[current] ?? 0,
       ),
     );
-    current = current.add(const Duration(days: 1));
+    current = current.addCalendarDays(1);
   }
   return buckets;
 }

@@ -283,7 +283,7 @@ class MeasurableSuggestionsController extends AsyncNotifier<List<num>?> {
     final rangeStart = DateTime.now().dayAtMidnight.subtract(
       const Duration(days: 90),
     );
-    final rangeEnd = DateTime.now().dayAtMidnight.add(const Duration(days: 1));
+    final rangeEnd = DateTime.now().dayAtMidnight.addCalendarDays(1);
 
     final measurements = await ref.watch(
       measurableChartDataControllerProvider((

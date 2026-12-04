@@ -7,7 +7,8 @@ final _localTimestamp = RegExp(
 /// Parses only local ISO 8601 timestamps with an explicit time component.
 ///
 /// Rejects date-only values and timezone-qualified strings because the
-/// time-entry feature uses local wall-clock semantics end-to-end.
+/// time-entry feature uses local wall-clock semantics end-to-end, and a wall
+/// clock that does not exist in this zone (the hour daylight saving skips).
 DateTime? parseTimeEntryLocalDateTime(String raw) {
   if (!raw.contains('T') || _timezoneSuffix.hasMatch(raw)) {
     return null;
@@ -27,7 +28,12 @@ DateTime? parseTimeEntryLocalDateTime(String raw) {
   if (day < 1 || day > _daysInMonth(year, month)) return null;
   if (hour > 23 || minute > 59 || second > 59) return null;
 
-  return DateTime.tryParse(raw);
+  final parsed = DateTime.tryParse(raw);
+  // A wall clock the start of daylight saving skips parses to an hour later.
+  if (parsed == null || parsed.hour != hour || parsed.minute != minute) {
+    return null;
+  }
+  return parsed;
 }
 
 /// The one spelling of an accepted local timestamp: `yyyy-MM-ddTHH:mm:ss`,

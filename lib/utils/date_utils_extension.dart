@@ -71,5 +71,14 @@ extension DateUtilsExtension on DateTime {
     return monthComparison != 0 ? monthComparison : day.compareTo(other.day);
   }
 
+  /// Whole calendar days from this date to [other]'s: zero on the same day,
+  /// negative when [other] is earlier. Counted on dates, so the 23-hour day
+  /// of a spring-forward counts as one, where `difference().inDays` gives 0.
+  int calendarDaysUntil(DateTime other) => DateTime.utc(
+    other.year,
+    other.month,
+    other.day,
+  ).difference(DateTime.utc(year, month, day)).inDays;
+
   String get ymd => toIso8601String().substring(0, 10);
 }

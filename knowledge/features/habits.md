@@ -84,8 +84,14 @@ everywhere once it synced. The model and its counterexample are
 `specs/tla/HabitDaySettlement.tla`; the definitions are in
 [success semantics](../architecture/success-semantics.md).
 
-The SQL ranking behind `getHabitCompletionRecordsInRange` must order exactly
-as the Dart collapse does; a database test runs both over the same rows.
+`getHabitCompletionRecordsInRange` picks each day's winner with the same
+comparator (`compareHabitCompletionPrecedenceKeys` over the fields it
+projects), so the heatmap and the collapse cannot disagree. Write recency is
+the instant `updatedAt` names (`editInstant`), not its wall clock: an edit
+stamped 10:00 in Berlin is earlier than one stamped 09:30 in UTC. A window
+in SQL used to rank whole-second columns and group by the column's day, and
+settled two edits within one second, or two recorded days that fall on one
+local day after a zone change, differently from every other reader.
 
 The goal-details quick picker uses that contract to clear a day without
 deleting history: it appends a newer `HabitCompletionEntry` whose nullable

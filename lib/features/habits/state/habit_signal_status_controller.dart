@@ -14,6 +14,7 @@ import 'package:lotti/logic/signals/signal_window.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 
 /// What a habit's signals look like today: the two-week window the sheet
 /// draws its sparklines from and the verdict its status pills come from.
@@ -38,8 +39,8 @@ class HabitSignalStatus {
 
   /// The window's days oldest-first, ending on [today].
   List<DateTime> get days => [
-    for (var i = 0; i <= window.end.difference(window.start).inDays; i++)
-      window.start.add(Duration(days: i)),
+    for (var i = 0; i <= window.start.calendarDaysUntil(window.end); i++)
+      window.start.addCalendarDays(i),
   ];
 }
 

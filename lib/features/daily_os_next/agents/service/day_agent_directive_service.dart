@@ -11,6 +11,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:uuid/uuid.dart';
 
 /// Raised by the directive service for an invalid tool call or argument.
@@ -401,7 +402,7 @@ class DayAgentDirectiveService {
         );
       }
       final dayStart = localDay(planDate);
-      final dayEnd = dayStart.add(const Duration(days: 1));
+      final dayEnd = dayStart.addCalendarDays(1);
       if (windowStart.isBefore(dayStart) || windowEnd.isAfter(dayEnd)) {
         throw const DayAgentDirectiveException(
           'commitment windows must stay within the directive day',

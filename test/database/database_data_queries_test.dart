@@ -282,6 +282,86 @@ void main() {
       );
 
       test(
+        'getHabitCompletionRecordsInRange settles two edits within one second '
+        'like the Dart collapse',
+        () async {
+          // The columns hold whole seconds; the entries keep microseconds. A
+          // ranking by the columns ties the two edits and lets the later
+          // creation win, while every other reader keeps the later edit.
+          final day = DateTime(2024, 4, 16, 21);
+          final laterEdit =
+              buildHabitCompletionEntry(
+                    id: 'later-edit',
+                    habitId: 'second-habit',
+                    timestamp: day,
+                    writtenAt: DateTime(2024, 4, 16, 21, 5),
+                    completionType: HabitCompletionType.success,
+                  )
+                  as HabitCompletionEntry;
+          final edited = laterEdit.copyWith(
+            meta: laterEdit.meta.copyWith(
+              updatedAt: DateTime(2024, 4, 16, 23, 0, 0, 200),
+            ),
+          );
+          final earlierEdit = laterEdit.copyWith(
+            meta: laterEdit.meta.copyWith(
+              id: 'earlier-edit',
+              createdAt: DateTime(2024, 4, 16, 22),
+              updatedAt: DateTime(2024, 4, 16, 23, 0, 0, 100),
+            ),
+            data: laterEdit.data.copyWith(
+              completionType: HabitCompletionType.fail,
+            ),
+          );
+          await db!.upsertJournalDbEntity(toDbEntity(edited));
+          await db!.upsertJournalDbEntity(toDbEntity(earlierEdit));
+
+          final result = await db!.getHabitCompletionRecordsInRange(
+            rangeStart: DateTime(2024, 4),
+          );
+
+          expect(
+            latestHabitCompletionsByDay([edited, earlierEdit]).single.meta.id,
+            'later-edit',
+          );
+          expect(result.single.completionType, HabitCompletionType.success);
+        },
+      );
+
+      test(
+        'getHabitCompletionRecordsInRange keeps one winner per recorded day, '
+        'not per day the epoch column reconstructs to',
+        () async {
+          // 23:30 on the 18th and 08:00 on the 19th, recorded in two zones,
+          // can be the same local day here; they are still two days.
+          Future<void> insertRaw(String id, String dateFrom, int epoch) {
+            final serialized =
+                '{"data":{"habitId":"habit-days","completionType":"success"},'
+                '"meta":{"id":"$id","dateFrom":"$dateFrom"}}';
+            return db!.customStatement(
+              'INSERT INTO journal (id, created_at, updated_at, date_from, '
+              'date_to, type, subtype, serialized, deleted, starred, private, '
+              'task, flag) VALUES (?1, ?2, ?2, ?2, ?2, ?3, ?4, ?5, 0, 0, 0, '
+              '0, 0)',
+              [id, epoch, 'HabitCompletionEntry', '', serialized],
+            );
+          }
+
+          await insertRaw('late', '2024-04-18T23:30:00.000', 1713480000);
+          await insertRaw('early', '2024-04-19T08:00:00.000', 1713480060);
+
+          final result = await db!.getHabitCompletionRecordsInRange(
+            rangeStart: DateTime(2024),
+          );
+
+          expect(
+            [for (final record in result) record.dateFrom.day],
+            [18, 19],
+          );
+        },
+      );
+
+      test(
         "getHabitCompletionRecordsInRange settles a day on the person's "
         'entry over a later automatic one, like the Dart collapse',
         () async {
