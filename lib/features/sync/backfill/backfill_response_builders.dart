@@ -138,57 +138,6 @@ extension _BackfillResponseBuilders on BackfillResponseHandler {
     }
   }
 
-  Future<SyncSequenceLogItem?> _findVerifiedCoveringEntry({
-    required String hostId,
-    required int requestedCounter,
-    required int searchFromCounter,
-  }) async {
-    var nextCounter = searchFromCounter;
-
-    while (true) {
-      final covering = await _sequenceLogService.getNearestCoveringEntry(
-        hostId,
-        nextCounter,
-      );
-
-      if (covering == null || covering.entryId == null) {
-        return null;
-      }
-
-      final payloadType = SyncSequencePayloadType.values.elementAt(
-        covering.payloadType,
-      );
-      final coveringState = await _loadPayloadClockState(
-        payloadId: covering.entryId!,
-        payloadType: payloadType,
-      );
-      final coveringVcCounter = coveringState.vectorClock?.vclock[hostId];
-
-      if (coveringVcCounter != null && coveringVcCounter >= requestedCounter) {
-        _trace(
-          'using verified covering entry '
-          'hostId=$hostId requestedCounter=$requestedCounter '
-          'coveringCounter=${covering.counter} '
-          'coveringVcCounter=$coveringVcCounter '
-          'payloadId=${covering.entryId}',
-          subDomain: 'backfill.coveringFallback',
-        );
-        return covering;
-      }
-
-      _trace(
-        'covering entry VC does not cover counter, skipping to next '
-        'hostId=$hostId requestedCounter=$requestedCounter '
-        'coveringCounter=${covering.counter} '
-        'payloadId=${covering.entryId} '
-        'coveringVcCounter=$coveringVcCounter',
-        subDomain: 'backfill.coveringRejected',
-      );
-
-      nextCounter = covering.counter + 1;
-    }
-  }
-
   /// When the VC doesn't contain the exact counter, decide whether to send
   /// a hint (VC is ahead, so the entry supersedes the counter) or an
   /// unresolvable response (VC is behind, so the mapping is permanently

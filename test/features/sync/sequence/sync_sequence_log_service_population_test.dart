@@ -1180,37 +1180,4 @@ void main() {
       expect(populated, 1);
     });
   });
-
-  group('getNearestCoveringEntry', () {
-    test(
-      'delegates with hostId/counter and returns the covering row',
-      () async {
-        final covering = createLogItem(
-          aliceHostId,
-          12,
-          entryId: 'covering-entry',
-          status: SyncSequenceStatus.received,
-        );
-        when(
-          () => mockDb.getNearestCoveringEntry(aliceHostId, 9),
-        ).thenAnswer((_) async => covering);
-
-        final result = await service.getNearestCoveringEntry(aliceHostId, 9);
-
-        expect(result, same(covering));
-        verify(() => mockDb.getNearestCoveringEntry(aliceHostId, 9)).called(1);
-      },
-    );
-
-    test('returns null when no covering entry exists', () async {
-      when(
-        () => mockDb.getNearestCoveringEntry(aliceHostId, 99),
-      ).thenAnswer((_) async => null);
-
-      final result = await service.getNearestCoveringEntry(aliceHostId, 99);
-
-      expect(result, isNull);
-      verify(() => mockDb.getNearestCoveringEntry(aliceHostId, 99)).called(1);
-    });
-  });
 }

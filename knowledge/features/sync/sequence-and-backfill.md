@@ -399,8 +399,10 @@ index), so neither blocks progress.
 - Sent entries from this device are recorded so peers can request them later.
 - **Later vector clocks do not automatically close gaps.** Explicit coverage is
   required — see [vector clocks](vector-clocks-and-conflicts.md).
-- Verified covering entries are used as hints when an exact payload is no longer
-  the best answer.
+- A counter is answered only from the entity it was spent on. A later entry of
+  the same host whose clock covers the counter is not a substitute: a clock
+  shows the host wrote that entry at or after the counter, not that the
+  counter was spent on it.
 - Each host's contiguous resolved watermark is persisted in
   `sync_sequence_watermarks`. Migrated hosts warm that row lazily on the first
   `getLastCounterForHost`, so startup does not recompute every historic host
@@ -696,7 +698,7 @@ redundant 250-counter requests on a slow onboarding device.
 | Exact payload resend | The responder still has it |
 | `deleted` | The responder has no row for the payload — for a journal entry, one purged by a build before ADR 0095. A soft deletion, or a purge's tombstone of one, is resent like any payload. Only a device that held the payload says so: a relay whose own row for the counter is still `missing` or `requested` stays silent, since `deleted` is terminal at the requester |
 | `unresolvable` | **Only ever sent by the originating host for its own counter.** The receiving peer classifies an incoming `unresolvable=true` as the terminal `burned` state — the wire flag is unchanged, so old and new peers interoperate |
-| A verified covering payload hint | An exact payload is no longer the best answer |
+| A newer payload of the counter's own entity, with a mapping hint | The entity's clock has moved past the counter |
 
 A request for one of the responder's own counters that nothing has bound yet
 is answered through [settling](#settling-an-own-counter): a covered intent is
@@ -716,10 +718,17 @@ deletion reaches the requester (ADR 0081, ADR 0083); `deleted` means the row is
 gone. A present
 payload whose clock is null, lacks the requested host, or is behind the counter
 is rejected before any resend. The originating host answers that rejection with
-only `unresolvable`; a relay searches later resolved rows and uses only a
-candidate whose loaded payload clock covers the requested counter. A payload
-whose clock is ahead is a valid superseding answer and travels with a mapping
-hint.
+only `unresolvable`; a relay stays silent, as it does for a foreign counter it
+holds no row for. A relay used to search later resolved rows of the same host
+and answer with the first whose clock covered the counter. That entry was
+usually another entity: the requester recorded the counter as received under
+it, never asked again, and the change written at that counter never arrived.
+`SyncPipeline.tla` verifies a hint against the counter's own entity
+(`VerifyHint`), and the requester now refuses a hint for an entity other than
+the one its row names, both when it stores the hint and when it verifies one;
+the first recorded mapping stands, since current builds only answer from the
+counter's own row and a disagreeing answer comes from an older relay. A payload of the counter's own entity whose clock is
+ahead is a valid superseding answer and travels with a mapping hint.
 
 Within a response batch, resend deduplication uses `(payloadType, payloadId)`.
 An agent entity, journal entry, link, or notification with the same raw ID must

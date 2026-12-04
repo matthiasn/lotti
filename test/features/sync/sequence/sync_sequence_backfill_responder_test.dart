@@ -242,6 +242,35 @@ void main() {
       expect(captured.status.value, SyncSequenceStatus.backfilled.index);
       expect(captured.createdAt.value, created);
     });
+
+    test('refuses a hint for another entity than the one the counter was '
+        'spent on, though its clock covers the counter', () async {
+      // The row says counter 5 was e1. A clock of e2 holding the host at 5
+      // or later proves the host wrote e2, not that it spent 5 on it.
+      when(() => db.getEntryByHostAndCounter(hostId, 5)).thenAnswer(
+        (_) async => SyncSequenceLogItem(
+          hostId: hostId,
+          counter: 5,
+          entryId: 'e1',
+          payloadType: SyncSequencePayloadType.journalEntity.index,
+          originatingHostId: hostId,
+          status: SyncSequenceStatus.requested.index,
+          createdAt: DateTime(2024, 3, 10, 8),
+          updatedAt: DateTime(2024, 3, 10, 8),
+          requestCount: 1,
+        ),
+      );
+
+      final result = await responder.verifyAndMarkBackfilled(
+        hostId: hostId,
+        counter: 5,
+        entryId: 'e2',
+        entryVectorClock: const VectorClock({hostId: 9}),
+      );
+
+      expect(result, isFalse);
+      verifyNever(() => db.recordSequenceEntry(any()));
+    });
   });
 
   group('resolvePendingHints', () {

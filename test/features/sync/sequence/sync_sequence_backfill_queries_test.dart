@@ -152,15 +152,6 @@ void main() {
       );
       verify(db.watchBackfillMissingCount).called(1);
     });
-
-    test('getNearestCoveringEntry forwards hostId and counter', () async {
-      when(
-        () => db.getNearestCoveringEntry(alice, 7),
-      ).thenAnswer((_) async => null);
-
-      expect(await queries.getNearestCoveringEntry(alice, 7), isNull);
-      verify(() => db.getNearestCoveringEntry(alice, 7)).called(1);
-    });
   });
 
   group('recordReceivedEntryLink', () {

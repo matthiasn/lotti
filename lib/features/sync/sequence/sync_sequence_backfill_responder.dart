@@ -176,6 +176,21 @@ class SyncSequenceBackfillResponder {
       return;
     }
 
+    // A hint for another entity than the one already recorded, or for none,
+    // is not evidence about this counter: replacing or clearing the mapping
+    // would let another entity's covering clock mark it backfilled
+    // (`SyncPipeline.tla`, `VerifyHint`). Current builds answer only from the counter's own row,
+    // so two answers that disagree mean one came from an older relay.
+    final knownEntryId = existing.entryId;
+    if (knownEntryId != null && knownEntryId != entryId) {
+      _tracer.trace(
+        'handleBackfillResponse: $hostId:$counter belongs to $knownEntryId, '
+        'not $entryId',
+        subDomain: 'sequence.backfillHint',
+      );
+      return;
+    }
+
     // When an unresolvable entry receives a valid hint, reset to requested
     // so it can be verified. This handles the case where the first response
     // incorrectly marked it unresolvable but a later response has the answer.
@@ -240,6 +255,20 @@ class SyncSequenceBackfillResponder {
         (existing.status != SyncSequenceStatus.missing.index &&
             existing.status != SyncSequenceStatus.requested.index)) {
       // Already processed or doesn't exist
+      return false;
+    }
+
+    // A covering clock shows the host wrote this entry at or after the
+    // counter, not that the counter was spent on it. When the row already
+    // names the counter's entity, a hint for another one proves nothing
+    // about it (`SyncPipeline.tla`, `VerifyHint`).
+    final knownEntryId = existing.entryId;
+    if (knownEntryId != null && knownEntryId != entryId) {
+      _tracer.trace(
+        'verifyAndMarkBackfilled: $hostId:$counter belongs to $knownEntryId, '
+        'not $entryId',
+        subDomain: 'sequence.backfillVerify',
+      );
       return false;
     }
 

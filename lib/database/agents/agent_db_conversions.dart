@@ -76,7 +76,6 @@ class AgentDbConversions {
     );
 
     final json = entity.toJson();
-    _addLegacyCounterMirrors(entity, json);
 
     return AgentEntitiesCompanion(
       id: Value(entity.id),
@@ -91,26 +90,6 @@ class AgentDbConversions {
       deletedAt: Value(deletedAt),
       serialized: Value(jsonEncode(json)),
     );
-  }
-
-  /// Dual-write back-compat for the int → per-host G-counter migration:
-  /// alongside the `*ByHost` maps that `toJson` already emits, also write the
-  /// legacy scalar keys (= each counter's summed `value`) so a device still on
-  /// the pre-G-counter build keeps reading a sane integer instead of seeing the
-  /// field absent (→ 0). The mirror keys are dropped a release after the
-  /// rollout. Only `AgentStateEntity` carries them.
-  static void _addLegacyCounterMirrors(
-    AgentDomainEntity entity,
-    Map<String, dynamic> json,
-  ) {
-    if (entity is! AgentStateEntity) return;
-    json['wakeCounter'] = entity.wakeCounter.value;
-    // `toJson` is implicit-to-json: nested values remain Dart objects (not maps)
-    // until `jsonEncode` recurses, so `json['slots']` is an AgentSlots, not a
-    // mutable map. Replace it with the slots' own json plus the mirror keys.
-    json['slots'] = entity.slots.toJson()
-      ..['totalSessionsCompleted'] = entity.slots.totalSessionsCompleted.value
-      ..['weeklyReviewCount'] = entity.slots.weeklyReviewCount.value;
   }
 
   /// Convert a Drift [AgentEntity] row back to a Freezed [AgentDomainEntity].

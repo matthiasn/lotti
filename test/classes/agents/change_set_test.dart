@@ -282,6 +282,37 @@ void main() {
     });
 
     group('fingerprint', () {
+      test('tells apart two proposals that swap values between keys', () {
+        // The collection hash summed per-entry hashes, so these collided and
+        // the second proposal was dropped as a duplicate.
+        expect(
+          ChangeItem.fingerprintFromParts('set_task_title', const {
+            'title': 'Plan',
+            'description': 'Ship',
+          }),
+          isNot(
+            ChangeItem.fingerprintFromParts('set_task_title', const {
+              'title': 'Ship',
+              'description': 'Plan',
+            }),
+          ),
+        );
+      });
+
+      test('is the same for equal args in any key order, and short', () {
+        final a = ChangeItem.fingerprintFromParts('add_checklist_item', const {
+          'title': 'Plan',
+          'checked': false,
+        });
+        final b = ChangeItem.fingerprintFromParts('add_checklist_item', const {
+          'checked': false,
+          'title': 'Plan',
+        });
+
+        expect(a, b);
+        expect(a, matches(RegExp(r'^add_checklist_item:[0-9a-f]{16}$')));
+      });
+
       test('ignores humanSummary and status (only toolName + args matter)', () {
         const a = ChangeItem(
           toolName: 'add_checklist_item',

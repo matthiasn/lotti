@@ -259,6 +259,10 @@ status it read). The rules live in `outbox_collapse.dart`:
 - **Newest by clock.** Journal entities, entry links and agent entities and
   links are ordered by vector clock, so an enqueue that arrived out of order
   never sends an older payload over a newer one. A config flag has no clock; it is ordered by its version stamp, two rows without one (from an older build) by enqueue order, and a row without one ranks below any stamped row of the same flag, into whose send it folds.
+  Of the versions no other row supersedes, the newest is the one enqueued
+  last. It is not a pairwise reduce: "newer by clock, else by enqueue order"
+  is not transitive when one row is concurrent with two ordered ones, and a
+  reduce picked by the order the rows were listed in (`newestOf`).
 - **Cover everything folded in.** The send carries the newest payload with
   every other collapsed row's clock as a covered clock, so each counter
   reaches peers exactly as if its row had been sent. A row whose clock is

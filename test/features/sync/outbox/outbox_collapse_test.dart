@@ -92,6 +92,28 @@ void main() {
   });
 
   group('newestOf / supersededBy', () {
+    test('picks the same row whatever order the rows are listed in, though '
+        '"newer by clock, else by enqueue order" goes round in a circle', () {
+      // B supersedes A by clock; C is concurrent with both and enqueued
+      // between them. Pairwise, B > A, C > B and A > C: a reduce picked C
+      // for one listing and B for another.
+      final a = _candidate(_link({'x': 1}), id: 3);
+      final b = _candidate(_link({'x': 2}), id: 1);
+      final c = _candidate(_link({'y': 1}), id: 2);
+
+      for (final order in [
+        [a, b, c],
+        [a, c, b],
+        [b, a, c],
+        [b, c, a],
+        [c, a, b],
+        [c, b, a],
+      ]) {
+        // Of the versions nothing supersedes (b and c), the later enqueued.
+        expect(newestOf(order), same(c), reason: '$order');
+      }
+    });
+
     test('a dominating clock wins over a later enqueue', () {
       final newer = _candidate(_link({'h': 3}), id: 1);
       final older = _candidate(_link({'h': 2}), id: 2);

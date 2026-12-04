@@ -104,7 +104,6 @@ abstract class ChangeItem with _$ChangeItem {
   factory ChangeItem.fromJson(Map<String, dynamic> json) =>
       _$ChangeItemFromJson(json);
 
-  static const _deepEquals = DeepCollectionEquality();
   static final RegExp _whitespaceRegExp = RegExp(r'\s+');
 
   static const _updateTimeEntryToolName = 'update_time_entry';
@@ -114,10 +113,19 @@ abstract class ChangeItem with _$ChangeItem {
   ///
   /// Useful when reconstructing fingerprints from persisted decision records
   /// that store `toolName` and `args` separately.
+  ///
+  /// The tool, then 64 bits of a SHA-256 over the args as sorted JSON: short
+  /// enough for the agent to quote back when it retracts a proposal, and
+  /// equal only for equal args. The collection hash it replaced summed each
+  /// entry's hash, so two proposals swapping values between keys
+  /// (`{title: A, body: B}` and `{title: B, body: A}`) shared one, and the
+  /// second was dropped as a duplicate or inherited the first's rejection.
   static String fingerprintFromParts(
     String toolName,
     Map<String, dynamic> args,
-  ) => '$toolName:${_deepEquals.hash(args)}';
+  ) =>
+      '$toolName:'
+      '${sha256.convert(utf8.encode(sortedJsonEncode(args))).toString().substring(0, 16)}';
 
   /// Structural fingerprint based on `toolName` and `args`.
   ///

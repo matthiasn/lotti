@@ -331,12 +331,6 @@ class SyncSequenceLogService {
     int counter,
   ) => _backfillQueries.getEntryByHostAndCounter(hostId, counter);
 
-  /// Find the nearest covering entry for a host with counter >= [counter].
-  Future<SyncSequenceLogItem?> getNearestCoveringEntry(
-    String hostId,
-    int counter,
-  ) => _backfillQueries.getNearestCoveringEntry(hostId, counter);
-
   /// Get backfill statistics grouped by host.
   Future<BackfillStats> getBackfillStats() =>
       _backfillQueries.getBackfillStats();
