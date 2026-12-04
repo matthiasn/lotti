@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// right-hand details pane*. The list pane on the left stays visible.
 ///
 /// Mobile, or a task page that was itself pushed ([isPushedPage]) — over the
-/// companion's chat, or the plaza, where the split pane is hidden beneath —
+/// companion's chat, where the split pane is hidden beneath —
 /// pushes a [MaterialPageRoute] onto the navigator, layering the linked task
 /// on the page the user is looking at.
 ///

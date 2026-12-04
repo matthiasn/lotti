@@ -521,14 +521,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.7"
-  data_assets:
-    dependency: transitive
-    description:
-      name: data_assets
-      sha256: "8bfdbf25ec8a0f4b5a3c993042c4ab9996ba354f0b03d40f4e360f3730d71cae"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.20.0"
   dbus:
     dependency: "direct main"
     description:
@@ -884,19 +876,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "11.0.0"
-  flutter_gpu:
-    dependency: "direct main"
-    description: flutter
-    source: sdk
-    version: "0.0.0"
-  flutter_gpu_shaders:
-    dependency: transitive
-    description:
-      name: flutter_gpu_shaders
-      sha256: "1e8c5438c24e79629f5688c7b5dfd2b7cf09b36b443a806bc8c083cd8c04644a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.5.2"
   flutter_image_compress:
     dependency: "direct main"
     description:
@@ -1134,14 +1113,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.0"
-  flutter_scene:
-    dependency: "direct main"
-    description:
-      name: flutter_scene
-      sha256: "12637c038aa46e10fcf4ff4b0d80f6b2f8ed98b25a74bbb6658bd646543b8609"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.24.6"
   flutter_secure_storage:
     dependency: "direct main"
     description:
@@ -2499,14 +2470,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.7"
-  scene:
-    dependency: transitive
-    description:
-      name: scene
-      sha256: "0a3758a7923701054886117b4a338928cc84ce71a638b4fe1a2fc52671052d27"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.4.2"
   scope:
     dependency: transitive
     description:
@@ -3472,14 +3435,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.4"
-  yaml_edit:
-    dependency: transitive
-    description:
-      name: yaml_edit
-      sha256: "07c9e63ba42519745182b88ca12264a7ba2484d8239958778dfe4d44fe760488"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.2.4"
   zxing2:
     dependency: "direct main"
     description:

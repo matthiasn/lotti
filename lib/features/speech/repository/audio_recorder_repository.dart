@@ -35,7 +35,7 @@ AudioRecorderRepository audioRecorderRepository(Ref ref) {
 /// - Permission management
 /// - Recording lifecycle (start, stop, pause, resume)
 /// - Audio file creation and directory management
-/// - Real-time amplitude monitoring for VU meter
+/// - Real-time amplitude monitoring for the level bars
 /// - Comprehensive error handling and logging
 ///
 /// All methods include error handling to ensure graceful degradation.
@@ -46,7 +46,7 @@ class AudioRecorderRepository {
   final AudioRecorder _audioRecorder;
   final DomainLogger _loggingService = getIt<DomainLogger>();
 
-  /// Stream of amplitude updates for VU meter visualization.
+  /// Stream of amplitude updates for the level bars.
   /// Emits amplitude values every 20ms while recording.
   Stream<Amplitude> get amplitudeStream => _audioRecorder.onAmplitudeChanged(
     const Duration(milliseconds: intervalMs),

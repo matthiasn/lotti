@@ -6,7 +6,7 @@
 - Iterate on a single file with `fvm flutter test test/path/foo_test.dart` (optionally `--plain-name '<test name>'`). Run targeted files, not the whole suite — the full run is slow.
 - **Never pass `--coverage` to an ad-hoc `flutter test <file>` run.** It rewrites the shared `coverage/lcov.info` with only that file's data, clobbering a full-suite report someone else may be relying on. Generate coverage only through the `make` targets (`make test` / `make coverage` / `make coverage_standard`), which manage `coverage/` as a unit. To check one source file's coverage from its own suite without touching that report, write the data elsewhere — `--coverage --coverage-path=<scratch>/lcov.info` — then `lcov --extract <scratch>/lcov.info '*<file>.dart'` and list it (`lcov --list`), or print the `DA:` lines with zero hits.
 - Prefer `tester.pump(duration)` over `tester.pumpAndSettle()` (10s default timeout → hangs if an animation never settles). Never pass `pumpAndSettle` a duration > 1s.
-- A mounted voice orb never settles: `VoiceButton` in its `listening` phase runs the voice shader's time loop and its own breath ticker for as long as the take is live, so every surface hosting one — Daily OS Capture and Refine, onboarding's first task — is pumped by hand (`for (…) await tester.pump(const Duration(milliseconds: 100))`) until the recording stops or is cancelled; `pumpAndSettle` returns only once the orb is gone. The shared recorder (`RecordingStage`, in the recording strip's tray and every `InlineRecorder`) has no orb and runs no ticker of its own: its level line repaints only when the recorder reports a sample, and neither does the recording strip, so a test hosting either settles — though a check-in sheet it sits in may still be mid-transition, the strip's layer cross-fades its content in and out over `RecordingStripLayer.motion` (pump past it before asserting the strip, tray or receipt is there, or gone), and a `GlassRecordButton` the strip just brought the user back to runs its arrival pulse for `GlassRecordButton.arrivalDuration`.
+- `VoiceButton` runs no perpetual ticker: in its `listening` phase it only tweens its core toward the live voice level, so a surface hosting one — Daily OS Capture and Refine, onboarding's first task — settles under `pumpAndSettle` once the level stops changing. The shared recorder (`RecordingStage`, in the recording strip's tray and every `InlineRecorder`) has no orb and runs no ticker of its own: its level line repaints only when the recorder reports a sample, and neither does the recording strip, so a test hosting either settles — though a check-in sheet it sits in may still be mid-transition, the strip's layer cross-fades its content in and out over `RecordingStripLayer.motion` (pump past it before asserting the strip, tray or receipt is there, or gone), and a `GlassRecordButton` the strip just brought the user back to runs its arrival pulse for `GlassRecordButton.arrivalDuration`.
 - The companion never settles either: `CompanionView` ticks for as long as she is mounted, so a test of any surface showing her (`CompanionSpeaker` on the AI summary card, behind `enable_companion`) pumps a fixed number of frames by hand. Test benches keep her flag off unless the test is about her.
 - Pumping a second tree with different `overrides` into the same `ProviderScope` position reuses the first scope: a family override such as `configFlagProvider` keeps answering from the first. To compare two flag states in one test, pump `const SizedBox.shrink()` in between, so the second tree gets a fresh scope.
 
@@ -29,15 +29,6 @@ The provenance tests sign with libsodium, which the `sodium` package's build
 hook compiles from bundled source on the first `flutter test` in a checkout —
 no system library needed, but a C toolchain and `make` are (Xcode command-line
 tools on a Mac). Later runs reuse the build.
-
-## Plaza skeleton tests
-
-`test/features/plaza/scene/test_utils.dart` reads the shipped penguin and meerkat node
-hierarchies, inverse bind matrices and morph deltas without allocating GPU buffers. Use this
-fixture for skeleton and IK checks; a native Flutter GPU run is still needed
-for skin deformation, eyelid coverage and appearance. Sample motion with explicit seconds,
-never wall-clock delays. The animation concept and its invariants live in
-[Project plaza](../knowledge/features/plaza.md#ambient-companions).
 
 ## Standalone Material UI
 
@@ -381,36 +372,6 @@ and `DragManager` handlers before tests run. Keep production drop wrappers in
 page tests and screenshot harnesses; do not replace them with test-only UI.
 
 For broader test conventions — centralized mocks/fallbacks (`test/mocks/mocks.dart`, `test/helpers/fallbacks.dart`), `setUpTestGetIt()` / `makeTestableWidget()`, the "every test must assert something meaningful" rule, and one-test-file-per-source-file — see the **Testing Guidelines** section of `AGENTS.md`.
-
-## Testing plaza code without a GPU
-
-`Scene()`, GPU-backed geometry (`ccwQuad`, `CuboidGeometry`, `MeshGeometry.fromArrays`)
-and `Sprite` (its `BillboardGeometry` wants the base shader bundle) throw under
-`flutter test`: there is no Impeller context, and flutter_scene's own suite
-`markTestSkipped`s without one. So `PlazaSurfaces`, `PlazaSprites` and any
-`FacadeLodManager` path that promotes a tier cannot be constructed headless.
-What can: `Node` (transforms included), `WidgetTextureController`, and the
-GPU-free scheduling in `lib/features/plaza/scene/surface_captures.dart`.
-`WidgetTextureController` is a plain subclassable class, so a test fake that
-overrides `requestCapture`, `captureCount` and `lastCaptureDuration` observes
-every request the scheduler makes and lands a capture on demand
-(`test/features/plaza/scene/surface_captures_test.dart`). The LOD manager's `surfaceBuilder` seam accepts a `WidgetComponent.bindOnly`
-with a fake capture controller, so activation, promotions, demotions and
-cover invalidation can be tested without geometry. Capture controller fakes
-are shared in `test/features/plaza/scene/test_utils.dart`.
-`plaza_static_meshes_test.dart` injects CPU mesh readers/uploaders to verify
-transforms, HDR tints, UVs, grouping, picking flags and failed-upload behavior
-without allocating GPU buffers. Native harness captures remain necessary for
-rendering and texture-order checks. Capture invalidation tests must simulate
-an old recorded layer landing before the newly painted content: a capture
-counter increment alone does not prove that a decoded cover reached the GPU.
-
-An empty `UnskinnedGeometry` with explicit local bounds also needs no GPU
-upload: `plaza_boxes_test.dart` uses it to verify shared geometry and material
-identity and the placement of scaled meshes under unscaled anchors.
-`plaza_architecture_test.dart` supplies the same GPU-free boxes to check
-architectural relief, sign clearance, bounded detail and the simplified skyline
-recipe. Native captures still verify window-skin depth and light falloff.
 
 ## Hover-divider tests: `test_utils/hover_divider_harness.dart`
 
@@ -953,8 +914,7 @@ and durations measured from each test's start to completion. The timing tool is
 durations. The runner logs target-preparation time; the first standard shard
 also enables Dart and Flutter verbose timings to distinguish build hooks,
 compilation, execution, and coverage collection from suite-loading time.
-Native hook outputs and `flutter_scene`'s generated package assets are cached
-together, keyed by runner OS/architecture, `.fvmrc`, and both pubspec manifests.
+Native hook outputs are cached, keyed by runner OS/architecture, `.fvmrc`, and both pubspec manifests.
 The hooks still validate dependencies and build inputs before reusing outputs.
 
 The weekly run shuffles test order using its recorded workflow run number as the
@@ -1469,15 +1429,15 @@ shared `test/features/daily_os_next/screenshot_harness.dart` helper:
 
 - Runtime fragment programs must be awaited inside the active `testWidgets`
   render context before rasterization. Capturing the first `FutureBuilder`
-  frame records the CPU fallback instead of the production voice-orb or
-  thinking-line imagery.
+  frame records the CPU fallback instead of the production thinking-line
+  imagery.
 - `AiStateShaderProgramCache` scopes memoized programs to the active
   `testWidgets` zone. A `FragmentProgram` belongs to one `flutter_tester`
   render context; sharing one across test cases can hang
   `RenderRepaintBoundary.toImage`.
 
 `captureScreenshot` rejects any tree that still contains an
-`AiVoiceInputFallbackPainter` or `AiThinkingLineFallbackPainter`. Manual media
+`AiThinkingLineFallbackPainter`. Manual media
 must show the same bundled runtime effects as the app, not simplified test
 stand-ins.
 

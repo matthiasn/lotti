@@ -145,8 +145,7 @@ and `ChecklistItemController` state is refreshed by an update notification
 some time after its row changes, so it only decides *what* to change: an item
 check, rename or archive is a change of those fields applied to the stored
 item (`ChecklistRepository.updateChecklistItem`), so it never writes an old
-back-link or title back. The agent's item tools and the Plaza check-off write
-the same way. `ChecklistsWidget` keeps the order of a drag only until the
+back-link or title back. The agent's item tools write the same way. `ChecklistsWidget` keeps the order of a drag only until the
 task's own list changes, so a checklist that arrives later is shown.
 
 **An operation that writes several rows records its intent first.** Creating
@@ -209,7 +208,7 @@ agree (`specs/tla/ChecklistReplication.tla`,
   `readShownChecklistItems` in
   `lib/database/shown_checklist_items.dart`). Every reader
   goes through it: the checklist screen, completion counts,
-  `getChecklistItemsForTask`, the Plaza, the AI and agent contexts, the graph.
+  `getChecklistItemsForTask`, the AI and agent contexts, the graph.
   An item names one checklist, so it is shown and counted once. A move writes
   the back-link naming the target alone.
 - **A resolved membership list keeps what either side listed**

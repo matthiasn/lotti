@@ -68,8 +68,6 @@ project agent is attached — a summary and health read that the agent maintains
 - **Makes room to focus on one project.** On desktop, the project list can be
   hidden after a project is selected and restored without losing its filters,
   search or scroll position. The embedded detail has no misleading Back action.
-  Explore project sits in the title's top-right corner beside the project menu,
-  and shows its map glyph alone when the pane is narrow or the text is large.
 - **Reads verdict first.** The AI card's header carries the health verdict
   and how long ago the agent reported; the summary is the headline, a blocked
   task is a chip with the task list's own blocked glyph that names it and

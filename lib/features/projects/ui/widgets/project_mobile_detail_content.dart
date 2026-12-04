@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/task.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
@@ -54,7 +52,6 @@ class ProjectMobileDetailContent extends StatefulWidget {
     this.onArchive,
     this.onDelete,
     this.onAddTask,
-    this.onOpenPlaza,
     this.onRefreshReport,
     this.onAssignAgent,
     this.agentIdentity,
@@ -68,18 +65,6 @@ class ProjectMobileDetailContent extends StatefulWidget {
     super.key,
   });
 
-  /// Below this header width the title row's Explore project action drops
-  /// its label and shows the map glyph alone.
-  ///
-  /// A 430 pt phone leaves the header about 400 pt; the narrowest desktop
-  /// detail pane the showcases use leaves it 516 pt, which fits the label
-  /// beside a title.
-  static const double compactHeaderWidth = 460;
-
-  /// From this text scale the Explore project action drops its label at any
-  /// width — the same threshold the task panel header uses.
-  static const double largeTextScale = 1.2;
-
   final ProjectRecord record;
   final DateTime currentTime;
   final VoidCallback? onBack;
@@ -90,7 +75,6 @@ class ProjectMobileDetailContent extends StatefulWidget {
   final VoidCallback? onArchive;
   final FutureOr<void> Function()? onDelete;
   final Future<void> Function()? onAddTask;
-  final VoidCallback? onOpenPlaza;
   final VoidCallback? onRefreshReport;
   final Future<void> Function()? onAssignAgent;
   final AgentIdentityEntity? agentIdentity;
@@ -293,7 +277,6 @@ class _ProjectMobileDetailContentState
                                 onCategoryTap: widget.onCategoryTap,
                                 onTargetDateTap: widget.onTargetDateTap,
                                 onStatusTap: widget.onStatusTap,
-                                onOpenPlaza: widget.onOpenPlaza,
                                 isInteractive: !isMutating,
                                 trailing: splitController == null
                                     ? null
@@ -416,7 +399,6 @@ class _ProjectMobileHeader extends StatelessWidget {
     this.onCategoryTap,
     this.onTargetDateTap,
     this.onStatusTap,
-    this.onOpenPlaza,
     this.isInteractive = true,
     this.trailing,
   });
@@ -426,41 +408,8 @@ class _ProjectMobileHeader extends StatelessWidget {
   final VoidCallback? onTargetDateTap;
   final VoidCallback? onStatusTap;
 
-  /// Opens the plaza on this project. Rendered in the title row's action
-  /// rail; omitted entirely when the host has nowhere to send the user.
-  final VoidCallback? onOpenPlaza;
   final bool isInteractive;
   final Widget? trailing;
-
-  /// The title row's trailing rail: Explore project, then whatever the host
-  /// passed as [trailing] (the overflow menu). [compact] drops the explore
-  /// label so a narrow pane or large text keeps the title readable.
-  List<Widget> _actions(BuildContext context, {required bool compact}) {
-    final tokens = context.designTokens;
-    final label = context.messages.plazaExploreProject;
-    final onExplore = isInteractive ? onOpenPlaza : null;
-    return [
-      if (onOpenPlaza != null)
-        if (compact)
-          DesignSystemIconAction(
-            icon: LottiIcons.map,
-            tooltip: label,
-            onPressed: onExplore,
-          )
-        else
-          DesignSystemButton(
-            label: label,
-            variant: DesignSystemButtonVariant.outlined,
-            size: DesignSystemButtonSize.dense,
-            tapTargetSize: MaterialTapTargetSize.padded,
-            leadingIcon: LottiIcons.map,
-            onPressed: onExplore,
-          ),
-      if (onOpenPlaza != null && trailing != null)
-        SizedBox(width: tokens.spacing.step2),
-      ?trailing,
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -469,6 +418,13 @@ class _ProjectMobileHeader extends StatelessWidget {
     final titleStyle = tokens.typography.styles.heading.heading2.copyWith(
       color: ShowcasePalette.highText(context),
       height: 1.15,
+    );
+    final title = Semantics(
+      header: true,
+      child: Text(
+        record.project.data.title,
+        style: titleStyle,
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,35 +444,17 @@ class _ProjectMobileHeader extends StatelessWidget {
           ),
           SizedBox(height: tokens.spacing.step2),
         ],
-        // Title and the action rail share one row, so Explore project sits in
-        // the top-right corner beside the overflow menu instead of taking a
-        // band of its own under the heading.
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final actions = _actions(
-              context,
-              compact:
-                  constraints.maxWidth <
-                      ProjectMobileDetailContent.compactHeaderWidth ||
-                  MediaQuery.textScalerOf(context).scale(1) >=
-                      ProjectMobileDetailContent.largeTextScale,
-            );
-            final title = Semantics(
-              header: true,
-              child: Text(
-                record.project.data.title,
-                style: titleStyle,
-              ),
-            );
-            if (actions.isEmpty) return title;
-            return ProjectHeaderTitleRow(
-              gap: tokens.spacing.step3,
-              lift: tokens.spacing.step2,
-              title: title,
-              actions: Row(mainAxisSize: MainAxisSize.min, children: actions),
-            );
-          },
-        ),
+        // The title and the overflow menu share one row, so the menu sits in
+        // the top-right corner instead of taking a band of its own.
+        if (trailing case final menu?)
+          ProjectHeaderTitleRow(
+            gap: tokens.spacing.step3,
+            lift: tokens.spacing.step2,
+            title: title,
+            actions: menu,
+          )
+        else
+          title,
         SizedBox(height: tokens.spacing.step2),
         Wrap(
           spacing: tokens.spacing.step2,

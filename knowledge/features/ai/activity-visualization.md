@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: AI activity visualization
-description: The two runtime-effect shaders behind voice capture and thinking indicators, and the presence lifecycle that keeps them from flickering.
+description: The runtime-effect shader behind thinking indicators, and the presence lifecycle that keeps it from flickering.
 resource: ../../../lib/features/ai/ui/animation/ai_state_shader_animation.dart
 tags: [ai, shaders, animation, ui]
 status: stable
@@ -16,62 +16,31 @@ sources:
     resource: ../../../shaders
     title: Fragment shader assets
     last_modified: 2026-10-11
-  - id: palette
-    resource: ../../../lib/features/ai/ui/animation/ai_voice_orb_palette.dart
-    title: AiVoiceOrbPalette — the voice orb's colours
-    last_modified: 2026-10-11
   - id: presence
     resource: ../../../lib/features/ai/ui/animation/ai_running_animation.dart
     title: AiRunningDecoderBars, AiThinkingShaderPresence and AiRunningHold
     last_modified: 2026-11-29
 ---
 
-# Two shaders, registered in pubspec
+# One shader, registered in pubspec
 
 | Asset | Renders |
 |-------|---------|
-| `shaders/ai_voice_input.frag` | The transparent tension-loop voice orb |
 | `shaders/ai_thinking_line.frag` | Five horizontal thinking routes — quiet thread, packet scan, circuit trace, probability band, decoder bars — sized for action-bar use |
 
-`ai_state_shader_animation.dart` is the barrel: it holds the assets, the program
-cache and the shared `aiSetShaderColor` uniform helper, and re-exports the voice
-and thinking widget/painter families from their standalone libraries.
-`AiVoiceOrbPalette` lives in `ai_voice_orb_palette.dart`, which hosts import
-directly; the barrel does not re-export it.
+`ai_state_shader_animation.dart` is the barrel: it holds the asset, the program
+cache and the shared `aiSetShaderColor` uniform helper, and re-exports the
+thinking widget/painter family from its standalone library. `AiThinkingLineShader`
+creates one `FragmentShader` per loaded program and reuses it while the animation
+time and the presence envelope change, rather than allocating a native shader
+every frame. When the program cannot load, `AiThinkingLineFallbackPainter` draws
+a CPU approximation.
 
-## The voice shader
-
-It contains **only** the production program — unused experimental variants are
-not compiled into the runtime effect. `AiVoiceInputShader` creates one
-`FragmentShader` per loaded program and reuses it while animation time and live
-dBFS uniforms change, rather than allocating a native shader every frame.
-
-The widget accepts a dBFS value (`-80..0` by default), matching
-`record.Amplitude.current` and `measurePcm16Amplitude(...).dbfs`.
-
-When the OS reduce-motion setting is on, the time ticker holds still on one
-static frame that is still tinted by the live dBFS. When the program cannot load,
-`AiVoiceInputFallbackPainter` draws a CPU approximation.
-
-**Five shared quadrature harmonic pairs and four bounded pressure lobes drive
-every contour.** Each ribbon gets a different phase by mixing those bases rather
-than evaluating a new trigonometric pressure field, and **the render path
-contains no `exp` or `pow`.** It composites two hero ribbons, secondary contours,
-hairlines and reusable halos into a transparent premultiplied result.
-
-The voice orb takes its colours as an `AiVoiceOrbPalette` of body, glint and
-halo. `AiVoiceOrbPalette.fromTokens` derives them from the design tokens it is
-handed, never from the ambient theme, and reads the surface's brightness from
-`background.level01`. On a dark surface the body is the interactive teal, the
-glint the high-emphasis text colour — so the pressure-lit ribbons bloom white —
-and the halo the body deepened to 72 %. On a light surface the glint is the
-accent's hue at 0.60 lightness, a lit teal rather than dark ink, the halo sits
-midway between body and glint, and the `onLightSurface` flag narrows and softens
-the shader's halos and glints. The Daily OS `VoiceButton` — the orb that is
-itself the microphone button, on Capture, Refine and onboarding's first task
-— passes its own teal accent. The recorder no longer draws an orb: its level
-line is the one picture of a voice (see
-[Recording UI](../speech/recording-ui.md)).
+No voice shader exists. The Daily OS `VoiceButton` — the microphone button on
+Capture, Refine and onboarding's first task — is a plain disc: while listening
+it shows a teal stop mark inside a ring frame, and its core swells with the live
+dBFS level. The recorder draws no orb either: its level line is the one picture
+of a voice (see [Recording UI](../speech/recording-ui.md)).
 
 # Two adapters
 
@@ -172,20 +141,6 @@ failure.
 # Widgetbook
 
 `lib/features/ai/widgetbook/ai_shader_animations_widgetbook.dart` is the tuning
-surface, with knobs for speed, intensity, geometry, colours, randomness and dBFS.
-The thinking matrix renders every route at once for side-by-side comparison. The
-voice preview builds an `AiVoiceOrbPalette` from the colour knobs and treats a
-light background knob as a light surface.
-
-The voice playground has a Widgetbook-only recorder control that starts a metered
-mic session and polls `AudioRecorder.getAmplitude()` every 20 ms. The shader
-input runs through a dBFS envelope with **instant attack and slower release**, so
-voice onsets stay responsive while short dips do not collapse the rings abruptly.
-
-The default metered path writes only to a temporary file and deletes it when
-recording stops. A PCM stream mode remains available as a diagnostic and fallback
-dBFS source, with input-device selection and raw peak/RMS diagnostics to catch
-silent default devices. The readout uses tabular numeric features so dBFS and
-counter changes do not move the surrounding UI, and voice processing defaults off,
-as the production recorder has it on iOS (see the
-[speech overview](../speech/overview.md#recording)).
+surface for the thinking shader, with knobs for speed, amplitude, randomness,
+line count, pulse and colours. The thinking matrix renders every route at once
+for side-by-side comparison.

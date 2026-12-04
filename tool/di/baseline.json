@@ -155,8 +155,6 @@
     "lib/features/onboarding/ui/onboarding_settings_panel.dart": {"lookups": 1, "isRegistered": 1},
     "lib/features/onboarding/ui/onboarding_welcome_modal.dart": {"lookups": 1, "isRegistered": 1},
     "lib/features/onboarding/ui/widgets/onboarding_first_task_step.dart": {"lookups": 1, "isRegistered": 1},
-    "lib/features/plaza/state/plaza_sky_mode_controller.dart": {"isRegistered": 2},
-    "lib/features/plaza/state/project_plaza_provider.dart": {"lookups": 1},
     "lib/features/profiles/service/profile_switcher.dart": {"lookups": 5, "isRegistered": 4},
     "lib/features/projects/state/project_detail_record_provider.dart": {"lookups": 1},
     "lib/features/projects/state/project_task_list_options_controller.dart": {"isRegistered": 2},

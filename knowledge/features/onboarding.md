@@ -209,7 +209,7 @@ her is that step's headline.
   the view stays free of providers and the step builds her for the frame. At
   the prompt the tray holds where the task will land, then the starter
   suggestions, and the main button opens the mic; back returns to the areas,
-  which reuse what they created. The recorder — the voice orb over its
+  which reuse what they created. The recorder — the voice button over its
   level bars — stands in the tray only once the mic is open; "Done", with a check, then ends the recording, and the link
   is "Start over", which drops the take and opens the prompt again —
   "Rather type?" is not offered while the mic is open. The landed task is a
