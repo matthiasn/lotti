@@ -126,9 +126,9 @@ class AiResponseCard extends StatelessWidget {
       // length of their text.
       width: double.infinity,
       decoration: BoxDecoration(
-        // Half-strength tint: keeps the AI color identity while letting the
-        // entry card's surface blend through, so the nested card stays
-        // clearly subordinate to its parent.
+        // Half-strength fill: lets the entry card's surface blend through, so
+        // the nested card stays clearly subordinate to its parent; the violet
+        // hairline is what marks it as AI.
         color: ai.background.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(tokens.radii.l),
         border: Border.all(color: ai.borderSoft),

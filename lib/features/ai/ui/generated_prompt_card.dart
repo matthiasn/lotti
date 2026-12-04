@@ -324,8 +324,7 @@ class _GeneratedPromptCardState extends State<GeneratedPromptCard>
                 ),
                 SizedBox(height: tokens.spacing.step2),
                 // The full prompt sits on the raised AI surface: a quiet
-                // inset that separates the copyable text from the summary
-                // without leaving the AI color family.
+                // inset that separates the copyable text from the summary.
                 Container(
                   padding: EdgeInsets.all(tokens.spacing.step3),
                   decoration: BoxDecoration(

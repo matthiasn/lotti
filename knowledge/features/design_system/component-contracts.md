@@ -64,6 +64,14 @@ sources:
     resource: ../../../lib/features/design_system/components/chat_input/design_system_voice_waveform.dart
     title: DesignSystemVoiceWaveform — the app's one voice waveform
     last_modified: 2026-11-23
+  - id: section-card
+    resource: ../../../lib/features/design_system/components/cards/design_system_section_card.dart
+    title: DesignSystemSectionCard — the neutral card surface and its status edge
+    last_modified: 2026-12-04
+  - id: page-header-band
+    resource: ../../../lib/features/design_system/components/headers/ds_page_header_band.dart
+    title: DsPageHeaderBand — a list page's header above its scroll view
+    last_modified: 2026-12-04
   - id: measurement-capture
     resource: ../../../lib/features/dashboards/ui/create_measurement/create_measurement_dialog.dart
     title: Measurement capture sheet — the hero value field and the box that focuses it
@@ -268,6 +276,24 @@ routine throughput — and moving it onto the section card would flatten that
 three-tone scale to one neutral. It stays a token-styled `Container`, taking
 `radii.m` and `decorative.level02` by hand. Reach for the section card when the
 grouping is structural; keep a container when the fill is information.
+
+**A section card that carries a state says it on its leading edge**, not in
+its fill: `accentColor` draws a rail `spacing.step2` wide down the card's
+leading side (the right one in a right-to-left layout), clipped to the
+rounded corners, over the padding rather than beside it — a marked card lays
+its content out exactly as an unmarked one, so a stack of cards with and
+without a state keeps one text rail. The rail ignores pointers, so a tappable
+card is tappable on it. The Goals list's Today cards are the adopter: each
+goal's card takes `unifiedGoalStatusColor`, and a goal with no status takes
+none.
+
+**A list page's header is a `DsPageHeaderBand` above the scroll view**, not
+the first thing in it: the title and its controls inside the page's `step5`
+gutter and its content column (`maxContentWidth`, centred), then a
+`DesignSystemDivider` across the whole pane. The header stays put while the
+list moves and the hairline is the edge the list passes under — the seat the
+Tasks tab's title row ends in. The band has no fill: it sits on the page, and
+nothing scrolls behind it. `UnifiedGoalsPage` is the adopter.
 
 **A section card's title sits `step4` under its top edge**, whatever sits
 beside it. A title row with no controls is the title under `step4` of

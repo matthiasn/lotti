@@ -14,6 +14,10 @@ import 'package:material_ui/material_ui.dart';
 /// the day's completion as a fraction plus a progress bar (numeric *and*
 /// visual, so it reads for low-vision users), and the longest active streak.
 ///
+/// It is titled like the cards it shares a page with (Consistency,
+/// Completion rate), and the streak sits on the title's line at the card's
+/// far edge, so the card is a title, the day's number and its bar.
+///
 /// The streak counts were computed by [HabitsController] but never rendered
 /// before this card; surfacing "don't break the chain" makes the habit loop's
 /// reward visible, which is the whole point of a habits surface.
@@ -153,12 +157,12 @@ class _HabitsSummaryCardState extends ConsumerState<HabitsSummaryCard>
           children: [
             // A full-width Wrap, not a Row: on narrow cards, longer locales
             // or large text scales the streak pill drops under the fraction
-            // instead of squeezing it into an overflow.
+            // instead of squeezing it into an overflow. While it fits, it
+            // stands at the top of the far edge, level with the title.
             SizedBox(
               width: double.infinity,
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: tokens.spacing.step4,
                 runSpacing: tokens.spacing.step2,
                 children: [
@@ -167,7 +171,8 @@ class _HabitsSummaryCardState extends ConsumerState<HabitsSummaryCard>
                     children: [
                       Text(
                         messages.habitsDoneTodayLabel,
-                        style: calmEyebrowStyle(tokens),
+                        style: tokens.typography.styles.subtitle.subtitle1
+                            .copyWith(color: tokens.colors.text.highEmphasis),
                       ),
                       SizedBox(height: tokens.spacing.step2),
                       _DoneFraction(done: done, total: total),
@@ -253,6 +258,10 @@ class _DoneFraction extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              // As wide as the numerals: a row that took the whole card
+              // left the streak no room beside the fraction, so it always
+              // dropped under it.
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [

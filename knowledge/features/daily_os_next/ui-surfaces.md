@@ -197,7 +197,7 @@ five children — back, masthead, toggle, actions, week strip:
 Two nudges can sit in the slot under the header; both render nothing when
 there is nothing to say. `KnowledgeNudge` — proposed learnings awaiting
 confirmation — is a caption line with the `aiCard.accent` sparkle and no
-surface of its own, so the page has one violet surface, not two. The setup
+surface of its own, so the page has one agent surface, not two. The setup
 nudge (no inference route, or no name to address the user by) is a plain row
 in `alert.warning` ink with the action that fixes it. The header's
 `DayAgentStatusChip` renders nothing while the agent is idle and spells out
@@ -715,8 +715,9 @@ the plan and shows a countdown Undo toast.
 
 `DayBriefingStrip`
 ([day_briefing_strip.dart](../../../lib/features/daily_os_next/ui/widgets/day_briefing_strip.dart))
-sits under the header on all three tabs and is the page's one violet
-(`aiCard`) surface, inset as the rows below it are.
+sits under the header on all three tabs and is the page's one agent
+(`aiCard`) surface — the neutral card fill inside the violet hairline — inset
+as the rows below it are.
 
 - **One sentence, shared with her voice.** `composeDayHeadline` — the block
   count and what is next, named by its task's live title as its agenda row
@@ -759,8 +760,9 @@ segment and its block fills, never on text; the done check in the time's
 neutral ink, so green never reads as a category; `alert.error`/`alert.warning`
 for over-capacity, overdue, a stalled step, a network wait's glyph and the
 setup nudge;
-everything else is `text.*` emphasis and `decorative.*` hairlines. Light mode
-keeps the violet `aiCard` surface. `day_page_palette_test.dart` renders every
+everything else is `text.*` emphasis and `decorative.*` hairlines. The strip's
+fill is neutral in both themes; its violet is the hairline.
+`day_page_palette_test.dart` renders every
 tab in both themes and fails on any colour painted outside that table —
 including category hues on text — so a stray link blue cannot creep back.
 

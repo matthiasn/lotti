@@ -207,7 +207,7 @@ sources:
   - id: ai-card-chrome
     resource: ../../lib/features/agents/ui/widgets/ai_card_chrome.dart
     title: aiCardDecoration — the chrome every agent report card shares
-    last_modified: 2026-09-05
+    last_modified: 2026-12-04
   - id: transcript-wait
     resource: ../../lib/features/relationships/service/check_in_transcription_service.dart
     title: CheckInTranscriptionService — waiting for a spoken check-in's transcript
@@ -1620,7 +1620,7 @@ rather than from any relationship-specific code:
   in the same place, with the same behaviour as on a task. `TldrBody` takes a
   `disclosureKey` so a failing expectation still names the surface it fired
   on; everything else is shared verbatim.
-* Retuning the wash, border or radius happens once in `ai_card_chrome.dart`
+* Retuning the fill, border or radius happens once in `ai_card_chrome.dart`
   and lands on all three surfaces together.
 
 The footer is the task card's one line on every enrolled face:

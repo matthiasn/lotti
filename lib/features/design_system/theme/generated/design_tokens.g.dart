@@ -66,7 +66,7 @@ const DsTokens dsTokensLight = DsTokens(
       level03: Color(0x61000000),
     ),
     aiCard: DsColorsAiCard(
-      background: Color(0xFFECE9FB),
+      background: Color(0xFFF1F4F3),
       backgroundRaised: Color(0xFFFFFFFF),
       row: Color(0xB3FFFFFF),
       border: Color(0x385A4BD1),
@@ -485,10 +485,10 @@ const DsTokens dsTokensDark = DsTokens(
       level03: Color(0x61FFFFFF),
     ),
     aiCard: DsColorsAiCard(
-      background: Color(0xFF15132A),
-      backgroundRaised: Color(0xFF1D1A36),
-      row: Color(0xB815132A),
-      border: Color(0x24A99BFF),
+      background: Color(0xFF222222),
+      backgroundRaised: Color(0xFF181818),
+      row: Color(0xB8181818),
+      border: Color(0x52A99BFF),
       borderSoft: Color(0x1AA99BFF),
       accent: Color(0xFFA99BFF),
       accentSoft: Color(0x29A99BFF),

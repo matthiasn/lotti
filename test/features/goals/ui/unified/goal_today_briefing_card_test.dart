@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_briefing_card.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
@@ -142,6 +143,104 @@ void main() {
       find.byWidgetPredicate((w) => w is Tooltip && w.message == longRead),
       findsOneWidget,
     );
+  });
+
+  testWidgets("each goal's card wears its status as a coloured leading edge, "
+      'a card apart from the next', (tester) async {
+    await withClock(
+      fixedClock,
+      () => tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          SingleChildScrollView(
+            child: GoalTodayBriefingCard(
+              identities: [
+                identity('walk'),
+                identity('sleep'),
+                identity('read'),
+              ],
+            ),
+          ),
+          overrides: overrides(
+            statuses: {
+              'walk': GoalTrackStatus.onTrack,
+              'sleep': GoalTrackStatus.offTrack,
+              'read': GoalTrackStatus.insufficientData,
+            },
+            reports: {
+              'walk': report('Two walks this week.', ['Walk after lunch.']),
+              'sleep': report('Three late nights.', ['Lights out by 23:00.']),
+              'read': report('One chapter so far.', ['Read tonight.']),
+            },
+          ),
+        ),
+      ),
+    );
+    await withClock(fixedClock, tester.pumpAndSettle);
+
+    final tokens = tester
+        .element(find.byType(GoalTodayBriefingCard))
+        .designTokens;
+    Finder cardFinder(String agentId) => find.ancestor(
+      of: find.byKey(ValueKey('goal-today-briefing-$agentId')),
+      matching: find.byType(DesignSystemSectionCard),
+    );
+    Color? edgeOf(String agentId) =>
+        tester.widget<DesignSystemSectionCard>(cardFinder(agentId)).accentColor;
+
+    // Behind in the warning hue, on track in the success hue — the hues the
+    // goal's face wears everywhere else.
+    expect(edgeOf('sleep'), tokens.colors.alert.warning.defaultColor);
+    expect(edgeOf('walk'), tokens.colors.alert.success.defaultColor);
+    // A briefed goal with no register shows no status, so no edge either.
+    expect(edgeOf('read'), isNull);
+    expect(
+      find.byKey(DesignSystemSectionCard.accentEdgeKey),
+      findsNWidgets(2),
+    );
+
+    // The goal behind leads; the next card stands a card-item gap under it.
+    final first = tester.getRect(cardFinder('sleep'));
+    final nextTop = [
+      tester.getRect(cardFinder('walk')).top,
+      tester.getRect(cardFinder('read')).top,
+    ].reduce((a, b) => a < b ? a : b);
+    expect(nextTop - first.bottom, tokens.spacing.cardItemSpacing);
+  });
+
+  testWidgets('the next step is the heavier half of its line', (tester) async {
+    await withClock(
+      fixedClock,
+      () => tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          SingleChildScrollView(
+            child: GoalTodayBriefingCard(identities: [identity('walk')]),
+          ),
+          overrides: overrides(
+            statuses: {'walk': GoalTrackStatus.onTrack},
+            reports: {
+              'walk': report('Two walks this week.', ['Walk after lunch.']),
+            },
+          ),
+        ),
+      ),
+    );
+    await withClock(fixedClock, tester.pumpAndSettle);
+
+    final lineFinder = find.text('Next: Walk after lunch.');
+    final line = tester.widget<Text>(lineFinder);
+    final tokens = tester.element(lineFinder).designTokens;
+    final spans = (line.textSpan! as TextSpan).children!.cast<TextSpan>();
+    // "Next: " in the line's regular weight, the step semibold after it.
+    expect(
+      [for (final span in spans) (span.text, span.style?.fontWeight)],
+      [
+        ('Next: ', null),
+        ('Walk after lunch.', tokens.typography.weight.semiBold),
+        ('', null),
+      ],
+    );
+    expect(line.style!.color, tokens.colors.interactive.enabled);
+    expect(line.maxLines, 3);
   });
 
   testWidgets('with no goal briefed yet, the card takes no room at all', (

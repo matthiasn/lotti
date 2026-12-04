@@ -15,12 +15,20 @@ import 'package:material_ui/material_ui.dart';
 /// Lives in the design-system layer rather than in a feature so detail pages
 /// can share one section surface without depending on another feature's
 /// palette.
+///
+/// [accentColor] stands a status edge along the card's leading side: a
+/// `spacing.step2` rail the full height of the card, clipped by its rounded
+/// corners. It says which state a card among its siblings is in before any
+/// of its words are read, and leaves the fill alone — the card stays the one
+/// neutral surface. The edge is decoration: the state it colours must also be
+/// said in the card's content.
 class DesignSystemSectionCard extends StatelessWidget {
   const DesignSystemSectionCard({
     required this.child,
     this.onTap,
     this.padding,
     this.margin,
+    this.accentColor,
     super.key,
   });
 
@@ -28,6 +36,12 @@ class DesignSystemSectionCard extends StatelessWidget {
   final VoidCallback? onTap;
   final EdgeInsets? padding;
   final EdgeInsets? margin;
+
+  /// The colour of the leading status edge; null draws none.
+  final Color? accentColor;
+
+  /// The leading status edge, for tests.
+  static const Key accentEdgeKey = ValueKey('ds-section-card-accent-edge');
 
   /// The card's surface, radius and hairline as one decoration, for a
   /// section that has to be a sliver (a lazily built list inside a card)
@@ -60,6 +74,15 @@ class DesignSystemSectionCard extends StatelessWidget {
     final tokens = context.designTokens;
     final radius = BorderRadius.circular(tokens.radii.l);
     final effectivePadding = padding ?? EdgeInsets.all(tokens.spacing.step5);
+    final accentColor = this.accentColor;
+
+    final content = onTap == null
+        ? Padding(padding: effectivePadding, child: child)
+        : InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: Padding(padding: effectivePadding, child: child),
+          );
 
     final decorated = DecoratedBox(
       decoration: decoration(tokens),
@@ -67,12 +90,27 @@ class DesignSystemSectionCard extends StatelessWidget {
         type: MaterialType.transparency,
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
-        child: onTap == null
-            ? Padding(padding: effectivePadding, child: child)
-            : InkWell(
-                onTap: onTap,
-                borderRadius: radius,
-                child: Padding(padding: effectivePadding, child: child),
+        // The edge lies over the content's padding gutter, so a marked card
+        // keeps the content rail of its unmarked siblings, and over the
+        // hairline on that side, which it replaces.
+        child: accentColor == null
+            ? content
+            : Stack(
+                // The content is laid out exactly as it is without an edge.
+                fit: StackFit.passthrough,
+                children: [
+                  content,
+                  PositionedDirectional(
+                    key: accentEdgeKey,
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: tokens.spacing.step2,
+                    child: IgnorePointer(
+                      child: ColoredBox(color: accentColor),
+                    ),
+                  ),
+                ],
               ),
       ),
     );

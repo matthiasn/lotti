@@ -15,7 +15,7 @@ sources:
   - id: tokens-json
     resource: ../../../assets/design_system/tokens.json
     title: Exported token source
-    last_modified: 2026-07-26
+    last_modified: 2026-12-04
   - id: theme
     resource: ../../../lib/features/design_system/theme
     title: Generated tokens, theme, access API
@@ -264,6 +264,19 @@ cards, its sparkle, its tile on a timeline. Its `accent`, `accentSoft`,
 - The violet is saturated where the persona-avatar ramp
   (`PersonaAccentHues`) is muted, so a person with a violet face is never
   read as the agent.
+
+**The violet is ink and edge, never fill.** `aiCard.background` is the value
+of `background.level02`, and `aiCard.backgroundRaised` and `aiCard.row` are
+`background.level01` (the row at its own alpha) — an agent's card stands on
+the surface every other card wears and is told apart by its `aiCard.border`
+hairline and its sparkle. The fills used to be a violet ramp of their own
+(`#15132A` dark, `#ECE9FB` light) under a wash of the accent, which made the
+agent's panel the loudest block on every page that had one (product owner,
+2026-12-04). The tokens stay separate names so a surface still says "this is
+the agent's" in code; the dark `border` is 32 % of the accent, up from 14 %,
+because on a neutral card the hairline is all that carries the hue.
+`ai_card_chrome_test.dart` pins the three fills to the neutral levels in both
+themes.
 
 # The alert ramp: `default` fills, `ink` writes
 

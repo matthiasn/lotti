@@ -20,8 +20,8 @@ import 'package:material_ui/material_ui.dart';
 /// The event agent's living recap, on the same card the task and project
 /// agents use.
 ///
-/// [AgentSummaryCardSurface] gives it the shared AI surface — the accent wash,
-/// hairline and radius, and no shadow — and the reading order is the task
+/// [AgentSummaryCardSurface] gives it the shared AI surface — the neutral fill,
+/// violet hairline and radius, and no shadow — and the reading order is the task
 /// card's: the identity header (the agent's name opens its internals), the
 /// recap's TLDR with *Read more* for the full recap, then the freshness strip
 /// with *Update now*, which re-wakes the agent, then the agent's proposals in

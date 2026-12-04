@@ -215,7 +215,7 @@ sources:
   - id: unified-goals-page
     resource: ../../lib/features/goals/ui/pages/unified_goals_page.dart
     title: UnifiedGoalsPage — flag-gated Goals + Habits merge (phase 1)
-    last_modified: 2026-09-07
+    last_modified: 2026-12-04
   - id: health-refresh
     resource: ../../lib/features/goals/service/goal_health_refresh_service.dart
     title: GoalHealthRefreshService — pulling health signals forward on entry
@@ -1788,8 +1788,10 @@ handler would retract it; that wiring is a follow-up.
 - **The unified Goals surface (phase 1, flag `enable_unified_goals`)**:
   `ui/pages/unified_goals_page.dart` merges the Habits and Goal Agents
   tabs into one goal-centric list at `/goals`, in the Habits nav slot —
-  the Habits page's visual language (Done-today card, Due/Later/Done/All
-  filter tabs in sentence case, consistency heatmap, completion-rate chart)
+  the title and the Due/Later/Done/All filter tabs (sentence case) as a
+  `DsPageHeaderBand` that stays put above the list, closed by a hairline
+  across the pane, and under it the Habits page's visual language
+  (Done-today card, consistency heatmap, completion-rate chart)
   with the goals as one rows card (`DsRowsCard` on `dsCardSurface`, so it
   sits a step lighter than the page in both themes, no border, a divider
   between goals) of `UnifiedGoalRow`s (`ui/unified/unified_goal_row.dart`,
@@ -2230,8 +2232,8 @@ to right:
 - A **banner's CTA** on a goal with nothing to tick off opens the written
   check-in: a banner must not turn the microphone on for the user.
 
-**The agent's question rides the bar.** Over the strip, in the agent's violet
-card (`aiCardDecoration`), floats the goal agent's open question
+**The agent's question rides the bar.** Over the strip, in the agent's
+violet-edged card (`aiCardDecoration`), floats the goal agent's open question
 (`goalOpenQuestionProvider`): the latest `ask_goal_question`
 ([ADR 0146](../../docs/adr/0146-a-goal-agent-asks-and-keeps-what-matters.md))
 in the goal chat, while nothing the user said came after it — no chat turn,
@@ -2433,9 +2435,11 @@ flowchart TD
 - **Where it reads.** The goal page's summary is followed by a *What's next*
   heading over the report's steps. `GoalTodayBriefingCard` on the Goals page
   rolls every goal's one-liner and first step (`goalReportNextSteps`) into one
-  card, behind-first, from reports the agents already wrote; a report for a
-  superseded spec is left out, and with no briefings yet the card takes no
-  room.
+  block, behind-first, from reports the agents already wrote: a card per
+  goal, its status as the card's coloured leading edge
+  (`DesignSystemSectionCard.accentColor`) and the step itself in the heavier
+  weight of its *Next:* line. A report for a superseded spec is left out, and
+  with no briefings yet the block takes no room.
 
 ## The briefing language
 
