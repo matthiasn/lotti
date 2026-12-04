@@ -40,6 +40,17 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.121" date="2026-12-04">
+      <description>
+        <p>Changed: the Goals list keeps its title and filters in view, and reads in clearer blocks. The title and the Due / Later / Done / All tabs now stay at the top, above a hairline, while the list scrolls under them, so the filter is in reach however far down you are. Each goal in "Today" is a card of its own with its status as a coloured left edge - amber for a goal behind or at risk, green for one on track - and the step to take is set heavier than the "Next:" that introduces it. "Habits done today" is titled like the charts below it and carries the streak beside its title instead of under the count.</p>
+        <p>Changed: AI summary cards are quieter. The agent's cards - on a goal, a task, a project, an event, a person and the day - used to be filled violet under a wash of the same colour, which made them the loudest block on every page. They now sit on almost the same surface as the cards around them, with only a trace of violet in it, and are told apart by a clear violet outline and the sparkle.</p>
+        <p>Fixed: a change could fail to reach one of your devices for good. When a device asked another device (not the one that made the change) to resend something it had missed, it could be told it already had it, and never asked again. Devices now only answer for changes they actually hold.</p>
+        <p>Fixed: an agent could keep reading a source you had removed. When the device that ran the agent's wake had a clock behind the one that first captured a note or task for it, the removal sorted before the capture and the agent kept the old content in its context on every device; a re-added source could likewise stay missing. Each removal or capture now sorts after everything the wake saw.</p>
+        <p>Fixed: days around a daylight-saving change counted wrong. Several places took a day to be 24 hours, so on the 25-hour day in autumn the day plan rejected a block in its last hour, charts listed that day twice and dropped the last day of the range, and habit and measurement ranges ended an hour early; in spring they ran an hour into the next day. Days now step by the calendar.</p>
+        <p>Fixed: the habit heatmap could disagree with the habit list. When a day held two completions written within one second, written on devices in different time zones, or recorded on two days that fall on one day after travelling, the heatmap could show a different outcome from the list and the goals. Both now settle a day by the same rule.</p>
+        <p>Fixed: an agent's time entry at an hour daylight saving skips was moved an hour. A start such as 02:30 on the night the clocks go forward became 03:30; it is now refused like any other invalid time.</p>
+      </description>
+    </release>
     <release version="1.1.120" date="2026-12-04">
       <description>
         <p>Removed: the 3D project world is gone, and with it the start-up trouble it caused on iPhone. Explore project and Explore category opened a walkable 3D district for a project or a category. It needed a graphics feature that not every device initialises reliably, and it was a source of crashes on iOS at launch. The buttons are removed from the Projects list and the project page; projects and their tasks work exactly as before.</p>
