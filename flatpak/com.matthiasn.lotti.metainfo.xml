@@ -40,6 +40,13 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.120" date="2026-12-04">
+      <description>
+        <p>Removed: the 3D project world is gone, and with it the start-up trouble it caused on iPhone. Explore project and Explore category opened a walkable 3D district for a project or a category. It needed a graphics feature that not every device initialises reliably, and it was a source of crashes on iOS at launch. The buttons are removed from the Projects list and the project page; projects and their tasks work exactly as before.</p>
+        <p>Removed: the animated energy orb around the microphone button is gone. On Daily OS capture, Refine and the first task in onboarding, the microphone button no longer wraps itself in a moving field of loops while you speak. While you record it shows a stop mark inside a calm ring, and the ring still swells with your voice level.</p>
+        <p>Fixed: the companion files what you say far more reliably, and tells you where it went. A message that belonged to a task, a goal or your day could end in "no answer", land on the wrong task, or be filed without a word from her - how often depended on the model. Measured on the three models the companion runs on, turns that went right rose from 63-76 % to 98-100 %. She now says a line about what she files (one of the three models still skips it now and then), no longer sends words about a task that is not open to one that only sounds similar, puts "I'll do that tomorrow" on the day instead of on the task, and asks before making a task you already have.</p>
+      </description>
+    </release>
     <release version="1.1.119" date="2026-12-03">
       <description>
         <p>Added: Daily OS now lets you choose how long it waits for your day draft. The planner used to give up on a draft after 30 seconds, which is too short for a model running on your own device, so those users could never get a plan. In "Settings → Daily OS" you can now pick a planning time limit of 30 seconds, 1, 2 or 5 minutes. The default stays at 30 seconds, so nothing changes unless you change it.</p>

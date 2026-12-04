@@ -4,6 +4,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.120]
+
+### Removed
+
+- **The 3D project world is gone, and with it the start-up trouble it caused on
+  iPhone.** Explore project and Explore category opened a walkable 3D district
+  for a project or a category. It needed a graphics feature that not every
+  device initialises reliably, and it was a source of crashes on iOS at launch.
+  The buttons are removed from the Projects list and the project page; projects
+  and their tasks work exactly as before.
+- **The animated energy orb around the microphone button is gone.** On Daily OS
+  capture, Refine and the first task in onboarding, the microphone button no
+  longer wraps itself in a moving field of loops while you speak. While you
+  record it shows a stop mark inside a calm ring, and the ring still swells
+  with your voice level.
+
+### Fixed
+
+- **The companion files what you say far more reliably, and tells you where it
+  went.** A message that belonged to a task, a goal or your day could end in
+  "no answer", land on the wrong task, or be filed without a word from her —
+  how often depended on the model. Measured on the three models the companion
+  runs on, turns that went right rose from 63–76 % to 98–100 %. She now says
+  a line about what she files (one of the three models still skips it now
+  and then), no longer sends words about a task that is not open to
+  one that only sounds similar, puts "I'll do that tomorrow" on the
+  day instead of on the task, and asks before making a task you already have.
+
 ## [1.1.119]
 
 ### Added
