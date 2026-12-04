@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:lotti/features/habits/ui/widgets/habits_summary_card.dart';
@@ -214,6 +215,62 @@ void main() {
       expect(find.text('All done today'), findsOneWidget);
       // No "to go" caption should leak through.
       expect(find.textContaining('to go'), findsNothing);
+    });
+
+    group('layout', () {
+      final title = find.text('Habits done today');
+      final streak = find.text('1 on a 3-day streak');
+      final toGo = find.text('3 to go');
+      final state = _state(
+        definitionCount: 4,
+        completedCount: 1,
+        shortStreakCount: 1,
+      );
+
+      Future<void> pumpAt(WidgetTester tester, double width) async {
+        tester.view.physicalSize = Size(width, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await _pump(tester, state);
+      }
+
+      testWidgets('is titled in the card-title tier of the cards it shares '
+          'a page with', (tester) async {
+        await pumpAt(tester, 800);
+
+        final tokens = tester.element(title).designTokens;
+        final style = tester.widget<Text>(title).style!;
+        final cardTitle = tokens.typography.styles.subtitle.subtitle1;
+        expect(style.fontSize, cardTitle.fontSize);
+        expect(style.fontWeight, cardTitle.fontWeight);
+        expect(style.color, tokens.colors.text.highEmphasis);
+      });
+
+      testWidgets('a wide card stands the streak on the title line at its '
+          'far edge', (tester) async {
+        await pumpAt(tester, 800);
+
+        final titleRect = tester.getRect(title);
+        final streakRect = tester.getRect(streak);
+        final card = tester.getRect(find.byType(HabitsSummaryCard));
+        // Beside the title, not under the fraction's caption.
+        expect(streakRect.left, greaterThan(titleRect.right));
+        expect(streakRect.center.dy, lessThan(tester.getRect(toGo).top));
+        expect(titleRect.center.dy, closeTo(streakRect.center.dy, 8));
+        // At the far edge of the card's content.
+        expect(streakRect.right, greaterThan(card.right - 40));
+      });
+
+      testWidgets('a card too narrow for both drops the streak under the '
+          'fraction instead of squeezing it', (tester) async {
+        await pumpAt(tester, 300);
+
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(streak).top,
+          greaterThanOrEqualTo(tester.getRect(toGo).bottom),
+        );
+      });
     });
 
     group('streak badge', () {

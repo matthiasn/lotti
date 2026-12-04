@@ -22,6 +22,11 @@ import 'package:material_ui/material_ui.dart';
 /// day's first tick — so the card costs no inference of its own. A goal
 /// whose agent has not written one yet is simply not listed, and with none
 /// the card does not render at all.
+///
+/// Each goal is a card of its own with its status as a coloured leading edge
+/// ([unifiedGoalStatusColor]), so which goals need attention reads down the
+/// stack before a word of them does; the status mark on the title's line
+/// still says it in words.
 class GoalTodayBriefingCard extends ConsumerWidget {
   const GoalTodayBriefingCard({required this.identities, super.key});
 
@@ -75,14 +80,26 @@ class GoalTodayBriefingCard extends ConsumerWidget {
           // One card per goal, so each reads as a unit of its own rather
           // than a paragraph in a shared block.
           for (final (index, item) in items.indexed) ...[
-            if (index > 0) SizedBox(height: tokens.spacing.step3),
-            DesignSystemSectionCard(child: _BriefingRow(item: item)),
+            if (index > 0) SizedBox(height: tokens.spacing.cardItemSpacing),
+            DesignSystemSectionCard(
+              accentColor: switch (_statusOf(item)) {
+                final status? => unifiedGoalStatusColor(status, tokens.colors),
+                null => null,
+              },
+              child: _BriefingRow(item: item),
+            ),
           ],
         ],
       ),
     );
   }
 }
+
+/// The status a briefing card shows — as its edge and as its mark — or null
+/// when it shows none. A listed goal always has a standing assessment: its
+/// briefing is one.
+UnifiedGoalStatus? _statusOf(GoalTodayBriefingItem item) =>
+    unifiedGoalStatusChip(item.status, hasStandingAssessment: true);
 
 class _BriefingRow extends StatelessWidget {
   const _BriefingRow({required this.item});
@@ -92,10 +109,7 @@ class _BriefingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final status = unifiedGoalStatusChip(
-      item.status,
-      hasStandingAssessment: true,
-    );
+    final status = _statusOf(item);
     return DsQuietInk(
       key: ValueKey('goal-today-briefing-${item.agentId}'),
       borderRadius: BorderRadius.circular(tokens.radii.m),
@@ -124,7 +138,7 @@ class _BriefingRow extends StatelessWidget {
               ],
             ),
             if (item.read.isNotEmpty) ...[
-              SizedBox(height: tokens.spacing.step1),
+              SizedBox(height: tokens.spacing.step2),
               // The clipped text stays whole in the tooltip (hover or long
               // press); the Text itself already hands screen readers all of it.
               Tooltip(
@@ -141,19 +155,57 @@ class _BriefingRow extends StatelessWidget {
               ),
             ],
             if (item.nextStep case final step?) ...[
-              SizedBox(height: tokens.spacing.step2),
-              Text(
-                context.messages.goalTodayBriefingNext(step),
-                maxLines: _readMaxLines,
-                overflow: TextOverflow.ellipsis,
-                style: tokens.typography.styles.body.bodySmall.copyWith(
-                  color: tokens.colors.interactive.enabled,
-                ),
-              ),
+              SizedBox(height: tokens.spacing.step3),
+              _NextStep(step: step),
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The one line of a briefing to act on: the step itself in the semibold
+/// weight, the "Next:" that introduces it in the regular one, so the eye
+/// lands on what to do rather than on the label.
+///
+/// The sentence stays whole and localized (`goalTodayBriefingNext`); only
+/// the stretch of it that is the step is set heavier. A translation that
+/// inflects the step, so that it no longer appears verbatim, keeps the whole
+/// line regular rather than emphasising the wrong words.
+class _NextStep extends StatelessWidget {
+  const _NextStep({required this.step});
+
+  final String step;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final sentence = context.messages.goalTodayBriefingNext(step);
+    final style = tokens.typography.styles.body.bodySmall.copyWith(
+      color: tokens.colors.interactive.enabled,
+    );
+    final start = sentence.indexOf(step);
+    return Text.rich(
+      TextSpan(
+        children: [
+          if (start < 0)
+            TextSpan(text: sentence)
+          else ...[
+            TextSpan(text: sentence.substring(0, start)),
+            TextSpan(
+              text: step,
+              style: style.copyWith(
+                fontWeight: tokens.typography.weight.semiBold,
+              ),
+            ),
+            TextSpan(text: sentence.substring(start + step.length)),
+          ],
+        ],
+      ),
+      maxLines: _readMaxLines,
+      overflow: TextOverflow.ellipsis,
+      style: style,
     );
   }
 }

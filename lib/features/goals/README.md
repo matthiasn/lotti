@@ -130,7 +130,7 @@ An active goal's page docks the capture bar a task's, an event's and a
 project's page have: the round mic records a check-in right in the bar — the
 mic becomes the Stop of a recording row with the level, the running time and
 pause — a pencil writes one, and *+* logs today or reflects on today. The
-agent's open question floats over the bar in its violet until the user
+agent's open question floats over the bar in its violet-edged card until the user
 answers it, by checking in or in the chat. The check-in history carries the
 same bar. A recording is never deleted because its transcription failed or it
 could not be attached to the goal: it is saved to the journal, and the
@@ -200,8 +200,10 @@ column.
 
 A **unified Goals page** is landing behind `enable_unified_goals` (Phase 1 of
 the Habits + Goal Agents merge; `ui/pages/unified_goals_page.dart`, `/goals`
-route in the Habits nav slot): one centered column carrying the reused
-Done-today card and Due/Later/Done/All filter tabs, the goals as rows of one
+route in the Habits nav slot): the title and the Due/Later/Done/All filter
+tabs stay put above the list, and under them one centered column carries the
+day's briefing (a card per goal, edged in its status), the reused Done-today
+card, the goals as rows of one
 card (`ui/unified/unified_goal_row.dart` — the goal's face, the title leading,
 the status as a glyph and a word under it with the recovery hint folded in,
 a deterministic templated summary and the 7-day strip), a "not in a goal"

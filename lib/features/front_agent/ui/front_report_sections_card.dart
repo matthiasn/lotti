@@ -15,7 +15,7 @@ abstract final class FrontReportSectionsCardKeys {
 }
 
 /// Sections of a task's report quoted in her reply, drawn as the task page's
-/// AI summary draws them, in its violet card: the task as the header, which
+/// AI summary draws them, in its violet-edged card: the task as the header, which
 /// opens it ([onOpenTask]), how old the report is, then the sections. The
 /// quote is the report she read, not the task's current one.
 class FrontReportSectionsCard extends StatelessWidget {

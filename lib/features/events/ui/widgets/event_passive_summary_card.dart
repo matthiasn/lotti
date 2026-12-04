@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// or the newest AI response linked to it.
 ///
 /// It is the user's text (or an older one-off response), not an agent's
-/// living recap, so it does not wear the AI card's accent wash: it is the
+/// living recap, so it does not wear the AI card's violet hairline: it is the
 /// flat design-system section card with a *plain* report header — the same
 /// header grammar as the agent card that replaces it once an agent is
 /// attached, minus the claim to be an AI surface. The relationship

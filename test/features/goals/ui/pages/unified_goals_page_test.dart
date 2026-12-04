@@ -12,6 +12,7 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
+import 'package:lotti/features/design_system/components/headers/ds_page_header_band.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/service/goal_health_refresh_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
@@ -624,6 +625,37 @@ void main() {
     expect(tabsRect.top, greaterThan(titleRect.bottom - 1));
   });
 
+  testWidgets('the header stays put while the list scrolls under its '
+      'hairline', (tester) async {
+    // A phone-height viewport: the page is several screens long.
+    await pump(tester, baseState(), viewport: const Size(430, 600));
+
+    final band = find.byType(DsPageHeaderBand);
+    final title = find.text('Goals');
+    final tabs = find.text('Due').first;
+    final scrollView = find.byType(CustomScrollView);
+    final rows = find.byType(DsRowsCard).first;
+
+    // The title and the tabs belong to the band, not to what scrolls.
+    expect(find.descendant(of: band, matching: title), findsOneWidget);
+    expect(find.descendant(of: band, matching: tabs), findsOneWidget);
+    expect(find.descendant(of: scrollView, matching: title), findsNothing);
+    // The list starts where the band's hairline ends.
+    expect(tester.getRect(scrollView).top, tester.getRect(band).bottom);
+
+    final titleBefore = tester.getRect(title);
+    final tabsBefore = tester.getRect(tabs);
+    final rowsTopBefore = tester.getRect(rows).top;
+
+    await tester.drag(scrollView, const Offset(0, -300));
+    await tester.pump();
+
+    // The list moved; the header did not.
+    expect(tester.getRect(rows).top, lessThan(rowsTopBefore - 200));
+    expect(tester.getRect(title), titleBefore);
+    expect(tester.getRect(tabs), tabsBefore);
+  });
+
   testWidgets('a FAILED first agent load says so instead of silently hiding '
       'goals and ungrouped habits', (tester) async {
     await pump(tester, baseState(), agentsFail: true);
@@ -1106,7 +1138,13 @@ void main() {
       expect(animating(goalIds.first), isTrue);
       expect(animating(goalIds.last), isFalse);
 
-      await scrollBy(tester, -150, 30);
+      // To the last card rather than to the page's end: the charts under
+      // the goals are taller than the list's viewport, so the very bottom
+      // has scrolled every goal card away.
+      await tester.ensureVisible(
+        find.byKey(Key('unified-goal-card-${goalIds.last}')),
+      );
+      await tester.pumpAndSettle();
 
       expect(animating(goalIds.first), isFalse);
       expect(animating(goalIds.last), isTrue);

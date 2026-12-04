@@ -8,6 +8,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
+import 'package:lotti/features/design_system/components/headers/ds_page_header_band.dart';
 import 'package:lotti/features/design_system/components/motion/on_screen_ticker_mode.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -40,11 +41,12 @@ import 'package:lotti/widgets/nav_bar/mobile_navigation_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The unified Goals tab (flag: `enable_unified_goals`; design handover
-/// "Goals, Unified" §4.2): one calm centered column in the Habits page's
-/// visual language — the day's briefing, the Done-today summary card, the
-/// goals as one rows card of [UnifiedGoalRow]s, the archive, the "not in a
-/// goal" habit group, then the aggregate Consistency heatmap and
-/// Completion-rate chart.
+/// "Goals, Unified" §4.2): the title and the filter tabs as a band that
+/// stays put ([DsPageHeaderBand]), and beneath it one calm centered column
+/// in the Habits page's visual language — the day's briefing, the Done-today
+/// summary card, the goals as one rows card of [UnifiedGoalRow]s, the
+/// archive, the "not in a goal" habit group, then the aggregate Consistency
+/// heatmap and Completion-rate chart.
 ///
 /// The habits controller and heatmap controller are read once here, so the
 /// daily loop (page-open → + → Record) costs exactly what it costs on the
@@ -292,158 +294,184 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
               ),
             ),
       body: SafeArea(
-        // Centered against the ACTUAL pane, not the window: in desktop layout
-        // this page renders beside the navigation sidebar, and window-width
-        // arithmetic would subtract the sidebar twice (the agents-page idiom).
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: kUnifiedGoalsContentMaxWidth + tokens.spacing.step5 * 2,
+        child: Column(
+          children: [
+            // The header is not part of what scrolls: the title and the tabs
+            // that choose the rows stay in reach however far down the list
+            // is read, and its hairline is the edge the list passes under.
+            DsPageHeaderBand(
+              maxContentWidth: kUnifiedGoalsContentMaxWidth,
+              child: _GoalsHeader(
+                filter: state.displayFilter,
+                onFilterChanged: ref
+                    .read(habitsControllerProvider.notifier)
+                    .setDisplayFilter,
+              ),
             ),
-            child: CustomScrollView(
-              controller: _scrollController,
-              slivers: [
-                SliverPadding(
-                  // The side gutter every list page shares — Tasks and
-                  // People sit on `step5` too — so the cards line up from
-                  // one tab to the next.
-                  padding: EdgeInsets.fromLTRB(
-                    tokens.spacing.step5,
-                    tokens.spacing.step5,
-                    tokens.spacing.step5,
-                    tokens.spacing.step6 +
-                        DesignSystemBottomNavigationBar.occupiedHeight(
-                          context,
-                        ) +
-                        // The floating button's own footprint — nothing to
-                        // clear once the launcher owns the action.
-                        (launcherOwnsCreateAction ? 0 : tokens.spacing.step12),
+            Expanded(
+              // Centered against the ACTUAL pane, not the window: in desktop layout
+              // this page renders beside the navigation sidebar, and window-width
+              // arithmetic would subtract the sidebar twice (the agents-page idiom).
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth:
+                        kUnifiedGoalsContentMaxWidth + tokens.spacing.step5 * 2,
                   ),
-                  // Built whole and kept resident, not a lazy SliverList:
-                  // the page is a bounded stack of heavy cards (the goal
-                  // cards' progress and assessment reads, the multi-year
-                  // heatmap, the chart), and a lazy list built the bottom
-                  // ones mid-scroll — a visible stall — and disposed the top
-                  // ones off-screen, reloading every goal on the way back.
-                  // Everything now builds once when the page opens and stays
-                  // until the page itself goes; the app shell already pauses
-                  // a hidden tab's tickers, and each goal card's own
-                  // animation runs only while it is on screen.
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: _paintedApart([
-                        _GoalsHeader(
-                          filter: state.displayFilter,
-                          onFilterChanged: ref
-                              .read(habitsControllerProvider.notifier)
-                              .setDisplayFilter,
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    slivers: [
+                      SliverPadding(
+                        // The side gutter every list page shares — Tasks and
+                        // People sit on `step5` too — so the cards line up from
+                        // one tab to the next.
+                        padding: EdgeInsets.fromLTRB(
+                          tokens.spacing.step5,
+                          tokens.spacing.sectionGap,
+                          tokens.spacing.step5,
+                          tokens.spacing.step6 +
+                              DesignSystemBottomNavigationBar.occupiedHeight(
+                                context,
+                              ) +
+                              // The floating button's own footprint — nothing to
+                              // clear once the launcher owns the action.
+                              (launcherOwnsCreateAction
+                                  ? 0
+                                  : tokens.spacing.step12),
                         ),
-                        SizedBox(height: tokens.spacing.sectionGap),
-                        // The day's briefing across goals, above the habits
-                        // to tick off: what each goal's agent says to do next.
-                        GoalTodayBriefingCard(identities: identities),
-                        HabitsSummaryCard(
-                          visibleHabitIds: recordableIds,
-                          doneHabitIds: summaryDoneIds,
-                          // Scoped to the recordable set, from the SAME
-                          // per-habit streaks the visible row chains render —
-                          // a hidden out-of-window habit's streak must not be
-                          // advertised here.
-                          streakCounts: (
-                            short: recordableIds
-                                .where((id) => (streaks[id] ?? 0) >= 3)
-                                .length,
-                            long: recordableIds
-                                .where((id) => (streaks[id] ?? 0) >= 7)
-                                .length,
-                          ),
-                        ),
-                        SizedBox(height: tokens.spacing.step5),
-                        // A first load that failed says so and offers the
-                        // read again; a failed background reload keeps the
-                        // goals it has.
-                        if (failedFirstLoad)
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: tokens.spacing.sectionGap,
-                            ),
-                            child: DesignSystemEmptyState(
-                              key: const ValueKey('unified-goals-load-failed'),
-                              icon: LottiIcons.warning,
-                              title: messages.goalsLoadFailed,
-                              action: DesignSystemButton(
-                                key: const ValueKey('unified-goals-retry'),
-                                label: messages.goalTryAgain,
-                                variant: DesignSystemButtonVariant.secondary,
-                                onPressed: () => ref
-                                  ..invalidate(activeGoalAgentsProvider)
-                                  ..invalidate(dormantGoalAgentsProvider),
+                        // Built whole and kept resident, not a lazy SliverList:
+                        // the page is a bounded stack of heavy cards (the goal
+                        // cards' progress and assessment reads, the multi-year
+                        // heatmap, the chart), and a lazy list built the bottom
+                        // ones mid-scroll — a visible stall — and disposed the top
+                        // ones off-screen, reloading every goal on the way back.
+                        // Everything now builds once when the page opens and stays
+                        // until the page itself goes; the app shell already pauses
+                        // a hidden tab's tickers, and each goal card's own
+                        // animation runs only while it is on screen.
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: _paintedApart([
+                              // The day's briefing across goals, above the habits
+                              // to tick off: what each goal's agent says to do next.
+                              GoalTodayBriefingCard(identities: identities),
+                              HabitsSummaryCard(
+                                visibleHabitIds: recordableIds,
+                                doneHabitIds: summaryDoneIds,
+                                // Scoped to the recordable set, from the SAME
+                                // per-habit streaks the visible row chains render —
+                                // a hidden out-of-window habit's streak must not be
+                                // advertised here.
+                                streakCounts: (
+                                  short: recordableIds
+                                      .where((id) => (streaks[id] ?? 0) >= 3)
+                                      .length,
+                                  long: recordableIds
+                                      .where((id) => (streaks[id] ?? 0) >= 7)
+                                      .length,
+                                ),
                               ),
-                            ),
-                          ),
-                        // The page's own first run gets the same designed
-                        // invitation its sub-states already have: a blank
-                        // stretch of chrome with an unexplained FAB is not an
-                        // empty state. Gated on a RESOLVED first load — the
-                        // no-flash rule: while loading, render nothing here.
-                        if (agents.hasValue &&
-                            identities.isEmpty &&
-                            archivedIdentities.isEmpty &&
-                            !failedFirstLoad)
-                          const _NoGoalsYet(),
-                        // One rows card, as the People and task lists group
-                        // their rows: a divider between goals, no border, no
-                        // box per goal.
-                        if (identities.isNotEmpty) ...[
-                          DsRowsCard(
-                            key: const ValueKey('unified-goals-rows'),
-                            // The page is `dsPageSurface`; the card one step
-                            // lighter in both themes.
-                            color: dsCardSurface(context),
-                            rows: [
-                              for (final identity in identities)
-                                OnScreenTickerMode(
-                                  key: ValueKey(
-                                    'unified-goal-slot-${identity.agentId}',
+                              // The gap every block on this page keeps from the
+                              // next.
+                              SizedBox(height: tokens.spacing.sectionGap),
+                              // A first load that failed says so and offers the
+                              // read again; a failed background reload keeps the
+                              // goals it has.
+                              if (failedFirstLoad)
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: tokens.spacing.sectionGap,
                                   ),
-                                  child: UnifiedGoalRow(
-                                    key: Key(
-                                      'unified-goal-card-${identity.agentId}',
+                                  child: DesignSystemEmptyState(
+                                    key: const ValueKey(
+                                      'unified-goals-load-failed',
                                     ),
-                                    identity: identity,
+                                    icon: LottiIcons.warning,
+                                    title: messages.goalsLoadFailed,
+                                    action: DesignSystemButton(
+                                      key: const ValueKey(
+                                        'unified-goals-retry',
+                                      ),
+                                      label: messages.goalTryAgain,
+                                      variant:
+                                          DesignSystemButtonVariant.secondary,
+                                      onPressed: () => ref
+                                        ..invalidate(activeGoalAgentsProvider)
+                                        ..invalidate(dormantGoalAgentsProvider),
+                                    ),
                                   ),
                                 ),
-                            ],
+                              // The page's own first run gets the same designed
+                              // invitation its sub-states already have: a blank
+                              // stretch of chrome with an unexplained FAB is not an
+                              // empty state. Gated on a RESOLVED first load — the
+                              // no-flash rule: while loading, render nothing here.
+                              if (agents.hasValue &&
+                                  identities.isEmpty &&
+                                  archivedIdentities.isEmpty &&
+                                  !failedFirstLoad)
+                                const _NoGoalsYet(),
+                              // One rows card, as the People and task lists group
+                              // their rows: a divider between goals, no border, no
+                              // box per goal.
+                              if (identities.isNotEmpty) ...[
+                                DsRowsCard(
+                                  key: const ValueKey('unified-goals-rows'),
+                                  // The page is `dsPageSurface`; the card one step
+                                  // lighter in both themes.
+                                  color: dsCardSurface(context),
+                                  rows: [
+                                    for (final identity in identities)
+                                      OnScreenTickerMode(
+                                        key: ValueKey(
+                                          'unified-goal-slot-${identity.agentId}',
+                                        ),
+                                        child: UnifiedGoalRow(
+                                          key: Key(
+                                            'unified-goal-card-${identity.agentId}',
+                                          ),
+                                          identity: identity,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                SizedBox(
+                                  height: tokens.spacing.cardItemSpacing,
+                                ),
+                              ],
+                              if (archivedIdentities.isNotEmpty) ...[
+                                SizedBox(height: tokens.spacing.step3),
+                                _ArchivedGoalsSection(
+                                  identities: archivedIdentities,
+                                ),
+                              ],
+                              if (orphanHabits.isNotEmpty) ...[
+                                HabitsSectionHeader(
+                                  label: messages
+                                      .unifiedGoalsUngroupedHabitsHeader,
+                                  count: orphanHabits.length,
+                                ),
+                                ...orphanHabits.map(buildOrphanRow),
+                              ],
+                              SizedBox(height: tokens.spacing.sectionGap),
+                              // Unfiltered: the aggregate heatmap must not inherit
+                              // the Habits tab's hidden category selection either.
+                              const HabitHeatmapCard(
+                                ignoreCategoryFilter: true,
+                              ),
+                              SizedBox(height: tokens.spacing.sectionGap),
+                              const HabitsChartCard(),
+                            ]),
                           ),
-                          SizedBox(height: tokens.spacing.cardItemSpacing),
-                        ],
-                        if (archivedIdentities.isNotEmpty) ...[
-                          SizedBox(height: tokens.spacing.step3),
-                          _ArchivedGoalsSection(
-                            identities: archivedIdentities,
-                          ),
-                        ],
-                        if (orphanHabits.isNotEmpty) ...[
-                          HabitsSectionHeader(
-                            label: messages.unifiedGoalsUngroupedHabitsHeader,
-                            count: orphanHabits.length,
-                          ),
-                          ...orphanHabits.map(buildOrphanRow),
-                        ],
-                        SizedBox(height: tokens.spacing.sectionGap),
-                        // Unfiltered: the aggregate heatmap must not inherit
-                        // the Habits tab's hidden category selection either.
-                        const HabitHeatmapCard(ignoreCategoryFilter: true),
-                        SizedBox(height: tokens.spacing.sectionGap),
-                        const HabitsChartCard(),
-                      ]),
-                    ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

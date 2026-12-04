@@ -48,7 +48,7 @@ class KnowledgeNudge extends ConsumerWidget {
     final accent = tokens.colors.aiCard.accent;
     final glyphSize = tokens.typography.size.caption;
     // A caption row, not a pill: the briefing above it is the page's one
-    // violet surface, so the nudge carries only the sparkle. The InkWell
+    // agent surface, so the nudge carries only the sparkle. The InkWell
     // still spans the line at the recommended touch target, so it reads — and
     // hits — as one tappable line.
     return Material(

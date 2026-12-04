@@ -205,7 +205,7 @@ one-liner yet, the hero is title and date alone — the user's own note never
 stands in for it.
 
 **The recap card is the task agent's card.** `EventAiSummaryCard` builds on
-`AgentSummaryCardSurface` — the shared `aiCardDecoration` wash, hairline and
+`AgentSummaryCardSurface` — the shared `aiCardDecoration` fill, hairline and
 radius, with no shadow — in the task card's reading order: `TldrHeader` (the
 agent's name opens `AgentInternalsPanel`), `TldrBody` with *Read more* for the
 full recap, then the compact `AgentAutomationRow` whose *Update now* re-wakes

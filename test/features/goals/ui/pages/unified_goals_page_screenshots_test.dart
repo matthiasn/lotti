@@ -1,7 +1,8 @@
 /// Deterministic design-review captures of the Goals list
 /// (`UnifiedGoalsPage`): three goals over penguin-world habits with one habit
-/// in no goal, the first-run invitation, and a failed first load — at phone
-/// and desktop widths, dark and light.
+/// in no goal, the same list scrolled under its pinned header, the first-run
+/// invitation, and a failed first load — at phone and desktop widths, dark
+/// and light.
 ///
 /// PNGs are written to `LOTTI_SCREENSHOT_DIR`, or `screenshots/goals_list`
 /// when only `LOTTI_CAPTURE_SCREENSHOTS=true` is set. Run with:
@@ -193,6 +194,7 @@ Future<void> _capture(
   required _Face face,
   required String name,
   Locale? locale,
+  double scrolledBy = 0,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
@@ -263,6 +265,10 @@ Future<void> _capture(
     ),
   );
   await withClock(Clock.fixed(_now), () => settleFrames(tester, 30));
+  if (scrolledBy > 0) {
+    await tester.drag(find.byType(CustomScrollView), Offset(0, -scrolledBy));
+    await withClock(Clock.fixed(_now), () => settleFrames(tester, 10));
+  }
   await captureScreenshot(tester, name, subdir: _subdir);
 }
 
@@ -301,6 +307,17 @@ void main() {
           brightness: brightness,
           face: _Face.goals,
           name: 'goals_list_${viewport}_$theme',
+        );
+      });
+      // The header stays put while the list moves beneath it.
+      testWidgets('$viewport goals list scrolled — $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          face: _Face.goals,
+          name: 'goals_list_scrolled_${viewport}_$theme',
+          scrolledBy: 240,
         );
       });
     }
