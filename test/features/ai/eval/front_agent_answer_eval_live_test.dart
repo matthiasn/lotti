@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
@@ -24,6 +23,7 @@ import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import 'support/front_agent_answer_scenarios.dart';
@@ -69,13 +69,16 @@ void main() {
       addTearDown(tearDownTestGetIt);
 
       final env = Platform.environment;
-      final providerType = InferenceProviderType.values.byName(
-        env['FRONT_ANSWER_EVAL_PROVIDER_TYPE'] ?? 'mistral',
+      final provider = liveEvalProvider(
+        'FRONT_ANSWER_EVAL',
+        defaultType: InferenceProviderType.mistral,
       );
-      final apiKey =
-          env['FRONT_ANSWER_EVAL_API_KEY'] ?? env['MISTRAL_API_KEY'] ?? '';
       final output = env['FRONT_ANSWER_EVAL_JSON'];
-      expect(apiKey, isNotEmpty, reason: 'Set MISTRAL_API_KEY');
+      expect(
+        provider.apiKey,
+        isNotEmpty,
+        reason: 'Set FRONT_ANSWER_EVAL_API_KEY, or the key of the provider',
+      );
       expect(output, isNotNull, reason: 'Set FRONT_ANSWER_EVAL_JSON');
       final artifactFile = File(output!).absolute;
       expect(
@@ -112,18 +115,6 @@ void main() {
       addTearDown(
         container.listen(cloudInferenceRepositoryProvider, (_, _) {}).close,
       );
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'front-answer-eval-provider',
-                name: 'Front answer eval',
-                baseUrl:
-                    env['FRONT_ANSWER_EVAL_BASE_URL'] ??
-                    ProviderConfig.defaultBaseUrls[providerType]!,
-                apiKey: apiKey,
-                inferenceProviderType: providerType,
-                createdAt: DateTime(2026, 11, 12),
-              )
-              as AiConfigInferenceProvider;
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: container.read(cloudInferenceRepositoryProvider),
       );

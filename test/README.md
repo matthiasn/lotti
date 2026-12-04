@@ -135,8 +135,11 @@ LottiGym's offline orchestration checks run with
 `python3 -m unittest tool.lotti_gym_test tool.lotti_gym_results_test
 tool.lotti_gym_billing_test tool.lotti_gym_history_test`.
 Its Dart catalog is checked by `test/tool/lotti_gym_catalog_test.dart`.
-These checks make no model calls. Live assessment, resume and artifact
-interpretation are documented in
+These checks make no model calls. A live eval harness (`*_eval_live_test.dart`)
+takes its provider, address and key from `liveEvalProvider(prefix)` in
+`helpers/live_eval_provider.dart` and never parses those variables itself, so
+Gym and a direct run configure it the same way. Live assessment, resume and
+artifact interpretation are documented in
 [LottiGym and model evaluation](../knowledge/features/ai/model-evaluation.md).
 
 ## Aged-history cost gates

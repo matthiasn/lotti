@@ -321,7 +321,7 @@ class BillingTest(unittest.TestCase):
                         "coverageGaps": {}, "excludedEntryPoints": {}}
 
             def worker(command, env, log, timeout, **kwargs):
-                request = urllib.request.Request(env["MELIOUS_BASE_URL"] + "/chat/completions",
+                request = urllib.request.Request(env["GOAL_AGENT_EVAL_BASE_URL"] + "/chat/completions",
                                                  data=b'{"model":"candidate"}')
                 with urllib.request.urlopen(request) as response:
                     response.read()

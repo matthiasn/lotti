@@ -8,11 +8,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../../widget_test_utils.dart';
 import '../../ai_consumption/test_utils.dart';
 import 'framework/eval_report.dart';
@@ -43,11 +43,12 @@ import 'framework/eval_variant.dart';
 ///   fvm flutter test test/features/daily_os_next/eval/day_planning_eval_live_test.dart
 /// ```
 ///
-/// `DAY_PLANNING_EVAL_PROVIDER=mistral` runs the matrix against Mistral
+/// `DAY_PLANNING_EVAL_PROVIDER_TYPE=mistral` runs the matrix against Mistral
 /// instead (`MISTRAL_API_KEY`, optional `MISTRAL_BASE_URL`), e.g. with
 /// `DAY_PLANNING_EVAL_MODELS=deepseek-v4-1-flash-1017` — the seeded Mistral
 /// profile's thinking model, and the default when the variable is unset.
-/// Any other provider name fails the run.
+/// The provider, its address and its key are read by `liveEvalProvider`, as
+/// in every live harness; an unknown provider type fails the run.
 ///
 /// Also honours `DAY_PLANNING_EVAL_SCENARIOS` (comma-separated scenario ids,
 /// default all) and the `DAY_PLANNING_EVAL_DIR` / `_JSON` / `_MARKDOWN` output
@@ -62,19 +63,13 @@ void main() {
 
   final environment = Platform.environment;
   final live = environment['LOTTI_DAY_PLANNING_EVAL_LIVE'] == '1';
-  final providerName =
-      environment['DAY_PLANNING_EVAL_PROVIDER']?.trim().toLowerCase() ??
-      'melious';
-  // Unknown names stay null and fail the run below: a misspelled provider
-  // must not silently bill the default one.
-  final providerType = switch (providerName) {
-    'melious' => InferenceProviderType.melious,
-    'mistral' => InferenceProviderType.mistral,
-    _ => null,
-  };
+  // Read only for a live run, where an unknown provider type throws here
+  // and fails the run at once: a misspelled provider must not silently bill
+  // the default one.
+  final target = live ? liveEvalProvider('DAY_PLANNING_EVAL') : null;
   final modelIds = _csv(
     environment['DAY_PLANNING_EVAL_MODELS'],
-    providerType == InferenceProviderType.mistral
+    target?.inferenceProviderType == InferenceProviderType.mistral
         ? 'deepseek-v4-1-flash-1017'
         : 'glm-5.2',
   );
@@ -111,21 +106,13 @@ void main() {
           '${evalScenarios.map((s) => s.id).join(', ')}.',
         );
       }
-      if (providerType == null) {
-        fail(
-          'DAY_PLANNING_EVAL_PROVIDER names unknown provider "$providerName". '
-          'Known: melious, mistral.',
-        );
-      }
-      final envPrefix = providerType == InferenceProviderType.mistral
-          ? 'MISTRAL'
-          : 'MELIOUS';
-      final apiKey = environment['${envPrefix}_API_KEY'];
-      if (apiKey == null || apiKey.isEmpty) {
+      final provider = target!;
+      if (provider.apiKey.isEmpty) {
         // A setup error, not a model result — the one thing worth failing on.
         fail(
-          '${envPrefix}_API_KEY is not set — source .env before running the '
-          'live day-planning eval.',
+          'No API key for ${provider.inferenceProviderType.name}: set '
+          'DAY_PLANNING_EVAL_API_KEY or the key of the provider — source '
+          '.env before running the live day-planning eval.',
         );
       }
 
@@ -149,19 +136,6 @@ void main() {
         (_, _) {},
       );
       addTearDown(cloudSubscription.close);
-
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'provider-day-planning-eval',
-                name: '${providerType.name} (day-planning eval)',
-                baseUrl:
-                    environment['${envPrefix}_BASE_URL'] ??
-                    ProviderConfig.defaultBaseUrls[providerType]!,
-                apiKey: apiKey,
-                inferenceProviderType: providerType,
-                createdAt: DateTime(2026, 7, 25),
-              )
-              as AiConfigInferenceProvider;
 
       final targets = [
         for (final modelId in modelIds)

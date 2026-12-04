@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
@@ -20,6 +19,7 @@ import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../../widget_test_utils.dart';
 import '../../ai_consumption/test_utils.dart';
 import '../integration/day_agent_journey_support.dart';
@@ -106,11 +106,12 @@ void main() {
           transcript: transcript,
         ));
       }
-      final apiKey = environment['MELIOUS_API_KEY'];
-      if (apiKey == null || apiKey.isEmpty) {
+      final provider = liveEvalProvider('DAY_PLANNING_EVAL');
+      if (provider.apiKey.isEmpty) {
         fail(
-          'MELIOUS_API_KEY is not set — source .env before running the live '
-          'full-journey eval.',
+          'No API key for ${provider.inferenceProviderType.name}: set '
+          'DAY_PLANNING_EVAL_API_KEY or the key of the provider — source '
+          '.env before running the live full-journey eval.',
         );
       }
 
@@ -132,19 +133,6 @@ void main() {
       );
       addTearDown(cloudSubscription.close);
 
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'provider-day-planning-full-journey',
-                name: 'Melious (day-planning full journey)',
-                baseUrl:
-                    environment['MELIOUS_BASE_URL'] ??
-                    ProviderConfig.defaultBaseUrls[InferenceProviderType
-                        .melious]!,
-                apiKey: apiKey,
-                inferenceProviderType: InferenceProviderType.melious,
-                createdAt: DateTime(2026, 7, 27),
-              )
-              as AiConfigInferenceProvider;
       final reports = <Map<String, Object?>>[];
 
       for (final modelId in modelIds) {
@@ -222,7 +210,7 @@ void main() {
                 0,
                 10,
               ),
-              'provider': 'melious',
+              'provider': provider.inferenceProviderType.name,
               'runs': reports,
             }),
           );

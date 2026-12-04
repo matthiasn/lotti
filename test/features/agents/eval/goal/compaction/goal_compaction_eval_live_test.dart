@@ -5,8 +5,6 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
@@ -14,6 +12,7 @@ import 'package:lotti/features/goals/logic/goal_checkin_compaction_strategy.dart
 import 'package:lotti/get_it.dart';
 
 import '../../../../../helpers/fallbacks.dart';
+import '../../../../../helpers/live_eval_provider.dart';
 import '../../../../ai_consumption/test_utils.dart';
 import 'support/goal_compaction_eval.dart';
 import 'support/goal_compaction_fixtures.dart';
@@ -67,22 +66,7 @@ void main() {
       );
       addTearDown(cloudSubscription.close);
 
-      final providerType = _providerType(
-        Platform.environment['GOAL_COMPACTION_EVAL_PROVIDER_TYPE'],
-      );
-      final provider = AiConfigInferenceProvider(
-        id: 'goal-compaction-eval-${providerType.name}',
-        name: 'Goal Compaction Eval (${providerType.name})',
-        baseUrl:
-            Platform.environment['GOAL_COMPACTION_EVAL_BASE_URL'] ??
-            ProviderConfig.defaultBaseUrls[providerType]!,
-        apiKey:
-            Platform.environment['GOAL_COMPACTION_EVAL_API_KEY'] ??
-            Platform.environment['MELIOUS_API_KEY'] ??
-            '',
-        inferenceProviderType: providerType,
-        createdAt: DateTime(2026, 8, 27),
-      );
+      final provider = liveEvalProvider('GOAL_COMPACTION_EVAL');
 
       final modelId =
           Platform.environment['GOAL_COMPACTION_EVAL_MODEL'] ?? 'glm-5.2';
@@ -193,18 +177,6 @@ void main() {
             ) ??
             90,
       ),
-    ),
-  );
-}
-
-InferenceProviderType _providerType(String? name) {
-  if (name == null || name.trim().isEmpty) {
-    return InferenceProviderType.melious;
-  }
-  return InferenceProviderType.values.firstWhere(
-    (value) => value.name == name.trim(),
-    orElse: () => throw FormatException(
-      'Unknown GOAL_COMPACTION_EVAL_PROVIDER_TYPE "$name".',
     ),
   );
 }

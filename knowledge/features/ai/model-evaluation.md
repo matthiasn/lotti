@@ -36,11 +36,12 @@ sources:
 
 # Assessing a model
 
-From the repository root, with dependencies installed and Melious credentials
-exported or in `.env`:
+From the repository root, with dependencies installed and the provider's
+credentials exported or in `.env`:
 
 ```sh
 python3 tool/lotti_gym.py assess --model MODEL_ID
+python3 tool/lotti_gym.py assess --provider mistral --model MODEL_ID
 ```
 
 This discovers the complete exercise inventory, writes an immutable manifest,
@@ -54,20 +55,52 @@ run price. Aggregate history is recorded in
 `docs/evaluations/lotti-gym-runs.jsonl`; this contains no prompts, outputs,
 credentials, local artifact paths or host names.
 
-Only the Melious transport is supported by this first orchestrator. This uses
-production routing through the existing harnesses, rather than treating an
-arbitrary OpenAI-compatible endpoint as equivalent. `--base-url` selects an
-endpoint; HTTPS is required except for explicit loopback addresses. The task
+`--provider` names the inference provider type as the app names it
+(`melious`, the default, `mistral`, `openRouter`, …), and every suite runs
+against it through the app's own repository for that provider — production
+routing, not an arbitrary OpenAI-compatible endpoint treated as equivalent.
+`--base-url` selects an endpoint; HTTPS is required except for explicit
+loopback addresses. Melious and Mistral have a default address; any other
+provider needs `--base-url` or its own `<PROVIDER>_BASE_URL`. The task
 judge reaches that endpoint only through its per-attempt loopback billing relay:
 Gym adds exactly `127.0.0.1` to the judge's built-in host allowlist, and ambient
 judge host overrides are cleared, so they do not expand that authorization.
+The judge is a model of the provider under assessment: the default judge is a
+Melious model, so off Melious the rubric runs only when `--judge-model` names
+one, and is otherwise reported as not assessed.
 
-`--env-file` selects another local credential file. Only Melious connection
-keys and their existing upstream aliases are read; dotenv text is never
+A run on another provider is not comparable with a Melious run case for case:
+the task suites take the report route that provider gets in the app (the
+report editor is Melious-only), and only Melious reports a price per request,
+so elsewhere the run price is reported as incomplete.
+
+`--env-file` selects another local credential file. Only the named provider's
+connection keys are read — `<PROVIDER>_API_KEY` and `<PROVIDER>_BASE_URL`,
+plus the older upstream aliases for Melious; dotenv text is never
 executed. Empty placeholders are accepted. Exported values take precedence. API keys are passed in child
 environments, never command arguments or the manifest. Ambient eval selectors,
-live gates and experimental overrides are cleared before constructing the
-worker environment.
+live gates, experimental overrides and every provider's key and address are
+cleared before constructing the worker environment, so a harness can reach the
+provider only through the relay address Gym hands it.
+
+# One provider setting for every harness
+
+Every live harness reads its provider, address and key through
+`liveEvalProvider(prefix)` in `test/helpers/live_eval_provider.dart`, so a
+harness run directly and a harness run by Gym are configured the same way.
+First set wins:
+
+| Setting | Read from |
+|---|---|
+| Provider type | `<PREFIX>_PROVIDER_TYPE`, `LOTTI_EVAL_PROVIDER_TYPE`, the harness's default |
+| Base URL | `<PREFIX>_BASE_URL`, `LOTTI_EVAL_BASE_URL`, the provider's own `<PROVIDER>_BASE_URL`, the app's default for the provider |
+| API key | `<PREFIX>_API_KEY`, `LOTTI_EVAL_API_KEY`, the provider's own `<PROVIDER>_API_KEY` |
+
+`<PREFIX>` is the harness's own (`GOAL_AGENT_EVAL`, `FRONT_AGENT_EVAL`, …);
+`<PROVIDER>` is the provider type in upper snake case (`MISTRAL`,
+`OPEN_ROUTER`). An unknown provider type fails the run rather than falling
+back to the default, and the key of one provider is never read for another.
+Gym sets the three `<PREFIX>_*` variables for every job.
 
 The first independent batch acts as provider preflight. If it cannot complete
 inference, the remaining matrix stays unassessed instead of repeating an
@@ -146,13 +179,13 @@ tool.lotti_gym_billing_test tool.lotti_gym_history_test`.
 | Month digests | `ObservationDigestService` correcting a month's notes against the person's words, for goals and a relationship; a case passes when every keyword check of every arm holds |
 | Log summary | `AgentLogLlmSummarizer` over twelve folds of a long log; passes when, after the last fold, a wake is still shown all 120 planted decisions |
 
-The oMLX-only Qwen compatibility harness is explicitly excluded from a Melious
+The oMLX-only Qwen compatibility harness is explicitly excluded from an
 assessment. The front-agent, digest and log-summary harnesses write the generic
 `results` rows (`scenarioId`, `modelId`, `passed`, `latencyMs`, `error`) and read
 the common `<PREFIX>_MODEL`, `_BASE_URL`, `_API_KEY`, `_SCENARIOS` and `_JSON`
 variables, so they need no adapter of their own; the log summary's `summary`
 adapter only buys it the compaction suite's longer worker timeout. Run
-directly, the answer harness still defaults to the Mistral API, and the
+directly, the answer harness defaults to the Mistral API, and the
 routing harness takes a few more variables for comparing models:
 `FRONT_AGENT_EVAL_MODEL` may list several, comma-separated, which then run
 side by side; `FRONT_AGENT_EVAL_RUNS` repeats every scenario;

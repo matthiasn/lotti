@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/query/query_answer_builder.dart';
 import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/agents/query/query_task_action_context.dart';
@@ -20,6 +19,7 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/demo/seed/demo_world.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../../widget_test_utils.dart';
 import '../../ai_consumption/test_utils.dart';
 import 'support/penguin_query_eval.dart';
@@ -49,7 +49,8 @@ void main() {
         isFalse,
       );
       expect(artifact.existsSync(), isFalse);
-      final endpoint = validatePenguinQueryEndpoint(env['MELIOUS_BASE_URL']!);
+      final target = liveEvalProvider('QUERY_EVAL');
+      final endpoint = validatePenguinQueryEndpoint(target.baseUrl);
       final corpus = PenguinQueryCorpus();
       final database = PenguinQueryDatabase(corpus);
       addTearDown(database.close);
@@ -67,14 +68,7 @@ void main() {
         (_, _) {},
       );
       addTearDown(subscription.close);
-      final provider = AiConfigInferenceProvider(
-        id: 'action-eval',
-        name: 'Synthetic action eval',
-        baseUrl: endpoint.toString(),
-        apiKey: env['MELIOUS_API_KEY']!,
-        inferenceProviderType: InferenceProviderType.melious,
-        createdAt: manualDemoNow,
-      );
+      final provider = target.copyWith(baseUrl: endpoint.toString());
       final accounting = AiInteractionCaptureTestBench.create();
       final inference = QueryTextInference.forProfile(
         cloud: container.read(cloudInferenceRepositoryProvider),

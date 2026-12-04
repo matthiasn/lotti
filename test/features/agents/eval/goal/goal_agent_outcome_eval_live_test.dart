@@ -5,13 +5,12 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/get_it.dart';
 
 import '../../../../helpers/fallbacks.dart';
+import '../../../../helpers/live_eval_provider.dart';
 import '../../../ai_consumption/test_utils.dart';
 import 'support/goal_agent_outcome_eval.dart';
 import 'support/goal_agent_outcome_eval_scenarios.dart';
@@ -60,33 +59,17 @@ void main() {
       );
       addTearDown(cloudSubscription.close);
 
-      final providerType = _providerType(
-        Platform.environment['GOAL_AGENT_EVAL_PROVIDER_TYPE'],
-      );
-      // Fail loudly on a missing key. Falling back to an empty string makes
-      // every case an `inferenceError`, and since the test only asserts the
-      // report is non-empty, a run that authenticated nowhere would still go
-      // green and produce a report full of zeros.
-      final apiKey =
-          Platform.environment['GOAL_AGENT_EVAL_API_KEY'] ??
-          Platform.environment['MELIOUS_API_KEY'] ??
-          '';
+      final provider = liveEvalProvider('GOAL_AGENT_EVAL');
+      // Fail loudly on a missing key. An empty one makes every case an
+      // `inferenceError`, and since the test only asserts the report is
+      // non-empty, a run that authenticated nowhere would still go green
+      // and produce a report full of zeros.
       expect(
-        apiKey,
+        provider.apiKey,
         isNotEmpty,
         reason:
-            'Set GOAL_AGENT_EVAL_API_KEY (or MELIOUS_API_KEY) — an empty key '
-            'produces a full report of authentication failures.',
-      );
-      final provider = AiConfigInferenceProvider(
-        id: 'goal-outcome-eval-${providerType.name}',
-        name: 'Goal Outcome Eval (${providerType.name})',
-        baseUrl:
-            Platform.environment['GOAL_AGENT_EVAL_BASE_URL'] ??
-            ProviderConfig.defaultBaseUrls[providerType]!,
-        apiKey: apiKey,
-        inferenceProviderType: providerType,
-        createdAt: DateTime(2026, 8, 8),
+            'Set GOAL_AGENT_EVAL_API_KEY, or the key of the provider — an '
+            'empty key produces a full report of authentication failures.',
       );
 
       final modelIds = _envList('GOAL_OUTCOME_EVAL_MODELS');
@@ -157,18 +140,6 @@ void main() {
             ) ??
             30,
       ),
-    ),
-  );
-}
-
-InferenceProviderType _providerType(String? name) {
-  if (name == null || name.trim().isEmpty) {
-    return InferenceProviderType.melious;
-  }
-  return InferenceProviderType.values.firstWhere(
-    (value) => value.name == name.trim(),
-    orElse: () => throw FormatException(
-      'Unknown GOAL_AGENT_EVAL_PROVIDER_TYPE "$name".',
     ),
   );
 }

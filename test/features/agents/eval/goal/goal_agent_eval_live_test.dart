@@ -5,14 +5,13 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
 import 'package:lotti/get_it.dart';
 
 import '../../../../helpers/fallbacks.dart';
+import '../../../../helpers/live_eval_provider.dart';
 import '../../../ai_consumption/test_utils.dart';
 import 'support/goal_agent_eval_runner.dart';
 import 'support/goal_agent_eval_scenarios.dart';
@@ -60,22 +59,7 @@ void main() {
       );
       addTearDown(cloudSubscription.close);
 
-      final providerType = _providerType(
-        Platform.environment['GOAL_AGENT_EVAL_PROVIDER_TYPE'],
-      );
-      final provider = AiConfigInferenceProvider(
-        id: 'goal-agent-eval-${providerType.name}',
-        name: 'Goal Agent Eval (${providerType.name})',
-        baseUrl:
-            Platform.environment['GOAL_AGENT_EVAL_BASE_URL'] ??
-            ProviderConfig.defaultBaseUrls[providerType]!,
-        apiKey:
-            Platform.environment['GOAL_AGENT_EVAL_API_KEY'] ??
-            Platform.environment['MELIOUS_API_KEY'] ??
-            '',
-        inferenceProviderType: providerType,
-        createdAt: DateTime(2026, 8, 8),
-      );
+      final provider = liveEvalProvider('GOAL_AGENT_EVAL');
 
       final modelIds = _envList('GOAL_AGENT_EVAL_MODELS');
       final requestedScenarios = _envList('GOAL_AGENT_EVAL_SCENARIOS');
@@ -152,18 +136,6 @@ void main() {
             ) ??
             30,
       ),
-    ),
-  );
-}
-
-InferenceProviderType _providerType(String? name) {
-  if (name == null || name.trim().isEmpty) {
-    return InferenceProviderType.melious;
-  }
-  return InferenceProviderType.values.firstWhere(
-    (value) => value.name == name.trim(),
-    orElse: () => throw FormatException(
-      'Unknown GOAL_AGENT_EVAL_PROVIDER_TYPE "$name".',
     ),
   );
 }

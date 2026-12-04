@@ -22,7 +22,6 @@ import 'package:lotti/features/agents/model/seeded_directives.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
@@ -34,6 +33,7 @@ import 'package:lotti/services/time_service.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/test_utils.dart';
@@ -76,29 +76,11 @@ void main() {
       );
       addTearDown(cloudRepositorySubscription.close);
 
-      final providerType = _providerType(
-        Platform.environment['LOCAL_TASK_AGENT_WORKFLOW_EVAL_PROVIDER_TYPE'],
+      final provider = liveEvalProvider(
+        'LOCAL_TASK_AGENT_WORKFLOW_EVAL',
+        defaultType: InferenceProviderType.omlx,
       );
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'task-agent-workflow-${providerType.name}',
-                name: 'Task-agent workflow ${providerType.name}',
-                baseUrl:
-                    Platform
-                        .environment['LOCAL_TASK_AGENT_WORKFLOW_EVAL_BASE_URL'] ??
-                    Platform.environment['OMLX_BASE_URL'] ??
-                    Platform.environment['MELIOUS_BASE_URL'] ??
-                    ProviderConfig.defaultBaseUrls[providerType]!,
-                apiKey:
-                    Platform
-                        .environment['LOCAL_TASK_AGENT_WORKFLOW_EVAL_API_KEY'] ??
-                    Platform.environment['MELIOUS_API_KEY'] ??
-                    Platform.environment['OMLX_API_KEY'] ??
-                    '',
-                inferenceProviderType: providerType,
-                createdAt: DateTime(2026, 6, 21),
-              )
-              as AiConfigInferenceProvider;
+      final providerType = provider.inferenceProviderType;
       final model =
           AiConfig.model(
                 id: 'local-task-agent-workflow-model',
@@ -364,6 +346,10 @@ void _stubWorkflow({
   });
   stubAppendMilestone(mocks.syncService);
   when(
+    () => mocks.agentRepository.getAgentState(agentId),
+  ).thenAnswer((_) async => state);
+  stubUpdateAgentState(mocks.syncService, mocks.agentRepository);
+  when(
     () => mocks.syncService.reconciledAgentState(agentId),
   ).thenAnswer((_) async => state);
 
@@ -461,6 +447,9 @@ void _stubWorkflow({
   when(
     () => mocks.aiInputRepository.buildProjectContextJsonForTask(taskId),
   ).thenAnswer((_) async => _projectContextJson);
+  when(
+    () => mocks.aiInputRepository.buildCategoryKnowledge(taskId),
+  ).thenAnswer((_) async => null);
   when(
     () => mocks.aiInputRepository.buildLinkedFromContext(taskId),
   ).thenAnswer((_) async => const []);
@@ -834,20 +823,6 @@ void _writeReport(_WorkflowEvalReport report) {
   (File(
     report.markdownPath,
   )..parent.createSync(recursive: true)).writeAsStringSync(report.toMarkdown());
-}
-
-InferenceProviderType _providerType(String? name) {
-  final normalized = name?.trim();
-  if (normalized == null || normalized.isEmpty) {
-    return InferenceProviderType.omlx;
-  }
-  return InferenceProviderType.values.firstWhere(
-    (type) => type.name == normalized,
-    orElse: () => throw FormatException(
-      'Unknown task-agent workflow provider type "$name".',
-      name,
-    ),
-  );
 }
 
 String _defaultModelId(InferenceProviderType providerType) {

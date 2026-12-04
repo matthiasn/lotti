@@ -442,17 +442,48 @@ class GymTest(unittest.TestCase):
             'MELIOUS_API_KEY="file key"\nMELIOUS_BASE_URL="https://example.invalid"\nUNRELATED_SECRET="not loaded"\n'
         )
         conn = gym.connection({"UP_UPSTREAM_API_KEY": "exported key"}, dotenv)
-        self.assertEqual(conn["MELIOUS_API_KEY"], "exported key")
-        self.assertEqual(set(conn), {"MELIOUS_API_KEY", "MELIOUS_BASE_URL"})
+        self.assertEqual(
+            conn, {"apiKey": "exported key", "baseUrl": "https://example.invalid"}
+        )
+
+    def test_connection_is_the_named_providers_own_and_no_other(self):
+        dotenv = self.output / ".env"
+        dotenv.write_text(
+            'MELIOUS_API_KEY="melious key"\nMISTRAL_API_KEY="mistral key"\n'
+            'OPEN_ROUTER_BASE_URL="https://router.invalid/v1"\n'
+        )
+        self.assertEqual(
+            gym.connection({}, dotenv, "mistral"),
+            {"apiKey": "mistral key", "baseUrl": None},
+        )
+        # A two-word provider type is spelled as the harnesses spell it, and
+        # the Melious alias belongs to Melious alone.
+        self.assertEqual(
+            gym.connection({"UP_UPSTREAM_API_KEY": "alias"}, dotenv, "openRouter"),
+            {"apiKey": None, "baseUrl": "https://router.invalid/v1"},
+        )
+
+    def test_no_providers_key_or_address_reaches_a_worker_from_outside(self):
+        cleaned = gym.clean_environment({
+            "MISTRAL_API_KEY": "k",
+            "MISTRAL_BASE_URL": "https://direct.invalid/v1",
+            "LOTTI_EVAL_PROVIDER_TYPE": "mistral",
+            "FLUTTER_STORAGE_BASE_URL": "https://mirror.invalid",
+            "HOME": "/home/x",
+        })
+        self.assertEqual(
+            cleaned,
+            {"FLUTTER_STORAGE_BASE_URL": "https://mirror.invalid", "HOME": "/home/x"},
+        )
 
     def test_empty_connection_placeholders_do_not_override_exported_values(self):
         dotenv = self.output / ".env"
         dotenv.write_text('MELIOUS_API_KEY=\nMELIOUS_BASE_URL= # optional\n')
         self.assertEqual(
             gym.connection({"MELIOUS_API_KEY": "exported"}, dotenv),
-            {"MELIOUS_API_KEY": "exported", "MELIOUS_BASE_URL": None},
+            {"apiKey": "exported", "baseUrl": None},
         )
-        self.assertIsNone(gym.connection({}, dotenv)["MELIOUS_API_KEY"])
+        self.assertIsNone(gym.connection({}, dotenv)["apiKey"])
 
     def test_signal_exit_after_artifact_is_resumable_not_a_model_failure(self):
         wake = suite("task-wake", "wake", ["quiet"])
@@ -869,6 +900,66 @@ class GymTest(unittest.TestCase):
         gym.judge_jobs(self.output, self.manifest, jobs, "key", 1, processes)
         self.assertEqual(processes.run.call_count, 2)
 
+    def test_the_named_provider_sets_the_address_the_key_and_the_judge(self):
+        catalog = {
+            "schemaVersion": 1,
+            "suites": [self.suite],
+            "coverageGaps": {},
+            "excludedEntryPoints": {},
+            "summarySourceHash": "world",
+            "summaryOwnerIds": ["owner"],
+        }
+
+        def plan(*arguments, environment=None):
+            root = self.output / f"plan-{len(list(self.output.iterdir()))}"
+            errors = io.StringIO()
+            with (
+                patch.object(gym, "discover", return_value=catalog),
+                patch.object(gym, "repository_revision", return_value={}),
+                patch.dict(os.environ, environment or {}, clear=True),
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(errors),
+            ):
+                status = gym.main([
+                    "assess", "--model", "candidate", "--workers", "1",
+                    "--env-file", str(self.output / "absent.env"),
+                    "--output-root", str(root), *arguments,
+                ])
+            runs = list(root.iterdir()) if root.exists() else []
+            manifest = gym.read_json(runs[0] / "manifest.json") if runs else None
+            return status, manifest, errors.getvalue()
+
+        _, mistral, _ = plan("--provider", "mistral", "--dry-run")
+        self.assertEqual(mistral["provider"], "mistral")
+        self.assertEqual(mistral["baseUrl"], "https://api.mistral.ai/v1")
+        # The default judge is a Melious model, so it is not sent elsewhere.
+        self.assertIsNone(mistral["judgeModel"])
+        _, judged, _ = plan(
+            "--provider", "mistral", "--judge-model", "a-judge", "--dry-run"
+        )
+        self.assertEqual(judged["judgeModel"], "a-judge")
+        _, melious, _ = plan("--dry-run")
+        self.assertEqual(melious["provider"], "melious")
+        self.assertEqual(melious["judgeModel"], gym.DEFAULT_JUDGE_MODEL)
+        # Another provider's key does not stand in for the named one's.
+        status, _, said = plan(
+            "--provider", "mistral", environment={"MELIOUS_API_KEY": "other"}
+        )
+        self.assertEqual(status, 2)
+        self.assertIn("Set MISTRAL_API_KEY", said)
+        # A provider with no known address needs one, from its own variable.
+        status, _, said = plan("--provider", "openRouter", "--dry-run")
+        self.assertEqual(status, 2)
+        self.assertIn("--base-url", said)
+        _, routed, _ = plan(
+            "--provider", "openRouter", "--dry-run",
+            environment={"OPEN_ROUTER_BASE_URL": "https://router.invalid/v1"},
+        )
+        self.assertEqual(routed["baseUrl"], "https://router.invalid/v1")
+        status, _, said = plan("--provider", "Not A Provider", "--dry-run")
+        self.assertEqual(status, 2)
+        self.assertIn("provider type name", said)
+
     def test_full_cli_saves_failed_model_result_and_resume_does_not_reroll(self):
         catalog = {
             "schemaVersion": 1,
@@ -979,7 +1070,20 @@ class GymTest(unittest.TestCase):
                     "synthetic",
                     self.output / "reports.json",
                 )
-                self.assertEqual(env["MELIOUS_API_KEY"], "synthetic")
+                # The one contract every harness reads: its own prefix, and
+                # no provider's variables beside it.
+                self.assertEqual(env["GOAL_AGENT_EVAL_API_KEY"], "synthetic")
+                self.assertEqual(env["GOAL_AGENT_EVAL_PROVIDER_TYPE"], "melious")
+                self.assertNotIn("MELIOUS_API_KEY", env)
+                mistral = gym.job_environment(
+                    target,
+                    job,
+                    {**self.manifest, "provider": "mistral"},
+                    self.output,
+                    "synthetic",
+                    self.output / "reports.json",
+                )
+                self.assertEqual(mistral["GOAL_AGENT_EVAL_PROVIDER_TYPE"], "mistral")
                 self.assertEqual(env["GOAL_AGENT_EVAL_MODEL"], self.manifest["model"])
                 if adapter == "task":
                     self.assertEqual(
