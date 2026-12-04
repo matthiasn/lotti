@@ -60,11 +60,13 @@ behind the first:
 ## Consequences
 
 - Same eval after the change, 29 scenarios (8 written after the rules were
-  tuned and quoted nowhere in the prompt), 6 runs each: DeepSeek V4.1 Flash
-  174 / 174, Mistral Large 4 173 / 174, GLM 5.3 Flash 172 / 174. The three
-  misses are one category left off a new task, one question where a new
-  task was asked for, and one message with two owners sent as a call per
-  part, which point 4 has read as one dispatch since.
+  tuned and quoted nowhere in the prompt), 9 runs each: DeepSeek V4.1 Flash
+  261 / 261, Mistral Large 4 259 / 261, GLM 5.3 Flash 257 / 261. The six
+  misses are single runs: a category or a way left off a new task, a
+  question where a new task was asked for, a task made ready without her
+  line, a passing thought filed instead of answered, and one message with
+  two owners sent as a call per part, which point 4 has read as one
+  dispatch since.
 - DeepSeek and Mistral Large now say a line with every dispatch. GLM 5.3
   Flash still leaves `say` out of about one dispatch in six: such a turn
   shows its cards without her words, as every DeepSeek turn did before.
