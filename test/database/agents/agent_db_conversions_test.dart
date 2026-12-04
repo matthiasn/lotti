@@ -371,6 +371,40 @@ void main() {
     );
   });
 
+  group('AgentDbConversions.entityUpdatedAt — change sets', () {
+    final created = DateTime(2026, 3, 2);
+    final resolved = DateTime(2026, 3, 5);
+    AgentDomainEntity set(ChangeSetStatus status) =>
+        AgentDomainEntity.changeSet(
+          id: 'cs',
+          agentId: 'a1',
+          taskId: 't1',
+          threadId: 'th',
+          runKey: 'rk',
+          status: status,
+          items: const [],
+          createdAt: created,
+          vectorClock: null,
+          resolvedAt: resolved,
+        );
+
+    test('a resolved set is dated by its resolution', () {
+      expect(
+        AgentDbConversions.entityUpdatedAt(set(ChangeSetStatus.resolved)),
+        resolved,
+      );
+    });
+
+    test('a set open again is not dated by an earlier resolution', () {
+      expect(
+        AgentDbConversions.entityUpdatedAt(
+          set(ChangeSetStatus.partiallyResolved),
+        ),
+        created,
+      );
+    });
+  });
+
   group('AgentDbConversions — unknown entity variant', () {
     test('toEntityCompanion handles unknown variant correctly', () {
       final entity = AgentDomainEntity.unknown(

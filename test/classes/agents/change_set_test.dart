@@ -41,26 +41,39 @@ class _GeneratedChangeItemStatuses {
 class _GeneratedResolvedAtScenario {
   const _GeneratedResolvedAtScenario({
     required this.status,
-    required this.hasExistingResolvedAt,
+    required this.existingStatus,
+    required this.existingKind,
   });
 
   static final now = DateTime(2026, 5, 6, 10);
-  static final existingResolvedAt = DateTime(2026, 5, 5, 9);
 
   final ChangeSetStatus status;
-  final bool hasExistingResolvedAt;
+  final ChangeSetStatus existingStatus;
 
-  DateTime? get existing => hasExistingResolvedAt ? existingResolvedAt : null;
+  /// 0: never resolved; 1: resolved before [now]; 2: resolved after [now],
+  /// stamped by a clock ahead of this device's.
+  final int existingKind;
 
-  DateTime? get expected => switch (status) {
-    ChangeSetStatus.resolved => existing ?? now,
+  DateTime? get existing => switch (existingKind) {
+    1 => DateTime(2026, 5, 5, 9),
+    2 => DateTime(2026, 5, 7, 9),
     _ => null,
   };
+
+  /// The latest time the set was resolved, which only moves forward.
+  DateTime? get expected {
+    if (status != ChangeSetStatus.resolved) return existing;
+    if (existingStatus == ChangeSetStatus.resolved) return existing ?? now;
+    return existingKind == 2
+        ? existing!.add(const Duration(microseconds: 1))
+        : now;
+  }
 
   @override
   String toString() {
     return '_GeneratedResolvedAtScenario('
         'status: $status, '
+        'existingStatus: $existingStatus, '
         'existing: $existing)';
   }
 }
@@ -82,15 +95,18 @@ extension _AnyChangeSetScenarios on glados.Any {
           );
 
   glados.Generator<_GeneratedResolvedAtScenario> get resolvedAtScenario =>
-      glados.CombinableAny(this).combine2(
+      glados.CombinableAny(this).combine3(
         changeSetStatus,
-        glados.AnyUtils(this).choose([true, false]),
+        changeSetStatus,
+        glados.AnyUtils(this).choose([0, 1, 2]),
         (
           ChangeSetStatus status,
-          bool hasExistingResolvedAt,
+          ChangeSetStatus existingStatus,
+          int existingKind,
         ) => _GeneratedResolvedAtScenario(
           status: status,
-          hasExistingResolvedAt: hasExistingResolvedAt,
+          existingStatus: existingStatus,
+          existingKind: existingKind,
         ),
       );
 }
@@ -419,6 +435,7 @@ void main() {
     ) {
       final result = ChangeItem.deriveResolvedAt(
         newStatus: scenario.status,
+        existingStatus: scenario.existingStatus,
         existingResolvedAt: scenario.existing,
         now: _GeneratedResolvedAtScenario.now,
       );

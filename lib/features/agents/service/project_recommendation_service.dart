@@ -378,6 +378,7 @@ class ProjectRecommendationService {
           status: status,
           resolvedAt: ChangeItem.deriveResolvedAt(
             newStatus: status,
+            existingStatus: set.status,
             existingResolvedAt: set.resolvedAt,
             now: clock.now(),
           ),

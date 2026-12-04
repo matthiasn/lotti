@@ -488,6 +488,7 @@ void main() {
           status: status,
           resolvedAt: ChangeItem.deriveResolvedAt(
             newStatus: status,
+            existingStatus: set.status,
             existingResolvedAt: set.resolvedAt,
             now: raceResolvedAt,
           ),
@@ -694,6 +695,7 @@ void main() {
               status: newStatus,
               resolvedAt: ChangeItem.deriveResolvedAt(
                 newStatus: newStatus,
+                existingStatus: current.status,
                 existingResolvedAt: current.resolvedAt,
                 now: now,
               ),

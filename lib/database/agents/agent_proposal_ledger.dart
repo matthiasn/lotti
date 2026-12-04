@@ -169,7 +169,9 @@ class AgentProposalLedger {
           fingerprint: ChangeItem.fingerprint(item),
           status: effectiveStatus,
           createdAt: set.createdAt,
-          resolvedAt: decision?.createdAt ?? set.resolvedAt,
+          resolvedAt:
+              decision?.createdAt ??
+              (set.status == ChangeSetStatus.resolved ? set.resolvedAt : null),
           resolvedBy: decision?.actor,
           verdict: decision?.verdict,
           reason: decision?.retractionReason ?? decision?.rejectionReason,

@@ -8,6 +8,7 @@ import 'package:lotti/classes/g_counter.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/database/agents/agent_db_conversions.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 
 void main() {
@@ -1432,7 +1433,10 @@ void main() {
           ChangeItemStatus.rejected,
         ]);
         expect(atA.status, ChangeSetStatus.resolved);
-        expect(atA.resolvedAt, created, reason: 'neither had resolved it');
+        // Neither version recorded a resolution time, so the merge invents
+        // none: readers date the set by its createdAt (`entityUpdatedAt`).
+        expect(atA.resolvedAt, isNull);
+        expect(AgentDbConversions.entityUpdatedAt(atA), created);
         expect(atA.vectorClock, const VectorClock({'a': 2, 'b': 1}));
         expect(atB, atA, reason: 'both devices converge on one row');
       },
@@ -1668,7 +1672,8 @@ void main() {
         resolveIncomingChangeSet(local: expired, incoming: onA)!,
       ]) {
         expect(row.status, ChangeSetStatus.expired);
-        expect(row.resolvedAt, isNull);
+        // The latest resolution stays on the row, read only while resolved.
+        expect(row.resolvedAt, DateTime(2026, 9, 3));
       }
     });
 
@@ -1972,7 +1977,7 @@ void main() {
         expect(rows, hasLength(1));
         final row = rows.single as ChangeSetEntity;
         expect(row.status, ChangeSetStatus.expired, reason: 'expiry sticks');
-        expect(row.resolvedAt, isNull);
+        expect(row.resolvedAt, DateTime(2026, 9, 2), reason: "c's resolution");
       });
 
       test('a set retired before retirement retracted its items is not '
@@ -2038,6 +2043,51 @@ void main() {
         expect(row.items.single.revision, 2);
       });
 
+      test('the resolution time does not depend on whether an open version '
+          'arrived between two resolved ones', () {
+        // A retired the set at day 9; B appended a proposal; C saw B,
+        // decided everything and resolved at day 3. Met first, A and B make
+        // an open row, which kept no resolution time, so C's day 3 was all
+        // that was left; met in any other order, the set resolved at day 9.
+        final base = changeSet([estimate, title], {'x': 1});
+        final a = base.copyWith(
+          status: ChangeSetStatus.resolved,
+          resolvedAt: DateTime(2026, 9, 9),
+          vectorClock: const VectorClock({'x': 1, 'a': 1}),
+        );
+        final b = append(
+          base,
+          proposal('p'),
+        ).copyWith(vectorClock: const VectorClock({'x': 1, 'b': 1}));
+        final cItems = [
+          for (final item in b.items)
+            item.withStatus(ChangeItemStatus.confirmed),
+        ];
+        final c = b.copyWith(
+          items: cItems,
+          status: ChangeItem.deriveSetStatus(cItems),
+          resolvedAt: DateTime(2026, 9, 3),
+          vectorClock: const VectorClock({'x': 1, 'b': 1, 'c': 1}),
+        );
+
+        final rows = {
+          for (final order in [
+            [a, b, c],
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+          ])
+            fold(order),
+        };
+
+        expect(rows, hasLength(1));
+        final row = rows.single as ChangeSetEntity;
+        expect(row.status, ChangeSetStatus.resolved);
+        expect(row.resolvedAt, DateTime(2026, 9, 9), reason: 'the latest');
+      });
+
       glados.Glados3(
         glados.any.list(glados.any.intInRange(0, 12)),
         glados.any.list(glados.any.intInRange(0, 12)),
@@ -2092,7 +2142,12 @@ void main() {
               }
               set = set.copyWith(status: ChangeItem.deriveSetStatus(set.items));
             }
+            // Each device stamps a resolution at its own time, as
+            // ChangeItem.deriveResolvedAt does on every write.
             return set.copyWith(
+              resolvedAt: set.status == ChangeSetStatus.resolved
+                  ? DateTime(2026, 9, 1 + host.codeUnitAt(0) - 96)
+                  : null,
               vectorClock: VectorClock({'x': 1, host: 1 + ops.length}),
             );
           }

@@ -458,7 +458,8 @@ void main() {
     );
 
     test(
-      'migration stamps final retractions and clears partial resolution timestamps',
+      'migration stamps final retractions and keeps an earlier resolution '
+      'time on a partially resolved set',
       () async {
         const item = ChangeItem(
           toolName: 'recommend_next_steps',
@@ -489,7 +490,9 @@ void main() {
         final mixed = rows['mixed']! as ChangeSetEntity;
         expect(only.resolvedAt, now);
         expect(only.status, ChangeSetStatus.resolved);
-        expect(mixed.resolvedAt, isNull);
+        // The latest time the set was resolved only moves forward; readers
+        // use it only while the set is resolved.
+        expect(mixed.resolvedAt, now.subtract(const Duration(days: 1)));
         expect(mixed.status, ChangeSetStatus.partiallyResolved);
       },
     );

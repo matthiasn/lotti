@@ -715,8 +715,9 @@ const Set<NudgeStatus> _terminalNudgeStatuses = {
 /// `resolved` version's pending items — a row retired before retirement
 /// retracted its items — merge as retracted one revision later, as
 /// retirement writes them today, so such a row is not reopened by the merge
-/// while a concurrent confirm or a later reopen still wins. `resolvedAt` is the later of the two
-/// (the set's `createdAt` when neither had resolved it). The vector clock is the
+/// while a concurrent confirm or a later reopen still wins. `resolvedAt` is
+/// the later of the two whatever the status: the latest time the set was
+/// resolved, or none when neither recorded one. The vector clock is the
 /// join of both, so the merged row covers both versions: a later write on
 /// either device dominates it, and a version that succeeds only one side is
 /// concurrent with it and merges again.
@@ -776,9 +777,11 @@ ChangeSetEntity? mergeConcurrentChangeSets({
           incoming.status == ChangeSetStatus.expired
       ? ChangeSetStatus.expired
       : ChangeItem.deriveSetStatus(items);
-  final resolvedAt = status == ChangeSetStatus.resolved
-      ? _latestInstant(local.resolvedAt, incoming.resolvedAt) ?? local.createdAt
-      : null;
+  // The latest resolution either version recorded, kept on an open row too,
+  // and nothing else: a row merged open and then resolved again must not lose
+  // it, and a fallback chosen by an intermediate row's status would make the
+  // time depend on arrival order. Readers fall back to `createdAt` themselves.
+  final resolvedAt = _latestInstant(local.resolvedAt, incoming.resolvedAt);
   return local.copyWith(
     items: items,
     status: status,
