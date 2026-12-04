@@ -40,15 +40,14 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/projection/summary_sections.dart';
 import 'package:lotti/features/agents/service/agent_log_llm_summarizer.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/get_it.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../ai_consumption/test_utils.dart';
 
 /// What a project's log is mostly made of.
@@ -271,19 +270,8 @@ void main() {
       addTearDown(cloud.close);
 
       final env = Platform.environment;
-      final providerType = InferenceProviderType.values.byName(
-        env['AGENT_SUMMARY_EVAL_PROVIDER_TYPE'] ?? 'melious',
-      );
-      final provider = AiConfigInferenceProvider(
-        id: 'agent-summary-eval',
-        name: 'Agent Summary Eval',
-        baseUrl:
-            env['AGENT_SUMMARY_EVAL_BASE_URL'] ??
-            ProviderConfig.defaultBaseUrls[providerType]!,
-        apiKey: env['AGENT_SUMMARY_EVAL_API_KEY'] ?? '',
-        inferenceProviderType: providerType,
-        createdAt: DateTime(2026, 8, 27),
-      );
+      final provider = liveEvalProvider('AGENT_SUMMARY_EVAL');
+      final providerType = provider.inferenceProviderType;
       final model = env['AGENT_SUMMARY_EVAL_MODEL'] ?? 'glm-5.3';
       final folds = (int.tryParse(env['AGENT_SUMMARY_EVAL_FOLDS'] ?? '') ?? 12)
           .clamp(

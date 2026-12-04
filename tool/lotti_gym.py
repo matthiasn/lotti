@@ -68,14 +68,30 @@ def file_hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def connection(environment, env_file):
-    """Read only connection keys; exported settings precede inert dotenv values."""
-    allowed = (
-        "MELIOUS_API_KEY",
-        "MELIOUS_BASE_URL",
-        "UP_UPSTREAM_API_KEY",
-        "UP_UPSTREAM_BASE_URL",
-    )
+# Where a provider is reached when neither --base-url nor its own
+# `<PROVIDER>_BASE_URL` says so. Any other provider type the app knows runs
+# too, with one of those two.
+DEFAULT_BASE_URLS = {
+    "melious": "https://api.melious.ai/v1",
+    "mistral": "https://api.mistral.ai/v1",
+}
+# Older names a provider's key and base URL are also read from.
+CONNECTION_ALIASES = {"melious": "UP_UPSTREAM"}
+
+
+def provider_variable(provider):
+    """`openRouter` -> `OPEN_ROUTER`: the prefix of a provider's own variables,
+    spelled as `liveEvalProvider` spells it for the harnesses."""
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", provider).upper()
+
+
+def connection(environment, env_file, provider="melious"):
+    """Read only the provider's connection keys; exported settings precede
+    inert dotenv values. Returns its `apiKey` and `baseUrl`, None when unset."""
+    names = [provider_variable(provider)]
+    if provider in CONNECTION_ALIASES:
+        names.append(CONNECTION_ALIASES[provider])
+    allowed = tuple(f"{name}_{field}" for field in ("API_KEY", "BASE_URL") for name in names)
     values = {}
     if env_file and env_file.exists():
         for line in env_file.read_text().splitlines():
@@ -85,13 +101,15 @@ def connection(environment, env_file):
                 if len(tokens) > 1:
                     raise ValueError(f"Invalid dotenv value for {key.strip()}")
                 values[key.strip()] = tokens[0] if tokens else ""
-    return {
-        canonical: environment.get(canonical)
-        or environment.get(alias)
-        or values.get(canonical)
-        or values.get(alias)
-        for canonical, alias in zip(allowed[:2], allowed[2:])
-    }
+
+    def first(field):
+        keys = [f"{name}_{field}" for name in names]
+        return next(
+            (source[key] for source in (environment, values) for key in keys if source.get(key)),
+            None,
+        )
+
+    return {"apiKey": first("API_KEY"), "baseUrl": first("BASE_URL")}
 
 
 def clean_environment(environment):
@@ -102,13 +120,12 @@ def clean_environment(environment):
         if not (
             "_EVAL_" in k
             or k.startswith(("LOTTI_GYM_", "LOTTI_DAY_PLANNING_", "TASK_AGENT_EVAL_"))
-            or k
-            in (
-                "MELIOUS_API_KEY",
-                "MELIOUS_BASE_URL",
-                "UP_UPSTREAM_API_KEY",
-                "UP_UPSTREAM_BASE_URL",
-            )
+            # Any provider's key or address: a harness falls back to its
+            # provider's own variables, and one of those would reach the
+            # provider past the billing relay.
+            or k.endswith("_API_KEY")
+            # Flutter's own download mirror is not a provider's address.
+            or (k.endswith("_BASE_URL") and not k.startswith(("FLUTTER_", "PUB_")))
         )
     }
 
@@ -197,14 +214,14 @@ def job_environment(suite, job, manifest, directory, api_key, summary_path=None)
     """Translate the common model config into existing harness entry contracts."""
     env = clean_environment(os.environ)
     model, base_url = manifest["model"], manifest["baseUrl"]
-    env.update(MELIOUS_API_KEY=api_key, MELIOUS_BASE_URL=base_url)
+    provider = manifest["provider"]
     prefix = suite["prefix"]
     env.update(
         {
             suite["gate"]: "1",
             f"{prefix}_MODEL": model,
             f"{prefix}_MODELS": model,
-            f"{prefix}_PROVIDER_TYPE": "melious",
+            f"{prefix}_PROVIDER_TYPE": provider,
             f"{prefix}_BASE_URL": base_url,
             f"{prefix}_API_KEY": api_key,
             f"{prefix}_SCENARIOS": ",".join(job["cases"]),
@@ -221,7 +238,7 @@ def job_environment(suite, job, manifest, directory, api_key, summary_path=None)
         env[f"{prefix}_PROFILES"] = f"candidate={model}"
     elif adapter == "outcome":
         env.update(
-            GOAL_AGENT_EVAL_PROVIDER_TYPE="melious",
+            GOAL_AGENT_EVAL_PROVIDER_TYPE=provider,
             GOAL_AGENT_EVAL_BASE_URL=base_url,
             GOAL_AGENT_EVAL_API_KEY=api_key,
         )
@@ -700,6 +717,8 @@ def judge_jobs(output, manifest, jobs, api_key, workers, processes):
         directory = Path(result["directory"])
         env = clean_environment(os.environ)
         env.update(
+            # The names the judge reads its connection under, whichever
+            # provider the run is on.
             MELIOUS_API_KEY=api_key,
             MELIOUS_BASE_URL=manifest["baseUrl"],
             # Authorize only the endpoint explicitly recorded for this run.
@@ -1024,7 +1043,12 @@ def main(argv=None):
         "assess", help="Assess all registered suites by default"
     )
     assess.add_argument("--model", required=True)
-    assess.add_argument("--provider", choices=["melious"], default="melious")
+    assess.add_argument(
+        "--provider",
+        default="melious",
+        help="Inference provider type as the app names it: melious, mistral, "
+        "openRouter, ...; its key is read from <PROVIDER>_API_KEY",
+    )
     assess.add_argument("--base-url")
     assess.add_argument("--samples", type=positive, default=3)
     assess.add_argument(
@@ -1054,8 +1078,8 @@ def main(argv=None):
     )
     assess.add_argument(
         "--judge-model",
-        default=DEFAULT_JUDGE_MODEL,
-        help="Diagnostic task-report judge",
+        help="Diagnostic task-report judge, a model of the same provider; "
+        f"{DEFAULT_JUDGE_MODEL} on Melious, none elsewhere unless named",
     )
     assess.add_argument(
         "--no-judge",
@@ -1093,14 +1117,25 @@ def main(argv=None):
     with ExitStack() as resources:
         try:
             compiler_slots = resources.enter_context(compiler_slot_pool(args.workers))
-            conn = connection(os.environ, args.env_file)
             if args.command == "assess":
+                if not re.fullmatch(r"[a-z][A-Za-z]*", args.provider):
+                    raise ValueError("Provider must be a provider type name such as mistral")
+                conn = connection(os.environ, args.env_file, args.provider)
+                key_name = f"{provider_variable(args.provider)}_API_KEY"
                 if not args.model.strip() or any(
                     c.isspace() or c == "," for c in args.model
                 ):
                     raise ValueError("Model must be one explicit provider model ID")
                 base_url = (
-                    args.base_url or conn["MELIOUS_BASE_URL"] or "https://api.melious.ai/v1"
+                    args.base_url or conn["baseUrl"] or DEFAULT_BASE_URLS.get(args.provider)
+                )
+                if not base_url:
+                    raise ValueError(f"Set --base-url for provider {args.provider}")
+                # The default judge is a Melious model: elsewhere a judge is
+                # one the operator names, of the provider under assessment.
+                judge_model = None if args.no_judge else (
+                    args.judge_model
+                    or (DEFAULT_JUDGE_MODEL if args.provider == "melious" else None)
                 )
                 parsed = urlparse(base_url)
                 if (
@@ -1118,8 +1153,8 @@ def main(argv=None):
                     raise ValueError(
                         "Base URL must be an HTTP endpoint without credentials, query or fragment"
                     )
-                if not args.dry_run and not conn["MELIOUS_API_KEY"]:
-                    raise ValueError("Set MELIOUS_API_KEY or use --env-file")
+                if not args.dry_run and not conn["apiKey"]:
+                    raise ValueError(f"Set {key_name} or use --env-file")
                 root = args.output_root.expanduser().resolve()
                 if root.is_relative_to(ROOT):
                     raise ValueError(
@@ -1165,7 +1200,7 @@ def main(argv=None):
                     "baseline": str(args.baseline.expanduser().resolve())
                     if args.baseline
                     else None,
-                    "judgeModel": None if args.no_judge else args.judge_model,
+                    "judgeModel": judge_model,
                     "billing": "provider-response-ledger-v1",
                     "summaryFixtureHash": fingerprint(bundle) if bundle else None,
                     "summarySourceHash": catalog["summarySourceHash"],
@@ -1209,8 +1244,12 @@ def main(argv=None):
                     raise ValueError(
                         "Resume must use the original host and calendar day; start a new run"
                     )
-                if not conn["MELIOUS_API_KEY"]:
-                    raise ValueError("Set MELIOUS_API_KEY or use --env-file")
+                provider = manifest.get("provider", "melious")
+                conn = connection(os.environ, args.env_file, provider)
+                if not conn["apiKey"]:
+                    raise ValueError(
+                        f"Set {provider_variable(provider)}_API_KEY or use --env-file"
+                    )
             with run_lock(output):
                 if (output / "invalidated.json").exists():
                     raise ValueError(
@@ -1220,11 +1259,11 @@ def main(argv=None):
                     jobs = recover_jobs(output, manifest)
                 with assessment_session(output, manifest, jobs, started_at, started_clock):
                     execute(
-                        output, manifest, jobs, conn["MELIOUS_API_KEY"],
+                        output, manifest, jobs, conn["apiKey"],
                         args.workers, processes, compiler_slots,
                     )
                     judge_jobs(
-                        output, manifest, jobs, conn["MELIOUS_API_KEY"], args.workers, processes
+                        output, manifest, jobs, conn["apiKey"], args.workers, processes
                     )
                 summary = checkpoint(output, manifest, jobs)
             print(

@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -22,6 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart' show ReasoningEffort;
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import 'support/front_agent_eval_turn.dart';
@@ -70,18 +70,9 @@ void main() {
       addTearDown(tearDownTestGetIt);
 
       final env = Platform.environment;
-      final providerType = InferenceProviderType.values.byName(
-        env['FRONT_AGENT_EVAL_PROVIDER_TYPE'] ?? 'melious',
-      );
-      final melious = providerType == InferenceProviderType.melious;
-      final apiKey =
-          env['FRONT_AGENT_EVAL_API_KEY'] ??
-          (melious ? env['MELIOUS_API_KEY'] : null) ??
-          '';
-      final baseUrl =
-          env['FRONT_AGENT_EVAL_BASE_URL'] ??
-          (melious ? env['MELIOUS_BASE_URL'] : null) ??
-          ProviderConfig.defaultBaseUrls[providerType]!;
+      final provider = liveEvalProvider('FRONT_AGENT_EVAL');
+      final melious =
+          provider.inferenceProviderType == InferenceProviderType.melious;
       final models =
           (env['FRONT_AGENT_EVAL_MODEL'] ?? meliousDeepseekV41FlashModelId)
               .split(',')
@@ -92,11 +83,9 @@ void main() {
       final effort = env['FRONT_AGENT_EVAL_REASONING_EFFORT'];
       final output = env['FRONT_AGENT_EVAL_JSON'];
       expect(
-        apiKey,
-        isNotEmpty,
-        reason:
-            'Set FRONT_AGENT_EVAL_API_KEY'
-            '${melious ? ' or MELIOUS_API_KEY' : ''}',
+        liveEvalKeyMissing(provider),
+        isFalse,
+        reason: 'Set FRONT_AGENT_EVAL_API_KEY, or the key of the provider',
       );
       expect(
         melious || env['FRONT_AGENT_EVAL_MODEL'] != null,
@@ -137,16 +126,6 @@ void main() {
       addTearDown(
         container.listen(cloudInferenceRepositoryProvider, (_, _) {}).close,
       );
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'front-agent-eval-provider',
-                name: 'Front agent eval',
-                baseUrl: baseUrl,
-                apiKey: apiKey,
-                inferenceProviderType: providerType,
-                createdAt: DateTime(2026, 10, 23),
-              )
-              as AiConfigInferenceProvider;
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: container.read(cloudInferenceRepositoryProvider),
         reasoningEffort: effort == null

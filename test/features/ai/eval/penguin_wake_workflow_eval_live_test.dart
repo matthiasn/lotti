@@ -14,7 +14,6 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/task_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/demo/seed/demo_world.dart';
@@ -30,6 +29,7 @@ import 'package:lotti/services/logging_service.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
@@ -76,14 +76,7 @@ void main() {
       final scenario = PenguinWakeScenario.fromName(
         Platform.environment['PENGUIN_WAKE_EVAL_SCENARIO'],
       );
-      final baseUrl =
-          Platform.environment['PENGUIN_WAKE_EVAL_BASE_URL'] ??
-          Platform.environment['MELIOUS_BASE_URL'] ??
-          ProviderConfig.defaultBaseUrls[InferenceProviderType.melious]!;
-      final apiKey =
-          Platform.environment['PENGUIN_WAKE_EVAL_API_KEY'] ??
-          Platform.environment['MELIOUS_API_KEY'] ??
-          '';
+      final provider = liveEvalProvider('PENGUIN_WAKE_EVAL');
 
       final container = ProviderContainer(overrides: getItServiceOverrides());
       addTearDown(container.dispose);
@@ -105,16 +98,6 @@ void main() {
         container.listen(cloudInferenceRepositoryProvider, (_, _) {}).close,
       );
 
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'penguin-wake-provider',
-                name: 'Penguin wake eval',
-                baseUrl: baseUrl,
-                apiKey: apiKey,
-                inferenceProviderType: InferenceProviderType.melious,
-                createdAt: DateTime(2026, 8, 5),
-              )
-              as AiConfigInferenceProvider;
       final model =
           AiConfig.model(
                 id: 'penguin-wake-model',

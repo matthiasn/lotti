@@ -47,10 +47,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
@@ -60,6 +58,7 @@ import 'package:lotti/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/live_eval_provider.dart';
 import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
 import 'support/observation_digest_eval_cases.dart';
@@ -395,19 +394,8 @@ void main() {
       addTearDown(cloud.close);
 
       final env = Platform.environment;
-      final providerType = InferenceProviderType.values.byName(
-        env['GOAL_DIGEST_EVAL_PROVIDER_TYPE'] ?? 'melious',
-      );
-      final provider = AiConfigInferenceProvider(
-        id: 'goal-digest-eval',
-        name: 'Goal Digest Eval',
-        baseUrl:
-            env['GOAL_DIGEST_EVAL_BASE_URL'] ??
-            ProviderConfig.defaultBaseUrls[providerType]!,
-        apiKey: env['GOAL_DIGEST_EVAL_API_KEY'] ?? '',
-        inferenceProviderType: providerType,
-        createdAt: DateTime(2026, 8, 27),
-      );
+      final provider = liveEvalProvider('GOAL_DIGEST_EVAL');
+      final providerType = provider.inferenceProviderType;
       final model = env['GOAL_DIGEST_EVAL_MODEL'] ?? 'glm-5.3';
       final samples = int.tryParse(env['GOAL_DIGEST_EVAL_SAMPLES'] ?? '') ?? 3;
       final only = {
