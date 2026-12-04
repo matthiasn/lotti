@@ -371,4 +371,91 @@ void main() {
       },
     );
   });
+
+  group('inputFrontierStamp', () {
+    glados.Glados3(
+      glados.any.frontierOps,
+      glados.IntAnys(glados.any).intInRange(0, 7),
+      glados.AnyUtils(glados.any).choose(<bool>[true, false]),
+      glados.ExploreConfig(numRuns: 180),
+    ).test('an operation stamped by it decides its source, whatever the '
+        "writer's clock says", (specs, clockBucket, retract) {
+      // A wake that read the log writes one more operation on `a` with a
+      // clock anywhere in the log's range, ahead or behind.
+      final log = _realize(specs);
+      final at = DateTime.utc(2024, 3, 10).add(Duration(days: clockBucket));
+      final stamp = inputFrontierStamp(
+        at,
+        messages: log.messages,
+        links: log.links,
+      );
+      expect(stamp.isBefore(at), isFalse);
+
+      final next = _OpSpec(
+        entryId: 'a',
+        retract: retract,
+        content: 'w',
+        timeBucket: 0,
+        seq: specs.length,
+      );
+      final written = _realize([next]);
+      final frontier = projectInputFrontier(
+        messages: [
+          ...log.messages,
+          for (final m in written.messages) m.copyWith(createdAt: stamp),
+        ],
+        links: [
+          ...log.links,
+          for (final l in written.links)
+            (l as MessagePayloadLink).copyWith(createdAt: stamp),
+        ],
+      );
+      expect(
+        inputFrontierDigests(frontier)['a'],
+        retract ? isNull : next.digest,
+        reason: '$specs at $at',
+      );
+    }, tags: 'glados');
+
+    test('keeps a clock that is ahead of every operation', () {
+      final at = DateTime.utc(2024, 3, 20);
+      expect(
+        inputFrontierStamp(
+          at,
+          messages: const [],
+          links: [
+            makeTestMessagePayloadLink(
+              id: 'c',
+              createdAt: DateTime.utc(2024, 3, 10),
+              toId: 'digest',
+              contentEntryId: 'a',
+              sourceCreatedAt: DateTime.utc(2024, 3, 5),
+            ),
+          ],
+        ),
+        at,
+      );
+    });
+
+    test('ignores a soft-deleted operation', () {
+      final at = DateTime.utc(2024, 3, 10);
+      expect(
+        inputFrontierStamp(
+          at,
+          messages: [
+            makeTestMessage(
+              id: 'r',
+              kind: AgentMessageKind.system,
+              createdAt: DateTime.utc(2024, 3, 12),
+              metadata: const AgentMessageMetadata(
+                retractsContentEntryId: 'a',
+              ),
+            ).copyWith(deletedAt: DateTime.utc(2024, 3, 13)),
+          ],
+          links: const [],
+        ),
+        at,
+      );
+    });
+  });
 }

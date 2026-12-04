@@ -200,6 +200,32 @@ void main() {
   );
 
   test(
+    'a retraction from a device whose clock is behind still retracts',
+    () async {
+      // The capture came from a device whose clock ran a day ahead. The wake
+      // that saw it and found the source gone stamps its retraction a day
+      // earlier, and a fold by createdAt put the capture back on top.
+      await captureSourcesAt([source('e1', 'alpha')], 10);
+
+      await captureSourcesAt(const [], 9);
+
+      expect(frontierNow(), isEmpty);
+    },
+  );
+
+  test(
+    'a re-capture from a device whose clock is behind restores the source',
+    () async {
+      await captureSourcesAt([source('e1', 'alpha')], 10);
+      await captureSourcesAt(const [], 12); // retracts e1, clock ahead
+
+      await captureSourcesAt([source('e1', 'alpha')], 11);
+
+      expect(frontierNow().keys, ['e1']);
+    },
+  );
+
+  test(
     're-adding a retracted source restores it via a later capture',
     () async {
       await captureSourcesAt([source('e1', 'alpha')], 10);
