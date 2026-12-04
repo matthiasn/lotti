@@ -563,9 +563,10 @@ all.
 
 **A tool call written as text is not her answer.** `acceptAnswer` refuses a
 message holding `<dispatch` / `<ask_user`, a model's own call notation
-(`</arg_value>`) or the call's JSON (`"segments":`), logs it as a format
+(`</arg_value>`) or the call's JSON (`"segments": [{`), logs it as a format
 failure and counts it in `rejectedDispatches`, so the next call is the
-repair rather than those tags being spoken to the user. An answer written
+repair rather than those tags being spoken to the user. The JSON is told by
+its array of segment objects, so a key quoted in prose stays prose. An answer written
 wholly as `Text` components is said as their text.
 
 ## Talking back, and offering a task
@@ -629,7 +630,8 @@ after the previous segment, its first occurrence (a model copies words far
 better than it counts characters — Mistral Large 4 put a 63-character
 message at `[0, 54)`, then at `[0, 64)`, and every turn failed). Offsets a
 model still sends are kept when they agree with the words, so a phrase said
-twice is the one it meant. A segment sent without a `confidence` is a strong
+twice is the one it meant; without them it is the first after the previous
+segment, and the earlier of two equal phrases is taken for the later one. A segment sent without a `confidence` is a strong
 match; one sent as a string is that number. **What a model evidently meant
 is read, not refused**: a single segment sent flat as the arguments, or
 with its fields beside a one-element `segments`; an object, list or number
@@ -641,8 +643,9 @@ sends about one call in forty and repeats when told. `ways` are kept only
 on a part that waits for the tap. **A `dispatch` call per part, in one
 round, is one dispatch** (`mergeFrontDispatchArgs`, GLM 5.3 Flash now and
 then): the strategy validates the round's calls as one and falls back to
-the first alone when that does not hold, as when the same dispatch is sent
-twice. A `task` / `project` / `goal` / `person` destination needs an id
+the first alone when that does not hold — the same dispatch sent twice,
+parts out of order, a call that cannot be read — and the later calls are
+then refused as a second dispatch, not acknowledged. A `task` / `project` / `goal` / `person` destination needs an id
 the index or a lookup listed, at confidence ≥ `frontLowConfidence` (0.5);
 `new` needs a `newKind`, and a `new` task needs a `task` object with a
 title — a task the user asked for — else the dispatch is sent back with a
@@ -2270,9 +2273,11 @@ requests) and rejected no dispatch. A TLDR read or a corpus match serves
 routing as much as answering and gets `frontLookupInstruction`, "go on from
 what the lookup returned": told to *call dispatch now* after a corpus match
 that found nothing, a model sent the words of a closed task to whatever
-open task stood nearest. `frontNoCorpusMatchAnswer` says what an empty
-match means instead — a named task is closed or never was one, a task being
-made is new. A turn whose dispatch was rejected, or that made no call at
+open task stood nearest. `frontNoCorpusMatchAnswer` says what follows from
+an empty match instead: for a task the user named, her answer that she
+found no open task by that name — the match needs every word of the phrase,
+so it does not show the task is closed — and for a task being made, that it
+is new. A turn whose dispatch was rejected, or that made no call at
 all, gets `frontDispatchRepairInstruction`: it meant to route something and
 would lose that action if told not to dispatch. Leading with *dispatch* after a due lookup had a model route, now
 and then, the question it had just looked up

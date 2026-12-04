@@ -272,13 +272,17 @@ class FrontAgentStrategy extends ConversationStrategy
             );
             continue;
           }
-          roundDispatched = true;
           final round = [
             for (final other in toolCalls)
               if (other.function.name == toolName)
                 ?tryParseAgentToolArguments(other.function.arguments),
           ];
-          await _handleDispatch(call, args, manager, round: round);
+          roundDispatched = await _handleDispatch(
+            call,
+            args,
+            manager,
+            round: round,
+          );
         case FrontAgentToolNames.readTldr:
           await _handleReadTldr(call, args, manager);
         case FrontAgentToolNames.matchToCorpus:
@@ -343,7 +347,9 @@ class FrontAgentStrategy extends ConversationStrategy
         (category.chosen || !index.categories.any((c) => c.chosen));
   }
 
-  Future<void> _handleDispatch(
+  /// Whether [round] — the `dispatch` calls of this round — was taken as
+  /// one dispatch, so that its later calls are already read.
+  Future<bool> _handleDispatch(
     ChatCompletionMessageToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager, {
@@ -355,7 +361,7 @@ class FrontAgentStrategy extends ConversationStrategy
         manager,
         'Error: dispatch may be called at most once per turn.',
       );
-      return;
+      return false;
     }
     if (_askUser != null) {
       await _reject(
@@ -364,7 +370,7 @@ class FrontAgentStrategy extends ConversationStrategy
         'Error: the turn already ended with ask_user; do not dispatch and '
         'ask in the same turn.',
       );
-      return;
+      return false;
     }
     FrontDispatchValidation validate(Map<String, dynamic> args) =>
         validateFrontDispatch(
@@ -380,13 +386,12 @@ class FrontAgentStrategy extends ConversationStrategy
     final merged = round.length > 1
         ? validate(mergeFrontDispatchArgs(round))
         : null;
-    final (:dispatch, :say, :error) = merged?.dispatch != null
-        ? merged!
-        : validate(args);
+    final asOne = merged?.dispatch != null;
+    final (:dispatch, :say, :error) = asOne ? merged! : validate(args);
     if (dispatch == null) {
       _rejectedDispatches++;
       await _reject(call, manager, error!);
-      return;
+      return false;
     }
     _dispatch = dispatch;
     await _accept(
@@ -398,6 +403,7 @@ class FrontAgentStrategy extends ConversationStrategy
     // Her line about it rides in the call: one channel for a turn that
     // routes, since a model that starts writing rarely goes on to call.
     if (say != null) acceptAnswer(say);
+    return asOne;
   }
 
   Future<void> _handleReadTldr(
@@ -959,7 +965,7 @@ class FrontAgentStrategy extends ConversationStrategy
   /// the arguments' JSON (Mistral Large 4). Seen in about one turn in ten
   /// (live runs, 2026-12-04).
   static final _writtenCall = RegExp(
-    r'<(dispatch|ask_user)\b|</arg_(key|value)>|"segments"\s*:',
+    r'<(dispatch|ask_user)\b|</arg_(key|value)>|"segments"\s*:\s*\[\s*\{',
   );
 
   void _logFormatFailure(String what) => domainLogger.log(

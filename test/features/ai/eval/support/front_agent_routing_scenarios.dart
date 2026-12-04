@@ -124,7 +124,8 @@ class FrontEvalScenario {
   /// option must be one of them.
   final Set<String> askCandidates;
 
-  /// Ids that must not appear anywhere in the outcome.
+  /// Ids that must not appear anywhere in the outcome; for a destination
+  /// without an id, such as `day`, its kind's wire name.
   final Set<String> forbiddenDestinationIds;
 
   /// How many lookup calls a correct turn needs at most.
@@ -477,6 +478,7 @@ final List<FrontEvalScenario> frontEvalScenarios = [
     expectedSegments: [
       (kind: FrontDestinationKind.task, id: 'task-fish-order'),
     ],
+    forbiddenDestinationIds: {'day'},
     maxLookups: 0,
     note:
         'The counter-case to a move: a due date named as one belongs to '

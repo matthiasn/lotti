@@ -91,7 +91,22 @@ void main() {
       final parallel = int.parse(env['FRONT_AGENT_EVAL_PARALLEL'] ?? '1');
       final effort = env['FRONT_AGENT_EVAL_REASONING_EFFORT'];
       final output = env['FRONT_AGENT_EVAL_JSON'];
-      expect(apiKey, isNotEmpty, reason: 'Set MELIOUS_API_KEY');
+      expect(
+        apiKey,
+        isNotEmpty,
+        reason:
+            'Set FRONT_AGENT_EVAL_API_KEY'
+            '${melious ? ' or MELIOUS_API_KEY' : ''}',
+      );
+      expect(
+        melious || env['FRONT_AGENT_EVAL_MODEL'] != null,
+        isTrue,
+        reason: 'Set FRONT_AGENT_EVAL_MODEL: the default model is a Melious id',
+      );
+      // Zero runs would pass having measured nothing; zero at once never
+      // advances.
+      expect(runs, greaterThan(0), reason: 'FRONT_AGENT_EVAL_RUNS');
+      expect(parallel, greaterThan(0), reason: 'FRONT_AGENT_EVAL_PARALLEL');
       expect(output, isNotNull, reason: 'Set FRONT_AGENT_EVAL_JSON');
       final artifactFile = File(output!).absolute;
       final root = Directory.current.absolute.path;
@@ -181,7 +196,7 @@ void main() {
               systemMessage: frontAgentSystemMessage(CompanionSass.warm),
             );
             try {
-              final turn = await runFrontEvalTurn(
+              usage = await runFrontEvalTurn(
                 conversations: conversations,
                 conversationId: conversationId,
                 strategy: strategy,
@@ -198,9 +213,10 @@ void main() {
                 tools: tools,
                 exchange: exchange,
               );
-              usage = turn.usage;
-              providerCalls = turn.providerCalls;
             } finally {
+              // Also when a continuation threw: the calls were still made.
+              providerCalls =
+                  conversations.getConversation(conversationId)?.turnCount ?? 0;
               conversations.deleteConversation(conversationId);
             }
           });
@@ -304,7 +320,7 @@ List<String> _judge(FrontEvalScenario scenario, FrontAgentStrategy strategy) {
   final ask = strategy.askUser;
   final destinationIds = {
     for (final segment in dispatch?.segments ?? const <FrontDispatchSegment>[])
-      ?segment.destinationId,
+      segment.destinationId ?? segment.kind.wireName,
     for (final option in ask?.options ?? const <FrontAskOption>[]) option.id,
   };
   switch (scenario.outcome) {

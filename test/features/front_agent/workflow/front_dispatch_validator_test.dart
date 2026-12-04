@@ -519,6 +519,29 @@ void main() {
         validate([segment(span: gardenSpan, confidence: 1.5)]).error,
         contains('confidence'),
       );
+      // Not a number compares false both ways, and is not in the range.
+      expect(
+        validate([segment(span: gardenSpan, confidence: 'NaN')]).error,
+        contains('confidence'),
+      );
+    });
+
+    test('calls merged into one are all of them or none: an unreadable '
+        'call leaves no dispatch for its line to speak of', () {
+      final one = {
+        'segments': [segment(span: gardenSpan)],
+        'say': 'On the garden.',
+      };
+      expect(
+        mergeFrontDispatchArgs([
+          one,
+          {'segments': 'broken', 'say': 'Sent to Pip.'},
+        ]),
+        isEmpty,
+      );
+      final merged = mergeFrontDispatchArgs([one, one]);
+      expect(merged['segments'], hasLength(2));
+      expect(merged['say'], 'On the garden. On the garden.');
     });
 
     test('unknown kinds and intents are refused by name', () {

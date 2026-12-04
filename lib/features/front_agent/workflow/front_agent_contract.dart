@@ -146,17 +146,19 @@ const String frontPullRequestReadExhaustedAnswer =
     'used); answer from what you read.';
 
 /// What `match_to_corpus` answers when nothing matched, and what follows
-/// from it either way it was asked: a task the user named is closed or was
-/// never one, so she says so; a duplicate she was checking for is not there.
+/// from it either way it was asked: for a task the user named she says she
+/// found no open one by that name — a match needs every word, so it does
+/// not show the task is closed; a duplicate she was checking for is not
+/// there.
 /// Left at "no match", a model routed the words to the nearest open task
 /// instead (live runs, 2026-12-04).
 String frontNoCorpusMatchAnswer(String phrase) =>
-    'No open task matches "$phrase". If the user named that task — to add '
-    'to it, change it or ask about it — it is closed or was never a task: '
-    'end the turn with your answer saying so, and send its words to no '
-    'other task, not as a question either. If you were checking whether a '
-    'task they asked you to make already exists, it does not: dispatch it '
-    'as new.';
+    'No open task holds the words "$phrase". If the user named that task '
+    '— to add to it, change it or ask about it — end the turn with your '
+    'answer saying you found no open task by that name, and send its words '
+    'to no other task, not as a question either. If you were checking '
+    'whether a task they asked you to make already exists, none was found: '
+    'dispatch it as new.';
 
 /// The instruction after an invalid `dispatch`, or a turn that ended
 /// without a terminal call: the one repair the budget allows.

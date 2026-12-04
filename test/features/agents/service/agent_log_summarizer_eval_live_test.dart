@@ -386,7 +386,11 @@ void main() {
                 // Every fold refused wrote no summary at all: an execution
                 // error LottiGym retries, not a measured quality result.
                 if (rows.every((row) => row.containsKey('refused')))
-                  'error': 'no fold was summarised',
+                  'error': 'no fold was summarised'
+                // Its sources stay verbatim in the wake, which this check
+                // of the summary alone would count as lost.
+                else if (rows.last.containsKey('refused'))
+                  'error': 'the last fold was refused',
               },
             ],
             'folds': rows,

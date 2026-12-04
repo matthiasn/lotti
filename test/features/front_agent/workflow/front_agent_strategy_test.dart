@@ -364,9 +364,11 @@ void main() {
           manager: manager,
         );
         // The first call's two segments: merged, the four would overlap
-        // and the whole dispatch be refused.
+        // and the whole dispatch be refused. The second is told it was
+        // not taken, never that it was read.
         expect(s.dispatch!.segments, hasLength(2));
         expect(s.rejectedDispatches, 0);
+        expect(responses().last, contains('at most once per turn'));
       },
     );
 
@@ -2076,7 +2078,7 @@ root = TaskCards("Found", ["task:garden"])
         for (final written in [
           '<dispatch segments="[]" say="Ready to confirm."/>',
           'segments</arg_key><arg_value>[]</arg_value>',
-          'Ready to confirm.\n{"segments": []}',
+          'Ready to confirm.\n{"segments": [{"text": "x"}]}',
           '<ask_user>Which one?</ask_user>',
         ]) {
           final s = strategy();
@@ -2088,6 +2090,12 @@ root = TaskCards("Found", ["task:garden"])
           verifyFormatFailure('a tool call was written as text');
         }
       });
+    });
+
+    test('a key quoted in her prose is prose, not a written call', () {
+      final s = strategy();
+      expect(s.acceptAnswer('That field is "segments": a list.'), isTrue);
+      expect(s.rejectedDispatches, 0);
     });
 
     test('an answer written wholly as Text blocks is said, not lost; other '

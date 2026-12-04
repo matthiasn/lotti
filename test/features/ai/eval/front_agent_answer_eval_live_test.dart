@@ -215,7 +215,7 @@ void main() {
                   systemMessage: frontAgentSystemMessage(CompanionSass.warm),
                 );
                 try {
-                  final turn = await runFrontEvalTurn(
+                  await runFrontEvalTurn(
                     conversations: conversations,
                     conversationId: conversationId,
                     strategy: strategy,
@@ -230,8 +230,13 @@ void main() {
                     inferenceRepo: inferenceRepo,
                     tools: tools,
                   );
-                  providerCalls = turn.providerCalls;
                 } finally {
+                  // Also when a continuation threw: the calls were made.
+                  providerCalls =
+                      conversations
+                          .getConversation(conversationId)
+                          ?.turnCount ??
+                      0;
                   conversations.deleteConversation(conversationId);
                 }
               });

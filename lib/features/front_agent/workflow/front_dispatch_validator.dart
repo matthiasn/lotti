@@ -136,7 +136,7 @@ FrontDispatchValidation validateFrontDispatch({
       final String sent => num.tryParse(sent),
       final sent => sent,
     };
-    if (confidence is! num || confidence < 0 || confidence > 1) {
+    if (confidence is! num || !(confidence >= 0 && confidence <= 1)) {
       return refused(
         'Error: segment $i confidence must be a number from 0 to 1.',
       );
@@ -287,10 +287,15 @@ List<FrontDispatchSegment> _withUnroutedGaps(
 /// owners now and then. Their segments in call order, their lines joined.
 /// Taken one by one, the second is a second dispatch and refused, and its
 /// part an unrouted gap of the first.
+///
+/// Empty — no dispatch at all — when a call's segments cannot be read: its
+/// line would otherwise speak of a part the dispatch does not hold.
 Map<String, dynamic> mergeFrontDispatchArgs(List<Map<String, dynamic>> calls) {
   final wholes = calls.map(_whole).toList();
+  final parts = wholes.map(_segments).toList();
+  if (parts.any((part) => part == null || part.isEmpty)) return {};
   return {
-    'segments': [for (final whole in wholes) ...?_segments(whole)],
+    'segments': [for (final part in parts) ...part!],
     'say': wholes.map((whole) => whole['say']).whereType<String>().join(' '),
   };
 }

@@ -14,12 +14,12 @@ import 'package:openai_dart/openai_dart.dart';
 /// call, or with an invalid dispatch. An eval that skips it scores a model
 /// on less than production gives it.
 ///
-/// Returns the provider calls the turn used and the usage of the first send.
+/// Returns the usage of every send of the turn, merged as production does.
 /// [exchange], when given, receives the conversation after the system
 /// message — every assistant message, tool call and tool reply, also when
 /// the turn throws — so an artifact shows why a turn went wrong, such as the
 /// error a rejected dispatch was sent back with.
-Future<({int providerCalls, InferenceUsage? usage})> runFrontEvalTurn({
+Future<InferenceUsage?> runFrontEvalTurn({
   required ConversationRepository conversations,
   required String conversationId,
   required FrontAgentStrategy strategy,
@@ -50,7 +50,7 @@ Future<({int providerCalls, InferenceUsage? usage})> runFrontEvalTurn({
     frontTakeAnswer(strategy, manager);
     int calls() => manager?.turnCount ?? frontProviderCallsPerTurn;
     while (!strategy.hasTerminalOutput && calls() < frontProviderCallsPerTurn) {
-      await send(
+      final more = await send(
         frontContinuationInstruction(
           lookups: strategy.lookupCalls,
           answerLookups: strategy.answerLookupCalls,
@@ -58,16 +58,13 @@ Future<({int providerCalls, InferenceUsage? usage})> runFrontEvalTurn({
         ),
         frontProviderCallsPerTurn - calls(),
       );
+      usage = more == null ? usage : usage?.merge(more) ?? more;
       frontTakeAnswer(strategy, manager);
     }
   } finally {
     exchange?.addAll(_exchange(conversations.getConversation(conversationId)));
   }
-  return (
-    providerCalls:
-        conversations.getConversation(conversationId)?.turnCount ?? 0,
-    usage: usage,
-  );
+  return usage;
 }
 
 /// The conversation after its system message, the first turn's user message

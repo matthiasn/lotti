@@ -102,7 +102,11 @@ void main() {
     expect(
       frontNoCorpusMatchAnswer('the fence'),
       allOf(
-        startsWith('No open task matches "the fence".'),
+        startsWith('No open task holds the words "the fence".'),
+        // An empty match does not show the task is closed: she says what
+        // she found, no more.
+        contains('saying you found no open task by that name'),
+        isNot(contains('closed')),
         contains('send its words to no other task'),
         contains('dispatch it as new'),
       ),
