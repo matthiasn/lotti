@@ -368,7 +368,7 @@ void main() {
             unresolvable:
                 scenario.responseKind == BackfillResponseKind.unresolvable,
             entryId: scenario.responseKind == BackfillResponseKind.hint
-                ? BackfillResponseStateScenario.hintEntryId
+                ? scenario.responseEntryId
                 : null,
             payloadType: scenario.responsePayloadType,
           );

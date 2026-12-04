@@ -328,6 +328,7 @@ class BackfillResponseStateScenario {
     required this.responseKind,
     required this.existingPayloadType,
     required this.responsePayloadType,
+    this.hintNamesRecordedEntity = false,
   });
 
   static const existingEntryId = 'existing-response-entry';
@@ -338,9 +339,28 @@ class BackfillResponseStateScenario {
   final SyncSequencePayloadType existingPayloadType;
   final SyncSequencePayloadType responsePayloadType;
 
+  /// Whether a hint names the entity the stored row already records. A hint
+  /// for another entity leaves an open row as it was.
+  final bool hintNamesRecordedEntity;
+
   bool get hasExistingEntry => existingState.isStored;
 
+  /// The id a hint response carries.
+  String get responseEntryId =>
+      hintNamesRecordedEntity ? existingEntryId : hintEntryId;
+
+  bool get _hintConflicts =>
+      responseKind == BackfillResponseKind.hint &&
+      !hintNamesRecordedEntity &&
+      switch (existingState) {
+        GeneratedCounterState.missing ||
+        GeneratedCounterState.requested ||
+        GeneratedCounterState.unresolvable => true,
+        _ => false,
+      };
+
   SyncSequenceStatus? get expectedStatus {
+    if (_hintConflicts) return existingState.syncStatus;
     return switch (responseKind) {
       BackfillResponseKind.deleted => switch (existingState) {
         GeneratedCounterState.absent => null,
@@ -381,11 +401,11 @@ class BackfillResponseStateScenario {
         _ => null,
       },
       BackfillResponseKind.hint => switch (existingState) {
-        GeneratedCounterState.absent => hintEntryId,
+        GeneratedCounterState.absent => responseEntryId,
         GeneratedCounterState.received => existingEntryId,
         GeneratedCounterState.backfilled => existingEntryId,
         GeneratedCounterState.deleted => existingEntryId,
-        _ => hintEntryId,
+        _ => _hintConflicts ? existingEntryId : responseEntryId,
       },
     };
   }
@@ -407,7 +427,7 @@ class BackfillResponseStateScenario {
         GeneratedCounterState.received ||
         GeneratedCounterState.backfilled ||
         GeneratedCounterState.deleted => existingPayloadType,
-        _ => responsePayloadType,
+        _ => _hintConflicts ? existingPayloadType : responsePayloadType,
       },
     };
   }
@@ -418,7 +438,8 @@ class BackfillResponseStateScenario {
         'existingState: $existingState, '
         'responseKind: $responseKind, '
         'existingPayloadType: $existingPayloadType, '
-        'responsePayloadType: $responsePayloadType'
+        'responsePayloadType: $responsePayloadType, '
+        'hintNamesRecordedEntity: $hintNamesRecordedEntity'
         ')';
   }
 }
@@ -610,21 +631,24 @@ extension AnySequenceGapScenario on glados.Any {
       glados.AnyUtils(this).choose(SyncSequencePayloadType.values);
 
   glados.Generator<BackfillResponseStateScenario>
-  get backfillResponseStateScenario => glados.CombinableAny(this).combine4(
+  get backfillResponseStateScenario => glados.CombinableAny(this).combine5(
     generatedCounterState,
     backfillResponseKind,
     generatedPayloadType,
     generatedPayloadType,
+    glados.AnyUtils(this).choose(<bool>[true, false]),
     (
       GeneratedCounterState existingState,
       BackfillResponseKind responseKind,
       SyncSequencePayloadType existingPayloadType,
       SyncSequencePayloadType responsePayloadType,
+      bool hintNamesRecordedEntity,
     ) => BackfillResponseStateScenario(
       existingState: existingState,
       responseKind: responseKind,
       existingPayloadType: existingPayloadType,
       responsePayloadType: responsePayloadType,
+      hintNamesRecordedEntity: hintNamesRecordedEntity,
     ),
   );
 

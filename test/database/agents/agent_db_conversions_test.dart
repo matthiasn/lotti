@@ -290,7 +290,8 @@ void main() {
     });
 
     test(
-      'toEntityCompanion dual-writes the per-host map and the int mirror',
+      'toEntityCompanion writes the per-host maps only, no summed scalar '
+      'mirror',
       () {
         final entity = AgentDomainEntity.agentState(
           id: 'state-1',
@@ -306,13 +307,17 @@ void main() {
         final json =
             jsonDecode(companion.serialized.value) as Map<String, dynamic>;
 
-        // Per-host map (authoritative) ...
         expect(json['wakeCounterByHost'], {'h1': 2, 'h2': 3});
-        // ... plus the legacy scalar mirror (= value) for old clients.
-        expect(json['wakeCounter'], 5);
         final slots = json['slots'] as Map<String, dynamic>;
         expect(slots['totalSessionsCompletedByHost'], {'h1': 4});
-        expect(slots['totalSessionsCompleted'], 4);
+        // The mirror (the summed value) was for builds from before the
+        // G-counter (June 2026). Such a build incremented the sum and wrote
+        // it back as its only counter, which the reader seeds under the
+        // sentinel host; merged with a row still holding the per-host
+        // entries, those entries counted twice.
+        expect(json.containsKey('wakeCounter'), isFalse);
+        expect(slots.containsKey('totalSessionsCompleted'), isFalse);
+        expect(slots.containsKey('weeklyReviewCount'), isFalse);
       },
     );
 

@@ -75,20 +75,15 @@ String? collapseKeyOf(CollapseCandidate candidate) {
   return family == null ? null : '$family:$entryId';
 }
 
-/// Whether [a] is a newer version than [b]: by clock when both carry one and
-/// one dominates; versioned flags use their receive-side tuple order.
-/// Unordered candidates fall back to enqueue order.
-bool _isNewer(CollapseCandidate a, CollapseCandidate b) {
+/// Whether [a] is a newer version than [b] by version alone: a flag's
+/// receive-side tuple order, or a clock that dominates. Enqueue order is not
+/// part of it (see [newestOf]).
+bool _supersedes(CollapseCandidate a, CollapseCandidate b) {
   final flagOrder = _compareFlags(a.message, b.message);
   if (flagOrder != null && flagOrder != 0) return flagOrder > 0;
   final ca = a.clock;
   final cb = b.clock;
-  if (ca != null && cb != null) {
-    final order = _compare(ca, cb);
-    if (order == VclockStatus.a_gt_b) return true;
-    if (order == VclockStatus.b_gt_a) return false;
-  }
-  return a.row.id > b.row.id;
+  return ca != null && cb != null && _compare(ca, cb) == VclockStatus.a_gt_b;
 }
 
 /// The same (stamp, status, description) order as JournalDb flag application.
@@ -117,9 +112,18 @@ VclockStatus _compare(VectorClock a, VectorClock b) {
   }
 }
 
-/// The newest of [candidates], which must not be empty.
+/// The newest of [candidates], which must not be empty: of the versions no
+/// other candidate supersedes, the one enqueued last.
+///
+/// Not a pairwise reduce: "newer by clock, else by enqueue order" is not
+/// transitive — A < B by clock, B < C and C < A by enqueue order when C is
+/// concurrent with both — so a reduce picked by the order of the list.
+/// Candidates are tried from the last enqueued, which is usually the answer,
+/// so a backlog of one clock costs one scan, not one per row.
 CollapseCandidate newestOf(List<CollapseCandidate> candidates) =>
-    candidates.reduce((best, c) => _isNewer(c, best) ? c : best);
+    ([...candidates]..sort((a, b) => b.row.id.compareTo(a.row.id))).firstWhere(
+      (c) => !candidates.any((o) => !identical(o, c) && _supersedes(o, c)),
+    );
 
 /// Whether [older] can be folded into a send of [newest]: its version is
 /// the newest one or one the newest supersedes. A row whose clock is

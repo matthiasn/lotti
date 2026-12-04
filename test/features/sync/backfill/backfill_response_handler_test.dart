@@ -692,9 +692,6 @@ class _GeneratedBackfillResponseBench {
     when(() => vcService.initialized).thenAnswer(Future<void>.value);
     when(() => vcService.getHost()).thenAnswer((_) async => ownHostId);
     when(
-      () => sequenceService.getNearestCoveringEntry(any(), any()),
-    ).thenAnswer((_) async => null);
-    when(
       () => sequenceService.markOwnCounterUnresolvable(
         hostId: any(named: 'hostId'),
         counter: any(named: 'counter'),
@@ -1129,9 +1126,6 @@ void main() {
     mockAgentRepository = MockAgentRepository();
 
     // Default stub for covering entry fallback — returns null (no covering entry)
-    when(
-      () => mockSequenceService.getNearestCoveringEntry(any(), any()),
-    ).thenAnswer((_) async => null);
 
     // `_sendUnresolvableResponse` now also writes to our own sequence log so
     // the local state matches what peers will see after receiving the
@@ -1640,264 +1634,30 @@ void main() {
     );
 
     test(
-      'covering fallback gives up when the covering row has no entryId '
-      '(a gap-materialized placeholder cannot be re-sent)',
+      'a relay sends nothing for a foreign counter it holds no row for, '
+      "though a later entry's clock covers it",
       () async {
+        // Bob's counter 3 is not in our log. Our entry at Bob's counter 5 has
+        // a clock covering 3, but that only shows Bob wrote it at 5: counter
+        // 3 may have been spent on another entity. Answered as a hint, the
+        // requester recorded 3 as received under this entry and never asked
+        // again, so the change written at 3 never arrived
+        // (`SyncPipeline.tla`, VerifyHint).
         const request = SyncBackfillRequest(
           entries: [
             BackfillRequestEntry(hostId: bobHostId, counter: 3),
           ],
           requesterId: requesterId,
         );
-
         when(
           () => mockSequenceService.getEntryByHostAndCounter(bobHostId, 3),
         ).thenAnswer((_) async => null);
-        // The nearest covering row exists but carries no entryId — the
-        // valid DB state for rows materialized by gap detection.
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(bobHostId, 3),
-        ).thenAnswer(
-          (_) async => _createLogItem(bobHostId, 5),
-        );
-        when(
-          () => mockOutboxService.enqueueMessage(any()),
-        ).thenAnswer((_) async {});
-
-        await handler.handleBackfillRequest(request);
-
-        // The fallback returns null on the entryId-less row: no payload and
-        // no hint are enqueued, and the loop does not continue past it.
-        verify(
-          () => mockSequenceService.getNearestCoveringEntry(bobHostId, 3),
-        ).called(1);
-        verifyNever(
-          () => mockSequenceService.getNearestCoveringEntry(bobHostId, 6),
-        );
-        verifyNever(() => mockOutboxService.enqueueMessage(any()));
-      },
-    );
-
-    test('uses covering entry when exact counter not found', () async {
-      // Request for Bob's counter 3, which is not in our log directly.
-      // But we have a covering entry at counter 5 with the same host.
-      const request = SyncBackfillRequest(
-        entries: [
-          BackfillRequestEntry(hostId: bobHostId, counter: 3),
-        ],
-        requesterId: requesterId,
-      );
-
-      // Exact counter returns null
-      when(
-        () => mockSequenceService.getEntryByHostAndCounter(bobHostId, 3),
-      ).thenAnswer((_) async => null);
-
-      // Covering entry returns a resolved entry at counter 5
-      when(
-        () => mockSequenceService.getNearestCoveringEntry(bobHostId, 3),
-      ).thenAnswer(
-        (_) async => _createLogItem(
-          bobHostId,
-          5,
-          entryId: entryId,
-          originatingHostId: bobHostId,
-        ),
-      );
-
-      // The journal entry exists locally
-      when(
-        () => mockJournalDb.journalEntityByIdIncludingDeleted(entryId),
-      ).thenAnswer(
-        (_) async => _createJournalEntry(
-          entryId,
-          vectorClock: const VectorClock({bobHostId: 5}),
-        ),
-      );
-      when(
-        () => mockOutboxService.enqueueMessage(any()),
-      ).thenAnswer((_) async {});
-
-      final captured = <SyncMessage>[];
-      when(
-        () => mockOutboxService.enqueueMessage(captureAny()),
-      ).thenAnswer((inv) async {
-        captured.add(inv.positionalArguments.first as SyncMessage);
-      });
-
-      await handler.handleBackfillRequest(request);
-
-      // Two enqueues: (1) re-sync the journal entity, (2) backfill hint
-      // because the VC counter 5 != requested counter 3
-      expect(captured, hasLength(2));
-
-      // First: re-send the journal entity
-      final entityMsg = captured[0];
-      expect(entityMsg, isA<SyncJournalEntity>());
-      expect((entityMsg as SyncJournalEntity).id, entryId);
-      // The requester is missing the entry entirely, so it is missing any
-      // media the entry references. Without this opt-in the re-send carries
-      // JSON only and the peer is left with an unrenderable image or audio
-      // entry — the same defect that left re-synced devices blank.
-      expect(entityMsg.includeAttachments, isTrue);
-
-      // Second: backfill response hint mapping counter 3 → entryId
-      final hintMsg = captured[1];
-      expect(hintMsg, isA<SyncBackfillResponse>());
-      final hint = hintMsg as SyncBackfillResponse;
-      expect(hint.hostId, bobHostId);
-      expect(hint.counter, 3);
-      expect(hint.payloadId, entryId);
-      expect(hint.deleted, isFalse);
-    });
-
-    test(
-      'covering search skips a candidate whose payload VC is behind, then '
-      'uses the next candidate that covers',
-      () async {
-        // Foreign host (bob): exact counter 3 missing, so the handler walks
-        // covering candidates. The first candidate at counter 5 maps to a
-        // payload whose VC ({bob: 2}) is BEHIND the requested counter 3, so it
-        // is rejected and the search advances to counter 6. The second
-        // candidate at counter 10 maps to a payload whose VC ({bob: 12})
-        // covers counter 3, so it is used.
-        const staleEntryId = 'stale-covering-id';
-        const coveringEntryId = 'good-covering-id';
-        const request = SyncBackfillRequest(
-          entries: [
-            BackfillRequestEntry(hostId: bobHostId, counter: 3),
-          ],
-          requesterId: requesterId,
-        );
-
-        when(
-          () => mockSequenceService.getEntryByHostAndCounter(bobHostId, 3),
-        ).thenAnswer((_) async => null);
-
-        // First covering candidate at counter 5 — VC behind, will be skipped.
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(bobHostId, 3),
-        ).thenAnswer(
-          (_) async => _createLogItem(
-            bobHostId,
-            5,
-            entryId: staleEntryId,
-            originatingHostId: bobHostId,
-          ),
-        );
-        when(
-          () => mockJournalDb.journalEntityByIdIncludingDeleted(staleEntryId),
-        ).thenAnswer(
-          (_) async => _createJournalEntry(
-            staleEntryId,
-            vectorClock: const VectorClock({bobHostId: 2}),
-          ),
-        );
-
-        // Search advances to counter 6 (covering.counter + 1). The next
-        // candidate at counter 10 has a VC that covers counter 3.
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(bobHostId, 6),
-        ).thenAnswer(
-          (_) async => _createLogItem(
-            bobHostId,
-            10,
-            entryId: coveringEntryId,
-            originatingHostId: bobHostId,
-          ),
-        );
-        when(
-          () =>
-              mockJournalDb.journalEntityByIdIncludingDeleted(coveringEntryId),
-        ).thenAnswer(
-          (_) async => _createJournalEntry(
-            coveringEntryId,
-            vectorClock: const VectorClock({bobHostId: 12}),
-          ),
-        );
-
-        final captured = <SyncMessage>[];
-        when(
-          () => mockOutboxService.enqueueMessage(captureAny()),
-        ).thenAnswer((inv) async {
-          captured.add(inv.positionalArguments.first as SyncMessage);
-        });
-
-        await handler.handleBackfillRequest(request);
-
-        // The stale candidate must have been consulted (proves the skip path
-        // ran) and then the next candidate at counter 6.
-        verify(
-          () => mockSequenceService.getNearestCoveringEntry(bobHostId, 3),
-        ).called(1);
-        verify(
-          () => mockSequenceService.getNearestCoveringEntry(bobHostId, 6),
-        ).called(1);
-
-        // The good covering entry is re-sent, plus a hint mapping counter 3 to
-        // it (VC counter 12 != requested 3).
-        expect(captured, hasLength(2));
-        expect(captured[0], isA<SyncJournalEntity>());
-        expect((captured[0] as SyncJournalEntity).id, coveringEntryId);
-        expect(
-          captured[1],
-          isA<SyncBackfillResponse>()
-              .having((r) => r.hostId, 'hostId', bobHostId)
-              .having((r) => r.counter, 'counter', 3)
-              .having((r) => r.payloadId, 'payloadId', coveringEntryId)
-              .having((r) => r.deleted, 'deleted', false),
-        );
-
-        // The stale payload must never be sent.
-        expect(
-          captured.whereType<SyncJournalEntity>().map((m) => m.id),
-          isNot(contains(staleEntryId)),
-        );
-      },
-    );
-
-    test(
-      'rejects covering entry when payload VC does not cover counter '
-      'and no further candidates exist',
-      () async {
-        // Request for our own counter 100, not in the log directly.
-        // Covering entry exists at counter 200 mapped to entryId, BUT
-        // the entry's VC is {aliceHostId: 50} which is BEHIND counter 100.
-        // No further covering entries exist after counter 200.
-        const request = SyncBackfillRequest(
-          entries: [
-            BackfillRequestEntry(hostId: aliceHostId, counter: 100),
-          ],
-          requesterId: requesterId,
-        );
-
-        when(
-          () => mockSequenceService.getEntryByHostAndCounter(aliceHostId, 100),
-        ).thenAnswer((_) async => null);
-
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(aliceHostId, 100),
-        ).thenAnswer(
-          (_) async => _createLogItem(
-            aliceHostId,
-            200,
-            entryId: entryId,
-            originatingHostId: aliceHostId,
-          ),
-        );
-
-        // No further covering entries after counter 200
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(aliceHostId, 201),
-        ).thenAnswer((_) async => null);
-
-        // Entry exists but VC is behind the requested counter
         when(
           () => mockJournalDb.journalEntityByIdIncludingDeleted(entryId),
         ).thenAnswer(
           (_) async => _createJournalEntry(
             entryId,
-            vectorClock: const VectorClock({aliceHostId: 50}),
+            vectorClock: const VectorClock({bobHostId: 5}),
           ),
         );
         when(
@@ -1906,26 +1666,7 @@ void main() {
 
         await handler.handleBackfillRequest(request);
 
-        // Should send unresolvable (our own counter, all covering entries
-        // exhausted)
-        verify(
-          () => mockOutboxService.enqueueMessageOrThrow(
-            any(
-              that: isA<SyncBackfillResponse>()
-                  .having((r) => r.hostId, 'hostId', aliceHostId)
-                  .having((r) => r.counter, 'counter', 100)
-                  .having((r) => r.deleted, 'deleted', false)
-                  .having((r) => r.unresolvable, 'unresolvable', true),
-            ),
-          ),
-        ).called(1);
-
-        // Should NOT have sent the journal entity (wrong covering entry)
-        verifyNever(
-          () => mockOutboxService.enqueueMessage(
-            any(that: isA<SyncJournalEntity>()),
-          ),
-        );
+        verifyNever(() => mockOutboxService.enqueueMessage(any()));
       },
     );
 
@@ -1954,26 +1695,6 @@ void main() {
 
         // Even if a covering entity were available, own-host burns must
         // not take that path — these stubs model what USED to happen.
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(aliceHostId, 100),
-        ).thenAnswer(
-          (_) async => _createLogItem(
-            aliceHostId,
-            200,
-            entryId: staleEntryId,
-            originatingHostId: aliceHostId,
-          ),
-        );
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(aliceHostId, 201),
-        ).thenAnswer(
-          (_) async => _createLogItem(
-            aliceHostId,
-            300,
-            entryId: validEntryId,
-            originatingHostId: aliceHostId,
-          ),
-        );
         when(
           () => mockJournalDb.journalEntityByIdIncludingDeleted(staleEntryId),
         ).thenAnswer(
@@ -2493,16 +2214,6 @@ void main() {
 
         // Covering stub retained to prove the handler does NOT consult it
         // for own-host misses.
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(aliceHostId, 4),
-        ).thenAnswer(
-          (_) async => _createLogItem(
-            aliceHostId,
-            10,
-            entryId: coveringEntryId,
-            originatingHostId: aliceHostId,
-          ),
-        );
 
         // Exact row's payload has a stale VC ({alice: 0}) that does not
         // cover counter 3.
@@ -2686,9 +2397,6 @@ void main() {
         );
         when(
           () => mockSequenceService.getEntryByHostAndCounter(bobHostId, 1),
-        ).thenAnswer((_) async => null);
-        when(
-          () => mockSequenceService.getNearestCoveringEntry(bobHostId, 1),
         ).thenAnswer((_) async => null);
         when(
           () => mockOutboxService.enqueueMessage(any()),
@@ -6485,41 +6193,69 @@ void main() {
 
     group("a relayed counter whose exact row its payload's clock no longer "
         'covers', () {
-      test('is answered from the next entry that does cover it', () async {
-        // bob's counter 3 was entry X, but X now carries a clock without it.
-        await holds(
-          'entry-x',
-          stored: const VectorClock({'alice-host': 1}),
-          recordedAs: const VectorClock({bob: 3}),
-        );
-        // bob's counter 5 is entry Y, whose clock covers 3 as well.
-        await holds(
-          'entry-y',
-          stored: const VectorClock({bob: 5}),
-          recordedAs: const VectorClock({bob: 5}),
-        );
+      test(
+        'is not answered from a later entry of another entity, though its '
+        'clock covers the counter',
+        () async {
+          // bob's counter 3 was entry X, but X now carries a clock without
+          // it. bob's counter 5 is entry Y, whose clock covers 3 as well:
+          // that shows bob wrote Y at 5, not that 3 was spent on Y. A hint
+          // mapping 3 to Y let the requester record 3 as received, and X's
+          // change at 3 never arrived (`SyncPipeline.tla`, VerifyHint).
+          await holds(
+            'entry-x',
+            stored: const VectorClock({'alice-host': 1}),
+            recordedAs: const VectorClock({bob: 3}),
+          );
+          await holds(
+            'entry-y',
+            stored: const VectorClock({bob: 5}),
+            recordedAs: const VectorClock({bob: 5}),
+          );
 
-        await realHandler.handleBackfillRequest(
-          const SyncBackfillRequest(
-            entries: [BackfillRequestEntry(hostId: bob, counter: 3)],
-            requesterId: 'carol-host',
+          await realHandler.handleBackfillRequest(
+            const SyncBackfillRequest(
+              entries: [BackfillRequestEntry(hostId: bob, counter: 3)],
+              requesterId: 'carol-host',
+            ),
+          );
+
+          expect(sent, isEmpty);
+        },
+      );
+
+      test('a later hint naming another entity, or none, does not replace '
+          'the first and mark the counter backfilled', () async {
+        // An older relay still answers from a covering entry. Its hint for
+        // entry-y must not overwrite the recorded entry-x, or entry-y's
+        // clock, which covers 3, settles a counter it was never spent on.
+        Future<void> answer(String? entryId) =>
+            realHandler.handleBackfillResponse(
+              SyncBackfillResponse(
+                hostId: bob,
+                counter: 3,
+                deleted: false,
+                entryId: entryId,
+              ),
+            );
+        await answer('entry-x');
+        // An answer naming no entity must not clear the mapping either, or
+        // entry-y would then pass as the counter's first mapping.
+        await answer(null);
+        await journal.updateJournalEntity(
+          testTextEntry.copyWith(
+            meta: testTextEntry.meta.copyWith(
+              id: 'entry-y',
+              vectorClock: const VectorClock({bob: 5}),
+            ),
           ),
         );
 
-        // The requester may not hold entry-y: the entry goes out, then the
-        // hint that maps bob's counter 3 to it.
-        final journalAt = sent.indexWhere(
-          (m) => m is SyncJournalEntity && m.id == 'entry-y',
-        );
-        final hintAt = sent.indexWhere(
-          (m) =>
-              m is SyncBackfillResponse &&
-              m.hostId == bob &&
-              m.counter == 3 &&
-              m.payloadId == 'entry-y',
-        );
-        expect(journalAt, isNonNegative);
-        expect(hintAt, greaterThan(journalAt));
+        await answer('entry-y');
+
+        final row = await sequence.getEntryByHostAndCounter(bob, 3);
+        expect(row?.entryId, 'entry-x');
+        expect(row?.status, SyncSequenceStatus.requested.index);
       });
 
       test('is not answered at all when no later entry covers it', () async {

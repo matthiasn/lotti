@@ -870,15 +870,11 @@ class BackfillResponseHandler {
           );
           return true;
         }
-        logEntry = await _findVerifiedCoveringEntry(
-          hostId: hostId,
-          requestedCounter: counter,
-          searchFromCounter: counter + 1,
-        );
-
-        if (logEntry == null) {
-          return false;
-        }
+        // Foreign-host: a relay answers only from the entity the counter
+        // was spent on. A later entry of the same host that covers the
+        // counter is usually another entity, and the requester would record
+        // the counter as received while that entity's change never arrives.
+        return false;
       }
     }
 
@@ -912,25 +908,19 @@ class BackfillResponseHandler {
         return true;
       }
 
-      // Foreign-host counter: we are only a relay, not the originator. A
-      // best-effort covering hint can still help the requester close the
-      // gap if the covering entity coincidentally matches; otherwise skip.
-      final covering = await _findVerifiedCoveringEntry(
-        hostId: hostId,
-        requestedCounter: counter,
-        searchFromCounter: counter,
+      // Foreign-host counter we hold no payload row for: we are only a
+      // relay and do not know which entity the counter was spent on. A
+      // later entry of the same host whose clock covers the counter is
+      // usually another entity; answered as a hint, the requester recorded
+      // the counter as received and never asked again, so the entity's
+      // change was lost (`SyncPipeline.tla`, `VerifyHint`, checks the
+      // counter's own entity). The originator answers its own counters.
+      _trace(
+        'foreign-host counter not found, skipping '
+        'hostId=$hostId counter=$counter myHost=$myHost',
+        subDomain: 'backfill.notFound',
       );
-
-      if (covering != null) {
-        logEntry = covering;
-      } else {
-        _trace(
-          'foreign-host counter not found, skipping '
-          'hostId=$hostId counter=$counter myHost=$myHost',
-          subDomain: 'backfill.notFound',
-        );
-        return false;
-      }
+      return false;
     }
 
     return _answerFromEntry(
