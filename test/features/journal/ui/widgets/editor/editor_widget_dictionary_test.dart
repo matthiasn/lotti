@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/editor_db.dart';
@@ -209,10 +208,6 @@ void main() {
 
         // Suppress unused variable hint from the first state acquisition.
         expect(rawEditorState, isNotNull);
-
-        // Flutter 3.50 schedules a frame when a font finishes loading, so a
-        // font still loading at teardown fails the test.
-        await tester.runAsync(GoogleFonts.pendingFonts);
       },
     );
 

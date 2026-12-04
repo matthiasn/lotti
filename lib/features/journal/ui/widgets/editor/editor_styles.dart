@@ -1,6 +1,6 @@
 import 'package:flutter_quill/flutter_quill.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/ui/app_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Maps the design-system typography/color tokens onto Quill's [DefaultStyles]
@@ -66,7 +66,7 @@ DefaultStyles customEditorStyles({
     bold: TextStyle(fontWeight: boldWeight),
     inlineCode: InlineCodeStyle(
       radius: Radius.circular(tokens.radii.xs),
-      style: GoogleFonts.inconsolata(
+      style: AppFonts.inconsolata(
         fontSize: monoFontSize,
         color: codeTextColor,
       ),
@@ -81,7 +81,7 @@ DefaultStyles customEditorStyles({
       null,
     ),
     code: DefaultTextBlockStyle(
-      GoogleFonts.inconsolata(
+      AppFonts.inconsolata(
         fontSize: monoFontSize,
         color: codeTextColor,
       ),
