@@ -60,14 +60,17 @@ behind the first:
 ## Consequences
 
 - Same eval after the change, 29 scenarios (8 written after the rules were
-  tuned and quoted nowhere in the prompt), 3 runs each: DeepSeek V4.1 Flash
-  87 / 87, Mistral Large 4 87 / 87, GLM 5.3 Flash 86 / 87.
+  tuned and quoted nowhere in the prompt), 6 runs each: DeepSeek V4.1 Flash
+  174 / 174, Mistral Large 4 173 / 174, GLM 5.3 Flash 172 / 174. The three
+  misses are one category left off a new task, one question where a new
+  task was asked for, and one message with two owners sent as a call per
+  part, which point 4 has read as one dispatch since.
 - DeepSeek and Mistral Large now say a line with every dispatch. GLM 5.3
-  Flash still left `say` out of 9 of 54: such a turn shows its cards
-  without her words, as every DeepSeek turn did before.
+  Flash still leaves `say` out of about one dispatch in six: such a turn
+  shows its cards without her words, as every DeepSeek turn did before.
 - Her line beside a dispatch arrives as a tool argument, so it cannot be
   spoken while it streams. A routed line is one sentence; her answers, the
-  long form, still stream as prose.
+  long form, are still the message she writes.
 - The prompt prefix changed (tool schema and rules), so provider caches
   start cold once.
 - Dispatch records written before this change keep their offsets and read
