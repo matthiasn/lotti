@@ -23,6 +23,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import 'support/front_agent_eval_turn.dart';
 import 'support/front_agent_routing_scenarios.dart';
 
 /// The front agent's routing turn against a real model, scenario by
@@ -152,9 +153,12 @@ void main() {
         final watch = Stopwatch()..start();
         InferenceUsage? usage;
         Object? failure;
+        var providerCalls = 0;
         try {
-          usage = await conversations.sendMessage(
+          final turn = await runFrontEvalTurn(
+            conversations: conversations,
             conversationId: conversationId,
+            strategy: strategy,
             message: renderFrontTurn(
               index: frontEvalIndex,
               recent: scenario.recent,
@@ -166,19 +170,12 @@ void main() {
             provider: provider,
             inferenceRepo: inferenceRepo,
             tools: tools,
-            temperature: 0,
-            strategy: strategy,
-            rethrowInferenceErrors: true,
-            turnBudget: frontProviderCallsPerTurn,
           );
+          usage = turn.usage;
+          providerCalls = turn.providerCalls;
         } catch (error) {
           failure = error;
         }
-        final manager = conversations.getConversation(conversationId);
-        // Her answer is the message she ended on, taken as the workflow
-        // takes it.
-        frontTakeAnswer(strategy, manager);
-        final providerCalls = manager?.turnCount ?? 0;
         conversations.deleteConversation(conversationId);
         watch.stop();
 

@@ -27,6 +27,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import 'support/front_agent_answer_scenarios.dart';
+import 'support/front_agent_eval_turn.dart';
 import 'support/front_agent_routing_scenarios.dart';
 
 /// Her answer to a question against a real model, scenario by scenario, with
@@ -214,45 +215,22 @@ void main() {
                   systemMessage: frontAgentSystemMessage(CompanionSass.warm),
                 );
                 try {
-                  // The turn as the workflow runs it: one send, her answer
-                  // taken, then the one repair the budget allows.
-                  Future<void> send(String message, int budget) =>
-                      conversations.sendMessage(
-                        conversationId: conversationId,
-                        message: message,
-                        model: model,
-                        provider: provider,
-                        inferenceRepo: inferenceRepo,
-                        tools: tools,
-                        temperature: 0,
-                        strategy: strategy,
-                        rethrowInferenceErrors: true,
-                        turnBudget: budget,
-                      );
-                  await send(
-                    renderFrontTurn(
+                  final turn = await runFrontEvalTurn(
+                    conversations: conversations,
+                    conversationId: conversationId,
+                    strategy: strategy,
+                    message: renderFrontTurn(
                       index: frontEvalIndex,
                       recent: const [],
                       input: scenario.input,
                       now: now,
                     ),
-                    frontProviderCallsPerTurn,
+                    model: model,
+                    provider: provider,
+                    inferenceRepo: inferenceRepo,
+                    tools: tools,
                   );
-                  final manager = conversations.getConversation(conversationId);
-                  frontTakeAnswer(strategy, manager);
-                  final calls = manager?.turnCount ?? frontProviderCallsPerTurn;
-                  if (!strategy.hasTerminalOutput &&
-                      calls < frontProviderCallsPerTurn) {
-                    await send(
-                      frontContinuationInstruction(
-                        answerLookups: strategy.answerLookupCalls,
-                        rejectedDispatches: strategy.rejectedDispatches,
-                      ),
-                      frontProviderCallsPerTurn - calls,
-                    );
-                    frontTakeAnswer(strategy, manager);
-                  }
-                  providerCalls = manager?.turnCount ?? 0;
+                  providerCalls = turn.providerCalls;
                 } finally {
                   conversations.deleteConversation(conversationId);
                 }
