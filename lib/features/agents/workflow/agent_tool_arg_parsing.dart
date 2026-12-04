@@ -41,6 +41,16 @@ Map<String, dynamic> parseAgentToolArguments(String raw) {
   throw const FormatException('Cannot parse tool arguments');
 }
 
+/// [parseAgentToolArguments], or null where it throws: for a caller that
+/// reads a call again beside the one it reports on.
+Map<String, dynamic>? tryParseAgentToolArguments(String raw) {
+  try {
+    return parseAgentToolArguments(raw);
+  } on FormatException {
+    return null;
+  }
+}
+
 /// Shared, lenient parsing of `record_observations` priority/category enum
 /// strings (case- and underscore-insensitive), mixed into the strategies whose
 /// observation handling is identical (event + project). Keeping it here means

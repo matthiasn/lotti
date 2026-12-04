@@ -131,25 +131,9 @@ class FrontDispatchSegment {
   final FrontTaskDraft? task;
 
   /// The ways she offers should this segment wait in the inbox, picked for
-  /// its words (`InboxWays` in her answer); null when she named none, and
-  /// every way is offered.
+  /// its words (the segment's `ways` in her `dispatch`); null when she named
+  /// none, and every way is offered.
   final List<FrontInboxWay>? ways;
-
-  /// This segment offering [ways].
-  FrontDispatchSegment withWays(List<FrontInboxWay> ways) =>
-      FrontDispatchSegment(
-        start: start,
-        end: end,
-        text: text,
-        intent: intent,
-        kind: kind,
-        confidence: confidence,
-        destinationId: destinationId,
-        newKind: newKind,
-        note: note,
-        task: task,
-        ways: ways,
-      );
 
   /// Whether this segment is routed to one existing thing.
   bool get hasDestination => kind.needsId && destinationId != null;
@@ -232,20 +216,6 @@ class FrontDispatch {
   }
 
   final List<FrontDispatchSegment> segments;
-
-  /// This dispatch with the ways she offers for each segment, by its
-  /// position ([ways]); a position past the last segment names nothing.
-  FrontDispatch withWays(Map<int, List<FrontInboxWay>> ways) => ways.isEmpty
-      ? this
-      : FrontDispatch(
-          segments: [
-            for (final (index, segment) in segments.indexed)
-              switch (ways[index]) {
-                final offered? => segment.withWays(offered),
-                null => segment,
-              },
-          ],
-        );
 
   /// The segments routed to an existing thing.
   Iterable<FrontDispatchSegment> get routed =>

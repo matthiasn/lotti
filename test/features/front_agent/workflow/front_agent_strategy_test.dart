@@ -314,15 +314,72 @@ void main() {
       expect(s.shouldContinue(manager), isTrue);
     });
 
-    test('a second dispatch in one turn is refused', () async {
+    test('a dispatch call per part, in one round, is one dispatch: the '
+        'parts in order, their lines joined', () async {
+      const first = 'Buy the hose.';
+      const rest = 'Ask Pip.';
       final s = strategy();
       await s.processToolCalls(
         toolCalls: [
-          _call('dispatch', fullDispatch()),
-          _call('dispatch', fullDispatch(), id: 'call-2'),
+          // Flat, as GLM 5.3 Flash sends a part.
+          _call('dispatch', {
+            'text': first,
+            'intent': 'instruction',
+            'destination': {'kind': 'task', 'id': 'garden'},
+            'say': 'On the garden.',
+          }),
+          _call('dispatch', {
+            'text': rest,
+            'intent': 'instruction',
+            'destination': {'kind': 'person', 'id': 'pip'},
+            'say': 'Pip gets the rest.',
+          }, id: 'call-2'),
         ],
         manager: manager,
       );
+
+      expect(
+        s.dispatch!.segments.map((x) => (x.text, x.kind)),
+        [
+          (first, FrontDestinationKind.task),
+          (rest, FrontDestinationKind.person),
+        ],
+      );
+      expect(s.replyToUser, 'On the garden. Pip gets the rest.');
+      expect(responses(), [
+        'Dispatched 2 segment(s).',
+        'Read with the first dispatch call of this round.',
+      ]);
+    });
+
+    test(
+      'the same dispatch sent twice in one round is the first alone',
+      () async {
+        final s = strategy();
+        await s.processToolCalls(
+          toolCalls: [
+            _call('dispatch', fullDispatch()),
+            _call('dispatch', fullDispatch(), id: 'call-2'),
+          ],
+          manager: manager,
+        );
+        // The first call's two segments: merged, the four would overlap
+        // and the whole dispatch be refused. The second is told it was
+        // not taken, never that it was read.
+        expect(s.dispatch!.segments, hasLength(2));
+        expect(s.rejectedDispatches, 0);
+        expect(responses().last, contains('at most once per turn'));
+      },
+    );
+
+    test('a second dispatch in one turn is refused', () async {
+      final s = strategy();
+      for (final id in ['call-1', 'call-2']) {
+        await s.processToolCalls(
+          toolCalls: [_call('dispatch', fullDispatch(), id: id)],
+          manager: manager,
+        );
+      }
       expect(responses().last, contains('at most once per turn'));
     });
 
@@ -334,6 +391,8 @@ void main() {
       );
       expect(action, ConversationAction.continueConversation);
       expect(responses().single, contains('invalid arguments format'));
+      // It meant to route: repaired like a refused one.
+      expect(s.rejectedDispatches, 1);
     });
 
     test('an unknown tool is rejected by name', () async {
@@ -442,7 +501,7 @@ hologram:x: not listed''');
       );
       expect(responses(), [
         'Error: match_to_corpus needs a phrase.',
-        'No open task matches "x".',
+        frontNoCorpusMatchAnswer('x'),
         frontCorpusMatchExhaustedAnswer,
       ]);
 
@@ -1949,13 +2008,24 @@ root = TaskCards("Found", ["task:garden"])
       expect(s.acceptAnswer('The garden.'), isTrue);
     });
 
-    group('the ways of a dispatch', () {
-      Future<FrontAgentStrategy> dispatched() async {
+    group('a turn that routes ends on the call alone', () {
+      Future<FrontAgentStrategy> dispatched({
+        String? say,
+        Object? ways,
+        String kind = 'journal',
+        String? id,
+      }) async {
         final s = strategy();
         await s.processToolCalls(
           toolCalls: [
             _call('dispatch', {
-              'segments': [segment(start: 0, end: input.length)],
+              'segments': [
+                {
+                  ...segment(start: 0, end: input.length, kind: kind, id: id),
+                  'ways': ?ways,
+                },
+              ],
+              'say': ?say,
             }),
           ],
           manager: manager,
@@ -1963,82 +2033,84 @@ root = TaskCards("Found", ["task:garden"])
         return s;
       }
 
-      const block = '''
-<a2ui>
-surface("reply")
-root = InboxWays(0, ["prompt", "event"])
-</a2ui>''';
-
-      test('are read from the message that carried it, and are no part of '
-          'what her reply draws', () async {
-        final s = await dispatched();
-        expect(s.inboxWays, isEmpty);
-
-        expect(s.acceptAnswer('$block\nFiled under Garden.'), isTrue);
-
-        expect(s.inboxWays, {
-          0: [FrontInboxWay.prompt, FrontInboxWay.event],
-        });
-        expect(s.replyToUser, 'Filed under Garden.');
-        expect(s.replyComponents, [text('Filed under Garden.')]);
-        verifyNever(
-          () => domainLogger.log(
-            any(),
-            any(that: startsWith('front reply format')),
-            subDomain: any(named: 'subDomain'),
-            level: any(named: 'level'),
-          ),
+      test('the `say` of an accepted dispatch is her line about it, and the '
+          'ways of a part are stored with its segment', () async {
+        final s = await dispatched(
+          say: ' Kept as a note. ',
+          ways: ['goal', 'event'],
         );
+
+        expect(s.replyToUser, 'Kept as a note.');
+        expect(s.replyComponents, [text('Kept as a note.')]);
+        expect(s.dispatch!.segments.single.ways, [
+          FrontInboxWay.goal,
+          FrontInboxWay.event,
+        ]);
       });
 
-      test('stand without prose: they are taken, there is no reply, and '
-          'nothing is logged', () async {
+      test('without a `say` the dispatch stands without a word, and words '
+          'she wrote beside the call are then her line', () async {
         final s = await dispatched();
-
-        expect(s.acceptAnswer(block), isFalse);
-
-        expect(s.inboxWays, {
-          0: [FrontInboxWay.prompt, FrontInboxWay.event],
-        });
+        expect(s.hasTerminalOutput, isTrue);
         expect(s.replyToUser, isNull);
-        verifyNever(
-          () => domainLogger.log(
-            any(),
-            any(that: startsWith('front reply format')),
-            subDomain: any(named: 'subDomain'),
-            level: any(named: 'level'),
-          ),
-        );
+        expect(s.dispatch!.segments.single.ways, isNull);
+
+        expect(s.acceptAnswer('Filed under Garden.'), isTrue);
+        expect(s.replyToUser, 'Filed under Garden.');
       });
 
-      test('with other UI and no prose, the ways are taken and the missing '
-          'prose is logged', () async {
-        final s = await dispatched();
+      test('a refused dispatch says nothing: its `say` describes a routing '
+          'that did not happen', () async {
+        final s = await dispatched(
+          say: 'Noted on the shed.',
+          kind: 'task',
+          id: 'no-such-task',
+        );
 
-        expect(
-          s.acceptAnswer('''
+        expect(s.dispatch, isNull);
+        expect(s.replyToUser, isNull);
+        expect(s.rejectedDispatches, 1);
+      });
+
+      test('a call written into the message — as a tag, in the call '
+          'notation of a model, or as its JSON — is no answer: logged, and '
+          'counted as a dispatch to repair', () {
+        for (final written in [
+          '<dispatch segments="[]" say="Ready to confirm."/>',
+          'segments</arg_key><arg_value>[]</arg_value>',
+          'Ready to confirm.\n{"segments": [{"text": "x"}]}',
+          '<ask_user>Which one?</ask_user>',
+        ]) {
+          final s = strategy();
+
+          expect(s.acceptAnswer(written), isFalse, reason: written);
+
+          expect(s.hasTerminalOutput, isFalse, reason: written);
+          expect(s.rejectedDispatches, 1, reason: written);
+          verifyFormatFailure('a tool call was written as text');
+        }
+      });
+    });
+
+    test('a key quoted in her prose is prose, not a written call', () {
+      final s = strategy();
+      expect(s.acceptAnswer('That field is "segments": a list.'), isTrue);
+      expect(s.rejectedDispatches, 0);
+    });
+
+    test('an answer written wholly as Text blocks is said, not lost; other '
+        'UI without words still is no answer', () {
+      final s = strategy();
+
+      final taken = s.acceptAnswer('''
 <a2ui>
 surface("reply")
-root = Reply([
-  InboxWays(0, []),
-  TaskCards("Found", ["task:garden"])
-])
-</a2ui>'''),
-          isFalse,
-        );
+root = Reply([Text("You are right."), Text("I ran ahead of you.")])
+</a2ui>''');
 
-        expect(s.inboxWays, {0: <FrontInboxWay>[]});
-        verifyFormatFailure('UI but no prose');
-      });
-
-      test('without a dispatch they belong to nothing and are not taken', () {
-        final s = strategy();
-
-        expect(s.acceptAnswer('$block\nNothing to file.'), isTrue);
-
-        expect(s.inboxWays, isEmpty);
-        expect(s.replyComponents, [text('Nothing to file.')]);
-      });
+      expect(taken, isTrue);
+      expect(s.replyToUser, 'You are right. I ran ahead of you.');
+      expect(s.replyComponents, [text('You are right. I ran ahead of you.')]);
     });
 
     test('nothing at all is no answer, and nothing to log', () {

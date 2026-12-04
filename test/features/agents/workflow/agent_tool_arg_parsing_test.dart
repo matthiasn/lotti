@@ -78,6 +78,12 @@ void main() {
     });
   });
 
+  test('tryParseAgentToolArguments is the parse, and null where it throws', () {
+    expect(tryParseAgentToolArguments('{"a": 1}'), {'a': 1});
+    expect(tryParseAgentToolArguments('{"a": '), isNull);
+    expect(tryParseAgentToolArguments('[1]'), isNull);
+  });
+
   group('ObservationRecordParsing', () {
     final parser = _Parser();
 

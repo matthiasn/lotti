@@ -118,8 +118,8 @@ default; `--no-judge` explicitly leaves that assessment unperformed. Neither set
 
 `buildLottiGymCatalog()` imports the same scenario collections used by the live
 tests. Python never parses Dart enum text or maintains a second scenario list.
-The catalog test checks that every live entry point is registered or explicitly
-excluded, that IDs are unique and that dependencies resolve. The catalog test is
+The catalog test checks that every live entry point under `test/` is registered
+or explicitly excluded, that IDs are unique and that dependencies resolve. The catalog test is
 `test/tool/lotti_gym_catalog_test.dart`; it also pins the wake restraint cases
 and the query suites' `query-reports` dependency. The offline orchestration
 checks run with `python3 -m unittest tool.lotti_gym_test tool.lotti_gym_results_test
@@ -141,12 +141,27 @@ tool.lotti_gym_billing_test tool.lotti_gym_history_test`.
 | Day planning | Production planning pipeline and its existing objective constraints |
 | Day journey | Capture-to-plan journey metrics, retained for review |
 | Compaction | Full-context and hierarchical arms paired per fixture; truncation remains a standalone experiment |
+| Front routing | The front agent's routing turn — production strategy, contract, prompt and continuation loop over a hand-held index — against each scenario's expected destinations, asks and lookup bound; a task made ready without her line about it fails |
+| Front answers | The front agent's answer in the reply format: components drawn, cards by id, report sections quoted, prose only when nothing was found |
+| Month digests | `ObservationDigestService` correcting a month's notes against the person's words, for goals and a relationship; a case passes when every keyword check of every arm holds |
+| Log summary | `AgentLogLlmSummarizer` over twelve folds of a long log; passes when, after the last fold, a wake is still shown all 120 planted decisions |
 
 The oMLX-only Qwen compatibility harness is explicitly excluded from a Melious
-assessment, and so is the front agent's routing harness
-(`front_agent_routing_eval_live_test.dart`): it routes a hand-held index and
-runs directly with `FRONT_AGENT_EVAL_OUTPUT`, and gets a Gym adapter once the
-chat surface exists. Vision, audio transcription, relationship persistence and query
+assessment. The front-agent, digest and log-summary harnesses write the generic
+`results` rows (`scenarioId`, `modelId`, `passed`, `latencyMs`, `error`) and read
+the common `<PREFIX>_MODEL`, `_BASE_URL`, `_API_KEY`, `_SCENARIOS` and `_JSON`
+variables, so they need no adapter of their own; the log summary's `summary`
+adapter only buys it the compaction suite's longer worker timeout. Run
+directly, the answer harness still defaults to the Mistral API, and the
+routing harness takes a few more variables for comparing models:
+`FRONT_AGENT_EVAL_MODEL` may list several, comma-separated, which then run
+side by side; `FRONT_AGENT_EVAL_RUNS` repeats every scenario;
+`FRONT_AGENT_EVAL_PARALLEL` runs that many scenarios of a model at once;
+`FRONT_AGENT_EVAL_REASONING_EFFORT` sends one effort to every model. Each
+row keeps the whole `exchange`, so a failure is read, not guessed at. The
+last eight routing scenarios were written after the prompt's rules were
+tuned on the first twenty-one and are quoted nowhere in the prompt: change
+a rule to make one of them pass and it stops being a held-out case. Vision, audio transcription, relationship persistence and query
 action application remain visible coverage gaps. A text transcript does not
 measure speech recognition. Historical prompt/editor experiments remain
 available through the individual harnesses; they are not multiplied into the

@@ -6,8 +6,6 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/agents/agent_domain_entity.dart';
-import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
@@ -28,90 +26,9 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import 'support/front_agent_answer_scenarios.dart';
+import 'support/front_agent_eval_turn.dart';
 import 'support/front_agent_routing_scenarios.dart';
-
-/// What one question should come back as.
-class _AnswerScenario {
-  const _AnswerScenario({
-    required this.id,
-    required this.input,
-    this.wants = const {},
-    this.proseOnly = false,
-    this.cardIds = const {},
-    this.dueNone = false,
-    this.quotes = const {},
-  });
-
-  final String id;
-  final String input;
-
-  /// Component types her answer must draw.
-  final Set<String> wants;
-
-  /// Whether she should draw nothing at all.
-  final bool proseOnly;
-
-  /// Task ids that must be on cards.
-  final Set<String> cardIds;
-
-  /// Whether the due lookup finds nothing this turn.
-  final bool dueNone;
-
-  /// Report section titles her `ReportSections` must quote, by task id.
-  final Map<String, Set<String>> quotes;
-}
-
-const _scenarios = [
-  _AnswerScenario(
-    id: 'due_today',
-    input: 'What is due today?',
-    wants: {FrontReplyComponents.taskCards},
-    cardIds: {'task-fish-order', 'task-bay-c-seam'},
-  ),
-  _AnswerScenario(
-    id: 'overdue_and_due',
-    input: 'What is overdue, and what is due today?',
-    wants: {FrontReplyComponents.taskCards},
-    cardIds: {'task-fish-order', 'task-bay-c-seam'},
-  ),
-  _AnswerScenario(
-    id: 'time_past_week',
-    input: 'How much time did I log in the past seven days?',
-    wants: {FrontReplyComponents.loggedTimeChart},
-  ),
-  // Where a task stands: she reads its report and shows the sections that
-  // answer, rather than retelling them (rule 17).
-  _AnswerScenario(
-    id: 'report_next',
-    input: "What's next on the Bay C seam?",
-    wants: {FrontReplyComponents.reportSections},
-    quotes: {
-      'task-bay-c-seam': {'Next actions'},
-    },
-  ),
-  _AnswerScenario(
-    id: 'report_blockers_two_tasks',
-    input: "What's blocking the Bay C seam walk and the iceberg survey?",
-    wants: {FrontReplyComponents.reportSections},
-    quotes: {
-      'task-bay-c-seam': {'Blockers'},
-      'task-iceberg-survey': {'Blockers'},
-    },
-  ),
-  // Observed, not required: whether she reads the report or hands the
-  // question to the task's agent ("dispatched a question" marks the second).
-  _AnswerScenario(
-    id: 'task_where_stands',
-    input: 'Where does the Bay C seam walk stand?',
-  ),
-  // Nothing was found: there is nothing to draw, only to say.
-  _AnswerScenario(
-    id: 'nothing_overdue',
-    input: 'Is anything overdue?',
-    proseOnly: true,
-    dueNone: true,
-  ),
-];
 
 /// Her answer to a question against a real model, scenario by scenario, with
 /// the production strategy, system message and reply parser, a hand-held
@@ -127,13 +44,18 @@ const _scenarios = [
 /// Run it with:
 ///
 /// ```sh
-/// MISTRAL_API_KEY=… \
-///   FRONT_ANSWER_EVAL_OUTPUT=/tmp/front-answer-eval.json \
+/// LOTTI_FRONT_ANSWER_EVAL_LIVE=1 \
+///   MISTRAL_API_KEY=… \
+///   FRONT_ANSWER_EVAL_JSON=/tmp/front-answer-eval.json \
 ///   fvm flutter test test/features/ai/eval/front_agent_answer_eval_live_test.dart
 /// ```
 ///
 /// `FRONT_ANSWER_EVAL_MODELS` (comma-separated) picks the models,
-/// `FRONT_ANSWER_EVAL_RUNS` how often each scenario runs.
+/// `FRONT_ANSWER_EVAL_RUNS` how often each scenario runs and
+/// `FRONT_ANSWER_EVAL_SCENARIOS` (comma-separated) which. The provider is
+/// Mistral unless `FRONT_ANSWER_EVAL_PROVIDER_TYPE` names another, with
+/// `FRONT_ANSWER_EVAL_BASE_URL` and `FRONT_ANSWER_EVAL_API_KEY` — how LottiGym
+/// runs it on Melious.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
@@ -147,10 +69,14 @@ void main() {
       addTearDown(tearDownTestGetIt);
 
       final env = Platform.environment;
-      final apiKey = env['MISTRAL_API_KEY'] ?? '';
-      final output = env['FRONT_ANSWER_EVAL_OUTPUT'];
+      final providerType = InferenceProviderType.values.byName(
+        env['FRONT_ANSWER_EVAL_PROVIDER_TYPE'] ?? 'mistral',
+      );
+      final apiKey =
+          env['FRONT_ANSWER_EVAL_API_KEY'] ?? env['MISTRAL_API_KEY'] ?? '';
+      final output = env['FRONT_ANSWER_EVAL_JSON'];
       expect(apiKey, isNotEmpty, reason: 'Set MISTRAL_API_KEY');
-      expect(output, isNotNull, reason: 'Set FRONT_ANSWER_EVAL_OUTPUT');
+      expect(output, isNotNull, reason: 'Set FRONT_ANSWER_EVAL_JSON');
       final artifactFile = File(output!).absolute;
       expect(
         artifactFile.path.startsWith(
@@ -164,6 +90,19 @@ void main() {
                   'mistral-large-4-0,deepseek-v4-1-flash-1017,zai-glm-5-3-flash')
               .split(',');
       final runs = int.parse(env['FRONT_ANSWER_EVAL_RUNS'] ?? '1');
+      final selected = env['FRONT_ANSWER_EVAL_SCENARIOS']
+          ?.split(',')
+          .map((id) => id.trim())
+          .toSet();
+      expect(
+        selected?.difference({for (final s in frontAnswerScenarios) s.id}),
+        anyOf(isNull, isEmpty),
+        reason: 'FRONT_ANSWER_EVAL_SCENARIOS names an unknown scenario',
+      );
+      final scenarios = frontAnswerScenarios
+          .where((s) => selected == null || selected.contains(s.id))
+          .toList();
+      expect(scenarios, isNotEmpty);
 
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -177,10 +116,11 @@ void main() {
           AiConfig.inferenceProvider(
                 id: 'front-answer-eval-provider',
                 name: 'Front answer eval',
-                baseUrl: ProviderConfig
-                    .defaultBaseUrls[InferenceProviderType.mistral]!,
+                baseUrl:
+                    env['FRONT_ANSWER_EVAL_BASE_URL'] ??
+                    ProviderConfig.defaultBaseUrls[providerType]!,
                 apiKey: apiKey,
-                inferenceProviderType: InferenceProviderType.mistral,
+                inferenceProviderType: providerType,
                 createdAt: DateTime(2026, 11, 12),
               )
               as AiConfigInferenceProvider;
@@ -207,7 +147,7 @@ void main() {
       var passed = 0;
       var total = 0;
       for (final model in models) {
-        for (final scenario in _scenarios) {
+        for (final scenario in scenarios) {
           for (var run = 0; run < runs; run++) {
             total++;
             final formatFailures = <String>[];
@@ -258,7 +198,7 @@ void main() {
               ),
               reports: FrontReportLookups(
                 reader: (ids) async => {
-                  for (final id in ids) id: ?_reports[id],
+                  for (final id in ids) id: ?frontAnswerReports[id],
                 },
               ),
             );
@@ -268,53 +208,35 @@ void main() {
             Object? failure;
             var providerCalls = 0;
             try {
-              await _withBackoff(() async {
+              await withCapacityBackoff(() async {
                 strategy = newStrategy();
                 formatFailures.clear();
                 final conversationId = conversations.createConversation(
                   systemMessage: frontAgentSystemMessage(CompanionSass.warm),
                 );
                 try {
-                  // The turn as the workflow runs it: one send, her answer
-                  // taken, then the one repair the budget allows.
-                  Future<void> send(String message, int budget) =>
-                      conversations.sendMessage(
-                        conversationId: conversationId,
-                        message: message,
-                        model: model,
-                        provider: provider,
-                        inferenceRepo: inferenceRepo,
-                        tools: tools,
-                        temperature: 0,
-                        strategy: strategy,
-                        rethrowInferenceErrors: true,
-                        turnBudget: budget,
-                      );
-                  await send(
-                    renderFrontTurn(
+                  await runFrontEvalTurn(
+                    conversations: conversations,
+                    conversationId: conversationId,
+                    strategy: strategy,
+                    message: renderFrontTurn(
                       index: frontEvalIndex,
                       recent: const [],
                       input: scenario.input,
                       now: now,
                     ),
-                    frontProviderCallsPerTurn,
+                    model: model,
+                    provider: provider,
+                    inferenceRepo: inferenceRepo,
+                    tools: tools,
                   );
-                  final manager = conversations.getConversation(conversationId);
-                  frontTakeAnswer(strategy, manager);
-                  final calls = manager?.turnCount ?? frontProviderCallsPerTurn;
-                  if (!strategy.hasTerminalOutput &&
-                      calls < frontProviderCallsPerTurn) {
-                    await send(
-                      frontContinuationInstruction(
-                        answerLookups: strategy.answerLookupCalls,
-                        rejectedDispatches: strategy.rejectedDispatches,
-                      ),
-                      frontProviderCallsPerTurn - calls,
-                    );
-                    frontTakeAnswer(strategy, manager);
-                  }
-                  providerCalls = manager?.turnCount ?? 0;
                 } finally {
+                  // Also when a continuation threw: the calls were made.
+                  providerCalls =
+                      conversations
+                          .getConversation(conversationId)
+                          ?.turnCount ??
+                      0;
                   conversations.deleteConversation(conversationId);
                 }
               });
@@ -364,8 +286,9 @@ void main() {
             ];
             if (failed.isEmpty) passed++;
             rows.add({
-              'model': model,
-              'scenario': scenario.id,
+              'modelId': model,
+              'scenarioId': scenario.id,
+              'passed': failed.isEmpty,
               'input': scenario.input,
               'answer': strategy.replyToUser,
               'drawn': drawn,
@@ -377,8 +300,8 @@ void main() {
               'formatFailures': formatFailures,
               'lookupCalls': strategy.lookupCalls,
               'providerCalls': providerCalls,
-              'milliseconds': watch.elapsedMilliseconds,
-              'failure': failure?.toString(),
+              'latencyMs': watch.elapsedMilliseconds,
+              'error': failure?.toString(),
               'failedChecks': failed,
             });
             artifactFile.writeAsStringSync(
@@ -387,7 +310,7 @@ void main() {
                 'models': models,
                 'total': total,
                 'passed': passed,
-                'rows': rows,
+                'results': rows,
               }),
             );
           }
@@ -395,81 +318,11 @@ void main() {
       }
       // The artifact is the result; a model may lose a scenario without the
       // run being a failure, but a run that never reached a model is.
-      expect(rows.where((r) => r['failure'] != null), isEmpty);
+      expect(rows.where((r) => r['error'] != null), isEmpty);
     },
+    skip: Platform.environment['LOTTI_FRONT_ANSWER_EVAL_LIVE'] == '1'
+        ? false
+        : 'Set LOTTI_FRONT_ANSWER_EVAL_LIVE=1 (and MISTRAL_API_KEY) to run '
+              'the live answer eval.',
   );
 }
-
-/// Runs [body], and again after a wait that doubles each time, while the
-/// provider answers that it is out of capacity (HTTP 429).
-Future<void> _withBackoff(Future<void> Function() body) async {
-  for (var attempt = 0; ; attempt++) {
-    try {
-      return await body();
-    } catch (error) {
-      if (!'$error'.contains('429') || attempt >= 7) rethrow;
-      await Future<void>.delayed(Duration(seconds: 2 << attempt));
-    }
-  }
-}
-
-/// The reports `read_report` finds: two penguin-world tasks whose agents wrote
-/// sections, so rule 17 has something to quote.
-final Map<String, AgentReportEntity> _reports = {
-  'task-bay-c-seam': _report('r-bay-c-seam', const [
-    AgentReportSection(
-      kind: AgentReportSectionKind.points,
-      title: 'Findings',
-      items: [
-        AgentReportSectionItem(text: 'Seam C-4 weeps under load'),
-        AgentReportSectionItem(text: 'Seams C-1 to C-3 held overnight'),
-      ],
-    ),
-    AgentReportSection(
-      kind: AgentReportSectionKind.checklist,
-      title: 'Next actions',
-      items: [
-        AgentReportSectionItem(text: 'Reseal C-4 with the cold-cure sealant'),
-        AgentReportSectionItem(text: 'Pressure-test Bay C after the reseal'),
-        AgentReportSectionItem(text: 'Walk the full seam', done: true),
-      ],
-    ),
-    AgentReportSection(
-      kind: AgentReportSectionKind.points,
-      title: 'Blockers',
-      items: [
-        AgentReportSectionItem(text: 'The sealant delivery slipped to Friday'),
-      ],
-    ),
-  ]),
-  'task-iceberg-survey': _report('r-iceberg-survey', const [
-    AgentReportSection(
-      kind: AgentReportSectionKind.text,
-      text: 'Half of the north shelf is mapped.',
-    ),
-    AgentReportSection(
-      kind: AgentReportSectionKind.checklist,
-      title: 'Next actions',
-      items: [AgentReportSectionItem(text: 'Map the eastern half')],
-    ),
-    AgentReportSection(
-      kind: AgentReportSectionKind.points,
-      title: 'Blockers',
-      items: [
-        AgentReportSectionItem(text: 'The drone battery fails below -30 °C'),
-      ],
-    ),
-  ]),
-};
-
-AgentReportEntity _report(String id, List<AgentReportSection> sections) =>
-    AgentDomainEntity.agentReport(
-          id: id,
-          agentId: 'agent-$id',
-          scope: 'current',
-          createdAt: DateTime(2026, 11, 20, 9),
-          vectorClock: null,
-          content: renderAgentReportSectionsMarkdown(sections),
-          sections: sections,
-        )
-        as AgentReportEntity;

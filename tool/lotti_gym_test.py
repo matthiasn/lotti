@@ -965,6 +965,8 @@ class GymTest(unittest.TestCase):
             "planning",
             "journey",
             "compaction",
+            "agent",
+            "summary",
         ):
             with self.subTest(adapter=adapter):
                 target = suite(adapter, adapter, ["quiet"])
@@ -990,6 +992,14 @@ class GymTest(unittest.TestCase):
                 elif adapter in ("query", "actions", "preparation"):
                     self.assertEqual(
                         env["QUERY_EVAL_OUTPUT"], str(self.output / "artifact.json")
+                    )
+                elif adapter in ("agent", "summary"):
+                    # The generic contract the front-agent, digest and
+                    # summary harnesses read: provider, cases and artifact.
+                    self.assertEqual(env["GOAL_AGENT_EVAL_PROVIDER_TYPE"], "melious")
+                    self.assertEqual(env["GOAL_AGENT_EVAL_SCENARIOS"], "quiet")
+                    self.assertEqual(
+                        env["GOAL_AGENT_EVAL_JSON"], str(self.output / "artifact.json")
                     )
 
 

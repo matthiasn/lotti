@@ -30,10 +30,11 @@
 ///       --tags eval-live
 ///
 /// `GOAL_DIGEST_EVAL_PROVIDER_TYPE` (default `melious`), `_BASE_URL`,
-/// `_SAMPLES` (default 3) and `_CASES` (comma-separated) narrow a run. Writes
-/// every digest and what it got right to `GOAL_DIGEST_EVAL_JSON` (the system
-/// temp dir by default). It records; it does not gate — a sampled model's
-/// wording is judged by reading it.
+/// `_SAMPLES` (default 3) and `_SCENARIOS` (comma-separated) narrow a run.
+/// Writes every digest and what it got right to `GOAL_DIGEST_EVAL_JSON` (the
+/// system temp dir by default), with one result a case and sample: passed
+/// when every check of every arm held. The test itself does not gate on
+/// them — a sampled model's wording is still judged by reading it.
 @Tags(['eval-live'])
 library;
 
@@ -61,6 +62,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
+import 'support/observation_digest_eval_cases.dart';
 
 const _agentId = 'goal-digest-eval';
 
@@ -409,9 +411,14 @@ void main() {
       final model = env['GOAL_DIGEST_EVAL_MODEL'] ?? 'glm-5.3';
       final samples = int.tryParse(env['GOAL_DIGEST_EVAL_SAMPLES'] ?? '') ?? 3;
       final only = {
-        for (final id in (env['GOAL_DIGEST_EVAL_CASES'] ?? '').split(','))
+        for (final id in (env['GOAL_DIGEST_EVAL_SCENARIOS'] ?? '').split(','))
           if (id.trim().isNotEmpty) id.trim(),
       };
+      expect(
+        only.difference(observationDigestEvalCases.toSet()),
+        isEmpty,
+        reason: 'GOAL_DIGEST_EVAL_SCENARIOS names an unknown case',
+      );
       bool wanted(String id) => only.isEmpty || only.contains(id);
 
       // The store, as the service reads and writes it: at most one digest a
@@ -683,6 +690,19 @@ void main() {
         }
       }
 
+      // One result a case and sample, failing on any arm's failed check.
+      final results = [
+        for (var sample = 0; sample < samples; sample++)
+          for (final id in observationDigestEvalCases)
+            if (wanted(id))
+              _result(
+                id,
+                sample,
+                model,
+                runs.where((r) => r['case'] == id && r['sample'] == sample),
+              ),
+      ];
+
       final path =
           env['GOAL_DIGEST_EVAL_JSON'] ??
           '${Directory.systemTemp.path}/lotti-goal-digest-eval.json';
@@ -694,6 +714,7 @@ void main() {
             'provider': providerType.name,
             'calls': calls,
             'failedCalls': failedCalls,
+            'results': results,
             'runs': runs,
           }),
         );
@@ -707,4 +728,29 @@ void main() {
         : 'Set LOTTI_GOAL_DIGEST_EVAL_LIVE=1 (and GOAL_DIGEST_EVAL_API_KEY) '
               'to run the live digest check.',
   );
+}
+
+/// The result of case [id] in [sample]: passed when every check of every
+/// arm held, with the failed ones named by arm.
+Map<String, Object?> _result(
+  String id,
+  int sample,
+  String model,
+  Iterable<Map<String, Object?>> arms,
+) {
+  final failed = [
+    for (final arm in arms)
+      for (final MapEntry(:key, :value)
+          in (arm['verdict']! as Map<String, bool>).entries)
+        if (!value) '${arm['arm']}: $key',
+    // A case with no recorded arm checked nothing: never a free pass.
+    if (arms.isEmpty) 'no arm ran',
+  ];
+  return {
+    'scenarioId': id,
+    'sample': sample,
+    'modelId': model,
+    'passed': failed.isEmpty,
+    'failedChecks': failed,
+  };
 }

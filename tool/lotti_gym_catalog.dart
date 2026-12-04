@@ -11,6 +11,9 @@ import '../test/features/agents/eval/goal/compaction/support/goal_compaction_fix
 import '../test/features/agents/eval/goal/support/goal_agent_eval_scenarios.dart';
 import '../test/features/agents/eval/goal/support/goal_agent_outcome_eval_scenarios.dart';
 import '../test/features/agents/eval/relationship/support/relationship_agent_eval_scenarios.dart';
+import '../test/features/agents/memory/support/observation_digest_eval_cases.dart';
+import '../test/features/ai/eval/support/front_agent_answer_scenarios.dart';
+import '../test/features/ai/eval/support/front_agent_routing_scenarios.dart';
 import '../test/features/ai/eval/support/local_task_agent_inference_eval.dart';
 import '../test/features/ai/eval/support/penguin_query_eval.dart';
 import '../test/features/ai/eval/support/penguin_task_agent_eval_scenarios.dart';
@@ -22,6 +25,8 @@ import '../test/features/daily_os_next/integration/realistic_day_planning_scenar
 const _ai = 'test/features/ai/eval';
 const _agents = 'test/features/agents/eval';
 const _day = 'test/features/daily_os_next/eval';
+const _memory = 'test/features/agents/memory';
+const _service = 'test/features/agents/service';
 
 /// Every runnable suite, its adapter contract and its exact scenario IDs.
 /// Query follow-ups share a conversation, so that suite is an indivisible job.
@@ -182,6 +187,38 @@ Future<Map<String, Object?>> buildLottiGymCatalog() async {
         prefix: 'GOAL_COMPACTION_EVAL',
         gate: 'LOTTI_GOAL_COMPACTION_EVAL_LIVE',
       ),
+      suite(
+        'front-routing',
+        '$_ai/front_agent_routing_eval_live_test.dart',
+        'agent',
+        frontEvalScenarios.map((s) => s.id),
+        prefix: 'FRONT_AGENT_EVAL',
+        gate: 'LOTTI_FRONT_AGENT_EVAL_LIVE',
+      ),
+      suite(
+        'front-answers',
+        '$_ai/front_agent_answer_eval_live_test.dart',
+        'agent',
+        frontAnswerScenarios.map((s) => s.id),
+        prefix: 'FRONT_ANSWER_EVAL',
+        gate: 'LOTTI_FRONT_ANSWER_EVAL_LIVE',
+      ),
+      suite(
+        'month-digests',
+        '$_memory/observation_digest_eval_live_test.dart',
+        'agent',
+        observationDigestEvalCases,
+        prefix: 'GOAL_DIGEST_EVAL',
+        gate: 'LOTTI_GOAL_DIGEST_EVAL_LIVE',
+      ),
+      suite(
+        'log-summary',
+        '$_service/agent_log_summarizer_eval_live_test.dart',
+        'summary',
+        ['decisions_survive_folds'],
+        prefix: 'AGENT_SUMMARY_EVAL',
+        gate: 'LOTTI_AGENT_SUMMARY_EVAL_LIVE',
+      ),
     ],
     'coverageGaps': {
       'vision': 'No reusable scored production vision suite.',
@@ -192,16 +229,6 @@ Future<Map<String, Object?>> buildLottiGymCatalog() async {
     'excludedEntryPoints': {
       '$_ai/qwen_local_inference_eval_live_test.dart':
           'oMLX-only compatibility harness; not the Melious transport.',
-      '$_ai/front_agent_routing_eval_live_test.dart':
-          'Front-agent routing over a hand-held index (slice 0 of the '
-          'single-entry-point plan); run directly with '
-          'FRONT_AGENT_EVAL_OUTPUT. A Gym adapter follows with the chat '
-          'surface in slice 1.',
-      '$_ai/front_agent_answer_eval_live_test.dart':
-          'Front-agent answers in the reply format (UI blocks, then prose) '
-          'over the same hand-held index, on the Mistral API rather than '
-          'the Melious transport; run directly with '
-          'FRONT_ANSWER_EVAL_OUTPUT.',
     },
   };
 }

@@ -140,6 +140,31 @@ class ResultsTest(unittest.TestCase):
             with self.subTest(rows=rows), self.assertRaises(InvalidArtifact):
                 self.agent(rows)
 
+    def test_front_agent_digest_and_summary_rows_use_the_generic_contract(self):
+        # The row shape those four harnesses write: an `error` beside a
+        # computed verdict is an inference error, never a quality result.
+        row = {
+            "scenarioId": "quiet", "modelId": "candidate", "passed": False,
+            "latencyMs": 1200, "failedChecks": ["expected dispatch"],
+        }
+        for adapter in ("agent", "summary"):
+            with self.subTest(adapter=adapter):
+                failed, errored = (
+                    normalize(
+                        {"adapter": adapter}, {"results": [r]}, ["quiet"],
+                        "candidate", test_passed=ok,
+                    )[0]
+                    for r, ok in (
+                        (row, True),
+                        ({**row, "error": "HTTP 503 from provider"}, False),
+                    )
+                )
+                self.assertEqual(
+                    (failed["status"], failed["latencyMs"]), ("failed", 1200)
+                )
+                self.assertEqual(errored["status"], "error")
+                self.assertNotIn("503", repr(errored))
+
     def test_nonzero_worker_cannot_hide_behind_green_artifact(self):
         with self.assertRaises(InvalidArtifact):
             self.agent(

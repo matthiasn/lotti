@@ -512,7 +512,7 @@ def run_job(suite, job, manifest, output, api_key, processes, summary_path, comp
                 flutter_test_command(suite["entryPoint"], compiler_slot),
                 env,
                 log,
-                5400 if suite["adapter"] == "compaction" else 1200,
+                5400 if suite["adapter"] in ("compaction", "summary") else 1200,
                 cwd=worker_project(compiler_slot),
             )
         result["exitCode"] = exit_code

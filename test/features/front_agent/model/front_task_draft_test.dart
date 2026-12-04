@@ -89,6 +89,17 @@ void main() {
       }
     });
 
+    test('an id copied with the kind the index lists it under is that '
+        'id', () {
+      final draft = read({
+        'title': 'x',
+        'categoryId': 'category:work',
+        'followsUpTaskId': 'task:task-roses',
+      })!;
+      expect(draft.categoryId, 'work');
+      expect(draft.followsUpTaskId, 'task-roses');
+    });
+
     test('a follow-up stands only on a task the turn may name', () {
       expect(
         read({
