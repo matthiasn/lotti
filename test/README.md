@@ -30,15 +30,6 @@ hook compiles from bundled source on the first `flutter test` in a checkout —
 no system library needed, but a C toolchain and `make` are (Xcode command-line
 tools on a Mac). Later runs reuse the build.
 
-## Plaza skeleton tests
-
-`test/features/plaza/scene/test_utils.dart` reads the shipped penguin and meerkat node
-hierarchies, inverse bind matrices and morph deltas without allocating GPU buffers. Use this
-fixture for skeleton and IK checks; a native Flutter GPU run is still needed
-for skin deformation, eyelid coverage and appearance. Sample motion with explicit seconds,
-never wall-clock delays. The animation concept and its invariants live in
-[Project plaza](../knowledge/features/plaza.md#ambient-companions).
-
 ## Standalone Material UI
 
 Widget tests use `package:material_ui/material_ui.dart` and the shared app
@@ -381,36 +372,6 @@ and `DragManager` handlers before tests run. Keep production drop wrappers in
 page tests and screenshot harnesses; do not replace them with test-only UI.
 
 For broader test conventions — centralized mocks/fallbacks (`test/mocks/mocks.dart`, `test/helpers/fallbacks.dart`), `setUpTestGetIt()` / `makeTestableWidget()`, the "every test must assert something meaningful" rule, and one-test-file-per-source-file — see the **Testing Guidelines** section of `AGENTS.md`.
-
-## Testing plaza code without a GPU
-
-`Scene()`, GPU-backed geometry (`ccwQuad`, `CuboidGeometry`, `MeshGeometry.fromArrays`)
-and `Sprite` (its `BillboardGeometry` wants the base shader bundle) throw under
-`flutter test`: there is no Impeller context, and flutter_scene's own suite
-`markTestSkipped`s without one. So `PlazaSurfaces`, `PlazaSprites` and any
-`FacadeLodManager` path that promotes a tier cannot be constructed headless.
-What can: `Node` (transforms included), `WidgetTextureController`, and the
-GPU-free scheduling in `lib/features/plaza/scene/surface_captures.dart`.
-`WidgetTextureController` is a plain subclassable class, so a test fake that
-overrides `requestCapture`, `captureCount` and `lastCaptureDuration` observes
-every request the scheduler makes and lands a capture on demand
-(`test/features/plaza/scene/surface_captures_test.dart`). The LOD manager's `surfaceBuilder` seam accepts a `WidgetComponent.bindOnly`
-with a fake capture controller, so activation, promotions, demotions and
-cover invalidation can be tested without geometry. Capture controller fakes
-are shared in `test/features/plaza/scene/test_utils.dart`.
-`plaza_static_meshes_test.dart` injects CPU mesh readers/uploaders to verify
-transforms, HDR tints, UVs, grouping, picking flags and failed-upload behavior
-without allocating GPU buffers. Native harness captures remain necessary for
-rendering and texture-order checks. Capture invalidation tests must simulate
-an old recorded layer landing before the newly painted content: a capture
-counter increment alone does not prove that a decoded cover reached the GPU.
-
-An empty `UnskinnedGeometry` with explicit local bounds also needs no GPU
-upload: `plaza_boxes_test.dart` uses it to verify shared geometry and material
-identity and the placement of scaled meshes under unscaled anchors.
-`plaza_architecture_test.dart` supplies the same GPU-free boxes to check
-architectural relief, sign clearance, bounded detail and the simplified skyline
-recipe. Native captures still verify window-skin depth and light falloff.
 
 ## Hover-divider tests: `test_utils/hover_divider_harness.dart`
 
@@ -953,8 +914,7 @@ and durations measured from each test's start to completion. The timing tool is
 durations. The runner logs target-preparation time; the first standard shard
 also enables Dart and Flutter verbose timings to distinguish build hooks,
 compilation, execution, and coverage collection from suite-loading time.
-Native hook outputs and `flutter_scene`'s generated package assets are cached
-together, keyed by runner OS/architecture, `.fvmrc`, and both pubspec manifests.
+Native hook outputs are cached, keyed by runner OS/architecture, `.fvmrc`, and both pubspec manifests.
 The hooks still validate dependencies and build inputs before reusing outputs.
 
 The weekly run shuffles test order using its recorded workflow run number as the

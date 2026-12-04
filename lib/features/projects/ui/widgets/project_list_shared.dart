@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:lotti/classes/projects_overview_models.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/lists/grouped_card_row_interactions.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/projects/ui/widgets/project_list_row.dart';
@@ -64,7 +63,6 @@ class ProjectGroupSection extends StatefulWidget {
     required this.group,
     required this.selectedProjectId,
     required this.onProjectSelected,
-    this.onExplorePlaza,
     this.showInferenceProfile = false,
     super.key,
   });
@@ -75,7 +73,6 @@ class ProjectGroupSection extends StatefulWidget {
   /// Whether each row shows its project agent's inference profile pill.
   final bool showInferenceProfile;
   final ValueChanged<ProjectListItemData> onProjectSelected;
-  final VoidCallback? onExplorePlaza;
 
   @override
   State<ProjectGroupSection> createState() => _ProjectGroupSectionState();
@@ -120,20 +117,6 @@ class _ProjectGroupSectionState extends State<ProjectGroupSection> {
                 children: [
                   Expanded(child: ProjectGroupHeader(group: widget.group)),
                   SizedBox(width: tokens.spacing.step2),
-                  // The world is entered from the header's trailing corner,
-                  // where this list's other row-level actions sit, rather
-                  // than from a button on a row of its own under every
-                  // category. It handles its own tap, so the header's
-                  // InkWell never folds the group behind it.
-                  if (widget.onExplorePlaza != null &&
-                      widget.group.category != null) ...[
-                    DesignSystemIconAction(
-                      icon: LottiIcons.map,
-                      tooltip: context.messages.plazaExploreCategory,
-                      onPressed: widget.onExplorePlaza,
-                    ),
-                    SizedBox(width: tokens.spacing.step2),
-                  ],
                   Icon(
                     _expanded ? LottiIcons.collapse : LottiIcons.expand,
                     color: ShowcasePalette.mediumText(context),

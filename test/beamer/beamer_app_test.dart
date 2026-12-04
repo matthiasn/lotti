@@ -3146,7 +3146,7 @@ void main() {
         );
         final retained = tester.element(projectHero);
 
-        // The plaza has no Hero at all; Flutter still scans both routes.
+        // The pushed overlay has no Hero at all; Flutter still scans both routes.
         // A subsequent image-viewer transition must use the active tab only.
         for (final (index, path) in [(2, '/projects'), (6, '/settings')]) {
           indices.add(index);
@@ -3158,7 +3158,7 @@ void main() {
                 rootNavigator: true,
               )..push<void>(
                 MaterialPageRoute(
-                  builder: (_) => const Scaffold(body: Text('plaza route')),
+                  builder: (_) => const Scaffold(body: Text('overlay route')),
                 ),
               );
           await tester.pumpAndSettle();

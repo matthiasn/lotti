@@ -10,9 +10,6 @@ import 'package:material_ui/material_ui.dart';
 /// title around 32 pt, so the row would grow to 48 and open an empty band
 /// between the title and the status pills beneath it — the "empty toolbar row"
 /// this header has always avoided, back when the menu was a `Stack` overlay.
-/// Explore project joined the same rail and needed the same treatment, but a
-/// labelled button's width is not known in advance, so a fixed overlay inset
-/// could no longer keep the title clear of it.
 ///
 /// So: the header is exactly as tall as its title; the action rail is
 /// measured first, gets the trailing corner, and the title gets what is left

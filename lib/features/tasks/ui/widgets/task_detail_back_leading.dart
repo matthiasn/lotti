@@ -86,8 +86,8 @@ class TaskDetailDesktopLeading extends StatelessWidget {
     return ValueListenableBuilder<List<String>>(
       valueListenable: getIt<NavService>().desktopTaskDetailStack,
       builder: (context, stack, _) {
-        // A page pushed over another surface — the companion's chat, the
-        // plaza — goes back to it; the split's own pane walks its stack.
+        // A page pushed over another surface — the companion's chat —
+        // goes back to it; the split's own pane walks its stack.
         final pushed = isPushedPage(context);
         final showBack = pushed || stack.length > 1;
         return Padding(

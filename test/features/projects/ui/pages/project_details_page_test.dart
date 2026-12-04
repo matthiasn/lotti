@@ -27,8 +27,6 @@ import 'package:lotti/features/design_system/components/buttons/ds_ai_disc_butto
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
-import 'package:lotti/features/plaza/state/project_plaza_provider.dart';
-import 'package:lotti/features/plaza/ui/project_plaza_page.dart';
 import 'package:lotti/features/projects/service/project_lifecycle_service.dart';
 import 'package:lotti/features/projects/state/project_detail_controller.dart';
 import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
@@ -364,7 +362,7 @@ void main() {
     expect(view.showBackButton, isFalse);
   });
 
-  testWidgets('project explorer opens only the selected project and returns', (
+  testWidgets('offers no project explorer action in the header', (
     tester,
   ) async {
     await pumpPageWithData(
@@ -374,23 +372,11 @@ void main() {
         isLoading: false,
       ),
       record: testRecord,
-      extraOverrides: [
-        projectPlazaProvider(
-          _projectId,
-        ).overrideWith((ref) => Stream.value(null)),
-      ],
     );
-    await tester.tap(find.text('Explore project'));
-    await tester.pumpAndSettle();
-    final plaza = tester.widget<ProjectPlazaPage>(
-      find.byType(ProjectPlazaPage),
-    );
-    expect(plaza.projectId, _projectId);
-    expect(find.text('Project not found'), findsOneWidget);
-    Navigator.of(tester.element(find.byType(ProjectPlazaPage))).pop();
-    await tester.pumpAndSettle();
-    expect(find.byType(ProjectPlazaPage), findsNothing);
+
     expect(find.text(testProject.data.title), findsWidgets);
+    expect(find.text('Explore project'), findsNothing);
+    expect(find.byIcon(LottiIcons.map), findsNothing);
   });
 
   group('ProjectDetailsPage', () {

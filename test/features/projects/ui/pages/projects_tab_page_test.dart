@@ -26,8 +26,6 @@ import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/ui/app_command_controller.dart';
 import 'package:lotti/features/keyboard/ui/app_command_host.dart';
 import 'package:lotti/features/keyboard/ui/list_detail_focus_traversal.dart';
-import 'package:lotti/features/plaza/state/project_plaza_provider.dart';
-import 'package:lotti/features/plaza/ui/category_plaza_page.dart';
 import 'package:lotti/features/projects/state/project_detail_controller.dart';
 import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
 import 'package:lotti/features/projects/state/project_providers.dart';
@@ -228,36 +226,14 @@ void main() {
     await tearDownTestGetIt();
   });
 
-  testWidgets('category plaza action opens only the chosen category', (
-    tester,
-  ) async {
+  testWidgets('category headers offer no explore action', (tester) async {
     await pumpPage(
       tester,
       groups: [buildWorkGroup(), buildStudyGroup()],
-      extraOverrides: [
-        categoryPlazaProvider('work').overrideWith((ref) => Stream.value(null)),
-      ],
     );
-    final label = tester
-        .element(find.byType(ProjectsTabPage))
-        .messages
-        .plazaExploreCategory;
-    // The way in is the map glyph in the category header's trailing
-    // corner; its tooltip and semantics carry the label.
-    await tester.tap(find.byTooltip(label).first);
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<CategoryPlazaPage>(find.byType(CategoryPlazaPage))
-          .categoryId,
-      'work',
-    );
-    expect(find.text('This category has no visible projects.'), findsOneWidget);
-    final context = tester.element(find.byType(CategoryPlazaPage));
-    Navigator.of(context).pop();
-    await tester.pumpAndSettle();
-    expect(find.byType(CategoryPlazaPage), findsNothing);
+
     expect(find.text('Device Sync'), findsOneWidget);
+    expect(find.byIcon(LottiIcons.map), findsNothing);
   });
 
   testWidgets('renders grouped projects with an enabled search bar', (
