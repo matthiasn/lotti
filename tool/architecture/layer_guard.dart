@@ -77,7 +77,6 @@ const featureOrder = <String>[
   'github',
   'documents',
   'tasks',
-  'plaza',
   'habits',
   'goals',
   'projects',

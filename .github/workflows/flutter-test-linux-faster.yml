@@ -68,11 +68,7 @@ jobs:
       - name: Cache native build hooks
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          # flutter_scene writes generated shaders into its package directory
-          # as well as hook output directories; restore them together.
-          path: |
-            .dart_tool/hooks_runner
-            ~/.pub-cache/hosted/pub.dev/flutter_scene-*
+          path: .dart_tool/hooks_runner
           key: ${{ runner.os }}-${{ runner.arch }}-test-hooks-v1-${{ hashFiles('.fvmrc', 'pubspec.yaml', 'pubspec.lock') }}
       - name: Run Flutter tests (standard)
         env:
@@ -146,11 +142,7 @@ jobs:
       - name: Cache native build hooks
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          # flutter_scene writes generated shaders into its package directory
-          # as well as hook output directories; restore them together.
-          path: |
-            .dart_tool/hooks_runner
-            ~/.pub-cache/hosted/pub.dev/flutter_scene-*
+          path: .dart_tool/hooks_runner
           key: ${{ runner.os }}-${{ runner.arch }}-test-hooks-v1-${{ hashFiles('.fvmrc', 'pubspec.yaml', 'pubspec.lock') }}
       - name: Run Flutter tests (glados)
         run: |
@@ -208,11 +200,7 @@ jobs:
       - name: Cache native build hooks
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          # flutter_scene writes generated shaders into its package directory
-          # as well as hook output directories; restore them together.
-          path: |
-            .dart_tool/hooks_runner
-            ~/.pub-cache/hosted/pub.dev/flutter_scene-*
+          path: .dart_tool/hooks_runner
           key: ${{ runner.os }}-${{ runner.arch }}-test-hooks-v1-${{ hashFiles('.fvmrc', 'pubspec.yaml', 'pubspec.lock') }}
       - name: Run Flutter tests (performance)
         run: |

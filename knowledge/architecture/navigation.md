@@ -146,7 +146,7 @@ keyboard focus in inactive tabs. `HeroMode` also excludes their retained images
 from root-route Hero discovery: Flutter visits the current route of every nested
 Navigator even when its IndexedStack child is offstage. Only the active tab may
 supply an image for a full-screen transition; otherwise opening or returning
-from a root overlay such as Plaza can throw a duplicate-Hero-tag assertion.
+from a root overlay can throw a duplicate-Hero-tag assertion.
 
 The desktop `Row` has up to four children: the sidebar, its `ResizableDivider`,
 the expanded content stack, and — while the **Tasks tab is active**, the Daily
