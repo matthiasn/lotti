@@ -161,10 +161,11 @@ none.
   over every arrival order). So is the set status (#5236): it kept the greater
   of two closed statuses but re-derived it from the items against an open
   one, which is not associative. Expiry is now sticky and the status otherwise
-  derives from the merged items, and the same property varies it. One
-  residual: `resolvedAt` is cleared on an open row, so a resolved version
-  merged first with an open one and then with a resolver can keep an earlier
-  `resolvedAt` than another arrival order.
+  derives from the merged items, and the same property varies it. So is
+  `resolvedAt`: cleared on an open row, a resolved version merged first with
+  an open one and then with a resolver kept an earlier time than another
+  arrival order. It is now the latest resolution time, kept on every row and
+  never cleared by a write; readers use it only while the set is resolved.
 
 ## Proofs and the code
 

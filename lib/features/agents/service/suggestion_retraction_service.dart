@@ -470,6 +470,7 @@ class SuggestionRetractionService {
       status: newSetStatus,
       resolvedAt: ChangeItem.deriveResolvedAt(
         newStatus: newSetStatus,
+        existingStatus: current.status,
         existingResolvedAt: current.resolvedAt,
         now: clock.now(),
       ),

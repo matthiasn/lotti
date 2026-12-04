@@ -167,6 +167,11 @@ ChangeSetEntity retireConsolidatedSet(ChangeSetEntity set) {
           item,
     ],
     status: ChangeSetStatus.resolved,
-    resolvedAt: clock.now(),
+    resolvedAt: ChangeItem.deriveResolvedAt(
+      newStatus: ChangeSetStatus.resolved,
+      existingStatus: set.status,
+      existingResolvedAt: set.resolvedAt,
+      now: clock.now(),
+    ),
   );
 }

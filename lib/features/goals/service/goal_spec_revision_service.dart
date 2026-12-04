@@ -480,6 +480,7 @@ class GoalSpecRevisionService {
           status: status,
           resolvedAt: ChangeItem.deriveResolvedAt(
             newStatus: status,
+            existingStatus: changeSet.status,
             existingResolvedAt: changeSet.resolvedAt,
             now: now,
           ),

@@ -216,20 +216,29 @@ abstract class ChangeItem with _$ChangeItem {
     ChangeItemStatus.confirmed => 4,
   };
 
-  /// Derives the `resolvedAt` timestamp consistent with [newStatus].
+  /// The set's `resolvedAt` after a write moves it to [newStatus]: the
+  /// latest time the set was resolved, which only moves forward.
   ///
-  /// Only `ChangeSetStatus.resolved` carries a non-null value; any other
-  /// status clears the field so queries that treat `resolvedAt != null` as
-  /// "resolved" do not see stale timestamps after a revert path. An
-  /// already-set timestamp is preserved on idempotent re-resolves so the
-  /// original resolution time is not overwritten.
+  /// Resolving an open set stamps [now], or just after an earlier
+  /// resolution that a clock behind it would otherwise stamp before; an
+  /// idempotent re-resolve keeps the original time. Any other status keeps
+  /// the value. Clearing it on a reopen dropped a time the row it replaced
+  /// held, so a device that merged instead of replacing kept it, and devices
+  /// disagreed under one clock. Read it only while the set is resolved.
   static DateTime? deriveResolvedAt({
     required ChangeSetStatus newStatus,
+    required ChangeSetStatus existingStatus,
     required DateTime? existingResolvedAt,
     required DateTime now,
   }) {
-    if (newStatus != ChangeSetStatus.resolved) return null;
-    return existingResolvedAt ?? now;
+    if (newStatus != ChangeSetStatus.resolved) return existingResolvedAt;
+    if (existingStatus == ChangeSetStatus.resolved) {
+      return existingResolvedAt ?? now;
+    }
+    if (existingResolvedAt == null || now.isAfter(existingResolvedAt)) {
+      return now;
+    }
+    return existingResolvedAt.add(const Duration(microseconds: 1));
   }
 }
 

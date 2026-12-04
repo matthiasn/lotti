@@ -224,6 +224,7 @@ class DayAgentPlanWriter {
       status: newSetStatus,
       resolvedAt: ChangeItem.deriveResolvedAt(
         newStatus: newSetStatus,
+        existingStatus: changeSet.status,
         existingResolvedAt: changeSet.resolvedAt,
         now: now,
       ),

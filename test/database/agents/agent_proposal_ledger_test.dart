@@ -36,8 +36,9 @@ void main() {
     int clock = 1,
     String runKey = 'source-run',
     DateTime? createdAt,
+    DateTime? resolvedAt,
   }) async {
-    final entity = makeTestChangeSet(
+    final made = makeTestChangeSet(
       id: id,
       agentId: agentId,
       runKey: runKey,
@@ -47,6 +48,7 @@ void main() {
       createdAt: createdAt ?? testDate,
       vectorClock: VectorClock({'node-1': clock}),
     );
+    final entity = made.copyWith(resolvedAt: resolvedAt);
     await db
         .into(db.agentEntities)
         .insert(AgentDbConversions.toEntityCompanion(entity));
@@ -291,6 +293,41 @@ void main() {
     expect(result.resolved, isEmpty);
     expect(result.pendingSets, hasLength(1));
   });
+
+  test(
+    'a reopened set does not date its items by an earlier resolution',
+    () async {
+      // The set's resolvedAt keeps the latest time it was resolved; while it
+      // is open again, an item decided without a decision row has no time.
+      await insertChangeSet(
+        id: 'cs-1',
+        agentId: 'agent-1',
+        taskId: 'task-1',
+        status: ChangeSetStatus.partiallyResolved,
+        resolvedAt: DateTime(2026, 3, 10),
+        items: const [
+          ChangeItem(
+            toolName: 'update_task_estimate',
+            args: {'minutes': 30},
+            humanSummary: 'Estimate 30m',
+            status: ChangeItemStatus.confirmed,
+          ),
+          ChangeItem(
+            toolName: 'update_task_priority',
+            args: {'priority': 'P1'},
+            humanSummary: 'Priority P1',
+          ),
+        ],
+      );
+
+      final result = await ledger.getProposalLedger(
+        'agent-1',
+        taskId: 'task-1',
+      );
+      expect(result.resolved.single.resolvedAt, isNull);
+      expect(result.open, hasLength(1));
+    },
+  );
 
   test('a rejected decision moves the item from open to resolved', () async {
     // A `confirmed` verdict on an active set deliberately keeps the item open

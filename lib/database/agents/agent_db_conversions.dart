@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart' as model;
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/database/agents/agent_database.dart';
@@ -417,7 +418,9 @@ class AgentDbConversions {
       evolutionSession: (e) => e.updatedAt,
       evolutionSessionRecap: (e) => e.createdAt,
       evolutionNote: (e) => e.createdAt,
-      changeSet: (e) => e.resolvedAt ?? e.createdAt,
+      changeSet: (e) => e.status == ChangeSetStatus.resolved
+          ? e.resolvedAt ?? e.createdAt
+          : e.createdAt,
       changeDecision: (e) => e.createdAt,
       wakeTokenUsage: (e) => e.createdAt,
       soulDocument: (e) => e.updatedAt,

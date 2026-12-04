@@ -5,7 +5,7 @@ description: How causal order is represented, why coveredVectorClocks is separat
 resource: ../../../lib/classes/vector_clock.dart
 tags: [sync, vector-clock, conflicts, causality]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-04T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-05T09:00:00Z }
 stale_after: 2027-01-04
 sources:
   - id: tla-relationship-lifecycle
@@ -43,7 +43,7 @@ sources:
   - id: agent-resolver
     resource: ../../../lib/features/agents/sync/agent_concurrent_resolver.dart
     title: AgentConcurrentResolver — resolveAgentEntityVersions, resolveLocalAgentWrite, resolveConcurrent, mergeAgentStateCounters and mergeConcurrentChangeSets
-    last_modified: 2026-09-25
+    last_modified: 2026-12-04
   - id: agent-sync-service
     resource: ../../../lib/features/agents/sync/agent_sync_service.dart
     title: AgentSyncService — the local write path
@@ -827,7 +827,13 @@ derived from the merged items, so it depends on which versions were seen, not
 on their order (#5236). A `resolved` version's pending items, left by a build
 from before retirement retracted them, merge as retracted one revision later
 — as retirement writes them today — so a retired set is not reopened while a later decision or reopen
-still wins. The merged row carries the join of both clocks, so the two devices compute
+still wins. `resolvedAt` is the latest time the set was resolved, and only
+moves forward: the merge keeps the later of the two on every row, open or
+closed, and a write never clears it (`ChangeItem.deriveResolvedAt` stamps a
+fresh resolution after the stored one). Readers use it only while the set is
+resolved — the proposal ledger and the row's `updated_at`. Cleared on an open
+row, a resolved version that met an open one before a resolver lost its time,
+and the set's resolution time depended on arrival order. The merged row carries the join of both clocks, so the two devices compute
 the same row and a later write on either dominates it; a version that
 succeeds only one side is concurrent with the merged row and merges again.
 
