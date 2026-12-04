@@ -1,4 +1,3 @@
-import 'package:lotti/features/design_system/components/cards/ds_leading_band.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,9 +13,6 @@ import 'package:material_ui/material_ui.dart';
 /// of the accent, which made the agent's panel the loudest thing on every
 /// page that had one; fully neutral, it stopped reading as the agent's at
 /// all (product owner, 2026-12-04).
-///
-/// A card that is its page's main word from the agent can add [AiCardBand],
-/// the agent's band down its leading side; the outline alone is the default.
 BoxDecoration aiCardDecoration(BuildContext context) {
   final ai = context.designTokens.colors.aiCard;
   return BoxDecoration(
@@ -29,25 +25,6 @@ BoxDecoration aiCardDecoration(BuildContext context) {
 /// The corner radius both AI panels share (clip children with it too).
 BorderRadius aiCardRadius(BuildContext context) =>
     BorderRadius.circular(context.designTokens.radii.l);
-
-/// The agent's band down the leading side of an AI card: [DsLeadingBand] in
-/// `aiCard.accent`. Optional — the goal page's read card wears it, the other
-/// AI cards keep the outline alone — and placed inside the card's clip
-/// ([aiCardRadius]) so it follows the rounded corners.
-class AiCardBand extends StatelessWidget {
-  const AiCardBand({required this.child, super.key});
-
-  static const Key bandKey = ValueKey('ai-card-band');
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DsLeadingBand(
-    color: context.designTokens.colors.aiCard.accent,
-    bandKey: bandKey,
-    child: child,
-  );
-}
 
 /// Shared outer structure for agent summaries across task and project detail.
 ///

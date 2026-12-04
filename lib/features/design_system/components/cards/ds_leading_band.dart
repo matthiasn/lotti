@@ -11,10 +11,14 @@ import 'package:material_ui/material_ui.dart';
 /// the card's rounded corners only when it sits **inside the card's clip**.
 /// It ignores pointers, so a tappable card is tappable on its band.
 ///
+/// A null [color] draws no band and keeps [child] where it is in the tree,
+/// so a card whose state resolves later, or changes, gains and loses its band
+/// without its content being rebuilt from scratch.
+///
 /// Two uses, one geometry: a section card's status edge
-/// (`DesignSystemSectionCard.accentColor`) and the agent's band on an AI card
-/// that asks for one (`AiCardBand`). The band is decoration — whatever it
-/// colours is also said in the card's content.
+/// (`DesignSystemSectionCard.accentColor`) and the goal's status on its page's
+/// AI summary. The band is decoration — whatever it colours is also said in
+/// the card's content.
 class DsLeadingBand extends StatelessWidget {
   const DsLeadingBand({
     required this.color,
@@ -26,24 +30,29 @@ class DsLeadingBand extends StatelessWidget {
   /// The band itself, for tests, unless a caller names its own.
   static const Key defaultBandKey = ValueKey('ds-leading-band');
 
-  final Color color;
+  /// The band's colour; null draws none.
+  final Color? color;
   final Widget child;
   final Key bandKey;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    // The child's own constraints: the band must not loosen them.
-    fit: StackFit.passthrough,
-    children: [
-      child,
-      PositionedDirectional(
-        key: bandKey,
-        start: 0,
-        top: 0,
-        bottom: 0,
-        width: context.designTokens.spacing.step2,
-        child: IgnorePointer(child: ColoredBox(color: color)),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final color = this.color;
+    return Stack(
+      // The child's own constraints: the band must not loosen them.
+      fit: StackFit.passthrough,
+      children: [
+        child,
+        if (color != null)
+          PositionedDirectional(
+            key: bandKey,
+            start: 0,
+            top: 0,
+            bottom: 0,
+            width: context.designTokens.spacing.step2,
+            child: IgnorePointer(child: ColoredBox(color: color)),
+          ),
+      ],
+    );
+  }
 }

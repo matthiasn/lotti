@@ -13,6 +13,7 @@ void main() {
   Future<BuildContext> pumpBand(
     WidgetTester tester, {
     bool banded = true,
+    Color? bandColor = color,
     TextDirection textDirection = TextDirection.ltr,
     VoidCallback? onTap,
   }) async {
@@ -33,7 +34,9 @@ void main() {
           child: Center(
             child: SizedBox(
               width: 300,
-              child: banded ? DsLeadingBand(color: color, child: child) : child,
+              child: banded
+                  ? DsLeadingBand(color: bandColor, child: child)
+                  : child,
             ),
           ),
         ),
@@ -80,6 +83,18 @@ void main() {
     await pumpBand(tester);
     expect(tester.getRect(find.byKey(childKey)), plainChild);
     expect(tester.getRect(find.text('body')), plainBody);
+  });
+
+  testWidgets('without a colour it draws no band and keeps its child in '
+      'place, state and all', (tester) async {
+    await pumpBand(tester, bandColor: null);
+    expect(band, findsNothing);
+    final element = tester.element(find.text('body'));
+
+    // The colour arriving later adds the band around the same child.
+    await pumpBand(tester);
+    expect(band, findsOneWidget);
+    expect(tester.element(find.text('body')), same(element));
   });
 
   testWidgets('does not take a tap from the child under it', (tester) async {

@@ -496,7 +496,21 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
       decoration: aiCardDecoration(context),
       child: ClipRRect(
         borderRadius: aiCardRadius(context),
-        child: AiCardBand(
+        // The goal's status down the card's leading side, in the colour its
+        // card wears in the Goals list — and by that list's rule: only a
+        // resolved health carries a verdict, and "no data" beside a standing
+        // read carries none.
+        child: DsLeadingBand(
+          bandKey: const ValueKey('goal-agent-read-status-band'),
+          color: switch (widget.healthAsync.hasValue
+              ? unifiedGoalStatusChip(
+                  widget.healthAsync.value?.trackStatus,
+                  hasStandingAssessment: true,
+                )
+              : null) {
+            final status? => unifiedGoalStatusColor(status, tokens.colors),
+            null => null,
+          },
           child: CompanionReportScaffold(
             companion: companionEnabled
                 ? (framing) => CompanionSpeaker(

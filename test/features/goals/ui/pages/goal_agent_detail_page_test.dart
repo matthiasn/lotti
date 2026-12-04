@@ -31,7 +31,6 @@ import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.da
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/ui/change_set_summary_card.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
     show WakeRunCompletion;
 import 'package:lotti/features/agents/workflow/wake_result.dart';
@@ -1674,6 +1673,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Where things stand'), findsNothing);
+    // No verdict, no status band: the read card stands with its outline
+    // alone, as the goal's card in the list stands without an edge.
+    expect(
+      find.byKey(const ValueKey('goal-agent-read-status-band')),
+      findsNothing,
+    );
   });
 
   testWidgets('a stale goal report uses the shared countdown, skip, toggle, '
@@ -2480,16 +2485,27 @@ void main() {
     final measure = tester.getSize(find.byType(GoalProgressCard)).width;
     expect(tester.getSize(weekCard).width, moreOrLessEquals(measure));
     expect(tester.getSize(readCard).width, moreOrLessEquals(measure));
-    // The read is the page's main word from the agent, so it alone wears the
-    // agent's band: the full height of the card's leading side.
-    final band = find.byKey(AiCardBand.bandKey);
-    expect(band, findsOneWidget);
+    // The read wears the goal's status down its leading side, the full
+    // height of the card, in the colour the goal's card has in the Goals
+    // list — this goal is on track.
+    final band = find.byKey(const ValueKey('goal-agent-read-status-band'));
     expect(find.descendant(of: readCard, matching: band), findsOneWidget);
     final cardRect = tester.getRect(readCard);
     final bandRect = tester.getRect(band);
     expect(bandRect.left, cardRect.left);
     expect(bandRect.top, cardRect.top);
     expect(bandRect.bottom, cardRect.bottom);
+    expect(
+      tester
+          .widget<ColoredBox>(
+            find.descendant(of: band, matching: find.byType(ColoredBox)),
+          )
+          .color,
+      unifiedGoalStatusColor(
+        UnifiedGoalStatus.onTrack,
+        tester.element(readCard).designTokens.colors,
+      ),
+    );
   });
 
   testWidgets('the app-bar chat action opens the conversation, the banner '
