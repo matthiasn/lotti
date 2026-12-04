@@ -1049,7 +1049,7 @@ void main() {
 
       final provider = AiConfig.inferenceProvider(
         id: 'prov-1',
-        name: 'Google AI',
+        name: 'Google Gemini',
         baseUrl: 'https://example.com',
         apiKey: 'key',
         createdAt: DateTime(2024),
@@ -1165,7 +1165,7 @@ void main() {
 
       final googleProvider = AiConfig.inferenceProvider(
         id: 'prov-google',
-        name: 'Google AI',
+        name: 'Google Gemini',
         baseUrl: 'https://example.com',
         apiKey: 'key',
         createdAt: DateTime(2024),
@@ -1173,7 +1173,7 @@ void main() {
       );
       final anthropicProvider = AiConfig.inferenceProvider(
         id: 'prov-anthropic',
-        name: 'Anthropic',
+        name: 'Anthropic Claude',
         baseUrl: 'https://example.com',
         apiKey: 'key',
         createdAt: DateTime(2024),
