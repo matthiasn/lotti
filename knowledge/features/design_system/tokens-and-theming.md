@@ -278,7 +278,9 @@ agent's (product owner, both 2026-12-04). So the `border` carries the hue: 60 %
 of the accent in dark and 50 % in light, up from 14 % and 22 %.
 `ai_card_chrome_test.dart` pins the fill's 5 %, the outline's strength and
 the two neutral inner fills in both themes; retune them there and here
-together.
+together. A card that is its page's main word from the agent can add the
+accent as a band down its leading side (`AiCardBand`); only the goal page's
+read card does (product owner, 2026-12-04).
 
 # The alert ramp: `default` fills, `ink` writes
 

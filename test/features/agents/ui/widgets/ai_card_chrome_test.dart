@@ -40,6 +40,40 @@ void main() {
     final controlsTop = tester.getTopLeft(find.text('Controls')).dy;
     expect(identityTop, lessThan(reportTop));
     expect(reportTop, lessThan(controlsTop));
+    // The band is a card's own choice: the shared surface wears the outline
+    // alone.
+    expect(find.byKey(AiCardBand.bandKey), findsNothing);
+  });
+
+  testWidgets("the optional band is the agent's accent down the leading "
+      'side', (tester) async {
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const Scaffold(
+          body: Center(
+            child: AiCardBand(
+              child: SizedBox(width: 200, height: 80, child: Text('Report')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final band = find.byKey(AiCardBand.bandKey);
+    final tokens = tester.element(band).designTokens;
+    expect(
+      tester
+          .widget<ColoredBox>(
+            find.descendant(of: band, matching: find.byType(ColoredBox)),
+          )
+          .color,
+      tokens.colors.aiCard.accent,
+    );
+    final card = tester.getRect(find.byType(AiCardBand));
+    final rail = tester.getRect(band);
+    expect(rail.left, card.left);
+    expect(rail.height, card.height);
+    expect(rail.width, tokens.spacing.step2);
   });
 
   /// The largest difference between two colours on any 8-bit channel.

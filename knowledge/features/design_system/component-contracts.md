@@ -68,6 +68,10 @@ sources:
     resource: ../../../lib/features/design_system/components/cards/design_system_section_card.dart
     title: DesignSystemSectionCard — the neutral card surface and its status edge
     last_modified: 2026-12-04
+  - id: leading-band
+    resource: ../../../lib/features/design_system/components/cards/ds_leading_band.dart
+    title: DsLeadingBand — the band down a card's leading side
+    last_modified: 2026-12-04
   - id: page-header-band
     resource: ../../../lib/features/design_system/components/headers/ds_page_header_band.dart
     title: DsPageHeaderBand — a list page's header above its scroll view
@@ -286,6 +290,12 @@ without a state keeps one text rail. The rail ignores pointers, so a tappable
 card is tappable on it. The Goals list's Today cards are the adopter: each
 goal's card takes `unifiedGoalStatusColor`, and a goal with no status takes
 none.
+
+The rail is `DsLeadingBand`, one geometry for any card that wants a band: it
+does not clip, so it goes inside the card's own clip. An AI card takes it
+through `AiCardBand` (the band in `aiCard.accent`), which is a card's own
+choice and not part of the shared AI chrome — the goal page's read card wears
+it, every other AI card keeps the outline alone.
 
 **A list page's header is a `DsPageHeaderBand` above the scroll view**, not
 the first thing in it: the title and its controls inside the page's `step5`

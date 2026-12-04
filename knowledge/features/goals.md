@@ -1244,7 +1244,9 @@ handler would retract it; that wiring is a follow-up.
   `AgentAutomationRow` reload affordances, and the goal's cumulative
   inference-impact pill (`GoalAgentLifetimePills`) on its header rail
   beside the freshness caption — one
-  panel language, changed in one place for both. With `enable_companion`
+  panel language, changed in one place for both. It alone adds the agent's
+  band down its leading side (`AiCardBand`, inside the card's clip): the
+  read is the page's main word from the agent. With `enable_companion`
   on it wears the companion as the task card does, through the same
   `CompanionReportScaffold` (`agents/ui/ai_summary_card/companion_report_layout.dart`):
   head to toe beside header, read and automation row on a wide card, her
