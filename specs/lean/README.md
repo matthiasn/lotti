@@ -75,8 +75,8 @@ merged. That mixes causality with the merge key.
 
 The premise is about the admissible rows, not every row: the dominance test
 reads only clocks, so over all rows a dominating clock could carry any key.
-Which rows are admissible is the write path's invariant; the proofs check it
-on a concrete history, not for every history a device can produce.
+Which rows are admissible is the write path's invariant, proved for every
+history in `WriteHistory.lean` below.
 
 `Succeeds` is the obligation on the write path. The key starts with the
 instant `updatedAt` names (`editInstant`: its components with its
@@ -85,6 +85,31 @@ instant even when this device's clock is behind. A first draft compared clock
 faces instead; `RelationshipCadence.tla`'s conformance test failed on it. A pull request's key starts
 with the server's observation time instead, which only grows (`GuardNewer` in
 `PullRequestSnapshot.tla`).
+
+### `LottiMerge/WriteHistory.lean` — every write history is admissible
+
+Discharges `receive_converges`' premise for every history a device can
+produce, not one example. Hosts each hold at most one row and a counter global
+to the host (other entries' writes advance it); a host edits the row it holds
+or creates one, spending its next counter, and receives any version or merge
+of versions (backfill resends a stored row) through `receive`. An edit must be
+`WriteFrom` the row it edits: every other clock entry kept, stamped no earlier
+(`updateMetadata`'s clamp on `editInstant`), a shown version no older and a
+deletion kept. Nothing else about a write is constrained.
+
+| Theorem | Claim |
+|---|---|
+| `succeeds_of_rle` | the merge's own order, `merge a b = b`, is `Succeeds` |
+| `adm_key` | among versions and their merges, a row whose clock holds another's ranks at or above it, given that versions do (`causal`) |
+| `inv_step`, `reachable_inv` | every step keeps the invariant: versions are ordered by the counters they hold, a host's row is at or above everything it wrote, and no clock entry is ahead of its host's counter |
+| `reachable_succeeds` | so in every reachable state, a dominating row `Succeeds` the row it dominates |
+| `reachable_converges` | and `receive_converges` holds without premises: devices receiving any reachable history's rows converge in any order |
+
+`unstampedSuccessor_diverges` (`Receive.lean`) is the witness that the clamp is
+needed. The Dart mirror is in `test/database/journal_db_convergence_test.dart`:
+over realistic histories, every pair of sent rows where one clock holds the
+other merges to the dominating row, through the journal's real merge. Without
+the clamp it fails.
 
 ### `LottiMerge/IntervalUnion.lean` — `mergeOverlappingRanges`
 
@@ -174,7 +199,8 @@ property test against the Dart function (`test/classes/task_document_merge_test.
 `test/classes/github/pull_request_order_test.dart`,
 `test/utils/time_range_utils_test.dart`,
 `test/features/insights/logic/time_bucketing_test.dart`,
-`test/features/agents/projection/input_frontier_test.dart`), so a change to the Dart
+`test/features/agents/projection/input_frontier_test.dart`,
+`test/database/journal_db_convergence_test.dart`), so a change to the Dart
 that breaks a law fails a test even when nobody touches the proof. A change
 to modelled code updates the model in the same pull request, as for TLA+.
 

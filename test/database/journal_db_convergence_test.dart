@@ -94,6 +94,25 @@ void main() {
               devices[device]!.updateJournalEntity(version),
         );
 
+        // The premise `WriteHistory.lean` proves for every history: a
+        // version whose clock holds another's is what the merge keeps, so
+        // replacing by dominance and merging agree.
+        final merger = devices[RealisticHistory.fresh]!;
+        for (final a in history.sent) {
+          for (final b in history.sent) {
+            final order = VectorClock.compare(
+              a.meta.vectorClock!,
+              b.meta.vectorClock!,
+            );
+            if (order != VclockStatus.b_gt_a) continue;
+            expect(
+              merger.mergeConcurrentVersions(a, b),
+              b,
+              reason: 'a successor ranks below what it edits; seed $seed',
+            );
+          }
+        }
+
         final reference = await devices[RealisticHistory.fresh]!
             .journalEntityByIdIncludingDeleted(id);
         for (final MapEntry(key: device, value: db) in devices.entries) {
