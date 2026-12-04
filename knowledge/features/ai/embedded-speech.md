@@ -5,21 +5,21 @@ description: Device-local sherpa-onnx model installation, background multilingua
 resource: ../../../lib/features/ai/speech
 tags: [ai, speech, asr, sherpa, onnx, offline]
 status: stable
-generated: { by: claude-code/fable-5.1, at: 2026-09-15T18:30:00Z }
-stale_after: 2026-12-15
+generated: { by: claude-code/opus-5.5, at: 2026-12-04T22:30:00Z }
+stale_after: 2027-03-04
 sources:
   - id: models
     resource: ../../../lib/features/ai/speech/sherpa_model_repository.dart
     title: Pinned model artifacts and device-local installation
-    last_modified: 2026-09-06
+    last_modified: 2026-10-30
   - id: catalog
     resource: ../../../lib/features/ai/speech/sherpa_model_catalog.dart
     title: Multilingual export manifest and native artifact roles
-    last_modified: 2026-09-06
+    last_modified: 2026-10-30
   - id: availability
     resource: ../../../lib/features/ai/speech/sherpa_installed_models_provider.dart
     title: Verified device availability and selectable model projection
-    last_modified: 2026-09-06
+    last_modified: 2026-10-04
   - id: worker
     resource: ../../../lib/features/ai/speech/sherpa_worker.dart
     title: Isolate protocol and native recognition
@@ -31,11 +31,15 @@ sources:
   - id: downloads
     resource: ../../../lib/features/ai/ui/settings/widgets/sherpa_models_section.dart
     title: Explicit model download controls
-    last_modified: 2026-09-06
+    last_modified: 2026-10-06
+  - id: pinned-files
+    resource: ../../../lib/features/ai/model_files/pinned_model_files.dart
+    title: Pinned model downloads, verification and the verification cache
+    last_modified: 2026-10-30
   - id: linux-build
     resource: ../../../linux/CMakeLists.txt
     title: Shared native runtime packaging
-    last_modified: 2026-09-06
+    last_modified: 2026-11-20
 ---
 
 # Installation and configuration
@@ -84,7 +88,9 @@ before constructing an HTTP client, including when stale configuration carries
 an old server URL.
 
 Configuration rows sync normally; downloaded files do not. Files live below
-application support in `sherpa_models/<model>/<revision>/`. The manifest pins
+application support in `sherpa_models/<model>/<revision>/`. Downloading,
+verification and the verification cache below are `PinnedModelFiles`, which
+the on-device embedding model uses too; sherpa supplies its catalog and folder. The manifest pins
 Hugging Face revisions, byte lengths, and SHA-256 digests. Unknown model ids
 cannot become paths or download URLs. Installation verifies every artifact's
 checksum. Readiness checks cache verification in memory against each file's size,
@@ -108,7 +114,10 @@ stateDiagram-v2
 ```
 
 Downloads stream into `.part` files, verify size and digest, then rename into
-place. Concurrent requests for the same model share one future. Partial files
+place. Concurrent requests for the same model share one download, and a caller
+that joins one hears its progress from where it is. A download that waits too
+long for the server's answer or its next bytes is aborted and fails, so it can
+be tried again. Partial files
 are deleted on failure; valid completed artifacts can be reused on retry.
 Removing files preserves synced model configurations and profile references.
 Provider creation and startup backfill never seed sherpa catalog rows. A model
@@ -199,8 +208,9 @@ every model in an incoming profile has been downloaded on that node.
 to the same version in `dependency_overrides` — the package itself only
 constrains them to `^1.13.4`, which resolves higher and silently swaps the
 binaries out. Those packages supply the C API and binaries for Linux x64/ARM64,
-Apple platforms, Android and Windows. The existing ONNX plugin continues to own
-Supertonic TTS.
+Apple platforms, Android and Windows. The ONNX plugin (`flutter_onnxruntime`,
+vendored in `third_party/`) owns Supertonic TTS and the on-device embedding
+model.
 
 ONNX Runtime exports its C API under **ELF symbol versioning**, and a version
 node must match exactly: a `libonnxruntime.so` tagged `VERS_1.27.1` does not
@@ -209,9 +219,12 @@ sherpa and TTS therefore demands a single ORT *release*, not merely a compatible
 1.27 API level.
 
 Linux packages one ONNX Runtime from sherpa. Its `libonnxruntime.so` also has a
-`libonnxruntime.so.1` symlink for the TTS plugin's SONAME dependency. The official
-ORT headers/download and Flatpak runtime are pinned to the matching 1.27.0
-release; Flatpak's declared sources keep configuration offline. Android packages
+`libonnxruntime.so.1` symlink for the plugin's SONAME dependency. The plugin's
+headers come from Microsoft's NuGet package (`Microsoft.ML.OnnxRuntime`), since
+ORT's GitHub release downloads are gone: `ONNXRUNTIME_VERSION` and
+`ONNXRUNTIME_NUPKG_SHA256` in `linux/CMakeLists.txt` pin the matching 1.27.0
+release, and Flatpak declares the same package as a source, which keeps its
+build offline. Android packages
 one `libonnxruntime.so` shared by sherpa's `libsherpa-onnx-c-api.so` and by the
 `libonnxruntime4j_jni.so` that TTS loads, so `android/build.gradle` forces the
 Java/JNI artifact to the published 1.27.0 release and the duplicate
@@ -225,8 +238,8 @@ initialiser throws `UnsatisfiedLinkError` out of
 `GeneratedPluginRegistrant.registerWith`, so *no* plugin registers and the app
 hangs on a white screen rather than crashing. That shipped as 1.1.5+4380. Bump
 the `sherpa_onnx_*` pins, the forced Maven version in `android/build.gradle`,
-`ONNXRUNTIME_VERSION` in `linux/CMakeLists.txt` and the Flatpak ORT sources only
-in lockstep, and only to a release Maven Central actually publishes.
+`ONNXRUNTIME_VERSION` and its NuGet hash in `linux/CMakeLists.txt` and the
+Flatpak ORT source only in lockstep, and only to a release Maven Central actually publishes.
 
 Flatpak copies the bundle with `--remove-destination`: its build-time ORT
 installation links `.so` to `.so.1`, while the bundle links `.so.1` to `.so`.
