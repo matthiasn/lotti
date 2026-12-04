@@ -41,7 +41,8 @@ import 'package:material_ui/material_ui.dart';
 /// Tasks and Projects use), the vector-search mode row when enabled, and the
 /// paged feed via `infinite_scroll_pagination`, rendering each page item
 /// through [CardWrapperWidget] (optionally with a vector-search distance
-/// badge). Pull-to-refresh calls `refreshQuery`.
+/// badge). Pull-to-refresh calls `refreshQuery`, keeping the visible entries
+/// on screen until the fresh ones replace them.
 typedef InfiniteJournalCreateEntryCallback =
     Future<JournalEntity?> Function({String? categoryId});
 
@@ -294,7 +295,11 @@ class _InfiniteJournalPageBodyState
             ),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: controller.refreshQuery,
+                // Stay while reload: the entries shown stay put until the
+                // fresh page replaces them, as on the Tasks tab. A plain
+                // refresh empties the list first, which flickered.
+                onRefresh: () =>
+                    controller.refreshQuery(preserveVisibleItems: true),
                 child: CustomScrollView(
                   scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
                   physics: const AlwaysScrollableScrollPhysics(),

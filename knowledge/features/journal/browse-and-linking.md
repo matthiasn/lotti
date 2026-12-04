@@ -135,8 +135,10 @@ heading and the due-view counts read it) and `vectorSearchDistances` for the
 whole meaning result set (the distance read-out). Both are written only by the
 latest query run (`_queryGeneration`), so a slower search for an earlier
 keystroke never lands over a newer one, and the results on screen stay until
-the next ones replace them. Turning the vector-search flag on or off refreshes
-the list, since it changes what a search shows.
+the next ones replace them. Pull-to-refresh does the same
+(`refreshQuery(preserveVisibleItems: true)`, as on the Tasks tab): the entries
+shown stay until the fresh page replaces them. Turning the vector-search flag
+on or off refreshes the list, since it changes what a search shows.
 
 # A pasted pull request link is a lookup
 

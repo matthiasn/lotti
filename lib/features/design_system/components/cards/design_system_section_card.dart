@@ -1,3 +1,4 @@
+import 'package:lotti/features/design_system/components/cards/ds_leading_band.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// palette.
 ///
 /// [accentColor] stands a status edge along the card's leading side: a
-/// `spacing.step2` rail the full height of the card, clipped by its rounded
+/// [DsLeadingBand] the full height of the card, clipped by its rounded
 /// corners. It says which state a card among its siblings is in before any
 /// of its words are read, and leaves the fill alone — the card stays the one
 /// neutral surface. The edge is decoration: the state it colours must also be
@@ -90,27 +91,12 @@ class DesignSystemSectionCard extends StatelessWidget {
         type: MaterialType.transparency,
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
-        // The edge lies over the content's padding gutter, so a marked card
-        // keeps the content rail of its unmarked siblings, and over the
-        // hairline on that side, which it replaces.
         child: accentColor == null
             ? content
-            : Stack(
-                // The content is laid out exactly as it is without an edge.
-                fit: StackFit.passthrough,
-                children: [
-                  content,
-                  PositionedDirectional(
-                    key: accentEdgeKey,
-                    start: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: tokens.spacing.step2,
-                    child: IgnorePointer(
-                      child: ColoredBox(color: accentColor),
-                    ),
-                  ),
-                ],
+            : DsLeadingBand(
+                color: accentColor,
+                bandKey: accentEdgeKey,
+                child: content,
               ),
       ),
     );

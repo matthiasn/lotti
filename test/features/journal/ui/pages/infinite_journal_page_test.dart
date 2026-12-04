@@ -1251,6 +1251,42 @@ void main() {
       );
     });
 
+    testWidgets(
+      'pull-to-refresh keeps the visible entries while it reloads',
+      (tester) async {
+        final fakeController = FakeJournalPageController(
+          const JournalPageState(showTasks: false),
+        );
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            const InfiniteJournalPage(),
+            overrides: [
+              ...getItServiceOverrides(),
+              journalPageScopeProvider.overrideWithValue(false),
+              journalPageControllerProvider(
+                false,
+              ).overrideWith(() => fakeController),
+            ],
+          ),
+        );
+        await tester.pump();
+        // The first load has nothing to keep; only the pull is under test.
+        fakeController.refreshQueryPreserveFlags.clear();
+
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, 300),
+          1000,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        // A refresh that does not preserve empties the list before the new
+        // page lands: the flicker this guards against.
+        expect(fakeController.refreshQueryPreserveFlags, [true]);
+      },
+    );
+
     testWidgets('commands refresh, create, and focus journal search', (
       tester,
     ) async {

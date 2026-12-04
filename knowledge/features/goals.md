@@ -1244,7 +1244,11 @@ handler would retract it; that wiring is a follow-up.
   `AgentAutomationRow` reload affordances, and the goal's cumulative
   inference-impact pill (`GoalAgentLifetimePills`) on its header rail
   beside the freshness caption — one
-  panel language, changed in one place for both. With `enable_companion`
+  panel language, changed in one place for both. Down its leading side
+  it wears the goal's status as a band (`DsLeadingBand`, inside the card's
+  clip) in the `unifiedGoalStatusColor` the goal's card has in the Goals
+  list, by that list's rule (`unifiedGoalStatusChip`): none until the
+  health has resolved, and none for "no data". With `enable_companion`
   on it wears the companion as the task card does, through the same
   `CompanionReportScaffold` (`agents/ui/ai_summary_card/companion_report_layout.dart`):
   head to toe beside header, read and automation row on a wide card, her
