@@ -85,10 +85,11 @@ provider only through the relay address Gym hands it.
 
 # One provider setting for every harness
 
-Every live harness reads its provider, address and key through
+Every live harness Gym runs reads its provider, address and key through
 `liveEvalProvider(prefix)` in `test/helpers/live_eval_provider.dart`, so a
 harness run directly and a harness run by Gym are configured the same way.
-First set wins:
+The one exception is the oMLX-only Qwen compatibility harness, which Gym
+excludes and which still builds its own provider. First set wins:
 
 | Setting | Read from |
 |---|---|
@@ -100,6 +101,8 @@ First set wins:
 `<PROVIDER>` is the provider type in upper snake case (`MISTRAL`,
 `OPEN_ROUTER`). An unknown provider type fails the run rather than falling
 back to the default, and the key of one provider is never read for another.
+A harness that refuses to start without a key asks `liveEvalKeyMissing`, so a
+local provider that takes none, such as Ollama, starts without one.
 Gym sets the three `<PREFIX>_*` variables for every job.
 
 The first independent batch acts as provider preflight. If it cannot complete

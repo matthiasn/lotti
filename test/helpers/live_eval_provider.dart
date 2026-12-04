@@ -61,3 +61,9 @@ AiConfigInferenceProvider liveEvalProvider(
     createdAt: DateTime(2026, 12, 4),
   );
 }
+
+/// Whether [provider] has no key although its type needs one. A local
+/// provider that takes none, such as Ollama, is never missing it.
+bool liveEvalKeyMissing(AiConfigInferenceProvider provider) =>
+    provider.apiKey.isEmpty &&
+    ProviderConfig.requiresApiKey(provider.inferenceProviderType);

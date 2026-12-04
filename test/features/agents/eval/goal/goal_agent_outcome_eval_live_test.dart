@@ -65,8 +65,8 @@ void main() {
       // non-empty, a run that authenticated nowhere would still go green
       // and produce a report full of zeros.
       expect(
-        provider.apiKey,
-        isNotEmpty,
+        liveEvalKeyMissing(provider),
+        isFalse,
         reason:
             'Set GOAL_AGENT_EVAL_API_KEY, or the key of the provider — an '
             'empty key produces a full report of authentication failures.',

@@ -107,7 +107,7 @@ void main() {
         );
       }
       final provider = target!;
-      if (provider.apiKey.isEmpty) {
+      if (liveEvalKeyMissing(provider)) {
         // A setup error, not a model result — the one thing worth failing on.
         fail(
           'No API key for ${provider.inferenceProviderType.name}: set '

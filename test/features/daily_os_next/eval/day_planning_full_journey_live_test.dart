@@ -107,7 +107,7 @@ void main() {
         ));
       }
       final provider = liveEvalProvider('DAY_PLANNING_EVAL');
-      if (provider.apiKey.isEmpty) {
+      if (liveEvalKeyMissing(provider)) {
         fail(
           'No API key for ${provider.inferenceProviderType.name}: set '
           'DAY_PLANNING_EVAL_API_KEY or the key of the provider — source '

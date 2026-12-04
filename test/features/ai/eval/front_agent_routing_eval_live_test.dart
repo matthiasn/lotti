@@ -83,8 +83,8 @@ void main() {
       final effort = env['FRONT_AGENT_EVAL_REASONING_EFFORT'];
       final output = env['FRONT_AGENT_EVAL_JSON'];
       expect(
-        provider.apiKey,
-        isNotEmpty,
+        liveEvalKeyMissing(provider),
+        isFalse,
         reason: 'Set FRONT_AGENT_EVAL_API_KEY, or the key of the provider',
       );
       expect(

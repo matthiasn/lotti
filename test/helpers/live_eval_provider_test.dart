@@ -113,4 +113,23 @@ void main() {
       ),
     );
   });
+
+  test('a key is missing only for a provider that takes one', () {
+    // A hosted provider without a key cannot run.
+    expect(
+      liveEvalKeyMissing(read({'X_EVAL_PROVIDER_TYPE': 'mistral'})),
+      isTrue,
+    );
+    expect(
+      liveEvalKeyMissing(
+        read({'X_EVAL_PROVIDER_TYPE': 'mistral', 'MISTRAL_API_KEY': 'k'}),
+      ),
+      isFalse,
+    );
+    // A local server that takes no key starts without one.
+    expect(
+      liveEvalKeyMissing(read({'X_EVAL_PROVIDER_TYPE': 'ollama'})),
+      isFalse,
+    );
+  });
 }

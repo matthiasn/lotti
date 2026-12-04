@@ -75,8 +75,8 @@ void main() {
       );
       final output = env['FRONT_ANSWER_EVAL_JSON'];
       expect(
-        provider.apiKey,
-        isNotEmpty,
+        liveEvalKeyMissing(provider),
+        isFalse,
         reason: 'Set FRONT_ANSWER_EVAL_API_KEY, or the key of the provider',
       );
       expect(output, isNotNull, reason: 'Set FRONT_ANSWER_EVAL_JSON');

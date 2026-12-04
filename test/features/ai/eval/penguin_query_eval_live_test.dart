@@ -40,8 +40,8 @@ void main() {
       final model = env['QUERY_EVAL_MODEL'];
       final output = env['QUERY_EVAL_OUTPUT'];
       expect(
-        target.apiKey,
-        isNotEmpty,
+        liveEvalKeyMissing(target),
+        isFalse,
         reason: 'Set QUERY_EVAL_API_KEY, or the key of the provider',
       );
       expect(model, isNotNull, reason: 'Explicit QUERY_EVAL_MODEL is required');
