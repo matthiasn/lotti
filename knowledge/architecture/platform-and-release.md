@@ -183,9 +183,18 @@ flowchart TD
   prev -->|yes| diff{"manual sources changed since the<br/>snapshot serving that release?"}
   diff -->|yes| full
   diff -->|no| alias["alias: marker only,<br/>aliasOf = that snapshot"]
-  full --> deploy["release Pages deploy"]
+  full --> deploy["dispatch a Pages deploy on main,<br/>wait until /manual/x.y.z/ is served"]
   alias --> deploy
 ```
+
+The tag's run does not deploy Pages itself. The push of the release commit to
+`main` has already deployed that commit, and a second deployment of the same
+commit from the tag's run reports success and leaves the old site in place
+([actions/deploy-pages#383](https://github.com/actions/deploy-pages/issues/383))
+— the 1.1.120 run went green that way with its manual still answering 404. So
+`deploy_release_tag` dispatches a `development` deploy on `main`, which mirrors
+every kept snapshot, and fails unless the release URL answers 200 within the
+hour.
 
 "Manual sources" are `docs-site/`, the `*screenshots_test.dart` harnesses, the
 manual demo-world helpers and `lib/features/demo/seed`; app UI outside them

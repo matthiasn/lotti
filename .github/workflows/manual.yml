@@ -658,6 +658,8 @@ jobs:
   # Both get 25 minutes: mirroring the kept snapshots from R2 (about 14,000
   # files, 195 MB) takes four to seven, and the Pages sync up to a few more.
   # Ten cancelled both deploys of 1.1.119 while Pages was still syncing.
+  #
+  # A run on a tag uses neither: see deploy_release_tag below.
   deploy:
     name: Publish GitHub Pages
     needs: [metadata, build]
@@ -780,8 +782,8 @@ jobs:
       always() &&
       (needs.publish_site.result == 'success' ||
        needs.publish_alias.result == 'success') &&
-      ((github.event_name == 'workflow_dispatch' && inputs.deploy) ||
-       github.ref_type == 'tag') &&
+      github.event_name == 'workflow_dispatch' && inputs.deploy &&
+      github.ref_type != 'tag' &&
       needs.metadata.outputs.version != 'development'
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -855,6 +857,61 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
 
+  # A tag's run does not deploy Pages itself. The push of a release commit to
+  # the default branch has already deployed that commit by the time its tag
+  # gets here, and a second deployment of the same commit from the tag is
+  # accepted, reports success within seconds and leaves the old site in place
+  # (actions/deploy-pages#383). That is how the 1.1.120 run went green with
+  # /manual/1.1.120/ still answering 404.
+  #
+  # So the tag asks the default branch for a development deploy, which
+  # mirrors every kept snapshot including the one this run just published,
+  # and goes green only once the release is really being served.
+  deploy_release_tag:
+    name: Publish GitHub Pages (release tag)
+    needs: [metadata, publish_site, publish_alias]
+    if: >-
+      always() &&
+      (needs.publish_site.result == 'success' ||
+       needs.publish_alias.result == 'success') &&
+      github.ref_type == 'tag' &&
+      needs.metadata.outputs.version != 'development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the Pages deploy on the default branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: >-
+          gh workflow run manual.yml --repo "$REPO" --ref "$DEFAULT_BRANCH"
+          -f manual_version=development
+          -f capture_screenshots=false
+          -f publish_media=false
+          -f deploy=true
+
+      # The dispatched run builds (up to 15 minutes) and deploys (up to 25),
+      # and may queue behind another Pages deploy.
+      - name: Wait until the release manual is served
+        env:
+          RELEASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/manual/${{ needs.metadata.outputs.version }}/
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 120); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' "$RELEASE_URL" || true)
+            if [[ "$CODE" == "200" ]]; then
+              echo "${RELEASE_URL} is served."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::${RELEASE_URL} still answers ${CODE} an hour after" \
+            "the Pages deploy was dispatched."
+          exit 1
+
   # Nobody watches a nightly or a release-tag run, and a red one used to go
   # unseen for weeks (the screenshot capture failed every night from
   # 2026-09-23 to 2026-11-08). An unattended run that fails opens one issue per
@@ -872,6 +929,7 @@ jobs:
       - deploy
       - publish_alias
       - deploy_release
+      - deploy_release_tag
     if: >-
       always() &&
       (github.event_name == 'schedule' || github.ref_type == 'tag')
