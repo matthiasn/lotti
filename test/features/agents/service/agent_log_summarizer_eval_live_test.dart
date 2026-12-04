@@ -24,11 +24,13 @@
 ///       test/features/agents/service/agent_log_summarizer_eval_live_test.dart \
 ///       --tags eval-live
 ///
-/// `AGENT_SUMMARY_EVAL_PROVIDER_TYPE` (default `melious`), `_FOLDS` (default
-/// 12, at most 12) and `_MAX_TOKENS` (the completion cap; default the
-/// summarizer's own) narrow a run. Writes every fold to
-/// `AGENT_SUMMARY_EVAL_JSON` (the system temp dir by default). It records; it
-/// does not gate.
+/// `AGENT_SUMMARY_EVAL_PROVIDER_TYPE` (default `melious`), `_BASE_URL`,
+/// `_FOLDS` (default 12, at most 12) and `_MAX_TOKENS` (the completion cap;
+/// default the summarizer's own) narrow a run. Writes every fold to
+/// `AGENT_SUMMARY_EVAL_JSON` (the system temp dir by default), with one
+/// result: passed when, after the last fold, a wake is shown every decision
+/// planted so far — what every model on record does. The test itself does
+/// not gate on it.
 @Tags(['eval-live'])
 library;
 
@@ -274,7 +276,9 @@ void main() {
       final provider = AiConfigInferenceProvider(
         id: 'agent-summary-eval',
         name: 'Agent Summary Eval',
-        baseUrl: ProviderConfig.defaultBaseUrls[providerType]!,
+        baseUrl:
+            env['AGENT_SUMMARY_EVAL_BASE_URL'] ??
+            ProviderConfig.defaultBaseUrls[providerType]!,
         apiKey: env['AGENT_SUMMARY_EVAL_API_KEY'] ?? '',
         inferenceProviderType: providerType,
         createdAt: DateTime(2026, 8, 27),
@@ -356,6 +360,12 @@ void main() {
         );
       }
 
+      final lost = [
+        for (final (fold, shown)
+            in (rows.last['shownPerFold']! as List<int>).indexed)
+          if (shown < _decisionsPerFold)
+            'fold $fold: ${_decisionsPerFold - shown} decisions not shown',
+      ];
       final path =
           env['AGENT_SUMMARY_EVAL_JSON'] ??
           '${Directory.systemTemp.path}/lotti-agent-summary-eval.json';
@@ -366,6 +376,14 @@ void main() {
             'model': model,
             'provider': providerType.name,
             'maxSummaryTokens': summarizer.maxSummaryTokens,
+            'results': [
+              {
+                'scenarioId': 'decisions_survive_folds',
+                'modelId': model,
+                'passed': lost.isEmpty,
+                'failedChecks': lost,
+              },
+            ],
             'folds': rows,
           }),
         );

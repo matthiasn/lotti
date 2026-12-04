@@ -39,177 +39,191 @@ import 'support/front_agent_routing_scenarios.dart';
 /// Run it with:
 ///
 /// ```sh
-/// MELIOUS_API_KEY=… \
+/// LOTTI_FRONT_AGENT_EVAL_LIVE=1 \
+///   MELIOUS_API_KEY=… \
 ///   FRONT_AGENT_EVAL_MODEL=deepseek-v4.1-flash \
-///   FRONT_AGENT_EVAL_OUTPUT=/tmp/front-agent-eval.json \
+///   FRONT_AGENT_EVAL_JSON=/tmp/front-agent-eval.json \
 ///   fvm flutter test test/features/ai/eval/front_agent_routing_eval_live_test.dart
 /// ```
+///
+/// `FRONT_AGENT_EVAL_SCENARIOS` (comma-separated) narrows a run.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
 
-  test('routes every scenario through the real contract and reports', () async {
-    HttpOverrides.global = null;
-    await setUpTestGetIt();
-    addTearDown(tearDownTestGetIt);
+  test(
+    'routes every scenario through the real contract and reports',
+    () async {
+      HttpOverrides.global = null;
+      await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
 
-    final env = Platform.environment;
-    final apiKey =
-        env['FRONT_AGENT_EVAL_API_KEY'] ?? env['MELIOUS_API_KEY'] ?? '';
-    final baseUrl =
-        env['FRONT_AGENT_EVAL_BASE_URL'] ??
-        env['MELIOUS_BASE_URL'] ??
-        ProviderConfig.defaultBaseUrls[InferenceProviderType.melious]!;
-    final modelId =
-        env['FRONT_AGENT_EVAL_MODEL'] ?? meliousDeepseekV41FlashModelId;
-    final output = env['FRONT_AGENT_EVAL_OUTPUT'];
-    expect(apiKey, isNotEmpty, reason: 'Set MELIOUS_API_KEY');
-    expect(output, isNotNull, reason: 'Set FRONT_AGENT_EVAL_OUTPUT');
-    final artifactFile = File(output!).absolute;
-    final root = Directory.current.absolute.path;
-    expect(
-      artifactFile.path.startsWith('$root${Platform.pathSeparator}'),
-      isFalse,
-      reason: 'Generated model output must stay outside the repository',
-    );
-    final selected = env['FRONT_AGENT_EVAL_SCENARIOS']?.split(',').toSet();
-    final scenarios = frontEvalScenarios
-        .where((s) => selected == null || selected.contains(s.id))
-        .toList();
-    expect(scenarios, isNotEmpty);
-
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    addTearDown(
-      container.listen(conversationRepositoryProvider, (_, _) {}).close,
-    );
-    addTearDown(
-      container.listen(cloudInferenceRepositoryProvider, (_, _) {}).close,
-    );
-    final provider =
-        AiConfig.inferenceProvider(
-              id: 'front-agent-eval-provider',
-              name: 'Front agent eval',
-              baseUrl: baseUrl,
-              apiKey: apiKey,
-              inferenceProviderType: InferenceProviderType.melious,
-              createdAt: DateTime(2026, 10, 23),
-            )
-            as AiConfigInferenceProvider;
-    final inferenceRepo = CloudInferenceWrapper(
-      cloudRepository: container.read(cloudInferenceRepositoryProvider),
-    );
-    final conversations = container.read(
-      conversationRepositoryProvider.notifier,
-    );
-    final syncService = MockAgentSyncService();
-    when(() => syncService.upsertEntity(any())).thenAnswer((_) async {});
-    final tools = [
-      for (final tool in frontAgentTools) tool.toChatCompletionTool(),
-    ];
-    final now = frontEvalNow;
-
-    final rows = <Map<String, Object?>>[];
-    var passed = 0;
-    for (final scenario in scenarios) {
-      final strategy = FrontAgentStrategy(
-        syncService: syncService,
-        domainLogger: MockDomainLogger(),
-        agentId: 'front-agent-eval',
-        threadId: 'thread-${scenario.id}',
-        runKey: 'run-${scenario.id}',
-        input: scenario.input,
-        index: frontEvalIndex,
-        now: now,
-        // The closed task is not in the corpus either: a match finds nothing.
-        corpusMatcher: (_) async => const [],
+      final env = Platform.environment;
+      final apiKey =
+          env['FRONT_AGENT_EVAL_API_KEY'] ?? env['MELIOUS_API_KEY'] ?? '';
+      final baseUrl =
+          env['FRONT_AGENT_EVAL_BASE_URL'] ??
+          env['MELIOUS_BASE_URL'] ??
+          ProviderConfig.defaultBaseUrls[InferenceProviderType.melious]!;
+      final modelId =
+          env['FRONT_AGENT_EVAL_MODEL'] ?? meliousDeepseekV41FlashModelId;
+      final output = env['FRONT_AGENT_EVAL_JSON'];
+      expect(apiKey, isNotEmpty, reason: 'Set MELIOUS_API_KEY');
+      expect(output, isNotNull, reason: 'Set FRONT_AGENT_EVAL_JSON');
+      final artifactFile = File(output!).absolute;
+      final root = Directory.current.absolute.path;
+      expect(
+        artifactFile.path.startsWith('$root${Platform.pathSeparator}'),
+        isFalse,
+        reason: 'Generated model output must stay outside the repository',
       );
-      final conversationId = conversations.createConversation(
-        systemMessage: frontAgentSystemMessage(CompanionSass.warm),
+      final selected = env['FRONT_AGENT_EVAL_SCENARIOS']?.split(',').toSet();
+      final scenarios = frontEvalScenarios
+          .where((s) => selected == null || selected.contains(s.id))
+          .toList();
+      expect(scenarios, isNotEmpty);
+
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      addTearDown(
+        container.listen(conversationRepositoryProvider, (_, _) {}).close,
       );
-      final watch = Stopwatch()..start();
-      InferenceUsage? usage;
-      Object? failure;
-      try {
-        usage = await conversations.sendMessage(
-          conversationId: conversationId,
-          message: renderFrontTurn(
-            index: frontEvalIndex,
-            recent: scenario.recent,
-            input: scenario.input,
-            now: now,
-            conversationTasks: scenario.conversationTasks,
-          ),
-          model: modelId,
-          provider: provider,
-          inferenceRepo: inferenceRepo,
-          tools: tools,
-          temperature: 0,
-          strategy: strategy,
-          rethrowInferenceErrors: true,
-          turnBudget: frontProviderCallsPerTurn,
+      addTearDown(
+        container.listen(cloudInferenceRepositoryProvider, (_, _) {}).close,
+      );
+      final provider =
+          AiConfig.inferenceProvider(
+                id: 'front-agent-eval-provider',
+                name: 'Front agent eval',
+                baseUrl: baseUrl,
+                apiKey: apiKey,
+                inferenceProviderType: InferenceProviderType.melious,
+                createdAt: DateTime(2026, 10, 23),
+              )
+              as AiConfigInferenceProvider;
+      final inferenceRepo = CloudInferenceWrapper(
+        cloudRepository: container.read(cloudInferenceRepositoryProvider),
+      );
+      final conversations = container.read(
+        conversationRepositoryProvider.notifier,
+      );
+      final syncService = MockAgentSyncService();
+      when(() => syncService.upsertEntity(any())).thenAnswer((_) async {});
+      final tools = [
+        for (final tool in frontAgentTools) tool.toChatCompletionTool(),
+      ];
+      final now = frontEvalNow;
+
+      final rows = <Map<String, Object?>>[];
+      var passed = 0;
+      for (final scenario in scenarios) {
+        final strategy = FrontAgentStrategy(
+          syncService: syncService,
+          domainLogger: MockDomainLogger(),
+          agentId: 'front-agent-eval',
+          threadId: 'thread-${scenario.id}',
+          runKey: 'run-${scenario.id}',
+          input: scenario.input,
+          index: frontEvalIndex,
+          now: now,
+          // The closed task is not in the corpus either: a match finds nothing.
+          corpusMatcher: (_) async => const [],
         );
-      } catch (error) {
-        failure = error;
-      }
-      final manager = conversations.getConversation(conversationId);
-      // Her answer is the message she ended on, taken as the workflow
-      // takes it.
-      frontTakeAnswer(strategy, manager);
-      final providerCalls = manager?.turnCount ?? 0;
-      conversations.deleteConversation(conversationId);
-      watch.stop();
+        final conversationId = conversations.createConversation(
+          systemMessage: frontAgentSystemMessage(CompanionSass.warm),
+        );
+        final watch = Stopwatch()..start();
+        InferenceUsage? usage;
+        Object? failure;
+        try {
+          usage = await conversations.sendMessage(
+            conversationId: conversationId,
+            message: renderFrontTurn(
+              index: frontEvalIndex,
+              recent: scenario.recent,
+              input: scenario.input,
+              now: now,
+              conversationTasks: scenario.conversationTasks,
+            ),
+            model: modelId,
+            provider: provider,
+            inferenceRepo: inferenceRepo,
+            tools: tools,
+            temperature: 0,
+            strategy: strategy,
+            rethrowInferenceErrors: true,
+            turnBudget: frontProviderCallsPerTurn,
+          );
+        } catch (error) {
+          failure = error;
+        }
+        final manager = conversations.getConversation(conversationId);
+        // Her answer is the message she ended on, taken as the workflow
+        // takes it.
+        frontTakeAnswer(strategy, manager);
+        final providerCalls = manager?.turnCount ?? 0;
+        conversations.deleteConversation(conversationId);
+        watch.stop();
 
-      final verdict = _judge(scenario, strategy);
-      if (verdict.isEmpty) passed++;
-      rows.add({
-        'scenario': scenario.id,
-        'note': scenario.note,
-        'input': scenario.input,
-        'outcome': strategy.dispatch != null
-            ? 'dispatch'
-            : strategy.askUser != null
-            ? 'ask'
-            : strategy.replyToUser != null
-            ? 'reply'
-            : 'none',
-        'segments': [
-          for (final segment
-              in strategy.dispatch?.segments ?? const <FrontDispatchSegment>[])
-            segment.toJson(),
-        ],
-        'question': strategy.askUser?.question,
-        'options': [
-          for (final option
-              in strategy.askUser?.options ?? const <FrontAskOption>[])
-            '${option.kind.wireName}:${option.id}',
-        ],
-        'reply': strategy.replyToUser,
-        'lookupCalls': strategy.lookupCalls,
-        'rejectedDispatches': strategy.rejectedDispatches,
-        'providerCalls': providerCalls,
-        'inputTokens': usage?.inputTokens,
-        'cachedInputTokens': usage?.cachedInputTokens,
-        'outputTokens': usage?.outputTokens,
-        'milliseconds': watch.elapsedMilliseconds,
-        'failure': failure?.toString(),
-        'failedChecks': verdict,
-      });
-      artifactFile.writeAsStringSync(
-        const JsonEncoder.withIndent('  ').convert({
-          'schemaVersion': 1,
-          'model': modelId,
-          'scenarios': scenarios.length,
-          'passed': passed,
-          'rows': rows,
-        }),
-      );
-    }
-    // The artifact is the result; a cheap model is allowed to lose a
-    // scenario without the run being a failure, but a run that never
-    // reached the model is.
-    expect(rows.where((r) => r['failure'] != null), isEmpty);
-  });
+        final verdict = _judge(scenario, strategy);
+        if (verdict.isEmpty) passed++;
+        rows.add({
+          'scenarioId': scenario.id,
+          'modelId': modelId,
+          'passed': verdict.isEmpty,
+          'note': scenario.note,
+          'input': scenario.input,
+          'outcome': strategy.dispatch != null
+              ? 'dispatch'
+              : strategy.askUser != null
+              ? 'ask'
+              : strategy.replyToUser != null
+              ? 'reply'
+              : 'none',
+          'segments': [
+            for (final segment
+                in strategy.dispatch?.segments ??
+                    const <FrontDispatchSegment>[])
+              segment.toJson(),
+          ],
+          'question': strategy.askUser?.question,
+          'options': [
+            for (final option
+                in strategy.askUser?.options ?? const <FrontAskOption>[])
+              '${option.kind.wireName}:${option.id}',
+          ],
+          'reply': strategy.replyToUser,
+          'lookupCalls': strategy.lookupCalls,
+          'rejectedDispatches': strategy.rejectedDispatches,
+          'providerCalls': providerCalls,
+          'inputTokens': usage?.inputTokens,
+          'cachedInputTokens': usage?.cachedInputTokens,
+          'outputTokens': usage?.outputTokens,
+          'latencyMs': watch.elapsedMilliseconds,
+          'error': failure?.toString(),
+          'failedChecks': verdict,
+        });
+        artifactFile.writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert({
+            'schemaVersion': 1,
+            'model': modelId,
+            'scenarios': scenarios.length,
+            'passed': passed,
+            'results': rows,
+          }),
+        );
+      }
+      // The artifact is the result; a cheap model is allowed to lose a
+      // scenario without the run being a failure, but a run that never
+      // reached the model is.
+      expect(rows.where((r) => r['error'] != null), isEmpty);
+    },
+    timeout: const Timeout(Duration(minutes: 30)),
+    skip: Platform.environment['LOTTI_FRONT_AGENT_EVAL_LIVE'] == '1'
+        ? false
+        : 'Set LOTTI_FRONT_AGENT_EVAL_LIVE=1 (and MELIOUS_API_KEY) to run '
+              'the live routing eval.',
+  );
 }
 
 /// The checks a scenario's outcome fails, by name; empty when it passed.

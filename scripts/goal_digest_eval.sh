@@ -10,7 +10,7 @@
 #   GOAL_DIGEST_EVAL_API_KEY=... scripts/goal_digest_eval.sh glm-5.3
 #   GOAL_DIGEST_EVAL_API_KEY=... scripts/goal_digest_eval.sh mistral-large-4-0 mistral
 #
-# Reads the key from GOAL_DIGEST_EVAL_API_KEY. GOAL_DIGEST_EVAL_CASES
+# Reads the key from GOAL_DIGEST_EVAL_API_KEY. GOAL_DIGEST_EVAL_SCENARIOS
 # (comma-separated) and GOAL_DIGEST_EVAL_BASE_URL pass through to the test.
 set -uo pipefail
 

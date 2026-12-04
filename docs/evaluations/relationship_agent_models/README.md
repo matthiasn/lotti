@@ -228,7 +228,7 @@ change did not break a rule outright.
 The relationship agent's notes are digested by month through the shared
 service, under their own prompt. Its live case, `relationship_month`, runs in
 the digest harness (`scripts/goal_digest_eval.sh <model>` with
-`GOAL_DIGEST_EVAL_CASES=relationship_month`); the case and its results on
+`GOAL_DIGEST_EVAL_SCENARIOS=relationship_month`); the case and its results on
 three models are in
 [ADR 0176](../../adr/0176-relationship-agents-digest-their-notes-before-they-are-pruned.md).
 
