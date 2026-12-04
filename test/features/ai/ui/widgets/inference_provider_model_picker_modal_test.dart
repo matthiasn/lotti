@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/ui/settings/util/ai_provider_visual.dart';
 import 'package:lotti/features/ai/ui/widgets/inference_provider_model_picker_modal.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -10,10 +12,14 @@ import '../../../../widget_test_utils.dart';
 AiConfigInferenceProvider _provider({
   required String id,
   InferenceProviderType type = InferenceProviderType.openAi,
+  String? name,
 }) {
   return AiConfigInferenceProvider(
     id: id,
-    name: id,
+    // Built-in providers are named after their type.
+    name:
+        name ??
+        aiProviderDisplayName(type: type, messages: AppLocalizationsEn()),
     baseUrl: 'https://api.test',
     apiKey: 'k',
     inferenceProviderType: type,
@@ -201,6 +207,31 @@ void main() {
         expect(find.text('Model Two'), findsNothing);
       },
     );
+
+    testWidgets('provider rows and page title show the name, not the type', (
+      tester,
+    ) async {
+      await pumpHost(
+        tester,
+        models: [
+          _model(id: 'm1', name: 'Model One', inferenceProviderId: 'omlx'),
+          _model(id: 'm2', name: 'Model Two'),
+        ],
+        providers: [
+          _provider(id: 'omlx', name: 'oMLX'),
+          _provider(id: 'openai', name: 'OpenAI'),
+        ],
+        onResult: (_) {},
+      );
+      expect(find.text('oMLX'), findsOneWidget);
+      expect(find.text('OpenAI'), findsOneWidget);
+
+      await tester.tap(find.text('oMLX'));
+      await tester.pumpAndSettle();
+      // Page-2 title + model row use the name; no "OpenAI" type label leaks.
+      expect(find.text('oMLX'), findsWidgets);
+      expect(find.text('Model One'), findsOneWidget);
+    });
 
     testWidgets(
       'single provider: skips the provider step and selects a model directly',

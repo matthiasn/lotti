@@ -12,6 +12,36 @@ import '../../../test_utils.dart';
 void main() {
   final messages = AppLocalizationsEn();
 
+  group('aiProviderLabel', () {
+    AiConfigInferenceProvider provider(String name) =>
+        AiConfigInferenceProvider(
+          id: 'p',
+          name: name,
+          baseUrl: 'http://localhost',
+          apiKey: '',
+          inferenceProviderType: InferenceProviderType.openAi,
+          createdAt: DateTime(2024, 3, 15),
+        );
+
+    test('uses the provider name, not the type it is built on', () {
+      expect(
+        aiProviderLabel(provider: provider('oMLX'), messages: messages),
+        'oMLX',
+      );
+    });
+
+    test('falls back to the type name when blank or unresolved', () {
+      expect(
+        aiProviderLabel(provider: provider('  '), messages: messages),
+        messages.aiProviderOpenAiName,
+      );
+      expect(
+        aiProviderLabel(provider: null, messages: messages),
+        messages.aiProviderUnknownName,
+      );
+    });
+  });
+
   group('aiProviderAccent / aiProviderSurface', () {
     test('every supported provider type resolves to a non-null Color', () {
       for (final type in InferenceProviderType.values) {

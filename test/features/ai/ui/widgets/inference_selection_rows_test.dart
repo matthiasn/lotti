@@ -48,7 +48,7 @@ void main() {
         matching: find.byType(DesignSystemSelectionRow),
       ),
     );
-    expect(row.title, 'OpenAI');
+    expect(row.title, 'Configured OpenAI');
     expect(row.subtitle, '2 models');
     expect(row.type, DesignSystemSelectionRowType.navigation);
     final providerIcon = tester.widget<Icon>(

@@ -210,6 +210,22 @@ String aiProviderDisplayName({
   };
 }
 
+/// The configured provider's own name (so a custom provider such as oMLX is
+/// not shown as the type it is built on), falling back to the type's display
+/// name when the provider is unresolved or its name is blank.
+String aiProviderLabel({
+  required AiConfigInferenceProvider? provider,
+  required AppLocalizations messages,
+}) {
+  final name = provider?.name.trim() ?? '';
+  return name.isNotEmpty
+      ? name
+      : aiProviderDisplayName(
+          type: provider?.inferenceProviderType,
+          messages: messages,
+        );
+}
+
 /// One-line tagline shown under the display name on the provider
 /// cards + quick-add tiles. Returns an empty string for provider types
 /// that haven't been given a tagline in the redesign yet (and for `null`) —

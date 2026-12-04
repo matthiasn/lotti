@@ -22,7 +22,7 @@ class InferenceProviderSelectionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = provider?.inferenceProviderType;
     return DesignSystemSelectionRow(
-      title: aiProviderDisplayName(type: type, messages: context.messages),
+      title: aiProviderLabel(provider: provider, messages: context.messages),
       subtitle: context.messages.aiModelPickerProviderModelCount(modelCount),
       type: DesignSystemSelectionRowType.navigation,
       leading: _ProviderTile(type: type),

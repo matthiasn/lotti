@@ -345,7 +345,7 @@ class _ProviderPageTitle extends StatelessWidget {
           SizedBox(width: tokens.spacing.step2),
           Flexible(
             child: Text(
-              aiProviderDisplayName(type: type, messages: context.messages),
+              aiProviderLabel(provider: provider, messages: context.messages),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: ModalUtils.modalTitleStyle(context),
