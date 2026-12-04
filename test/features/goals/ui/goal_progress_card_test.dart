@@ -691,9 +691,11 @@ void main() {
                   ),
               ],
             ),
-            onHabitOutcomeSelected:
-                ({required day, required habitId, required outcome}) async =>
-                    true,
+            onHabitOutcomeSelected: ({
+              required day,
+              required habitId,
+              required outcome,
+            }) async => true,
           ),
         ),
       ),
@@ -1880,9 +1882,11 @@ void main() {
               ),
             ],
           ),
-          onHabitOutcomeSelected:
-              ({required day, required habitId, required outcome}) async =>
-                  true,
+          onHabitOutcomeSelected: ({
+            required day,
+            required habitId,
+            required outcome,
+          }) async => true,
         ),
       ),
     );
@@ -2778,9 +2782,11 @@ void main() {
               ),
             ],
           ),
-          onHabitOutcomeSelected:
-              ({required day, required habitId, required outcome}) async =>
-                  true,
+          onHabitOutcomeSelected: ({
+            required day,
+            required habitId,
+            required outcome,
+          }) async => true,
         ),
       ),
     );
@@ -2963,9 +2969,11 @@ void main() {
                 ),
               ],
             ),
-            onHabitOutcomeSelected:
-                ({required day, required habitId, required outcome}) async =>
-                    true,
+            onHabitOutcomeSelected: ({
+              required day,
+              required habitId,
+              required outcome,
+            }) async => true,
           ),
         ),
       );
@@ -3055,12 +3063,11 @@ void main() {
                     ),
                   ],
                 ),
-                onHabitOutcomeSelected:
-                    ({
-                      required day,
-                      required habitId,
-                      required outcome,
-                    }) async => true,
+                onHabitOutcomeSelected: ({
+                  required day,
+                  required habitId,
+                  required outcome,
+                }) async => true,
               ),
             ),
           ),
@@ -3305,9 +3312,11 @@ void main() {
               ),
             ],
           ),
-          onHabitOutcomeSelected:
-              ({required day, required habitId, required outcome}) async =>
-                  true,
+          onHabitOutcomeSelected: ({
+            required day,
+            required habitId,
+            required outcome,
+          }) async => true,
         ),
       ),
     );
@@ -3547,9 +3556,11 @@ void main() {
               ),
             ],
           ),
-          onHabitOutcomeSelected:
-              ({required day, required habitId, required outcome}) =>
-                  completion.future,
+          onHabitOutcomeSelected: ({
+            required day,
+            required habitId,
+            required outcome,
+          }) => completion.future,
         ),
       ),
     );

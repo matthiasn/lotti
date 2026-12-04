@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// Mirrors task-agent suggestions: every proposed change is a separate card
 /// with accept/reject controls, then collapses into a resolved pill.
 class DiffRow extends StatelessWidget {
-  const DiffRow({
+  const new({
     required this.change,
     required this.decision,
     required this.onAccept,
@@ -88,7 +88,7 @@ class DiffRow extends StatelessWidget {
 }
 
 class _ChangeBadge extends StatelessWidget {
-  const _ChangeBadge({required this.change});
+  const new({required this.change});
 
   final PlanDiffChange change;
 
@@ -158,7 +158,7 @@ class _ChangeBadge extends StatelessWidget {
 }
 
 class _DecisionButtonRow extends StatelessWidget {
-  const _DecisionButtonRow({
+  const new({
     required this.resolving,
     required this.onAccept,
     required this.onReject,
@@ -231,7 +231,7 @@ class _DecisionButtonRow extends StatelessWidget {
 }
 
 class _DecisionPill extends StatelessWidget {
-  const _DecisionPill({required this.decision});
+  const new({required this.decision});
 
   final PlanDiffChangeDecision decision;
 
@@ -277,7 +277,7 @@ class _DecisionPill extends StatelessWidget {
 }
 
 class _TimeChipsRow extends StatelessWidget {
-  const _TimeChipsRow({required this.change});
+  const new({required this.change});
 
   final PlanDiffChange change;
 
@@ -318,7 +318,7 @@ class _TimeChipsRow extends StatelessWidget {
 }
 
 class _TimeChip extends StatelessWidget {
-  const _TimeChip({
+  const new({
     required this.label,
     required this.color,
     this.strikethrough = false,

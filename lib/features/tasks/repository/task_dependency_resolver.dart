@@ -22,7 +22,7 @@ import 'package:meta/meta.dart';
 /// category than the task it blocks gets guessed wrong.
 @immutable
 class ResolvedBlocker {
-  const ResolvedBlocker({
+  const new({
     required this.taskId,
     this.title,
     this.status,
@@ -73,7 +73,7 @@ class ResolvedBlocker {
 /// (`findBlockersInCycle`, ADR 0106) follows the links further, in one
 /// batch per hop for all the tasks together.
 class TaskDependencyResolver {
-  TaskDependencyResolver({required this.journalRepository});
+  new({required this.journalRepository});
 
   final JournalRepository journalRepository;
 

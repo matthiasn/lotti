@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// on hover and to a screen reader, and the strip publishes one concise
 /// summary. A tappable strip publishes each day as its own button as well.
 class DayMarkStrip extends StatelessWidget {
-  const DayMarkStrip({
+  const new({
     required this.marks,
     this.placeholder = false,
     this.streak,

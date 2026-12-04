@@ -5,15 +5,14 @@ import 'package:lotti/features/relationships/model/relationship_health_metrics.d
 void main() {
   AgentReportEntity report(Map<String, Object?> provenance) =>
       AgentDomainEntity.agentReport(
-            id: 'report-1',
-            agentId: 'relationship_agent:person-1',
-            scope: 'current',
-            createdAt: DateTime(2026, 8, 16),
-            vectorClock: null,
-            content: 'briefing',
-            provenance: provenance,
-          )
-          as AgentReportEntity;
+        id: 'report-1',
+        agentId: 'relationship_agent:person-1',
+        scope: 'current',
+        createdAt: DateTime(2026, 8, 16),
+        vectorClock: null,
+        content: 'briefing',
+        provenance: provenance,
+      ) as AgentReportEntity;
 
   test('parses band and rationale from report provenance', () {
     final metrics = relationshipHealthMetricsFromReport(

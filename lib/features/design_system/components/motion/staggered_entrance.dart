@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Under reduced motion the children render immediately with no animation.
 class StaggeredEntrance extends StatelessWidget {
-  const StaggeredEntrance({
+  const new({
     required this.children,
     this.crossAxisAlignment = CrossAxisAlignment.start,
     this.interval = const Duration(milliseconds: 70),

@@ -21,7 +21,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// concurrent-merge, and no transaction buffering — one stamped write, one
 /// enqueue.
 class ConsumptionSyncService {
-  ConsumptionSyncService({
+  new({
     required this._repository,
     required this._outboxService,
     required this._vectorClockService,

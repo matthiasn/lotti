@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
@@ -189,9 +190,9 @@ void main() {
           asks: slots[3],
           sourceDigest: slots[4],
         );
-        final wire =
-            jsonDecode(jsonEncode(original.toContent()))
-                as Map<String, Object?>;
+        final wire = jsonDecode(
+          jsonEncode(original.toContent()),
+        ) as Map<String, Object?>;
         final read = GoalCheckInSummary.fromContent('summary-1', wire)!;
 
         expect(read.recordedAt, recordedAt);

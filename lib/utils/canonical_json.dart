@@ -4,7 +4,7 @@ import 'dart:typed_data';
 /// Thrown when a value cannot be canonicalized, or when bytes are not the
 /// canonical encoding of what they decode to.
 class CanonicalJsonException implements Exception {
-  const CanonicalJsonException(this.message);
+  const new(this.message);
 
   final String message;
 

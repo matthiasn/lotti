@@ -1,3 +1,5 @@
+// flutter_quill's API takes the SDK's own material types.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill_extensions/flutter_quill_extensions.dart';
@@ -90,7 +92,7 @@ bool showDictionaryResultToast(
 /// Dictionary" context-menu action that pushes the selected term into the
 /// entry category's speech dictionary.
 class EditorWidget extends ConsumerStatefulWidget {
-  const EditorWidget({
+  const new({
     required this.entryId,
     super.key,
     this.minHeight = 40,

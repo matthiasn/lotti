@@ -67,7 +67,7 @@ export '../../../mocks/mocks.dart';
 export '../../ai_consumption/test_utils.dart';
 
 class TestableOutboxService extends MatrixOutboxService {
-  TestableOutboxService({
+  new({
     required super.syncDatabase,
     required super.loggingService,
     required super.vectorClockService,

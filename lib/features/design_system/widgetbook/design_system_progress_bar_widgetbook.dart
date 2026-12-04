@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemProgressBarWidgetbookComponent() {
 }
 
 class _ProgressBarOverviewPage extends StatelessWidget {
-  const _ProgressBarOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class _ProgressBarOverviewPage extends StatelessWidget {
 }
 
 class _ProgressBarSection extends StatelessWidget {
-  const _ProgressBarSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -61,7 +61,7 @@ class _ProgressBarSection extends StatelessWidget {
 }
 
 class _ProgressBarVariantMatrix extends StatelessWidget {
-  const _ProgressBarVariantMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +121,7 @@ class _ProgressBarVariantMatrix extends StatelessWidget {
 }
 
 class _ProgressBarVariant {
-  const _ProgressBarVariant({
+  const new({
     required this.label,
     required this.value,
     required this.semanticsLabel,

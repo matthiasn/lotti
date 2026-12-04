@@ -22,7 +22,7 @@ import 'package:lotti/database/settings_db.dart';
 /// value reads as empty: the cost is a change that is not resent until its
 /// next write, which "Send settings" repairs.
 class AiConfigSyncLedger {
-  AiConfigSyncLedger(this._settingsDb);
+  new(this._settingsDb);
 
   /// Storage key of the owed ids.
   static const storageKey = 'AI_CONFIG_SYNC_LEDGER';

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// desktop the same pane renders inside the People detail pane instead, so
 /// this page is never reached there.
 class RelationshipChatPage extends ConsumerWidget {
-  const RelationshipChatPage({required this.relationshipId, super.key});
+  const new({required this.relationshipId, super.key});
 
   final String relationshipId;
 

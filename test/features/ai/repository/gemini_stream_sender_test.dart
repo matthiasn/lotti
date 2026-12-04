@@ -28,7 +28,7 @@ http.StreamedResponse _status(int code, {Map<String, String>? headers}) {
 /// Client that returns a scripted sequence of responses / throwables, one per
 /// [send] call. A `TimeoutException` throwable simulates a handshake timeout.
 class _ScriptedClient extends http.BaseClient {
-  _ScriptedClient(this._script);
+  new(this._script);
 
   final List<Object> _script;
   int calls = 0;

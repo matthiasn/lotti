@@ -1094,7 +1094,7 @@ void main() {
 /// stub three layers down. The card renders nothing at all when this is
 /// false — see `LinkedTasksWidget.build`.
 class _StaticLinkableTasks extends LinkableTasksController {
-  _StaticLinkableTasks({required this.exists});
+  new({required this.exists});
 
   final bool exists;
 

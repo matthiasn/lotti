@@ -12,7 +12,7 @@ import 'package:lotti/features/sync/queue/sync_queue_control.dart';
 /// (`M_FORBIDDEN`): the password was rotated elsewhere while this device kept
 /// syncing on its access token, and the user has to type the current one.
 class SyncReauthRequiredException implements Exception {
-  const SyncReauthRequiredException(this.message);
+  const new(this.message);
 
   final String message;
 

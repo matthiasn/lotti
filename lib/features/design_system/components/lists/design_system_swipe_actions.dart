@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// says, and what letting go there does.
 @immutable
 class DesignSystemSwipeAction {
-  const DesignSystemSwipeAction({
+  const new({
     required this.color,
     required this.foregroundColor,
     required this.icon,
@@ -38,7 +38,7 @@ class DesignSystemSwipeAction {
 /// their gestures — a surface picks its palette and its labels, never its own
 /// thresholds or dismissal semantics.
 class DesignSystemSwipeActions extends StatelessWidget {
-  const DesignSystemSwipeActions({
+  const new({
     required this.swipeKey,
     required this.borderRadius,
     required this.child,

@@ -91,7 +91,7 @@ abstract final class EmbeddingBackfillModal {
 /// The model's block: a quiet surface of its own, so its name, size, status
 /// and terms read as one thing before the categories.
 class _ModelCard extends StatelessWidget {
-  const _ModelCard({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -112,7 +112,7 @@ class _ModelCard extends StatelessWidget {
 }
 
 class _MultiCategoryPicker extends StatelessWidget {
-  const _MultiCategoryPicker({
+  const new({
     required this.selectedIdsNotifier,
     required this.allCategoryIds,
   });
@@ -178,7 +178,7 @@ class _MultiCategoryPicker extends StatelessWidget {
 /// Shows a progress bar while running, a checkmark on completion, and an
 /// error icon with message on failure.
 class _BackfillProgressContent extends ConsumerWidget {
-  const _BackfillProgressContent();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -26,7 +26,7 @@ Future<void> showInsightsPeriodPicker({required BuildContext context}) {
 
 /// Calendar body of the period picker. Public for widget testing.
 class InsightsPeriodPickerBody extends ConsumerStatefulWidget {
-  const InsightsPeriodPickerBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<InsightsPeriodPickerBody> createState() =>

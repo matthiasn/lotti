@@ -167,9 +167,9 @@ void main() {
       const clock = VectorClock({'a': 1});
 
       final rows = source.journalEntityMapForIdsIncludingDeleted(['x', 'y']);
-      final idsQuery =
-          await answer(<String, JournalEntity>{'x': entity})
-              as SyncIsolateHostJournalEntities;
+      final idsQuery = await answer(<String, JournalEntity>{
+        'x': entity,
+      }) as SyncIsolateHostJournalEntities;
       expect(idsQuery.ids, ['x', 'y']);
       expect((await rows)['x'], same(entity));
 

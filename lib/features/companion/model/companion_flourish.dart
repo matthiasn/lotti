@@ -83,7 +83,7 @@ enum CompanionFlourish {
     duration: 1.2,
   );
 
-  const CompanionFlourish({
+  new({
     required this.duration,
     this.brow = 0,
     this.browSkew = 0,

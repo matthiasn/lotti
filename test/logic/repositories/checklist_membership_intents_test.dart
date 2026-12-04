@@ -58,28 +58,22 @@ void main() {
       'an intent an older build wrote, without marks, reads with none — its '
       'replay repeats every write, as that build did',
       () {
-        final move =
-            MembershipIntent.fromJson({
-                  'op': 'moveItem',
-                  'itemId': 'i1',
-                  'fromId': 'c1',
-                  'toId': 'c2',
-                })
-                as MoveItemIntent?;
-        final deletion =
-            MembershipIntent.fromJson({
-                  'op': 'deleteChecklist',
-                  'checklistId': 'c1',
-                  'taskId': 't1',
-                })
-                as DeleteChecklistIntent?;
-        final listing =
-            MembershipIntent.fromJson({
-                  'op': 'listChecklist',
-                  'checklistId': 'c1',
-                  'taskId': 't1',
-                })
-                as ListChecklistIntent?;
+        final move = MembershipIntent.fromJson({
+          'op': 'moveItem',
+          'itemId': 'i1',
+          'fromId': 'c1',
+          'toId': 'c2',
+        }) as MoveItemIntent?;
+        final deletion = MembershipIntent.fromJson({
+          'op': 'deleteChecklist',
+          'checklistId': 'c1',
+          'taskId': 't1',
+        }) as DeleteChecklistIntent?;
+        final listing = MembershipIntent.fromJson({
+          'op': 'listChecklist',
+          'checklistId': 'c1',
+          'taskId': 't1',
+        }) as ListChecklistIntent?;
 
         expect(move?.mark, isNull);
         expect(deletion?.mark, isNull);

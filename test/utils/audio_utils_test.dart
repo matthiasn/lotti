@@ -138,7 +138,7 @@ enum _GeneratedAudioPathToken {
 }
 
 class _GeneratedAudioPathScenario {
-  const _GeneratedAudioPathScenario({
+  const new({
     required this.directoryParts,
     required this.fileStem,
     required this.extension,

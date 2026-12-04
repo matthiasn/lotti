@@ -131,7 +131,7 @@ enum _GeneratedLabelState {
 enum _GeneratedCategoryId { none, catA, catB, other }
 
 class _GeneratedLabelDefinitionStates {
-  const _GeneratedLabelDefinitionStates({
+  const new({
     required this.alpha,
     required this.beta,
     required this.gamma,
@@ -161,7 +161,7 @@ class _GeneratedLabelDefinitionStates {
 }
 
 class _GeneratedLabelValidationScenario {
-  const _GeneratedLabelValidationScenario({
+  const new({
     required this.states,
     required this.requested,
     required this.category,

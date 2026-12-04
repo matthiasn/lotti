@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// grouping that should guide the eye stays louder than the rows it chunks; the
 /// count sits beside it in a quiet pill so each bucket's size reads at a glance.
 class HabitsSectionHeader extends StatelessWidget {
-  const HabitsSectionHeader({
+  const new({
     required this.label,
     required this.count,
     super.key,

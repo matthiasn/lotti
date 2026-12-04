@@ -40,7 +40,7 @@ Future<void> cleanupTestDirectoryWithGetIt(Directory testDir) async {
     await testDir.delete(recursive: true);
   }
   if (getIt.isRegistered<Directory>()) {
-    getIt.unregister<Directory>();
+    await getIt.unregister<Directory>();
   }
 }
 

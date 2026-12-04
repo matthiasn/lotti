@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// persists immediately through `entryControllerProvider.updateCategoryId`;
 /// dismissing the picker leaves the assignment unchanged.
 class CategorySelectionIconButton extends ConsumerWidget {
-  const CategorySelectionIconButton({
+  const new({
     required this.entry,
     super.key,
   });

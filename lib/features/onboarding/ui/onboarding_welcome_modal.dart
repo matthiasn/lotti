@@ -45,7 +45,7 @@ String? onboardingSeededProfileId(InferenceProviderType type) => switch (type) {
 /// first-task step so the structured task lands in a real place — and so the
 /// user can pick which one when they created more than one.
 class OnboardingFirstCapture {
-  const OnboardingFirstCapture({
+  const new({
     required this.categories,
     this.providerName,
   });
@@ -65,7 +65,7 @@ class OnboardingFirstCapture {
 /// when the user backs out without connecting.
 class OnboardingWelcomeModal {
   // Uninstantiable namespace — only the static [show] is ever used.
-  OnboardingWelcomeModal._(); // coverage:ignore-line
+  new _(); // coverage:ignore-line
 
   static Future<void> show(
     BuildContext context, {
@@ -210,7 +210,7 @@ void openOnboardingCreatedTask(String taskId) {
 /// Full-screen transparent canvas hosting the themed flow, centered + scrollable so the
 /// keyboard step fits on small viewports.
 class _OnboardingScaffold extends StatelessWidget {
-  const _OnboardingScaffold({
+  const new({
     required this.heroStyle,
     required this.outsideCloses,
     required this.recordEvent,
@@ -336,7 +336,7 @@ enum _FlowStep {
 /// Internal step flow swapped with a crossfade + height animation. Owning
 /// the step locally keeps the in-panel back buttons hittable.
 class _OnboardingFlow extends StatefulWidget {
-  const _OnboardingFlow({
+  const new({
     required this.heroStyle,
     required this.outsideCloses,
     required this.recordEvent,
@@ -528,7 +528,7 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
 /// bubble opens with her first words ([onboardingFirstWords]) before it
 /// explains the areas.
 class _OnboardingCategoryStep extends ConsumerStatefulWidget {
-  const _OnboardingCategoryStep({
+  const new({
     required this.type,
     required this.onStartCapture,
     required this.onDone,

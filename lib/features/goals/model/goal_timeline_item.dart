@@ -10,7 +10,7 @@ import 'package:lotti/features/goals/model/goal_assessment.dart';
 /// tested without a database or a widget tree.
 @immutable
 sealed class GoalTimelineItem {
-  const GoalTimelineItem();
+  const new();
 
   /// When the user said it — the sort key for the whole rail.
   DateTime get at;
@@ -24,7 +24,7 @@ sealed class GoalTimelineItem {
 /// on them as the entry's own span.
 @immutable
 sealed class GoalCheckIn extends GoalTimelineItem {
-  const GoalCheckIn();
+  const new();
 
   /// The journal entry behind the beat.
   JournalEntity get entity;
@@ -66,7 +66,7 @@ Duration goalCheckInTimeSpent(JournalEntity entity) {
 /// A spoken check-in: the headline case, and the reason the feature exists.
 @immutable
 class GoalAudioCheckIn extends GoalCheckIn {
-  const GoalAudioCheckIn(this.audio);
+  const new(this.audio);
 
   final JournalAudio audio;
 
@@ -90,7 +90,7 @@ class GoalAudioCheckIn extends GoalCheckIn {
 /// A written check-in — the "Write instead" fallback.
 @immutable
 class GoalTextCheckIn extends GoalCheckIn {
-  const GoalTextCheckIn(this.entry);
+  const new(this.entry);
 
   final JournalEntry entry;
 
@@ -110,7 +110,7 @@ class GoalTextCheckIn extends GoalCheckIn {
 /// of "what I've said about this goal" read as one story.
 @immutable
 class GoalReflectionItem extends GoalTimelineItem {
-  const GoalReflectionItem(this.record);
+  const new(this.record);
 
   final GoalAssessmentRecord record;
 

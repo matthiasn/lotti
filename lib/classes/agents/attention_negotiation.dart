@@ -223,14 +223,14 @@ enum AttentionEvidenceKind {
 @immutable
 class AttentionEvidenceRef {
   /// Creates an evidence reference.
-  const AttentionEvidenceRef({
+  const new({
     required this.kind,
     required this.id,
     this.label,
   });
 
   /// Creates an evidence reference from JSON.
-  factory AttentionEvidenceRef.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final kindName = json['kind'] as String;
     final kind = AttentionEvidenceKind.values.firstWhere(
       (e) => e.name == kindName,

@@ -421,7 +421,7 @@ void main() {
 }
 
 class _MetricHistory {
-  const _MetricHistory(this.days, this.warmup);
+  const new(this.days, this.warmup);
 
   /// Days before today → (value, observed); negative offsets lie ahead.
   final Map<int, (int, bool)> days;

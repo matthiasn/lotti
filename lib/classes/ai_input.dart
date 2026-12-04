@@ -12,7 +12,7 @@ part 'ai_input.g.dart';
 /// verbatim.
 @Freezed(fromJson: false, toJson: true)
 abstract class AiInputTaskObject with _$AiInputTaskObject {
-  const factory AiInputTaskObject({
+  const factory({
     required String title,
     required String status,
     required String priority,
@@ -33,7 +33,7 @@ abstract class AiInputTaskObject with _$AiInputTaskObject {
 /// items.
 @freezed
 abstract class AiActionItem with _$AiActionItem {
-  const factory AiActionItem({
+  const factory({
     required String title,
     required bool completed,
     @Default(false) bool isArchived,
@@ -47,8 +47,7 @@ abstract class AiActionItem with _$AiActionItem {
     AiChecklistApproval? archivedStateApproval,
   }) = _AiActionItem;
 
-  factory AiActionItem.fromJson(Map<String, dynamic> json) =>
-      _$AiActionItemFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AiActionItemFromJson(json);
 }
 
 /// Minimal human intent for prompts. Audit identifiers stay on the journal
@@ -57,13 +56,13 @@ abstract class AiActionItem with _$AiActionItem {
 /// the checked-state approval.
 @freezed
 abstract class AiChecklistApproval with _$AiChecklistApproval {
-  const factory AiChecklistApproval({
+  const factory({
     required DateTime approvedAt,
     required ChecklistApprovalMode approvalMode,
     @JsonKey(includeIfNull: false) bool? isChecked,
   }) = _AiChecklistApproval;
 
-  factory AiChecklistApproval.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AiChecklistApprovalFromJson(json);
 }
 
@@ -74,7 +73,7 @@ abstract class AiChecklistApproval with _$AiChecklistApproval {
 /// [aiResponses] so the model can reason over extracted image content.
 @Freezed(fromJson: false, toJson: true)
 abstract class AiInputLogEntryObject with _$AiInputLogEntryObject {
-  const factory AiInputLogEntryObject({
+  const factory({
     required DateTime creationTimestamp,
     required String loggedDuration,
     required String text,
@@ -93,13 +92,13 @@ abstract class AiInputLogEntryObject with _$AiInputLogEntryObject {
 /// is when the analysis ran.
 @freezed
 abstract class AiInputAiResponseObject with _$AiInputAiResponseObject {
-  const factory AiInputAiResponseObject({
+  const factory({
     required String model,
     required DateTime generatedAt,
     required String text,
   }) = _AiInputAiResponseObject;
 
-  factory AiInputAiResponseObject.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AiInputAiResponseObjectFromJson(json);
 }
 
@@ -107,7 +106,7 @@ abstract class AiInputAiResponseObject with _$AiInputAiResponseObject {
 /// Contains distilled information about related work.
 @Freezed(fromJson: false, toJson: true)
 abstract class AiLinkedTaskContext with _$AiLinkedTaskContext {
-  const factory AiLinkedTaskContext({
+  const factory({
     required String id,
     required String title,
     required String status,

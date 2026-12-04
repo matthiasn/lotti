@@ -130,7 +130,7 @@ void _registerProjectQueriesAndBatches(JournalControllerTestSetup setup) {
 
     tearDown(() async {
       await agentDbForBatch.close();
-      getIt.unregister<AgentDatabase>();
+      await getIt.unregister<AgentDatabase>();
     });
 
     test('replaces all selected task statuses', () {
@@ -278,7 +278,7 @@ void _registerProjectQueriesAndBatches(JournalControllerTestSetup setup) {
 
     tearDown(() async {
       await agentDbForBatchUpdate.close();
-      getIt.unregister<AgentDatabase>();
+      await getIt.unregister<AgentDatabase>();
     });
 
     test('applyBatchFilterUpdate sets all fields at once', () {

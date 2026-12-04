@@ -110,39 +110,35 @@ void main() {
     ).thenAnswer((_) async => project);
   }
 
-  AgentIdentityEntity makeAgent() =>
-      AgentDomainEntity.agent(
-            id: 'agent-1',
-            agentId: 'agent-1',
-            kind: 'project_agent',
-            displayName: 'Test Agent',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: 'state-1',
-            config: const AgentConfig(),
-            createdAt: DateTime(2024, 3, 15),
-            updatedAt: DateTime(2024, 3, 15),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  AgentIdentityEntity makeAgent() => AgentDomainEntity.agent(
+    id: 'agent-1',
+    agentId: 'agent-1',
+    kind: 'project_agent',
+    displayName: 'Test Agent',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: 'state-1',
+    config: const AgentConfig(),
+    createdAt: DateTime(2024, 3, 15),
+    updatedAt: DateTime(2024, 3, 15),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   AgentTemplateEntity makeProjectAgentTemplate({
     String id = 'tpl-1',
     Set<String> categoryIds = const {},
-  }) =>
-      AgentDomainEntity.agentTemplate(
-            id: id,
-            agentId: id,
-            displayName: 'Project Agent Template',
-            kind: AgentTemplateKind.projectAgent,
-            modelId: 'models/test',
-            categoryIds: categoryIds,
-            createdAt: DateTime(2024, 3, 15),
-            updatedAt: DateTime(2024, 3, 15),
-            vectorClock: null,
-          )
-          as AgentTemplateEntity;
+  }) => AgentDomainEntity.agentTemplate(
+    id: id,
+    agentId: id,
+    displayName: 'Project Agent Template',
+    kind: AgentTemplateKind.projectAgent,
+    modelId: 'models/test',
+    categoryIds: categoryIds,
+    createdAt: DateTime(2024, 3, 15),
+    updatedAt: DateTime(2024, 3, 15),
+    vectorClock: null,
+  ) as AgentTemplateEntity;
 
   /// Pumps [ProjectCreateForm] pushed on top of a base route so that the
   /// form's `Navigator.pop` (on save/cancel) is exercised exactly as it is

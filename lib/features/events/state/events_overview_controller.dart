@@ -15,7 +15,7 @@ import 'package:lotti/services/db_notification.dart';
 /// resolve a cover for — every event on open.
 @immutable
 class EventsOverviewState {
-  const EventsOverviewState({
+  const new({
     required this.events,
     required this.hasMore,
     this.isLoadingMore = false,

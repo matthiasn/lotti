@@ -29,7 +29,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// edit starts again. The retry set lives in memory: a restart loses it, and
 /// the manual backfill is the repair.
 class EmbeddingService {
-  EmbeddingService({
+  new({
     required this.embeddingStore,
     required this.embeddingRepository,
     required this.journalDb,

@@ -4,7 +4,7 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 /// A chat's durable projection. Drafts, scroll positions and running requests
 /// belong to device-local controllers, not this synced history.
 class QueryChatHistory {
-  const QueryChatHistory({
+  const new({
     required this.id,
     required this.scope,
     required this.title,
@@ -51,7 +51,7 @@ class QueryChatHistory {
 /// Order-independent fold. A deletion wins over every other event, including
 /// late replies and renames from a concurrently running device.
 class QueryChatProjection {
-  QueryChatProjection(Iterable<AgentQueryChatEventEntity> input) {
+  new(Iterable<AgentQueryChatEventEntity> input) {
     final events = input.where((e) => e.deletedAt == null).toList()
       ..sort(compareQueryEvents);
     final grouped = <String, List<AgentQueryChatEventEntity>>{};

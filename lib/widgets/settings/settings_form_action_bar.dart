@@ -33,7 +33,7 @@ const double _disabledLabelAlpha = 0.45;
 /// does not belong next to Save anyway. At large accessibility text
 /// scales the actions stack vertically, primary on top.
 class SettingsFormActionBar extends StatelessWidget {
-  const SettingsFormActionBar({
+  const new({
     required this.primaryLabel,
     required this.onPrimary,
     this.primaryEnabled = true,

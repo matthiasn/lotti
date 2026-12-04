@@ -89,7 +89,7 @@ final systemHealthControllerProvider =
 
 /// What the page shows: the chosen window and model, and the last outcome.
 class SystemHealthState {
-  const SystemHealthState({
+  const new({
     this.preset = SystemHealthPreset.last24Hours,
     this.customFirstDay,
     this.customLastDay,

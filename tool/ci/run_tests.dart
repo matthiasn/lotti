@@ -22,14 +22,11 @@ Future<int> runTestSuites(
     shardIndex: selection.index,
     bundleCount: selection.bundles,
   );
-  final targets =
-      (jsonDecode(
-                await File(
-                  path.join(packageRoot, testTargetsRelativePath),
-                ).readAsString(),
-              )
-              as List<dynamic>)
-          .cast<String>();
+  final targets = (jsonDecode(
+    await File(
+      path.join(packageRoot, testTargetsRelativePath),
+    ).readAsString(),
+  ) as List<dynamic>).cast<String>();
   preparation.stop();
   stdout.writeln(
     'Prepared ${targets.length} test targets in '

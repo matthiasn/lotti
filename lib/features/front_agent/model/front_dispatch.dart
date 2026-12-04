@@ -69,7 +69,7 @@ enum FrontDestinationKind {
   /// the way a gap the model left out would.
   you('you');
 
-  const FrontDestinationKind(this.wireName, {this.needsId = false});
+  new(this.wireName, {this.needsId = false});
 
   /// The name the model writes and the record stores.
   final String wireName;
@@ -93,7 +93,7 @@ enum FrontNewKind {
 
 /// One part of the input and where it goes.
 class FrontDispatchSegment {
-  const FrontDispatchSegment({
+  const new({
     required this.start,
     required this.end,
     required this.text,
@@ -200,10 +200,10 @@ class FrontDispatchSegment {
 
 /// A validated dispatch: ordered, disjoint segments covering the input.
 class FrontDispatch {
-  const FrontDispatch({required this.segments});
+  const new({required this.segments});
 
   /// Reads a stored dispatch, dropping segments that no longer parse.
-  factory FrontDispatch.fromJson(Map<String, Object?> json) {
+  factory fromJson(Map<String, Object?> json) {
     final raw = json['segments'];
     return FrontDispatch(
       segments: [

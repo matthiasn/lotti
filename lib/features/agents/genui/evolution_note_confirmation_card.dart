@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Starts collapsed (2 lines max) and expands to show the full content on tap.
 class EvolutionNoteConfirmationCard extends StatefulWidget {
-  const EvolutionNoteConfirmationCard({
+  const new({
     required this.kind,
     required this.content,
     super.key,

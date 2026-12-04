@@ -6,7 +6,7 @@ import 'package:beamer/beamer.dart';
 /// hosts, and hands them to `NavService` through this value, so
 /// the navigation state in `lib/services` never imports the shell.
 final class TabDelegates {
-  const TabDelegates({
+  const new({
     required this.tasks,
     required this.projects,
     required this.calendar,

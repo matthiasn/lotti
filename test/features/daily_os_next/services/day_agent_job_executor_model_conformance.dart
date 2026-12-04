@@ -24,9 +24,9 @@ enum _JobOp {
 }
 
 class _JobStep {
-  const _JobStep(this.op, this.arg);
+  const new(this.op, this.arg);
 
-  factory _JobStep.decode(int code) => _JobStep(
+  factory decode(int code) => _JobStep(
     // Crashes are rarer than the rest.
     code % 23 == 22 ? _JobOp.crash : _JobOp.values[code % 10],
     code ~/ 23,
@@ -40,15 +40,16 @@ class _JobStep {
 }
 
 extension _AnyJobTrace on glados.Any {
-  glados.Generator<List<_JobStep>> get jobTrace => glados.ListAnys(this)
-      .listWithLengthInRange(1, 24, glados.IntAnys(this).intInRange(0, 46))
-      .map((codes) => [for (final code in codes) _JobStep.decode(code)]);
+  glados.Generator<List<_JobStep>> get jobTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(1, 24, glados.IntAnys(this).intInRange(0, 46))
+          .map((codes) => [for (final code in codes) _JobStep.decode(code)]);
 }
 
 enum _WakeState { queued, running, aborted, done, dead }
 
 class _FakeWake {
-  _FakeWake(this.runKey, this.token);
+  new(this.runKey, this.token);
 
   final String runKey;
   final String token;
@@ -60,12 +61,12 @@ class _FakeWake {
       state == _WakeState.aborted;
 }
 
-class _ProcessDied implements Exception {}
+class _ProcessDied implements Exception;
 
 /// One process lifetime: its repository, executor, two agent lanes and the
 /// completion stream its wakes report on.
 class _JobProcess {
-  _JobProcess(_JobBench bench, DayProcessingDb db) {
+  new(_JobBench bench, DayProcessingDb db) {
     repository = DayProcessingOutboxRepository(
       db: db,
       now: () => alive ? bench.now : throw _ProcessDied(),
@@ -119,7 +120,7 @@ class _JobProcess {
 }
 
 class _JobBench {
-  _JobBench(this.db);
+  new(this.db);
 
   final DayProcessingDb db;
   final start = DateTime.utc(2026, 7, 22, 8);

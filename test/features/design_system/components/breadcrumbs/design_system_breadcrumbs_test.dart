@@ -313,7 +313,7 @@ void main() {
 /// Harness that lets a test mutate breadcrumb item properties at runtime so the
 /// reused chip element runs through `didUpdateWidget`.
 class _BreadcrumbMutationHarness extends StatefulWidget {
-  const _BreadcrumbMutationHarness();
+  const new();
 
   @override
   State<_BreadcrumbMutationHarness> createState() =>

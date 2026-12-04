@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// Header for a workout chart card: the series display name as title and the
 /// value type's unit symbol (`min`/`km`/`kcal`) as subtitle.
 class WorkoutChartInfoWidget extends StatelessWidget {
-  const WorkoutChartInfoWidget(
+  const new(
     this.chartConfig, {
     this.embedded = false,
     super.key,
@@ -55,7 +55,7 @@ String workoutUnitLabel(WorkoutValueType valueType) {
 /// in a stale-aware [DashboardChart] so a span change doesn't flash the card
 /// empty.
 class DashboardWorkoutChart extends ConsumerWidget {
-  const DashboardWorkoutChart({
+  const new({
     required this.chartConfig,
     required this.rangeStart,
     required this.rangeEnd,

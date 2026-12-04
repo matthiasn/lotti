@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemDropdownWidgetbookComponent() {
 }
 
 class _DropdownOverviewPage extends StatelessWidget {
-  const _DropdownOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +45,7 @@ class _DropdownOverviewPage extends StatelessWidget {
 }
 
 class _DropdownPreviewColumn extends StatelessWidget {
-  const _DropdownPreviewColumn({
+  const new({
     required this.title,
     required this.child,
   });
@@ -73,7 +73,7 @@ class _DropdownPreviewColumn extends StatelessWidget {
 }
 
 class _ComboboxPreview extends StatefulWidget {
-  const _ComboboxPreview();
+  const new();
 
   @override
   State<_ComboboxPreview> createState() => _ComboboxPreviewState();
@@ -107,7 +107,7 @@ class _ComboboxPreviewState extends State<_ComboboxPreview> {
 }
 
 class _DropdownListPreview extends StatefulWidget {
-  const _DropdownListPreview();
+  const new();
 
   @override
   State<_DropdownListPreview> createState() => _DropdownListPreviewState();
@@ -146,7 +146,7 @@ class _DropdownListPreviewState extends State<_DropdownListPreview> {
 }
 
 class _DropdownMultiselectPreview extends StatefulWidget {
-  const _DropdownMultiselectPreview();
+  const new();
 
   @override
   State<_DropdownMultiselectPreview> createState() =>
@@ -234,7 +234,7 @@ List<_DropdownOptionData> _sampleDropdownOptions(BuildContext context) {
 }
 
 class _DropdownOptionData {
-  const _DropdownOptionData({
+  const new({
     required this.id,
     required this.label,
   });

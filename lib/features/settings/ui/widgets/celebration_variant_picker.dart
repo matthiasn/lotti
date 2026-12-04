@@ -31,7 +31,7 @@ String celebrationVariantLabel(
 /// drives — so the Settings page renders one per content type (tasks, habits,
 /// checklist items), each wired to its own field and setter.
 class CelebrationVariantPicker extends StatelessWidget {
-  const CelebrationVariantPicker({
+  const new({
     required this.selected,
     required this.onSelect,
     this.onTune,
@@ -115,7 +115,7 @@ class CelebrationVariantPicker extends StatelessWidget {
 /// the variant name beneath, and a selected ring. Tapping replays the preview
 /// and reports the [onTap] selection.
 class CelebrationVariantCard extends StatefulWidget {
-  const CelebrationVariantCard({
+  const new({
     required this.variant,
     required this.label,
     required this.selected,
@@ -302,7 +302,7 @@ class _CelebrationVariantCardState extends State<CelebrationVariantCard>
 
 /// The small round "tune" button tucked into a variant card's corner.
 class _CardTuneButton extends StatelessWidget {
-  const _CardTuneButton({
+  const new({
     required this.tooltip,
     required this.selected,
     required this.onTap,
@@ -347,7 +347,7 @@ class _CardTuneButton extends StatelessWidget {
 /// explanation, and a trailing check when active. Reads as a deliberate
 /// alternative to the variant grid rather than an orphaned card.
 class _SurpriseOptionRow extends StatelessWidget {
-  const _SurpriseOptionRow({
+  const new({
     required this.icon,
     required this.title,
     required this.subtitle,

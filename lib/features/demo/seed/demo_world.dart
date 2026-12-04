@@ -29,7 +29,7 @@ part 'demo_world_ids_part.dart';
 /// unrelated demo universes — and guarantees the in-app demo world matches
 /// what the manual documents.
 class ManualDemoWorld {
-  ManualDemoWorld._({
+  new _({
     required this.category,
     required this.categories,
     required this.labels,
@@ -59,7 +59,7 @@ class ManualDemoWorld {
   /// calendar day. That is what keeps a world seeded at 23:00 from showing a
   /// due-today chip as tomorrow, and it is byte-identical under the fixed
   /// clock, where every authored due date already meant exactly that.
-  factory ManualDemoWorld.penguinLogistics({
+  factory penguinLogistics({
     DemoSeedText? translate,
     DateTime? now,
   }) {

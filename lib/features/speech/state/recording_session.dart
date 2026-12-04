@@ -72,7 +72,7 @@ final recordingSessionProvider = Provider<RecordingSession>((ref) {
 /// starts its automatic prompts; [discard] throws it away; and
 /// [returnToOrigin] takes the user back to where it started.
 class RecordingSession {
-  RecordingSession(this._ref);
+  new(this._ref);
 
   final Ref _ref;
 

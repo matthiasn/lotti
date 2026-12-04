@@ -35,7 +35,7 @@ enum ReSyncRangePreset {
 final DateTime reSyncEverythingStart = DateTime.utc(1);
 
 class ReSyncModalContent extends ConsumerStatefulWidget {
-  const ReSyncModalContent({
+  const new({
     super.key,
     this.onboardingTarget,
     this.onboardingSyncService,
@@ -592,7 +592,7 @@ class _ReSyncModalContentState extends ConsumerState<ReSyncModalContent> {
 }
 
 class _ReSyncDateRow extends StatelessWidget {
-  const _ReSyncDateRow({
+  const new({
     required this.label,
     required this.date,
     required this.onTap,
@@ -628,7 +628,7 @@ class _ReSyncDateRow extends StatelessWidget {
 }
 
 class _ReSyncProgressRow extends StatelessWidget {
-  const _ReSyncProgressRow({
+  const new({
     required this.phase,
     required this.progress,
   });

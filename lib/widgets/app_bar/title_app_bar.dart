@@ -6,7 +6,7 @@ import 'package:lotti/themes/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TitleAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const TitleAppBar({
+  const new({
     required this.title,
     super.key,
     this.showBackButton = true,
@@ -34,7 +34,7 @@ class TitleAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 class TitleWidgetAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const TitleWidgetAppBar({
+  const new({
     required this.title,
     super.key,
     this.showBackButton = true,
@@ -87,7 +87,7 @@ bool popsToNamedTarget(BuildContext context) {
 }
 
 class BackWidget extends ConsumerWidget {
-  const BackWidget({
+  const new({
     super.key,
     this.onPressed,
     this.enabled = true,

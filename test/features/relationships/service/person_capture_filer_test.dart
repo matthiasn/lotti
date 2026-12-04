@@ -35,34 +35,28 @@ void main() {
       interactionType: CheckInInteractionType.call,
     ),
   );
-  final meetingEntry =
-      JournalEntity.event(
-            meta: meta('meeting-1'),
-            data: const EventData(
-              title: 'Coffee',
-              stars: 0,
-              status: EventStatus.planned,
-            ),
-          )
-          as JournalEvent;
-  final taskEntry =
-      JournalEntity.task(
-            meta: meta('task-1'),
-            data: TaskData(
-              status: TaskStatus.open(id: 's', createdAt: now, utcOffset: 0),
-              dateFrom: now,
-              dateTo: now,
-              statusHistory: const [],
-              title: 'Send the draft',
-            ),
-          )
-          as Task;
-  final noteEntry =
-      JournalEntity.journalEntry(
-            meta: meta('note-1'),
-            entryText: const EntryText(plainText: 'Sextants.'),
-          )
-          as JournalEntry;
+  final meetingEntry = JournalEntity.event(
+    meta: meta('meeting-1'),
+    data: const EventData(
+      title: 'Coffee',
+      stars: 0,
+      status: EventStatus.planned,
+    ),
+  ) as JournalEvent;
+  final taskEntry = JournalEntity.task(
+    meta: meta('task-1'),
+    data: TaskData(
+      status: TaskStatus.open(id: 's', createdAt: now, utcOffset: 0),
+      dateFrom: now,
+      dateTo: now,
+      statusHistory: const [],
+      title: 'Send the draft',
+    ),
+  ) as Task;
+  final noteEntry = JournalEntity.journalEntry(
+    meta: meta('note-1'),
+    entryText: const EntryText(plainText: 'Sextants.'),
+  ) as JournalEntry;
 
   late MockRelationshipRepository relationships;
   late MockPersonTimelineRepository timeline;
@@ -374,13 +368,12 @@ void main() {
     final throwing = PersonCaptureFiler(
       relationships: relationships,
       timeline: timeline,
-      createTask:
-          ({
-            required title,
-            required due,
-            required categoryId,
-            required inheritContextFrom,
-          }) async => taskEntry,
+      createTask: ({
+        required title,
+        required due,
+        required categoryId,
+        required inheritContextFrom,
+      }) async => taskEntry,
       link: ({required fromId, required toId}) async =>
           throw StateError('database locked'),
       logger: logger,

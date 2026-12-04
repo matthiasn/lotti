@@ -20,7 +20,7 @@ import '../../tasks/shown_items_stub.dart';
 /// Real agent persistence and sync wrapper, with the shared fake journal
 /// corpus and centrally maintained infrastructure mocks at the boundaries.
 class QueryPersistenceBench extends QueryTestBench {
-  QueryPersistenceBench() {
+  new() {
     repository = AgentRepository(agentDb);
     final vc = MockVectorClockService();
     when(vc.getHost).thenAnswer((_) async => 'device');
@@ -48,7 +48,7 @@ class QueryPersistenceBench extends QueryTestBench {
 }
 
 class QueryTestBench {
-  QueryTestBench() {
+  new() {
     when(() => db.getTaskIdsForProjects(any())).thenAnswer((call) async {
       final projects = call.positionalArguments.first as Set<String>;
       return taskProjects.entries

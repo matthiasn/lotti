@@ -70,9 +70,9 @@ void main() {
 
     test('a doctored profiles.json entry is dropped at parse time', () async {
       final guest = await registry.createGuestProfile(name: 'Demo');
-      final raw =
-          jsonDecode(await registry.registryFile.readAsString())
-              as Map<String, dynamic>;
+      final raw = jsonDecode(
+        await registry.registryFile.readAsString(),
+      ) as Map<String, dynamic>;
       ((raw['profiles'] as List).last as Map<String, dynamic>)['dirName'] =
           '../../outside/${guest.id}';
       registry.registryFile.writeAsStringSync(jsonEncode(raw));

@@ -35,7 +35,7 @@ import '../../../../widget_test_utils.dart';
 import '../../test_data/ai_config_factories.dart';
 
 class _InMemoryAiConfigRepo extends AiConfigRepository {
-  _InMemoryAiConfigRepo() : super(AiConfigDb(inMemoryDatabase: true));
+  new() : super(AiConfigDb(inMemoryDatabase: true));
 }
 
 /// A [StreamSubscription] whose [cancel] fails, used to exercise the
@@ -70,7 +70,7 @@ class _ThrowingCancelSubscription<T> implements StreamSubscription<T> {
 /// subscription throws on [StreamSubscription.cancel], used to exercise the
 /// controller's error handling for the `record.Amplitude` amplitude stream.
 class _ThrowOnCancelStream<T> extends Stream<T> {
-  _ThrowOnCancelStream(this.sample);
+  new(this.sample);
 
   final T sample;
 
@@ -132,14 +132,13 @@ void main() {
     // Fallback for provider matcher in mocktail
     registerFallbackValue(
       AiConfig.inferenceProvider(
-            id: 'fallback',
-            baseUrl: 'http://localhost',
-            apiKey: 'k',
-            name: 'Fallback',
-            createdAt: DateTime(2024, 3, 15, 10, 30),
-            inferenceProviderType: InferenceProviderType.gemini,
-          )
-          as AiConfigInferenceProvider,
+        id: 'fallback',
+        baseUrl: 'http://localhost',
+        apiKey: 'k',
+        name: 'Fallback',
+        createdAt: DateTime(2024, 3, 15, 10, 30),
+        inferenceProviderType: InferenceProviderType.gemini,
+      ) as AiConfigInferenceProvider,
     );
   });
 
@@ -1508,7 +1507,7 @@ void main() {
   test('stopAndTranscribe logs when recorder.stop throws', () async {
     final mockLogger = MockDomainLogger();
     // Replace the fake with a mock for verification
-    getIt.unregister<DomainLogger>();
+    await getIt.unregister<DomainLogger>();
     getIt.registerSingleton<DomainLogger>(mockLogger);
 
     final baseTemp = await Directory.systemTemp.createTemp('rec_test_');
@@ -1565,7 +1564,7 @@ void main() {
   test('cancel logs when ampSub.cancel and recorder.stop throw', () async {
     final mockLogger = MockDomainLogger();
     // Replace the fake with a mock for verification
-    getIt.unregister<DomainLogger>();
+    await getIt.unregister<DomainLogger>();
     getIt.registerSingleton<DomainLogger>(mockLogger);
 
     final baseTemp = await Directory.systemTemp.createTemp('rec_test_');
@@ -1631,7 +1630,7 @@ void main() {
   test('cleanup logs when file/dir are missing (PathNotFound)', () async {
     final mockLogger = MockDomainLogger();
     // Replace the fake with a mock for verification
-    getIt.unregister<DomainLogger>();
+    await getIt.unregister<DomainLogger>();
     getIt.registerSingleton<DomainLogger>(mockLogger);
 
     final baseTemp = await Directory.systemTemp.createTemp('rec_test_');
@@ -2221,7 +2220,7 @@ void main() {
       'logs cleanup.recorder when recorder.dispose() throws (line 697)',
       () async {
         final mockLogger = MockDomainLogger();
-        getIt.unregister<DomainLogger>();
+        await getIt.unregister<DomainLogger>();
         getIt.registerSingleton<DomainLogger>(mockLogger);
 
         when(
@@ -2305,7 +2304,7 @@ void main() {
       'logs cleanup when file delete throws non-PathNotFoundException (line 726)',
       () async {
         final mockLogger = MockDomainLogger();
-        getIt.unregister<DomainLogger>();
+        await getIt.unregister<DomainLogger>();
         getIt.registerSingleton<DomainLogger>(mockLogger);
 
         when(
@@ -2392,7 +2391,7 @@ void main() {
       ' (line 749)',
       () async {
         final mockLogger = MockDomainLogger();
-        getIt.unregister<DomainLogger>();
+        await getIt.unregister<DomainLogger>();
         getIt.registerSingleton<DomainLogger>(mockLogger);
 
         when(
@@ -3298,7 +3297,7 @@ void main() {
       ).thenAnswer((_) => Stream.error(Exception('network down')));
       final documents = Directory.systemTemp.createTempSync('chat_keep_docs');
       addTearDown(() => documents.deleteSync(recursive: true));
-      if (getIt.isRegistered<Directory>()) getIt.unregister<Directory>();
+      if (getIt.isRegistered<Directory>()) await getIt.unregister<Directory>();
       getIt.registerSingleton<Directory>(documents);
       addTearDown(() => getIt.unregister<Directory>());
       final speech = MockSpeechRepository();
@@ -3405,7 +3404,7 @@ void main() {
 /// The voice as the recorder sees it: busy or not, and how often it was
 /// stopped.
 class _Voice extends TtsPlaybackController {
-  _Voice(this._initial);
+  new(this._initial);
 
   final TtsPlaybackState _initial;
   int stops = 0;

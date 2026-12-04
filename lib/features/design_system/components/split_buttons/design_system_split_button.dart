@@ -18,7 +18,7 @@ enum DesignSystemSplitButtonSize {
 /// [enabled]. Requires a visible [label] or a [mainSemanticsLabel]; the chevron
 /// gets [dropdownSemanticsLabel] (defaulting to a localized label).
 class DesignSystemSplitButton extends StatelessWidget {
-  const DesignSystemSplitButton({
+  const new({
     required this.label,
     required this.onPressed,
     required this.onDropdownPressed,
@@ -140,7 +140,7 @@ class DesignSystemSplitButton extends StatelessWidget {
 }
 
 class _SplitButtonSizeSpec {
-  const _SplitButtonSizeSpec({
+  const new({
     required this.labelStyle,
     required this.height,
     required this.mainHorizontalPadding,
@@ -150,7 +150,7 @@ class _SplitButtonSizeSpec {
     required this.dividerWidth,
   });
 
-  factory _SplitButtonSizeSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemSplitButtonSize size,
   ) {
@@ -210,12 +210,12 @@ class _SplitButtonSizeSpec {
 }
 
 class _SplitButtonStyleSpec {
-  const _SplitButtonStyleSpec({
+  const new({
     required this.backgroundColor,
     required this.foregroundColor,
   });
 
-  factory _SplitButtonStyleSpec.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     return _SplitButtonStyleSpec(
       backgroundColor: tokens.colors.interactive.enabled,
       foregroundColor: tokens.colors.text.onInteractiveAlert,

@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// This service wraps the global entry creation functions to make them
 /// testable via Riverpod provider overrides.
 class EntryCreationService {
-  EntryCreationService({required this._domainLogger, this._ref});
+  new({required this._domainLogger, this._ref});
 
   /// Receives the failures of the entry-creation paths this service wraps.
   final DomainLogger _domainLogger;

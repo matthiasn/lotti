@@ -19,13 +19,13 @@ import '../../../mocks/mocks.dart';
 import 'local_inbound_queue_gateway.dart';
 import 'test_utils.dart';
 
-class _MockActivityGate extends Mock implements UserActivityGate {}
+class _MockActivityGate extends Mock implements UserActivityGate;
 
 /// Spy wrapper around [SyncSequenceLogService] that counts invocations
 /// of `runWithDeferredMissingEntries` so F1 (batch-level coalescing of
 /// the nudge window) can be asserted without triggering a real gap.
 class _SpySequenceLog extends SyncSequenceLogService {
-  _SpySequenceLog({
+  new({
     required super.syncDatabase,
     required super.vectorClockService,
     required super.loggingService,
@@ -55,7 +55,7 @@ Event _buildSyncEvent({
 );
 
 class _GeneratedWorkerOutcomeScenario {
-  const _GeneratedWorkerOutcomeScenario({required this.outcomes});
+  const new({required this.outcomes});
 
   final List<ApplyOutcome> outcomes;
 
@@ -67,7 +67,7 @@ class _GeneratedWorkerOutcomeScenario {
 }
 
 class _ExpectedWorkerLifecycle {
-  _ExpectedWorkerLifecycle({
+  new({
     required this.enqueuedAt,
     required this.maxAttempts,
   });

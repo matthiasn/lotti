@@ -69,7 +69,7 @@ enum _GeneratedUuidMutation {
 }
 
 class _GeneratedUuid {
-  const _GeneratedUuid(this.nibbles);
+  const new(this.nibbles);
 
   final List<int> nibbles;
 
@@ -89,7 +89,7 @@ class _GeneratedUuid {
 }
 
 class _GeneratedInvalidUuidScenario {
-  const _GeneratedInvalidUuidScenario({
+  const new({
     required this.uuid,
     required this.mutation,
   });

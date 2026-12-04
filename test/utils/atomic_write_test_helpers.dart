@@ -13,7 +13,7 @@ import 'dart:io';
 /// Minimal base subclass of [IOOverrides] that lets the outer [IOOverrides]
 /// scope call the default (real) file factory without re-entering the zone and
 /// causing infinite recursion.
-base class BaseIOOverrides extends IOOverrides {}
+base class BaseIOOverrides extends IOOverrides;
 
 /// A [File] wrapper that throws a [FileSystemException] on the first [rename]
 /// call and then delegates to the real [File] on every subsequent call.
@@ -23,7 +23,7 @@ base class BaseIOOverrides extends IOOverrides {}
 /// execution into the `on FileSystemException catch` block, while the retry
 /// rename inside that block succeeds because it forwards to the real file.
 class FailFirstRenameFile implements File {
-  FailFirstRenameFile(this._real);
+  new(this._real);
   final File _real;
   var _failedOnce = false;
 
@@ -63,7 +63,7 @@ class FailFirstRenameFile implements File {
 /// A [File] wrapper whose [rename] always throws a [FileSystemException]. All
 /// other calls are forwarded to the real delegate.
 class AlwaysFailRenameFile implements File {
-  AlwaysFailRenameFile(this._real);
+  new(this._real);
   final File _real;
 
   @override
@@ -97,7 +97,7 @@ class AlwaysFailRenameFile implements File {
 /// A [File] wrapper whose [delete] always throws a [FileSystemException]. Used
 /// to drive the inner cleanup-failure log branch when the tmp delete fails.
 class UndeletableFile implements File {
-  UndeletableFile(this._real);
+  new(this._real);
   final File _real;
 
   @override

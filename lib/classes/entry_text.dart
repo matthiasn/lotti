@@ -6,13 +6,12 @@ part 'entry_text.g.dart';
 
 @freezed
 abstract class EntryText with _$EntryText {
-  const factory EntryText({
+  const factory({
     required String plainText,
     Geolocation? geolocation,
     String? markdown,
     String? quill,
   }) = _EntryText;
 
-  factory EntryText.fromJson(Map<String, dynamic> json) =>
-      _$EntryTextFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$EntryTextFromJson(json);
 }

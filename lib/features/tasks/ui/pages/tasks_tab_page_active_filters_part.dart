@@ -1,7 +1,7 @@
 part of 'tasks_tab_page.dart';
 
 class _TasksTabActiveFilters extends ConsumerWidget {
-  const _TasksTabActiveFilters();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

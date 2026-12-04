@@ -41,7 +41,7 @@ import '../../mocks/mocks.dart';
 import '../../widget_test_utils.dart';
 
 class _TransactionTrackingJournalDb extends MockJournalDb {
-  _TransactionTrackingJournalDb({
+  new({
     required this.rows,
     this.onTransactionStart,
   });

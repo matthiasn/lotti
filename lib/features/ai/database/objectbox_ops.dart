@@ -76,7 +76,7 @@ abstract class ObjectBoxOps {
 
 /// A search hit from [ObjectBoxOps.nearestNeighborSearch].
 class EmbeddingSearchHit {
-  EmbeddingSearchHit({required this.object, required this.score});
+  new({required this.object, required this.score});
 
   final EmbeddingChunkEntity object;
   final double score;

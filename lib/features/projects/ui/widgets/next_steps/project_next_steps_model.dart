@@ -9,8 +9,9 @@ enum ProjectNextStepOutcome { pending, added, done, dismissed }
 /// Reads the outcome the band shows for one step. The band overlays the
 /// decision the user has just made on the stored one, so every surface that
 /// renders an outcome takes the reader rather than reaching for the entity.
-typedef ProjectNextStepOutcomeReader =
-    ProjectNextStepOutcome Function(ProjectRecommendationEntity step);
+typedef ProjectNextStepOutcomeReader = ProjectNextStepOutcome Function(
+  ProjectRecommendationEntity step,
+);
 
 /// The outcome the band shows for [step].
 ProjectNextStepOutcome projectNextStepOutcome(
@@ -28,7 +29,7 @@ ProjectNextStepOutcome projectNextStepOutcome(
 
 /// How many steps of a run ended up in each outcome.
 class ProjectNextStepsTally {
-  const ProjectNextStepsTally({
+  const new({
     required this.pending,
     required this.added,
     required this.done,
@@ -37,7 +38,7 @@ class ProjectNextStepsTally {
 
   /// [outcomeOf] defaults to the stored outcome; the band passes its own
   /// reader so a decision made a moment ago counts before the snapshot does.
-  factory ProjectNextStepsTally.of(
+  factory of(
     Iterable<ProjectRecommendationEntity> steps, {
     ProjectNextStepOutcomeReader outcomeOf = projectNextStepOutcome,
   }) {

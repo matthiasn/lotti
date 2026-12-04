@@ -20,7 +20,7 @@ import '../../ai_consumption/test_utils.dart';
 
 /// Stands in for the workflow that owns the call.
 class _Caller with AgentErrorLogging {
-  _Caller(this.domainLogger);
+  new(this.domainLogger);
 
   @override
   final DomainLogger domainLogger;

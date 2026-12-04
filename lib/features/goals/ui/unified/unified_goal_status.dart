@@ -140,7 +140,7 @@ String unifiedGoalStatusText(
 /// The words wrap rather than clip, so a long recovery hint at large text
 /// takes a second line.
 class UnifiedGoalStatusMark extends StatelessWidget {
-  const UnifiedGoalStatusMark({
+  const new({
     required this.status,
     this.recoveryHint,
     super.key,

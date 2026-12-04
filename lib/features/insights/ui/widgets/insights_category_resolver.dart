@@ -10,7 +10,7 @@ import 'package:lotti/features/insights/model/insights_models.dart';
 /// dumb and trivially testable.
 @immutable
 class InsightsCategoryResolver {
-  const InsightsCategoryResolver({
+  const new({
     required this.categoriesById,
     required this.uncategorizedLabel,
     required this.otherLabel,

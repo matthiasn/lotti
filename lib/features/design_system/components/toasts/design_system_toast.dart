@@ -50,7 +50,7 @@ enum DesignSystemToastTone {
 /// inline with the dismiss icon when both are supplied; otherwise sits
 /// in the trailing slot on its own.
 class ToastAction {
-  const ToastAction({
+  const new({
     required this.label,
     required this.onPressed,
     this.semanticsLabel,
@@ -73,7 +73,7 @@ class ToastAction {
 /// (from [initialCountdownProgress]) along the top edge, used for undoable
 /// transient actions.
 class DesignSystemToast extends StatefulWidget {
-  const DesignSystemToast({
+  const new({
     required this.tone,
     required this.title,
     this.description,
@@ -303,7 +303,7 @@ class _DesignSystemToastState extends State<DesignSystemToast>
 }
 
 class _ToastCountdownBar extends StatelessWidget {
-  const _ToastCountdownBar({
+  const new({
     required this.controller,
     required this.trackColor,
     required this.valueColor,
@@ -330,7 +330,7 @@ class _ToastCountdownBar extends StatelessWidget {
 }
 
 class _ToastActionButton extends StatelessWidget {
-  const _ToastActionButton({
+  const new({
     required this.label,
     required this.semanticsLabel,
     required this.color,
@@ -369,7 +369,7 @@ class _ToastActionButton extends StatelessWidget {
 }
 
 class _ToastDismissAction extends StatelessWidget {
-  const _ToastDismissAction({
+  const new({
     required this.iconColor,
     required this.semanticsLabel,
     required this.onPressed,
@@ -408,7 +408,7 @@ class _ToastDismissAction extends StatelessWidget {
 }
 
 class _ToastSpec {
-  const _ToastSpec({
+  const new({
     required this.leadingIcon,
     required this.backgroundColor,
     required this.borderColor,
@@ -424,7 +424,7 @@ class _ToastSpec {
     required this.actionStyle,
   });
 
-  factory _ToastSpec.fromTokens(DsTokens tokens, DesignSystemToastTone tone) {
+  factory fromTokens(DsTokens tokens, DesignSystemToastTone tone) {
     final borderColor = switch (tone) {
       DesignSystemToastTone.success => tokens.colors.alert.success.defaultColor,
       DesignSystemToastTone.warning => tokens.colors.alert.warning.defaultColor,

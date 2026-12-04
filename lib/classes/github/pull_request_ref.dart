@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 /// A pull request's identity: `owner/repo#number`.
 @immutable
 class PullRequestRef {
-  const PullRequestRef({
+  const new({
     required this.owner,
     required this.repo,
     required this.number,
@@ -42,16 +42,16 @@ enum PullRequestRefRejection {
 
 /// The outcome of [parsePullRequestRef]: a [PullRequestRef] or the reason.
 sealed class PullRequestRefParse {
-  const PullRequestRefParse();
+  const new();
 }
 
 final class PullRequestRefParsed extends PullRequestRefParse {
-  const PullRequestRefParsed(this.ref);
+  const new(this.ref);
   final PullRequestRef ref;
 }
 
 final class PullRequestRefRejected extends PullRequestRefParse {
-  const PullRequestRefRejected(this.reason);
+  const new(this.reason);
   final PullRequestRefRejection reason;
 }
 

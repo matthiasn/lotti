@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Showcase chip rendering a category as a `CategoryTag`, with [colorHex]
 /// parsed into the tag's tint color.
 class TaskShowcaseCategoryChip extends StatelessWidget {
-  const TaskShowcaseCategoryChip({
+  const new({
     required this.label,
     required this.icon,
     required this.colorHex,
@@ -37,7 +37,7 @@ class TaskShowcaseCategoryChip extends StatelessWidget {
 /// [outlined] is true the fill is transparent and only the border carries the
 /// color.
 class TaskShowcaseLabelChip extends StatelessWidget {
-  const TaskShowcaseLabelChip({
+  const new({
     required this.label,
     required this.color,
     this.outlined = false,
@@ -76,7 +76,7 @@ class TaskShowcaseLabelChip extends StatelessWidget {
 /// Showcase metadata chip: a bordered surface pill pairing [icon] with [label]
 /// in muted text (e.g. due date, estimate).
 class TaskShowcaseMetaChip extends StatelessWidget {
-  const TaskShowcaseMetaChip({
+  const new({
     required this.icon,
     required this.label,
     super.key,
@@ -122,7 +122,7 @@ class TaskShowcaseMetaChip extends StatelessWidget {
 
 /// The design system's priority glyph for a [TaskPriority], sized to [size].
 class TaskShowcasePriorityGlyph extends StatelessWidget {
-  const TaskShowcasePriorityGlyph({
+  const new({
     required this.priority,
     this.size = 16,
     super.key,
@@ -146,7 +146,7 @@ class TaskShowcasePriorityGlyph extends StatelessWidget {
 /// Renders the SVG status glyph for [status], tinted from the palette to match
 /// the status (e.g. info for in-progress, error for blocked), sized to [size].
 class TaskShowcaseStatusGlyph extends StatelessWidget {
-  const TaskShowcaseStatusGlyph({
+  const new({
     required this.status,
     this.size = 16,
     super.key,
@@ -187,7 +187,7 @@ class TaskShowcaseStatusGlyph extends StatelessWidget {
 /// renders as a tappable-looking filled pill with a trailing unfold chevron;
 /// otherwise it is a compact glyph-plus-caption row.
 class TaskShowcaseStatusLabel extends StatelessWidget {
-  const TaskShowcaseStatusLabel({
+  const new({
     required this.status,
     this.expanded = false,
     super.key,
@@ -247,7 +247,7 @@ class TaskShowcaseStatusLabel extends StatelessWidget {
 /// uses the accent fill with dark foreground; otherwise a subtle fill with
 /// muted text.
 class TaskShowcaseSectionPill extends StatelessWidget {
-  const TaskShowcaseSectionPill({
+  const new({
     required this.icon,
     required this.label,
     this.active = false,

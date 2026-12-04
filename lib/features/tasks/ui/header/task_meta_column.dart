@@ -30,7 +30,7 @@ const double kTaskMetaColumnMinHostWidth = 960;
 /// scrolls independently — metadata a reader glances at should not move when
 /// the task beside it scrolls.
 class TaskMetaColumn extends StatelessWidget {
-  const TaskMetaColumn({required this.taskId, super.key});
+  const new({required this.taskId, super.key});
 
   final String taskId;
 
@@ -100,7 +100,7 @@ class TaskMetaColumn extends StatelessWidget {
 /// offering the same metadata, one of them permanently visible behind the
 /// other, is the duplication this column exists to remove.
 class TaskMetaColumnScope extends InheritedWidget {
-  const TaskMetaColumnScope({
+  const new({
     required this.visible,
     required super.child,
     super.key,

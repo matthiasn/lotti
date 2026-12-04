@@ -82,7 +82,7 @@ List<DsSegment<DayVerdict>> _ratingSegments(BuildContext context) => [
 ];
 
 class GoalDayAssessmentSheet extends ConsumerStatefulWidget {
-  const GoalDayAssessmentSheet({
+  const new({
     required this.agentId,
     required this.specVersionId,
     required this.specVersion,

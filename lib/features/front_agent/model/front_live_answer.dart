@@ -7,7 +7,7 @@ import 'package:lotti/features/front_agent/model/front_reply_surface.dart';
 /// streamed so far. Held in memory only — the stored reply is what lasts.
 @immutable
 class FrontLiveAnswer {
-  const FrontLiveAnswer({
+  const new({
     required this.sourceMessageId,
     required this.replyId,
     required this.text,

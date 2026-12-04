@@ -371,13 +371,12 @@ void main() {
       String? imageGenerationModelId,
     }) {
       return AiConfig.inferenceProfile(
-            id: 'p',
-            name: 'P',
-            thinkingModelId: thinkingModelId,
-            imageGenerationModelId: imageGenerationModelId,
-            createdAt: DateTime(2026),
-          )
-          as AiConfigInferenceProfile;
+        id: 'p',
+        name: 'P',
+        thinkingModelId: thinkingModelId,
+        imageGenerationModelId: imageGenerationModelId,
+        createdAt: DateTime(2026),
+      ) as AiConfigInferenceProfile;
     }
 
     test('imageGeneration requires a resolvable image-generation slot', () {

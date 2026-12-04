@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// back to a neutral interactive accent rather than impersonating
 /// Gemini's teal, so a Mistral card never looks like a Gemini card.
 class AiProviderVisual {
-  const AiProviderVisual({
+  const new({
     required this.accent,
     required this.surface,
     required this.displayName,

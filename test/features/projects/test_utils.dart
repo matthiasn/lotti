@@ -39,31 +39,30 @@ ProjectEntry makeTestProject({
 }) {
   final now = createdAt ?? DateTime(2024, 3, 15);
   return JournalEntity.project(
-        meta: Metadata(
-          id: id ?? uuid.v1(),
-          createdAt: now,
-          updatedAt: now,
-          dateFrom: now,
-          dateTo: now,
-          // ignore: avoid_redundant_argument_values
-          vectorClock: null,
-          categoryId: categoryId,
-        ),
-        data: ProjectData(
-          title: title,
-          status:
-              status ??
-              ProjectStatus.open(
-                id: uuid.v1(),
-                createdAt: now,
-                utcOffset: 0,
-              ),
-          dateFrom: now,
-          dateTo: now,
-          targetDate: targetDate,
-        ),
-      )
-      as ProjectEntry;
+    meta: Metadata(
+      id: id ?? uuid.v1(),
+      createdAt: now,
+      updatedAt: now,
+      dateFrom: now,
+      dateTo: now,
+      // ignore: avoid_redundant_argument_values
+      vectorClock: null,
+      categoryId: categoryId,
+    ),
+    data: ProjectData(
+      title: title,
+      status:
+          status ??
+          ProjectStatus.open(
+            id: uuid.v1(),
+            createdAt: now,
+            utcOffset: 0,
+          ),
+      dateFrom: now,
+      dateTo: now,
+      targetDate: targetDate,
+    ),
+  ) as ProjectEntry;
 }
 
 /// Shared test factory for creating [Task] instances.
@@ -77,29 +76,28 @@ Task makeTestTask({
 }) {
   final now = createdAt ?? DateTime(2024, 3, 15);
   return JournalEntity.task(
-        meta: Metadata(
-          id: id ?? uuid.v1(),
-          createdAt: now,
-          updatedAt: now,
-          dateFrom: now,
-          dateTo: now,
-          // ignore: avoid_redundant_argument_values
-          vectorClock: null,
-        ),
-        data: TaskData(
-          title: title,
-          status: TaskStatus.open(
-            id: uuid.v1(),
-            createdAt: now,
-            utcOffset: 0,
-          ),
-          statusHistory: const [],
-          dateFrom: now,
-          dateTo: now,
-        ),
-        entryText: const EntryText(plainText: ''),
-      )
-      as Task;
+    meta: Metadata(
+      id: id ?? uuid.v1(),
+      createdAt: now,
+      updatedAt: now,
+      dateFrom: now,
+      dateTo: now,
+      // ignore: avoid_redundant_argument_values
+      vectorClock: null,
+    ),
+    data: TaskData(
+      title: title,
+      status: TaskStatus.open(
+        id: uuid.v1(),
+        createdAt: now,
+        utcOffset: 0,
+      ),
+      statusHistory: const [],
+      dateFrom: now,
+      dateTo: now,
+    ),
+    entryText: const EntryText(plainText: ''),
+  ) as Task;
 }
 
 /// Shared test factory for creating [ProjectHealthMetrics] instances.

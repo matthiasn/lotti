@@ -4,12 +4,12 @@ import 'package:lotti/logic/repositories/journal_repository.dart';
 
 /// What became of a tool's write of one task field ([writeTaskField]).
 sealed class TaskFieldWrite {
-  const TaskFieldWrite();
+  const new();
 }
 
 /// The field was set; [task] is the task as stored afterwards.
 class TaskFieldWritten extends TaskFieldWrite {
-  const TaskFieldWritten(this.task);
+  const new(this.task);
 
   final Task task;
 }
@@ -18,14 +18,14 @@ class TaskFieldWritten extends TaskFieldWrite {
 /// decided against — sync or the user set it since — and the newer value
 /// stands. [task] is the task as stored.
 class TaskFieldMoved extends TaskFieldWrite {
-  const TaskFieldMoved(this.task);
+  const new(this.task);
 
   final Task task;
 }
 
 /// The task does not exist, or the write failed.
 class TaskFieldWriteFailed extends TaskFieldWrite {
-  const TaskFieldWriteFailed();
+  const new();
 }
 
 /// Sets one field of [task] — the copy a tool call decided against — on the

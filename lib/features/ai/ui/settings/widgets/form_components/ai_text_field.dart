@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// disposes its own, and only the externally supplied node is left for the
 /// caller to dispose.
 class AiTextField extends StatefulWidget {
-  const AiTextField({
+  const new({
     required this.label,
     this.hint,
     this.controller,

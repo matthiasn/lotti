@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// can round their own decorations to the group's corners instead of painting
 /// square outlines into the clip.
 class DesignSystemGroupedList extends StatelessWidget {
-  const DesignSystemGroupedList({
+  const new({
     required this.children,
     this.padding,
     this.filled = true,

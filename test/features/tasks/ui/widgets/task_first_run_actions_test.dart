@@ -27,10 +27,10 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_helper.dart';
 import '../../../../widget_test_utils.dart';
 
-class _MockEntryCreationService extends Mock implements EntryCreationService {}
+class _MockEntryCreationService extends Mock implements EntryCreationService;
 
 /// Prototype for mocktail's `any<BuildContext>()`; never interacted with.
-class _FakeBuildContext extends Fake implements BuildContext {}
+class _FakeBuildContext extends Fake implements BuildContext;
 
 /// Resolves to no entry, so the assign flow takes its early return instead of
 /// reaching a picker. `EntryController`'s own field initializer still resolves

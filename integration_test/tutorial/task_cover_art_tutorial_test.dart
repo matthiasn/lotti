@@ -57,7 +57,7 @@ const _profileId = 'tutorial-image-profile';
 /// Deterministic image "generation": returns the R2-hosted penguin artwork
 /// after a short, realistic delay. Same cover art every run.
 class _FakeCloudInferenceRepository extends CloudInferenceRepository {
-  _FakeCloudInferenceRepository(super.ref);
+  new(super.ref);
 
   @override
   Future<GeneratedImage> generateImage({

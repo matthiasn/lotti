@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// The list as a desktop settings panel: no header of its own — the detail
 /// pane's breadcrumb names it — and the create button beside the search.
 class CategoriesListBody extends StatelessWidget {
-  const CategoriesListBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -30,7 +30,7 @@ class CategoriesListBody extends StatelessWidget {
 /// list → full-page flow as every other definition type (the desktop
 /// pane dispatches `/settings/categories/create` inline).
 class CategoriesListPage extends ConsumerWidget {
-  const CategoriesListPage({this.showHeader = true, super.key});
+  const new({this.showHeader = true, super.key});
 
   /// See [DefinitionsListPage.showHeader].
   final bool showHeader;
@@ -63,7 +63,7 @@ class CategoriesListPage extends ConsumerWidget {
 
 /// A single category row using [DesignSystemListItem].
 class _CategoryListItem extends ConsumerWidget {
-  const _CategoryListItem({
+  const new({
     required this.category,
     required this.divider,
     required this.onTap,

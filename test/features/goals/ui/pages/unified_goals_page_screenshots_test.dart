@@ -82,20 +82,19 @@ final _goals = <(String, String, GoalTrackStatus, HabitDefinition, int)>[
 
 AgentIdentityEntity _identity(String id, String name) =>
     AgentDomainEntity.agent(
-          id: id,
-          agentId: id,
-          kind: AgentKinds.goalAgent,
-          displayName: name,
-          lifecycle: AgentLifecycle.active,
-          mode: AgentInteractionMode.autonomous,
-          allowedCategoryIds: const {},
-          currentStateId: '$id:state',
-          config: const AgentConfig(),
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as AgentIdentityEntity;
+      id: id,
+      agentId: id,
+      kind: AgentKinds.goalAgent,
+      displayName: name,
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$id:state',
+      config: const AgentConfig(),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
 
 /// Today's standing report for a goal: what its agent wrote on the day's
 /// first tick, which the list's Today briefing quotes.
@@ -128,23 +127,22 @@ AgentReportEntity? _briefing(String agentId) {
 
 GoalSpecVersionEntity _spec(String agentId, String title, String habitId) =>
     AgentDomainEntity.goalSpecVersion(
-          id: '$agentId:spec-v1',
-          agentId: agentId,
-          version: 1,
-          status: GoalSpecVersionStatus.active,
-          authoredBy: 'user',
-          title: title,
-          statement: title,
-          criteria: GoalCriterion.habit(
-            criterionId: 'c1',
-            habitId: habitId,
-            window: const GoalWindow.rollingDays(count: 7),
-            targetCount: 4,
-          ),
-          createdAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as GoalSpecVersionEntity;
+      id: '$agentId:spec-v1',
+      agentId: agentId,
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: title,
+      statement: title,
+      criteria: GoalCriterion.habit(
+        criterionId: 'c1',
+        habitId: habitId,
+        window: const GoalWindow.rollingDays(count: 7),
+        targetCount: 4,
+      ),
+      createdAt: DateTime(2026),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
 
 /// A week with [done] successful days, the most recent ones first.
 GoalProgressView _progress(HabitDefinition habit, int done) {

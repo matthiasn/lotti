@@ -323,9 +323,8 @@ void main() {
           ),
         ).thenAnswer((_) async => null);
         final real = getIt<PersistenceLogic>();
-        getIt
-          ..unregister<PersistenceLogic>()
-          ..registerSingleton<PersistenceLogic>(failing);
+        await getIt.unregister<PersistenceLogic>();
+        getIt.registerSingleton<PersistenceLogic>(failing);
         addTearDown(() {
           getIt
             ..unregister<PersistenceLogic>()

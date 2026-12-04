@@ -20,7 +20,7 @@ import '../../categories/test_utils.dart';
 
 /// Canned probe so the API-key step verifies without a network call.
 class _FakeProbe extends ConnectionProbe {
-  _FakeProbe(this.result);
+  new(this.result);
   final ConnectionCheckState result;
   @override
   Future<ConnectionCheckState> probe({

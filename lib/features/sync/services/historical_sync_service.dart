@@ -44,7 +44,7 @@ enum ReSyncItemType {
 /// The failed action is retained only for the lifetime of the result so the UI
 /// can retry this item without sweeping the successful history again.
 class ReSyncFailure {
-  ReSyncFailure({
+  new({
     required ReSyncPhase phase,
     required ReSyncItemType itemType,
     required String itemId,
@@ -62,7 +62,7 @@ class ReSyncFailure {
          stackTrace: stackTrace,
        );
 
-  ReSyncFailure._(
+  new _(
     this._retryAction,
     this._logger, {
     required this.phase,
@@ -121,7 +121,7 @@ class ReSyncFailure {
 
 /// Outcome of one historical-sync sweep or failed-item retry.
 class ReSyncResult {
-  ReSyncResult({
+  new({
     required this.succeeded,
     required List<ReSyncFailure> failures,
   }) : failures = List.unmodifiable(failures);
@@ -195,7 +195,7 @@ class ReSyncResult {
 
 /// A snapshot emitted while [HistoricalSyncService.reSyncInterval] visits one phase.
 class ReSyncProgress {
-  const ReSyncProgress({
+  const new({
     required this.phase,
     required this.processed,
     required this.isComplete,
@@ -216,7 +216,7 @@ class ReSyncProgress {
 typedef ReSyncProgressCallback = void Function(ReSyncProgress progress);
 
 class _ReSyncFailureCollector {
-  _ReSyncFailureCollector(this._logger);
+  new(this._logger);
 
   final DomainLogger _logger;
   var _succeeded = 0;
@@ -289,7 +289,7 @@ Set<String> _blockedDependencies(
 /// the Sync-specific orchestration around decoding, dependency ordering,
 /// progress, per-item failure isolation, and targeted retry.
 class HistoricalSyncService {
-  factory HistoricalSyncService({
+  factory({
     required JournalDb journalDb,
     required AgentRepository agentRepository,
     required OutboxService outboxService,
@@ -305,7 +305,7 @@ class HistoricalSyncService {
     embeddingVectors: embeddingVectors,
   );
 
-  HistoricalSyncService._({
+  new _({
     required this._journalDb,
     required this._agentRepository,
     required this._outboxService,

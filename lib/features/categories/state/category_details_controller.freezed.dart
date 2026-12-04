@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'category_details_controller.dart';
@@ -9,6 +9,7 @@ part of 'category_details_controller.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CategoryDetailsStateCopyWith<CategoryDetailsState> get copyWith => _$CategoryDe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoryDetailsState&&const DeepCollectionEquality().equals(other.category, category)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.hasChanges, hasChanges) || other.hasChanges == hasChanges)&&(identical(other.hasInvalidInput, hasInvalidInput) || other.hasInvalidInput == hasInvalidInput)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  final _this = this as CategoryDetailsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoryDetailsState&&const DeepCollectionEquality().equals(other.category, _this.category)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isSaving, _this.isSaving) || other.isSaving == _this.isSaving)&&(identical(other.hasChanges, _this.hasChanges) || other.hasChanges == _this.hasChanges)&&(identical(other.hasInvalidInput, _this.hasInvalidInput) || other.hasInvalidInput == _this.hasInvalidInput)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(category),isLoading,isSaving,hasChanges,hasInvalidInput,errorMessage);
+int get hashCode {
+  final _this = this as CategoryDetailsState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.category),_this.isLoading,_this.isSaving,_this.hasChanges,_this.hasInvalidInput,_this.errorMessage);
+}
 
 @override
 String toString() {
-  return 'CategoryDetailsState(category: $category, isLoading: $isLoading, isSaving: $isSaving, hasChanges: $hasChanges, hasInvalidInput: $hasInvalidInput, errorMessage: $errorMessage)';
+  final _this = this as CategoryDetailsState;
+  return 'CategoryDetailsState(category: ${_this.category}, isLoading: ${_this.isLoading}, isSaving: ${_this.isSaving}, hasChanges: ${_this.hasChanges}, hasInvalidInput: ${_this.hasInvalidInput}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CategoryDetailsStateCopyWithImpl<$Res>
 /// Create a copy of CategoryDetailsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? category = freezed,Object? isLoading = null,Object? isSaving = null,Object? hasChanges = null,Object? hasInvalidInput = null,Object? errorMessage = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CategoryDetailsState(
 category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as CategoryDefinition?,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
@@ -231,16 +237,18 @@ _$CategoryDetailsStateCopyWith<_CategoryDetailsState> get copyWith => __$Categor
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CategoryDetailsState&&const DeepCollectionEquality().equals(other.category, category)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.hasChanges, hasChanges) || other.hasChanges == hasChanges)&&(identical(other.hasInvalidInput, hasInvalidInput) || other.hasInvalidInput == hasInvalidInput)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CategoryDetailsState&&const DeepCollectionEquality().equals(other.category, category)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.hasChanges, hasChanges) || other.hasChanges == hasChanges)&&(identical(other.hasInvalidInput, hasInvalidInput) || other.hasInvalidInput == hasInvalidInput)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(category),isLoading,isSaving,hasChanges,hasInvalidInput,errorMessage);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(category),isLoading,isSaving,hasChanges,hasInvalidInput,errorMessage);
+}
 
 @override
 String toString() {
-  return 'CategoryDetailsState(category: $category, isLoading: $isLoading, isSaving: $isSaving, hasChanges: $hasChanges, hasInvalidInput: $hasInvalidInput, errorMessage: $errorMessage)';
+    return 'CategoryDetailsState(category: $category, isLoading: $isLoading, isSaving: $isSaving, hasChanges: $hasChanges, hasInvalidInput: $hasInvalidInput, errorMessage: $errorMessage)';
 }
 
 

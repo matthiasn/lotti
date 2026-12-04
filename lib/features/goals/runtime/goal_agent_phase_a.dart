@@ -88,7 +88,7 @@ final _exclusiveRuns = <String, Future<void>>{};
 /// refresh if something is LLM-worthy. The deferred refresh re-enters this
 /// tier to arm the synced, lease-elected Phase B wake.
 class GoalAgentPhaseA {
-  const GoalAgentPhaseA({
+  const new({
     required this._repository,
     required this._syncService,
     required this._signalReader,
@@ -747,15 +747,13 @@ class GoalAgentPhaseA {
     GoalTrackStatus? previousStatus, {
     bool forceReportRefresh = false,
   }) async {
-    final wake =
-        goalEscalationWake(
-              agentId,
-              now,
-              periodKey,
-              baseline: previousStatus,
-              forceReportRefresh: forceReportRefresh,
-            )
-            as ScheduledWakeEntity;
+    final wake = goalEscalationWake(
+      agentId,
+      now,
+      periodKey,
+      baseline: previousStatus,
+      forceReportRefresh: forceReportRefresh,
+    ) as ScheduledWakeEntity;
     final existing = await _repository.getEntity(wake.id);
     if (existing is ScheduledWakeEntity && existing.deletedAt == null) {
       if (existing.status == ScheduledWakeStatus.pending) return;
@@ -826,40 +824,38 @@ class GoalAgentPhaseA {
     final base = rowOrdinal != null && rowOrdinal > version.version
         ? null
         : row;
-    final next =
-        AgentDomainEntity.goalProgress(
-              id: id,
-              agentId: agentId,
-              periodKey: periodKey,
-              trackStatus: facts.trackStatus,
-              attainment: evaluation.attainment,
-              dataCoverage: evaluation.dataCoverage,
-              satisfied: evaluation.satisfied,
-              specVersionId: version.id,
-              createdAt: base?.createdAt ?? now,
-              updatedAt: now,
-              // Carry the row we read: dropping it would make this recompute
-              // causally CONCURRENT with the peer value it is based on, letting
-              // wall-clock LWW revert fresh progress.
-              vectorClock: base?.vectorClock,
-              criterionResults: [
-                for (final result in evaluation.results.values)
-                  GoalCriterionProgress(
-                    criterionId: result.criterionId,
-                    actual: result.actual,
-                    target: result.target,
-                    ratio: result.ratio,
-                    satisfied: result.satisfied,
-                    sampleCount: result.sampleCount,
-                    paceFeasible: result.paceFeasible,
-                  ),
-              ],
-              paceFeasible: evaluation.paceFeasible,
-              shortTermAttainment: facts.shortTermAttainment,
-              deficit: evaluation.deficit,
-              buffer: evaluation.buffer,
-            )
-            as GoalProgressEntity;
+    final next = AgentDomainEntity.goalProgress(
+      id: id,
+      agentId: agentId,
+      periodKey: periodKey,
+      trackStatus: facts.trackStatus,
+      attainment: evaluation.attainment,
+      dataCoverage: evaluation.dataCoverage,
+      satisfied: evaluation.satisfied,
+      specVersionId: version.id,
+      createdAt: base?.createdAt ?? now,
+      updatedAt: now,
+      // Carry the row we read: dropping it would make this recompute
+      // causally CONCURRENT with the peer value it is based on, letting
+      // wall-clock LWW revert fresh progress.
+      vectorClock: base?.vectorClock,
+      criterionResults: [
+        for (final result in evaluation.results.values)
+          GoalCriterionProgress(
+            criterionId: result.criterionId,
+            actual: result.actual,
+            target: result.target,
+            ratio: result.ratio,
+            satisfied: result.satisfied,
+            sampleCount: result.sampleCount,
+            paceFeasible: result.paceFeasible,
+          ),
+      ],
+      paceFeasible: evaluation.paceFeasible,
+      shortTermAttainment: facts.shortTermAttainment,
+      deficit: evaluation.deficit,
+      buffer: evaluation.buffer,
+    ) as GoalProgressEntity;
     // Recompute-never-accumulate, and write-only-on-change: a row whose
     // content this run would reproduce exactly is left as it is. Rewriting
     // it would stamp a new clock and sync a change that is not one.

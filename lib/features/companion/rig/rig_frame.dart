@@ -29,7 +29,7 @@ final ({double along, double out}) _restKnee = () {
 /// all of it at the neck and above. Her dress stretches a little, her hips
 /// and legs, which hang from the pelvis itself, never move.
 class _LiftedTorso extends Affine {
-  const _LiftedTorso(super.origin, super.angle, this.lift);
+  const new(super.origin, super.angle, this.lift);
 
   final double lift;
 
@@ -50,7 +50,7 @@ class _LiftedTorso extends Affine {
 /// A pose resolved into the frames the painters draw in: the torso's, the
 /// head's, and each arm's joints.
 class RigFrame {
-  factory RigFrame(CompanionPose pose) {
+  factory(CompanionPose pose) {
     final pelvis = Offset(
       pose.pelvis.dx,
       pelvisY + pose.pelvis.dy - pose.breath * 0.6,
@@ -70,7 +70,7 @@ class RigFrame {
     );
   }
 
-  RigFrame._({
+  new _({
     required this.pose,
     required this.pelvis,
     required this.torso,

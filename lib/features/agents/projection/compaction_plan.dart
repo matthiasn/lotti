@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 /// Entries are supplied in chronological (canonical assembly) order.
 class TailEntry extends Equatable {
   /// Creates a tail entry. [tokens] is a non-negative size estimate.
-  const TailEntry({required this.id, required this.tokens});
+  const new({required this.id, required this.tokens});
 
   /// The source/event id this entry represents.
   final String id;
@@ -20,7 +20,7 @@ class TailEntry extends Equatable {
 /// into a summary checkpoint, and which (most-recent) suffix to keep verbatim.
 class CompactionPlan extends Equatable {
   /// Wraps a plan. Callers obtain instances from [planCompaction].
-  const CompactionPlan({required this.foldIds, required this.keepIds});
+  const new({required this.foldIds, required this.keepIds});
 
   /// Tail entry ids to fold into the summary — the **oldest** prefix, in order.
   /// Empty when no compaction is needed.

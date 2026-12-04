@@ -29,7 +29,7 @@ const Duration kSettingsDetailPaneSwap = Duration(milliseconds: 180);
 /// local copy from the same gating flags when pumped in isolation
 /// (the test path).
 class SettingsDetailPane extends ConsumerWidget {
-  const SettingsDetailPane({this.table, this.listenable, super.key});
+  const new({this.table, this.listenable, super.key});
 
   /// Test-only overrides passed through to [LeafPanel].
   @visibleForTesting

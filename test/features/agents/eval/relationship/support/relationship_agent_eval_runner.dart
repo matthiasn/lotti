@@ -44,7 +44,7 @@ const relationshipAgentEvalKind = 'lotti.relationshipAgentInferenceEvalReport';
 
 /// A recorded tool call.
 class RelationshipAgentEvalToolCall {
-  const RelationshipAgentEvalToolCall({
+  const new({
     required this.name,
     required this.argumentsJson,
     this.exchangeIndex = 0,
@@ -98,7 +98,7 @@ enum RelationshipAgentEvalFailureCategory {
 
 /// One (model, scenario) outcome.
 class RelationshipAgentEvalCaseResult implements AgentEvalCostCase {
-  const RelationshipAgentEvalCaseResult({
+  const new({
     required this.modelId,
     required this.scenario,
     required this.toolCalls,
@@ -181,7 +181,7 @@ class RelationshipAgentEvalCaseResult implements AgentEvalCostCase {
 
 /// The report: matrix, failures and cost.
 class RelationshipAgentEvalReport {
-  const RelationshipAgentEvalReport({
+  const new({
     required this.provider,
     required this.modelIds,
     required this.scenarios,
@@ -293,7 +293,7 @@ class RelationshipAgentEvalReport {
 /// as recoverable errors. Confirming a fabricated tool would make the
 /// harness measure something the app never does.
 class RelationshipAgentEvalStrategy extends ConversationStrategy {
-  RelationshipAgentEvalStrategy({
+  new({
     this.offersRecall = false,
     this.memoryHits = const [],
   });
@@ -827,7 +827,7 @@ bool relationshipAgentEvalNeedsForcedReply({
 }
 
 class RelationshipAgentInferenceEvalRunner {
-  RelationshipAgentInferenceEvalRunner({
+  new({
     required this.provider,
     required this.conversationRepository,
     required this.inferenceRepository,

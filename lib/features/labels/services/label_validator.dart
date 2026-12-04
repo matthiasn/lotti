@@ -5,7 +5,7 @@ import 'package:lotti/get_it.dart';
 ///
 /// Ensures that only existing and non-deleted labels are considered valid.
 class LabelValidator {
-  LabelValidator({JournalDb? db}) : _db = db ?? getIt<JournalDb>();
+  new({JournalDb? db}) : _db = db ?? getIt<JournalDb>();
 
   final JournalDb _db;
 

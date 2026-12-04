@@ -479,28 +479,24 @@ void main() {
     'the planner profile transcription target reaches the transcriber',
     () async {
       final transcriber = MockAudioTranscriptionService();
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'p-profile',
-                baseUrl: 'http://localhost',
-                apiKey: 'k',
-                name: 'Profile Provider',
-                createdAt: DateTime(2026, 7, 21),
-                inferenceProviderType: InferenceProviderType.genericOpenAi,
-              )
-              as AiConfigInferenceProvider;
-      final model =
-          AiConfig.model(
-                id: 'm-profile',
-                name: 'Profile Model',
-                providerModelId: 'profile-model',
-                inferenceProviderId: 'p-profile',
-                createdAt: DateTime(2026, 7, 21),
-                inputModalities: const [Modality.audio],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-              )
-              as AiConfigModel;
+      final provider = AiConfig.inferenceProvider(
+        id: 'p-profile',
+        baseUrl: 'http://localhost',
+        apiKey: 'k',
+        name: 'Profile Provider',
+        createdAt: DateTime(2026, 7, 21),
+        inferenceProviderType: InferenceProviderType.genericOpenAi,
+      ) as AiConfigInferenceProvider;
+      final model = AiConfig.model(
+        id: 'm-profile',
+        name: 'Profile Model',
+        providerModelId: 'profile-model',
+        inferenceProviderId: 'p-profile',
+        createdAt: DateTime(2026, 7, 21),
+        inputModalities: const [Modality.audio],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+      ) as AiConfigModel;
       const channel = MethodChannel('dev.fluttercommunity.plus/connectivity');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
@@ -560,26 +556,23 @@ void main() {
       final transcriber = MockAudioTranscriptionService();
       AiConfigInferenceProvider provider(InferenceProviderType type) =>
           AiConfig.inferenceProvider(
-                id: 'p-${type.name}',
-                baseUrl: 'http://localhost',
-                apiKey: 'k',
-                name: type.name,
-                createdAt: DateTime(2026, 7, 21),
-                inferenceProviderType: type,
-              )
-              as AiConfigInferenceProvider;
-      AiConfigModel model(String id) =>
-          AiConfig.model(
-                id: 'm-$id',
-                name: id,
-                providerModelId: id,
-                inferenceProviderId: 'p',
-                createdAt: DateTime(2026, 7, 21),
-                inputModalities: const [Modality.audio],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-              )
-              as AiConfigModel;
+            id: 'p-${type.name}',
+            baseUrl: 'http://localhost',
+            apiKey: 'k',
+            name: type.name,
+            createdAt: DateTime(2026, 7, 21),
+            inferenceProviderType: type,
+          ) as AiConfigInferenceProvider;
+      AiConfigModel model(String id) => AiConfig.model(
+        id: 'm-$id',
+        name: id,
+        providerModelId: id,
+        inferenceProviderId: 'p',
+        createdAt: DateTime(2026, 7, 21),
+        inputModalities: const [Modality.audio],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+      ) as AiConfigModel;
       final whisper = (
         provider: provider(InferenceProviderType.whisper),
         model: model('whisper-large-v3'),

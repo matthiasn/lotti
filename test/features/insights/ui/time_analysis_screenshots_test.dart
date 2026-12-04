@@ -195,7 +195,7 @@ List<InsightsTimeRow> _manualRows() {
 }
 
 class _FixedPreferencesController extends InsightsPreferencesController {
-  _FixedPreferencesController(this._ids);
+  new(this._ids);
 
   final Set<String> _ids;
 

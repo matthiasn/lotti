@@ -18,7 +18,7 @@ class WhatsNewService {
   /// Creates a new [WhatsNewService].
   ///
   /// [httpClient] can be provided for testing purposes.
-  WhatsNewService({
+  new({
     required DomainLogger domainLogger,
     http.Client? httpClient,
   }) : _logger = domainLogger,

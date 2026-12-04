@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 ///   supplies one ([readAloud])
 /// - Supports both promptGeneration and imagePromptGeneration types
 class GeneratedPromptCard extends StatefulWidget {
-  const GeneratedPromptCard(
+  const new(
     this.aiResponse, {
     this.framed = true,
     this.readAloud,

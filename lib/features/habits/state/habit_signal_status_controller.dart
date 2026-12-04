@@ -23,7 +23,7 @@ import 'package:lotti/utils/date_utils_extension.dart';
 /// so the sheet and the engine cannot disagree about "done".
 @immutable
 class HabitSignalStatus {
-  const HabitSignalStatus({
+  const new({
     required this.rule,
     required this.window,
     required this.verdict,
@@ -59,7 +59,7 @@ habitSignalStatusProvider = AsyncNotifierProvider.autoDispose
 /// back through a loading state — when a journal write touches one of the
 /// series its rule reads.
 class HabitSignalStatusController extends AsyncNotifier<HabitSignalStatus?> {
-  HabitSignalStatusController(this.habitId);
+  new(this.habitId);
 
   final String habitId;
   StreamSubscription<Set<String>>? _subscription;

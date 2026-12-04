@@ -50,34 +50,34 @@ void main() {
 
     // Clear any existing registrations to avoid conflicts with other tests
     if (getIt.isRegistered<Directory>()) {
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
     }
     if (getIt.isRegistered<JournalDb>()) {
-      getIt.unregister<JournalDb>();
+      await getIt.unregister<JournalDb>();
     }
     if (getIt.isRegistered<Fts5Db>()) {
-      getIt.unregister<Fts5Db>();
+      await getIt.unregister<Fts5Db>();
     }
     if (getIt.isRegistered<PersistenceLogic>()) {
-      getIt.unregister<PersistenceLogic>();
+      await getIt.unregister<PersistenceLogic>();
     }
     if (getIt.isRegistered<VectorClockService>()) {
-      getIt.unregister<VectorClockService>();
+      await getIt.unregister<VectorClockService>();
     }
     if (getIt.isRegistered<UpdateNotifications>()) {
-      getIt.unregister<UpdateNotifications>();
+      await getIt.unregister<UpdateNotifications>();
     }
     if (getIt.isRegistered<OutboxService>()) {
-      getIt.unregister<OutboxService>();
+      await getIt.unregister<OutboxService>();
     }
     if (getIt.isRegistered<NotificationService>()) {
-      getIt.unregister<NotificationService>();
+      await getIt.unregister<NotificationService>();
     }
     if (getIt.isRegistered<TimeService>()) {
-      getIt.unregister<TimeService>();
+      await getIt.unregister<TimeService>();
     }
     if (getIt.isRegistered<DomainLogger>()) {
-      getIt.unregister<DomainLogger>();
+      await getIt.unregister<DomainLogger>();
     }
 
     // Create and keep references to mocks we need to stub
@@ -104,34 +104,34 @@ void main() {
     await getIt.popScope();
     // Clean up GetIt registrations
     if (getIt.isRegistered<Directory>()) {
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
     }
     if (getIt.isRegistered<JournalDb>()) {
-      getIt.unregister<JournalDb>();
+      await getIt.unregister<JournalDb>();
     }
     if (getIt.isRegistered<Fts5Db>()) {
-      getIt.unregister<Fts5Db>();
+      await getIt.unregister<Fts5Db>();
     }
     if (getIt.isRegistered<PersistenceLogic>()) {
-      getIt.unregister<PersistenceLogic>();
+      await getIt.unregister<PersistenceLogic>();
     }
     if (getIt.isRegistered<VectorClockService>()) {
-      getIt.unregister<VectorClockService>();
+      await getIt.unregister<VectorClockService>();
     }
     if (getIt.isRegistered<UpdateNotifications>()) {
-      getIt.unregister<UpdateNotifications>();
+      await getIt.unregister<UpdateNotifications>();
     }
     if (getIt.isRegistered<OutboxService>()) {
-      getIt.unregister<OutboxService>();
+      await getIt.unregister<OutboxService>();
     }
     if (getIt.isRegistered<NotificationService>()) {
-      getIt.unregister<NotificationService>();
+      await getIt.unregister<NotificationService>();
     }
     if (getIt.isRegistered<TimeService>()) {
-      getIt.unregister<TimeService>();
+      await getIt.unregister<TimeService>();
     }
     if (getIt.isRegistered<DomainLogger>()) {
-      getIt.unregister<DomainLogger>();
+      await getIt.unregister<DomainLogger>();
     }
   });
 

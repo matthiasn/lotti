@@ -15,15 +15,14 @@ import 'package:lotti/services/vector_clock_service.dart';
 import 'package:matrix/matrix.dart';
 import 'package:meta/meta.dart';
 
-typedef MatrixMessageSentCallback =
-    FutureOr<void> Function(
-      String eventId,
-      SyncMessage message,
-    );
+typedef MatrixMessageSentCallback = FutureOr<void> Function(
+  String eventId,
+  SyncMessage message,
+);
 
 /// Handles Matrix message sending including attachments and logging.
 class MatrixMessageSender {
-  MatrixMessageSender({
+  new({
     required this._loggingService,
     required SyncPayloadSource journalDb,
     required Directory documentsDirectory,
@@ -421,7 +420,7 @@ class MatrixMessageSender {
 /// mid-flight. [unverifiedDevices] lets the sender decide whether encrypted
 /// delivery is safe to attempt against the current device set.
 class MatrixMessageContext {
-  const MatrixMessageContext({
+  const new({
     required this.syncRoomId,
     required this.syncRoom,
     required this.unverifiedDevices,

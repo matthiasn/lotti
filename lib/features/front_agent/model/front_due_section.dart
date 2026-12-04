@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 /// may be read aloud.
 @immutable
 class FrontDueSection {
-  const FrontDueSection({
+  const new({
     required this.window,
     required this.today,
     required this.through,

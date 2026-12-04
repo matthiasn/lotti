@@ -16,7 +16,7 @@ enum ProfileType {
 /// throwing, so a corrupt file collapses to the synthesized default registry
 /// rather than blocking boot.
 class Profile {
-  const Profile({
+  const new({
     required this.id,
     required this.type,
     required this.name,
@@ -27,7 +27,7 @@ class Profile {
 
   /// Synthesized registry entry for the pre-existing real world. Used when
   /// no `profiles.json` exists yet (every install predating profiles).
-  factory Profile.realDefault() => Profile(
+  factory realDefault() => Profile(
     id: realProfileId,
     type: ProfileType.real,
     name: 'Default',
@@ -133,7 +133,7 @@ class Profile {
 
 /// The persisted content of `profiles.json`.
 class ProfileRegistryState {
-  const ProfileRegistryState({
+  const new({
     required this.version,
     required this.activeProfileId,
     required this.profiles,
@@ -141,7 +141,7 @@ class ProfileRegistryState {
 
   /// Default state for installs without a registry file: the real world,
   /// active, untouched.
-  factory ProfileRegistryState.initial() => ProfileRegistryState(
+  factory initial() => ProfileRegistryState(
     version: schemaVersion,
     activeProfileId: Profile.realProfileId,
     profiles: [Profile.realDefault()],

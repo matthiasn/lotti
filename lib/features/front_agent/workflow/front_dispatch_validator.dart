@@ -7,8 +7,10 @@ import 'package:lotti/features/front_agent/model/front_task_draft.dart';
 
 /// Whether a destination the model named exists in the index or in a
 /// lookup result this turn.
-typedef FrontDestinationCheck =
-    bool Function(FrontDestinationKind kind, String id);
+typedef FrontDestinationCheck = bool Function(
+  FrontDestinationKind kind,
+  String id,
+);
 
 /// What validating a `dispatch` call yields: the normalised dispatch with
 /// `say`, her line about it when the call carried one, or the one error

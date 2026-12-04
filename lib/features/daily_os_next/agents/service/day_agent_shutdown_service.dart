@@ -47,7 +47,7 @@ enum TomorrowNoteFailure {
 /// Thrown by [DayAgentShutdownService.tomorrowNote] when it cannot write a
 /// note for a reason the user can act on.
 class TomorrowNoteUnavailableException implements Exception {
-  const TomorrowNoteUnavailableException(this.failure);
+  const new(this.failure);
 
   final TomorrowNoteFailure failure;
 
@@ -67,7 +67,7 @@ typedef ShutdownDay = ({
 /// entry; carryover decisions applied to the tasks; and the "For tomorrow"
 /// note, written once per set of facts and synced.
 class DayAgentShutdownService {
-  DayAgentShutdownService({
+  new({
     required this._journalDb,
     required this._persistenceLogic,
     required this._dayAgentService,
@@ -594,7 +594,7 @@ class DayAgentShutdownService {
 }
 
 class _DayFacts {
-  const _DayFacts({
+  const new({
     required this.day,
     required this.dayBlocks,
     required this.priorDays,

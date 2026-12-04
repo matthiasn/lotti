@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// open the same pickers the check-in composer and the meeting sheet use.
 /// Nothing is filed until the sheet's Save.
 class PersonCaptureReviewView extends StatelessWidget {
-  const PersonCaptureReviewView({
+  const new({
     required this.review,
     required this.now,
     required this.onToggle,
@@ -96,7 +96,7 @@ class PersonCaptureReviewView extends StatelessWidget {
 /// then its words — the one thing on the card that leads — then the facts
 /// it would be filed with, each a tag that opens its picker.
 class PersonCaptureItemCard extends StatelessWidget {
-  const PersonCaptureItemCard({
+  const new({
     required this.item,
     required this.accepted,
     required this.now,

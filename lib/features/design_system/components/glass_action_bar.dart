@@ -83,7 +83,7 @@ Border dsGlassChipBorder(DsTokens tokens) => Border.all(
 /// becoming a second filled shape competing with it: same glass fill as its
 /// neighbours, but an accent edge and an accent glyph.
 class DsGlassRoundButton extends StatelessWidget {
-  const DsGlassRoundButton({
+  const new({
     required IconData this.icon,
     required this.semanticLabel,
     required this.onPressed,
@@ -99,7 +99,7 @@ class DsGlassRoundButton extends StatelessWidget {
   /// carries. The glyph is centred and receives the button's ink through an
   /// [IconTheme] — [iconColor] and [iconSize] — so a custom-painted mark
   /// tints and sizes exactly as an [Icon] in the default constructor would.
-  const DsGlassRoundButton.glyph({
+  const new glyph({
     required Widget this.glyph,
     required this.semanticLabel,
     required this.onPressed,
@@ -221,7 +221,7 @@ class DsGlassRoundButton extends StatelessWidget {
 /// `Semantics` node reports `enabled: false` so assistive tech doesn't
 /// announce it as a live button.
 class DsGlassPill extends StatelessWidget {
-  const DsGlassPill({
+  const new({
     required this.label,
     required this.onTap,
     this.icon,

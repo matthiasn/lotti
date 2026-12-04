@@ -81,7 +81,7 @@ enum Severity { error, warning }
 
 /// One problem, phrased as something the author can act on.
 class Issue {
-  const Issue(this.severity, this.where, this.message);
+  const new(this.severity, this.where, this.message);
 
   final Severity severity;
 
@@ -97,7 +97,7 @@ class Issue {
 
 /// Everything one run found.
 class GuardResult {
-  const GuardResult(this.issues, this.fragmentCount);
+  const new(this.issues, this.fragmentCount);
 
   final List<Issue> issues;
 

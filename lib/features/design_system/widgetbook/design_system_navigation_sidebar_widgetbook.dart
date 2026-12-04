@@ -20,7 +20,7 @@ WidgetbookComponent buildDesignSystemNavigationSidebarWidgetbookComponent() {
 }
 
 class _NavigationSidebarOverviewPage extends StatelessWidget {
-  const _NavigationSidebarOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +49,7 @@ class _NavigationSidebarOverviewPage extends StatelessWidget {
 }
 
 class _SidebarShowcase extends StatelessWidget {
-  const _SidebarShowcase();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +79,7 @@ class _SidebarShowcase extends StatelessWidget {
 }
 
 class _SidebarFrame extends StatelessWidget {
-  const _SidebarFrame({
+  const new({
     required this.brightness,
     required this.expanded,
   });
@@ -116,7 +116,7 @@ class _SidebarFrame extends StatelessWidget {
 }
 
 class _ExpandedSidebarContent extends StatelessWidget {
-  const _ExpandedSidebarContent({required this.palette});
+  const new({required this.palette});
 
   final _SidebarPalette palette;
   static const _topActionButtonHeight = 44.0;
@@ -159,7 +159,7 @@ class _ExpandedSidebarContent extends StatelessWidget {
 }
 
 class _CollapsedSidebarContent extends StatelessWidget {
-  const _CollapsedSidebarContent({required this.palette});
+  const new({required this.palette});
 
   final _SidebarPalette palette;
 
@@ -187,7 +187,7 @@ class _CollapsedSidebarContent extends StatelessWidget {
 }
 
 class _CollapsedSidebarNewButton extends StatelessWidget {
-  const _CollapsedSidebarNewButton({
+  const new({
     required this.semanticsLabel,
   });
 
@@ -225,7 +225,7 @@ class _CollapsedSidebarNewButton extends StatelessWidget {
 }
 
 class _SidebarLogoRow extends StatelessWidget {
-  const _SidebarLogoRow({
+  const new({
     required this.palette,
     required this.expanded,
   });
@@ -255,7 +255,7 @@ class _SidebarLogoRow extends StatelessWidget {
 }
 
 class _SidebarNavItem extends StatelessWidget {
-  const _SidebarNavItem({
+  const new({
     required this.destination,
     required this.palette,
   });
@@ -316,7 +316,7 @@ class _SidebarNavItem extends StatelessWidget {
 }
 
 class _SidebarCalendarPreview extends StatelessWidget {
-  const _SidebarCalendarPreview({required this.mode});
+  const new({required this.mode});
 
   final DesignSystemTimeCalendarPickerMode mode;
 
@@ -332,7 +332,7 @@ class _SidebarCalendarPreview extends StatelessWidget {
 }
 
 class _SidebarPalette {
-  const _SidebarPalette({
+  const new({
     required this.surface,
     required this.border,
     required this.iconColor,
@@ -341,7 +341,7 @@ class _SidebarPalette {
     required this.calendarMode,
   });
 
-  factory _SidebarPalette.fromTokens(DsTokens tokens, Brightness brightness) {
+  factory fromTokens(DsTokens tokens, Brightness brightness) {
     return _SidebarPalette(
       surface: tokens.colors.background.level02,
       border: tokens.colors.decorative.level01,
@@ -363,7 +363,7 @@ class _SidebarPalette {
 }
 
 class _DailyFilterShowcase extends StatelessWidget {
-  const _DailyFilterShowcase();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -385,7 +385,7 @@ class _DailyFilterShowcase extends StatelessWidget {
 }
 
 class _DailyFilterCard extends StatelessWidget {
-  const _DailyFilterCard({required this.open});
+  const new({required this.open});
 
   final bool open;
 
@@ -458,7 +458,7 @@ class _DailyFilterCard extends StatelessWidget {
 }
 
 class _DailyFilterChip extends StatelessWidget {
-  const _DailyFilterChip({
+  const new({
     required this.label,
     required this.fillColor,
     required this.borderColor,

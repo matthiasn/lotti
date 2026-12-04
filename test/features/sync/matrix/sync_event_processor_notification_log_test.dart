@@ -77,10 +77,10 @@ void main() {
     test(
       'replays the notification content/state trace through durable apply',
       () async {
-        final base =
-            (hNotification(id: 'model-trace', linkedTaskId: 'task-1')
-                    as TaskSuggestionNotification)
-                .copyWith(title: 'A reminder');
+        final base = (hNotification(
+          id: 'model-trace',
+          linkedTaskId: 'task-1',
+        ) as TaskSuggestionNotification).copyWith(title: 'A reminder');
         final content = base.copyWith(
           title: 'Z reminder',
           meta: base.meta.copyWith(
@@ -597,11 +597,10 @@ void main() {
           verifyNever(newerDescriptor.downloadAndDecryptAttachment);
           final cached = NotificationEntity.fromJson(
             jsonDecode(
-                  File(
-                    path.join(tempDir.path, 'notifications', 'versioned.json'),
-                  ).readAsStringSync(),
-                )
-                as Map<String, dynamic>,
+              File(
+                path.join(tempDir.path, 'notifications', 'versioned.json'),
+              ).readAsStringSync(),
+            ) as Map<String, dynamic>,
           );
           expect(cached.linkedEntityId, 'task-from-newer-generation');
         },

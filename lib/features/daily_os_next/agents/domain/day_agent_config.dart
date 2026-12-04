@@ -1,7 +1,7 @@
 /// Daily OS planning defaults included in day-agent prompts.
 class DayAgentConfig {
   /// Creates a Daily OS day-agent configuration.
-  const DayAgentConfig({
+  const new({
     this.capacityMinutes = 480,
     this.workingHoursStart = '09:00',
     this.workingHoursEnd = '17:00',

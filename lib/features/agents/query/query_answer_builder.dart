@@ -25,7 +25,7 @@ typedef _QueryBatchResult = ({
 });
 
 class QueryBuiltAnswer {
-  const QueryBuiltAnswer({
+  const new({
     required this.answer,
     this.memory,
   });
@@ -47,7 +47,7 @@ List<QuerySourceRef> queryEventDependencies(QueryChatEventData data) =>
 /// Without a summary reader, the original entry pipeline remains available to
 /// the matched evaluation control. Rejected source text never enters memory.
 class QueryAnswerBuilder {
-  const QueryAnswerBuilder({
+  const new({
     required this.crawler,
     required this.access,
     required this.inference,
@@ -157,8 +157,7 @@ class QueryAnswerBuilder {
                           },
                         )
                         .toList(),
-                    'executionStatus':
-                        'Not established by a proposal. Check current task state.',
+                    'executionStatus': 'Not established by a proposal. Check current task state.',
                   }),
           },
     ];

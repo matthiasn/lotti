@@ -13,7 +13,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// dependencies, so a single instance is injected into both generate
 /// collaborators.
 class CloudInferenceRequestHelpers {
-  const CloudInferenceRequestHelpers();
+  const new();
 
   /// Helper method to create common request parameters
   CreateChatCompletionRequest createBaseRequest({

@@ -15,7 +15,7 @@ import 'package:lotti/logic/signals/signal_day_buckets.dart';
 /// The LLM only ever *restates* what this evaluator computed — it never
 /// derives progress itself.
 class GoalProgressEvaluator {
-  const GoalProgressEvaluator();
+  const new();
 
   /// A trend may make an unmet health target on-track only when its fitted
   /// trajectory reaches the threshold within four weeks.
@@ -898,7 +898,7 @@ _NodeOutcome _unsupportedLeaf(String criterionId) => _NodeOutcome(
 );
 
 class _NodeOutcome {
-  const _NodeOutcome({required this.result, required this.coverage});
+  const new({required this.result, required this.coverage});
 
   final GoalCriterionResult result;
   final double coverage;

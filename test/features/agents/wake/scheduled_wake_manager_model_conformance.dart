@@ -30,9 +30,9 @@ enum _LeaseOp {
 }
 
 class _LeaseStep {
-  const _LeaseStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _LeaseStep.decode(int code) {
+  factory decode(int code) {
     // Ticks, deliveries and answers are the common steps; the failures rare.
     const weighted = [
       _LeaseOp.arm,
@@ -83,7 +83,7 @@ extension _AnyLeaseTrace on glados.Any {
 /// Returns a fixed signal window, so Phase A derives the same facts on every
 /// device.
 class _FixedSignalReader extends GoalSignalReader {
-  _FixedSignalReader() : super(journalDb: MockJournalDb());
+  new() : super(journalDb: MockJournalDb());
 
   @override
   Future<GoalSignalWindow> read({
@@ -148,7 +148,7 @@ List<AgentDomainEntity> _leaseGoalRows() {
 }
 
 class _LeaseBench {
-  _LeaseBench(this.async) {
+  new(this.async) {
     for (final host in ['hA', 'hB']) {
       final replica = network.join(host);
       devices.add(

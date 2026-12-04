@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// while
 /// per-wake traces remain a debugging concern.
 class GoalAgentLifetimePills extends ConsumerWidget {
-  const GoalAgentLifetimePills({
+  const new({
     required this.agentId,
     this.inline = false,
     super.key,

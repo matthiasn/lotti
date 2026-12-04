@@ -14,7 +14,7 @@ import 'package:lotti/utils/image_utils.dart';
 /// in the page, where the locale/localized strings are available.
 @immutable
 class ResolvedEvent {
-  const ResolvedEvent({
+  const new({
     required this.event,
     required this.categoryColor,
     this.categoryName,

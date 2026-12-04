@@ -27,7 +27,7 @@ typedef GoalChatHistoryEntry = ({
 
 /// Reads bounded visible goal dialogue and identifies unanswered user turns.
 class GoalChatHistoryService {
-  const GoalChatHistoryService(this._repository);
+  const new(this._repository);
 
   final AgentRepository _repository;
 

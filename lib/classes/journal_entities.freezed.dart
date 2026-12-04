@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'journal_entities.dart';
@@ -9,6 +9,7 @@ part of 'journal_entities.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -32,16 +33,21 @@ $MetadataCopyWith<Metadata> get copyWith => _$MetadataCopyWithImpl<Metadata>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Metadata&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&const DeepCollectionEquality().equals(other.labelIds, labelIds)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.flag, flag) || other.flag == flag)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.private, private) || other.private == private)&&(identical(other.purgedAt, purgedAt) || other.purgedAt == purgedAt));
+  final _this = this as Metadata;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Metadata&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&const DeepCollectionEquality().equals(other.labelIds, _this.labelIds)&&(identical(other.utcOffset, _this.utcOffset) || other.utcOffset == _this.utcOffset)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.vectorClock, _this.vectorClock) || other.vectorClock == _this.vectorClock)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.flag, _this.flag) || other.flag == _this.flag)&&(identical(other.starred, _this.starred) || other.starred == _this.starred)&&(identical(other.private, _this.private) || other.private == _this.private)&&(identical(other.purgedAt, _this.purgedAt) || other.purgedAt == _this.purgedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,dateFrom,dateTo,categoryId,const DeepCollectionEquality().hash(labelIds),utcOffset,timezone,vectorClock,deletedAt,flag,starred,private,purgedAt);
+int get hashCode {
+  final _this = this as Metadata;
+  return Object.hash(runtimeType,_this.id,_this.createdAt,_this.updatedAt,_this.dateFrom,_this.dateTo,_this.categoryId,const DeepCollectionEquality().hash(_this.labelIds),_this.utcOffset,_this.timezone,_this.vectorClock,_this.deletedAt,_this.flag,_this.starred,_this.private,_this.purgedAt);
+}
 
 @override
 String toString() {
-  return 'Metadata(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, dateFrom: $dateFrom, dateTo: $dateTo, categoryId: $categoryId, labelIds: $labelIds, utcOffset: $utcOffset, timezone: $timezone, vectorClock: $vectorClock, deletedAt: $deletedAt, flag: $flag, starred: $starred, private: $private, purgedAt: $purgedAt)';
+  final _this = this as Metadata;
+  return 'Metadata(id: ${_this.id}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, categoryId: ${_this.categoryId}, labelIds: ${_this.labelIds}, utcOffset: ${_this.utcOffset}, timezone: ${_this.timezone}, vectorClock: ${_this.vectorClock}, deletedAt: ${_this.deletedAt}, flag: ${_this.flag}, starred: ${_this.starred}, private: ${_this.private}, purgedAt: ${_this.purgedAt})';
 }
 
 
@@ -70,7 +76,7 @@ class _$MetadataCopyWithImpl<$Res>
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? dateFrom = null,Object? dateTo = null,Object? categoryId = freezed,Object? labelIds = freezed,Object? utcOffset = freezed,Object? timezone = freezed,Object? vectorClock = freezed,Object? deletedAt = freezed,Object? flag = freezed,Object? starred = freezed,Object? private = freezed,Object? purgedAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Metadata(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
@@ -227,7 +233,7 @@ return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.da
 @JsonSerializable()
 
 class _Metadata implements Metadata {
-  const _Metadata({required this.id, required this.createdAt, required this.updatedAt, required this.dateFrom, required this.dateTo, this.categoryId, final  List<String>? labelIds, this.utcOffset, this.timezone, this.vectorClock, this.deletedAt, this.flag, this.starred, this.private, @JsonKey(includeIfNull: false) this.purgedAt}): _labelIds = labelIds;
+  const _Metadata({required this.id, required this.createdAt, required this.updatedAt, required this.dateFrom, required this.dateTo, this.categoryId,  List<String>? labelIds, this.utcOffset, this.timezone, this.vectorClock, this.deletedAt, this.flag, this.starred, this.private, @JsonKey(includeIfNull: false) this.purgedAt}): _labelIds = labelIds;
   factory _Metadata.fromJson(Map<String, dynamic> json) => _$MetadataFromJson(json);
 
 @override final  String id;
@@ -271,16 +277,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Metadata&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&const DeepCollectionEquality().equals(other._labelIds, _labelIds)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.flag, flag) || other.flag == flag)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.private, private) || other.private == private)&&(identical(other.purgedAt, purgedAt) || other.purgedAt == purgedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Metadata&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&const DeepCollectionEquality().equals(other.labelIds, _labelIds)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.flag, flag) || other.flag == flag)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.private, private) || other.private == private)&&(identical(other.purgedAt, purgedAt) || other.purgedAt == purgedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,dateFrom,dateTo,categoryId,const DeepCollectionEquality().hash(_labelIds),utcOffset,timezone,vectorClock,deletedAt,flag,starred,private,purgedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,updatedAt,dateFrom,dateTo,categoryId,const DeepCollectionEquality().hash(_labelIds),utcOffset,timezone,vectorClock,deletedAt,flag,starred,private,purgedAt);
+}
 
 @override
 String toString() {
-  return 'Metadata(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, dateFrom: $dateFrom, dateTo: $dateTo, categoryId: $categoryId, labelIds: $labelIds, utcOffset: $utcOffset, timezone: $timezone, vectorClock: $vectorClock, deletedAt: $deletedAt, flag: $flag, starred: $starred, private: $private, purgedAt: $purgedAt)';
+    return 'Metadata(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, dateFrom: $dateFrom, dateTo: $dateTo, categoryId: $categoryId, labelIds: $labelIds, utcOffset: $utcOffset, timezone: $timezone, vectorClock: $vectorClock, deletedAt: $deletedAt, flag: $flag, starred: $starred, private: $private, purgedAt: $purgedAt)';
 }
 
 
@@ -353,16 +361,21 @@ $ImageDataCopyWith<ImageData> get copyWith => _$ImageDataCopyWithImpl<ImageData>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageData&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.imageId, imageId) || other.imageId == imageId)&&(identical(other.imageFile, imageFile) || other.imageFile == imageFile)&&(identical(other.imageDirectory, imageDirectory) || other.imageDirectory == imageDirectory)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.thumbHash, thumbHash) || other.thumbHash == thumbHash));
+  final _this = this as ImageData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageData&&(identical(other.capturedAt, _this.capturedAt) || other.capturedAt == _this.capturedAt)&&(identical(other.imageId, _this.imageId) || other.imageId == _this.imageId)&&(identical(other.imageFile, _this.imageFile) || other.imageFile == _this.imageFile)&&(identical(other.imageDirectory, _this.imageDirectory) || other.imageDirectory == _this.imageDirectory)&&(identical(other.geolocation, _this.geolocation) || other.geolocation == _this.geolocation)&&(identical(other.aiAttribution, _this.aiAttribution) || other.aiAttribution == _this.aiAttribution)&&(identical(other.thumbHash, _this.thumbHash) || other.thumbHash == _this.thumbHash));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,capturedAt,imageId,imageFile,imageDirectory,geolocation,aiAttribution,thumbHash);
+int get hashCode {
+  final _this = this as ImageData;
+  return Object.hash(runtimeType,_this.capturedAt,_this.imageId,_this.imageFile,_this.imageDirectory,_this.geolocation,_this.aiAttribution,_this.thumbHash);
+}
 
 @override
 String toString() {
-  return 'ImageData(capturedAt: $capturedAt, imageId: $imageId, imageFile: $imageFile, imageDirectory: $imageDirectory, geolocation: $geolocation, aiAttribution: $aiAttribution, thumbHash: $thumbHash)';
+  final _this = this as ImageData;
+  return 'ImageData(capturedAt: ${_this.capturedAt}, imageId: ${_this.imageId}, imageFile: ${_this.imageFile}, imageDirectory: ${_this.imageDirectory}, geolocation: ${_this.geolocation}, aiAttribution: ${_this.aiAttribution}, thumbHash: ${_this.thumbHash})';
 }
 
 
@@ -391,7 +404,7 @@ class _$ImageDataCopyWithImpl<$Res>
 /// Create a copy of ImageData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? capturedAt = null,Object? imageId = null,Object? imageFile = null,Object? imageDirectory = null,Object? geolocation = freezed,Object? aiAttribution = freezed,Object? thumbHash = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ImageData(
 capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,imageId: null == imageId ? _self.imageId : imageId // ignore: cast_nullable_to_non_nullable
 as String,imageFile: null == imageFile ? _self.imageFile : imageFile // ignore: cast_nullable_to_non_nullable
@@ -592,16 +605,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageData&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.imageId, imageId) || other.imageId == imageId)&&(identical(other.imageFile, imageFile) || other.imageFile == imageFile)&&(identical(other.imageDirectory, imageDirectory) || other.imageDirectory == imageDirectory)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.thumbHash, thumbHash) || other.thumbHash == thumbHash));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageData&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.imageId, imageId) || other.imageId == imageId)&&(identical(other.imageFile, imageFile) || other.imageFile == imageFile)&&(identical(other.imageDirectory, imageDirectory) || other.imageDirectory == imageDirectory)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.thumbHash, thumbHash) || other.thumbHash == thumbHash));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,capturedAt,imageId,imageFile,imageDirectory,geolocation,aiAttribution,thumbHash);
+int get hashCode {
+    return Object.hash(runtimeType,capturedAt,imageId,imageFile,imageDirectory,geolocation,aiAttribution,thumbHash);
+}
 
 @override
 String toString() {
-  return 'ImageData(capturedAt: $capturedAt, imageId: $imageId, imageFile: $imageFile, imageDirectory: $imageDirectory, geolocation: $geolocation, aiAttribution: $aiAttribution, thumbHash: $thumbHash)';
+    return 'ImageData(capturedAt: $capturedAt, imageId: $imageId, imageFile: $imageFile, imageDirectory: $imageDirectory, geolocation: $geolocation, aiAttribution: $aiAttribution, thumbHash: $thumbHash)';
 }
 
 
@@ -686,16 +701,21 @@ $AudioDataCopyWith<AudioData> get copyWith => _$AudioDataCopyWithImpl<AudioData>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.autoTranscribeWasActive, autoTranscribeWasActive) || other.autoTranscribeWasActive == autoTranscribeWasActive)&&(identical(other.language, language) || other.language == language)&&const DeepCollectionEquality().equals(other.transcripts, transcripts)&&const DeepCollectionEquality().equals(other.transcriptTimings, transcriptTimings)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext));
+  final _this = this as AudioData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioData&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.audioFile, _this.audioFile) || other.audioFile == _this.audioFile)&&(identical(other.audioDirectory, _this.audioDirectory) || other.audioDirectory == _this.audioDirectory)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.autoTranscribeWasActive, _this.autoTranscribeWasActive) || other.autoTranscribeWasActive == _this.autoTranscribeWasActive)&&(identical(other.language, _this.language) || other.language == _this.language)&&const DeepCollectionEquality().equals(other.transcripts, _this.transcripts)&&const DeepCollectionEquality().equals(other.transcriptTimings, _this.transcriptTimings)&&(identical(other.dayContext, _this.dayContext) || other.dayContext == _this.dayContext));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,audioFile,audioDirectory,duration,autoTranscribeWasActive,language,const DeepCollectionEquality().hash(transcripts),const DeepCollectionEquality().hash(transcriptTimings),dayContext);
+int get hashCode {
+  final _this = this as AudioData;
+  return Object.hash(runtimeType,_this.dateFrom,_this.dateTo,_this.audioFile,_this.audioDirectory,_this.duration,_this.autoTranscribeWasActive,_this.language,const DeepCollectionEquality().hash(_this.transcripts),const DeepCollectionEquality().hash(_this.transcriptTimings),_this.dayContext);
+}
 
 @override
 String toString() {
-  return 'AudioData(dateFrom: $dateFrom, dateTo: $dateTo, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, autoTranscribeWasActive: $autoTranscribeWasActive, language: $language, transcripts: $transcripts, transcriptTimings: $transcriptTimings, dayContext: $dayContext)';
+  final _this = this as AudioData;
+  return 'AudioData(dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, audioFile: ${_this.audioFile}, audioDirectory: ${_this.audioDirectory}, duration: ${_this.duration}, autoTranscribeWasActive: ${_this.autoTranscribeWasActive}, language: ${_this.language}, transcripts: ${_this.transcripts}, transcriptTimings: ${_this.transcriptTimings}, dayContext: ${_this.dayContext})';
 }
 
 
@@ -724,7 +744,7 @@ class _$AudioDataCopyWithImpl<$Res>
 /// Create a copy of AudioData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? dateFrom = null,Object? dateTo = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? autoTranscribeWasActive = null,Object? language = freezed,Object? transcripts = freezed,Object? transcriptTimings = null,Object? dayContext = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AudioData(
 dateFrom: null == dateFrom ? _self.dateFrom : dateFrom // ignore: cast_nullable_to_non_nullable
 as DateTime,dateTo: null == dateTo ? _self.dateTo : dateTo // ignore: cast_nullable_to_non_nullable
 as DateTime,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
@@ -888,7 +908,7 @@ return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory
 @JsonSerializable()
 
 class _AudioData implements AudioData {
-  const _AudioData({required this.dateFrom, required this.dateTo, required this.audioFile, required this.audioDirectory, required this.duration, this.autoTranscribeWasActive = false, this.language, final  List<AudioTranscript>? transcripts, final  Map<String, AudioTranscriptTiming> transcriptTimings = const <String, AudioTranscriptTiming>{}, this.dayContext}): _transcripts = transcripts,_transcriptTimings = transcriptTimings;
+  const _AudioData({required this.dateFrom, required this.dateTo, required this.audioFile, required this.audioDirectory, required this.duration, this.autoTranscribeWasActive = false, this.language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings = const <String, AudioTranscriptTiming>{}, this.dayContext}): _transcripts = transcripts,_transcriptTimings = transcriptTimings;
   factory _AudioData.fromJson(Map<String, dynamic> json) => _$AudioDataFromJson(json);
 
 @override final  DateTime dateFrom;
@@ -929,16 +949,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.autoTranscribeWasActive, autoTranscribeWasActive) || other.autoTranscribeWasActive == autoTranscribeWasActive)&&(identical(other.language, language) || other.language == language)&&const DeepCollectionEquality().equals(other._transcripts, _transcripts)&&const DeepCollectionEquality().equals(other._transcriptTimings, _transcriptTimings)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.autoTranscribeWasActive, autoTranscribeWasActive) || other.autoTranscribeWasActive == autoTranscribeWasActive)&&(identical(other.language, language) || other.language == language)&&const DeepCollectionEquality().equals(other.transcripts, _transcripts)&&const DeepCollectionEquality().equals(other.transcriptTimings, _transcriptTimings)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,audioFile,audioDirectory,duration,autoTranscribeWasActive,language,const DeepCollectionEquality().hash(_transcripts),const DeepCollectionEquality().hash(_transcriptTimings),dayContext);
+int get hashCode {
+    return Object.hash(runtimeType,dateFrom,dateTo,audioFile,audioDirectory,duration,autoTranscribeWasActive,language,const DeepCollectionEquality().hash(_transcripts),const DeepCollectionEquality().hash(_transcriptTimings),dayContext);
+}
 
 @override
 String toString() {
-  return 'AudioData(dateFrom: $dateFrom, dateTo: $dateTo, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, autoTranscribeWasActive: $autoTranscribeWasActive, language: $language, transcripts: $transcripts, transcriptTimings: $transcriptTimings, dayContext: $dayContext)';
+    return 'AudioData(dateFrom: $dateFrom, dateTo: $dateTo, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, autoTranscribeWasActive: $autoTranscribeWasActive, language: $language, transcripts: $transcripts, transcriptTimings: $transcriptTimings, dayContext: $dayContext)';
 }
 
 
@@ -1014,16 +1036,21 @@ $AudioTranscriptCopyWith<AudioTranscript> get copyWith => _$AudioTranscriptCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioTranscript&&(identical(other.created, created) || other.created == created)&&(identical(other.library, library) || other.library == library)&&(identical(other.model, model) || other.model == model)&&(identical(other.detectedLanguage, detectedLanguage) || other.detectedLanguage == detectedLanguage)&&(identical(other.transcript, transcript) || other.transcript == transcript)&&(identical(other.processingTime, processingTime) || other.processingTime == processingTime)&&(identical(other.id, id) || other.id == id)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.processingJobId, processingJobId) || other.processingJobId == processingJobId));
+  final _this = this as AudioTranscript;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioTranscript&&(identical(other.created, _this.created) || other.created == _this.created)&&(identical(other.library, _this.library) || other.library == _this.library)&&(identical(other.model, _this.model) || other.model == _this.model)&&(identical(other.detectedLanguage, _this.detectedLanguage) || other.detectedLanguage == _this.detectedLanguage)&&(identical(other.transcript, _this.transcript) || other.transcript == _this.transcript)&&(identical(other.processingTime, _this.processingTime) || other.processingTime == _this.processingTime)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.aiAttribution, _this.aiAttribution) || other.aiAttribution == _this.aiAttribution)&&(identical(other.processingJobId, _this.processingJobId) || other.processingJobId == _this.processingJobId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,created,library,model,detectedLanguage,transcript,processingTime,id,aiAttribution,processingJobId);
+int get hashCode {
+  final _this = this as AudioTranscript;
+  return Object.hash(runtimeType,_this.created,_this.library,_this.model,_this.detectedLanguage,_this.transcript,_this.processingTime,_this.id,_this.aiAttribution,_this.processingJobId);
+}
 
 @override
 String toString() {
-  return 'AudioTranscript(created: $created, library: $library, model: $model, detectedLanguage: $detectedLanguage, transcript: $transcript, processingTime: $processingTime, id: $id, aiAttribution: $aiAttribution, processingJobId: $processingJobId)';
+  final _this = this as AudioTranscript;
+  return 'AudioTranscript(created: ${_this.created}, library: ${_this.library}, model: ${_this.model}, detectedLanguage: ${_this.detectedLanguage}, transcript: ${_this.transcript}, processingTime: ${_this.processingTime}, id: ${_this.id}, aiAttribution: ${_this.aiAttribution}, processingJobId: ${_this.processingJobId})';
 }
 
 
@@ -1052,7 +1079,7 @@ class _$AudioTranscriptCopyWithImpl<$Res>
 /// Create a copy of AudioTranscript
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? created = null,Object? library = null,Object? model = null,Object? detectedLanguage = null,Object? transcript = null,Object? processingTime = freezed,Object? id = freezed,Object? aiAttribution = freezed,Object? processingJobId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AudioTranscript(
 created: null == created ? _self.created : created // ignore: cast_nullable_to_non_nullable
 as DateTime,library: null == library ? _self.library : library // ignore: cast_nullable_to_non_nullable
 as String,model: null == model ? _self.model : model // ignore: cast_nullable_to_non_nullable
@@ -1241,16 +1268,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioTranscript&&(identical(other.created, created) || other.created == created)&&(identical(other.library, library) || other.library == library)&&(identical(other.model, model) || other.model == model)&&(identical(other.detectedLanguage, detectedLanguage) || other.detectedLanguage == detectedLanguage)&&(identical(other.transcript, transcript) || other.transcript == transcript)&&(identical(other.processingTime, processingTime) || other.processingTime == processingTime)&&(identical(other.id, id) || other.id == id)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.processingJobId, processingJobId) || other.processingJobId == processingJobId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioTranscript&&(identical(other.created, created) || other.created == created)&&(identical(other.library, library) || other.library == library)&&(identical(other.model, model) || other.model == model)&&(identical(other.detectedLanguage, detectedLanguage) || other.detectedLanguage == detectedLanguage)&&(identical(other.transcript, transcript) || other.transcript == transcript)&&(identical(other.processingTime, processingTime) || other.processingTime == processingTime)&&(identical(other.id, id) || other.id == id)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.processingJobId, processingJobId) || other.processingJobId == processingJobId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,created,library,model,detectedLanguage,transcript,processingTime,id,aiAttribution,processingJobId);
+int get hashCode {
+    return Object.hash(runtimeType,created,library,model,detectedLanguage,transcript,processingTime,id,aiAttribution,processingJobId);
+}
 
 @override
 String toString() {
-  return 'AudioTranscript(created: $created, library: $library, model: $model, detectedLanguage: $detectedLanguage, transcript: $transcript, processingTime: $processingTime, id: $id, aiAttribution: $aiAttribution, processingJobId: $processingJobId)';
+    return 'AudioTranscript(created: $created, library: $library, model: $model, detectedLanguage: $detectedLanguage, transcript: $transcript, processingTime: $processingTime, id: $id, aiAttribution: $aiAttribution, processingJobId: $processingJobId)';
 }
 
 
@@ -1325,16 +1354,21 @@ $SurveyDataCopyWith<SurveyData> get copyWith => _$SurveyDataCopyWithImpl<SurveyD
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SurveyData&&(identical(other.taskResult, taskResult) || other.taskResult == taskResult)&&const DeepCollectionEquality().equals(other.scoreDefinitions, scoreDefinitions)&&const DeepCollectionEquality().equals(other.calculatedScores, calculatedScores));
+  final _this = this as SurveyData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SurveyData&&(identical(other.taskResult, _this.taskResult) || other.taskResult == _this.taskResult)&&const DeepCollectionEquality().equals(other.scoreDefinitions, _this.scoreDefinitions)&&const DeepCollectionEquality().equals(other.calculatedScores, _this.calculatedScores));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,taskResult,const DeepCollectionEquality().hash(scoreDefinitions),const DeepCollectionEquality().hash(calculatedScores));
+int get hashCode {
+  final _this = this as SurveyData;
+  return Object.hash(runtimeType,_this.taskResult,const DeepCollectionEquality().hash(_this.scoreDefinitions),const DeepCollectionEquality().hash(_this.calculatedScores));
+}
 
 @override
 String toString() {
-  return 'SurveyData(taskResult: $taskResult, scoreDefinitions: $scoreDefinitions, calculatedScores: $calculatedScores)';
+  final _this = this as SurveyData;
+  return 'SurveyData(taskResult: ${_this.taskResult}, scoreDefinitions: ${_this.scoreDefinitions}, calculatedScores: ${_this.calculatedScores})';
 }
 
 
@@ -1363,7 +1397,7 @@ class _$SurveyDataCopyWithImpl<$Res>
 /// Create a copy of SurveyData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? taskResult = null,Object? scoreDefinitions = null,Object? calculatedScores = null,}) {
-  return _then(_self.copyWith(
+  return _then(SurveyData(
 taskResult: null == taskResult ? _self.taskResult : taskResult // ignore: cast_nullable_to_non_nullable
 as RPTaskResult,scoreDefinitions: null == scoreDefinitions ? _self.scoreDefinitions : scoreDefinitions // ignore: cast_nullable_to_non_nullable
 as Map<String, Set<String>>,calculatedScores: null == calculatedScores ? _self.calculatedScores : calculatedScores // ignore: cast_nullable_to_non_nullable
@@ -1508,7 +1542,7 @@ return $default(_that.taskResult,_that.scoreDefinitions,_that.calculatedScores);
 @JsonSerializable()
 
 class _SurveyData implements SurveyData {
-  const _SurveyData({required this.taskResult, required final  Map<String, Set<String>> scoreDefinitions, required final  Map<String, int> calculatedScores}): _scoreDefinitions = scoreDefinitions,_calculatedScores = calculatedScores;
+  const _SurveyData({required this.taskResult, required  Map<String, Set<String>> scoreDefinitions, required  Map<String, int> calculatedScores}): _scoreDefinitions = scoreDefinitions,_calculatedScores = calculatedScores;
   factory _SurveyData.fromJson(Map<String, dynamic> json) => _$SurveyDataFromJson(json);
 
 @override final  RPTaskResult taskResult;
@@ -1540,16 +1574,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SurveyData&&(identical(other.taskResult, taskResult) || other.taskResult == taskResult)&&const DeepCollectionEquality().equals(other._scoreDefinitions, _scoreDefinitions)&&const DeepCollectionEquality().equals(other._calculatedScores, _calculatedScores));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SurveyData&&(identical(other.taskResult, taskResult) || other.taskResult == taskResult)&&const DeepCollectionEquality().equals(other.scoreDefinitions, _scoreDefinitions)&&const DeepCollectionEquality().equals(other.calculatedScores, _calculatedScores));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,taskResult,const DeepCollectionEquality().hash(_scoreDefinitions),const DeepCollectionEquality().hash(_calculatedScores));
+int get hashCode {
+    return Object.hash(runtimeType,taskResult,const DeepCollectionEquality().hash(_scoreDefinitions),const DeepCollectionEquality().hash(_calculatedScores));
+}
 
 @override
 String toString() {
-  return 'SurveyData(taskResult: $taskResult, scoreDefinitions: $scoreDefinitions, calculatedScores: $calculatedScores)';
+    return 'SurveyData(taskResult: $taskResult, scoreDefinitions: $scoreDefinitions, calculatedScores: $calculatedScores)';
 }
 
 
@@ -1709,16 +1745,21 @@ $JournalEntityCopyWith<JournalEntity> get copyWith => _$JournalEntityCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalEntity&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+  final _this = this as JournalEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalEntity&&(identical(other.meta, _this.meta) || other.meta == _this.meta)&&(identical(other.entryText, _this.entryText) || other.entryText == _this.entryText)&&(identical(other.geolocation, _this.geolocation) || other.geolocation == _this.geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,entryText,geolocation);
+int get hashCode {
+  final _this = this as JournalEntity;
+  return Object.hash(runtimeType,_this.meta,_this.entryText,_this.geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity(meta: $meta, entryText: $entryText, geolocation: $geolocation)';
+  final _this = this as JournalEntity;
+  return 'JournalEntity(meta: ${_this.meta}, entryText: ${_this.entryText}, geolocation: ${_this.geolocation})';
 }
 
 
@@ -2045,7 +2086,7 @@ return taskDocumentVersion(_that.meta,_that.data,_that.entryText,_that.geolocati
 @JsonSerializable()
 
 class JournalEntry implements JournalEntity {
-  const JournalEntry({required this.meta, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'journalEntry';
+  const JournalEntry({required this.meta, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'journalEntry';
   factory JournalEntry.fromJson(Map<String, dynamic> json) => _$JournalEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -2069,16 +2110,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.journalEntry(meta: $meta, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.journalEntry(meta: $meta, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -2155,7 +2198,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class JournalImage implements JournalEntity {
-  const JournalImage({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'journalImage';
+  const JournalImage({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'journalImage';
   factory JournalImage.fromJson(Map<String, dynamic> json) => _$JournalImageFromJson(json);
 
 @override final  Metadata meta;
@@ -2180,16 +2223,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalImage&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalImage&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.journalImage(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.journalImage(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -2276,7 +2321,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class JournalAudio implements JournalEntity {
-  const JournalAudio({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'journalAudio';
+  const JournalAudio({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'journalAudio';
   factory JournalAudio.fromJson(Map<String, dynamic> json) => _$JournalAudioFromJson(json);
 
 @override final  Metadata meta;
@@ -2301,16 +2346,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalAudio&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalAudio&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.journalAudio(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.journalAudio(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -2397,7 +2444,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class Task implements JournalEntity {
-  const Task({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'task';
+  const Task({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'task';
   factory Task.fromJson(Map<String, dynamic> json) => _$TaskFromJson(json);
 
 @override final  Metadata meta;
@@ -2422,16 +2469,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Task&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Task&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.task(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.task(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -2518,7 +2567,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class JournalEvent implements JournalEntity {
-  const JournalEvent({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'event';
+  const JournalEvent({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'event';
   factory JournalEvent.fromJson(Map<String, dynamic> json) => _$JournalEventFromJson(json);
 
 @override final  Metadata meta;
@@ -2543,16 +2592,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalEvent&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalEvent&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.event(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.event(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -2639,7 +2690,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class ChecklistItem implements JournalEntity {
-  const ChecklistItem({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'checklistItem';
+  const ChecklistItem({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'checklistItem';
   factory ChecklistItem.fromJson(Map<String, dynamic> json) => _$ChecklistItemFromJson(json);
 
 @override final  Metadata meta;
@@ -2664,16 +2715,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistItem&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistItem&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.checklistItem(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.checklistItem(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -2760,7 +2813,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class Checklist implements JournalEntity {
-  const Checklist({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'checklist';
+  const Checklist({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'checklist';
   factory Checklist.fromJson(Map<String, dynamic> json) => _$ChecklistFromJson(json);
 
 @override final  Metadata meta;
@@ -2785,16 +2838,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Checklist&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Checklist&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.checklist(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.checklist(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -2881,7 +2936,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class QuantitativeEntry implements JournalEntity {
-  const QuantitativeEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'quantitative';
+  const QuantitativeEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'quantitative';
   factory QuantitativeEntry.fromJson(Map<String, dynamic> json) => _$QuantitativeEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -2906,16 +2961,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuantitativeEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QuantitativeEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.quantitative(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.quantitative(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3002,7 +3059,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class MeasurementEntry implements JournalEntity {
-  const MeasurementEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'measurement';
+  const MeasurementEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'measurement';
   factory MeasurementEntry.fromJson(Map<String, dynamic> json) => _$MeasurementEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3027,16 +3084,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurementEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurementEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.measurement(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.measurement(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3123,7 +3182,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class AiResponseEntry implements JournalEntity {
-  const AiResponseEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'aiResponse';
+  const AiResponseEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'aiResponse';
   factory AiResponseEntry.fromJson(Map<String, dynamic> json) => _$AiResponseEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3148,16 +3207,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiResponseEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AiResponseEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.aiResponse(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.aiResponse(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3244,7 +3305,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class WorkoutEntry implements JournalEntity {
-  const WorkoutEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'workout';
+  const WorkoutEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'workout';
   factory WorkoutEntry.fromJson(Map<String, dynamic> json) => _$WorkoutEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3269,16 +3330,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.workout(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.workout(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3365,7 +3428,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class HabitCompletionEntry implements JournalEntity {
-  const HabitCompletionEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'habitCompletion';
+  const HabitCompletionEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'habitCompletion';
   factory HabitCompletionEntry.fromJson(Map<String, dynamic> json) => _$HabitCompletionEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3390,16 +3453,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitCompletionEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitCompletionEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.habitCompletion(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.habitCompletion(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3486,7 +3551,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class SurveyEntry implements JournalEntity {
-  const SurveyEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'survey';
+  const SurveyEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'survey';
   factory SurveyEntry.fromJson(Map<String, dynamic> json) => _$SurveyEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3511,16 +3576,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SurveyEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SurveyEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.survey(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.survey(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3607,7 +3674,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class DayPlanEntry implements JournalEntity {
-  const DayPlanEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'dayPlan';
+  const DayPlanEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'dayPlan';
   factory DayPlanEntry.fromJson(Map<String, dynamic> json) => _$DayPlanEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3632,16 +3699,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.dayPlan(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.dayPlan(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3728,7 +3797,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class RatingEntry implements JournalEntity {
-  const RatingEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'rating';
+  const RatingEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'rating';
   factory RatingEntry.fromJson(Map<String, dynamic> json) => _$RatingEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3753,16 +3822,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.rating(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.rating(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3849,7 +3920,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class ProjectEntry implements JournalEntity {
-  const ProjectEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'project';
+  const ProjectEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'project';
   factory ProjectEntry.fromJson(Map<String, dynamic> json) => _$ProjectEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3874,16 +3945,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.project(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.project(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -3970,7 +4043,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class RelationshipEntry implements JournalEntity {
-  const RelationshipEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'relationship';
+  const RelationshipEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'relationship';
   factory RelationshipEntry.fromJson(Map<String, dynamic> json) => _$RelationshipEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -3995,16 +4068,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.relationship(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.relationship(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -4091,7 +4166,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class CheckInEntry implements JournalEntity {
-  const CheckInEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'checkIn';
+  const CheckInEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'checkIn';
   factory CheckInEntry.fromJson(Map<String, dynamic> json) => _$CheckInEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -4116,16 +4191,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckInEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckInEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.checkIn(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.checkIn(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -4212,7 +4289,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class GoalEntry implements JournalEntity {
-  const GoalEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'goal';
+  const GoalEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'goal';
   factory GoalEntry.fromJson(Map<String, dynamic> json) => _$GoalEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -4237,16 +4314,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.goal(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.goal(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -4333,7 +4412,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class PullRequestEntry implements JournalEntity {
-  const PullRequestEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'pullRequest';
+  const PullRequestEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'pullRequest';
   factory PullRequestEntry.fromJson(Map<String, dynamic> json) => _$PullRequestEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -4358,16 +4437,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.pullRequest(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.pullRequest(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -4454,7 +4535,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class TaskDocumentEntry implements JournalEntity {
-  const TaskDocumentEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'taskDocument';
+  const TaskDocumentEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'taskDocument';
   factory TaskDocumentEntry.fromJson(Map<String, dynamic> json) => _$TaskDocumentEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -4479,16 +4560,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.taskDocument(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.taskDocument(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 
@@ -4575,7 +4658,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class TaskDocumentVersionEntry implements JournalEntity {
-  const TaskDocumentVersionEntry({required this.meta, required this.data, this.entryText, this.geolocation, final  String? $type}): $type = $type ?? 'taskDocumentVersion';
+  const TaskDocumentVersionEntry({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'taskDocumentVersion';
   factory TaskDocumentVersionEntry.fromJson(Map<String, dynamic> json) => _$TaskDocumentVersionEntryFromJson(json);
 
 @override final  Metadata meta;
@@ -4600,16 +4683,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentVersionEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentVersionEntry&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,data,entryText,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
 
 @override
 String toString() {
-  return 'JournalEntity.taskDocumentVersion(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+    return 'JournalEntity.taskDocumentVersion(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
 }
 
 

@@ -62,7 +62,7 @@ ChecklistItem _makeItem({
 // ---------------------------------------------------------------------------
 
 class FakeChecklistItemController extends ChecklistItemController {
-  FakeChecklistItemController(ChecklistItem? item)
+  new(ChecklistItem? item)
     : _item = item,
       super(const (id: 'fake', taskId: null));
 
@@ -130,8 +130,7 @@ class ChecklistControllerCallTracker {
 }
 
 class FakeChecklistController extends ChecklistController {
-  FakeChecklistController([this._tracker])
-    : super(const (id: 'fake', taskId: null));
+  new([this._tracker]) : super(const (id: 'fake', taskId: null));
 
   final ChecklistControllerCallTracker? _tracker;
 
@@ -177,7 +176,7 @@ class FakeChecklistController extends ChecklistController {
 /// Minimal [DropSession] fake holding a fixed item list (avoids Mock +
 /// Diagnosticable inheritance issues).
 class FakeChecklistCompletionService extends ChecklistCompletionService {
-  FakeChecklistCompletionService([this._suggestions = const []]);
+  new([this._suggestions = const []]);
 
   final List<ChecklistCompletionSuggestion> _suggestions;
   String? clearedItemId;
@@ -202,7 +201,7 @@ class FakeChecklistCompletionService extends ChecklistCompletionService {
 
 /// Controller whose async build throws, to exercise the row's error branch.
 class _ErrorChecklistItemController extends ChecklistItemController {
-  _ErrorChecklistItemController() : super(const (id: 'fake', taskId: null));
+  new() : super(const (id: 'fake', taskId: null));
 
   @override
   Future<ChecklistItem?> build() async => throw Exception('load failed');

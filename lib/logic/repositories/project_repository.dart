@@ -31,7 +31,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// Tasks are linked to projects via [EntryLink.project] in linked_entries.
 /// A task can belong to at most one project (enforced here).
 class ProjectRepository {
-  ProjectRepository({
+  new({
     required this._journalDb,
     required this._entitiesCacheService,
     required this._persistenceLogic,
@@ -709,8 +709,7 @@ class ProjectRepository {
           getIt<DomainLogger>().error(
             LogDomain.sync,
             error,
-            message:
-                'outbox enqueue failed after _relinkTask; VCs already committed',
+            message: 'outbox enqueue failed after _relinkTask; VCs already committed',
             stackTrace: stackTrace,
             subDomain: '_relinkTask.enqueue',
           );
@@ -894,7 +893,7 @@ class ProjectRepository {
 }
 
 class _RelinkInsertFailed implements Exception {
-  const _RelinkInsertFailed();
+  const new();
 }
 
 const Set<String> _overviewNotificationTokens = {

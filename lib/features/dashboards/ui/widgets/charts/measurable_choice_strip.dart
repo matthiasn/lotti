@@ -43,7 +43,7 @@ Map<String, Color> choiceColorsFor(
 /// than one, at which point neighbouring days of the same choice merge into
 /// one run — the strip stays a picture of the range at every width.
 class MeasurableChoiceStrip extends StatefulWidget {
-  const MeasurableChoiceStrip({
+  const new({
     required this.days,
     required this.dataType,
     super.key,
@@ -135,7 +135,7 @@ class _MeasurableChoiceStripState extends State<MeasurableChoiceStrip> {
 /// cells while a cell is at least that wide, otherwise contiguous, with
 /// same-coloured neighbours drawn as one run so no seams appear.
 class ChoiceStripPainter extends CustomPainter {
-  const ChoiceStripPainter({
+  const new({
     required this.colors,
     required this.gap,
     required this.radius,
@@ -207,7 +207,7 @@ class ChoiceStripPainter extends CustomPainter {
 /// The strip's key: every active choice in order, plus any retired choice
 /// that still colours a day in [days], each as a swatch and its title.
 class MeasurableChoiceLegend extends StatelessWidget {
-  const MeasurableChoiceLegend({
+  const new({
     required this.days,
     required this.dataType,
     super.key,

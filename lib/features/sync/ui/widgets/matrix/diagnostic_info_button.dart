@@ -12,7 +12,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DiagnosticInfoButton extends ConsumerWidget {
-  const DiagnosticInfoButton({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// `DesignSystemTimeCalendarPickerPresentation` variants; the month-dialog
 /// presentation is rejected here in favor of the standalone picker.
 class DesignSystemInteractiveTimeCalendarPicker extends StatefulWidget {
-  const DesignSystemInteractiveTimeCalendarPicker({
+  const new({
     required this.mode,
     required this.presentation,
     required this.initialSelectedDate,
@@ -157,7 +157,7 @@ class _DesignSystemInteractiveTimeCalendarPickerState
 /// reports the chosen month through `onMonthPressed`. Styled per the
 /// [DesignSystemTimeCalendarPickerMode].
 class MonthSelectionDialogCard extends StatefulWidget {
-  const MonthSelectionDialogCard({
+  const new({
     required this.mode,
     required this.visibleMonth,
     required this.selectedMonth,

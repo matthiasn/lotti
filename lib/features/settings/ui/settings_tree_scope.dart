@@ -21,7 +21,7 @@ import 'package:lotti/utils/consts.dart';
 /// returns `null`.
 @immutable
 class SettingsTreeScope extends InheritedWidget {
-  const SettingsTreeScope({
+  const new({
     required this.tree,
     required this.index,
     required super.child,
@@ -57,7 +57,7 @@ class SettingsTreeScope extends InheritedWidget {
 /// tree view and detail pane can never disagree about what the tree
 /// looks like.
 class SettingsTreeScopeHost extends ConsumerWidget {
-  const SettingsTreeScopeHost({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 

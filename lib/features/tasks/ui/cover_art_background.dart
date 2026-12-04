@@ -56,7 +56,7 @@ int? coverArtCacheExtent(double maxExtent, double devicePixelRatio) {
 /// here. Which of file, stand-in or nothing can be drawn, and noticing when
 /// that changes, is [JournalImageResolver]'s.
 class CoverArtBackground extends StatefulWidget {
-  const CoverArtBackground({
+  const new({
     required this.imageId,
     super.key,
   });
@@ -219,7 +219,7 @@ class _CoverArtBackgroundState extends State<CoverArtBackground> {
 /// artwork — and over its stand-in, so the transition between the two
 /// changes nothing but the picture.
 class _CoverArtScrim extends StatelessWidget {
-  const _CoverArtScrim();
+  const new();
 
   @override
   Widget build(BuildContext context) {

@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// [MenuAnchor]-hosted popover whose contents are driven by
 /// [inboxNotificationsProvider].
 class NotificationBell extends ConsumerStatefulWidget {
-  const NotificationBell({super.key});
+  const new({super.key});
 
   /// Preferred popover width on desktop. Two-line task titles read
   /// comfortably here without cramping the row content.
@@ -187,7 +187,7 @@ class _NotificationBellState extends ConsumerState<NotificationBell> {
 /// wrapped in an `IgnorePointer` by the caller so the whole 36x36 icon stays a
 /// single tap target.
 class _UnseenBadge extends StatelessWidget {
-  const _UnseenBadge({required this.count});
+  const new({required this.count});
 
   final int count;
 
@@ -233,7 +233,7 @@ class _UnseenBadge extends StatelessWidget {
 /// a spinner while the first fetch is in flight. Each row is keyed by entry id
 /// so incremental stream updates preserve widget state across reorders.
 class _InboxPanel extends ConsumerWidget {
-  const _InboxPanel({
+  const new({
     required this.onSelectEntry,
   });
 
@@ -316,7 +316,7 @@ class _InboxPanel extends ConsumerWidget {
 /// Centered placeholder shown inside the popover when the inbox has no rows or
 /// the stream errored. [text] carries the appropriate localized message.
 class _InboxEmptyState extends StatelessWidget {
-  const _InboxEmptyState({required this.text});
+  const new({required this.text});
 
   final String text;
 
@@ -347,7 +347,7 @@ class _InboxEmptyState extends StatelessWidget {
 /// suggestion for the task, otherwise just this row. The inbox stream then
 /// removes the row, so the popover stays open for dismissing several in a row.
 class _InboxRow extends StatelessWidget {
-  const _InboxRow({
+  const new({
     required this.entity,
     required this.onSelectEntry,
     super.key,

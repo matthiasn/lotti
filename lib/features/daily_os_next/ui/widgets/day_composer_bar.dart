@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// left rail — on wide screens, full width on a phone, on the same glass
 /// strip as the other Day footers.
 class DayComposerBar extends StatefulWidget {
-  const DayComposerBar({
+  const new({
     required this.hintText,
     required this.onStartVoice,
     required this.onSubmitText,

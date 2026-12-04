@@ -14,7 +14,7 @@ import 'package:openai_dart/openai_dart.dart';
 ///
 /// Reports whether processing succeeded and whether it changed persisted data.
 class TaskPriorityResult {
-  const TaskPriorityResult({
+  const new({
     required this.success,
     required this.message,
     this.error,
@@ -68,7 +68,7 @@ class TaskPriorityHandler {
   /// - [onTaskUpdated]: Optional callback invoked when the task is updated.
   ///   Use this to sync state across multiple handlers.
   /// - `domainLogger`: Receives the handler's traces and failures.
-  TaskPriorityHandler({
+  new({
     required this.task,
     required this.journalRepository,
     required this._domainLogger,

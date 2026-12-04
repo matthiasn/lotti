@@ -49,7 +49,7 @@ import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
 
 class _FakeContactLauncher implements ContactLauncher {
-  _FakeContactLauncher({required this.launchable});
+  new({required this.launchable});
 
   final Set<ContactAction> launchable;
   final List<(ContactChannel, ContactAction)> launched = [];
@@ -165,36 +165,34 @@ void main() {
     String? band = 'thriving',
     DateTime? createdAt,
     bool attributed = true,
-  }) =>
-      AgentDomainEntity.agentReport(
-            id: 'report-1',
-            agentId: agentId,
-            scope: AgentReportScopes.current,
-            createdAt: createdAt ?? now.subtract(const Duration(hours: 1)),
-            vectorClock: null,
-            content: content,
-            tldr: tldr,
-            provenance: {
-              RelationshipReportProvenanceKeys.healthBand: ?band,
-              RelationshipReportProvenanceKeys.healthRationale:
-                  'Two good calls in a row.',
-              if (attributed)
-                ...ReportInferenceProvenance.executorOnly(
-                  InferenceRunSnapshot(
-                    runKey: 'run-1',
-                    threadId: 'thread-1',
-                    executor: InferenceRouteSnapshot.fromResolvedProfile(
-                      ResolvedProfile(
-                        thinkingModelId: testAiModel().providerModelId,
-                        thinkingProvider: testInferenceProvider(),
-                        thinkingModel: testAiModel(),
-                      ),
-                    ),
-                  ),
-                ).toReportMap(),
-            },
-          )
-          as AgentReportEntity;
+  }) => AgentDomainEntity.agentReport(
+    id: 'report-1',
+    agentId: agentId,
+    scope: AgentReportScopes.current,
+    createdAt: createdAt ?? now.subtract(const Duration(hours: 1)),
+    vectorClock: null,
+    content: content,
+    tldr: tldr,
+    provenance: {
+      RelationshipReportProvenanceKeys.healthBand: ?band,
+      RelationshipReportProvenanceKeys.healthRationale:
+          'Two good calls in a row.',
+      if (attributed)
+        ...ReportInferenceProvenance.executorOnly(
+          InferenceRunSnapshot(
+            runKey: 'run-1',
+            threadId: 'thread-1',
+            executor: InferenceRouteSnapshot.fromResolvedProfile(
+              ResolvedProfile(
+                thinkingModelId: testAiModel().providerModelId,
+                thinkingProvider: testInferenceProvider(),
+                thinkingModel: testAiModel(),
+              ),
+            ),
+          ),
+        ).toReportMap(),
+    },
+  ) as AgentReportEntity;
 
   AgentStateEntity agentState({
     DateTime? lastWakeAt,

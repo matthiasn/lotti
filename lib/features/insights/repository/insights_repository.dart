@@ -6,7 +6,7 @@ import 'package:lotti/features/insights/model/insights_models.dart';
 /// Thin mapping layer over [JournalDb.insightsTimeRows] — all aggregation
 /// happens in the pure bucketing logic so it stays property-testable.
 class InsightsRepository {
-  const InsightsRepository(this._db);
+  const new(this._db);
 
   final JournalDb _db;
 

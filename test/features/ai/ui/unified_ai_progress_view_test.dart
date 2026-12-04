@@ -52,7 +52,7 @@ Override unifiedAiControllerOverride(UnifiedAiState initialState) {
 /// testing code that calls ref.read(provider.future) inside an async method
 /// driven by widget interaction (e.g. _installModel).
 class _ImmediateAiConfigByTypeController extends AiConfigByTypeController {
-  _ImmediateAiConfigByTypeController(this._configs);
+  new(this._configs);
   final List<AiConfig> _configs;
 
   @override
@@ -60,7 +60,7 @@ class _ImmediateAiConfigByTypeController extends AiConfigByTypeController {
 }
 
 class _TestInferenceStatusController extends InferenceStatusController {
-  _TestInferenceStatusController(this.initialStatus);
+  new(this.initialStatus);
 
   final InferenceStatus initialStatus;
 
@@ -85,21 +85,19 @@ void main() {
 
   setUp(() async {
     final testDate = DateTime(2024, 3, 15, 10, 30);
-    testPromptConfig =
-        AiConfig.prompt(
-              id: 'test-prompt-1',
-              name: 'Test Prompt',
-              systemMessage: 'System message',
-              userMessage: 'Test prompt text',
-              defaultModelId: 'model-1',
-              modelIds: ['model-1'],
-              createdAt: testDate,
-              useReasoning: false,
-              requiredInputData: [InputDataType.task],
-              aiResponseType: AiResponseType.taskSummary,
-              description: 'A test prompt for testing purposes',
-            )
-            as AiConfigPrompt;
+    testPromptConfig = AiConfig.prompt(
+      id: 'test-prompt-1',
+      name: 'Test Prompt',
+      systemMessage: 'System message',
+      userMessage: 'Test prompt text',
+      defaultModelId: 'model-1',
+      modelIds: ['model-1'],
+      createdAt: testDate,
+      useReasoning: false,
+      requiredInputData: [InputDataType.task],
+      aiResponseType: AiResponseType.taskSummary,
+      description: 'A test prompt for testing purposes',
+    ) as AiConfigPrompt;
 
     mockRepository = MockUnifiedAiInferenceRepository();
     mockCloudRepository = MockCloudInferenceRepository();
@@ -785,21 +783,19 @@ void main() {
 
   group('UnifiedAiProgressUtils', () {
     testWidgets('progressPage creates valid modal page', (tester) async {
-      final prompt =
-          AiConfig.prompt(
-                id: 'test-prompt',
-                name: 'Test Prompt Title',
-                systemMessage: 'System message',
-                userMessage: 'Test prompt text',
-                defaultModelId: 'model-1',
-                modelIds: ['model-1'],
-                createdAt: DateTime(2024, 3, 15, 10, 30),
-                useReasoning: false,
-                requiredInputData: [InputDataType.task],
-                aiResponseType: AiResponseType.taskSummary,
-                description: 'Test description',
-              )
-              as AiConfigPrompt;
+      final prompt = AiConfig.prompt(
+        id: 'test-prompt',
+        name: 'Test Prompt Title',
+        systemMessage: 'System message',
+        userMessage: 'Test prompt text',
+        defaultModelId: 'model-1',
+        modelIds: ['model-1'],
+        createdAt: DateTime(2024, 3, 15, 10, 30),
+        useReasoning: false,
+        requiredInputData: [InputDataType.task],
+        aiResponseType: AiResponseType.taskSummary,
+        description: 'Test description',
+      ) as AiConfigPrompt;
 
       // Build the widget and inspect the returned page wiring.
       await tester.pumpWidget(
@@ -866,21 +862,19 @@ void main() {
     testWidgets('shows copy button for image prompt generation with result', (
       tester,
     ) async {
-      final imagePromptConfig =
-          AiConfig.prompt(
-                id: promptId,
-                name: 'Image Prompt',
-                systemMessage: 'System message',
-                userMessage: 'Generate image prompt',
-                defaultModelId: 'model-1',
-                modelIds: ['model-1'],
-                createdAt: DateTime(2024, 3, 15, 10, 30),
-                useReasoning: false,
-                requiredInputData: [InputDataType.task],
-                aiResponseType: AiResponseType.imagePromptGeneration,
-                description: 'Generate image prompts',
-              )
-              as AiConfigPrompt;
+      final imagePromptConfig = AiConfig.prompt(
+        id: promptId,
+        name: 'Image Prompt',
+        systemMessage: 'System message',
+        userMessage: 'Generate image prompt',
+        defaultModelId: 'model-1',
+        modelIds: ['model-1'],
+        createdAt: DateTime(2024, 3, 15, 10, 30),
+        useReasoning: false,
+        requiredInputData: [InputDataType.task],
+        aiResponseType: AiResponseType.imagePromptGeneration,
+        description: 'Generate image prompts',
+      ) as AiConfigPrompt;
 
       await tester.pumpWidget(
         buildTestWidget(
@@ -929,21 +923,19 @@ Digital painting of a vibrant sunset over misty mountains, warm orange and purpl
     testWidgets('shows copy button for regular prompt generation with result', (
       tester,
     ) async {
-      final promptGenConfig =
-          AiConfig.prompt(
-                id: promptId,
-                name: 'Coding Prompt',
-                systemMessage: 'System message',
-                userMessage: 'Generate coding prompt',
-                defaultModelId: 'model-1',
-                modelIds: ['model-1'],
-                createdAt: DateTime(2024, 3, 15, 10, 30),
-                useReasoning: false,
-                requiredInputData: [InputDataType.task],
-                aiResponseType: AiResponseType.promptGeneration,
-                description: 'Generate coding prompts',
-              )
-              as AiConfigPrompt;
+      final promptGenConfig = AiConfig.prompt(
+        id: promptId,
+        name: 'Coding Prompt',
+        systemMessage: 'System message',
+        userMessage: 'Generate coding prompt',
+        defaultModelId: 'model-1',
+        modelIds: ['model-1'],
+        createdAt: DateTime(2024, 3, 15, 10, 30),
+        useReasoning: false,
+        requiredInputData: [InputDataType.task],
+        aiResponseType: AiResponseType.promptGeneration,
+        description: 'Generate coding prompts',
+      ) as AiConfigPrompt;
 
       await tester.pumpWidget(
         buildTestWidget(
@@ -993,21 +985,19 @@ Implement OAuth 2.0 authentication flow in Flutter using the oauth2 package.''',
       'tapping the prompt-generation copy button writes to the clipboard '
       'and shows a success toast',
       (tester) async {
-        final promptGenConfig =
-            AiConfig.prompt(
-                  id: promptId,
-                  name: 'Coding Prompt',
-                  systemMessage: 'System message',
-                  userMessage: 'Generate coding prompt',
-                  defaultModelId: 'model-1',
-                  modelIds: ['model-1'],
-                  createdAt: DateTime(2024, 3, 15, 10, 30),
-                  useReasoning: false,
-                  requiredInputData: [InputDataType.task],
-                  aiResponseType: AiResponseType.promptGeneration,
-                  description: 'Generate coding prompts',
-                )
-                as AiConfigPrompt;
+        final promptGenConfig = AiConfig.prompt(
+          id: promptId,
+          name: 'Coding Prompt',
+          systemMessage: 'System message',
+          userMessage: 'Generate coding prompt',
+          defaultModelId: 'model-1',
+          modelIds: ['model-1'],
+          createdAt: DateTime(2024, 3, 15, 10, 30),
+          useReasoning: false,
+          requiredInputData: [InputDataType.task],
+          aiResponseType: AiResponseType.promptGeneration,
+          description: 'Generate coding prompts',
+        ) as AiConfigPrompt;
 
         String? clipboardText;
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

@@ -2,7 +2,7 @@ import 'package:lotti/services/logging_domains.dart';
 
 /// Repeated log entries collapsed to one signature.
 class LogIssueBucket {
-  const LogIssueBucket({
+  const new({
     required this.domain,
     required this.level,
     required this.signature,
@@ -41,7 +41,7 @@ class LogIssueBucket {
 /// behind; a read served by the pool overlaps a transaction without waiting
 /// for it, so for a select they only describe concurrency.
 class ConcurrencyStats {
-  const ConcurrencyStats({
+  const new({
     required this.othersInFlightP50,
     required this.othersInFlightMax,
     required this.openTransactionsP50,
@@ -62,7 +62,7 @@ class ConcurrencyStats {
 
 /// Repeated slow queries collapsed to one normalised statement.
 class SlowQueryBucket {
-  const SlowQueryBucket({
+  const new({
     required this.databaseName,
     required this.statement,
     required this.operation,
@@ -108,7 +108,7 @@ class SlowQueryBucket {
 
 /// Per-domain line counts by level.
 class DomainCounts {
-  const DomainCounts({
+  const new({
     required this.domain,
     required this.errors,
     required this.warnings,
@@ -125,7 +125,7 @@ class DomainCounts {
 
 /// A minute in which the error rate spiked well above the window's average.
 class ErrorBurst {
-  const ErrorBurst({required this.minute, required this.count});
+  const new({required this.minute, required this.count});
 
   final DateTime minute;
   final int count;
@@ -136,7 +136,7 @@ class ErrorBurst {
 /// This is what the report renders and what the model receives. Nothing in
 /// it is a raw log line; every message went through the redactor first.
 class LogDigest {
-  const LogDigest({
+  const new({
     required this.domainCounts,
     required this.issues,
     required this.slowQueries,

@@ -6,7 +6,7 @@ import 'package:lotti/features/agents/projection/input_events.dart';
 /// including detail that has been folded out of the compacted summary.
 class MemoryLogHit {
   /// Wraps a hit.
-  const MemoryLogHit({
+  const new({
     required this.contentEntryId,
     required this.at,
     required this.type,
@@ -44,14 +44,14 @@ class MemoryLogHit {
 /// reconstruction (ADR 0020 v2 prompt records).
 class AssembledLog {
   /// Wraps an assembly result.
-  const AssembledLog({
+  const new({
     required this.text,
     required this.activeSummaryId,
     required this.lastEventPosition,
   });
 
   /// An empty assembly (agent has no captured input yet).
-  const AssembledLog.empty()
+  const new empty()
     : text = '',
       activeSummaryId = null,
       lastEventPosition = null;

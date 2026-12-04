@@ -11,7 +11,7 @@ enum _GeneratedWhitespaceTokenShape {
 }
 
 class _GeneratedWhitespaceToken {
-  const _GeneratedWhitespaceToken({
+  const new({
     required this.seed,
     required this.shape,
   });
@@ -34,7 +34,7 @@ class _GeneratedWhitespaceToken {
 }
 
 class _GeneratedWhitespaceScenario {
-  const _GeneratedWhitespaceScenario({
+  const new({
     required this.tokens,
     required this.leading,
     required this.separator,

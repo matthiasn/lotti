@@ -1625,7 +1625,7 @@ ProjectEntry _makeTestProject(
 // ---------------------------------------------------------------------------
 
 class _StubSavedTaskFiltersController extends SavedTaskFiltersController {
-  _StubSavedTaskFiltersController(this._seed);
+  new(this._seed);
   final List<SavedTaskFilter> _seed;
 
   @override
@@ -1634,7 +1634,7 @@ class _StubSavedTaskFiltersController extends SavedTaskFiltersController {
 
 /// Stubs that either succeed or throw on [create] / [updateFilter].
 class _ThrowingSavedTaskFiltersController extends SavedTaskFiltersController {
-  _ThrowingSavedTaskFiltersController({
+  new({
     required this.throwOnCreate,
     this.seed = const [],
   });
@@ -1669,7 +1669,7 @@ class _ThrowingSavedTaskFiltersController extends SavedTaskFiltersController {
 /// Recorder controller — captures `create` and `updateFilter` calls so we can
 /// assert which save-flow branch ran.
 class _RecordingSavedFiltersController extends SavedTaskFiltersController {
-  _RecordingSavedFiltersController(this._seed);
+  new(this._seed);
 
   final List<SavedTaskFilter> _seed;
   final List<({String name, TasksFilter filter})> creates = [];

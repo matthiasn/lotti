@@ -58,7 +58,7 @@ typedef PersonCaptureSortResult = ({
 /// names what was wrong with its shape, never its content, so it is safe to
 /// log and to tell the model.
 class PersonCaptureSortToolException implements Exception {
-  const PersonCaptureSortToolException(this.reason);
+  const new(this.reason);
 
   final String reason;
 

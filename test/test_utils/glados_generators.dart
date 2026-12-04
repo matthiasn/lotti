@@ -19,7 +19,7 @@ String fourDigits(int value) => value.toString().padLeft(4, '0');
 /// `text` returns the canonical `YYYY-MM-DD` rendering; `dateTime` returns
 /// the equivalent local-time DateTime at midnight.
 class IsoDateComponents {
-  const IsoDateComponents({
+  const new({
     required this.year,
     required this.month,
     required this._daySeed,

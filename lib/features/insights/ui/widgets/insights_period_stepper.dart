@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// outlined MTD/YTD pills jump to the current month/year-to-date; Compare
 /// toggles the previous-period overlay.
 class InsightsPeriodStepper extends StatelessWidget {
-  const InsightsPeriodStepper({
+  const new({
     required this.selection,
     required this.onSelectUnit,
     required this.onStep,
@@ -217,7 +217,7 @@ String _spanLabel(String locale, DateTime start, DateTime lastDay) {
 /// clickable period label, next chevron — separated by hairline dividers, the
 /// whole group framed so it reads as one interactive control at rest.
 class _NavCluster extends StatelessWidget {
-  const _NavCluster({
+  const new({
     required this.unit,
     required this.label,
     required this.onSelectUnit,
@@ -298,7 +298,7 @@ class _NavCluster extends StatelessWidget {
 }
 
 class _ClusterDivider extends StatelessWidget {
-  const _ClusterDivider({required this.tokens});
+  const new({required this.tokens});
 
   final DsTokens tokens;
 
@@ -313,7 +313,7 @@ class _ClusterDivider extends StatelessWidget {
 }
 
 class _UnitDropdown extends StatelessWidget {
-  const _UnitDropdown({required this.unit, required this.onSelectUnit});
+  const new({required this.unit, required this.onSelectUnit});
 
   final InsightsPeriodUnit unit;
   final ValueChanged<InsightsPeriodUnit> onSelectUnit;
@@ -370,7 +370,7 @@ class _UnitDropdown extends StatelessWidget {
 }
 
 class _PeriodLabel extends StatelessWidget {
-  const _PeriodLabel({required this.label, required this.onTap});
+  const new({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback? onTap;
@@ -447,7 +447,7 @@ class _PeriodLabel extends StatelessWidget {
 }
 
 class _ClusterButton extends StatelessWidget {
-  const _ClusterButton({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onPressed,

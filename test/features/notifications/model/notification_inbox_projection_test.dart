@@ -5,7 +5,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/notifications/model/notification_inbox_projection.dart';
 
 class _GeneratedInboxSpec {
-  const _GeneratedInboxSpec({
+  const new({
     required this.taskSlot,
     required this.createdSlot,
     required this.updatedSlot,
@@ -30,7 +30,7 @@ class _GeneratedInboxSpec {
 }
 
 class _GeneratedInboxScenario {
-  const _GeneratedInboxScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_GeneratedInboxSpec> specs;
 
@@ -39,7 +39,7 @@ class _GeneratedInboxScenario {
 }
 
 class _GeneratedBadgeSpec {
-  const _GeneratedBadgeSpec({
+  const new({
     required this.kindSlot,
     required this.taskSlot,
     required this.seenSlot,
@@ -66,7 +66,7 @@ class _GeneratedBadgeSpec {
 }
 
 class _GeneratedBadgeScenario {
-  const _GeneratedBadgeScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_GeneratedBadgeSpec> specs;
 
@@ -298,74 +298,70 @@ void main() {
 DayPlanOutcomeNotification _dayPlanOutcomeRow({required String id}) {
   final base = DateTime.utc(2026, 5, 17, 8);
   return NotificationEntity.dayPlanOutcome(
-        meta: NotificationMeta(
-          id: id,
-          createdAt: base,
-          updatedAt: base,
-          scheduledFor: base.add(const Duration(minutes: 5)),
-          vectorClock: const VectorClock({'host': 1}),
-          originatingHostId: 'host',
-        ),
-        dayId: 'dayplan-2026-05-17',
-        succeeded: true,
-        title: 'Your day plan is ready',
-        body: 'The draft is waiting for your review.',
-      )
-      as DayPlanOutcomeNotification;
+    meta: NotificationMeta(
+      id: id,
+      createdAt: base,
+      updatedAt: base,
+      scheduledFor: base.add(const Duration(minutes: 5)),
+      vectorClock: const VectorClock({'host': 1}),
+      originatingHostId: 'host',
+    ),
+    dayId: 'dayplan-2026-05-17',
+    succeeded: true,
+    title: 'Your day plan is ready',
+    body: 'The draft is waiting for your review.',
+  ) as DayPlanOutcomeNotification;
 }
 
 SyncConflictNotification _syncConflictRow({required String id}) {
   final base = DateTime.utc(2026, 5, 17, 8);
   return NotificationEntity.syncConflict(
-        meta: NotificationMeta(
-          id: id,
-          createdAt: base,
-          updatedAt: base,
-          scheduledFor: base.add(const Duration(minutes: 5)),
-          vectorClock: const VectorClock({'host': 1}),
-          originatingHostId: 'host',
-        ),
-        conflictCount: 1,
-        title: 'Sync needs your review',
-        body: '1 entry was edited on two devices',
-      )
-      as SyncConflictNotification;
+    meta: NotificationMeta(
+      id: id,
+      createdAt: base,
+      updatedAt: base,
+      scheduledFor: base.add(const Duration(minutes: 5)),
+      vectorClock: const VectorClock({'host': 1}),
+      originatingHostId: 'host',
+    ),
+    conflictCount: 1,
+    title: 'Sync needs your review',
+    body: '1 entry was edited on two devices',
+  ) as SyncConflictNotification;
 }
 
 GoalOffTrackNotification _goalOffTrackRow({required String id}) {
   final base = DateTime.utc(2026, 5, 17, 8);
   return NotificationEntity.goalOffTrack(
-        meta: NotificationMeta(
-          id: id,
-          createdAt: base,
-          updatedAt: base,
-          scheduledFor: base.add(const Duration(hours: 3)),
-          vectorClock: const VectorClock({'host': 1}),
-          originatingHostId: 'host',
-        ),
-        linkedGoalAgentId: 'goal-agent-1',
-        title: 'Daily steps is off track',
-        body: 'A good moment to get back on it.',
-      )
-      as GoalOffTrackNotification;
+    meta: NotificationMeta(
+      id: id,
+      createdAt: base,
+      updatedAt: base,
+      scheduledFor: base.add(const Duration(hours: 3)),
+      vectorClock: const VectorClock({'host': 1}),
+      originatingHostId: 'host',
+    ),
+    linkedGoalAgentId: 'goal-agent-1',
+    title: 'Daily steps is off track',
+    body: 'A good moment to get back on it.',
+  ) as GoalOffTrackNotification;
 }
 
 RelationshipCheckInNotification _checkInRow({required String id}) {
   final base = DateTime.utc(2026, 5, 17, 8);
   return NotificationEntity.relationshipCheckIn(
-        meta: NotificationMeta(
-          id: id,
-          createdAt: base,
-          updatedAt: base,
-          scheduledFor: base.add(const Duration(days: 30)),
-          vectorClock: const VectorClock({'host': 1}),
-          originatingHostId: 'host',
-        ),
-        linkedRelationshipId: 'rel-1',
-        title: 'Check in',
-        body: 'Anna',
-      )
-      as RelationshipCheckInNotification;
+    meta: NotificationMeta(
+      id: id,
+      createdAt: base,
+      updatedAt: base,
+      scheduledFor: base.add(const Duration(days: 30)),
+      vectorClock: const VectorClock({'host': 1}),
+      originatingHostId: 'host',
+    ),
+    linkedRelationshipId: 'rel-1',
+    title: 'Check in',
+    body: 'Anna',
+  ) as RelationshipCheckInNotification;
 }
 
 TaskSuggestionNotification _suggestionFromSpec(
@@ -415,21 +411,20 @@ TaskSuggestionNotification _suggestion({
 }) {
   final base = DateTime.utc(2026, 5, 17, 10);
   return NotificationEntity.taskSuggestion(
-        meta: NotificationMeta(
-          id: id,
-          createdAt: base.add(Duration(minutes: createdSlot)),
-          updatedAt: base.add(Duration(minutes: updatedSlot)),
-          scheduledFor: base.add(Duration(minutes: scheduledSlot)),
-          seenAt: seenAt,
-          vectorClock: const VectorClock({'host': 1}),
-          originatingHostId: 'host',
-        ),
-        linkedTaskId: taskId,
-        suggestionCount: 1,
-        title: 'Suggestion',
-        body: taskId,
-      )
-      as TaskSuggestionNotification;
+    meta: NotificationMeta(
+      id: id,
+      createdAt: base.add(Duration(minutes: createdSlot)),
+      updatedAt: base.add(Duration(minutes: updatedSlot)),
+      scheduledFor: base.add(Duration(minutes: scheduledSlot)),
+      seenAt: seenAt,
+      vectorClock: const VectorClock({'host': 1}),
+      originatingHostId: 'host',
+    ),
+    linkedTaskId: taskId,
+    suggestionCount: 1,
+    title: 'Suggestion',
+    body: taskId,
+  ) as TaskSuggestionNotification;
 }
 
 TaskOverdueNotification _overdue({
@@ -440,20 +435,19 @@ TaskOverdueNotification _overdue({
 }) {
   final base = DateTime.utc(2026, 5, 17, 11);
   return NotificationEntity.taskOverdue(
-        meta: NotificationMeta(
-          id: id,
-          createdAt: base,
-          updatedAt: base.add(Duration(minutes: updatedSlot)),
-          scheduledFor: base,
-          seenAt: seenAt,
-          vectorClock: const VectorClock({'host': 1}),
-          originatingHostId: 'host',
-        ),
-        linkedTaskId: taskId,
-        title: 'Overdue',
-        body: taskId,
-      )
-      as TaskOverdueNotification;
+    meta: NotificationMeta(
+      id: id,
+      createdAt: base,
+      updatedAt: base.add(Duration(minutes: updatedSlot)),
+      scheduledFor: base,
+      seenAt: seenAt,
+      vectorClock: const VectorClock({'host': 1}),
+      originatingHostId: 'host',
+    ),
+    linkedTaskId: taskId,
+    title: 'Overdue',
+    body: taskId,
+  ) as TaskOverdueNotification;
 }
 
 /// Independent re-derivation of the impl's tie-break ordering.

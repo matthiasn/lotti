@@ -524,7 +524,7 @@ ChatCompletionMessageToolCall toolCall({
 }
 
 class ToolValidationScenario {
-  const ToolValidationScenario({
+  const new({
     required this.name,
     required this.args,
     required this.expectedResponse,

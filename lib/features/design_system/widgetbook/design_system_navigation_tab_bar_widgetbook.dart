@@ -19,7 +19,7 @@ WidgetbookComponent buildDesignSystemNavigationTabBarWidgetbookComponent() {
 }
 
 class _NavigationTabBarOverviewPage extends StatelessWidget {
-  const _NavigationTabBarOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +50,7 @@ class _NavigationTabBarOverviewPage extends StatelessWidget {
 }
 
 class _TabBarShowcase extends StatelessWidget {
-  const _TabBarShowcase();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +74,7 @@ class _TabBarShowcase extends StatelessWidget {
 }
 
 class _BottomNavigationShellShowcase extends StatelessWidget {
-  const _BottomNavigationShellShowcase();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +107,7 @@ class _BottomNavigationShellShowcase extends StatelessWidget {
 }
 
 class _NavigationTabBar extends StatelessWidget {
-  const _NavigationTabBar({
+  const new({
     required this.items,
     this.minimized = false,
   });
@@ -145,7 +145,7 @@ class _NavigationTabBar extends StatelessWidget {
 }
 
 class _NavigationTabItem extends StatelessWidget {
-  const _NavigationTabItem({
+  const new({
     required this.label,
     required this.icon,
     required this.active,
@@ -208,7 +208,7 @@ class _NavigationTabItem extends StatelessWidget {
 }
 
 class _SubComponentsShowcase extends StatelessWidget {
-  const _SubComponentsShowcase();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +258,7 @@ class _SubComponentsShowcase extends StatelessWidget {
 }
 
 class _AccessoryField extends StatelessWidget {
-  const _AccessoryField({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -305,7 +305,7 @@ class _AccessoryField extends StatelessWidget {
 }
 
 class _PreviewSurface extends StatelessWidget {
-  const _PreviewSurface({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -325,7 +325,7 @@ class _PreviewSurface extends StatelessWidget {
 }
 
 class _AccessoryCircleButton extends StatelessWidget {
-  const _AccessoryCircleButton();
+  const new();
 
   @override
   Widget build(BuildContext context) {

@@ -17,9 +17,9 @@ enum _ConfirmOp {
 }
 
 class _ConfirmStep {
-  const _ConfirmStep(this.op, this.arg);
+  const new(this.op, this.arg);
 
-  factory _ConfirmStep.decode(int code) => _ConfirmStep(
+  factory decode(int code) => _ConfirmStep(
     _ConfirmOp.values[code % _ConfirmOp.values.length],
     code ~/ _ConfirmOp.values.length,
   );
@@ -45,7 +45,7 @@ extension _AnyConfirmTrace on glados.Any {
 
 /// One stored single-item change set, and every process that confirms it.
 class _ConfirmBench {
-  _ConfirmBench() {
+  new() {
     when(() => repository.getEntity(any())).thenAnswer((_) async => stored);
     when(() => syncService.repository).thenReturn(repository);
     when(() => syncService.upsertEntity(any())).thenAnswer((invocation) async {
@@ -214,7 +214,7 @@ enum _UndoOp {
 }
 
 class _UndoBench {
-  _UndoBench() {
+  new() {
     when(() => repository.getEntity(any())).thenAnswer((_) async => stored);
     when(() => syncService.repository).thenReturn(repository);
     when(() => syncService.upsertEntity(any())).thenAnswer((invocation) async {
@@ -364,21 +364,22 @@ class _UndoBench {
 }
 
 extension _AnyUndoTrace on glados.Any {
-  glados.Generator<List<(_UndoOp, int)>> get undoTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        16,
-        glados.IntAnys(this).intInRange(0, _UndoOp.values.length * 2),
-      )
-      .map(
-        (codes) => [
-          for (final code in codes)
-            (
-              _UndoOp.values[code % _UndoOp.values.length],
-              code ~/ _UndoOp.values.length,
-            ),
-        ],
-      );
+  glados.Generator<List<(_UndoOp, int)>> get undoTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            16,
+            glados.IntAnys(this).intInRange(0, _UndoOp.values.length * 2),
+          )
+          .map(
+            (codes) => [
+              for (final code in codes)
+                (
+                  _UndoOp.values[code % _UndoOp.values.length],
+                  code ~/ _UndoOp.values.length,
+                ),
+            ],
+          );
 }
 
 void _registerModelConformance() {

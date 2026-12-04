@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// task title in `subtitle2` so it stays on screen — matching the title
 /// typography used by the task list cards.
 class TaskExpandableAppBar extends ConsumerWidget {
-  const TaskExpandableAppBar({
+  const new({
     required this.task,
     required this.coverArtId,
     super.key,
@@ -157,7 +157,7 @@ class TaskExpandableAppBar extends ConsumerWidget {
 /// bar so the back arrow and the list-pane toggle are visually identical
 /// whether the task has cover art or not.
 class _GlassTaskBackLeading extends StatelessWidget {
-  const _GlassTaskBackLeading({required this.isDesktop});
+  const new({required this.isDesktop});
 
   final bool isDesktop;
 
@@ -174,7 +174,7 @@ class _GlassTaskBackLeading extends StatelessWidget {
 }
 
 class _ExpandableCompactTitle extends StatelessWidget {
-  const _ExpandableCompactTitle({required this.task, super.key});
+  const new({required this.task, super.key});
 
   final Task task;
 

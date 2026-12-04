@@ -26,7 +26,7 @@ const Duration entityPickerSearchDebounce = Duration(milliseconds: 220);
 /// [leading] visual (icon chip, colour dot, …), the [title], an optional
 /// [subtitle], and any decorative [badges] (already semantically labelled).
 class PickerItem {
-  const PickerItem({
+  const new({
     required this.id,
     required this.leading,
     required this.title,
@@ -71,7 +71,7 @@ class PickerItem {
 /// footer themselves via [buildPickerApplyFooter] as the modal's sticky action
 /// bar (single-select rows apply and pop on tap).
 class EntityPickerSheet extends ConsumerStatefulWidget {
-  const EntityPickerSheet({
+  const new({
     required this.mode,
     required this.entriesBuilder,
     required this.searchHintText,
@@ -527,7 +527,7 @@ Widget buildPickerApplyFooter({
 /// A single tappable row. Multi-select rows show the shared checkbox
 /// affordance; single-select rows show the shared selected marker.
 class _PickerItemRow extends StatelessWidget {
-  const _PickerItemRow({
+  const new({
     required this.item,
     required this.multi,
     required this.selected,
@@ -575,7 +575,7 @@ class _PickerItemRow extends StatelessWidget {
 /// Visually distinct from an item row: a plain add glyph, no selection
 /// affordance.
 class _PickerCreateRow extends StatelessWidget {
-  const _PickerCreateRow({
+  const new({
     required this.query,
     required this.onTap,
     this.rowKey,

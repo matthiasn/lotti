@@ -8,7 +8,7 @@ import 'package:lotti/features/agents/query/query_text_inference.dart';
 /// summary layers. Original-entry inspection is a separate, home-task-only
 /// route. Summary answers never create exact-evidence cards or shared memories.
 class QuerySummaryAnswerBuilder {
-  const QuerySummaryAnswerBuilder({
+  const new({
     required this.reader,
     required this.access,
     required this.inference,

@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// the [TapTargets.minimum] pointer target of an icon-only control, and
 /// [decrementTooltip]/[incrementTooltip] double as the semantic labels.
 class DesignSystemStepper extends StatelessWidget {
-  const DesignSystemStepper({
+  const new({
     required this.label,
     required this.decrementTooltip,
     required this.incrementTooltip,
@@ -86,7 +86,7 @@ class DesignSystemStepper extends StatelessWidget {
 /// One side of the stepper: an accent-colored icon-only button with the
 /// standard minimum pointer target. Disabled sides drop to low emphasis.
 class _StepperGlyph extends StatelessWidget {
-  const _StepperGlyph({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onPressed,

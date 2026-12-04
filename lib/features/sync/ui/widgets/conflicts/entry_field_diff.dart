@@ -73,7 +73,7 @@ enum ConflictShape {
 /// A single field that differs between the two versions.
 @immutable
 class FieldDiff {
-  const FieldDiff({
+  const new({
     required this.field,
     required this.kind,
     this.localValue,
@@ -116,7 +116,7 @@ class FieldDiff {
 /// The full result of comparing two conflicting versions of an entry.
 @immutable
 class EntryDiff {
-  const EntryDiff({
+  const new({
     required this.shape,
     required this.fields,
     required this.identicalFieldCount,
@@ -249,7 +249,7 @@ bool _wordDiffEquals(TitleDiff? a, TitleDiff? b) {
 // --- Field registry --------------------------------------------------------
 
 class _FieldSpec {
-  const _FieldSpec(this.field, this.extract, {this.isText = false});
+  const new(this.field, this.extract, {this.isText = false});
 
   final EntryField field;
   final String? Function(JournalEntity) extract;

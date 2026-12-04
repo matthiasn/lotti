@@ -35,7 +35,7 @@ enum _GeneratedReportContentShape {
 }
 
 class _GeneratedReportContentScenario {
-  const _GeneratedReportContentScenario({
+  const new({
     required this.shape,
     required this.seed,
   });
@@ -2279,9 +2279,9 @@ void main() {
       final companion = AgentDbConversions.toEntityCompanion(entity);
       expect(companion.type, const Value(AgentEntityTypes.goalProgress));
       expect(companion.subtype, const Value<String?>('recovering'));
-      final decoded =
-          AgentDbConversions.fromSerialized(companion.serialized.value)
-              as GoalProgressEntity;
+      final decoded = AgentDbConversions.fromSerialized(
+        companion.serialized.value,
+      ) as GoalProgressEntity;
       expect(decoded, entity);
       expect(decoded.criterionResults.single.sampleCount, 7);
     });
@@ -2315,9 +2315,9 @@ void main() {
       expect(companion.type, const Value(AgentEntityTypes.goalNudge));
       expect(companion.subtype, const Value<String?>('active'));
       expect(companion.threadId, const Value<String?>('thread-1'));
-      final decoded =
-          AgentDbConversions.fromSerialized(companion.serialized.value)
-              as GoalNudgeEntity;
+      final decoded = AgentDbConversions.fromSerialized(
+        companion.serialized.value,
+      ) as GoalNudgeEntity;
       expect(decoded, entity);
       // The wear-out trajectory: both rating events, in order.
       expect(decoded.ratings.map((r) => r.rating), [5, 2]);
@@ -2357,9 +2357,9 @@ void main() {
       expect(companion.type, const Value(AgentEntityTypes.relationshipNudge));
       expect(companion.subtype, const Value<String?>('active'));
       expect(companion.threadId, const Value<String?>('thread-r1'));
-      final decoded =
-          AgentDbConversions.fromSerialized(companion.serialized.value)
-              as RelationshipNudgeEntity;
+      final decoded = AgentDbConversions.fromSerialized(
+        companion.serialized.value,
+      ) as RelationshipNudgeEntity;
       expect(decoded, entity);
       expect(decoded.ratings.map((r) => r.rating), [5, 2]);
       expect(decoded.totalVisibleMs.value, 42000);
@@ -2389,9 +2389,9 @@ void main() {
       final companion = AgentDbConversions.toEntityCompanion(entity);
       expect(companion.type, const Value(AgentEntityTypes.relationshipHealth));
       expect(companion.subtype, const Value<String?>('due'));
-      final decoded =
-          AgentDbConversions.fromSerialized(companion.serialized.value)
-              as RelationshipHealthEntity;
+      final decoded = AgentDbConversions.fromSerialized(
+        companion.serialized.value,
+      ) as RelationshipHealthEntity;
       expect(decoded, entity);
       expect(decoded.cadenceDays, 14);
     });

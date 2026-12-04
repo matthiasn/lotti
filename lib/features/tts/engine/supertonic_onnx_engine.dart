@@ -15,8 +15,9 @@ const String _voiceAssetDir = 'assets/tts/voice_styles';
 const int _denoisingSteps = 8;
 
 /// Loads a Supertonic session from a model directory.
-typedef SupertonicSessionLoader =
-    Future<SupertonicTtsSession> Function(String modelDir);
+typedef SupertonicSessionLoader = Future<SupertonicTtsSession> Function(
+  String modelDir,
+);
 
 /// Loads a batched [VoiceStyle] from one or more voice-style JSON paths.
 typedef VoiceStyleLoader = Future<VoiceStyle> Function(List<String> paths);
@@ -37,7 +38,7 @@ typedef TempDirProvider = Future<Directory> Function();
 /// the caching, output, and disposal logic can be unit-tested with mocks
 /// without the native runtime.
 class SupertonicOnnxEngine implements TtsEngine {
-  SupertonicOnnxEngine({
+  new({
     SupertonicSessionLoader? sessionLoader,
     VoiceStyleLoader? voiceLoader,
     TempDirProvider? tempDirProvider,

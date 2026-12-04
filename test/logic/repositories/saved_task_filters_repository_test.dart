@@ -42,7 +42,7 @@ SavedTaskFilter _filter({
 /// needs), and the repository over it. A fresh [SavedTaskFiltersRepository]
 /// on the same [settings] models a restart.
 class _Device {
-  _Device(this.name, this._bench) {
+  new(this.name, this._bench) {
     when(() => settingsDb.itemByKey(any())).thenAnswer(
       (invocation) async => settings[invocation.positionalArguments[0]],
     );
@@ -121,7 +121,7 @@ class _Device {
 }
 
 class _Bench {
-  _Bench(this.outbox, this.notifications) {
+  new(this.outbox, this.notifications) {
     when(() => outbox.enqueueMessageOrThrow(any())).thenAnswer((
       invocation,
     ) async {

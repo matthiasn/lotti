@@ -15,7 +15,7 @@ import '../../../test_data/test_data.dart';
 /// version row is stored — the window between storing a version and
 /// pointing its document at it, where another write can land.
 class _RacingPersistenceLogic extends PersistenceLogic {
-  _RacingPersistenceLogic() : super(services: buildPersistenceServices());
+  new() : super(services: buildPersistenceServices());
 
   Future<void> Function()? afterVersionCreated;
 

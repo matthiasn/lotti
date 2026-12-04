@@ -22,7 +22,7 @@ import 'goal_compaction_fixtures.dart';
 
 /// What the deterministic tier says about a fixture at the reference date.
 class GoalCompactionDerivation {
-  const GoalCompactionDerivation({
+  const new({
     required this.version,
     required this.facts,
     required this.priorRegisters,
@@ -60,44 +60,41 @@ GoalCompactionDerivation deriveGoalCompactionFacts(
   );
 
   final specVersionId = '${fixture.agentId}:spec-v1';
-  final version =
-      AgentDomainEntity.goalSpecVersion(
-            id: specVersionId,
-            agentId: fixture.agentId,
-            version: 1,
-            status: GoalSpecVersionStatus.active,
-            authoredBy: 'user',
-            title: fixture.title,
-            statement: fixture.statement,
-            criteria: fixture.criteria,
-            createdAt: fixture.startDate,
-            vectorClock: null,
-            startDate: fixture.startDate,
-            targetDate: fixture.targetDate,
-          )
-          as GoalSpecVersionEntity;
+  final version = AgentDomainEntity.goalSpecVersion(
+    id: specVersionId,
+    agentId: fixture.agentId,
+    version: 1,
+    status: GoalSpecVersionStatus.active,
+    authoredBy: 'user',
+    title: fixture.title,
+    statement: fixture.statement,
+    criteria: fixture.criteria,
+    createdAt: fixture.startDate,
+    vectorClock: null,
+    startDate: fixture.startDate,
+    targetDate: fixture.targetDate,
+  ) as GoalSpecVersionEntity;
 
   final priorRegisters = <GoalProgressEntity>[
     for (final (index, attainment) in fixture.priorAttainments.indexed)
       AgentDomainEntity.goalProgress(
-            id: goalProgressId(
-              fixture.agentId,
-              goalCompactionDayKey(now.subtract(Duration(days: index + 1))),
-            ),
-            agentId: fixture.agentId,
-            periodKey: goalCompactionDayKey(
-              now.subtract(Duration(days: index + 1)),
-            ),
-            trackStatus: fixture.priorStatus,
-            attainment: attainment,
-            dataCoverage: 1,
-            satisfied: attainment >= 1,
-            specVersionId: specVersionId,
-            createdAt: now.subtract(Duration(days: index + 1)),
-            updatedAt: now.subtract(Duration(days: index + 1)),
-            vectorClock: null,
-          )
-          as GoalProgressEntity,
+        id: goalProgressId(
+          fixture.agentId,
+          goalCompactionDayKey(now.subtract(Duration(days: index + 1))),
+        ),
+        agentId: fixture.agentId,
+        periodKey: goalCompactionDayKey(
+          now.subtract(Duration(days: index + 1)),
+        ),
+        trackStatus: fixture.priorStatus,
+        attainment: attainment,
+        dataCoverage: 1,
+        satisfied: attainment >= 1,
+        specVersionId: specVersionId,
+        createdAt: now.subtract(Duration(days: index + 1)),
+        updatedAt: now.subtract(Duration(days: index + 1)),
+        vectorClock: null,
+      ) as GoalProgressEntity,
   ];
 
   return GoalCompactionDerivation(

@@ -60,7 +60,7 @@ abstract final class TaskDocumentPageKeys {
 /// returns it to the task. Without it, the back arrow pops the page or beams
 /// back, as for any page.
 class TaskDocumentPage extends ConsumerStatefulWidget {
-  const TaskDocumentPage({
+  const new({
     required this.taskId,
     required this.documentId,
     this.onClose,
@@ -291,7 +291,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
 /// width and text size: they fold to icons where the bar is narrow, and are
 /// scaled to fit where even that is too wide.
 class _Toolbar extends StatelessWidget {
-  const _Toolbar({
+  const new({
     required this.onBack,
     required this.measure,
     required this.actions,
@@ -371,7 +371,7 @@ class _Toolbar extends StatelessWidget {
 /// drop their labels to icons, Delete set a little apart, so the bar stays
 /// one row beside the back arrow.
 class _DocumentActions extends StatelessWidget {
-  const _DocumentActions({
+  const new({
     required this.compact,
     required this.onEdit,
     required this.onCopy,
@@ -455,7 +455,7 @@ class _DocumentActions extends StatelessWidget {
 }
 
 class _DocumentBody extends StatelessWidget {
-  const _DocumentBody({
+  const new({
     required this.document,
     required this.version,
     required this.review,
@@ -567,7 +567,7 @@ class _DocumentBody extends StatelessWidget {
 /// beside the words; narrower, the card is two rows — the summary, then
 /// the counts with the button on their trailing edge.
 class _AgentVersionNotice extends ConsumerWidget {
-  const _AgentVersionNotice({
+  const new({
     required this.version,
     required this.review,
     required this.onReview,

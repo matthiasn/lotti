@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'evolution_chat_message.dart';
@@ -9,6 +9,7 @@ part of 'evolution_chat_message.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $EvolutionChatMessageCopyWith<EvolutionChatMessage> get copyWith => _$EvolutionC
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionChatMessage&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
+  final _this = this as EvolutionChatMessage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionChatMessage&&(identical(other.timestamp, _this.timestamp) || other.timestamp == _this.timestamp));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,timestamp);
+int get hashCode {
+  final _this = this as EvolutionChatMessage;
+  return Object.hash(runtimeType,_this.timestamp);
+}
 
 @override
 String toString() {
-  return 'EvolutionChatMessage(timestamp: $timestamp)';
+  final _this = this as EvolutionChatMessage;
+  return 'EvolutionChatMessage(timestamp: ${_this.timestamp})';
 }
 
 
@@ -234,16 +240,18 @@ $EvolutionUserMessageCopyWith<EvolutionUserMessage> get copyWith => _$EvolutionU
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionUserMessage&&(identical(other.text, text) || other.text == text)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionUserMessage&&(identical(other.text, text) || other.text == text)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,text,timestamp);
+int get hashCode {
+    return Object.hash(runtimeType,text,timestamp);
+}
 
 @override
 String toString() {
-  return 'EvolutionChatMessage.user(text: $text, timestamp: $timestamp)';
+    return 'EvolutionChatMessage.user(text: $text, timestamp: $timestamp)';
 }
 
 
@@ -302,16 +310,18 @@ $EvolutionAssistantMessageCopyWith<EvolutionAssistantMessage> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionAssistantMessage&&(identical(other.text, text) || other.text == text)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionAssistantMessage&&(identical(other.text, text) || other.text == text)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,text,timestamp);
+int get hashCode {
+    return Object.hash(runtimeType,text,timestamp);
+}
 
 @override
 String toString() {
-  return 'EvolutionChatMessage.assistant(text: $text, timestamp: $timestamp)';
+    return 'EvolutionChatMessage.assistant(text: $text, timestamp: $timestamp)';
 }
 
 
@@ -370,16 +380,18 @@ $EvolutionSystemMessageCopyWith<EvolutionSystemMessage> get copyWith => _$Evolut
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionSystemMessage&&(identical(other.text, text) || other.text == text)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionSystemMessage&&(identical(other.text, text) || other.text == text)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,text,timestamp);
+int get hashCode {
+    return Object.hash(runtimeType,text,timestamp);
+}
 
 @override
 String toString() {
-  return 'EvolutionChatMessage.system(text: $text, timestamp: $timestamp)';
+    return 'EvolutionChatMessage.system(text: $text, timestamp: $timestamp)';
 }
 
 
@@ -438,16 +450,18 @@ $EvolutionSurfaceMessageCopyWith<EvolutionSurfaceMessage> get copyWith => _$Evol
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionSurfaceMessage&&(identical(other.surfaceId, surfaceId) || other.surfaceId == surfaceId)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionSurfaceMessage&&(identical(other.surfaceId, surfaceId) || other.surfaceId == surfaceId)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,surfaceId,timestamp);
+int get hashCode {
+    return Object.hash(runtimeType,surfaceId,timestamp);
+}
 
 @override
 String toString() {
-  return 'EvolutionChatMessage.surface(surfaceId: $surfaceId, timestamp: $timestamp)';
+    return 'EvolutionChatMessage.surface(surfaceId: $surfaceId, timestamp: $timestamp)';
 }
 
 

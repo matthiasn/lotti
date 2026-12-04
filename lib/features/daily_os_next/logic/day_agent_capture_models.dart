@@ -4,7 +4,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 /// Identifier for a single capture submission (one spoken check-in).
 @immutable
 class CaptureId {
-  const CaptureId(this.value);
+  const new(this.value);
   final String value;
 
   @override
@@ -31,7 +31,7 @@ class CaptureId {
 /// not depend on the categories feature directly.
 @immutable
 class DayAgentCategory {
-  const DayAgentCategory({
+  const new({
     required this.id,
     required this.name,
     required this.colorHex,
@@ -66,7 +66,7 @@ class DayAgentCategory {
 /// structured `state_update` payload).
 @immutable
 class ParsedItem {
-  const ParsedItem({
+  const new({
     required this.id,
     required this.kind,
     required this.title,
@@ -138,7 +138,7 @@ enum TriageAction {
 /// A task the agent surfaced as needing a decision today.
 @immutable
 class PendingItem {
-  const PendingItem({
+  const new({
     required this.taskId,
     required this.title,
     required this.category,
@@ -172,7 +172,7 @@ class PendingItem {
 /// the confirmation pill that replaces the action row.
 @immutable
 class TriageResult {
-  const TriageResult({required this.action});
+  const new({required this.action});
 
   final TriageAction action;
 }

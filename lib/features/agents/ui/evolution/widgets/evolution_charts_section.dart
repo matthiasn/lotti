@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// Watches [templateWakeRunTimeSeriesProvider] for wake run data and
 /// [templateTaskResolutionTimeSeriesProvider] for task resolution MTTR data.
 class EvolutionChartsSection extends ConsumerWidget {
-  const EvolutionChartsSection({
+  const new({
     required this.templateId,
     super.key,
   });
@@ -102,7 +102,7 @@ class EvolutionChartsSection extends ConsumerWidget {
 
 /// Lightweight card wrapper for a mini chart with a label.
 class _MiniChartCard extends StatelessWidget {
-  const _MiniChartCard({
+  const new({
     required this.label,
     required this.child,
   });

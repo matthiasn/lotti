@@ -6,7 +6,7 @@
 /// **Derived** rows are the machine's working residue: observations it wrote
 /// about itself, status events it raised.
 class AgentRetentionPolicy {
-  const AgentRetentionPolicy({
+  const new({
     this.dayStatusEvents = const Duration(days: 90),
     this.observations = const Duration(days: 180),
     this.agentsPerSweep = 25,

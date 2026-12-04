@@ -15,7 +15,7 @@ typedef ProjectTaskRemover = Future<bool> Function(String taskId);
 
 /// What a confirmed proposal changed, kept so it can be put back.
 class _AppliedProposal {
-  const _AppliedProposal({
+  const new({
     required this.effectKey,
     this.createdTaskId,
     this.previousStatus,
@@ -40,7 +40,7 @@ class _AppliedProposal {
 /// persists through the agent sync service, whose update stream the pending
 /// read watches.
 class ProjectProposalService {
-  ProjectProposalService({
+  new({
     required this.confirmation,
     required this.projectRepository,
     required this.taskRemover,

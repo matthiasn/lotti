@@ -41,7 +41,7 @@ import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 
 class _ControllableTaskLinkGroupsController extends TaskLinkGroupsController {
-  _ControllableTaskLinkGroupsController(this._initial);
+  new(this._initial);
 
   final TaskLinkGroups _initial;
 
@@ -1108,7 +1108,7 @@ void main() {
 /// stub three layers down. The card renders nothing at all when this is
 /// false — see `LinkedTasksWidget.build`.
 class _StaticLinkableTasks extends LinkableTasksController {
-  _StaticLinkableTasks({required this.exists});
+  new({required this.exists});
 
   final bool exists;
 

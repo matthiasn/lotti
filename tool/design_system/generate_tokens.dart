@@ -32,7 +32,7 @@ enum _LeafKind {
 }
 
 final class _Node {
-  const _Node.group({
+  const new group({
     required this.fieldName,
     required this.className,
     required this.children,
@@ -41,7 +41,7 @@ final class _Node {
        lightLiteral = null,
        darkLiteral = null;
 
-  const _Node.leaf({
+  const new leaf({
     required this.fieldName,
     required this.kind,
     required this.lightLiteral,
@@ -62,13 +62,13 @@ final class _Node {
 }
 
 final class _ColorSpec {
-  const _ColorSpec(this.argb);
+  const new(this.argb);
 
   final int argb;
 }
 
 final class _TextStyleSpec {
-  const _TextStyleSpec({
+  const new({
     required this.fontFamily,
     required this.fontWeightLiteral,
     required this.fontSize,
@@ -84,7 +84,7 @@ final class _TextStyleSpec {
 }
 
 final class _DesignTokenGenerator {
-  _DesignTokenGenerator(this._json);
+  new(this._json);
 
   final Map<String, dynamic> _json;
 

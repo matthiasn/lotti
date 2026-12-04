@@ -39,7 +39,7 @@ import 'package:material_ui/material_ui.dart';
 /// stream, the snapshot provider re-reads, and the rows follow. Once no step is
 /// open the band collapses to a one-line summary over the same history.
 class ProjectRecommendationsPanel extends ConsumerStatefulWidget {
-  const ProjectRecommendationsPanel({
+  const new({
     required this.projectId,
     this.enabled = true,
     this.onOpenTask,

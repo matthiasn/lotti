@@ -66,7 +66,7 @@ enum _GeneratedPersistenceEntityKind {
 }
 
 class _GeneratedUpdateDbEntityScenario {
-  const _GeneratedUpdateDbEntityScenario({
+  const new({
     required this.kind,
     required this.seed,
     required this.applied,
@@ -116,7 +116,7 @@ class _GeneratedUpdateDbEntityScenario {
 }
 
 class _GeneratedCreateDbEntityScenario {
-  const _GeneratedCreateDbEntityScenario({
+  const new({
     required this.seed,
     required this.saved,
     required this.enqueueSync,
@@ -252,7 +252,7 @@ extension _AnyGeneratedPersistenceScenario on glados.Any {
 }
 
 class TestPersistenceLogic extends PersistenceLogic {
-  TestPersistenceLogic({this.updateDbEntityHandler})
+  new({this.updateDbEntityHandler})
     : super(services: buildPersistenceServices());
 
   final Future<bool?> Function(
@@ -438,7 +438,7 @@ Set<String> _expectedAffectedIds(
 }
 
 // Create a FakeGeolocation class for registerFallbackValue
-class FakeGeolocation extends Fake implements Geolocation {}
+class FakeGeolocation extends Fake implements Geolocation;
 
 /// Asserts that the badge has been invalidated at least once since the
 /// last reset, then clears interactions so the next assertion only
@@ -1140,9 +1140,9 @@ void main() {
       expect(aiResponse?.data, aiResponseData);
 
       // Retrieve the AI response from the database
-      final retrievedResponse =
-          await getIt<JournalDb>().journalEntityById(aiResponse!.meta.id)
-              as AiResponseEntry?;
+      final retrievedResponse = await getIt<JournalDb>().journalEntityById(
+        aiResponse!.meta.id,
+      ) as AiResponseEntry?;
       expect(retrievedResponse, isNotNull);
 
       // Verify it's the correct type and has the right data
@@ -1194,9 +1194,9 @@ void main() {
       expect(event?.data, eventData);
 
       // Retrieve the event from the database
-      final retrievedEvent =
-          await getIt<JournalDb>().journalEntityById(event!.meta.id)
-              as JournalEvent?;
+      final retrievedEvent = await getIt<JournalDb>().journalEntityById(
+        event!.meta.id,
+      ) as JournalEvent?;
       expect(retrievedEvent, isNotNull);
 
       // Verify it's the correct type and has the right data
@@ -1217,9 +1217,9 @@ void main() {
       );
 
       // Retrieve the updated event
-      final updatedEvent =
-          await getIt<JournalDb>().journalEntityById(event.meta.id)
-              as JournalEvent?;
+      final updatedEvent = await getIt<JournalDb>().journalEntityById(
+        event.meta.id,
+      ) as JournalEvent?;
       expect(updatedEvent?.data.title, 'Updated Event Title');
       expect(updatedEvent?.data.status, EventStatus.planned);
       expect(updatedEvent?.entryText?.plainText, 'Updated event details');
@@ -1518,9 +1518,9 @@ void main() {
         expect(success, true);
 
         // Verify the text was updated
-        final updated =
-            await getIt<JournalDb>().journalEntityById(habitCompletion.meta.id)
-                as HabitCompletionEntry?;
+        final updated = await getIt<JournalDb>().journalEntityById(
+          habitCompletion.meta.id,
+        ) as HabitCompletionEntry?;
         expect(updated?.entryText?.plainText, 'Habit completion notes');
       },
     );
@@ -1824,9 +1824,9 @@ void main() {
         );
 
         // Confirm the entry starts with the import flag
-        final before =
-            await getIt<JournalDb>().journalEntityById(audioEntry.meta.id)
-                as JournalAudio?;
+        final before = await getIt<JournalDb>().journalEntityById(
+          audioEntry.meta.id,
+        ) as JournalAudio?;
         expect(before?.meta.flag, EntryFlag.import);
 
         // Update text — this should clear the import flag
@@ -1839,9 +1839,9 @@ void main() {
 
         expect(success, isTrue);
 
-        final after =
-            await getIt<JournalDb>().journalEntityById(audioEntry.meta.id)
-                as JournalAudio?;
+        final after = await getIt<JournalDb>().journalEntityById(
+          audioEntry.meta.id,
+        ) as JournalAudio?;
         // The import flag must be cleared after text update
         expect(after?.meta.flag, EntryFlag.none);
         expect(after?.entryText?.plainText, 'Transcribed from import');
@@ -1876,9 +1876,9 @@ void main() {
         );
 
         // Confirm the entry starts with the import flag
-        final before =
-            await getIt<JournalDb>().journalEntityById(imageEntity.meta.id)
-                as JournalImage?;
+        final before = await getIt<JournalDb>().journalEntityById(
+          imageEntity.meta.id,
+        ) as JournalImage?;
         expect(before?.meta.flag, EntryFlag.import);
 
         // Update text — this should clear the import flag
@@ -1891,9 +1891,9 @@ void main() {
 
         expect(success, isTrue);
 
-        final after =
-            await getIt<JournalDb>().journalEntityById(imageEntity.meta.id)
-                as JournalImage?;
+        final after = await getIt<JournalDb>().journalEntityById(
+          imageEntity.meta.id,
+        ) as JournalImage?;
         // The import flag must be cleared after text update
         expect(after?.meta.flag, EntryFlag.none);
         expect(after?.entryText?.plainText, 'Image caption');
@@ -3267,13 +3267,12 @@ void main() {
           });
 
           logic = TestPersistenceLogic(
-            updateDbEntityHandler:
-                (
-                  entity, {
-                  linkedId,
-                  enqueueSync = true,
-                  beforeNotify,
-                }) async => true,
+            updateDbEntityHandler: (
+              entity, {
+              linkedId,
+              enqueueSync = true,
+              beforeNotify,
+            }) async => true,
           );
 
           final baseEntry = buildEntry();
@@ -3295,13 +3294,12 @@ void main() {
           labeledCaptures.clear();
 
           logic = TestPersistenceLogic(
-            updateDbEntityHandler:
-                (
-                  entity, {
-                  linkedId,
-                  enqueueSync = true,
-                  beforeNotify,
-                }) async => false,
+            updateDbEntityHandler: (
+              entity, {
+              linkedId,
+              enqueueSync = true,
+              beforeNotify,
+            }) async => false,
           );
 
           final skipped = await logic.updateJournalEntity(
@@ -3536,13 +3534,12 @@ void main() {
         ).thenAnswer((_) async => measurementEntry);
 
         logic = TestPersistenceLogic(
-          updateDbEntityHandler:
-              (
-                entity, {
-                linkedId,
-                enqueueSync = true,
-                beforeNotify,
-              }) async => true,
+          updateDbEntityHandler: (
+            entity, {
+            linkedId,
+            enqueueSync = true,
+            beforeNotify,
+          }) async => true,
         );
 
         const newText = EntryText(plainText: 'updated measurement notes');
@@ -3585,13 +3582,12 @@ void main() {
         ).thenAnswer((_) async => habitEntry);
 
         logic = TestPersistenceLogic(
-          updateDbEntityHandler:
-              (
-                entity, {
-                linkedId,
-                enqueueSync = true,
-                beforeNotify,
-              }) async => true,
+          updateDbEntityHandler: (
+            entity, {
+            linkedId,
+            enqueueSync = true,
+            beforeNotify,
+          }) async => true,
         );
 
         const newText = EntryText(plainText: 'updated habit notes');
@@ -3656,13 +3652,12 @@ void main() {
         ).thenAnswer((_) async => entry);
 
         logic = TestPersistenceLogic(
-          updateDbEntityHandler:
-              (
-                entity, {
-                linkedId,
-                enqueueSync = true,
-                beforeNotify,
-              }) async => true,
+          updateDbEntityHandler: (
+            entity, {
+            linkedId,
+            enqueueSync = true,
+            beforeNotify,
+          }) async => true,
         );
 
         final result = await logic.updateJournalEntry(
@@ -3688,13 +3683,12 @@ void main() {
         ).thenAnswer((_) async => entry);
 
         logic = TestPersistenceLogic(
-          updateDbEntityHandler:
-              (
-                entity, {
-                linkedId,
-                enqueueSync = true,
-                beforeNotify,
-              }) async => true,
+          updateDbEntityHandler: (
+            entity, {
+            linkedId,
+            enqueueSync = true,
+            beforeNotify,
+          }) async => true,
         );
 
         final result = await logic.updateJournalEntry(

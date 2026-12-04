@@ -35,7 +35,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// [CloudInferenceRequestHelpers]. Every public method delegates to the owning
 /// collaborator so the mockable surface and all call sites stay unchanged.
 class CloudInferenceRepository {
-  CloudInferenceRepository(this.ref, {http.Client? httpClient}) {
+  new(this.ref, {http.Client? httpClient}) {
     final domainLogger = ref.read(domainLoggerProvider);
     final ollamaRepository = ref.read(ollamaInferenceRepositoryProvider);
     final geminiRepository = ref.read(geminiInferenceRepositoryProvider);

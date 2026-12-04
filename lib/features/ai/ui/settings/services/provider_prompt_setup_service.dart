@@ -42,7 +42,7 @@ ProviderPromptSetupService providerPromptSetupService(Ref ref) {
 /// Prompts are no longer created during FTUE — all AI capabilities are
 /// handled by the skill-based automation system via inference profiles.
 class ProviderPromptSetupService {
-  const ProviderPromptSetupService();
+  const new();
 }
 
 // =============================================================================
@@ -55,7 +55,7 @@ class ProviderPromptSetupService {
 /// `AiProviderSetupResultData.from`) get exhaustive switch coverage when
 /// a new provider is wired in — the analyzer will flag any missing arm.
 sealed class AiFtueResult {
-  const AiFtueResult({
+  const new({
     required this.modelsCreated,
     required this.modelsVerified,
     required this.categoryCreated,

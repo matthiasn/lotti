@@ -18,8 +18,7 @@ const _vectorAttestation = BundleAttestation(
   kid: _vectorKid,
   iat: 1792238400,
   exp: 1792324800,
-  sig:
-      'Z2wBDGKnlkDUy8V2UiZwcLnyPZ8XQ_S23F4Q10C98F3D3n8k_QnaJztuNo0qxtWSUsAc6SrgQT7azvEAnfjiCA',
+  sig: 'Z2wBDGKnlkDUy8V2UiZwcLnyPZ8XQ_S23F4Q10C98F3D3n8k_QnaJztuNo0qxtWSUsAc6SrgQT7azvEAnfjiCA',
 );
 
 const _signedBundle = SyncProvisioningBundle(

@@ -24,7 +24,7 @@ enum SyncDevicePairMotifState {
 /// verified celebration, so the flow keeps a single visual thread instead of
 /// three unrelated illustrations.
 class SyncDevicePairMotif extends StatefulWidget {
-  const SyncDevicePairMotif({required this.state, super.key});
+  const new({required this.state, super.key});
 
   final SyncDevicePairMotifState state;
 
@@ -147,7 +147,7 @@ class _SyncDevicePairMotifState extends State<SyncDevicePairMotif>
 }
 
 class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
+  const new({required this.color});
 
   final Color color;
 

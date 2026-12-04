@@ -23,7 +23,7 @@ const SyncSequencePayloadType _links = SyncSequencePayloadType.entryLink;
 /// An in-memory store: rows by id, open conflicts, file sizes, and every
 /// resend asked of it.
 class _FakeStore extends DeepBackfillStore {
-  _FakeStore(
+  new(
     this.payloadType, {
     Map<String, VectorClock?> rows = const {},
     this.conflicts = const {},
@@ -182,31 +182,29 @@ void main() {
     Map<String, List<String>> agentIds = const {},
     List<String> unclocked = const [],
     String? attachmentEventId,
-  }) =>
-      SyncMessage.deepBackfillInventory(
-            roundId: 'peer-round',
-            hostId: hostId,
-            payloadType: payloadType,
-            batch: 0,
-            rangeStart: start,
-            rangeEnd: end,
-            records: [
-              for (final MapEntry(key: id, value: clock) in records.entries)
-                DeepBackfillRecord(
-                  id: id,
-                  vectorClock: clock,
-                  mediaSize: mediaSizes[id],
-                  agentIds: agentIds[id],
-                ),
-            ],
-            conflicts: [
-              for (final MapEntry(key: id, value: clock) in conflicts.entries)
-                DeepBackfillRecord(id: id, vectorClock: clock),
-            ],
-            unclocked: unclocked,
-            attachmentEventId: attachmentEventId,
-          )
-          as SyncDeepBackfillInventory;
+  }) => SyncMessage.deepBackfillInventory(
+    roundId: 'peer-round',
+    hostId: hostId,
+    payloadType: payloadType,
+    batch: 0,
+    rangeStart: start,
+    rangeEnd: end,
+    records: [
+      for (final MapEntry(key: id, value: clock) in records.entries)
+        DeepBackfillRecord(
+          id: id,
+          vectorClock: clock,
+          mediaSize: mediaSizes[id],
+          agentIds: agentIds[id],
+        ),
+    ],
+    conflicts: [
+      for (final MapEntry(key: id, value: clock) in conflicts.entries)
+        DeepBackfillRecord(id: id, vectorClock: clock),
+    ],
+    unclocked: unclocked,
+    attachmentEventId: attachmentEventId,
+  ) as SyncDeepBackfillInventory;
 
   Future<Map<String, List<VectorClock>>> outstandingRows() async => {
     for (final row in await syncDb.deepBackfillRequestsInRange(
@@ -639,13 +637,12 @@ void main() {
 
         await service(stores: [store]).handleInventory(
           const SyncMessage.deepBackfillInventory(
-                roundId: 'peer-round',
-                hostId: _peer,
-                payloadType: _journal,
-                batch: 0,
-                unclocked: ['old'],
-              )
-              as SyncDeepBackfillInventory,
+            roundId: 'peer-round',
+            hostId: _peer,
+            payloadType: _journal,
+            batch: 0,
+            unclocked: ['old'],
+          ) as SyncDeepBackfillInventory,
         );
 
         expect(store.resent, isEmpty);
@@ -658,15 +655,13 @@ void main() {
       () async {
         final store = _FakeStore(_journal);
         final svc = service(stores: [store]);
-        const batch =
-            SyncMessage.deepBackfillInventory(
-                  roundId: 'peer-round',
-                  hostId: _peer,
-                  payloadType: _journal,
-                  batch: 0,
-                  unclocked: ['old'],
-                )
-                as SyncDeepBackfillInventory;
+        const batch = SyncMessage.deepBackfillInventory(
+          roundId: 'peer-round',
+          hostId: _peer,
+          payloadType: _journal,
+          batch: 0,
+          unclocked: ['old'],
+        ) as SyncDeepBackfillInventory;
 
         await svc.handleInventory(batch);
         final asked = requestsSent().single.records.single;
@@ -882,14 +877,13 @@ void main() {
 
       await service(stores: [store]).handleInventory(
         const SyncMessage.deepBackfillInventory(
-              roundId: 'peer-round',
-              hostId: _peer,
-              payloadType: _journal,
-              batch: 0,
-              unclocked: ['old'],
-              unclockedMediaSizes: {'old': 10},
-            )
-            as SyncDeepBackfillInventory,
+          roundId: 'peer-round',
+          hostId: _peer,
+          payloadType: _journal,
+          batch: 0,
+          unclocked: ['old'],
+          unclockedMediaSizes: {'old': 10},
+        ) as SyncDeepBackfillInventory,
       );
 
       expect(requestsSent().single.records, [
@@ -918,18 +912,16 @@ void main() {
       String target = _me,
       SyncSequencePayloadType payloadType = _journal,
       String? attachmentEventId,
-    }) =>
-        SyncMessage.deepBackfillRequest(
-              requesterId: _peer,
-              targetHostId: target,
-              payloadType: payloadType,
-              records: const [
-                DeepBackfillRequestRecord(id: 'a', absent: true),
-                DeepBackfillRequestRecord(id: 'b'),
-              ],
-              attachmentEventId: attachmentEventId,
-            )
-            as SyncDeepBackfillRequest;
+    }) => SyncMessage.deepBackfillRequest(
+      requesterId: _peer,
+      targetHostId: target,
+      payloadType: payloadType,
+      records: const [
+        DeepBackfillRequestRecord(id: 'a', absent: true),
+        DeepBackfillRequestRecord(id: 'b'),
+      ],
+      attachmentEventId: attachmentEventId,
+    ) as SyncDeepBackfillRequest;
 
     test('resends the current version of each record, with media where the '
         'requester has none', () async {
@@ -947,15 +939,14 @@ void main() {
 
       await service(stores: [store]).handleRequest(
         const SyncMessage.deepBackfillRequest(
-              requesterId: _peer,
-              targetHostId: _me,
-              payloadType: _journal,
-              records: [
-                DeepBackfillRequestRecord(id: 'a', media: true),
-                DeepBackfillRequestRecord(id: 'b'),
-              ],
-            )
-            as SyncDeepBackfillRequest,
+          requesterId: _peer,
+          targetHostId: _me,
+          payloadType: _journal,
+          records: [
+            DeepBackfillRequestRecord(id: 'a', media: true),
+            DeepBackfillRequestRecord(id: 'b'),
+          ],
+        ) as SyncDeepBackfillRequest,
       );
 
       // The store enqueues with includeAttachments, which the attachment

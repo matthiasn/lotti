@@ -12,7 +12,7 @@ enum _GeneratedContentPartShape {
 }
 
 class _GeneratedContentPartSpec {
-  const _GeneratedContentPartSpec({
+  const new({
     required this.shape,
     required this.seed,
   });
@@ -46,7 +46,7 @@ class _GeneratedContentPartSpec {
 }
 
 class _GeneratedUserContentScenario {
-  const _GeneratedUserContentScenario({
+  const new({
     required this.asString,
     required this.stringSeed,
     required this.parts,

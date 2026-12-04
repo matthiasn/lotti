@@ -29,7 +29,7 @@ import 'package:lotti/providers/agent_repository_providers.dart';
 /// rejecting it goes to the backfill queue and dismissals instead of
 /// `ChangeSetConfirmationService`.
 class PendingSuggestion {
-  const PendingSuggestion({
+  const new({
     required this.changeSet,
     required this.itemIndex,
     required this.item,
@@ -38,7 +38,7 @@ class PendingSuggestion {
   });
 
   /// A suggestion to run the inference [candidate] is missing.
-  factory PendingSuggestion.backfill({
+  factory backfill({
     required InferenceBackfillCandidate candidate,
     required String agentId,
     required String taskId,
@@ -92,16 +92,13 @@ class PendingSuggestion {
 /// feeds the collapsed "recent activity" strip so the user can see what
 /// the agent has already confirmed, rejected, or autonomously retracted.
 class UnifiedSuggestionList {
-  const UnifiedSuggestionList({
+  const new({
     required this.open,
     required this.activity,
     this.agentName,
   });
 
-  const UnifiedSuggestionList.empty()
-    : open = const [],
-      activity = const [],
-      agentName = null;
+  const new empty() : open = const [], activity = const [], agentName = null;
 
   final List<PendingSuggestion> open;
   final List<LedgerEntry> activity;

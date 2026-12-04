@@ -10,7 +10,7 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// Result of a vector search, including timing information.
 class VectorSearchResult {
-  VectorSearchResult({
+  new({
     required this.entities,
     required this.elapsed,
     this.distances = const {},
@@ -19,7 +19,7 @@ class VectorSearchResult {
 
   /// No search ran: the model is not on this device, the query could not be
   /// embedded, or nothing was asked for.
-  VectorSearchResult.notSearched()
+  new notSearched()
     : this(entities: const [], elapsed: Duration.zero, searched: false);
 
   final List<JournalEntity> entities;
@@ -43,7 +43,7 @@ class VectorSearchResult {
 /// 2. Search the vector database via [EmbeddingStore.search]
 /// 3. Resolve results to parent tasks (deduplicating by ID)
 class VectorSearchRepository {
-  VectorSearchRepository({
+  new({
     required this._embeddingStore,
     required this._embeddingRepository,
     required this._journalDb,

@@ -43,12 +43,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Adds images to a check-in: the platform's picker in production; a seam
 /// tests replace, since the picker is an OS dialog.
-typedef CheckInPhotoImporter =
-    Future<void> Function(
-      BuildContext context, {
-      required String checkInId,
-      String? categoryId,
-    });
+typedef CheckInPhotoImporter = Future<void> Function(
+  BuildContext context, {
+  required String checkInId,
+  String? categoryId,
+});
 
 final checkInPhotoImporterProvider = Provider<CheckInPhotoImporter>(
   (ref) =>
@@ -82,7 +81,7 @@ final checkInPhotoImporterProvider = Provider<CheckInPhotoImporter>(
 /// the agent reads the change as new evidence (see
 /// `RelationshipRepository.touchCheckIn`).
 class CheckInDetailView extends ConsumerStatefulWidget {
-  const CheckInDetailView({
+  const new({
     required this.relationshipId,
     required this.checkInId,
     this.onBack,
@@ -583,7 +582,7 @@ class _CheckInDetailViewState extends ConsumerState<CheckInDetailView> {
 /// in the facts' lane as a dashed pill read as one more empty fact (design
 /// review 2026-10-16).
 class _TopBar extends StatelessWidget {
-  const _TopBar({this.onBack, this.onEdit});
+  const new({this.onBack, this.onEdit});
 
   final VoidCallback? onBack;
 
@@ -645,7 +644,7 @@ class _TopBar extends StatelessWidget {
 /// description does; after them the notes for next time and the timeline,
 /// centred at the reading width a task's page uses.
 class _Body extends StatelessWidget {
-  const _Body({
+  const new({
     required this.checkIn,
     required this.personName,
     required this.personFullName,
@@ -838,7 +837,7 @@ class _Body extends StatelessWidget {
 /// the Add sheet for the long tail, as on a logbook entry's bar. While
 /// [recorder] is set the bar is the recorder.
 class _CheckInActionBar extends StatelessWidget {
-  const _CheckInActionBar({
+  const new({
     required this.recorder,
     required this.onDictate,
     required this.onComment,

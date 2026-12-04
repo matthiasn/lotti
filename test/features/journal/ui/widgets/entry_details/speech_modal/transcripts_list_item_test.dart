@@ -87,8 +87,7 @@ void main() {
     final testTranscriptLongModel = AudioTranscript(
       created: DateTime(2025, 1, 21, 13, 9),
       library: 'Gemini',
-      model:
-          'models/gemini-2.5-flash-preview-04-17-very-long-model-name-that-should-overflow',
+      model: 'models/gemini-2.5-flash-preview-04-17-very-long-model-name-that-should-overflow',
       detectedLanguage: 'fr',
       transcript: 'Test transcript with very long model name',
       processingTime: const Duration(minutes: 1, seconds: 30),

@@ -34,7 +34,7 @@ const _exceptionProvider = 'Gemini';
 /// parameter, so the API key never appears in the request URL (and therefore
 /// can't leak through proxy/access logs or an exception that echoes the URI).
 class GeminiModelsRepository {
-  GeminiModelsRepository({
+  new({
     required this._domainLogger,
     http.Client? httpClient,
   }) : _httpClient = httpClient ?? http.Client();
@@ -413,7 +413,7 @@ class GeminiModelsRepository {
 
 /// Capability + modality classification for an uncurated Gemini catalog row.
 class _GeminiClassification {
-  _GeminiClassification({
+  new({
     required this.inputModalities,
     required this.outputModalities,
     this.supportsFunctionCalling = false,

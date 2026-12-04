@@ -73,7 +73,7 @@ class _TrackingTransactionRepository extends MockAgentRepository {
 final _generatedScheduledWakeNow = DateTime(2026, 5, 20, 10, 30);
 
 class _GeneratedScheduledWakeSpec {
-  const _GeneratedScheduledWakeSpec({
+  const new({
     required this.kind,
     required this.timeSlot,
   });
@@ -148,7 +148,7 @@ class _GeneratedScheduledWakeSpec {
 }
 
 class _GeneratedScheduledWakeBatchScenario {
-  const _GeneratedScheduledWakeBatchScenario({
+  const new({
     required this.specs,
     required this.failureSlot,
   });
@@ -178,7 +178,7 @@ class _GeneratedScheduledWakeBatchScenario {
 }
 
 class _GeneratedScheduledWakeManagerOperation {
-  const _GeneratedScheduledWakeManagerOperation({required this.kind});
+  const new({required this.kind});
 
   final _GeneratedScheduledWakeManagerOperationKind kind;
 
@@ -189,7 +189,7 @@ class _GeneratedScheduledWakeManagerOperation {
 }
 
 class _GeneratedScheduledWakeManagerLifecycleScenario {
-  const _GeneratedScheduledWakeManagerLifecycleScenario({
+  const new({
     required this.operations,
   });
 
@@ -248,13 +248,14 @@ extension _AnyGeneratedScheduledWakeScenario on glados.Any {
   );
 
   glados.Generator<_GeneratedScheduledWakeManagerLifecycleScenario>
-  get scheduledWakeManagerLifecycleScenario => glados.ListAnys(this)
-      .listWithLengthInRange(1, 24, scheduledWakeManagerOperation)
-      .map(
-        (operations) => _GeneratedScheduledWakeManagerLifecycleScenario(
-          operations: operations,
-        ),
-      );
+  get scheduledWakeManagerLifecycleScenario =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(1, 24, scheduledWakeManagerOperation)
+          .map(
+            (operations) => _GeneratedScheduledWakeManagerLifecycleScenario(
+              operations: operations,
+            ),
+          );
 }
 
 void main() {
@@ -335,17 +336,16 @@ void main() {
 
     ScheduledWakeEntity pendingAt(DateTime at, {String id = 'refresh'}) =>
         AgentDomainEntity.scheduledWake(
-              id: 'scheduled_wake:rel:$id',
-              agentId: 'relationship-agent',
-              scheduledAt: at,
-              status: ScheduledWakeStatus.pending,
-              reason: 'scheduled',
-              updatedAt: now,
-              vectorClock: null,
-              triggerTokens: const ['relationship-escalation:refresh-1'],
-              workspaceKey: 'relationship-escalation:refresh-1',
-            )
-            as ScheduledWakeEntity;
+          id: 'scheduled_wake:rel:$id',
+          agentId: 'relationship-agent',
+          scheduledAt: at,
+          status: ScheduledWakeStatus.pending,
+          reason: 'scheduled',
+          updatedAt: now,
+          vectorClock: null,
+          triggerTokens: const ['relationship-escalation:refresh-1'],
+          workspaceKey: 'relationship-escalation:refresh-1',
+        ) as ScheduledWakeEntity;
 
     /// Passes run since the manager started, counted by the query every one
     /// of them makes.
@@ -991,19 +991,18 @@ void main() {
         DateTime? updatedAt,
       }) {
         return AgentDomainEntity.scheduledWake(
-              id: 'scheduled_wake:planner:coordinator:digest',
-              agentId: 'daily_os_planner',
-              scheduledAt: now,
-              status: ScheduledWakeStatus.pending,
-              reason: 'digest',
-              updatedAt: updatedAt ?? now,
-              vectorClock: null,
-              triggerTokens: const ['digest:dayplan-2026-05-20'],
-              workspaceKey: digestWorkspace,
-              leaseHostId: leaseHostId,
-              leaseUntil: leaseUntil,
-            )
-            as ScheduledWakeEntity;
+          id: 'scheduled_wake:planner:coordinator:digest',
+          agentId: 'daily_os_planner',
+          scheduledAt: now,
+          status: ScheduledWakeStatus.pending,
+          reason: 'digest',
+          updatedAt: updatedAt ?? now,
+          vectorClock: null,
+          triggerTokens: const ['digest:dayplan-2026-05-20'],
+          workspaceKey: digestWorkspace,
+          leaseHostId: leaseHostId,
+          leaseUntil: leaseUntil,
+        ) as ScheduledWakeEntity;
       }
 
       ScheduledWakeManager managerFor(
@@ -1737,17 +1736,16 @@ void main() {
         String? id,
       }) {
         return AgentDomainEntity.scheduledWake(
-              id: id ?? 'scheduled_wake:$agentId:day:$dayId',
-              agentId: agentId,
-              scheduledAt: scheduledAt ?? now,
-              status: status,
-              reason: WakeReason.scheduled.name,
-              updatedAt: now,
-              vectorClock: null,
-              triggerTokens: ['planning_day:$dayId'],
-              workspaceKey: 'day:$dayId',
-            )
-            as ScheduledWakeEntity;
+          id: id ?? 'scheduled_wake:$agentId:day:$dayId',
+          agentId: agentId,
+          scheduledAt: scheduledAt ?? now,
+          status: status,
+          reason: WakeReason.scheduled.name,
+          updatedAt: now,
+          vectorClock: null,
+          triggerTokens: ['planning_day:$dayId'],
+          workspaceKey: 'day:$dayId',
+        ) as ScheduledWakeEntity;
       }
 
       test('fires a due record with its day context and consumes it', () {
@@ -2846,18 +2844,16 @@ void main() {
 
       test('a record whose consume-write failed is not fired twice', () {
         final now = DateTime(2024, 3, 15, 10, 30);
-        final record =
-            AgentDomainEntity.scheduledWake(
-                  id: 'wake-rec-1',
-                  agentId: kTestAgentId,
-                  scheduledAt: DateTime(2024, 3, 15, 10),
-                  status: ScheduledWakeStatus.pending,
-                  reason: WakeReason.scheduled.name,
-                  updatedAt: DateTime(2024, 3, 15, 10),
-                  vectorClock: null,
-                  triggerTokens: const ['token'],
-                )
-                as ScheduledWakeEntity;
+        final record = AgentDomainEntity.scheduledWake(
+          id: 'wake-rec-1',
+          agentId: kTestAgentId,
+          scheduledAt: DateTime(2024, 3, 15, 10),
+          status: ScheduledWakeStatus.pending,
+          reason: WakeReason.scheduled.name,
+          updatedAt: DateTime(2024, 3, 15, 10),
+          vectorClock: null,
+          triggerTokens: const ['token'],
+        ) as ScheduledWakeEntity;
 
         fakeAsync((async) {
           withClock(Clock.fixed(now), () {
@@ -3243,21 +3239,19 @@ void main() {
       DateTime? leaseUntil,
       DateTime? scheduledAt,
       VectorClock? vectorClock,
-    }) =>
-        AgentDomainEntity.scheduledWake(
-              id: 'scheduled_wake:$kTestAgentId:$escalationWorkspace',
-              agentId: kTestAgentId,
-              scheduledAt: scheduledAt ?? DateTime.utc(2026, 8, 8),
-              status: ScheduledWakeStatus.pending,
-              reason: WakeReason.scheduled.name,
-              updatedAt: now,
-              vectorClock: vectorClock,
-              triggerTokens: const [escalationWorkspace],
-              workspaceKey: escalationWorkspace,
-              leaseHostId: leaseHostId,
-              leaseUntil: leaseUntil,
-            )
-            as ScheduledWakeEntity;
+    }) => AgentDomainEntity.scheduledWake(
+      id: 'scheduled_wake:$kTestAgentId:$escalationWorkspace',
+      agentId: kTestAgentId,
+      scheduledAt: scheduledAt ?? DateTime.utc(2026, 8, 8),
+      status: ScheduledWakeStatus.pending,
+      reason: WakeReason.scheduled.name,
+      updatedAt: now,
+      vectorClock: vectorClock,
+      triggerTokens: const [escalationWorkspace],
+      workspaceKey: escalationWorkspace,
+      leaseHostId: leaseHostId,
+      leaseUntil: leaseUntil,
+    ) as ScheduledWakeEntity;
 
     ScheduledWakeManager start(
       ScheduledWakeEntity due, {

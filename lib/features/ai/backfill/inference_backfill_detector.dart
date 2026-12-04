@@ -5,7 +5,7 @@ import 'package:lotti/features/ai/services/profile_automation_service.dart';
 
 /// What one scan of a task found, and what to watch for the next one.
 class InferenceBackfillScan {
-  const InferenceBackfillScan({
+  const new({
     required this.candidates,
     required this.watchedIds,
   });
@@ -28,7 +28,7 @@ class InferenceBackfillScan {
 /// automatic triggers ask. Nothing here calls a model, and the task's agent
 /// is not involved — its context and tool list stay as they are.
 class InferenceBackfillDetector {
-  const InferenceBackfillDetector({
+  const new({
     required this._db,
     required this._automation,
   });

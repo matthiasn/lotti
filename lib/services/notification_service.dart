@@ -91,7 +91,7 @@ const _silentDarwinInitialization = DarwinInitializationSettings(
 /// Resolves notification timezones while suppressing duplicate diagnostics for
 /// persistent invalid zone strings.
 class NotificationLocationResolver {
-  NotificationLocationResolver(this._domainLogger);
+  new(this._domainLogger);
 
   final DomainLogger _domainLogger;
   final Set<String> _loggedUnresolvedTimezones = {};
@@ -114,7 +114,7 @@ class NotificationLocationResolver {
 }
 
 class NotificationService {
-  NotificationService({
+  new({
     required this._journalDb,
     required this._domainLogger,
     required this._onNotificationTap,

@@ -20,7 +20,7 @@ import 'package:uuid/uuid.dart';
 /// `create_follow_up_task` confirmations produce and subsequent
 /// `migrate_checklist_item` confirmations consume.
 class ChangeSetResolutionStore {
-  ChangeSetResolutionStore({
+  new({
     required this._syncService,
     required this._subDomain,
     this._domainLogger,
@@ -192,26 +192,24 @@ class ChangeSetResolutionStore {
     String? humanSummary,
     Map<String, dynamic>? args,
   }) async {
-    final decision =
-        AgentDomainEntity.changeDecision(
-              id: _uuid.v4(),
-              agentId: changeSet.agentId,
-              changeSetId: changeSet.id,
-              itemIndex: itemIndex >= 0 && itemIndex < changeSet.items.length
-                  ? changeSet.items[itemIndex].originAt(itemIndex)
-                  : itemIndex,
-              toolName: toolName,
-              verdict: verdict,
-              actor: actor,
-              taskId: changeSet.taskId,
-              rejectionReason: rejectionReason,
-              retractionReason: retractionReason,
-              humanSummary: humanSummary,
-              args: args,
-              createdAt: clock.now(),
-              vectorClock: const VectorClock({}),
-            )
-            as ChangeDecisionEntity;
+    final decision = AgentDomainEntity.changeDecision(
+      id: _uuid.v4(),
+      agentId: changeSet.agentId,
+      changeSetId: changeSet.id,
+      itemIndex: itemIndex >= 0 && itemIndex < changeSet.items.length
+          ? changeSet.items[itemIndex].originAt(itemIndex)
+          : itemIndex,
+      toolName: toolName,
+      verdict: verdict,
+      actor: actor,
+      taskId: changeSet.taskId,
+      rejectionReason: rejectionReason,
+      retractionReason: retractionReason,
+      humanSummary: humanSummary,
+      args: args,
+      createdAt: clock.now(),
+      vectorClock: const VectorClock({}),
+    ) as ChangeDecisionEntity;
 
     await _syncService.upsertEntity(decision);
     return decision;

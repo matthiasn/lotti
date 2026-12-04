@@ -27,7 +27,7 @@ const String generatedChangeTargetTemplateId =
 const String generatedChangeOtherTemplateId = 'generated-change-template-other';
 
 class GeneratedChangeSetSpec {
-  const GeneratedChangeSetSpec({
+  const new({
     required this.agentSlot,
     required this.taskSlot,
     required this.status,
@@ -80,7 +80,7 @@ class GeneratedChangeSetSpec {
 }
 
 class GeneratedChangeDecisionSpec {
-  const GeneratedChangeDecisionSpec({
+  const new({
     required this.agentSlot,
     required this.taskSlot,
     required this.verdict,
@@ -128,7 +128,7 @@ class GeneratedChangeDecisionSpec {
 }
 
 class GeneratedChangeTemplateAssignmentSpec {
-  const GeneratedChangeTemplateAssignmentSpec({
+  const new({
     required this.templateSlot,
     required this.agentSlot,
     required this.deleted,
@@ -172,7 +172,7 @@ class GeneratedChangeTemplateAssignmentSpec {
 }
 
 class GeneratedChangeQueryScenario {
-  const GeneratedChangeQueryScenario({
+  const new({
     required this.changeSets,
     required this.decisions,
     required this.assignments,

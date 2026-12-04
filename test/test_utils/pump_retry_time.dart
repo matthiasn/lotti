@@ -60,7 +60,7 @@ class RetryPumpPlan {
   ///
   /// Each step is a duration to pump. Steps typically alternate between
   /// timeout boundaries and backoff delays.
-  RetryPumpPlan(this.steps);
+  new(this.steps);
 
   /// The sequence of durations to pump, in order.
   ///

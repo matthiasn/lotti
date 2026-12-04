@@ -10,7 +10,7 @@ import 'package:lotti/features/agents/query/query_source_access.dart';
 /// A published report authorized through its owning task or project.
 /// Summary text is kept distinct from original-entry evidence.
 class QuerySummary {
-  const QuerySummary({
+  const new({
     required this.owner,
     required this.title,
     required this.report,
@@ -42,7 +42,7 @@ class QuerySummary {
 /// One bounded discovery result. Counts describe summaries, not inspected
 /// original sources; hitting a bound never implies exhaustive coverage.
 class QuerySummaryCatalog {
-  QuerySummaryCatalog({
+  new({
     required this.scope,
     required this.categoryId,
     required Iterable<QuerySummary> tasks,
@@ -61,7 +61,7 @@ class QuerySummaryCatalog {
 /// generating replacement summaries, or reconstructing source dependencies.
 /// Every report inherits its owner's live visibility and category boundary.
 class QuerySummaryReader {
-  const QuerySummaryReader({
+  const new({
     required this.journal,
     required this.access,
     required this.repository,

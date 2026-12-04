@@ -474,7 +474,7 @@ void main() {
 }
 
 class _CheckboxEnabledHarness extends StatelessWidget {
-  const _CheckboxEnabledHarness({
+  const new({
     required this.enabled,
   });
 

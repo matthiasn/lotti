@@ -19,9 +19,10 @@ void main() {
       provider = CachedTileProvider(headers: headers);
       const coordinates = TileCoordinates(0, 0, 1);
 
-      final imageProvider =
-          provider.getImage(coordinates, tileLayer)
-              as CachedNetworkImageProvider;
+      final imageProvider = provider.getImage(
+        coordinates,
+        tileLayer,
+      ) as CachedNetworkImageProvider;
 
       expect(imageProvider.headers, headers);
     });
@@ -43,9 +44,10 @@ void main() {
       provider = CachedTileProvider(headers: headers);
       const coordinates = TileCoordinates(0, 0, 1);
 
-      final imageProvider =
-          provider.getImage(coordinates, tileLayer)
-              as CachedNetworkImageProvider;
+      final imageProvider = provider.getImage(
+        coordinates,
+        tileLayer,
+      ) as CachedNetworkImageProvider;
 
       // headers is a public field on CachedNetworkImageProvider, so assert the
       // actual forwarded map rather than using the URL as a proxy.
@@ -93,9 +95,10 @@ void main() {
       provider = CachedTileProvider();
       const coordinates = TileCoordinates(0, 0, 1);
 
-      final imageProvider =
-          provider.getImage(coordinates, tileLayer)
-              as CachedNetworkImageProvider;
+      final imageProvider = provider.getImage(
+        coordinates,
+        tileLayer,
+      ) as CachedNetworkImageProvider;
 
       expect(imageProvider.headers ?? const <String, String>{}, isEmpty);
     });

@@ -23,23 +23,21 @@ void main() {
     required int minute,
     String? operationId,
     bool hasPayload = true,
-  }) =>
-      AgentDomainEntity.agentMessage(
-            id: id,
-            agentId: 'goal-1',
-            threadId: id,
-            kind: kind,
-            createdAt: DateTime.utc(2026, 8, 18, 12, minute),
-            vectorClock: null,
-            contentEntryId: hasPayload ? '$id:payload' : null,
-            metadata: AgentMessageMetadata(
-              toolName: kind == AgentMessageKind.action
-                  ? AgentConversationToolNames.replyToUser
-                  : null,
-              operationId: operationId,
-            ),
-          )
-          as AgentMessageEntity;
+  }) => AgentDomainEntity.agentMessage(
+    id: id,
+    agentId: 'goal-1',
+    threadId: id,
+    kind: kind,
+    createdAt: DateTime.utc(2026, 8, 18, 12, minute),
+    vectorClock: null,
+    contentEntryId: hasPayload ? '$id:payload' : null,
+    metadata: AgentMessageMetadata(
+      toolName: kind == AgentMessageKind.action
+          ? AgentConversationToolNames.replyToUser
+          : null,
+      operationId: operationId,
+    ),
+  ) as AgentMessageEntity;
 
   void stubHistory({
     required List<AgentMessageEntity> users,

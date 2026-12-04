@@ -6,7 +6,7 @@ import 'package:lotti/features/agents/service/soul_document_service.dart';
 /// whose prompt and tooling will run, and the optional Soul personality
 /// document version layered on top.
 class AgentTemplateContext {
-  const AgentTemplateContext({
+  const new({
     required this.template,
     required this.version,
     this.soulVersion,

@@ -1,7 +1,7 @@
 part of 'ai_shader_animations_widgetbook.dart';
 
 class _ThinkingLineUseCase extends StatelessWidget {
-  const _ThinkingLineUseCase({required this.config});
+  const new({required this.config});
 
   final _ThinkingShaderConfig config;
 
@@ -29,7 +29,7 @@ class _ThinkingLineUseCase extends StatelessWidget {
 }
 
 class _ThinkingRouteMatrixUseCase extends StatelessWidget {
-  const _ThinkingRouteMatrixUseCase({required this.config});
+  const new({required this.config});
 
   final _ThinkingShaderConfig config;
 

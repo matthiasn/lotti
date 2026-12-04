@@ -14,12 +14,12 @@ part 'goal_criterion.g.dart';
 /// unambiguous.
 @freezed
 abstract class GoalDailyTimeRange with _$GoalDailyTimeRange {
-  const factory GoalDailyTimeRange({
+  const factory({
     required int startMinute,
     required int endMinute,
   }) = _GoalDailyTimeRange;
 
-  factory GoalDailyTimeRange.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$GoalDailyTimeRangeFromJson(json);
 }
 
@@ -45,7 +45,7 @@ sealed class GoalCriterion with _$GoalCriterion {
   /// data type string (for example `cumulative_step_count`, sleep duration, or
   /// weight). The health data type's configured daily aggregation is applied
   /// first; [aggregation] then combines those daily values across [window].
-  const factory GoalCriterion.metric({
+  const factory metric({
     required String criterionId,
     required String dataType,
     required GoalWindow window,
@@ -57,7 +57,7 @@ sealed class GoalCriterion with _$GoalCriterion {
 
   /// A habit quota: "[habitId] completed successfully at least [targetCount]
   /// times per [window]". Skipped completions do not count toward the quota.
-  const factory GoalCriterion.habit({
+  const factory habit({
     required String criterionId,
     required String habitId,
     required GoalWindow window,
@@ -67,7 +67,7 @@ sealed class GoalCriterion with _$GoalCriterion {
 
   /// A user-defined measurable-data dimension, same shape as
   /// [GoalCriterion.metric] but keyed by the `MeasurableDataType` id.
-  const factory GoalCriterion.measurable({
+  const factory measurable({
     required String criterionId,
     required String dataTypeId,
     required GoalWindow window,
@@ -90,7 +90,7 @@ sealed class GoalCriterion with _$GoalCriterion {
   /// [aggregation] remains hour-valued: `sum`, `dailySumThenAverage`, and `max`
   /// are valid. `count` is rejected because it counts active days and cannot be
   /// compared honestly with [targetHours].
-  const factory GoalCriterion.categoryTime({
+  const factory categoryTime({
     required String criterionId,
     required String categoryId,
     required GoalWindow window,
@@ -108,7 +108,7 @@ sealed class GoalCriterion with _$GoalCriterion {
   /// same linked-task category precedence as Insights scopes the evidence.
   /// [dailyTimeRange] has the same local-time clipping semantics as
   /// [GoalCriterion.categoryTime].
-  const factory GoalCriterion.labelTime({
+  const factory labelTime({
     required String criterionId,
     required String labelId,
     required GoalWindow window,
@@ -130,7 +130,7 @@ sealed class GoalCriterion with _$GoalCriterion {
   ///
   /// [aggregation] is minute-valued: `sum`, `dailySumThenAverage`, and `max`
   /// are valid; `count` is rejected for the same reason as on the hour leaves.
-  const factory GoalCriterion.checkInTime({
+  const factory checkInTime({
     required String criterionId,
     required GoalWindow window,
     required GoalAggregation aggregation,
@@ -140,14 +140,14 @@ sealed class GoalCriterion with _$GoalCriterion {
   }) = GoalCriterionCheckInTime;
 
   /// All children must be satisfied; attainment is their mean.
-  const factory GoalCriterion.allOf({
+  const factory allOf({
     required String criterionId,
     required List<GoalCriterion> criteria,
     String? title,
   }) = GoalCriterionAllOf;
 
   /// Any child satisfies; attainment is the best child's.
-  const factory GoalCriterion.anyOf({
+  const factory anyOf({
     required String criterionId,
     required List<GoalCriterion> criteria,
     String? title,
@@ -156,7 +156,7 @@ sealed class GoalCriterion with _$GoalCriterion {
   /// At least [successes] children must be satisfied — the composite-goal
   /// "2 of 3 pillars" shape. Attainment is the mean of the best [successes]
   /// child attainments.
-  const factory GoalCriterion.atLeastCount({
+  const factory atLeastCount({
     required String criterionId,
     required List<GoalCriterion> criteria,
     required int successes,
@@ -168,16 +168,16 @@ sealed class GoalCriterion with _$GoalCriterion {
   /// the inbound sync persists the decoded entity, so [source] keeps the node
   /// exactly as it arrived, and [GoalCriterion.fromJson] decodes that again —
   /// on an updated build, as the criterion it always was.
-  const factory GoalCriterion.unsupported({
+  const factory unsupported({
     required String criterionId,
     String? title,
     @JsonKey(name: goalCriterionSourceKey, readValue: _readSource)
     Map<String, dynamic>? source,
   }) = GoalCriterionUnsupported;
 
-  const GoalCriterion._();
+  const new _();
 
-  factory GoalCriterion.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$GoalCriterionFromJson(_storedSource(json));
 }
 

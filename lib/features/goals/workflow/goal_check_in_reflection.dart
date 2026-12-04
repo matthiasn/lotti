@@ -21,7 +21,7 @@ String goalCheckInReflectionKey(GoalCheckInSummary summary) =>
 /// minutes refresh the report, and the transcript lands after that report —
 /// recorded before it, read after it.
 class GoalCheckInReflection {
-  const GoalCheckInReflection({
+  const new({
     required this.shownByEntryId,
     required this.unreflectedEntryIds,
   });

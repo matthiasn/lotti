@@ -53,7 +53,7 @@ abstract final class FrontTaskSetupKeys {
 /// the user's word over hers. Nothing is written until create
 /// (decision 1).
 class FrontTaskSetup extends StatefulWidget {
-  const FrontTaskSetup({
+  const new({
     required this.index,
     required this.initial,
     required this.onCreate,
@@ -481,7 +481,7 @@ class _FrontTaskSetupState extends State<FrontTaskSetup> {
 
 /// The task's own status glyph for [start], at the chip's glyph size.
 class _StatusGlyph extends StatelessWidget {
-  const _StatusGlyph(this.start);
+  const new(this.start);
 
   final FrontTaskStart start;
 
@@ -498,7 +498,7 @@ class _StatusGlyph extends StatelessWidget {
 /// keep [endInset] clear after them either way: a line that fits only
 /// without it is stacked.
 class FrontBand extends MultiChildRenderObjectWidget {
-  const FrontBand({
+  const new({
     required this.gap,
     required this.runGap,
     required super.children,
@@ -528,13 +528,13 @@ class FrontBand extends MultiChildRenderObjectWidget {
   }
 }
 
-class _BandParentData extends ContainerBoxParentData<RenderBox> {}
+class _BandParentData extends ContainerBoxParentData<RenderBox>;
 
 class _RenderBand extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _BandParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _BandParentData> {
-  _RenderBand({
+  new({
     required this._gap,
     required this._runGap,
     required this._endInset,

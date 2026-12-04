@@ -8,7 +8,7 @@ enum GeneratedNotificationStreamOperationKind {
 }
 
 class GeneratedNotificationStreamOperation {
-  const GeneratedNotificationStreamOperation({
+  const new({
     required this.kind,
     required this.seed,
   });
@@ -41,7 +41,7 @@ class GeneratedNotificationStreamOperation {
 }
 
 class GeneratedNotificationStreamScenario {
-  const GeneratedNotificationStreamScenario({
+  const new({
     required this.operations,
     required this.cancelAfterSlot,
   });

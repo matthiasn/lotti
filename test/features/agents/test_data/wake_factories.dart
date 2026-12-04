@@ -69,21 +69,20 @@ WakeTokenUsageEntity makeTestWakeTokenUsage({
   int? cachedInputTokens,
 }) {
   return AgentDomainEntity.wakeTokenUsage(
-        id: id,
-        agentId: agentId,
-        runKey: runKey,
-        threadId: threadId,
-        modelId: modelId,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        templateId: templateId,
-        templateVersionId: templateVersionId,
-        inputTokens: inputTokens,
-        outputTokens: outputTokens,
-        thoughtsTokens: thoughtsTokens,
-        cachedInputTokens: cachedInputTokens,
-      )
-      as WakeTokenUsageEntity;
+    id: id,
+    agentId: agentId,
+    runKey: runKey,
+    threadId: threadId,
+    modelId: modelId,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    templateId: templateId,
+    templateVersionId: templateVersionId,
+    inputTokens: inputTokens,
+    outputTokens: outputTokens,
+    thoughtsTokens: thoughtsTokens,
+    cachedInputTokens: cachedInputTokens,
+  ) as WakeTokenUsageEntity;
 }
 
 SagaLogData makeTestSagaOp({

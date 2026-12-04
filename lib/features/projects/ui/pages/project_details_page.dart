@@ -86,7 +86,7 @@ final projectByIdResolverProvider = Provider<ProjectByIdResolver>(
 /// actions wired to the project-agent service. Contrast with the form-style
 /// `ProjectDetailPage`.
 class ProjectDetailsPage extends ConsumerWidget {
-  const ProjectDetailsPage({
+  const new({
     required this.projectId,
     super.key,
   });

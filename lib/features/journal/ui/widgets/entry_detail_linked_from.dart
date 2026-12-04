@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// [ModernJournalImageCard]; everything else as a [ModernJournalCard]. The
 /// section hides entirely when nothing remains.
 class LinkedFromEntriesWidget extends ConsumerWidget {
-  const LinkedFromEntriesWidget(
+  const new(
     this.item, {
     this.hideTaskEntries = false,
     super.key,

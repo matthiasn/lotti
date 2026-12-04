@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/utils/device_region.dart';
 
 class _FakeDeviceRegion extends DeviceRegion {
-  const _FakeDeviceRegion(this.region);
+  const new(this.region);
 
   final String? region;
 

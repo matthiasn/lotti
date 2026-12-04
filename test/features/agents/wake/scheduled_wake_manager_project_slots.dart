@@ -10,7 +10,7 @@ const _slotAgentId = 'project-agent-slots';
 /// A controllable sync gate: whether the device is connected, whether its
 /// inbox drains, and the connectivity changes the gate counts losses from.
 class _GateControl {
-  _GateControl() {
+  new() {
     gate = SyncLeaseGate(
       syncEnabled: () async => true,
       connected: () => connected,
@@ -43,7 +43,7 @@ class _GateControl {
 }
 
 class _SlotBench {
-  _SlotBench(this.async) {
+  new(this.async) {
     final replica = network.join('hA');
     device = WakeDevice(
       replica,

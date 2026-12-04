@@ -21,7 +21,7 @@ enum GeneratedProviderLookupShape {
 }
 
 class GeneratedProviderResolutionScenario {
-  const GeneratedProviderResolutionScenario({
+  const new({
     required this.modelShape,
     required this.providerShape,
   });

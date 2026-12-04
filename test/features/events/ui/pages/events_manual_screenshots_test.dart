@@ -86,7 +86,7 @@ const ValueKey<String> _precacheKey = ValueKey<String>(
 );
 
 class _ManualEventsOverviewController extends EventsOverviewController {
-  _ManualEventsOverviewController(this._events);
+  new(this._events);
 
   final List<ResolvedEvent> _events;
 
@@ -162,7 +162,7 @@ ChangeItem _suggestNote() {
 
 /// Serves the image analyses a capture's photos carry, without a database.
 class _FixedImageAnalyses extends LinkedAiResponsesController {
-  _FixedImageAnalyses(super.entryId, this.responses);
+  new(super.entryId, this.responses);
 
   final List<AiResponseEntry> responses;
 
@@ -543,19 +543,17 @@ void main() {
     // The agent heard a third penguin named in a voice memo and suggests
     // adding her: one pending row under the recap, to confirm or dismiss.
     eventSuggestionListProvider(_detailEventId).overrideWith((ref) {
-      final changeSet =
-          AgentDomainEntity.changeSet(
-                id: 'changeset-gala-people',
-                agentId: _detailAgentId,
-                taskId: _detailEventId,
-                threadId: 'thread-gala',
-                runKey: 'run-gala',
-                status: ChangeSetStatus.pending,
-                items: [_suggestOona, _suggestNote()],
-                createdAt: DateTime(2026, 7, 16, 21, 40),
-                vectorClock: null,
-              )
-              as ChangeSetEntity;
+      final changeSet = AgentDomainEntity.changeSet(
+        id: 'changeset-gala-people',
+        agentId: _detailAgentId,
+        taskId: _detailEventId,
+        threadId: 'thread-gala',
+        runKey: 'run-gala',
+        status: ChangeSetStatus.pending,
+        items: [_suggestOona, _suggestNote()],
+        createdAt: DateTime(2026, 7, 16, 21, 40),
+        vectorClock: null,
+      ) as ChangeSetEntity;
       return UnifiedSuggestionList(
         open: [
           PendingSuggestion(

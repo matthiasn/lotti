@@ -6,7 +6,7 @@ import 'package:lotti/features/relationships/service/pending_interaction_store.d
 /// a remembered one with the ambient [clock], and counts clears so a test
 /// can tell a marker that was taken up from one that was left alone.
 class FakePendingInteractionStore implements PendingInteractionStore {
-  FakePendingInteractionStore([this.pending]);
+  new([this.pending]);
 
   PendingInteraction? pending;
   int clearCount = 0;

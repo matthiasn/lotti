@@ -58,7 +58,7 @@ class _FakeProvisioning extends ProvisioningController {
 }
 
 class _Bench {
-  _Bench() {
+  new() {
     when(
       () => storage.read(key: syncSubscriptionKey),
     ).thenAnswer((_) async => stored);

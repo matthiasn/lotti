@@ -328,7 +328,7 @@ bool _isBuilder(_Declaration d) {
 
 /// Every invocation of [name] inside a declaration.
 class _InvocationsOf extends RecursiveAstVisitor<void> {
-  _InvocationsOf(this.name);
+  new(this.name);
 
   final String name;
   final List<MethodInvocation> found = [];
@@ -377,8 +377,7 @@ FormalParameter? _parameterNamed(_Declaration caller, String name) {
       functionExpression.parameters,
     _ => null,
   };
-  for (var parameter in parameters?.parameters ?? const <FormalParameter>[]) {
-    if (parameter is DefaultFormalParameter) parameter = parameter.parameter;
+  for (final parameter in parameters?.parameters ?? const <FormalParameter>[]) {
     if (parameter.name?.lexeme == name) return parameter;
   }
   return null;
@@ -387,7 +386,7 @@ FormalParameter? _parameterNamed(_Declaration caller, String name) {
 /// Whether a parameter or variable list declares a type with no `?`.
 bool _nonNullableType(AstNode? node) {
   final type = switch (node) {
-    SimpleFormalParameter(:final type) => type,
+    FormalParameter(:final type) => type,
     VariableDeclarationList(:final type) => type,
     _ => null,
   };
@@ -396,7 +395,7 @@ bool _nonNullableType(AstNode? node) {
 
 /// Every local variable declaration called [name] inside a declaration.
 class _LocalsNamed extends RecursiveAstVisitor<void> {
-  _LocalsNamed(this.name);
+  new(this.name);
 
   final String name;
   final List<VariableDeclaration> found = [];
@@ -414,10 +413,10 @@ bool _alwaysSuppliesStatuses(_Declaration caller, String name) {
   final visitor = _InvocationsOf(name);
   caller.node.accept(visitor);
   return visitor.found.every(
-    (call) => call.argumentList.arguments.whereType<NamedExpression>().any(
+    (call) => call.argumentList.arguments.whereType<NamedArgument>().any(
       (argument) =>
-          argument.name.label.name == 'privateStatuses' &&
-          _provenNonNull(argument.expression, caller),
+          argument.name.lexeme == 'privateStatuses' &&
+          _provenNonNull(argument.argumentExpression, caller),
     ),
   );
 }

@@ -30,7 +30,7 @@ import 'package:uuid/uuid.dart';
 /// route it instead (ADR 0069). No device routes a turn it did not type on
 /// sight.
 class FrontChatService {
-  FrontChatService({
+  new({
     required AgentRepository repository,
     required AgentSyncService syncService,
     required WakeOrchestrator orchestrator,
@@ -46,7 +46,7 @@ class FrontChatService {
          domainLogger,
        );
 
-  FrontChatService._(
+  new _(
     this._repository,
     this._syncService,
     this._orchestrator,
@@ -158,21 +158,19 @@ class FrontChatService {
         },
       ),
     );
-    final message =
-        AgentDomainEntity.agentMessage(
-              id: messageId,
-              agentId: frontAgentId,
-              // The wake gets its own deterministic run/thread id; this
-              // source turn is projected by agent and linked to the wake
-              // through its trigger token.
-              threadId: messageId,
-              kind: AgentMessageKind.user,
-              createdAt: now,
-              vectorClock: null,
-              contentEntryId: payloadId,
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
+    final message = AgentDomainEntity.agentMessage(
+      id: messageId,
+      agentId: frontAgentId,
+      // The wake gets its own deterministic run/thread id; this
+      // source turn is projected by agent and linked to the wake
+      // through its trigger token.
+      threadId: messageId,
+      kind: AgentMessageKind.user,
+      createdAt: now,
+      vectorClock: null,
+      contentEntryId: payloadId,
+      metadata: const AgentMessageMetadata(),
+    ) as AgentMessageEntity;
     try {
       await _syncService.upsertEntity(message);
     } on Object {
@@ -451,23 +449,21 @@ class FrontChatService {
     required String messageId,
     required DateTime dueAt,
     required DateTime now,
-  }) =>
-      AgentDomainEntity.scheduledWake(
-            id: frontChatRecoveryRecordId(frontAgentId, messageId),
-            agentId: frontAgentId,
-            scheduledAt: dueAt,
-            status: ScheduledWakeStatus.pending,
-            reason: WakeReason.userMessage.name,
-            updatedAt: now,
-            vectorClock: null,
-            workspaceKey: frontChatRecoveryWorkspaceKey(messageId),
-            triggerTokens: [frontChatMessageTriggerToken(messageId)],
-          )
-          as ScheduledWakeEntity;
+  }) => AgentDomainEntity.scheduledWake(
+    id: frontChatRecoveryRecordId(frontAgentId, messageId),
+    agentId: frontAgentId,
+    scheduledAt: dueAt,
+    status: ScheduledWakeStatus.pending,
+    reason: WakeReason.userMessage.name,
+    updatedAt: now,
+    vectorClock: null,
+    workspaceKey: frontChatRecoveryWorkspaceKey(messageId),
+    triggerTokens: [frontChatMessageTriggerToken(messageId)],
+  ) as ScheduledWakeEntity;
 }
 
 class FrontChatTurnException implements Exception {
-  const FrontChatTurnException(
+  const new(
     this.detail, {
     this.messageId,
     this.failure = FrontTurnFailure.unknown,

@@ -10,7 +10,7 @@ import 'package:lotti/database/sync_db.dart';
 import 'sync_db_test_utils.dart';
 
 class _MissingRowSpec {
-  const _MissingRowSpec({
+  const new({
     required this.hostIndex,
     required this.status,
     required this.requestCount,
@@ -24,7 +24,7 @@ class _MissingRowSpec {
 }
 
 class _MissingLimitsScenario {
-  const _MissingLimitsScenario({
+  const new({
     required this.rows,
     required this.maxPerHost,
     required this.offset,
@@ -81,7 +81,7 @@ extension _AnyMissingLimitsScenario on Any {
 /// or `requested` are eligible for the increment (the UPDATE is guarded on
 /// `status IN (missing, requested)`).
 class _IncrementSeedRow {
-  const _IncrementSeedRow({
+  const new({
     required this.hostIndex,
     required this.counter,
     required this.status,
@@ -108,7 +108,7 @@ class _IncrementSeedRow {
 /// may not correspond to a seeded row; absent pairs must be silently
 /// ignored.
 class _IncrementTarget {
-  const _IncrementTarget({required this.hostIndex, required this.counter});
+  const new({required this.hostIndex, required this.counter});
 
   final int hostIndex;
   final int counter;
@@ -118,7 +118,7 @@ class _IncrementTarget {
 }
 
 class _IncrementScenario {
-  const _IncrementScenario({required this.rows, required this.targets});
+  const new({required this.rows, required this.targets});
 
   final List<_IncrementSeedRow> rows;
   final List<_IncrementTarget> targets;
@@ -740,8 +740,7 @@ void main() {
               '(created_at|updated_at)',
             ),
           ),
-          reason:
-              'probe must match an actionable partial index, not SCAN sync_sequence_log',
+          reason: 'probe must match an actionable partial index, not SCAN sync_sequence_log',
         );
         expect(
           plan,

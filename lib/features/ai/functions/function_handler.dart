@@ -30,7 +30,7 @@ abstract class FunctionHandler {
 /// human-readable reason and [data] carries error context, while on success
 /// [data] holds the parsed outcome.
 class FunctionCallResult {
-  const FunctionCallResult({
+  const new({
     required this.success,
     required this.data,
     this.error,

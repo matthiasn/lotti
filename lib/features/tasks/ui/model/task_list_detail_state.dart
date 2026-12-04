@@ -38,7 +38,7 @@ abstract final class TaskPriorityFilterIds {
 /// first visible task). Producing a new state means constructing a new instance
 /// (via [copyWith]); the `late final` fields recompute on first access.
 class TaskListDetailState {
-  TaskListDetailState({
+  new({
     required this.data,
     required this.searchQuery,
     required this.selectedTaskId,

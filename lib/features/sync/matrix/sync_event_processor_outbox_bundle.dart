@@ -338,7 +338,7 @@ extension _OutboxBundleHandler on SyncEventProcessor {
 /// children — agent and inline-only families carry their data inside the
 /// envelope itself).
 class _OutboxBundleManifestEntry {
-  _OutboxBundleManifestEntry({
+  new({
     required this.envelope,
     required this.envelopeJson,
     required this.payload,
@@ -354,7 +354,7 @@ class _OutboxBundleManifestEntry {
 /// whole bundle on malformed entries) and dispatches them serially to keep
 /// filesystem pressure bounded.
 class _OutboxBundleWritePlan {
-  _OutboxBundleWritePlan({
+  new({
     required this.envelopeId,
     required this.jsonPath,
     required this.filePath,

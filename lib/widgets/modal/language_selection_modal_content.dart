@@ -19,7 +19,7 @@ typedef LanguageCallback = void Function(SupportedLanguage?);
 /// them sorted by localized name. Pins the currently selected language as a
 /// highlighted card at the top and appends a "clear" row when one is selected.
 class LanguageSelectionModalContent extends ConsumerWidget {
-  const LanguageSelectionModalContent({
+  const new({
     required this.onLanguageSelected,
     required this.searchQuery,
     this.initialLanguageCode,

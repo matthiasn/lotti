@@ -26,7 +26,7 @@ const _kTaskMobileScreenGap = 32.0;
 /// (with a back button) once a task is opened. Backed by
 /// `taskListDetailShowcaseControllerProvider`.
 class TaskMobileListDetailShowcase extends ConsumerStatefulWidget {
-  const TaskMobileListDetailShowcase({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<TaskMobileListDetailShowcase> createState() =>
@@ -109,7 +109,7 @@ class _TaskMobileListDetailShowcaseState
 }
 
 class _TaskMobileListScreen extends StatelessWidget {
-  const _TaskMobileListScreen({
+  const new({
     required this.state,
     required this.onTaskOpened,
     required this.onSearchChanged,
@@ -229,7 +229,7 @@ class _TaskMobileListScreen extends StatelessWidget {
 }
 
 class _TaskMobileDetailScreen extends StatelessWidget {
-  const _TaskMobileDetailScreen({
+  const new({
     required this.record,
     this.onBack,
   });
@@ -264,7 +264,7 @@ class _TaskMobileDetailScreen extends StatelessWidget {
 }
 
 class _TaskMobileBottomNavigation extends StatelessWidget {
-  const _TaskMobileBottomNavigation();
+  const new();
 
   @override
   Widget build(BuildContext context) {

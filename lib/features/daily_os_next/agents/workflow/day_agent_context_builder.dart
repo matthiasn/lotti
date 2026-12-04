@@ -380,11 +380,12 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
     return omitsTask || omitsCaptureItem || omitsCommitment;
   }
 
-  List<String> _semanticTokens(String value) => collapseToSingleLine(value)
-      .toLowerCase()
-      .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
-      .where((token) => token.isNotEmpty)
-      .toList();
+  List<String> _semanticTokens(String value) =>
+      collapseToSingleLine(value)
+          .toLowerCase()
+          .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
+          .where((token) => token.isNotEmpty)
+          .toList();
 
   bool _containsSemanticPhrase(List<String> proseTokens, String phrase) {
     final phraseTokens = _semanticTokens(phrase);

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// digit could not be read in either theme. With [onTap] it is a focusable
 /// link to its source; without, it only names it.
 class CitationBadge extends StatelessWidget {
-  const CitationBadge(this.number, {this.onTap, super.key});
+  const new(this.number, {this.onTap, super.key});
 
   /// The citation as written: `1` for `[1]`.
   final String number;

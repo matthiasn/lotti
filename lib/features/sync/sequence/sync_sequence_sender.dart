@@ -11,7 +11,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 ///
 /// Writes only our own host's counters into the sequence log.
 class SyncSequenceSender {
-  SyncSequenceSender({
+  new({
     required this._syncDatabase,
     required this._vectorClockService,
     required this._cache,

@@ -38,7 +38,7 @@ import '../../../../widget_test_utils.dart';
 /// Hosts one button per picker so each [TaskMetaPickers] entry point can be
 /// exercised directly, independent of the fly-out or the header.
 class _PickerHost extends ConsumerWidget {
-  const _PickerHost({required this.task, this.onStatusPicked});
+  const new({required this.task, this.onStatusPicked});
 
   final Task task;
 
@@ -91,7 +91,7 @@ class _PickerHost extends ConsumerWidget {
 /// picker was called with — the instant a status is picked, the way the
 /// metadata fly-out does when it pops itself.
 class _SelfDismissingHost extends StatefulWidget {
-  const _SelfDismissingHost({required this.task});
+  const new({required this.task});
 
   final Task task;
 

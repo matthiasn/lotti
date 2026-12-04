@@ -9,12 +9,12 @@ import 'package:lotti/services/db_notification.dart';
 /// Stable, de-duplicated task IDs for one batched one-liner lookup.
 @immutable
 class TaskOneLinerRequest {
-  factory TaskOneLinerRequest(Iterable<String> taskIds) {
+  factory(Iterable<String> taskIds) {
     final sortedIds = taskIds.toSet().toList()..sort();
     return TaskOneLinerRequest._(List.unmodifiable(sortedIds));
   }
 
-  const TaskOneLinerRequest._(this.taskIds);
+  const new _(this.taskIds);
 
   final List<String> taskIds;
 

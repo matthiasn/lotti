@@ -28,7 +28,7 @@ const double kSettingsDesktopHeaderHeight = SettingsTreeConstants.headerHeight;
 /// snapshot are wired in by [SettingsTreeScopeHost] and
 /// [SettingsTreeUrlSync].
 class SettingsDesktopPage extends ConsumerWidget {
-  const SettingsDesktopPage({this.beamToReplacementNamed, super.key});
+  const new({this.beamToReplacementNamed, super.key});
 
   /// Test-only override for the layout-neutral URL-sync bridge.
   ///
@@ -109,7 +109,7 @@ class SettingsDesktopPage extends ConsumerWidget {
 }
 
 class _SettingsV2Header extends StatelessWidget {
-  const _SettingsV2Header({
+  const new({
     required this.dividerColor,
     required this.tokens,
   });
@@ -145,7 +145,7 @@ class _SettingsV2Header extends StatelessWidget {
 }
 
 class _VerticalDivider extends StatelessWidget {
-  const _VerticalDivider({required this.color});
+  const new({required this.color});
 
   final Color color;
 

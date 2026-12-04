@@ -11,7 +11,7 @@ enum _GeneratedPopularityEntryKind {
 }
 
 class _GeneratedPopularityEntry {
-  const _GeneratedPopularityEntry({
+  const new({
     required this.value,
     required this.kind,
     required this.seed,
@@ -60,7 +60,7 @@ class _GeneratedPopularityEntry {
 }
 
 class _GeneratedPopularityScenario {
-  const _GeneratedPopularityScenario({
+  const new({
     required this.entries,
     required this.limit,
   });

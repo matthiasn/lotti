@@ -23,7 +23,7 @@ enum _GeneratedLinkOperationKind {
 typedef _GeneratedLinkPair = ({String fromId, String toId});
 
 class _GeneratedLinkOperation {
-  const _GeneratedLinkOperation({
+  const new({
     required this.kind,
     required this.seed,
   });
@@ -53,7 +53,7 @@ class _GeneratedLinkOperation {
 }
 
 class _GeneratedLinkScenario {
-  const _GeneratedLinkScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedLinkOperation> operations;
 

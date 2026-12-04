@@ -501,15 +501,19 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
           agentId: agentId,
           spec: version,
         );
-      } else if (outcome case GoalSpecRevisionRefused(
-        :final reason,
-      ) when reason == GoalSpecRevisionService.ownerStaleVersionReason) {
+      } else if (outcome
+          case GoalSpecRevisionRefused(
+            :final reason,
+          )
+          when reason == GoalSpecRevisionService.ownerStaleVersionReason) {
         _invalidateGoalViews(container, agentId);
         if (mounted) beamToNamed(goalDetailPath(agentId));
         return;
-      } else if (outcome case GoalSpecRevisionRefused(
-        :final reason,
-      ) when reason != GoalSpecRevisionService.ownerNoChangesReason) {
+      } else if (outcome
+          case GoalSpecRevisionRefused(
+            :final reason,
+          )
+          when reason != GoalSpecRevisionService.ownerNoChangesReason) {
         throw StateError(reason);
       }
       await _moveCategoryIfChanged(container, agentId);

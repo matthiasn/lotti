@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 
 /// Handles task-agent requests for planner attention/time.
 class AttentionRequestHandler {
-  AttentionRequestHandler({
+  new({
     required this.agentRepository,
     required this.syncService,
     required this.requestingAgentId,
@@ -248,8 +248,7 @@ class AttentionRequestHandler {
     if (requestingAgentId.trim().isEmpty) {
       return const ToolExecutionResult(
         success: false,
-        output:
-            'Error: resolve_attention_request is missing the requesting agent id.',
+        output: 'Error: resolve_attention_request is missing the requesting agent id.',
         errorMessage: 'Missing requesting agent id',
       );
     }
@@ -464,7 +463,7 @@ class AttentionRequestHandler {
 }
 
 class _Parsed<T> {
-  const _Parsed({this.value, this.error});
+  const new({this.value, this.error});
 
   final T? value;
   final String? error;

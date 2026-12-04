@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Abstraction over simple key/value app preferences to enable mocking in tests.
 class AppPrefs {
-  const AppPrefs({
+  const new({
     required this.getBool,
     required this.setBool,
     required this.getString,

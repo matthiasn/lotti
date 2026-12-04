@@ -12,7 +12,7 @@ import 'package:matrix/matrix.dart';
 /// by the queue as a reconnect trigger source and to log the gap since the
 /// previous successful sync for the current sync room.
 class MatrixStreamSignalBinder {
-  MatrixStreamSignalBinder({
+  new({
     required this._sessionManager,
     required this._roomManager,
     required this._loggingService,

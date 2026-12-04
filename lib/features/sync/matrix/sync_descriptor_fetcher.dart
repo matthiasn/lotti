@@ -3,7 +3,7 @@ import 'package:matrix/matrix.dart';
 
 /// What a descriptor lookup found, and where.
 final class SyncDescriptorLookup {
-  const SyncDescriptorLookup({required this.descriptor, required this.source});
+  const new({required this.descriptor, required this.source});
 
   /// Nothing found: the room is unknown here, or neither cache nor server
   /// holds the event.
@@ -46,14 +46,13 @@ abstract interface class SyncDescriptorFetcher {
 /// memo each download would cost an SDK database read. Ciphertext is never
 /// remembered — its key may arrive later, and the next lookup must see it.
 class MatrixDescriptorFetcher implements SyncDescriptorFetcher {
-  MatrixDescriptorFetcher({
+  new({
     required this._resolveRoom,
     this.memoCapacity = 512,
   });
 
   /// Builds the fetcher on a [client], answering from the rooms it holds.
-  MatrixDescriptorFetcher.forClient(Client client)
-    : this(resolveRoom: client.getRoomById);
+  new forClient(Client client) : this(resolveRoom: client.getRoomById);
 
   final Room? Function(String roomId) _resolveRoom;
 

@@ -381,8 +381,7 @@ const List<KnownModel> geminiModels = [
     outputModalities: [Modality.text],
     isReasoningModel: true,
     supportsFunctionCalling: true,
-    description:
-        'Fast and efficient Gemini 3 model optimized for speed and cost-effectiveness with multimodal capabilities',
+    description: 'Fast and efficient Gemini 3 model optimized for speed and cost-effectiveness with multimodal capabilities',
   ),
 ];
 
@@ -514,8 +513,7 @@ const List<KnownModel> openaiModels = [
     outputModalities: [Modality.text],
     isReasoningModel: false,
     supportsFunctionCalling: true,
-    description:
-        'Fastest and most affordable GPT-5 model. Great for summarization and classification.',
+    description: 'Fastest and most affordable GPT-5 model. Great for summarization and classification.',
   ),
   KnownModel(
     providerModelId: 'gpt-5.2',
@@ -524,8 +522,7 @@ const List<KnownModel> openaiModels = [
     outputModalities: [Modality.text],
     isReasoningModel: true,
     supportsFunctionCalling: true,
-    description:
-        'Flagship model for coding and agentic tasks. Best for complex work requiring broad knowledge.',
+    description: 'Flagship model for coding and agentic tasks. Best for complex work requiring broad knowledge.',
   ),
   KnownModel(
     providerModelId: 'gpt-4o-transcribe',
@@ -542,8 +539,7 @@ const List<KnownModel> openaiModels = [
     inputModalities: [Modality.text, Modality.image],
     outputModalities: [Modality.text, Modality.image],
     isReasoningModel: false,
-    description:
-        'Latest image generation with better instruction following, text rendering, and 4x faster.',
+    description: 'Latest image generation with better instruction following, text rendering, and 4x faster.',
   ),
 ];
 
@@ -617,8 +613,7 @@ const List<KnownModel> openRouterModels = [
     outputModalities: [Modality.text],
     isReasoningModel: true,
     supportsFunctionCalling: true,
-    description:
-        'OpenAI o4-mini-high is the same model as o4-mini with reasoning_effort set to high',
+    description: 'OpenAI o4-mini-high is the same model as o4-mini with reasoning_effort set to high',
   ),
   KnownModel(
     providerModelId: 'openai/gpt-4.1',
@@ -627,8 +622,7 @@ const List<KnownModel> openRouterModels = [
     outputModalities: [Modality.text],
     isReasoningModel: false,
     supportsFunctionCalling: true,
-    description:
-        'GPT-4.1 is a flagship large language model optimized for advanced instruction following, real-world software engineering, and long-context reasoning.',
+    description: 'GPT-4.1 is a flagship large language model optimized for advanced instruction following, real-world software engineering, and long-context reasoning.',
   ),
 ];
 

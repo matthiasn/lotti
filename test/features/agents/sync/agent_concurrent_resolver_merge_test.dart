@@ -26,70 +26,64 @@ void main() {
     List<NudgeSnooze> snoozeHistory = const [],
     DateTime? dismissedForDayAt,
     List<NudgeDayDismissal> dismissalHistory = const [],
-  }) =>
-      AgentDomainEntity.goalNudge(
-            id: id,
-            agentId: 'a1',
-            status: status,
-            brief: const NudgeBrief(
-              headline: 'Your shoes filed a missing person report.',
-              tone: NudgeTone.nudge,
-              animation: NudgeBannerAnimation.pulse,
-            ),
-            briefDigest: 'digest-1',
-            createdAt: DateTime(2026, 8),
-            updatedAt: DateTime(2026, 8),
-            vectorClock: null,
-            ratings: ratings,
-            totalVisibleMs: visibleMs,
-            impressionCount: impressions,
-            activationCount: activationCount,
-            firstShownAt: firstShownAt,
-            lastShownAt: lastShownAt,
-            staleAt: staleAt,
-            snoozedUntil: snoozedUntil,
-            lastSnoozeDuration: lastSnoozeDuration,
-            snoozeHistory: snoozeHistory,
-            dismissedForDayAt: dismissedForDayAt,
-            dismissalHistory: dismissalHistory,
-          )
-          as GoalNudgeEntity;
+  }) => AgentDomainEntity.goalNudge(
+    id: id,
+    agentId: 'a1',
+    status: status,
+    brief: const NudgeBrief(
+      headline: 'Your shoes filed a missing person report.',
+      tone: NudgeTone.nudge,
+      animation: NudgeBannerAnimation.pulse,
+    ),
+    briefDigest: 'digest-1',
+    createdAt: DateTime(2026, 8),
+    updatedAt: DateTime(2026, 8),
+    vectorClock: null,
+    ratings: ratings,
+    totalVisibleMs: visibleMs,
+    impressionCount: impressions,
+    activationCount: activationCount,
+    firstShownAt: firstShownAt,
+    lastShownAt: lastShownAt,
+    staleAt: staleAt,
+    snoozedUntil: snoozedUntil,
+    lastSnoozeDuration: lastSnoozeDuration,
+    snoozeHistory: snoozeHistory,
+    dismissedForDayAt: dismissedForDayAt,
+    dismissalHistory: dismissalHistory,
+  ) as GoalNudgeEntity;
 
   group('resolveConcurrentAgentEntityOverride', () {
     PlannerKnowledgeEntity knowledge({
       required KnowledgeStatus status,
       String id = 'k1',
-    }) =>
-        AgentDomainEntity.plannerKnowledge(
-              id: id,
-              agentId: 'a1',
-              key: 'deep-work',
-              hook: 'no deep work before 10',
-              statementText: 'Never schedule deep work before 10:00.',
-              source: KnowledgeSource.userStated,
-              status: status,
-              createdAt: DateTime(2026, 5, 20),
-              updatedAt: DateTime(2026, 5, 20),
-              vectorClock: null,
-            )
-            as PlannerKnowledgeEntity;
+    }) => AgentDomainEntity.plannerKnowledge(
+      id: id,
+      agentId: 'a1',
+      key: 'deep-work',
+      hook: 'no deep work before 10',
+      statementText: 'Never schedule deep work before 10:00.',
+      source: KnowledgeSource.userStated,
+      status: status,
+      createdAt: DateTime(2026, 5, 20),
+      updatedAt: DateTime(2026, 5, 20),
+      vectorClock: null,
+    ) as PlannerKnowledgeEntity;
 
     ScheduledWakeEntity wake({
       required DateTime scheduledAt,
       required ScheduledWakeStatus status,
       String id = 'w1',
-    }) =>
-        AgentDomainEntity.scheduledWake(
-              id: id,
-              agentId: 'a1',
-              scheduledAt: scheduledAt,
-              status: status,
-              reason: 'scheduled',
-              updatedAt: DateTime(2026, 5, 20),
-              vectorClock: null,
-              triggerTokens: const ['planning_day:dayplan-2026-05-25'],
-            )
-            as ScheduledWakeEntity;
+    }) => AgentDomainEntity.scheduledWake(
+      id: id,
+      agentId: 'a1',
+      scheduledAt: scheduledAt,
+      status: status,
+      reason: 'scheduled',
+      updatedAt: DateTime(2026, 5, 20),
+      vectorClock: null,
+      triggerTokens: const ['planning_day:dayplan-2026-05-25'],
+    ) as ScheduledWakeEntity;
 
     group('durable knowledge — retraction is terminal', () {
       test('a concurrent retract beats a concurrent edit, both directions', () {
@@ -217,16 +211,14 @@ void main() {
     );
 
     test('defers to LWW for entity types without a monotonic rule', () {
-      final state =
-          AgentDomainEntity.agentState(
-                id: 's1',
-                agentId: 'a1',
-                revision: 1,
-                slots: const AgentSlots(),
-                updatedAt: DateTime(2024),
-                vectorClock: null,
-              )
-              as AgentStateEntity;
+      final state = AgentDomainEntity.agentState(
+        id: 's1',
+        agentId: 'a1',
+        revision: 1,
+        slots: const AgentSlots(),
+        updatedAt: DateTime(2024),
+        vectorClock: null,
+      ) as AgentStateEntity;
       expect(
         resolveConcurrentAgentEntityOverride(local: state, incoming: state),
         isNull,
@@ -327,17 +319,15 @@ void main() {
         required DateTime createdAt,
         String id = 'day_agent_summary:dayplan-2026-06-08',
         String text = 'note',
-      }) =>
-          AgentDomainEntity.daySummary(
-                id: id,
-                agentId: 'a1',
-                dayId: 'dayplan-2026-06-08',
-                text: text,
-                createdAt: createdAt,
-                updatedAt: DateTime(2026, 6, 9),
-                vectorClock: null,
-              )
-              as DaySummaryEntity;
+      }) => AgentDomainEntity.daySummary(
+        id: id,
+        agentId: 'a1',
+        dayId: 'dayplan-2026-06-08',
+        text: text,
+        createdAt: createdAt,
+        updatedAt: DateTime(2026, 6, 9),
+        vectorClock: null,
+      ) as DaySummaryEntity;
 
       final contemporaneous = DateTime(2026, 6, 8, 22);
       final staleDevice = DateTime(2026, 6, 9, 9);
@@ -417,19 +407,18 @@ void main() {
   group('goal progress — the newer spec version wins the shared row', () {
     GoalProgressEntity register(String specVersionId) =>
         AgentDomainEntity.goalProgress(
-              id: 'goal_progress:goal-1:2026-08-10',
-              agentId: 'goal-1',
-              periodKey: '2026-08-10',
-              trackStatus: GoalTrackStatus.onTrack,
-              attainment: 1,
-              dataCoverage: 1,
-              satisfied: true,
-              specVersionId: specVersionId,
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalProgressEntity;
+          id: 'goal_progress:goal-1:2026-08-10',
+          agentId: 'goal-1',
+          periodKey: '2026-08-10',
+          trackStatus: GoalTrackStatus.onTrack,
+          attainment: 1,
+          dataCoverage: 1,
+          satisfied: true,
+          specVersionId: specVersionId,
+          createdAt: DateTime(2026, 8, 10),
+          updatedAt: DateTime(2026, 8, 10),
+          vectorClock: null,
+        ) as GoalProgressEntity;
 
     test('an offline v1 evaluation cannot replace the v2 row by LWW', () {
       final v1 = register('goal-1:spec-v1');
@@ -475,15 +464,13 @@ void main() {
   });
 
   group('goal spec head — owner intent wins same-version conflicts', () {
-    GoalSpecHeadEntity head(String versionId) =>
-        AgentDomainEntity.goalSpecHead(
-              id: 'goal_spec_head:goal-1',
-              agentId: 'goal-1',
-              versionId: versionId,
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalSpecHeadEntity;
+    GoalSpecHeadEntity head(String versionId) => AgentDomainEntity.goalSpecHead(
+      id: 'goal_spec_head:goal-1',
+      agentId: 'goal-1',
+      versionId: versionId,
+      updatedAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as GoalSpecHeadEntity;
 
     test('an owner-authored v2 beats an agent-authored v2 both ways', () {
       final owner = head('goal-1:spec-v2-owner-aa');
@@ -1097,34 +1084,32 @@ void main() {
     List<NudgeSnooze> snoozeHistory = const [],
     DateTime? dismissedForDayAt,
     List<NudgeDayDismissal> dismissalHistory = const [],
-  }) =>
-      AgentDomainEntity.relationshipNudge(
-            id: id,
-            agentId: 'ra1',
-            status: status,
-            brief: const NudgeBrief(
-              headline: 'Check in with Anna — five weeks.',
-              tone: NudgeTone.nudge,
-              animation: NudgeBannerAnimation.steady,
-            ),
-            briefDigest: 'digest-r1',
-            createdAt: DateTime(2026, 8),
-            updatedAt: DateTime(2026, 8),
-            vectorClock: vectorClock,
-            ratings: ratings,
-            totalVisibleMs: visibleMs,
-            impressionCount: impressions,
-            activationCount: activationCount,
-            firstShownAt: firstShownAt,
-            lastShownAt: lastShownAt,
-            staleAt: staleAt,
-            snoozedUntil: snoozedUntil,
-            lastSnoozeDuration: lastSnoozeDuration,
-            snoozeHistory: snoozeHistory,
-            dismissedForDayAt: dismissedForDayAt,
-            dismissalHistory: dismissalHistory,
-          )
-          as RelationshipNudgeEntity;
+  }) => AgentDomainEntity.relationshipNudge(
+    id: id,
+    agentId: 'ra1',
+    status: status,
+    brief: const NudgeBrief(
+      headline: 'Check in with Anna — five weeks.',
+      tone: NudgeTone.nudge,
+      animation: NudgeBannerAnimation.steady,
+    ),
+    briefDigest: 'digest-r1',
+    createdAt: DateTime(2026, 8),
+    updatedAt: DateTime(2026, 8),
+    vectorClock: vectorClock,
+    ratings: ratings,
+    totalVisibleMs: visibleMs,
+    impressionCount: impressions,
+    activationCount: activationCount,
+    firstShownAt: firstShownAt,
+    lastShownAt: lastShownAt,
+    staleAt: staleAt,
+    snoozedUntil: snoozedUntil,
+    lastSnoozeDuration: lastSnoozeDuration,
+    snoozeHistory: snoozeHistory,
+    dismissedForDayAt: dismissedForDayAt,
+    dismissalHistory: dismissalHistory,
+  ) as RelationshipNudgeEntity;
 
   group('relationship nudge — the shared lifecycle rules, applied '
       'per-variant (ADR 0059)', () {
@@ -1386,21 +1371,19 @@ void main() {
       ChangeSetStatus? status,
       DateTime? resolvedAt,
       DateTime? deletedAt,
-    }) =>
-        AgentDomainEntity.changeSet(
-              id: 'cs',
-              agentId: 'a1',
-              taskId: 't1',
-              threadId: 'th',
-              runKey: 'rk',
-              status: status ?? ChangeItem.deriveSetStatus(items),
-              items: items,
-              createdAt: created,
-              vectorClock: VectorClock(clock),
-              resolvedAt: resolvedAt,
-              deletedAt: deletedAt,
-            )
-            as ChangeSetEntity;
+    }) => AgentDomainEntity.changeSet(
+      id: 'cs',
+      agentId: 'a1',
+      taskId: 't1',
+      threadId: 'th',
+      runKey: 'rk',
+      status: status ?? ChangeItem.deriveSetStatus(items),
+      items: items,
+      createdAt: created,
+      vectorClock: VectorClock(clock),
+      resolvedAt: resolvedAt,
+      deletedAt: deletedAt,
+    ) as ChangeSetEntity;
 
     test(
       'decisions made concurrently on two devices both survive, on both',

@@ -40,7 +40,7 @@ const _minCheckingVisible = Duration(seconds: 1);
 /// activation cliff — instead of silently succeeding and failing later at
 /// inference time.
 class OnboardingApiKeyPanel extends ConsumerStatefulWidget {
-  const OnboardingApiKeyPanel({
+  const new({
     required this.type,
     required this.onBack,
     required this.onConnected,
@@ -186,16 +186,14 @@ class _OnboardingApiKeyPanelState extends ConsumerState<OnboardingApiKeyPanel> {
 
     try {
       final repository = ref.read(aiConfigRepositoryProvider);
-      final config =
-          AiConfig.inferenceProvider(
-                id: uuid.v1(),
-                baseUrl: _baseUrl,
-                apiKey: key,
-                name: onboardingProviderName(context.messages, widget.type),
-                createdAt: DateTime.now(),
-                inferenceProviderType: widget.type,
-              )
-              as AiConfigInferenceProvider;
+      final config = AiConfig.inferenceProvider(
+        id: uuid.v1(),
+        baseUrl: _baseUrl,
+        apiKey: key,
+        name: onboardingProviderName(context.messages, widget.type),
+        createdAt: DateTime.now(),
+        inferenceProviderType: widget.type,
+      ) as AiConfigInferenceProvider;
       await repository.saveConfig(config);
       // Un-delete this provider's bundled profile *before* the FTUE setup
       // seeds. Onboarding binds `defaultProfileId` unconditionally, so a user
@@ -450,7 +448,7 @@ bool _isRejected(ConnectionCheckState state) =>
 /// with an underline + external-link glyph so it reads as a link on the dark
 /// panel.
 class _GetKeyLink extends StatelessWidget {
-  const _GetKeyLink({required this.console});
+  const new({required this.console});
 
   final String console;
 
@@ -513,7 +511,7 @@ class _GetKeyLink extends StatelessWidget {
 /// but as a single inline row that fits the cinematic panel. Idle renders
 /// nothing — the caller shows the "get a key" link in that slot instead.
 class _VerifyStatus extends StatelessWidget {
-  const _VerifyStatus({
+  const new({
     required this.state,
     required this.providerName,
     super.key,

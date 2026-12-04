@@ -56,7 +56,7 @@ abstract interface class TtsAudioPlayer {
 /// starts playing until it stops, finishes or is disposed, so the voice
 /// keeps speaking while its listener is in another app.
 class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
-  MediaKitTtsAudioPlayer([Player? player, TtsAudioFocus? focus])
+  new([Player? player, TtsAudioFocus? focus])
     // The native player needs media_kit's bindings, which a unit test has
     // not; tests hand in a mock.
     : _player = player ?? Player(), // coverage:ignore-line

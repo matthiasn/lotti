@@ -13,7 +13,7 @@ import 'package:openai_dart/src/generated/client.dart' show HttpMethod;
 
 // A generic error class that might have a body or message
 class TestErrorWithMessage {
-  TestErrorWithMessage({this.message});
+  new({this.message});
   final String? message;
 
   @override
@@ -22,7 +22,7 @@ class TestErrorWithMessage {
 
 // An error class that might have a body which could be a Map or a JSON String
 class TestErrorWithBody {
-  TestErrorWithBody({this.body});
+  new({this.body});
   final dynamic body;
 
   @override
@@ -31,7 +31,7 @@ class TestErrorWithBody {
 
 // A simple custom error class
 class CustomError {
-  CustomError(this.customInfo);
+  new(this.customInfo);
   final String customInfo;
 
   @override
@@ -40,7 +40,7 @@ class CustomError {
 
 // Helper for the prioritization test
 class TestErrorWithBodyAndMessage {
-  TestErrorWithBodyAndMessage({this.body, this.message});
+  new({this.body, this.message});
   // Read dynamically by AiErrorUtils (error.body / error.message), which the
   // analyzer cannot see.
   final dynamic body;
@@ -64,7 +64,7 @@ class TestErrorToStringReturnsEmpty {
 
 // Mock OpenAI error for runtime type testing
 class _MockOpenAIError {
-  _MockOpenAIError(this.code, this.message);
+  new(this.code, this.message);
   final String code;
   final String message;
 
@@ -74,7 +74,7 @@ class _MockOpenAIError {
 
 // Mock RequestException for runtime type testing
 class _MockRequestException {
-  _MockRequestException(this.code, this.message);
+  new(this.code, this.message);
   final String code;
   final String message;
 
@@ -100,7 +100,7 @@ enum _GeneratedErrorCategoryShape {
 }
 
 class _GeneratedCategorizedError {
-  const _GeneratedCategorizedError({
+  const new({
     required this.shape,
     required this.seed,
   });
@@ -599,8 +599,7 @@ OpenAIClientException({
 
       test('extracts message from nested error structure in JSON string', () {
         final error = TestErrorWithBody(
-          body:
-              '{"error": {"message": "Model not available", "code": "model_not_found"}}',
+          body: '{"error": {"message": "Model not available", "code": "model_not_found"}}',
         );
         expect(
           AiErrorUtils.extractDetailedErrorMessage(error),
@@ -761,14 +760,17 @@ OpenAIClientException({
         );
       });
 
-      test('prioritizes message over toString if body.detail is not present', () {
-        final error = TestErrorWithMessage(message: 'Use this message');
-        // toString() for TestErrorWithMessage would be 'TestErrorWithMessage: Use this message'
-        expect(
-          AiErrorUtils.extractDetailedErrorMessage(error),
-          equals('Use this message'),
-        );
-      });
+      test(
+        'prioritizes message over toString if body.detail is not present',
+        () {
+          final error = TestErrorWithMessage(message: 'Use this message');
+          // toString() for TestErrorWithMessage would be 'TestErrorWithMessage: Use this message'
+          expect(
+            AiErrorUtils.extractDetailedErrorMessage(error),
+            equals('Use this message'),
+          );
+        },
+      );
 
       test('handles null input for error gracefully using defaultMessage', () {
         expect(
@@ -780,15 +782,18 @@ OpenAIClientException({
         );
       });
 
-      test('handles null input for error gracefully when no defaultMessage', () {
-        // Expect the specific string returned by the utility for a null error without a default.
-        expect(
-          AiErrorUtils.extractDetailedErrorMessage(
-            null,
-          ), // No defaultMessage provided
-          equals('Unknown error (null object)'),
-        );
-      });
+      test(
+        'handles null input for error gracefully when no defaultMessage',
+        () {
+          // Expect the specific string returned by the utility for a null error without a default.
+          expect(
+            AiErrorUtils.extractDetailedErrorMessage(
+              null,
+            ), // No defaultMessage provided
+            equals('Unknown error (null object)'),
+          );
+        },
+      );
 
       test(
         "if extracted message is literally 'null' or empty, uses defaultMessage or error.toString()",
@@ -819,8 +824,7 @@ OpenAIClientException({
             ), // 'detail' was accessed, was empty, then fallback
           );
 
-          final errorWithMessageAsNull =
-              TestErrorWithMessage(); // message field exists but is effectively null by default
+          final errorWithMessageAsNull = TestErrorWithMessage(); // message field exists but is effectively null by default
           expect(
             AiErrorUtils.extractDetailedErrorMessage(
               errorWithMessageAsNull,
@@ -1464,7 +1468,7 @@ OpenAIClientException({
 /// Error whose runtime type name contains "RequestException" so
 /// [AiErrorUtils.categorizeError] routes it through the API-error handler.
 class _RequestException implements Exception {
-  _RequestException(this.message);
+  new(this.message);
 
   final String message;
 
@@ -1475,7 +1479,7 @@ class _RequestException implements Exception {
 /// Error exposing a JSON-string `body`, exercising the string-decoding branch
 /// of [AiErrorUtils.extractDetailedErrorMessage].
 class _StringBodyError {
-  _StringBodyError(this.body);
+  new(this.body);
 
   final String body;
 

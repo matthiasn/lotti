@@ -624,42 +624,40 @@ extension _PromptGenerationInputCases on _SkillInferenceTestSetup {
     test(
       'extracts transcript from latest transcript when no entryText',
       () async {
-        final audioEntity =
-            JournalEntity.journalAudio(
-                  meta: Metadata(
-                    id: 'audio-transcript',
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                  ),
-                  data: AudioData(
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    duration: const Duration(minutes: 1),
-                    audioDirectory: '/audio/',
-                    audioFile: 'test.aac',
-                    transcripts: [
-                      AudioTranscript(
-                        created: DateTime(2024),
-                        library: 'whisper',
-                        model: 'whisper-1',
-                        detectedLanguage: 'en',
-                        transcript: 'Old transcript',
-                        processingTime: const Duration(seconds: 5),
-                      ),
-                      AudioTranscript(
-                        created: DateTime(2024, 6),
-                        library: 'whisper',
-                        model: 'whisper-2',
-                        detectedLanguage: 'en',
-                        transcript: 'Latest transcript',
-                        processingTime: const Duration(seconds: 3),
-                      ),
-                    ],
-                  ),
-                )
-                as JournalAudio;
+        final audioEntity = JournalEntity.journalAudio(
+          meta: Metadata(
+            id: 'audio-transcript',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+          ),
+          data: AudioData(
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            duration: const Duration(minutes: 1),
+            audioDirectory: '/audio/',
+            audioFile: 'test.aac',
+            transcripts: [
+              AudioTranscript(
+                created: DateTime(2024),
+                library: 'whisper',
+                model: 'whisper-1',
+                detectedLanguage: 'en',
+                transcript: 'Old transcript',
+                processingTime: const Duration(seconds: 5),
+              ),
+              AudioTranscript(
+                created: DateTime(2024, 6),
+                library: 'whisper',
+                model: 'whisper-2',
+                detectedLanguage: 'en',
+                transcript: 'Latest transcript',
+                processingTime: const Duration(seconds: 3),
+              ),
+            ],
+          ),
+        ) as JournalAudio;
 
         when(
           () => mockAiInputRepo.getEntity('audio-transcript'),
@@ -712,28 +710,26 @@ extension _PromptGenerationInputCases on _SkillInferenceTestSetup {
     );
 
     test('returns early on empty response', () async {
-      final audioEntity =
-          JournalEntity.journalAudio(
-                meta: Metadata(
-                  id: 'audio-empty',
-                  createdAt: DateTime(2024),
-                  updatedAt: DateTime(2024),
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                ),
-                data: AudioData(
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                  duration: const Duration(minutes: 1),
-                  audioDirectory: '/audio/',
-                  audioFile: 'test.aac',
-                ),
-                entryText: const EntryText(
-                  plainText: 'Some text',
-                  markdown: 'Some text',
-                ),
-              )
-              as JournalAudio;
+      final audioEntity = JournalEntity.journalAudio(
+        meta: Metadata(
+          id: 'audio-empty',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+        ),
+        data: AudioData(
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+          duration: const Duration(minutes: 1),
+          audioDirectory: '/audio/',
+          audioFile: 'test.aac',
+        ),
+        entryText: const EntryText(
+          plainText: 'Some text',
+          markdown: 'Some text',
+        ),
+      ) as JournalAudio;
 
       when(
         () => mockAiInputRepo.getEntity('audio-empty'),

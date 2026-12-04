@@ -24,7 +24,7 @@ enum DesignSystemGlassStripDock { bottom, top }
 /// treatment in this component prevents individual sticky bars from inventing
 /// their own scrims.
 class DesignSystemGlassStrip extends StatelessWidget {
-  const DesignSystemGlassStrip({
+  const new({
     required this.child,
     this.dock = DesignSystemGlassStripDock.bottom,
     super.key,
@@ -115,7 +115,7 @@ class DesignSystemGlassStrip extends StatelessWidget {
 /// inside the scrollable) so the last row of content remains tappable after
 /// scrolling under the glass, including when text scaling grows the button.
 class DesignSystemGlassActionFooter extends StatelessWidget {
-  const DesignSystemGlassActionFooter({
+  const new({
     required this.child,
     super.key,
   });

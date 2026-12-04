@@ -256,12 +256,10 @@ void main() {
   });
 
   test('a measurable leaf takes target and period changes too', () {
-    final result =
-        applyGoalRevisionChanges(
-              criteria: water,
-              changes: {'targetValue': 2500, 'period': 'rolling 3 days'},
-            )
-            as GoalRevisionApplied;
+    final result = applyGoalRevisionChanges(
+      criteria: water,
+      changes: {'targetValue': 2500, 'period': 'rolling 3 days'},
+    ) as GoalRevisionApplied;
     final revised = result.criteria as GoalCriterionMeasurable;
     expect(revised.target, 2500);
     expect(revised.window, const GoalWindow.rollingDays(count: 3));
@@ -455,12 +453,10 @@ void main() {
       criterionId: 'either',
       criteria: [steps],
     );
-    final result =
-        applyGoalRevisionChanges(
-              criteria: nested,
-              changes: {'targetValue': 9000},
-            )
-            as GoalRevisionApplied;
+    final result = applyGoalRevisionChanges(
+      criteria: nested,
+      changes: {'targetValue': 9000},
+    ) as GoalRevisionApplied;
     final revised = result.criteria as GoalCriterionAnyOf;
     expect((revised.criteria.single as GoalCriterionMetric).target, 9000);
   });

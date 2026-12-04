@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// fall back to tokens, while the tooltip retains the complete available
 /// breakdown including water usage.
 class ConsumptionSummaryPill extends StatelessWidget {
-  const ConsumptionSummaryPill({
+  const new({
     required this.totals,
     required this.foregroundColor,
     this.cornerRadius,

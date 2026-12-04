@@ -16,7 +16,7 @@ final recentSearchesRepositoryProvider = Provider<RecentSearchesRepository>(
 /// history is about what was looked for on *this* phone. Nothing here
 /// enqueues an outbox message.
 class RecentSearchesRepository {
-  RecentSearchesRepository(this._settingsDb);
+  new(this._settingsDb);
 
   final SettingsDb _settingsDb;
 

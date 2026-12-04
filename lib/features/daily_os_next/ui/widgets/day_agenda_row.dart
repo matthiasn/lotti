@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 ///   standalone rows are the unmarked default and, given [onRename], their
 ///   title is click-to-edit.
 class DayAgendaRow extends StatelessWidget {
-  const DayAgendaRow({
+  const new({
     required this.item,
     this.start,
     this.plannedMinutes,

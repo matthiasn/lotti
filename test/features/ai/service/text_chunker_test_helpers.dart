@@ -90,7 +90,7 @@ extension AnyEstimateTokensOracle on Any {
 }
 
 class GeneratedChunkText {
-  const GeneratedChunkText({
+  const new({
     required this.wordCounts,
     required this.separator,
     required this.leadingWhitespace,
@@ -131,7 +131,7 @@ class GeneratedChunkText {
 }
 
 class GeneratedLongToken {
-  const GeneratedLongToken({
+  const new({
     required this.length,
     required this.character,
     required this.leadingWhitespace,

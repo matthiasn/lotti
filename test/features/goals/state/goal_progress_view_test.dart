@@ -102,33 +102,31 @@ void main() {
                 direction: null,
                 deficit: null,
                 buffer: null,
-                spec:
-                    AgentDomainEntity.goalSpecVersion(
-                          id: 'goal-1:spec-v1',
-                          agentId: 'goal-1',
-                          version: 1,
-                          status: GoalSpecVersionStatus.active,
-                          authoredBy: 'user',
-                          title: 'Floss',
-                          statement: 'Floss consistently',
-                          criteria: stage == 'captures'
-                              ? const GoalCriterion.measurable(
-                                  criterionId: 'water',
-                                  dataTypeId: 'water',
-                                  window: GoalWindow.rollingDays(count: 7),
-                                  aggregation: GoalAggregation.sum,
-                                  target: 2,
-                                )
-                              : const GoalCriterion.habit(
-                                  criterionId: 'floss',
-                                  habitId: 'floss',
-                                  window: GoalWindow.rollingDays(count: 7),
-                                  targetCount: 2,
-                                ),
-                          createdAt: DateTime(2026),
-                          vectorClock: null,
+                spec: AgentDomainEntity.goalSpecVersion(
+                  id: 'goal-1:spec-v1',
+                  agentId: 'goal-1',
+                  version: 1,
+                  status: GoalSpecVersionStatus.active,
+                  authoredBy: 'user',
+                  title: 'Floss',
+                  statement: 'Floss consistently',
+                  criteria: stage == 'captures'
+                      ? const GoalCriterion.measurable(
+                          criterionId: 'water',
+                          dataTypeId: 'water',
+                          window: GoalWindow.rollingDays(count: 7),
+                          aggregation: GoalAggregation.sum,
+                          target: 2,
                         )
-                        as GoalSpecVersionEntity,
+                      : const GoalCriterion.habit(
+                          criterionId: 'floss',
+                          habitId: 'floss',
+                          window: GoalWindow.rollingDays(count: 7),
+                          targetCount: 2,
+                        ),
+                  createdAt: DateTime(2026),
+                  vectorClock: null,
+                ) as GoalSpecVersionEntity,
               );
               if (stage != 'health') {
                 pending.complete(health);
@@ -1154,41 +1152,39 @@ void main() {
     when(
       () => db.getHabitById(habitFlossing.id),
     ).thenAnswer((_) async => habitFlossing);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Floss consistently',
-              statement: 'Floss twice each rolling week.',
-              criteria: GoalCriterion.anyOf(
-                criterionId: 'either',
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Floss consistently',
+      statement: 'Floss twice each rolling week.',
+      criteria: GoalCriterion.anyOf(
+        criterionId: 'either',
+        criteria: [
+          GoalCriterion.atLeastCount(
+            criterionId: 'one-of-one',
+            successes: 1,
+            criteria: [
+              GoalCriterion.allOf(
+                criterionId: 'routine',
                 criteria: [
-                  GoalCriterion.atLeastCount(
-                    criterionId: 'one-of-one',
-                    successes: 1,
-                    criteria: [
-                      GoalCriterion.allOf(
-                        criterionId: 'routine',
-                        criteria: [
-                          GoalCriterion.habit(
-                            criterionId: 'floss',
-                            habitId: habitFlossing.id,
-                            window: const GoalWindow.rollingDays(count: 7),
-                            targetCount: 2,
-                          ),
-                        ],
-                      ),
-                    ],
+                  GoalCriterion.habit(
+                    criterionId: 'floss',
+                    habitId: habitFlossing.id,
+                    window: const GoalWindow.rollingDays(count: 7),
+                    targetCount: 2,
                   ),
                 ],
               ),
-              createdAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+            ],
+          ),
+        ],
+      ),
+      createdAt: DateTime(2026),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final container = ProviderContainer(
       overrides: withServiceOverrides([
         journalDbProvider.overrideWithValue(db),
@@ -1481,47 +1477,45 @@ void main() {
     when(
       () => db.getLabelDefinitionById(labelContent.id),
     ).thenAnswer((_) async => labelContent);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Hydrate mindfully',
-              statement: 'Water and quiet time.',
-              criteria: GoalCriterion.allOf(
-                criterionId: 'root',
-                criteria: [
-                  GoalCriterion.measurable(
-                    criterionId: 'water',
-                    dataTypeId: measurableWater.id,
-                    window: const GoalWindow.rollingDays(count: 7),
-                    aggregation: GoalAggregation.dailySumThenAverage,
-                    target: 2000,
-                  ),
-                  GoalCriterion.categoryTime(
-                    criterionId: 'calm',
-                    categoryId: categoryMindfulness.id,
-                    window: const GoalWindow.rollingDays(count: 7),
-                    aggregation: GoalAggregation.sum,
-                    targetHours: 2,
-                    direction: GoalDirection.atLeast,
-                  ),
-                  GoalCriterion.labelTime(
-                    criterionId: 'content',
-                    labelId: labelContent.id,
-                    categoryId: categoryMindfulness.id,
-                    window: const GoalWindow.rollingDays(count: 7),
-                    aggregation: GoalAggregation.sum,
-                    targetHours: 2,
-                  ),
-                ],
-              ),
-              createdAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Hydrate mindfully',
+      statement: 'Water and quiet time.',
+      criteria: GoalCriterion.allOf(
+        criterionId: 'root',
+        criteria: [
+          GoalCriterion.measurable(
+            criterionId: 'water',
+            dataTypeId: measurableWater.id,
+            window: const GoalWindow.rollingDays(count: 7),
+            aggregation: GoalAggregation.dailySumThenAverage,
+            target: 2000,
+          ),
+          GoalCriterion.categoryTime(
+            criterionId: 'calm',
+            categoryId: categoryMindfulness.id,
+            window: const GoalWindow.rollingDays(count: 7),
+            aggregation: GoalAggregation.sum,
+            targetHours: 2,
+            direction: GoalDirection.atLeast,
+          ),
+          GoalCriterion.labelTime(
+            criterionId: 'content',
+            labelId: labelContent.id,
+            categoryId: categoryMindfulness.id,
+            window: const GoalWindow.rollingDays(count: 7),
+            aggregation: GoalAggregation.sum,
+            targetHours: 2,
+          ),
+        ],
+      ),
+      createdAt: DateTime(2026),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final container = ProviderContainer(
       overrides: withServiceOverrides([
         journalDbProvider.overrideWithValue(db),

@@ -34,7 +34,7 @@ import 'package:material_ui/material_ui.dart';
 /// row keeps its place with the shared resolved tag, and an Undo while the
 /// decision can still be put back.
 class ProjectProposalRow extends StatelessWidget {
-  const ProjectProposalRow({
+  const new({
     required this.changeSet,
     required this.itemIndex,
     required this.busy,
@@ -176,7 +176,7 @@ class ProjectProposalRow extends StatelessWidget {
 /// the title, and under it the agent's sparkle with its description of the
 /// work — or, without one, where the task comes from.
 class _TaskText extends StatelessWidget {
-  const _TaskText({
+  const new({
     required this.item,
     required this.decided,
     required this.below,
@@ -264,7 +264,7 @@ class _TaskText extends StatelessWidget {
 /// Monitoring"; anything else, or a status change with no current status to
 /// compare, reads its sentence.
 class _ChangeText extends StatelessWidget {
-  const _ChangeText({
+  const new({
     required this.item,
     required this.decided,
     required this.currentStatusLabel,
@@ -394,7 +394,7 @@ class _ChangeText extends StatelessWidget {
 /// Apply / Keep as is for a change; a spinner while it applies; the resolved
 /// tag and Undo once decided.
 class _Actions extends StatelessWidget {
-  const _Actions({
+  const new({
     required this.row,
     required this.decided,
     required this.task,

@@ -14,7 +14,7 @@ const Duration syncDeviceStaleThreshold = Duration(days: 30);
 ///
 /// Plain values only (ADR 0142): the roster crosses an isolate port.
 class SyncDeviceInfo {
-  const SyncDeviceInfo({
+  const new({
     required this.deviceId,
     required this.isCurrentDevice,
     required this.verified,

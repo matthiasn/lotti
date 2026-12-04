@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart' show immutable;
 /// Represents a time range with a start and end time.
 @immutable
 class TimeRange {
-  const TimeRange({required this.start, required this.end});
+  const new({required this.start, required this.end});
 
   final DateTime start;
   final DateTime end;

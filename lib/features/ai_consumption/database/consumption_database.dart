@@ -17,7 +17,7 @@ const consumptionDbFileName = 'ai_consumption.sqlite';
 /// the agent domain's append-only entities.
 @DriftDatabase(include: {'consumption_database.drift'})
 class ConsumptionDatabase extends _$ConsumptionDatabase {
-  ConsumptionDatabase({
+  new({
     this.inMemoryDatabase = false,
     bool background = true,
     // Consumption reads are aggregation scans, not latency-critical UI reads,

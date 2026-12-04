@@ -90,8 +90,9 @@ void main() {
       expect(decoded.summaryOwnerIds, ['penguin-task']);
       payload.remove('summaryOwnerIds');
       expect(
-        (QueryChatEventData.fromJson(payload) as QueryChatAnswer)
-            .summaryOwnerIds,
+        (QueryChatEventData.fromJson(
+          payload,
+        ) as QueryChatAnswer).summaryOwnerIds,
         isEmpty,
       );
       expect(decoded.copyWith(text: 'Updated wording.').summaryBased, isTrue);

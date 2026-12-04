@@ -4807,34 +4807,32 @@ abstract class _$SyncDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$OutboxTableCreateCompanionBuilder =
-    OutboxCompanion Function({
-      Value<int> id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> status,
-      Value<int> retries,
-      required String message,
-      required String subject,
-      Value<String?> filePath,
-      Value<String?> outboxEntryId,
-      Value<int?> payloadSize,
-      Value<int> priority,
-    });
-typedef $$OutboxTableUpdateCompanionBuilder =
-    OutboxCompanion Function({
-      Value<int> id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> status,
-      Value<int> retries,
-      Value<String> message,
-      Value<String> subject,
-      Value<String?> filePath,
-      Value<String?> outboxEntryId,
-      Value<int?> payloadSize,
-      Value<int> priority,
-    });
+typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
+  Value<int> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> status,
+  Value<int> retries,
+  required String message,
+  required String subject,
+  Value<String?> filePath,
+  Value<String?> outboxEntryId,
+  Value<int?> payloadSize,
+  Value<int> priority,
+});
+typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
+  Value<int> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> status,
+  Value<int> retries,
+  Value<String> message,
+  Value<String> subject,
+  Value<String?> filePath,
+  Value<String?> outboxEntryId,
+  Value<int?> payloadSize,
+  Value<int> priority,
+});
 
 class $$OutboxTableFilterComposer
     extends Composer<_$SyncDatabase, $OutboxTable> {
@@ -5095,7 +5093,16 @@ class $$OutboxTableTableManager
                 priority: priority,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$OutboxTable, OutboxItem>(table),
+                  BaseReferences<_$SyncDatabase, $OutboxTable, OutboxItem>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5420,7 +5427,18 @@ class $$SyncSequenceLogTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SyncSequenceLogTable, SyncSequenceLogItem>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SyncDatabase,
+                    $SyncSequenceLogTable,
+                    SyncSequenceLogItem
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5573,7 +5591,16 @@ class $$HostActivityTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HostActivityTable, HostActivityItem>(table),
+                  BaseReferences<
+                    _$SyncDatabase,
+                    $HostActivityTable,
+                    HostActivityItem
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6018,7 +6045,18 @@ class $$InboundEventQueueTableTableManager
                 jsonPath: jsonPath,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$InboundEventQueueTable, InboundEventQueueItem>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SyncDatabase,
+                    $InboundEventQueueTable,
+                    InboundEventQueueItem
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6230,7 +6268,16 @@ class $$QueueMarkersTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$QueueMarkersTable, QueueMarkerItem>(table),
+                  BaseReferences<
+                    _$SyncDatabase,
+                    $QueueMarkersTable,
+                    QueueMarkerItem
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6608,7 +6655,19 @@ class $$OnboardingSyncRoundsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $OnboardingSyncRoundsTable,
+                    OnboardingSyncRoundItem
+                  >(table),
+                  BaseReferences<
+                    _$SyncDatabase,
+                    $OnboardingSyncRoundsTable,
+                    OnboardingSyncRoundItem
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6851,7 +6910,19 @@ class $$DeepBackfillRequestsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $DeepBackfillRequestsTable,
+                    DeepBackfillRequestItem
+                  >(table),
+                  BaseReferences<
+                    _$SyncDatabase,
+                    $DeepBackfillRequestsTable,
+                    DeepBackfillRequestItem
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7047,7 +7118,18 @@ class $$TrustedSyncSendersTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TrustedSyncSendersTable, TrustedSyncSenderItem>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SyncDatabase,
+                    $TrustedSyncSendersTable,
+                    TrustedSyncSenderItem
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

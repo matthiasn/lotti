@@ -2835,8 +2835,7 @@ class _FakeSharePlatform extends SharePlatform with MockPlatformInterfaceMixin {
 /// Fake EntryController that tracks [delete] calls.
 class _DeletingFakeEntryController extends FakeEntryController {
   // ignore: use_super_parameters
-  _DeletingFakeEntryController(JournalEntity entity, {this.deleted = true})
-    : super(entity);
+  new(JournalEntity entity, {this.deleted = true}) : super(entity);
 
   /// What [delete] answers: whether the deletion was stored.
   final bool deleted;
@@ -2853,8 +2852,7 @@ class _DeletingFakeEntryController extends FakeEntryController {
 /// counts the calls.
 class _PasteCoverFakeEntryController extends FakeEntryController {
   // ignore: use_super_parameters
-  _PasteCoverFakeEntryController(JournalEntity entity, {required this.pasted})
-    : super(entity);
+  new(JournalEntity entity, {required this.pasted}) : super(entity);
 
   final bool pasted;
   int pasteCalls = 0;
@@ -2869,7 +2867,7 @@ class _PasteCoverFakeEntryController extends FakeEntryController {
 /// Fake EntryController that tracks [copyImage] calls.
 class _CopyImageFakeEntryController extends FakeEntryController {
   // ignore: use_super_parameters
-  _CopyImageFakeEntryController(JournalEntity entity) : super(entity);
+  new(JournalEntity entity) : super(entity);
 
   int copyImageCalls = 0;
 
@@ -2946,7 +2944,7 @@ class _RecordingProcessRunner {
 
 @immutable
 class _ProcessCall {
-  const _ProcessCall(this.executable, this.arguments);
+  const new(this.executable, this.arguments);
 
   final String executable;
   final List<String> arguments;
@@ -2980,7 +2978,7 @@ bool _listEquals(List<String> a, List<String> b) {
 
 /// EntryController that returns a fixed entry (used by ModernLabelsItem tests).
 class _TestEntryController extends EntryController {
-  _TestEntryController(this.entry);
+  new(this.entry);
 
   final JournalEntity entry;
 
@@ -2996,12 +2994,12 @@ class _TestEntryController extends EntryController {
   }
 }
 
-class _MockLabelsRepository extends Mock implements LabelsRepository {}
+class _MockLabelsRepository extends Mock implements LabelsRepository;
 
 // A lightweight test controller that returns a minimal entry state and
 // exposes the base copy methods via super.* for coverage.
 class _CopyTextEntryController extends EntryController {
-  _CopyTextEntryController({this.initialText = ''});
+  new({this.initialText = ''});
 
   final String initialText;
 

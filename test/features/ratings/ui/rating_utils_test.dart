@@ -4,7 +4,7 @@ import 'package:glados/glados.dart'
 import 'package:lotti/features/ratings/ui/rating_utils.dart';
 
 class _GeneratedRatingLookup {
-  const _GeneratedRatingLookup({
+  const new({
     required this.labelCount,
     required this.storedValueCount,
     required this.selectedIndex,

@@ -108,7 +108,7 @@ Future<void> waitMs(int ms) async {
 
 /// Test configuration for Matrix
 class TestConfig {
-  const TestConfig._();
+  const new _();
 
   static const testHomeServerNormal = 'http://localhost:8008';
   static const testHomeServerDegraded = 'http://localhost:18008';
@@ -197,7 +197,7 @@ Future<JournalEntry> sendTestMessage({
 /// A simulated device's real transport, outbox and automatic gap recovery.
 /// Database and Matrix-client lifetimes remain owned by the calling fixture.
 class SyncTestDevice {
-  SyncTestDevice({
+  new({
     required SyncService service,
     required MatrixOutboxService outbox,
     required BackfillRequestService backfill,
@@ -217,7 +217,7 @@ class SyncTestDevice {
          disposeStack,
        );
 
-  SyncTestDevice._(
+  new _(
     this.service,
     this.outbox,
     this.backfill,

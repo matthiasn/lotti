@@ -465,15 +465,13 @@ void main() {
         'stale without queueing inference',
         () async {
           final signalAt = DateTime(2026, 7, 16, 9, 30);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: DateTime(2026, 7, 16, 9),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: DateTime(2026, 7, 16, 9),
+            vectorClock: null,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -512,15 +510,13 @@ void main() {
         'follow-up write of the latest time',
         () async {
           var now = DateTime(2026, 7, 16, 9, 30);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: DateTime(2026, 7, 16, 9),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: DateTime(2026, 7, 16, 9),
+            vectorClock: null,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -581,16 +577,14 @@ void main() {
         'a stale-only subscription persists freshness without queueing work',
         () async {
           final signalAt = DateTime(2026, 8, 12, 18, 30);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: DateTime(2026, 8, 12, 18),
-                    vectorClock: null,
-                    reportFreshAt: DateTime(2026, 8, 12, 18, 15),
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: DateTime(2026, 8, 12, 18),
+            vectorClock: null,
+            reportFreshAt: DateTime(2026, 8, 12, 18, 15),
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -625,15 +619,13 @@ void main() {
           final signalAt = DateTime(2026, 8, 12, 18, 30);
           final pendingAt = DateTime(2026, 8, 12, 18, 29);
           final fallbackAt = DateTime(2026, 8, 13, 6);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeProjectId: 'entity-1'),
-                    updatedAt: DateTime(2026, 8, 12, 18),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeProjectId: 'entity-1'),
+            updatedAt: DateTime(2026, 8, 12, 18),
+            vectorClock: null,
+          ) as AgentStateEntity;
           orchestrator = WakeOrchestrator(
             domainLogger: MockDomainLogger(),
             repository: mockRepository,
@@ -672,16 +664,14 @@ void main() {
         'without queueing work',
         () async {
           final signalAt = DateTime(2026, 8, 12, 18, 30);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: DateTime(2026, 8, 12, 18),
-                    vectorClock: null,
-                    reportFreshAt: DateTime(2026, 8, 12, 18, 15),
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: DateTime(2026, 8, 12, 18),
+            vectorClock: null,
+            reportFreshAt: DateTime(2026, 8, 12, 18, 15),
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -711,16 +701,14 @@ void main() {
         'markReportStale ignores older evidence through the atomic updater',
         () async {
           final persistedAt = DateTime(2026, 8, 12, 18, 30);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    reportStaleAt: persistedAt,
-                    updatedAt: DateTime(2026, 8, 12, 18),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            reportStaleAt: persistedAt,
+            updatedAt: DateTime(2026, 8, 12, 18),
+            vectorClock: null,
+          ) as AgentStateEntity;
           final persistedNotifications = <String>[];
           orchestrator = WakeOrchestrator(
             domainLogger: MockDomainLogger(),
@@ -756,15 +744,13 @@ void main() {
           // listener that triggered it — that stream drives every subscription,
           // so an error there would stop content gating for all agents.
           final signalAt = DateTime(2026, 7, 16, 9, 30);
-          final state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: DateTime(2026, 7, 16, 9),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: DateTime(2026, 7, 16, 9),
+            vectorClock: null,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -822,15 +808,13 @@ void main() {
         'inference when automatic updates are off',
         () async {
           final transcriptAt = DateTime(2026, 7, 17, 10, 15);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: DateTime(2026, 7, 17, 10),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: DateTime(2026, 7, 17, 10),
+            vectorClock: null,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -919,16 +903,14 @@ void main() {
         () async {
           final staleAt = DateTime(2026, 7, 16, 8, 59);
           final refreshStartedAt = DateTime(2026, 7, 16, 9);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: staleAt,
-                    vectorClock: null,
-                    reportStaleAt: staleAt,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: staleAt,
+            vectorClock: null,
+            reportStaleAt: staleAt,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -969,17 +951,15 @@ void main() {
       ]) {
         test('a manual refresh without a sync writer: $label', () async {
           final refreshStartedAt = DateTime(2026, 7, 16, 9);
-          final state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: DateTime(2026, 7, 16, 8, 59),
-                    vectorClock: null,
-                    reportStaleAt: DateTime(2026, 7, 16, 8, 59),
-                    reportFreshAt: persistedFreshAt,
-                  )
-                  as AgentStateEntity;
+          final state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: DateTime(2026, 7, 16, 8, 59),
+            vectorClock: null,
+            reportStaleAt: DateTime(2026, 7, 16, 8, 59),
+            reportFreshAt: persistedFreshAt,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -1028,16 +1008,14 @@ void main() {
         () async {
           final staleAt = DateTime(2026, 7, 16, 8, 59);
           final wakeAt = DateTime(2026, 7, 16, 9);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: staleAt,
-                    vectorClock: null,
-                    reportStaleAt: staleAt,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: staleAt,
+            vectorClock: null,
+            reportStaleAt: staleAt,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -1078,15 +1056,13 @@ void main() {
           final refreshStartedAt = DateTime(2026, 7, 16, 9);
           final changeDuringWakeAt = DateTime(2026, 7, 16, 9, 1);
           var now = refreshStartedAt;
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: refreshStartedAt,
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: refreshStartedAt,
+            vectorClock: null,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -1137,15 +1113,13 @@ void main() {
         'mark the report stale',
         () async {
           final refreshStartedAt = DateTime(2026, 7, 16, 9);
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: refreshStartedAt,
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: refreshStartedAt,
+            vectorClock: null,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -1202,16 +1176,14 @@ void main() {
           final staleWriteStarted = Completer<void>();
           final releaseStaleWrite = Completer<void>();
           var now = refreshStartedAt;
-          var state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(activeTaskId: 'entity-1'),
-                    updatedAt: refreshStartedAt,
-                    vectorClock: null,
-                    reportStaleAt: refreshStartedAt,
-                  )
-                  as AgentStateEntity;
+          var state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(activeTaskId: 'entity-1'),
+            updatedAt: refreshStartedAt,
+            vectorClock: null,
+            reportStaleAt: refreshStartedAt,
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);

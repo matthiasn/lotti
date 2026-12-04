@@ -19,7 +19,7 @@ import 'package:lotti/get_it.dart';
 /// on each incoming `SyncSyncNodeProfile` apply). A dedicated Drift table
 /// would be overkill for the cardinality involved.
 class SyncNodeProfileRepository {
-  SyncNodeProfileRepository({SettingsDb? settingsDb})
+  new({SettingsDb? settingsDb})
     : _settingsDb = settingsDb ?? getIt<SettingsDb>();
 
   final SettingsDb _settingsDb;

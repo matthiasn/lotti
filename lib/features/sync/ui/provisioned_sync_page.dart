@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// following that sentence landed on a screen with no Add device on it and had
 /// to discover one more tap.
 class ProvisionedSyncPage extends ConsumerWidget {
-  const ProvisionedSyncPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,7 +59,7 @@ class ProvisionedSyncPage extends ConsumerWidget {
 /// it renders nothing. Read through [configFlagProvider] so the flag stream
 /// is cached across rebuilds instead of resubscribed on each one.
 class ProvisionedSyncBody extends ConsumerWidget {
-  const ProvisionedSyncBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

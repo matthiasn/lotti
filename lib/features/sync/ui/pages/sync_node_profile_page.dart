@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// re-save, matching how `inference_profile_form.dart` preserves the pin on
 /// unrelated edits.
 class SyncNodeProfileBody extends ConsumerStatefulWidget {
-  const SyncNodeProfileBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<SyncNodeProfileBody> createState() =>
@@ -182,7 +182,7 @@ class _SyncNodeProfileBodyState extends ConsumerState<SyncNodeProfileBody> {
 /// [SyncNodeProfileBody]. On desktop the settings detail pane renders the body
 /// directly, beneath the shared breadcrumb header, so no AppBar is needed.
 class SyncNodeProfilePage extends StatelessWidget {
-  const SyncNodeProfilePage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +207,7 @@ String _capabilityLabel(BuildContext context, NodeCapability cap) {
 }
 
 class _CapabilityChips extends StatelessWidget {
-  const _CapabilityChips({required this.self});
+  const new({required this.self});
 
   final SyncNodeProfile? self;
 
@@ -239,7 +239,7 @@ class _CapabilityChips extends StatelessWidget {
 }
 
 class _KnownNodeTile extends StatelessWidget {
-  const _KnownNodeTile(this.node);
+  const new(this.node);
 
   final SyncNodeProfile node;
 

@@ -16,7 +16,7 @@ import 'package:uuid/uuid.dart';
 
 /// How far a round has got: the batches enqueued so far, per payload type.
 class DeepBackfillProgress {
-  const DeepBackfillProgress({
+  const new({
     required this.payloadType,
     required this.batches,
     required this.records,
@@ -38,7 +38,7 @@ class DeepBackfillProgress {
 
 /// What one round advertised.
 class DeepBackfillRoundSummary {
-  const DeepBackfillRoundSummary({
+  const new({
     required this.roundId,
     required this.batches,
     required this.recordsByType,
@@ -76,7 +76,7 @@ class DeepBackfillRoundSummary {
 /// Received versions go through each type's existing write decision; nothing
 /// on the receive side is new.
 class DeepBackfillService {
-  DeepBackfillService({
+  new({
     required SyncDatabase syncDatabase,
     required OutboxService outboxService,
     required VectorClockService vectorClockService,

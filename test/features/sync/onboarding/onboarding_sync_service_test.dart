@@ -715,20 +715,19 @@ void main() {
 
 SyncOnboardingSnapshotBegin _beginMessage() {
   return const SyncMessage.onboardingSnapshotBegin(
-        protocolVersion: onboardingSyncProtocolVersion,
-        roundId: 'round-1',
-        senderHostId: 'desktop-host',
-        senderUserId: '@sync:example.org',
-        senderDeviceId: 'DESKTOP',
-        recipientUserId: '@sync:example.org',
-        recipientDeviceId: 'PHONE',
-        coverageUpperBounds: {
-          'desktop-host': 12,
-          'older-phone-host': 9,
-        },
-        leaseSeconds: 3600,
-      )
-      as SyncOnboardingSnapshotBegin;
+    protocolVersion: onboardingSyncProtocolVersion,
+    roundId: 'round-1',
+    senderHostId: 'desktop-host',
+    senderUserId: '@sync:example.org',
+    senderDeviceId: 'DESKTOP',
+    recipientUserId: '@sync:example.org',
+    recipientDeviceId: 'PHONE',
+    coverageUpperBounds: {
+      'desktop-host': 12,
+      'older-phone-host': 9,
+    },
+    leaseSeconds: 3600,
+  ) as SyncOnboardingSnapshotBegin;
 }
 
 OnboardingSyncService _phoneService(

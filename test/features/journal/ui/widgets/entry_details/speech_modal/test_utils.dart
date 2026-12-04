@@ -11,7 +11,7 @@ import 'package:lotti/features/journal/state/entry_controller.dart';
 /// (riverpod instantiates the notifier itself), so the shared fake lives in
 /// this feature-level helper instead.
 class FakeEntryController extends EntryController {
-  FakeEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity? _entry;
   final List<String> setLanguageCalls = [];

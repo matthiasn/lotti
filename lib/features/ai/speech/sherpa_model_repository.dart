@@ -13,7 +13,7 @@ export 'package:lotti/features/ai/speech/sherpa_model_catalog.dart';
 /// through [PinnedModelFiles]: explicit, coalesced, and verified against the
 /// pinned size and SHA-256 before they count as installed.
 class SherpaModelRepository {
-  SherpaModelRepository({
+  new({
     http.Client? client,
     Future<Directory> Function()? supportDirectory,
     this.models = sherpaModels,

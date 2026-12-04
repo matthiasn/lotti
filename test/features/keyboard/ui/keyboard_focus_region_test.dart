@@ -238,7 +238,7 @@ void main() {
 }
 
 class _TwoFocusRegions extends StatelessWidget {
-  const _TwoFocusRegions({required this.first, required this.second});
+  const new({required this.first, required this.second});
 
   final FocusNode first;
   final FocusNode second;

@@ -24,18 +24,16 @@ void main() {
     int version = 1,
     SoulDocumentVersionStatus status = SoulDocumentVersionStatus.active,
     String voiceDirective = 'Be warm.',
-  }) =>
-      AgentDomainEntity.soulDocumentVersion(
-            id: id,
-            agentId: agentId,
-            version: version,
-            status: status,
-            authoredBy: 'system',
-            createdAt: testDate,
-            vectorClock: null,
-            voiceDirective: voiceDirective,
-          )
-          as SoulDocumentVersionEntity;
+  }) => AgentDomainEntity.soulDocumentVersion(
+    id: id,
+    agentId: agentId,
+    version: version,
+    status: status,
+    authoredBy: 'system',
+    createdAt: testDate,
+    vectorClock: null,
+    voiceDirective: voiceDirective,
+  ) as SoulDocumentVersionEntity;
 
   setUp(() {
     db = AgentDatabase(inMemoryDatabase: true, background: false);

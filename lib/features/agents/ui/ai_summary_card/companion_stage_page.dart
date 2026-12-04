@@ -65,7 +65,7 @@ Future<void> openCompanionStage(
 /// away here too rather than leaving a control that would start speech the
 /// user has switched off.
 class CompanionStagePage extends ConsumerWidget {
-  const CompanionStagePage({
+  const new({
     required this.sourceId,
     required this.spokenText,
     this.mood = CompanionMood.calm,

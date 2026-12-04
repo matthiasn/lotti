@@ -36,7 +36,7 @@ bool isValidDueDateWireValue(String value) {
 ///
 /// Reports whether processing succeeded and whether it changed persisted data.
 class TaskDueDateResult {
-  const TaskDueDateResult({
+  const new({
     required this.success,
     required this.message,
     this.error,
@@ -117,7 +117,7 @@ class TaskDueDateHandler {
   /// - [onTaskUpdated]: Optional callback invoked when the task is updated.
   ///   Use this to sync state across multiple handlers.
   /// - `domainLogger`: Receives the handler's traces and failures.
-  TaskDueDateHandler({
+  new({
     required this.task,
     required this.journalRepository,
     required this._domainLogger,

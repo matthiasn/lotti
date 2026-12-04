@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// invoked with the edited item + [index] when a measurement row's modal
 /// changes its aggregation.
 class DashboardItemCard extends StatelessWidget {
-  const DashboardItemCard({
+  const new({
     required this.index,
     required this.item,
     required this.updateItemFn,
@@ -86,7 +86,7 @@ class DashboardItemCard extends StatelessWidget {
 /// (falling back to the raw id when the type was deleted), and opens the
 /// aggregation-editing modal on tap.
 class MeasurableItemCard extends StatelessWidget {
-  const MeasurableItemCard({
+  const new({
     required this.measurement,
     required this.updateItemFn,
     required this.index,
@@ -166,7 +166,7 @@ class MeasurableItemCard extends StatelessWidget {
 /// Chart row for a habit item. Resolves the referenced habit's name from
 /// the database (falling back to the raw habit id if it's gone).
 class HabitItemCard extends StatelessWidget {
-  const HabitItemCard({
+  const new({
     required this.habitItem,
     required this.index,
     this.onRemove,
@@ -210,7 +210,7 @@ class HabitItemCard extends StatelessWidget {
 /// an explicit low-emphasis drag handle so the reorderable affordance is
 /// visible instead of implied.
 class ItemCard extends StatelessWidget {
-  const ItemCard({
+  const new({
     required this.title,
     required this.leadingIcon,
     this.reorderIndex,
@@ -328,7 +328,7 @@ class ItemCard extends StatelessWidget {
 }
 
 class _ChartRowIconButton extends StatelessWidget {
-  const _ChartRowIconButton({
+  const new({
     required this.icon,
     required this.color,
     required this.tooltip,

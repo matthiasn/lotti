@@ -59,7 +59,7 @@ part 'project_agent_execute.dart';
 /// with project context, runs the conversation, and persists report,
 /// observations, and state updates.
 class ProjectAgentWorkflow with AgentErrorLogging {
-  ProjectAgentWorkflow({
+  new({
     required this.agentRepository,
     required this.conversationRepository,
     required this.aiConfigRepository,

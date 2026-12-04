@@ -15,7 +15,7 @@ import 'package:openai_dart/openai_dart.dart';
 
 /// Handler for batch checklist item creation in Lotti
 class LottiBatchChecklistHandler extends FunctionHandler {
-  LottiBatchChecklistHandler({
+  new({
     required this.task,
     required this.autoChecklistService,
     required this.checklistRepository,
@@ -73,8 +73,7 @@ class LottiBatchChecklistHandler extends FunctionHandler {
             'toolCallId': call.id,
             'taskId': task.id,
           },
-          error:
-              'Invalid or missing "items". Provide a JSON array of objects: {"items": [{"title": "...", "isChecked": false}] }',
+          error: 'Invalid or missing "items". Provide a JSON array of objects: {"items": [{"title": "...", "isChecked": false}] }',
         );
       }
 
@@ -89,9 +88,7 @@ class LottiBatchChecklistHandler extends FunctionHandler {
               'toolCallId': call.id,
               'taskId': task.id,
             },
-            error:
-                error ??
-                'Each item must be an object with a title. Example: {"items": [{"title": "Buy milk"}] }',
+            error: error ?? 'Each item must be an object with a title. Example: {"items": [{"title": "Buy milk"}] }',
           );
         }
       }
@@ -459,7 +456,7 @@ Do NOT recreate the items that were already successful.''';
 
 /// Details of an item that failed to be created.
 class FailedItemDetail {
-  const FailedItemDetail({
+  const new({
     required this.title,
     required this.reason,
   });

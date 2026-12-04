@@ -122,7 +122,7 @@ int gzipDecodedLength(Uint8List gzipped) {
 /// A gzip attachment that inflates past the receive limit — a decompression
 /// bomb, or a payload no legitimate sender produces.
 class AttachmentTooLargeException extends FormatException {
-  const AttachmentTooLargeException(this.limitBytes)
+  const new(this.limitBytes)
     : super('decoded attachment exceeds the receive limit');
 
   /// The limit the output crossed, in bytes.
@@ -156,7 +156,7 @@ Uint8List _cappedGzipDecode((Uint8List, int) args) {
 
 /// Collects decoder output and throws as soon as it grows past [maxBytes].
 class _CappedByteSink extends ByteConversionSinkBase {
-  _CappedByteSink(this.maxBytes);
+  new(this.maxBytes);
 
   final int maxBytes;
   final BytesBuilder _builder = BytesBuilder(copy: false);

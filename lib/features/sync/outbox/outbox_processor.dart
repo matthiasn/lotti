@@ -25,13 +25,13 @@ abstract class OutboxMessageSender {
 /// (nothing left to do) or a [OutboxProcessingResult.schedule] carrying the
 /// delay before the next pass should run.
 class OutboxProcessingResult {
-  const OutboxProcessingResult._({this.nextDelay});
+  const new _({this.nextDelay});
 
   final Duration? nextDelay;
 
   static const OutboxProcessingResult none = OutboxProcessingResult._();
 
-  factory OutboxProcessingResult.schedule(Duration delay) =>
+  factory schedule(Duration delay) =>
       OutboxProcessingResult._(nextDelay: delay);
 
   bool get shouldSchedule => nextDelay != null;
@@ -57,7 +57,7 @@ class OutboxProcessingResult {
 /// bundle's rows return to the queue uncounted and the next passes claim them
 /// one at a time, so only a row too large on its own is dropped.
 class OutboxProcessor {
-  OutboxProcessor({
+  new({
     required this._repository,
     required this._messageSender,
     required this._loggingService,
@@ -687,7 +687,7 @@ class OutboxProcessor {
 
 /// One Matrix send: the message, and every row it settles.
 class _OutboxSend {
-  _OutboxSend(this.message, this.rows);
+  new(this.message, this.rows);
 
   final SyncMessage message;
   final List<OutboxItem> rows;

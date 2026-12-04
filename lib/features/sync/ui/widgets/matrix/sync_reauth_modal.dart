@@ -34,7 +34,7 @@ Future<bool> showSyncReauthModal({
 /// tests without a modal route.
 @visibleForTesting
 class SyncReauthForm extends StatefulWidget {
-  const SyncReauthForm({
+  const new({
     required this.deviceName,
     required this.onSubmit,
     super.key,

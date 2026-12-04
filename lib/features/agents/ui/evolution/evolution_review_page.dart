@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// what the agent has been doing since you last spoke, and what the two of
 /// you decided last time.
 class EvolutionReviewPage extends ConsumerWidget {
-  const EvolutionReviewPage({
+  const new({
     required this.templateId,
     super.key,
   });
@@ -116,7 +116,7 @@ class EvolutionReviewPage extends ConsumerWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
+  const new({
     required this.icon,
     required this.title,
   });
@@ -153,7 +153,7 @@ class _SectionHeader extends StatelessWidget {
 /// it used to be titled *Current Proposal* in the state where there is no
 /// proposal at all.
 class _StartCard extends StatelessWidget {
-  const _StartCard({
+  const new({
     required this.onPressed,
   });
 
@@ -199,7 +199,7 @@ class _StartCard extends StatelessWidget {
 }
 
 class _PendingSessionCard extends StatelessWidget {
-  const _PendingSessionCard({
+  const new({
     required this.session,
     required this.onPressed,
   });
@@ -268,7 +268,7 @@ class _PendingSessionCard extends StatelessWidget {
 }
 
 class _SessionBadge extends StatelessWidget {
-  const _SessionBadge({
+  const new({
     required this.session,
   });
 
@@ -304,7 +304,7 @@ class _SessionBadge extends StatelessWidget {
 }
 
 class _EmptyHistoryCard extends StatelessWidget {
-  const _EmptyHistoryCard({
+  const new({
     required this.text,
   });
 
@@ -328,7 +328,7 @@ class _EmptyHistoryCard extends StatelessWidget {
 }
 
 class _LoadingCard extends StatelessWidget {
-  const _LoadingCard();
+  const new();
 
   @override
   Widget build(BuildContext context) {

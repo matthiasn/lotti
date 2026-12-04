@@ -33,7 +33,7 @@ part 'outbox_enqueue_writer_simple.dart';
 /// from the send pipeline; the owning service schedules the send after every
 /// enqueue.
 class OutboxEnqueueWriter {
-  OutboxEnqueueWriter({
+  new({
     required this._journalDb,
     required this._loggingService,
     required this._syncDatabase,

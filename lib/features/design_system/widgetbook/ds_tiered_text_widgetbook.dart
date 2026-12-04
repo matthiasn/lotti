@@ -20,7 +20,7 @@ WidgetbookComponent buildDsTieredTextWidgetbookComponent() {
 /// side: the full wording, then the person alone, then an ellipsis only on
 /// the narrowest tier.
 class _TieredTextOverviewPage extends StatelessWidget {
-  const _TieredTextOverviewPage();
+  const new();
 
   static const _tiers = [
     'with Pip · last spoke Sat 1 Aug',

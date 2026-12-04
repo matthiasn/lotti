@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' show ExploreConfig, Glados, any;
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/ai/service/text_chunker.dart';
+
 import 'text_chunker_test_helpers.dart';
 
 void main() {

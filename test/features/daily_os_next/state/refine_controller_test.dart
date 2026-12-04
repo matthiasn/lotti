@@ -756,7 +756,7 @@ void main() {
 /// Base for the scripted agents below: zero latencies and a fixed clock so
 /// each subclass only overrides the method under test.
 class _ZeroLatencyAgent extends MockDayAgent {
-  _ZeroLatencyAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -767,7 +767,7 @@ class _ZeroLatencyAgent extends MockDayAgent {
 }
 
 class _RecordingRefineAgent extends _ZeroLatencyAgent {
-  _RecordingRefineAgent({
+  new({
     required this.updatedPlan,
     required this.livePlanAfterReject,
   });
@@ -887,7 +887,7 @@ class _ThrowingRevertAgent extends _ZeroLatencyAgent {
 /// Parks `proposePlanDiff` behind a gate and samples its cancellation
 /// callback before and after, so a test can dispose the controller mid-flight.
 class _CancellationProbeAgent extends _ZeroLatencyAgent {
-  _CancellationProbeAgent({required this.gate});
+  new({required this.gate});
 
   final Completer<void> gate;
   bool? cancelledAtStart;
@@ -913,7 +913,7 @@ class _CancellationProbeAgent extends _ZeroLatencyAgent {
 /// Suspends `acceptDiff` behind a gate and counts its calls, so a test
 /// can overlap a second `accept()` with an in-flight first one.
 class _GatedAcceptAgent extends MockDayAgent {
-  _GatedAcceptAgent({required this.gate})
+  new({required this.gate})
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

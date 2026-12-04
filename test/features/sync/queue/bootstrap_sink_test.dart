@@ -44,7 +44,7 @@ enum _GeneratedBootstrapOperationKind { page, cancel }
 enum _GeneratedBootstrapDrainKind { completes, timesOut }
 
 class _GeneratedBootstrapOperation {
-  const _GeneratedBootstrapOperation({
+  const new({
     required this.kind,
     required this.drainKind,
     required this.pageSize,
@@ -72,7 +72,7 @@ class _GeneratedBootstrapOperation {
 }
 
 class _GeneratedBootstrapScenario {
-  const _GeneratedBootstrapScenario({
+  const new({
     required this.highWater,
     required this.operations,
   });

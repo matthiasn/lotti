@@ -11,7 +11,7 @@ import 'package:lotti/services/outbox_service.dart';
 /// resent like a live one. Versions are ordered by their stamp, not their
 /// clock; a resend carries both, and the receiver keeps whichever wins.
 class AiConfigDeepBackfillStore extends DeepBackfillStore {
-  AiConfigDeepBackfillStore({
+  new({
     required AiConfigRepository aiConfigRepository,
     required this._outboxService,
   }) : _repository = aiConfigRepository,

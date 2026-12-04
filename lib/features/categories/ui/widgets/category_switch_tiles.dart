@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Data class for category switch settings
 class CategorySwitchSettings {
-  const CategorySwitchSettings({
+  const new({
     required this.isPrivate,
     required this.isActive,
     required this.isFavorite,
@@ -19,8 +19,10 @@ class CategorySwitchSettings {
 }
 
 /// Callback type for switch value changes
-typedef SwitchFieldChanged =
-    void Function(SwitchFieldType field, {required bool value});
+typedef SwitchFieldChanged = void Function(
+  SwitchFieldType field, {
+  required bool value,
+});
 
 /// Enum to identify which switch was changed
 enum SwitchFieldType { private, active, favorite, availableForDayPlan }
@@ -32,7 +34,7 @@ enum SwitchFieldType { private, active, favorite, availableForDayPlan }
 /// category-only Day planning row. It's designed to be independent of
 /// Riverpod for better testability.
 class CategorySwitchTiles extends StatelessWidget {
-  const CategorySwitchTiles({
+  const new({
     required this.settings,
     required this.onChanged,
     super.key,

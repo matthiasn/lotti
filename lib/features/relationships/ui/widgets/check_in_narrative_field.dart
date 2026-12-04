@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// back as a callback. The form owns the recorder, the transcript waits and
 /// the text; this widget only decides what the box shows.
 class CheckInNarrativeField extends StatelessWidget {
-  const CheckInNarrativeField({
+  const new({
     required this.controller,
     required this.focusNode,
     required this.phase,
@@ -378,7 +378,7 @@ class CheckInNarrativeField extends StatelessWidget {
 /// words are, drawn by the shared [RecordingTranscript] exactly as a goal's
 /// rail or a person's timeline draws a recording's words.
 class CheckInTakeRow extends StatelessWidget {
-  const CheckInTakeRow({
+  const new({
     required this.take,
     this.onRetry,
     this.onRemove,
@@ -495,7 +495,7 @@ class CheckInTakeRow extends StatelessWidget {
 /// no card inset: it sits on the field's own edges, the glyph on the
 /// note's and *Undo* ending on *Dictate*'s.
 class _RemovedTakeSlot extends StatelessWidget {
-  const _RemovedTakeSlot({required this.onUndo});
+  const new({required this.onUndo});
 
   final VoidCallback onUndo;
 
@@ -542,7 +542,7 @@ class _RemovedTakeSlot extends StatelessWidget {
 /// (option 1f): tone by kind, the reason in plain words, the one thing to
 /// do about it, and the way out for someone who would rather type.
 class _FailureCard extends StatelessWidget {
-  const _FailureCard({
+  const new({
     required this.failure,
     required this.onOpenSettings,
     required this.onDictate,
@@ -696,7 +696,7 @@ class _FailureCard extends StatelessWidget {
 /// their own line at the trailing edge, so Dictate lives in the same
 /// corner across phases and text scales.
 class _CaptionAndActions extends StatelessWidget {
-  const _CaptionAndActions({
+  const new({
     required this.stacked,
     required this.caption,
     required this.actions,

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The left pane showing search + grouped project rows.
 class ProjectListPane extends StatefulWidget {
-  const ProjectListPane({
+  const new({
     required this.state,
     required this.onProjectSelected,
     required this.onSearchChanged,
@@ -92,7 +92,7 @@ class _ProjectListPaneState extends State<ProjectListPane> {
 }
 
 class _SearchHeader extends StatelessWidget {
-  const _SearchHeader({
+  const new({
     required this.query,
     required this.onSearchChanged,
     required this.onSearchCleared,

@@ -31,7 +31,7 @@ import '../../mocks/mocks.dart';
 import '../../test_utils/material_ui_finders.dart';
 import '../../widget_test_utils.dart';
 
-class _MockBuildContext extends Mock implements BuildContext {}
+class _MockBuildContext extends Mock implements BuildContext;
 
 const _category = DayAgentCategory(
   id: 'cat_focus',
@@ -69,7 +69,7 @@ CaptureController _stubCapture() {
 }
 
 class _RouteDayAgent extends MockDayAgent {
-  _RouteDayAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

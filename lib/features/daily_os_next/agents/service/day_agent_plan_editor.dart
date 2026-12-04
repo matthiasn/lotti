@@ -33,7 +33,7 @@ int? _estimateMinutesOrNull(Task task) {
 /// block renames, and decided-task hydration.
 class DayAgentPlanEditor {
   /// Creates the plan editor collaborator.
-  DayAgentPlanEditor({
+  new({
     required this.agentRepository,
     required this.syncService,
     required this.journalDb,
@@ -450,19 +450,17 @@ class DayAgentPlanEditor {
       );
     }
 
-    final changeSet =
-        AgentDomainEntity.changeSet(
-              id: 'plan_diff:${_uuid.v4()}',
-              agentId: agentId,
-              taskId: plan.id,
-              threadId: threadId,
-              runKey: runKey,
-              status: ChangeSetStatus.pending,
-              items: items,
-              createdAt: now,
-              vectorClock: null,
-            )
-            as ChangeSetEntity;
+    final changeSet = AgentDomainEntity.changeSet(
+      id: 'plan_diff:${_uuid.v4()}',
+      agentId: agentId,
+      taskId: plan.id,
+      threadId: threadId,
+      runKey: runKey,
+      status: ChangeSetStatus.pending,
+      items: items,
+      createdAt: now,
+      vectorClock: null,
+    ) as ChangeSetEntity;
     await syncService.upsertEntity(changeSet);
 
     onPersistedStateChanged

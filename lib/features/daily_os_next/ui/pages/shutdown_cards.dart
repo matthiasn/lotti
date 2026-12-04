@@ -13,7 +13,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MetricsCard extends StatelessWidget {
-  const MetricsCard({required this.metrics, super.key});
+  const new({required this.metrics, super.key});
 
   final ShutdownMetrics metrics;
 
@@ -88,7 +88,7 @@ class MetricsCard extends StatelessWidget {
 }
 
 class _MetricTile extends StatelessWidget {
-  const _MetricTile({required this.label, required this.value, this.sub});
+  const new({required this.label, required this.value, this.sub});
 
   final String label;
   final String value;
@@ -130,11 +130,13 @@ class _MetricTile extends StatelessWidget {
 /// Opens the recorder for a spoken reflection, linked under the day's
 /// reflection entry; returns the created audio entry's id, or null when the
 /// user cancelled.
-typedef ShutdownReflectionRecorder =
-    Future<String?> Function(BuildContext context, String reflectionEntryId);
+typedef ShutdownReflectionRecorder = Future<String?> Function(
+  BuildContext context,
+  String reflectionEntryId,
+);
 
 class ReflectionCard extends ConsumerStatefulWidget {
-  const ReflectionCard({
+  const new({
     required this.forDate,
     this.recordVoice = openShutdownReflectionRecorder,
     super.key,
@@ -285,7 +287,7 @@ class _ReflectionCardState extends ConsumerState<ReflectionCard> {
 /// The "For tomorrow" note. Loads on its own, so the rest of Shutdown
 /// renders while it is being written or when it cannot be.
 class TomorrowNoteCard extends ConsumerWidget {
-  const TomorrowNoteCard({required this.forDate, super.key});
+  const new({required this.forDate, super.key});
 
   final DateTime forDate;
 
@@ -366,7 +368,7 @@ Future<String?> openShutdownReflectionRecorder(
 // coverage:ignore-end
 
 class ShutdownFooter extends ConsumerStatefulWidget {
-  const ShutdownFooter({required this.forDate, super.key});
+  const new({required this.forDate, super.key});
 
   final DateTime forDate;
 

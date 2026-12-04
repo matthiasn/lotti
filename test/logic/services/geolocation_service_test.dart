@@ -13,7 +13,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../mocks/mocks.dart';
 
 class _GeneratedGeolocationPendingScenario {
-  const _GeneratedGeolocationPendingScenario({required this.idSlots});
+  const new({required this.idSlots});
 
   final List<int> idSlots;
 
@@ -40,7 +40,7 @@ extension _AnyGeneratedGeolocationPendingScenario on glados.Any {
 /// the way `PersistenceLogic.updateEntity` does: to the entry as stored when
 /// the write lands. A missing entry is not written.
 class _Store {
-  _Store(this.entry);
+  new(this.entry);
 
   JournalEntity? entry;
   int writes = 0;

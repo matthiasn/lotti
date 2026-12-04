@@ -31,7 +31,7 @@ inferenceStatusControllerProvider = NotifierProvider.autoDispose
     );
 
 class InferenceStatusController extends Notifier<InferenceStatus> {
-  InferenceStatusController([
+  new([
     ({String id, AiResponseType aiResponseType}) _ = (
       id: '',
       aiResponseType: AiResponseType.imageAnalysis,
@@ -70,7 +70,7 @@ inferenceRunningControllerProvider = NotifierProvider.autoDispose
     );
 
 class InferenceRunningController extends Notifier<bool> {
-  InferenceRunningController(this._providerArgs);
+  new(this._providerArgs);
 
   final ({String id, Set<AiResponseType> responseTypes}) _providerArgs;
   String get id => _providerArgs.id;

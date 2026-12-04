@@ -39,22 +39,21 @@ DayPlanEntity buildDayPlan({
 }) {
   final timestamp = updatedAt ?? _asOf;
   return AgentDomainEntity.dayPlan(
-        id: 'day_agent_plan:$dayId',
-        agentId: agentId,
-        dayId: dayId,
-        planDate: DateTime(_asOf.year, _asOf.month, _asOf.day),
-        data: DayPlanData(
-          planDate: DateTime(_asOf.year, _asOf.month, _asOf.day),
-          status: const DayPlanStatus.draft(),
-          plannedBlocks: blocks,
-        ),
-        capacityMinutes: capacityMinutes,
-        scheduledMinutes: scheduledMinutes,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-        vectorClock: null,
-      )
-      as DayPlanEntity;
+    id: 'day_agent_plan:$dayId',
+    agentId: agentId,
+    dayId: dayId,
+    planDate: DateTime(_asOf.year, _asOf.month, _asOf.day),
+    data: DayPlanData(
+      planDate: DateTime(_asOf.year, _asOf.month, _asOf.day),
+      status: const DayPlanStatus.draft(),
+      plannedBlocks: blocks,
+    ),
+    capacityMinutes: capacityMinutes,
+    scheduledMinutes: scheduledMinutes,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    vectorClock: null,
+  ) as DayPlanEntity;
 }
 
 ChangeSetEntity buildChangeSet({
@@ -63,17 +62,16 @@ ChangeSetEntity buildChangeSet({
   List<ChangeItem> items = const <ChangeItem>[],
 }) {
   return AgentDomainEntity.changeSet(
-        id: id,
-        agentId: agentId,
-        taskId: 'day_agent_plan:${dayAgentIdForDate(_asOf)}',
-        threadId: 'thread-001',
-        runKey: 'run-001',
-        status: ChangeSetStatus.pending,
-        items: items,
-        createdAt: _asOf,
-        vectorClock: null,
-      )
-      as ChangeSetEntity;
+    id: id,
+    agentId: agentId,
+    taskId: 'day_agent_plan:${dayAgentIdForDate(_asOf)}',
+    threadId: 'thread-001',
+    runKey: 'run-001',
+    status: ChangeSetStatus.pending,
+    items: items,
+    createdAt: _asOf,
+    vectorClock: null,
+  ) as ChangeSetEntity;
 }
 
 PlanDiff buildDiff({String id = 'diff-001'}) => PlanDiff(
@@ -99,7 +97,7 @@ PlanDiff buildDiff({String id = 'diff-001'}) => PlanDiff(
 /// [DayProcessingOutboxRepository] enqueue methods' *call shape* via
 /// mocktail verification.
 class _FakeOutboxState {
-  _FakeOutboxState(this.mock) {
+  new(this.mock) {
     when(() => mock.changes).thenAnswer((_) => _changes.stream);
     when(() => mock.getById(any())).thenAnswer(
       (inv) async => _jobs[inv.positionalArguments[0] as String],
@@ -197,7 +195,7 @@ class _FakeOutboxState {
 
 /// Shared five-mock + adapter scaffolding used by every group in this file.
 class _TestBench {
-  _TestBench._()
+  new _()
     : captureService = MockDayAgentCaptureService(),
       planService = MockDayAgentPlanService(),
       dayAgentService = MockDayAgentService(),
@@ -207,7 +205,7 @@ class _TestBench {
     fakeOutbox = _FakeOutboxState(outbox);
   }
 
-  factory _TestBench.create() => _TestBench._();
+  factory create() => _TestBench._();
 
   final MockDayAgentCaptureService captureService;
   final MockDayAgentPlanService planService;
@@ -908,32 +906,30 @@ void main() {
             dayId: any(named: 'dayId'),
           ),
         ).thenAnswer(
-          (_) async =>
-              AgentDomainEntity.dayPlan(
-                    id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
-                    agentId: agentId,
-                    dayId: dayAgentIdForDate(dayDate),
-                    planDate: dayDate,
-                    data: DayPlanData(
-                      planDate: dayDate,
-                      status: DayPlanStatus.committed(committedAt: committedAt),
-                      plannedBlocks: [
-                        PlannedBlock(
-                          id: 'block_1',
-                          categoryId: 'work',
-                          startTime: dayDate.add(const Duration(hours: 9)),
-                          endTime: dayDate.add(const Duration(hours: 10)),
-                          title: 'Focus block',
-                          state: PlannedBlockState.committed,
-                        ),
-                      ],
-                    ),
-                    scheduledMinutes: 60,
-                    createdAt: dayDate,
-                    updatedAt: committedAt,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity,
+          (_) async => AgentDomainEntity.dayPlan(
+            id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
+            agentId: agentId,
+            dayId: dayAgentIdForDate(dayDate),
+            planDate: dayDate,
+            data: DayPlanData(
+              planDate: dayDate,
+              status: DayPlanStatus.committed(committedAt: committedAt),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'block_1',
+                  categoryId: 'work',
+                  startTime: dayDate.add(const Duration(hours: 9)),
+                  endTime: dayDate.add(const Duration(hours: 10)),
+                  title: 'Focus block',
+                  state: PlannedBlockState.committed,
+                ),
+              ],
+            ),
+            scheduledMinutes: 60,
+            createdAt: dayDate,
+            updatedAt: committedAt,
+            vectorClock: null,
+          ) as DayPlanEntity,
         );
         when(
           () => bench.journalDb.getCategoryById(any()),
@@ -1013,32 +1009,30 @@ void main() {
             dayId: any(named: 'dayId'),
           ),
         ).thenAnswer(
-          (_) async =>
-              AgentDomainEntity.dayPlan(
-                    id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
-                    agentId: agentId,
-                    dayId: dayAgentIdForDate(dayDate),
-                    planDate: dayDate,
-                    data: DayPlanData(
-                      planDate: dayDate,
-                      status: const DayPlanStatus.draft(),
-                      plannedBlocks: [
-                        PlannedBlock(
-                          id: 'block_1',
-                          categoryId: 'work',
-                          startTime: dayDate.add(const Duration(hours: 9)),
-                          endTime: dayDate.add(const Duration(hours: 10)),
-                          title: 'Focus block',
-                          state: PlannedBlockState.drafted,
-                        ),
-                      ],
-                    ),
-                    scheduledMinutes: 60,
-                    createdAt: dayDate,
-                    updatedAt: dayDate,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity,
+          (_) async => AgentDomainEntity.dayPlan(
+            id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
+            agentId: agentId,
+            dayId: dayAgentIdForDate(dayDate),
+            planDate: dayDate,
+            data: DayPlanData(
+              planDate: dayDate,
+              status: const DayPlanStatus.draft(),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'block_1',
+                  categoryId: 'work',
+                  startTime: dayDate.add(const Duration(hours: 9)),
+                  endTime: dayDate.add(const Duration(hours: 10)),
+                  title: 'Focus block',
+                  state: PlannedBlockState.drafted,
+                ),
+              ],
+            ),
+            scheduledMinutes: 60,
+            createdAt: dayDate,
+            updatedAt: dayDate,
+            vectorClock: null,
+          ) as DayPlanEntity,
         );
         when(
           () => bench.journalDb.getCategoryById(any()),
@@ -1120,31 +1114,29 @@ void main() {
             title: any(named: 'title'),
           ),
         ).thenAnswer(
-          (_) async =>
-              AgentDomainEntity.dayPlan(
-                    id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
-                    agentId: agentId,
-                    dayId: dayAgentIdForDate(dayDate),
-                    planDate: dayDate,
-                    data: DayPlanData(
-                      planDate: dayDate,
-                      status: const DayPlanStatus.draft(),
-                      plannedBlocks: [
-                        PlannedBlock(
-                          id: 'block_1',
-                          categoryId: 'life',
-                          startTime: dayDate.add(const Duration(hours: 12)),
-                          endTime: dayDate.add(const Duration(hours: 13)),
-                          title: 'Lunch with Sarah',
-                        ),
-                      ],
-                    ),
-                    scheduledMinutes: 60,
-                    createdAt: dayDate,
-                    updatedAt: dayDate,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity,
+          (_) async => AgentDomainEntity.dayPlan(
+            id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
+            agentId: agentId,
+            dayId: dayAgentIdForDate(dayDate),
+            planDate: dayDate,
+            data: DayPlanData(
+              planDate: dayDate,
+              status: const DayPlanStatus.draft(),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'block_1',
+                  categoryId: 'life',
+                  startTime: dayDate.add(const Duration(hours: 12)),
+                  endTime: dayDate.add(const Duration(hours: 13)),
+                  title: 'Lunch with Sarah',
+                ),
+              ],
+            ),
+            scheduledMinutes: 60,
+            createdAt: dayDate,
+            updatedAt: dayDate,
+            vectorClock: null,
+          ) as DayPlanEntity,
         );
         when(
           () => bench.journalDb.getCategoryById(any()),
@@ -1244,31 +1236,29 @@ void main() {
           categoryId: any(named: 'categoryId'),
         ),
       ).thenAnswer(
-        (_) async =>
-            AgentDomainEntity.dayPlan(
-                  id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
-                  agentId: agentId,
-                  dayId: dayAgentIdForDate(dayDate),
-                  planDate: dayDate,
-                  data: DayPlanData(
-                    planDate: dayDate,
-                    status: const DayPlanStatus.draft(),
-                    plannedBlocks: [
-                      PlannedBlock(
-                        id: 'block_1',
-                        categoryId: 'life',
-                        startTime: start,
-                        endTime: end,
-                        title: 'Lunch with Sarah',
-                      ),
-                    ],
-                  ),
-                  scheduledMinutes: 90,
-                  createdAt: dayDate,
-                  updatedAt: dayDate,
-                  vectorClock: null,
-                )
-                as DayPlanEntity,
+        (_) async => AgentDomainEntity.dayPlan(
+          id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
+          agentId: agentId,
+          dayId: dayAgentIdForDate(dayDate),
+          planDate: dayDate,
+          data: DayPlanData(
+            planDate: dayDate,
+            status: const DayPlanStatus.draft(),
+            plannedBlocks: [
+              PlannedBlock(
+                id: 'block_1',
+                categoryId: 'life',
+                startTime: start,
+                endTime: end,
+                title: 'Lunch with Sarah',
+              ),
+            ],
+          ),
+          scheduledMinutes: 90,
+          createdAt: dayDate,
+          updatedAt: dayDate,
+          vectorClock: null,
+        ) as DayPlanEntity,
       );
       when(
         () => bench.journalDb.getCategoryById(any()),
@@ -1361,20 +1351,19 @@ void main() {
 
     DayPlanEntity entity(List<PlannedBlock> blocks) =>
         AgentDomainEntity.dayPlan(
-              id: 'day_agent_plan:$dayId',
-              agentId: agentId,
-              dayId: dayId,
-              planDate: dayDate,
-              data: DayPlanData(
-                planDate: dayDate,
-                status: const DayPlanStatus.draft(),
-                plannedBlocks: blocks,
-              ),
-              createdAt: dayDate,
-              updatedAt: dayDate,
-              vectorClock: null,
-            )
-            as DayPlanEntity;
+          id: 'day_agent_plan:$dayId',
+          agentId: agentId,
+          dayId: dayId,
+          planDate: dayDate,
+          data: DayPlanData(
+            planDate: dayDate,
+            status: const DayPlanStatus.draft(),
+            plannedBlocks: blocks,
+          ),
+          createdAt: dayDate,
+          updatedAt: dayDate,
+          vectorClock: null,
+        ) as DayPlanEntity;
 
     setUp(() {
       bench = _TestBench.create();
@@ -1541,14 +1530,13 @@ void main() {
 
     CaptureEntity buildCapture(String id, String agentId) {
       return AgentDomainEntity.capture(
-            id: id,
-            agentId: agentId,
-            transcript: 'hello world',
-            capturedAt: _asOf,
-            createdAt: _asOf,
-            vectorClock: null,
-          )
-          as CaptureEntity;
+        id: id,
+        agentId: agentId,
+        transcript: 'hello world',
+        capturedAt: _asOf,
+        createdAt: _asOf,
+        vectorClock: null,
+      ) as CaptureEntity;
     }
 
     test(
@@ -1664,21 +1652,19 @@ void main() {
             dayId: any(named: 'dayId'),
           ),
         ).thenAnswer(
-          (_) async =>
-              AgentDomainEntity.dayPlan(
-                    id: 'day_agent_plan:$dayId',
-                    agentId: agentId,
-                    dayId: dayId,
-                    planDate: dayDate,
-                    data: DayPlanData(
-                      planDate: dayDate,
-                      status: const DayPlanStatus.draft(),
-                    ),
-                    createdAt: _asOf,
-                    updatedAt: _asOf,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity,
+          (_) async => AgentDomainEntity.dayPlan(
+            id: 'day_agent_plan:$dayId',
+            agentId: agentId,
+            dayId: dayId,
+            planDate: dayDate,
+            data: DayPlanData(
+              planDate: dayDate,
+              status: const DayPlanStatus.draft(),
+            ),
+            createdAt: _asOf,
+            updatedAt: _asOf,
+            vectorClock: null,
+          ) as DayPlanEntity,
         );
 
         final plan = await bench.adapter.currentPlanForDate(_asOf);
@@ -1741,23 +1727,22 @@ void main() {
       String? matchedTaskId,
     }) {
       return AgentDomainEntity.parsedItem(
-            id: id,
-            agentId: 'agent',
-            captureId: 'cap',
-            kind: ParsedItemKind.newTask,
-            title: 'Item title',
-            categoryId: categoryId ?? '',
-            confidence: ParsedItemConfidence.high,
-            confidenceScore: 0.9,
-            spokenPhrase: 'spoken',
-            matchedTaskId: matchedTaskId,
-            estimateMinutes: 30,
-            timeAnchor: 'before 11am',
-            proposedUpdate: 'finish soon',
-            createdAt: _asOf,
-            vectorClock: null,
-          )
-          as ParsedItemEntity;
+        id: id,
+        agentId: 'agent',
+        captureId: 'cap',
+        kind: ParsedItemKind.newTask,
+        title: 'Item title',
+        categoryId: categoryId ?? '',
+        confidence: ParsedItemConfidence.high,
+        confidenceScore: 0.9,
+        spokenPhrase: 'spoken',
+        matchedTaskId: matchedTaskId,
+        estimateMinutes: 30,
+        timeAnchor: 'before 11am',
+        proposedUpdate: 'finish soon',
+        createdAt: _asOf,
+        vectorClock: null,
+      ) as ParsedItemEntity;
     }
 
     test(
@@ -2152,20 +2137,18 @@ void main() {
       );
 
       test('breakCaptureLink projects the updated parsed item', () async {
-        final updated =
-            AgentDomainEntity.parsedItem(
-                  id: 'parsed-broken',
-                  agentId: 'agent',
-                  captureId: 'cap',
-                  kind: ParsedItemKind.newTask,
-                  title: 'Title',
-                  categoryId: '',
-                  confidence: ParsedItemConfidence.low,
-                  confidenceScore: 0,
-                  createdAt: _asOf,
-                  vectorClock: null,
-                )
-                as ParsedItemEntity;
+        final updated = AgentDomainEntity.parsedItem(
+          id: 'parsed-broken',
+          agentId: 'agent',
+          captureId: 'cap',
+          kind: ParsedItemKind.newTask,
+          title: 'Title',
+          categoryId: '',
+          confidence: ParsedItemConfidence.low,
+          confidenceScore: 0,
+          createdAt: _asOf,
+          vectorClock: null,
+        ) as ParsedItemEntity;
         when(
           () => bench.captureService.breakCaptureLink(any()),
         ).thenAnswer((_) async => updated);
@@ -2546,19 +2529,17 @@ void main() {
             itemIndices: any(named: 'itemIndices'),
           ),
         ).thenAnswer(
-          (_) async =>
-              AgentDomainEntity.changeSet(
-                    id: 'diff',
-                    agentId: agentId,
-                    taskId: 'day_agent_plan:${dayAgentIdForDate(_asOf)}',
-                    threadId: 'th',
-                    runKey: 'rk',
-                    status: ChangeSetStatus.resolved,
-                    items: const [],
-                    createdAt: _asOf,
-                    vectorClock: null,
-                  )
-                  as ChangeSetEntity,
+          (_) async => AgentDomainEntity.changeSet(
+            id: 'diff',
+            agentId: agentId,
+            taskId: 'day_agent_plan:${dayAgentIdForDate(_asOf)}',
+            threadId: 'th',
+            runKey: 'rk',
+            status: ChangeSetStatus.resolved,
+            items: const [],
+            createdAt: _asOf,
+            vectorClock: null,
+          ) as ChangeSetEntity,
         );
         when(
           () => bench.planService.draftPlanForDay(
@@ -2605,19 +2586,17 @@ void main() {
             itemIndices: any(named: 'itemIndices'),
           ),
         ).thenAnswer(
-          (_) async =>
-              AgentDomainEntity.changeSet(
-                    id: 'diff',
-                    agentId: agentId,
-                    taskId: 'day_agent_plan:${dayAgentIdForDate(_asOf)}',
-                    threadId: 'th',
-                    runKey: 'rk',
-                    status: ChangeSetStatus.resolved,
-                    items: const [],
-                    createdAt: _asOf,
-                    vectorClock: null,
-                  )
-                  as ChangeSetEntity,
+          (_) async => AgentDomainEntity.changeSet(
+            id: 'diff',
+            agentId: agentId,
+            taskId: 'day_agent_plan:${dayAgentIdForDate(_asOf)}',
+            threadId: 'th',
+            runKey: 'rk',
+            status: ChangeSetStatus.resolved,
+            items: const [],
+            createdAt: _asOf,
+            vectorClock: null,
+          ) as ChangeSetEntity,
         );
         when(
           () => bench.planService.draftPlanForDay(
@@ -2650,21 +2629,20 @@ void main() {
     }) {
       final dayId = dayAgentIdForDate(_asOf);
       return AgentDomainEntity.dayPlan(
-            id: 'day_agent_plan:$dayId',
-            agentId: agentId,
-            dayId: dayId,
-            planDate: DateTime(_asOf.year, _asOf.month, _asOf.day),
-            data: DayPlanData(
-              planDate: DateTime(_asOf.year, _asOf.month, _asOf.day),
-              status: status,
-              plannedBlocks: blocks,
-            ),
-            energyBands: bands,
-            createdAt: _asOf,
-            updatedAt: _asOf,
-            vectorClock: null,
-          )
-          as DayPlanEntity;
+        id: 'day_agent_plan:$dayId',
+        agentId: agentId,
+        dayId: dayId,
+        planDate: DateTime(_asOf.year, _asOf.month, _asOf.day),
+        data: DayPlanData(
+          planDate: DateTime(_asOf.year, _asOf.month, _asOf.day),
+          status: status,
+          plannedBlocks: blocks,
+        ),
+        energyBands: bands,
+        createdAt: _asOf,
+        updatedAt: _asOf,
+        vectorClock: null,
+      ) as DayPlanEntity;
     }
 
     test(

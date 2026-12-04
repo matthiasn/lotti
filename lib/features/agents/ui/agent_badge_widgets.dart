@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Used across agent UI for status, kind, and lifecycle indicators.
 class AgentBadge extends StatelessWidget {
-  const AgentBadge({required this.label, required this.color, super.key});
+  const new({required this.label, required this.color, super.key});
 
   final String label;
   final Color color;
@@ -37,7 +37,7 @@ class AgentBadge extends StatelessWidget {
 
 /// Badge displaying the lifecycle state of an agent.
 class AgentLifecycleBadge extends StatelessWidget {
-  const AgentLifecycleBadge({required this.lifecycle, super.key});
+  const new({required this.lifecycle, super.key});
 
   final AgentLifecycle lifecycle;
 

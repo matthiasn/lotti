@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/database/settings_db.dart';
 
 class _TestSettingsDb extends SettingsDb {
-  _TestSettingsDb({
+  new({
     required this.loader,
     this.batchLoader,
   }) : super(inMemoryDatabase: true);
@@ -29,7 +29,7 @@ class _TestSettingsDb extends SettingsDb {
 /// Forces the batch loader to throw so the `_flushPendingReads` error branch
 /// can be exercised.
 class _ThrowingSettingsDb extends SettingsDb {
-  _ThrowingSettingsDb({required this.error}) : super(inMemoryDatabase: true);
+  new({required this.error}) : super(inMemoryDatabase: true);
 
   final Object error;
 

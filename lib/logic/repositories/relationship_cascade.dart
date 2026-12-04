@@ -23,11 +23,10 @@ abstract interface class RelationshipCascade {
 
 /// Builds the [RelationshipCascade] over [journalRepository], writing through
 /// [persistenceLogic].
-typedef RelationshipCascadeFactory =
-    RelationshipCascade Function(
-      JournalRepository journalRepository,
-      PersistenceLogic persistenceLogic,
-    );
+typedef RelationshipCascadeFactory = RelationshipCascade Function(
+  JournalRepository journalRepository,
+  PersistenceLogic persistenceLogic,
+);
 
 /// The [RelationshipCascadeFactory] the journal repository's deletes use.
 /// The composition root binds the relationships feature's builder here.

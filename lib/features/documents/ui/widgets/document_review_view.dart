@@ -61,7 +61,7 @@ double documentReviewMinPaneWidth(DsTokens tokens) =>
 /// that names no version of the document closes the review. Escape closes
 /// too.
 class DocumentReviewView extends ConsumerStatefulWidget {
-  const DocumentReviewView({
+  const new({
     required this.reviewKey,
     required this.title,
     required this.onClose,
@@ -247,7 +247,7 @@ class _DocumentReviewViewState extends ConsumerState<DocumentReviewView> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
+  const new({
     required this.compact,
     required this.title,
     required this.snapshot,
@@ -344,7 +344,7 @@ class _Header extends StatelessWidget {
 /// "Before v3" over the left column and "After v4" over the right
 /// ([ReviewSideHead]), on the rows' text edge.
 class _ColumnHeads extends StatelessWidget {
-  const _ColumnHeads({
+  const new({
     required this.baseNumber,
     required this.number,
     required this.byAgent,
@@ -390,7 +390,7 @@ class _ColumnHeads extends StatelessWidget {
 /// write, so it reads as a button and never as navigation, and never as
 /// the recommended way on.
 class _Bar extends StatelessWidget {
-  const _Bar({
+  const new({
     required this.inset,
     required this.compact,
     required this.baseNumber,
@@ -469,7 +469,7 @@ List<MarkdownBlockPair> _withoutTitleRow(
 
 /// A line of the review's header — the version's summary — its icon in the rows' gutter column and its text on their text edge.
 class _HeaderLine extends StatelessWidget {
-  const _HeaderLine({
+  const new({
     required this.icon,
     required this.iconColor,
     required this.text,

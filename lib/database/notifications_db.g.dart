@@ -808,32 +808,32 @@ abstract class _$NotificationsDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM notifications WHERE id = ?1',
       variables: [Variable<String>(id)],
-      readsFrom: {notifications},
-    ).asyncMap(notifications.mapFromRow);
+      readsFrom: {this.notifications},
+    ).asyncMap(this.notifications.mapFromRow);
   }
 
   Selectable<NotificationDbEntity> dueNotificationRows(DateTime now) {
     return customSelect(
       'SELECT * FROM notifications WHERE scheduled_for <= ?1 AND seen_at IS NULL AND acted_on_at IS NULL AND deleted_at IS NULL ORDER BY scheduled_for ASC',
       variables: [Variable<DateTime>(now)],
-      readsFrom: {notifications},
-    ).asyncMap(notifications.mapFromRow);
+      readsFrom: {this.notifications},
+    ).asyncMap(this.notifications.mapFromRow);
   }
 
   Selectable<NotificationDbEntity> upcomingNotificationRows(DateTime now) {
     return customSelect(
       'SELECT * FROM notifications WHERE scheduled_for > ?1 AND seen_at IS NULL AND acted_on_at IS NULL AND deleted_at IS NULL ORDER BY scheduled_for ASC',
       variables: [Variable<DateTime>(now)],
-      readsFrom: {notifications},
-    ).asyncMap(notifications.mapFromRow);
+      readsFrom: {this.notifications},
+    ).asyncMap(this.notifications.mapFromRow);
   }
 
   Selectable<NotificationDbEntity> notificationRowsForLinkedEntity(String? id) {
     return customSelect(
       'SELECT * FROM notifications WHERE linked_entity_id = ?1 ORDER BY scheduled_for DESC',
       variables: [Variable<String>(id)],
-      readsFrom: {notifications},
-    ).asyncMap(notifications.mapFromRow);
+      readsFrom: {this.notifications},
+    ).asyncMap(this.notifications.mapFromRow);
   }
 
   @override
@@ -848,40 +848,38 @@ abstract class _$NotificationsDb extends GeneratedDatabase {
   ];
 }
 
-typedef $NotificationsCreateCompanionBuilder =
-    NotificationsCompanion Function({
-      required String id,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      required DateTime scheduledFor,
-      Value<DateTime?> seenAt,
-      Value<DateTime?> actedOnAt,
-      Value<DateTime?> deletedAt,
-      Value<String?> linkedEntityId,
-      required String type,
-      Value<String?> category,
-      required String vectorClock,
-      required String originatingHostId,
-      required String serialized,
-      Value<int> rowid,
-    });
-typedef $NotificationsUpdateCompanionBuilder =
-    NotificationsCompanion Function({
-      Value<String> id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime> scheduledFor,
-      Value<DateTime?> seenAt,
-      Value<DateTime?> actedOnAt,
-      Value<DateTime?> deletedAt,
-      Value<String?> linkedEntityId,
-      Value<String> type,
-      Value<String?> category,
-      Value<String> vectorClock,
-      Value<String> originatingHostId,
-      Value<String> serialized,
-      Value<int> rowid,
-    });
+typedef $NotificationsCreateCompanionBuilder = NotificationsCompanion Function({
+  required String id,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  required DateTime scheduledFor,
+  Value<DateTime?> seenAt,
+  Value<DateTime?> actedOnAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> linkedEntityId,
+  required String type,
+  Value<String?> category,
+  required String vectorClock,
+  required String originatingHostId,
+  required String serialized,
+  Value<int> rowid,
+});
+typedef $NotificationsUpdateCompanionBuilder = NotificationsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime> scheduledFor,
+  Value<DateTime?> seenAt,
+  Value<DateTime?> actedOnAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> linkedEntityId,
+  Value<String> type,
+  Value<String?> category,
+  Value<String> vectorClock,
+  Value<String> originatingHostId,
+  Value<String> serialized,
+  Value<int> rowid,
+});
 
 class $NotificationsFilterComposer
     extends Composer<_$NotificationsDb, Notifications> {
@@ -1190,7 +1188,16 @@ class $NotificationsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<Notifications, NotificationDbEntity>(table),
+                  BaseReferences<
+                    _$NotificationsDb,
+                    Notifications,
+                    NotificationDbEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

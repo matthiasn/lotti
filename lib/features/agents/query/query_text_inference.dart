@@ -12,7 +12,7 @@ import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dar
 import 'package:openai_dart/openai_dart.dart';
 
 class QueryCancelled implements Exception {
-  const QueryCancelled();
+  const new();
 }
 
 /// One request owns its subscriptions. Cancelling a chat does not cancel a
@@ -100,12 +100,12 @@ typedef QueryTextStream = Stream<String> Function(String system, String prompt);
 /// Each completion has a fresh context. Inference accounting records hashes
 /// and usage through the existing capture boundary, never a second chat log.
 class QueryTextInference {
-  const QueryTextInference({
+  const new({
     required this._generate,
     this._generateSynthesis,
   });
 
-  factory QueryTextInference.forProfile({
+  factory forProfile({
     required CloudInferenceRepository cloud,
     required ResolvedProfile profile,
     required String agentId,

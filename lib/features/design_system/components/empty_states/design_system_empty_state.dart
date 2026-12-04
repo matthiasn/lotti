@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// so two empty blocks visible in one frame can never speak two typographic
 /// dialects.
 class DesignSystemEmptyState extends StatelessWidget {
-  const DesignSystemEmptyState({
+  const new({
     required this.icon,
     this.title,
     this.hint,

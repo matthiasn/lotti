@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// The label is intentionally locked to body-small regular so individual detail
 /// surfaces do not drift into heavier one-off back-button typography.
 class DesignSystemBackControl extends StatelessWidget {
-  const DesignSystemBackControl({
+  const new({
     required this.foregroundColor,
     this.onTap,
     super.key,
@@ -58,7 +58,7 @@ class DesignSystemBackControl extends StatelessWidget {
 /// desktop splits set [showBackControl] to false because their sibling list is
 /// not navigation history.
 class DesignSystemShowcaseMobileDetailHeader extends StatelessWidget {
-  const DesignSystemShowcaseMobileDetailHeader({
+  const new({
     required this.foregroundColor,
     this.onBack,
     this.showBackControl = true,

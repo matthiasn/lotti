@@ -42,22 +42,20 @@ void main() {
     private: false,
     version: '1',
   );
-  final activeGoal =
-      AgentDomainEntity.agent(
-            id: 'goal-1',
-            agentId: 'goal-1',
-            kind: 'goal',
-            displayName: 'Walk goal',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  final activeGoal = AgentDomainEntity.agent(
+    id: 'goal-1',
+    agentId: 'goal-1',
+    kind: 'goal',
+    displayName: 'Walk goal',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   setUp(() {
     agentRepository = MockAgentRepository();

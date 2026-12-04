@@ -33,7 +33,7 @@ enum EntryFlag {
 
 @freezed
 abstract class Metadata with _$Metadata {
-  const factory Metadata({
+  const factory({
     required String id,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -56,8 +56,7 @@ abstract class Metadata with _$Metadata {
     @JsonKey(includeIfNull: false) DateTime? purgedAt,
   }) = _Metadata;
 
-  factory Metadata.fromJson(Map<String, dynamic> json) =>
-      _$MetadataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$MetadataFromJson(json);
 }
 
 /// The tombstone a purge leaves of a deleted entry (ADR 0095).
@@ -132,7 +131,7 @@ extension MetadataFlag on Metadata {
 
 @freezed
 abstract class ImageData with _$ImageData {
-  const factory ImageData({
+  const factory({
     required DateTime capturedAt,
     required String imageId,
     required String imageFile,
@@ -147,13 +146,12 @@ abstract class ImageData with _$ImageData {
     String? thumbHash,
   }) = _ImageData;
 
-  factory ImageData.fromJson(Map<String, dynamic> json) =>
-      _$ImageDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$ImageDataFromJson(json);
 }
 
 @freezed
 abstract class AudioData with _$AudioData {
-  const factory AudioData({
+  const factory({
     required DateTime dateFrom,
     required DateTime dateTo,
     required String audioFile,
@@ -167,13 +165,12 @@ abstract class AudioData with _$AudioData {
     DayAudioContext? dayContext,
   }) = _AudioData;
 
-  factory AudioData.fromJson(Map<String, dynamic> json) =>
-      _$AudioDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AudioDataFromJson(json);
 }
 
 @freezed
 abstract class AudioTranscript with _$AudioTranscript {
-  const factory AudioTranscript({
+  const factory({
     required DateTime created,
     required String library,
     required String model,
@@ -185,143 +182,142 @@ abstract class AudioTranscript with _$AudioTranscript {
     String? processingJobId,
   }) = _AudioTranscript;
 
-  factory AudioTranscript.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AudioTranscriptFromJson(json);
 }
 
 @freezed
 abstract class SurveyData with _$SurveyData {
-  const factory SurveyData({
+  const factory({
     required RPTaskResult taskResult,
     required Map<String, Set<String>> scoreDefinitions,
     required Map<String, int> calculatedScores,
   }) = _SurveyData;
 
-  factory SurveyData.fromJson(Map<String, dynamic> json) =>
-      _$SurveyDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$SurveyDataFromJson(json);
 }
 
 @freezed
 sealed class JournalEntity with _$JournalEntity {
-  const factory JournalEntity.journalEntry({
+  const factory journalEntry({
     required Metadata meta,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = JournalEntry;
 
-  const factory JournalEntity.journalImage({
+  const factory journalImage({
     required Metadata meta,
     required ImageData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = JournalImage;
 
-  const factory JournalEntity.journalAudio({
+  const factory journalAudio({
     required Metadata meta,
     required AudioData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = JournalAudio;
 
-  const factory JournalEntity.task({
+  const factory task({
     required Metadata meta,
     required TaskData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = Task;
 
-  const factory JournalEntity.event({
+  const factory event({
     required Metadata meta,
     required EventData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = JournalEvent;
 
-  const factory JournalEntity.checklistItem({
+  const factory checklistItem({
     required Metadata meta,
     required ChecklistItemData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = ChecklistItem;
 
-  const factory JournalEntity.checklist({
+  const factory checklist({
     required Metadata meta,
     required ChecklistData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = Checklist;
 
-  const factory JournalEntity.quantitative({
+  const factory quantitative({
     required Metadata meta,
     required QuantitativeData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = QuantitativeEntry;
 
-  const factory JournalEntity.measurement({
+  const factory measurement({
     required Metadata meta,
     required MeasurementData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = MeasurementEntry;
 
-  const factory JournalEntity.aiResponse({
+  const factory aiResponse({
     required Metadata meta,
     required AiResponseData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = AiResponseEntry;
 
-  const factory JournalEntity.workout({
+  const factory workout({
     required Metadata meta,
     required WorkoutData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = WorkoutEntry;
 
-  const factory JournalEntity.habitCompletion({
+  const factory habitCompletion({
     required Metadata meta,
     required HabitCompletionData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = HabitCompletionEntry;
 
-  const factory JournalEntity.survey({
+  const factory survey({
     required Metadata meta,
     required SurveyData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = SurveyEntry;
 
-  const factory JournalEntity.dayPlan({
+  const factory dayPlan({
     required Metadata meta,
     required DayPlanData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = DayPlanEntry;
 
-  const factory JournalEntity.rating({
+  const factory rating({
     required Metadata meta,
     required RatingData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = RatingEntry;
 
-  const factory JournalEntity.project({
+  const factory project({
     required Metadata meta,
     required ProjectData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = ProjectEntry;
 
-  const factory JournalEntity.relationship({
+  const factory relationship({
     required Metadata meta,
     required RelationshipData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = RelationshipEntry;
 
-  const factory JournalEntity.checkIn({
+  const factory checkIn({
     required Metadata meta,
     required CheckInData data,
     EntryText? entryText,
@@ -331,7 +327,7 @@ sealed class JournalEntity with _$JournalEntity {
   /// A long-term goal the user authored, and the container its check-ins
   /// hang from. Also the shape of each immutable spec snapshot — see
   /// [GoalData.snapshotOf].
-  const factory JournalEntity.goal({
+  const factory goal({
     required Metadata meta,
     required GoalData data,
     EntryText? entryText,
@@ -340,7 +336,7 @@ sealed class JournalEntity with _$JournalEntity {
 
   /// A GitHub pull request linked to a task, with the snapshot of it the
   /// last successful refresh observed — see [PullRequestData].
-  const factory JournalEntity.pullRequest({
+  const factory pullRequest({
     required Metadata meta,
     required PullRequestData data,
     EntryText? entryText,
@@ -349,7 +345,7 @@ sealed class JournalEntity with _$JournalEntity {
 
   /// A markdown document a task holds: its title and which version it
   /// shows — see [TaskDocumentData] and ADR 0167.
-  const factory JournalEntity.taskDocument({
+  const factory taskDocument({
     required Metadata meta,
     required TaskDocumentData data,
     EntryText? entryText,
@@ -358,15 +354,14 @@ sealed class JournalEntity with _$JournalEntity {
 
   /// One immutable version of a task document's text — see
   /// [TaskDocumentVersionData].
-  const factory JournalEntity.taskDocumentVersion({
+  const factory taskDocumentVersion({
     required Metadata meta,
     required TaskDocumentVersionData data,
     EntryText? entryText,
     Geolocation? geolocation,
   }) = TaskDocumentVersionEntry;
 
-  factory JournalEntity.fromJson(Map<String, dynamic> json) =>
-      _$JournalEntityFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$JournalEntityFromJson(json);
 }
 
 extension JournalEntityExtension on JournalEntity {

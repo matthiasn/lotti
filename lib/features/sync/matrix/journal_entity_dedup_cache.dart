@@ -11,7 +11,7 @@ import 'package:lotti/classes/vector_clock.dart';
 /// duplicate. Only exact-pair replays (e.g. Matrix redeliveries of the same
 /// logical write) are dropped.
 class JournalEntityDedupCache {
-  JournalEntityDedupCache({int capacity = _defaultCapacity})
+  new({int capacity = _defaultCapacity})
     : assert(capacity > 0, 'capacity must be positive'),
       _capacity = capacity;
 

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:lotti/classes/github/pull_request_ref.dart';
@@ -65,11 +64,10 @@ part 'tasks_tab_page_chrome_part.dart';
 const Key tasksSearchToggleKey = ValueKey('tasks-search-toggle');
 
 /// Signature for the create-task action invoked by the [TasksTabPage] FAB.
-typedef TasksTabCreateTaskCallback =
-    Future<void> Function(
-      WidgetRef ref,
-      TaskCreationFilterContext filterContext,
-    );
+typedef TasksTabCreateTaskCallback = Future<void> Function(
+  WidgetRef ref,
+  TaskCreationFilterContext filterContext,
+);
 
 /// Bridges list-owned search UI to a parent desktop split command scope.
 ///
@@ -111,14 +109,14 @@ class TasksTabPageController {
 /// sentinels for "Unassigned" and are therefore never persisted on a task.
 @immutable
 class TaskCreationFilterContext {
-  const TaskCreationFilterContext({
+  const new({
     this.categoryId,
     this.projectId,
     this.labelIds = const <String>{},
     this.status,
   });
 
-  factory TaskCreationFilterContext.fromPageState(JournalPageState state) {
+  factory fromPageState(JournalPageState state) {
     return TaskCreationFilterContext(
       categoryId: _singleRealSelection(state.selectedCategoryIds),
       projectId: _singleRealSelection(state.selectedProjectIds),
@@ -151,7 +149,7 @@ String? _singleRealSelection(Set<String> selections) {
 /// [onCreateTaskPressed] (or a default that creates a task and navigates to
 /// it) with every unambiguous inheritable filter value.
 class TasksTabPage extends ConsumerStatefulWidget {
-  const TasksTabPage({
+  const new({
     super.key,
     this.onCreateTaskPressed,
     this.controller,
@@ -271,7 +269,7 @@ class _TasksTabPageState extends ConsumerState<TasksTabPage> {
 }
 
 class _TasksTabPageBody extends ConsumerStatefulWidget {
-  const _TasksTabPageBody({required this.searchFocusNode});
+  const new({required this.searchFocusNode});
 
   final FocusNode searchFocusNode;
 
@@ -549,143 +547,147 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
                               return PagedSliverList<int, JournalEntity>(
                                 state: pagingState,
                                 fetchNextPage: fetchNextPage,
-                                builderDelegate: PagedChildBuilderDelegate<JournalEntity>(
-                                  invisibleItemsThreshold: 10,
-                                  firstPageProgressIndicatorBuilder: (_) =>
-                                      const TaskListSpinner(),
-                                  newPageProgressIndicatorBuilder: (_) =>
-                                      const TaskListSpinner(inline: true),
-                                  // Retrying re-requests the page that
-                                  // failed, first or later.
-                                  firstPageErrorIndicatorBuilder: (_) =>
-                                      TaskListErrorState(
-                                        onRetry: fetchNextPage,
-                                      ),
-                                  newPageErrorIndicatorBuilder: (_) =>
-                                      TaskListErrorState(
-                                        onRetry: fetchNextPage,
-                                      ),
-                                  // The sliver has no horizontal inset, so
-                                  // this indicator must bring its own — a
-                                  // message long enough to wrap (long
-                                  // locale, large text scale) otherwise
-                                  // renders flush against the screen edge.
-                                  noItemsFoundIndicatorBuilder: (context) =>
-                                      Padding(
-                                        padding: EdgeInsets.only(
-                                          top: context
-                                              .designTokens
-                                              .spacing
-                                              .step9,
-                                        ),
-                                        child: TaskListEmptyState(
-                                          query: state.match,
-                                          filtersActive:
-                                              filtersActive &&
-                                              !onlyAutoCategory,
-                                          pullRequestSearch:
-                                              pullRequestSearchRef(
-                                                state.match,
-                                              ) !=
-                                              null,
-                                          onClearSearch: () =>
-                                              controller.setSearchString(''),
-                                          onClearFilters: () =>
-                                              _clearAll(controller, false),
-                                        ),
-                                      ),
-                                  itemBuilder: (context, item, index) {
-                                    if (item is! Task) {
-                                      return const SizedBox.shrink();
-                                    }
-                                    final entryIndex =
-                                        entryIndexByTaskId[item.meta.id];
-                                    if (entryIndex == null) {
-                                      return const SizedBox.shrink();
-                                    }
-                                    final entry = entries[entryIndex];
+                                builderDelegate:
+                                    PagedChildBuilderDelegate<JournalEntity>(
+                                      invisibleItemsThreshold: 10,
+                                      firstPageProgressIndicatorBuilder: (_) =>
+                                          const TaskListSpinner(),
+                                      newPageProgressIndicatorBuilder: (_) =>
+                                          const TaskListSpinner(inline: true),
+                                      // Retrying re-requests the page that
+                                      // failed, first or later.
+                                      firstPageErrorIndicatorBuilder: (_) =>
+                                          TaskListErrorState(
+                                            onRetry: fetchNextPage,
+                                          ),
+                                      newPageErrorIndicatorBuilder: (_) =>
+                                          TaskListErrorState(
+                                            onRetry: fetchNextPage,
+                                          ),
+                                      // The sliver has no horizontal inset, so
+                                      // this indicator must bring its own — a
+                                      // message long enough to wrap (long
+                                      // locale, large text scale) otherwise
+                                      // renders flush against the screen edge.
+                                      noItemsFoundIndicatorBuilder: (context) =>
+                                          Padding(
+                                            padding: EdgeInsets.only(
+                                              top: context
+                                                  .designTokens
+                                                  .spacing
+                                                  .step9,
+                                            ),
+                                            child: TaskListEmptyState(
+                                              query: state.match,
+                                              filtersActive:
+                                                  filtersActive &&
+                                                  !onlyAutoCategory,
+                                              pullRequestSearch:
+                                                  pullRequestSearchRef(
+                                                    state.match,
+                                                  ) !=
+                                                  null,
+                                              onClearSearch: () => controller
+                                                  .setSearchString(''),
+                                              onClearFilters: () =>
+                                                  _clearAll(controller, false),
+                                            ),
+                                          ),
+                                      itemBuilder: (context, item, index) {
+                                        if (item is! Task) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        final entryIndex =
+                                            entryIndexByTaskId[item.meta.id];
+                                        if (entryIndex == null) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        final entry = entries[entryIndex];
 
-                                    final distance = state.showDistances
-                                        ? state.vectorSearchDistances[item
-                                              .meta
-                                              .id]
-                                        : null;
+                                        final distance = state.showDistances
+                                            ? state.vectorSearchDistances[item
+                                                  .meta
+                                                  .id]
+                                            : null;
 
-                                    return KeyedSubtree(
-                                      key: ValueKey(item.meta.id),
-                                      child: DetailContentWidth(
-                                        // Room for the density toggle in
-                                        // the gutter; the item insets its
-                                        // card back by the same amount.
-                                        endBleed: entryIndex == 0
-                                            ? tabHeaderTrailingBleed(
-                                                context.designTokens,
-                                              )
-                                            : 0,
-                                        child: TaskBrowseListItem(
-                                          entry: entry,
-                                          searchHit: state
-                                              .taskSearchHits[item.meta.id],
-                                          sortOption: state.sortOption,
-                                          showCreationDate:
-                                              state.showCreationDate,
-                                          showDueDate: state.showDueDate,
-                                          showCoverArt: true,
-                                          // When the user has narrowed the list
-                                          // to a single status via the filter,
-                                          // every row would carry the same
-                                          // chip — drop it. With 0 (no filter)
-                                          // or 2+ statuses selected the chip
-                                          // disambiguates rows, and so it does
-                                          // in a search, which reaches every
-                                          // status (ADR 0149).
-                                          showStatus:
-                                              state.match.trim().isNotEmpty ||
-                                              state
-                                                      .selectedTaskStatuses
-                                                      .length !=
-                                                  1,
-                                          compact: compactList,
-                                          // The density toggle rides the
-                                          // first section-header line so
-                                          // it costs the header no row of
-                                          // its own.
-                                          sectionHeaderTrailing: entryIndex == 0
-                                              ? const _TaskListDensityToggle()
-                                              : null,
-                                          vectorDistance: distance,
-                                          previousTaskIdInSection:
-                                              entryIndex > 0 &&
-                                                  !entry.isFirstInSection
-                                              ? entries[entryIndex - 1]
-                                                    .task
-                                                    .meta
-                                                    .id
-                                              : null,
-                                          nextTaskIdInSection:
-                                              !entry.isLastInSection &&
-                                                  entryIndex <
-                                                      entries.length - 1
-                                              ? entries[entryIndex + 1]
-                                                    .task
-                                                    .meta
-                                                    .id
-                                              : null,
-                                          selectedTaskId: activeTaskId,
-                                          hoveredTaskIdNotifier:
-                                              _hoveredTaskIdNotifier,
-                                          // openTask, not a beam: the
-                                          // desktop URL keeps the task a
-                                          // linked task was opened from, so
-                                          // beaming to it is a no-op.
-                                          onTap: () => ref
-                                              .read(navServiceProvider)
-                                              .openTask(item.meta.id),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
+                                        return KeyedSubtree(
+                                          key: ValueKey(item.meta.id),
+                                          child: DetailContentWidth(
+                                            // Room for the density toggle in
+                                            // the gutter; the item insets its
+                                            // card back by the same amount.
+                                            endBleed: entryIndex == 0
+                                                ? tabHeaderTrailingBleed(
+                                                    context.designTokens,
+                                                  )
+                                                : 0,
+                                            child: TaskBrowseListItem(
+                                              entry: entry,
+                                              searchHit: state
+                                                  .taskSearchHits[item.meta.id],
+                                              sortOption: state.sortOption,
+                                              showCreationDate:
+                                                  state.showCreationDate,
+                                              showDueDate: state.showDueDate,
+                                              showCoverArt: true,
+                                              // When the user has narrowed the list
+                                              // to a single status via the filter,
+                                              // every row would carry the same
+                                              // chip — drop it. With 0 (no filter)
+                                              // or 2+ statuses selected the chip
+                                              // disambiguates rows, and so it does
+                                              // in a search, which reaches every
+                                              // status (ADR 0149).
+                                              showStatus:
+                                                  state.match
+                                                      .trim()
+                                                      .isNotEmpty ||
+                                                  state
+                                                          .selectedTaskStatuses
+                                                          .length !=
+                                                      1,
+                                              compact: compactList,
+                                              // The density toggle rides the
+                                              // first section-header line so
+                                              // it costs the header no row of
+                                              // its own.
+                                              sectionHeaderTrailing:
+                                                  entryIndex == 0
+                                                  ? const _TaskListDensityToggle()
+                                                  : null,
+                                              vectorDistance: distance,
+                                              previousTaskIdInSection:
+                                                  entryIndex > 0 &&
+                                                      !entry.isFirstInSection
+                                                  ? entries[entryIndex - 1]
+                                                        .task
+                                                        .meta
+                                                        .id
+                                                  : null,
+                                              nextTaskIdInSection:
+                                                  !entry.isLastInSection &&
+                                                      entryIndex <
+                                                          entries.length - 1
+                                                  ? entries[entryIndex + 1]
+                                                        .task
+                                                        .meta
+                                                        .id
+                                                  : null,
+                                              selectedTaskId: activeTaskId,
+                                              hoveredTaskIdNotifier:
+                                                  _hoveredTaskIdNotifier,
+                                              // openTask, not a beam: the
+                                              // desktop URL keeps the task a
+                                              // linked task was opened from, so
+                                              // beaming to it is a no-op.
+                                              onTap: () => ref
+                                                  .read(navServiceProvider)
+                                                  .openTask(item.meta.id),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
                               );
                             },
                           )

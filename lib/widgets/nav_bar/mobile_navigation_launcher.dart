@@ -40,7 +40,7 @@ bool mobileNavigationLauncherOwnsPageActions(BuildContext context) =>
 class MobileNavDockAction {
   /// An action that shows [label] beside [icon] whenever the row has room
   /// for both words (see [MobileNavigationLauncher.labelsFit]).
-  const MobileNavDockAction.worded({
+  const new worded({
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -49,7 +49,7 @@ class MobileNavDockAction {
 
   /// A glyph-only action: [label] names it for assistive tech and never
   /// renders. For the lists whose heading already says what gets added.
-  const MobileNavDockAction.glyph({
+  const new glyph({
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -101,7 +101,7 @@ abstract final class MobileNavigationLauncherKeys {
 /// in the row's [centerBand], between the leading chips and the page action;
 /// the row keeps [reservedCenterWidth] free for it.
 class MobileNavigationLauncher extends StatelessWidget {
-  const MobileNavigationLauncher({
+  const new({
     required this.onOpenMenu,
     this.pageAction,
     this.utilityAction,
@@ -357,7 +357,7 @@ class MobileNavigationLauncher extends StatelessWidget {
 /// row holds only one filled shape. The fill is opaque, so it skips the
 /// backdrop blur the translucent menu button needs.
 class _LauncherPageActionChip extends StatelessWidget {
-  const _LauncherPageActionChip({
+  const new({
     required this.action,
     required this.height,
     required this.labeled,

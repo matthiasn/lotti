@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// pinned desktop action bar overlaid at the bottom. `showLeadingBorder` draws
 /// the divider between the list pane and this detail pane.
 class TaskDetailPane extends StatelessWidget {
-  const TaskDetailPane({
+  const new({
     required this.record,
     this.showLeadingBorder = true,
     super.key,
@@ -56,7 +56,7 @@ class TaskDetailPane extends StatelessWidget {
 /// Adapts between a wide two-column layout and a `compact` single-column
 /// mobile layout (with a back header) based on `compact` and available width.
 class TaskShowcaseDetailContent extends StatelessWidget {
-  const TaskShowcaseDetailContent({
+  const new({
     required this.record,
     this.compact = false,
     this.onBack,
@@ -223,7 +223,7 @@ class TaskShowcaseDetailContent extends StatelessWidget {
 }
 
 class _TaskDetailHeader extends StatelessWidget {
-  const _TaskDetailHeader({
+  const new({
     required this.record,
     required this.compact,
   });
@@ -360,7 +360,7 @@ class _TaskDetailHeader extends StatelessWidget {
 }
 
 class _TaskDetailCardsColumn extends StatelessWidget {
-  const _TaskDetailCardsColumn({required this.record});
+  const new({required this.record});
 
   final TaskRecord record;
 

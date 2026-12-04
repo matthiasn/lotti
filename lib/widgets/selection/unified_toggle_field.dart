@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// and toggles lines up. The switch carries the on/off state; the frame stays
 /// the same either way.
 class UnifiedAiToggleField extends StatelessWidget {
-  const UnifiedAiToggleField({
+  const new({
     required this.label,
     required this.value,
     required this.onChanged,

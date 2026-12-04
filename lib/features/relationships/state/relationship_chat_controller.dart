@@ -16,7 +16,7 @@ import 'package:lotti/providers/agent_repository_providers.dart';
 
 @immutable
 class RelationshipChatComposerState {
-  const RelationshipChatComposerState({
+  const new({
     this.draft = '',
     this.isSending = false,
     this.failedMessage,
@@ -69,7 +69,7 @@ relationshipChatControllerProvider =
 
 class RelationshipChatController
     extends Notifier<RelationshipChatComposerState> {
-  RelationshipChatController(this._agentId);
+  new(this._agentId);
 
   final String _agentId;
 

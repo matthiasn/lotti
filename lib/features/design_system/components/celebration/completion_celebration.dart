@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// Reduced motion: the glow holds a fixed size and only fades; the burst is
 /// suppressed entirely.
 class CompletionCelebration extends StatefulWidget {
-  const CompletionCelebration({
+  const new({
     required this.completed,
     required this.child,
     this.burstOrigin = const Alignment(0, -0.6),
@@ -298,7 +298,7 @@ void spawnCompletionBurst(
 /// removes its [OverlayEntry] when the burst finishes, so it survives — and
 /// cleans up after — the anchor widget collapsing away.
 class _OverlayBurst extends StatefulWidget {
-  const _OverlayBurst({
+  const new({
     required this.center,
     required this.reach,
     required this.params,

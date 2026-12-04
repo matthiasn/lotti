@@ -25,7 +25,7 @@ final String stripSubjectRoute = '/tasks/${testTask.meta.id}';
 /// from, and the repository Undo deletes through. The session, the tray and
 /// the receipt are the real ones. Move the route on screen through [route].
 class StripBench {
-  StripBench({
+  new({
     FakeAudioRecorderController? recorder,
     String route = '/calendar',
   }) : recorder = recorder ?? FakeAudioRecorderController(),

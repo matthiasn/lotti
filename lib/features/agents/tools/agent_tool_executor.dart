@@ -17,7 +17,7 @@ import 'package:uuid/uuid.dart';
 /// fields for the entity that was mutated (used for self-notification
 /// suppression) and any error or policy-denial details.
 class ToolExecutionResult {
-  const ToolExecutionResult({
+  const new({
     required this.success,
     required this.output,
     this.mutatedEntityId,
@@ -31,7 +31,7 @@ class ToolExecutionResult {
   /// All task tool result types share the same `success`, `message`,
   /// `didWrite`, and `error` fields. This factory provides a single
   /// conversion point used by the dispatcher.
-  factory ToolExecutionResult.fromHandlerResult({
+  factory fromHandlerResult({
     required bool success,
     required String message,
     required bool didWrite,
@@ -77,12 +77,11 @@ class ToolExecutionResult {
 /// [toolName], its `args`, and the target entity id, runs the tool and returns
 /// its [ToolExecutionResult]. Each agent kind supplies its own dispatcher (e.g.
 /// `TaskToolDispatcher.dispatch`, `ProjectToolDispatcher.dispatch`).
-typedef AgentToolDispatch =
-    Future<ToolExecutionResult> Function(
-      String toolName,
-      Map<String, dynamic> args,
-      String targetId,
-    );
+typedef AgentToolDispatch = Future<ToolExecutionResult> Function(
+  String toolName,
+  Map<String, dynamic> args,
+  String targetId,
+);
 
 /// Orchestrates tool calls on behalf of an agent with category enforcement
 /// and audit logging.
@@ -131,7 +130,7 @@ typedef AgentToolDispatch =
 /// );
 /// ```
 class AgentToolExecutor {
-  AgentToolExecutor({
+  new({
     required this.syncService,
     required this.allowedCategoryIds,
     required this.runKey,

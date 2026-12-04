@@ -104,7 +104,7 @@ class CorrectionCaptureNotifier extends Notifier<PendingCorrection?> {
 /// Represents a pending correction that hasn't been saved yet.
 @immutable
 class PendingCorrection {
-  PendingCorrection({
+  new({
     required this.before,
     required this.after,
     required this.createdAt,
@@ -153,7 +153,7 @@ class PendingCorrection {
 ///
 /// Follows the pattern established by SpeechDictionaryService.
 class CorrectionCaptureService {
-  CorrectionCaptureService({
+  new({
     required this.categoryRepository,
     required this._domainLogger,
     this.notifier,

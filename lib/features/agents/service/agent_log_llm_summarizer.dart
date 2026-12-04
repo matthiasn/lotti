@@ -27,7 +27,7 @@ import 'package:lotti/features/ai/service/text_chunker.dart';
 /// (ADR 0017), so both devices converge on the same one.
 class AgentLogLlmSummarizer {
   /// Creates the summarizer over the app's inference repository.
-  AgentLogLlmSummarizer({
+  new({
     required CloudInferenceRepository inferenceRepository,
     this.maxInputTokensPerCall = 12000,
     this.maxSummaryTokens = 8000,

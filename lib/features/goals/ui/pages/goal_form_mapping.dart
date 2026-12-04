@@ -28,7 +28,7 @@ typedef _LeafOrderEntry = ({
 /// richer remains intact and is presented read-only instead of being silently
 /// flattened.
 class GoalFormMapping {
-  const GoalFormMapping._({
+  const new _({
     required this.watchesSteps,
     required this.stepsTarget,
     required this.habitTargets,
@@ -65,7 +65,7 @@ class GoalFormMapping {
     required this.unsupportedCriteria,
   });
 
-  const GoalFormMapping.empty()
+  const new empty()
     : watchesSteps = false,
       stepsTarget = 10000,
       habitTargets = const {},
@@ -101,7 +101,7 @@ class GoalFormMapping {
       _leafOrder = const [],
       unsupportedCriteria = null;
 
-  factory GoalFormMapping.fromCriteria(GoalCriterion criteria) {
+  factory fromCriteria(GoalCriterion criteria) {
     final leaves = switch (criteria) {
       GoalCriterionAllOf(:final criteria) ||
       GoalCriterionAnyOf(:final criteria) ||

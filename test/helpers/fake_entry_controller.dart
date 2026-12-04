@@ -40,7 +40,7 @@ class ToggleCallTracker {
 /// Fake EntryController that returns a fixed entity state.
 /// Used for testing providers that depend on entryControllerProvider.
 class FakeEntryController extends EntryController {
-  FakeEntryController(
+  new(
     this._entity, {
     this._tracker,
     this._showMap = false,
@@ -184,7 +184,7 @@ Override createEntryControllerOverride(JournalEntity entity) {
 /// agreeing with a reader that is wrong.
 class StatefulTogglesFakeEntryController extends FakeEntryController {
   // ignore: use_super_parameters, parent uses private `_entity` field
-  StatefulTogglesFakeEntryController(
+  new(
     JournalEntity entity, {
     ToggleCallTracker? tracker,
   }) : super(entity, tracker: tracker);
@@ -245,7 +245,7 @@ class StatefulTogglesFakeEntryController extends FakeEntryController {
 ///   the two rather than merely that both happened.
 class ScriptedEntryController extends FakeEntryController {
   // ignore: use_super_parameters, parent uses private `_entity` field
-  ScriptedEntryController(
+  new(
     JournalEntity entity, {
     ToggleCallTracker? tracker,
     this.events,
@@ -297,8 +297,7 @@ class CoverArtCallTracker {
 /// Used for behavioral testing of cover art functionality.
 class TrackingFakeEntryController extends FakeEntryController {
   // ignore: use_super_parameters, parent uses private `_entity` field
-  TrackingFakeEntryController(JournalEntity entity, this._coverArtTracker)
-    : super(entity);
+  new(JournalEntity entity, this._coverArtTracker) : super(entity);
 
   final CoverArtCallTracker _coverArtTracker;
   JournalEntity? _currentEntity;

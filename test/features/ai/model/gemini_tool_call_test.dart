@@ -99,7 +99,7 @@ enum _GeneratedThoughtSignature {
 }
 
 class _GeneratedThoughtSignatureOperation {
-  const _GeneratedThoughtSignatureOperation({
+  const new({
     required this.toolCallId,
     required this.signature,
   });
@@ -116,7 +116,7 @@ class _GeneratedThoughtSignatureOperation {
 }
 
 class _GeneratedThoughtSignatureScenario {
-  const _GeneratedThoughtSignatureScenario(this.operations);
+  const new(this.operations);
 
   final List<_GeneratedThoughtSignatureOperation> operations;
 
@@ -174,7 +174,8 @@ extension _AnyThoughtSignatureCollector on glados.Any {
       );
 
   glados.Generator<_GeneratedThoughtSignatureScenario>
-  get generatedThoughtSignatureScenario => glados.ListAnys(this)
-      .listWithLengthInRange(0, 20, _operation)
-      .map(_GeneratedThoughtSignatureScenario.new);
+  get generatedThoughtSignatureScenario =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 20, _operation)
+          .map(_GeneratedThoughtSignatureScenario.new);
 }

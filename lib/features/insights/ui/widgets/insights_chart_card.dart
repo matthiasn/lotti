@@ -26,7 +26,7 @@ enum InsightsChartMode { daily, cumulative }
 /// The comparison lives where it is precise and legible instead — the KPI
 /// deltas and the table's Δ% / Previous columns.
 class InsightsChartCard extends StatefulWidget {
-  const InsightsChartCard({
+  const new({
     required this.chartData,
     required this.resolver,
     this.comparing = false,

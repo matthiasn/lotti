@@ -49,7 +49,7 @@ void main() {
   });
 
   tearDown(() async {
-    getIt.unregister<Directory>();
+    await getIt.unregister<Directory>();
     if (previousDirectory != null) {
       getIt.registerSingleton<Directory>(previousDirectory!);
     }
@@ -59,55 +59,60 @@ void main() {
   });
 
   group('Labels Migration Tests', () {
-    test('v26 migration creates label_definitions and labeled tables', () async {
-      // Create a mock db at v25 to test v26 migration
-      final dbFile = File(path.join(testDirectory!.path, 'test_v26.db'));
-      final sqlite = sqlite3.open(dbFile.path);
+    test(
+      'v26 migration creates label_definitions and labeled tables',
+      () async {
+        // Create a mock db at v25 to test v26 migration
+        final dbFile = File(path.join(testDirectory!.path, 'test_v26.db'));
+        final sqlite = sqlite3.open(dbFile.path);
 
-      // The real v25 schema, as it shipped: no label tables yet.
-      createJournalSchema(sqlite, 25);
+        // The real v25 schema, as it shipped: no label tables yet.
+        createJournalSchema(sqlite, 25);
 
-      // Close raw connection
-      sqlite.close();
+        // Close raw connection
+        sqlite.close();
 
-      // Open with JournalDb to trigger migration
-      final db = JournalDb(overriddenFilename: 'test_v26.db');
+        // Open with JournalDb to trigger migration
+        final db = JournalDb(overriddenFilename: 'test_v26.db');
 
-      // Verify the migration occurred by checking schema version
-      final versionResult = await db.customSelect('PRAGMA user_version').get();
-      expect(versionResult.first.read<int>('user_version'), db.schemaVersion);
+        // Verify the migration occurred by checking schema version
+        final versionResult = await db
+            .customSelect('PRAGMA user_version')
+            .get();
+        expect(versionResult.first.read<int>('user_version'), db.schemaVersion);
 
-      // Verify label_definitions table exists and has correct schema
-      final labelDefResult = await db
-          .customSelect(
-            "SELECT sql FROM sqlite_master WHERE type='table' AND name='label_definitions'",
-          )
-          .get();
-      expect(labelDefResult, hasLength(1));
-      expect(
-        labelDefResult.first.read<String>('sql'),
-        contains('label_definitions'),
-      );
+        // Verify label_definitions table exists and has correct schema
+        final labelDefResult = await db
+            .customSelect(
+              "SELECT sql FROM sqlite_master WHERE type='table' AND name='label_definitions'",
+            )
+            .get();
+        expect(labelDefResult, hasLength(1));
+        expect(
+          labelDefResult.first.read<String>('sql'),
+          contains('label_definitions'),
+        );
 
-      // Verify labeled table exists
-      final labeledResult = await db
-          .customSelect(
-            "SELECT sql FROM sqlite_master WHERE type='table' AND name='labeled'",
-          )
-          .get();
-      expect(labeledResult, hasLength(1));
-      expect(labeledResult.first.read<String>('sql'), contains('labeled'));
+        // Verify labeled table exists
+        final labeledResult = await db
+            .customSelect(
+              "SELECT sql FROM sqlite_master WHERE type='table' AND name='labeled'",
+            )
+            .get();
+        expect(labeledResult, hasLength(1));
+        expect(labeledResult.first.read<String>('sql'), contains('labeled'));
 
-      // Verify indices were created
-      final indicesResult = await db
-          .customSelect(
-            "SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_label%'",
-          )
-          .get();
-      expect(indicesResult.length, greaterThanOrEqualTo(4));
+        // Verify indices were created
+        final indicesResult = await db
+            .customSelect(
+              "SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_label%'",
+            )
+            .get();
+        expect(indicesResult.length, greaterThanOrEqualTo(4));
 
-      await db.close();
-    });
+        await db.close();
+      },
+    );
 
     test(
       'v27 migration ensures label tables exist for legacy v26 installs',
@@ -145,84 +150,91 @@ void main() {
       },
     );
 
-    test('v28 migration rebuilds labeled table with ON DELETE CASCADE', () async {
-      // Create a mock db at v27 with old labeled table schema
-      final dbFile = File(path.join(testDirectory!.path, 'test_v28.db'));
-      final sqlite = sqlite3.open(dbFile.path);
+    test(
+      'v28 migration rebuilds labeled table with ON DELETE CASCADE',
+      () async {
+        // Create a mock db at v27 with old labeled table schema
+        final dbFile = File(path.join(testDirectory!.path, 'test_v28.db'));
+        final sqlite = sqlite3.open(dbFile.path);
 
-      // Create journal table
-      createJournalSchema(sqlite, 25);
+        // Create journal table
+        createJournalSchema(sqlite, 25);
 
-      // Create label_definitions table
-      _createLegacyLabelDefinitionsTable(sqlite);
+        // Create label_definitions table
+        _createLegacyLabelDefinitionsTable(sqlite);
 
-      // Create old labeled table WITHOUT ON DELETE CASCADE
-      _createLegacyLabeledTable(sqlite);
+        // Create old labeled table WITHOUT ON DELETE CASCADE
+        _createLegacyLabeledTable(sqlite);
 
-      // Insert test data
-      sqlite.execute('''
+        // Insert test data
+        sqlite.execute('''
         INSERT INTO journal (id, serialized, created_at, updated_at, date_from, date_to, type)
         VALUES ('task-1', '{}', 0, 0, 0, 0, 'Task')
       ''');
 
-      sqlite.execute('''
+        sqlite.execute('''
         INSERT INTO label_definitions
           (id, name, color, serialized, created_at, updated_at, deleted, private)
         VALUES ('label-1', 'Label 1', '#ff0000', '{}', 0, 0, 0, 0)
       ''');
 
-      sqlite.execute('''
+        sqlite.execute('''
         INSERT INTO label_definitions
           (id, name, color, serialized, created_at, updated_at, deleted, private)
         VALUES ('label-orphaned', 'Orphaned', '#00ff00', '{}', 0, 0, 0, 0)
       ''');
 
-      sqlite.execute('''
+        sqlite.execute('''
         INSERT INTO labeled (id, journal_id, label_id)
         VALUES ('link-1', 'task-1', 'label-1')
       ''');
 
-      // Insert orphaned link (label-orphaned will be deleted)
-      sqlite.execute('''
+        // Insert orphaned link (label-orphaned will be deleted)
+        sqlite.execute('''
         INSERT INTO labeled (id, journal_id, label_id)
         VALUES ('link-orphaned', 'task-1', 'label-orphaned')
       ''');
 
-      // Delete the orphaned label to create orphaned reference
-      sqlite.execute('''
+        // Delete the orphaned label to create orphaned reference
+        sqlite.execute('''
         DELETE FROM label_definitions WHERE id = 'label-orphaned'
       ''');
 
-      // Set schema version to 27
-      sqlite.execute('PRAGMA user_version = 27');
-      sqlite.close();
+        // Set schema version to 27
+        sqlite.execute('PRAGMA user_version = 27');
+        sqlite.close();
 
-      // Open with JournalDb to trigger migration
-      final db = JournalDb(overriddenFilename: 'test_v28.db');
+        // Open with JournalDb to trigger migration
+        final db = JournalDb(overriddenFilename: 'test_v28.db');
 
-      // Verify the migration occurred
-      final versionResult = await db.customSelect('PRAGMA user_version').get();
-      expect(versionResult.first.read<int>('user_version'), db.schemaVersion);
+        // Verify the migration occurred
+        final versionResult = await db
+            .customSelect('PRAGMA user_version')
+            .get();
+        expect(versionResult.first.read<int>('user_version'), db.schemaVersion);
 
-      // Verify labeled table has CASCADE constraint
-      final tableInfo = await db
-          .customSelect(
-            "SELECT sql FROM sqlite_master WHERE type='table' AND name='labeled'",
-          )
-          .get();
-      expect(tableInfo, hasLength(1));
-      expect(
-        tableInfo.first.read<String>('sql'),
-        contains('ON DELETE CASCADE'),
-      );
+        // Verify labeled table has CASCADE constraint
+        final tableInfo = await db
+            .customSelect(
+              "SELECT sql FROM sqlite_master WHERE type='table' AND name='labeled'",
+            )
+            .get();
+        expect(tableInfo, hasLength(1));
+        expect(
+          tableInfo.first.read<String>('sql'),
+          contains('ON DELETE CASCADE'),
+        );
 
-      // Verify orphaned links were removed during migration
-      final labeledRows = await db.customSelect('SELECT * FROM labeled').get();
-      expect(labeledRows, hasLength(1));
-      expect(labeledRows.first.read<String>('id'), 'link-1');
+        // Verify orphaned links were removed during migration
+        final labeledRows = await db
+            .customSelect('SELECT * FROM labeled')
+            .get();
+        expect(labeledRows, hasLength(1));
+        expect(labeledRows.first.read<String>('id'), 'link-1');
 
-      await db.close();
-    });
+        await db.close();
+      },
+    );
 
     test('migration is idempotent - can run multiple times safely', () async {
       // Create a db and run through all migrations

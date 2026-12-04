@@ -6,7 +6,7 @@ part of 'provider_prompt_setup_service.dart';
 
 /// Result of the Mistral FTUE setup process.
 class MistralFtueResult extends AiFtueResult {
-  const MistralFtueResult({
+  const new({
     required super.modelsCreated,
     required super.modelsVerified,
     required super.categoryCreated,

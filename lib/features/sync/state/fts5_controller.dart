@@ -9,7 +9,7 @@ final fts5ControllerProvider = NotifierProvider<Fts5Controller, Fts5State>(
 /// UI state for the FTS5 full-text index rebuild: rebuild [progress] (0–1),
 /// the [isRecreating] flag, and the last [error] if the rebuild failed.
 class Fts5State {
-  const Fts5State({
+  const new({
     this.progress = 0,
     this.isRecreating = false,
     this.error,

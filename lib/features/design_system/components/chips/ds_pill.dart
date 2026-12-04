@@ -41,7 +41,7 @@ enum DsPillShape {
 /// only differ in fill / border / label color so the same primitive can carry
 /// every metadata pill in the header.
 class DsPill extends StatelessWidget {
-  const DsPill({
+  const new({
     required this.variant,
     this.shape = DsPillShape.pill,
     this.label,

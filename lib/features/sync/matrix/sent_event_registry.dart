@@ -9,7 +9,7 @@ import 'package:clock/clock.dart';
 /// after a configurable TTL. Timeline playback can use this to short-circuit
 /// echoed events without re-applying database work.
 class SentEventRegistry {
-  SentEventRegistry({
+  new({
     this.ttl = const Duration(minutes: 5),
     this.maxEntries = 5000,
     this.pruneInterval = const Duration(seconds: 30),
@@ -83,7 +83,7 @@ class SentEventRegistry {
 }
 
 class _RegistryEntry {
-  _RegistryEntry({required this.expiry});
+  new({required this.expiry});
 
   final DateTime expiry;
 }

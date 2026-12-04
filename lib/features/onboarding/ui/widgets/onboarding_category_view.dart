@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// A selectable life-area option on the category step.
 @immutable
 class OnboardingCategoryOption {
-  const OnboardingCategoryOption({required this.label, required this.icon});
+  const new({required this.label, required this.icon});
 
   final String label;
   final IconData icon;
@@ -22,7 +22,7 @@ class OnboardingCategoryOption {
 /// main button. Selection state + callbacks are injected so it renders
 /// identically live and in review.
 class OnboardingCategoryView extends StatelessWidget {
-  const OnboardingCategoryView({
+  const new({
     required this.title,
     required this.explanation,
     required this.whyLabel,
@@ -116,7 +116,7 @@ class OnboardingCategoryView extends StatelessWidget {
 /// two equal columns; scaled text or narrow panels collapse to one column so
 /// labels remain complete instead of ellipsizing.
 class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid({
+  const new({
     required this.tokens,
     required this.options,
     required this.selected,

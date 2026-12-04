@@ -17,7 +17,7 @@ enum BundleDecodeError {
 /// Extends [FormatException] so every existing `on FormatException` catch
 /// keeps working; callers that want the specific cause catch this first.
 class BundleDecodeException extends FormatException {
-  const BundleDecodeException(this.error, String message) : super(message);
+  const new(this.error, String message) : super(message);
 
   final BundleDecodeError error;
 }

@@ -12,7 +12,7 @@ import 'package:lotti/features/ai/state/consts.dart';
 /// repositories before calling [build]. This keeps the builder a pure
 /// text-assembly layer with no I/O.
 class SkillPromptBuilder {
-  const SkillPromptBuilder();
+  const new();
 
   /// Builds the final system and user messages for a skill invocation.
   ///
@@ -443,7 +443,7 @@ class SkillPromptBuilder {
 /// The result of building a skill prompt, containing both system and user
 /// messages ready for the inference provider.
 class SkillPromptResult {
-  const SkillPromptResult({
+  const new({
     required this.systemMessage,
     required this.userMessage,
   });

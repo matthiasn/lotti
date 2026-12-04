@@ -22,7 +22,7 @@ import 'package:lotti/utils/consts.dart';
 /// Raised by the week-context service for an invalid tool/argument.
 class DayAgentWeekContextException implements Exception {
   /// Creates the exception with a model-facing [message].
-  const DayAgentWeekContextException(this.message);
+  const new(this.message);
 
   /// Model-facing error text.
   final String message;
@@ -43,7 +43,7 @@ class DayAgentWeekContextException implements Exception {
 /// overwrite genuine testimony from further back.
 class DayAgentWeekContextService {
   /// Creates the service.
-  DayAgentWeekContextService({
+  new({
     required this.agentRepository,
     required this.journalDb,
     required this.syncService,

@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// The sole host of the goal detail, chat and wizard pages, all under
 /// `/goals/...` paths. Anything malformed renders the plain list.
 class GoalsLocation extends BeamLocation<BeamState> {
-  GoalsLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => [

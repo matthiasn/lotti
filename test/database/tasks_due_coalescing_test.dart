@@ -12,8 +12,7 @@ import 'coalescing_test_utils.dart';
 /// Subclass of [JournalDb] whose `runTasksDueFetch` throws, so the
 /// coalescer's error-propagation branch can be exercised deterministically.
 class _FailingTasksDueJournalDb extends JournalDb {
-  _FailingTasksDueJournalDb()
-    : super(inMemoryDatabase: true, background: false, readPool: 0);
+  new() : super(inMemoryDatabase: true, background: false, readPool: 0);
 
   Object failure = StateError('not set');
   int attempts = 0;
@@ -33,8 +32,7 @@ class _FailingTasksDueJournalDb extends JournalDb {
 /// the whole wave through that one statement, so the counter equals the
 /// number of DB round-trips for due-task fetches.
 class _CountingJournalDb extends JournalDb {
-  _CountingJournalDb()
-    : super(inMemoryDatabase: true, background: false, readPool: 0);
+  new() : super(inMemoryDatabase: true, background: false, readPool: 0);
 
   int tasksDueQueryCount = 0;
 

@@ -51,7 +51,7 @@ import 'package:uuid/uuid.dart';
 /// pending change set. After a successful run the content gate is cleared
 /// (`awaitingContent = false`).
 class EventAgentWorkflow with AgentErrorLogging {
-  EventAgentWorkflow({
+  new({
     required this.agentRepository,
     required this.conversationRepository,
     required this.aiConfigRepository,

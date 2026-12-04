@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// `buildSettingsTree` data, so the two surfaces can never disagree about
 /// which settings exist or how they are grouped.
 class SettingsRootPage extends StatelessWidget {
-  const SettingsRootPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

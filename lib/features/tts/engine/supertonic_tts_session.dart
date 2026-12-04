@@ -19,28 +19,34 @@ import 'package:lotti/features/tts/engine/voice_style_loader.dart';
 
 /// Result of a synthesis: mono float PCM samples + total duration in seconds.
 class SynthesisResult {
-  const SynthesisResult(this.samples, this.durationSeconds);
+  const new(this.samples, this.durationSeconds);
 
   final List<double> samples;
   final double durationSeconds;
 }
 
 /// Builds an ONNX float tensor from a (possibly nested) double array.
-typedef FloatTensorBuilder =
-    Future<OrtValue> Function(dynamic array, List<int> dims);
+typedef FloatTensorBuilder = Future<OrtValue> Function(
+  dynamic array,
+  List<int> dims,
+);
 
 /// Builds an ONNX int64 tensor from a 2-D int array.
-typedef IntTensorBuilder =
-    Future<OrtValue> Function(List<List<int>> array, List<int> dims);
+typedef IntTensorBuilder = Future<OrtValue> Function(
+  List<List<int>> array,
+  List<int> dims,
+);
 
 /// Builds an ONNX float tensor from a flat scalar list.
-typedef ScalarTensorBuilder =
-    Future<OrtValue> Function(List<double> array, List<int> dims);
+typedef ScalarTensorBuilder = Future<OrtValue> Function(
+  List<double> array,
+  List<int> dims,
+);
 
 /// A loaded Supertonic model — the four ONNX sessions, the tokenizer, and the
 /// config — ready to synthesize. Build via [loadSupertonicSession].
 class SupertonicTtsSession {
-  SupertonicTtsSession({
+  new({
     required Map<String, dynamic> cfgs,
     required this.textProcessor,
     required this.durationPredictor,
@@ -292,9 +298,9 @@ class SupertonicTtsSession {
 /// directly by constructing one with mock OrtSessions.
 // coverage:ignore-start
 Future<SupertonicTtsSession> loadSupertonicSession(String modelDir) async {
-  final cfgs =
-      jsonDecode(await File('$modelDir/tts.json').readAsString())
-          as Map<String, dynamic>;
+  final cfgs = jsonDecode(
+    await File('$modelDir/tts.json').readAsString(),
+  ) as Map<String, dynamic>;
   final textProcessor = await UnicodeProcessor.load(
     '$modelDir/unicode_indexer.json',
   );

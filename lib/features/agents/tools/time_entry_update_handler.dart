@@ -32,7 +32,7 @@ import 'package:lotti/services/time_service.dart';
 /// synced to this device yet, a timer that will stop, a failed write — stays
 /// retryable.
 class TimeEntryUpdateHandler {
-  TimeEntryUpdateHandler({
+  new({
     required this._persistenceLogic,
     required this._journalDb,
     required this._timeService,

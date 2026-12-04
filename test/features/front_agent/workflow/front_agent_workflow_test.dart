@@ -77,30 +77,26 @@ void main() {
     kind: AgentKinds.frontAgent,
     allowedCategoryIds: {'work'},
   );
-  final provider =
-      AiConfig.inferenceProvider(
-            id: 'melious-provider',
-            baseUrl: 'https://api.melious.ai',
-            apiKey: 'key',
-            name: 'Melious',
-            createdAt: DateTime(2026),
-            inferenceProviderType: InferenceProviderType.melious,
-          )
-          as AiConfigInferenceProvider;
-  final flash =
-      AiConfig.model(
-            id: 'model-flash',
-            name: 'Flash',
-            providerModelId: meliousDeepseekV41FlashModelId,
-            inferenceProviderId: provider.id,
-            createdAt: DateTime(2026),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'flash',
-          )
-          as AiConfigModel;
+  final provider = AiConfig.inferenceProvider(
+    id: 'melious-provider',
+    baseUrl: 'https://api.melious.ai',
+    apiKey: 'key',
+    name: 'Melious',
+    createdAt: DateTime(2026),
+    inferenceProviderType: InferenceProviderType.melious,
+  ) as AiConfigInferenceProvider;
+  final flash = AiConfig.model(
+    id: 'model-flash',
+    name: 'Flash',
+    providerModelId: meliousDeepseekV41FlashModelId,
+    inferenceProviderId: provider.id,
+    createdAt: DateTime(2026),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'flash',
+  ) as AiConfigModel;
 
   ChatCompletionMessageToolCall call(String name, Map<String, dynamic> args) =>
       ChatCompletionMessageToolCall(
@@ -2660,23 +2656,22 @@ Task makeGardenTask() {
   final stamp = DateTime(2026, 10);
   final status = TaskStatus.open(id: 's', createdAt: stamp, utcOffset: 0);
   return JournalEntity.task(
-        meta: Metadata(
-          id: 'garden',
-          createdAt: stamp,
-          updatedAt: stamp,
-          dateFrom: stamp,
-          dateTo: stamp,
-          categoryId: 'work',
-        ),
-        data: TaskData(
-          status: status,
-          statusHistory: [status],
-          dateFrom: stamp,
-          dateTo: stamp,
-          title: 'Garden',
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: 'garden',
+      createdAt: stamp,
+      updatedAt: stamp,
+      dateFrom: stamp,
+      dateTo: stamp,
+      categoryId: 'work',
+    ),
+    data: TaskData(
+      status: status,
+      statusHistory: [status],
+      dateFrom: stamp,
+      dateTo: stamp,
+      title: 'Garden',
+    ),
+  ) as Task;
 }
 
 /// The data model of the surface a reply payload stored: what the turn's

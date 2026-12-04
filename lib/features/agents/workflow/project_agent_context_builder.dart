@@ -32,7 +32,7 @@ const projectObservationLookback = 20;
 const projectEntriesLimit = 50;
 
 class ProjectAgentContextBuilder {
-  ProjectAgentContextBuilder({
+  new({
     required this.agentRepository,
     required this.journalRepository,
     required this.logError,

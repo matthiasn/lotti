@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 class _GlowBorderPainter extends CustomPainter {
-  _GlowBorderPainter({
+  new({
     required this.color,
     required this.radius,
     required this.strokeWidth,
@@ -65,7 +65,7 @@ class _GlowBorderPainter extends CustomPainter {
 /// and the whole thing is wrapped in a [RepaintBoundary]. Contrast with
 /// [TimerBorder], the persistent border for the actively-recording entry.
 class PulsingBorder extends StatefulWidget {
-  const PulsingBorder({
+  const new({
     required this.color,
     required this.radius,
     required this.strokeWidth,
@@ -172,7 +172,7 @@ class _PulsingBorderState extends State<PulsingBorder>
 /// stays drawn (in the error color) for as long as the entry is the running
 /// timer.
 class TimerBorder extends StatelessWidget {
-  const TimerBorder({
+  const new({
     required this.color,
     required this.radius,
     required this.strokeWidth,
@@ -197,7 +197,7 @@ class TimerBorder extends StatelessWidget {
 }
 
 class _TimerBorderPainter extends CustomPainter {
-  const _TimerBorderPainter({
+  const new({
     required this.color,
     required this.radius,
     required this.strokeWidth,

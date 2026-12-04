@@ -7,7 +7,7 @@ import 'package:lotti/features/daily_os_next/agents/domain/day_agent_reconcile_m
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 
 class _GeneratedPendingItemSpec {
-  const _GeneratedPendingItemSpec({
+  const new({
     required this.taskSeed,
     required this.titleSeed,
     required this.kind,
@@ -189,24 +189,23 @@ Task _task({
     utcOffset: 120,
   );
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: DateTime(2026, 5, 25, 8),
-          updatedAt: DateTime(2026, 5, 25, 8),
-          dateFrom: DateTime(2026, 5, 25, 8),
-          dateTo: DateTime(2026, 5, 25, 9),
-          categoryId: categoryId,
-        ),
-        data: TaskData(
-          status: status,
-          statusHistory: [status],
-          dateFrom: DateTime(2026, 5, 25, 8),
-          dateTo: DateTime(2026, 5, 25, 9),
-          title: title,
-          due: due,
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: DateTime(2026, 5, 25, 8),
+      updatedAt: DateTime(2026, 5, 25, 8),
+      dateFrom: DateTime(2026, 5, 25, 8),
+      dateTo: DateTime(2026, 5, 25, 9),
+      categoryId: categoryId,
+    ),
+    data: TaskData(
+      status: status,
+      statusHistory: [status],
+      dateFrom: DateTime(2026, 5, 25, 8),
+      dateTo: DateTime(2026, 5, 25, 9),
+      title: title,
+      due: due,
+    ),
+  ) as Task;
 }
 
 void _expectProjections() {
@@ -554,7 +553,7 @@ void _expectMain() {
 
 /// One generated shape of the optional fields on a [DecidedTaskRef].
 class _RefShape {
-  _RefShape(this.status, this.blockerCount, this.estimateMinutes);
+  new(this.status, this.blockerCount, this.estimateMinutes);
 
   final String? status;
   final int blockerCount;

@@ -56,7 +56,7 @@ String spokenClockLabel(AppLocalizations messages, Duration length) {
 /// take's origin — the route on screen when it started — is captured here,
 /// so the strip knows its way back.
 class InlineRecorder extends ConsumerStatefulWidget {
-  const InlineRecorder({
+  const new({
     required this.linkedId,
     required this.onRecorded,
     required this.onDiscarded,

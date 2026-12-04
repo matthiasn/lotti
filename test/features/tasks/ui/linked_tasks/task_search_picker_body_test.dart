@@ -527,7 +527,7 @@ void main() {
 /// scroll view, which gives the picker an unbounded height, and the search
 /// field needs a Material ancestor.
 class _Host extends StatelessWidget {
-  const _Host({required this.child});
+  const new({required this.child});
 
   final Widget child;
 

@@ -23,14 +23,14 @@ import 'package:meta/meta.dart';
 /// fallback logic. Once all tasks are migrated to agents and the legacy enum
 /// values are removed, this class can be simplified to agent-report-only.
 class TaskSummaryResolver {
-  TaskSummaryResolver(
+  new(
     this._agentRepository, {
     required this._domainLogger,
   });
 
   /// A resolver reading agent reports from the registered [AgentDatabase],
   /// or legacy summaries only when the agent system is not registered.
-  factory TaskSummaryResolver.fromRegisteredAgentDatabase({
+  factory fromRegisteredAgentDatabase({
     required DomainLogger domainLogger,
   }) => TaskSummaryResolver(
     getIt.isRegistered<AgentDatabase>()

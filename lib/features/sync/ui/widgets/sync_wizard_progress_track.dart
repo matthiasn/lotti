@@ -17,7 +17,7 @@ enum SyncWizardStep { getCode, check, connect }
 /// technology cannot read, so the track announces itself as one localized
 /// "Step n of 3: label" node instead of three indistinguishable captions.
 class SyncWizardProgressTrack extends StatelessWidget {
-  const SyncWizardProgressTrack({required this.active, super.key});
+  const new({required this.active, super.key});
 
   final SyncWizardStep active;
 
@@ -59,7 +59,7 @@ class SyncWizardProgressTrack extends StatelessWidget {
 }
 
 class _TrackSegment extends StatelessWidget {
-  const _TrackSegment({
+  const new({
     required this.label,
     required this.isActive,
     required this.isDone,

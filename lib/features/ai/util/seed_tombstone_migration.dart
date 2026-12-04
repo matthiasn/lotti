@@ -33,7 +33,7 @@ const _modelPrefix = 'model:';
 /// runs twice. An identity that cannot be reconstructed — a catalog entry that
 /// no longer exists — is dropped rather than blocking the rest.
 class SeedTombstoneMigration {
-  const SeedTombstoneMigration({
+  const new({
     required AiConfigRepository aiConfigRepository,
     required this._settingsDb,
     required this._domainLogger,

@@ -19,7 +19,7 @@ const _kWaitDuration = Duration(milliseconds: 300);
 /// Positioning, trigger gestures and semantics all stay [Tooltip]'s; this
 /// widget only owns the surface and the type.
 class DsTooltip extends StatelessWidget {
-  const DsTooltip({
+  const new({
     required this.message,
     required this.child,
     this.title,

@@ -227,15 +227,13 @@ void main() {
 
       test('the last wake failed when the failed watermark is the newer of '
           'the two outcome watermarks', () {
-        final base =
-            AgentDomainEntity.agentState(
-                  id: 'state-outcome',
-                  agentId: 'agent-001',
-                  slots: const AgentSlots(),
-                  updatedAt: updatedAt,
-                  vectorClock: null,
-                )
-                as AgentStateEntity;
+        final base = AgentDomainEntity.agentState(
+          id: 'state-outcome',
+          agentId: 'agent-001',
+          slots: const AgentSlots(),
+          updatedAt: updatedAt,
+          vectorClock: null,
+        ) as AgentStateEntity;
         final at = DateTime.utc(2026, 2, 20, 9);
 
         expect(base.copyWith(lastWakeAt: at).lastWakeFailed, isFalse);
@@ -272,17 +270,15 @@ void main() {
         final later = at.add(const Duration(seconds: 1));
         bool standing({DateTime? raisedAt, DateTime? clearedAt}) =>
             (AgentDomainEntity.agentState(
-                      id: 'state-unmet',
-                      agentId: 'agent-001',
-                      slots: AgentSlots(
-                        unmetRequestAt: raisedAt,
-                        unmetRequestClearedAt: clearedAt,
-                      ),
-                      updatedAt: updatedAt,
-                      vectorClock: null,
-                    )
-                    as AgentStateEntity)
-                .hasOpenUnmetRequest;
+              id: 'state-unmet',
+              agentId: 'agent-001',
+              slots: AgentSlots(
+                unmetRequestAt: raisedAt,
+                unmetRequestClearedAt: clearedAt,
+              ),
+              updatedAt: updatedAt,
+              vectorClock: null,
+            ) as AgentStateEntity).hasOpenUnmetRequest;
 
         expect(standing(), isFalse);
         // A clear with nothing ever flagged stands for nothing.
@@ -296,15 +292,13 @@ void main() {
       test('the conservative read, for a reader that only shortens a '
           'deadline: the count decides while no failed wake has stamped the '
           'row, and never once one has', () {
-        final base =
-            AgentDomainEntity.agentState(
-                  id: 'state-outcome',
-                  agentId: 'agent-001',
-                  slots: const AgentSlots(),
-                  updatedAt: updatedAt,
-                  vectorClock: null,
-                )
-                as AgentStateEntity;
+        final base = AgentDomainEntity.agentState(
+          id: 'state-outcome',
+          agentId: 'agent-001',
+          slots: const AgentSlots(),
+          updatedAt: updatedAt,
+          vectorClock: null,
+        ) as AgentStateEntity;
         final at = DateTime.utc(2026, 2, 20, 9);
 
         expect(base.lastWakeMayHaveFailed, isFalse);
@@ -339,15 +333,13 @@ void main() {
       test(
         'derives freshness from monotonic change and refresh watermarks',
         () {
-          final base =
-              AgentDomainEntity.agentState(
-                    id: 'state-freshness',
-                    agentId: 'agent-001',
-                    slots: const AgentSlots(),
-                    updatedAt: updatedAt,
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final base = AgentDomainEntity.agentState(
+            id: 'state-freshness',
+            agentId: 'agent-001',
+            slots: const AgentSlots(),
+            updatedAt: updatedAt,
+            vectorClock: null,
+          ) as AgentStateEntity;
           final refresh = DateTime(2026, 2, 20, 9);
 
           expect(
@@ -384,15 +376,13 @@ void main() {
       test(
         'a report is behind while a change waits out its throttle deadline',
         () {
-          final base =
-              AgentDomainEntity.agentState(
-                    id: 'state-behind',
-                    agentId: 'agent-001',
-                    slots: const AgentSlots(),
-                    updatedAt: updatedAt,
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final base = AgentDomainEntity.agentState(
+            id: 'state-behind',
+            agentId: 'agent-001',
+            slots: const AgentSlots(),
+            updatedAt: updatedAt,
+            vectorClock: null,
+          ) as AgentStateEntity;
           final now = DateTime(2026, 2, 20, 9);
           final deadline = now.add(const Duration(seconds: 90));
 
@@ -1396,19 +1386,17 @@ void main() {
       // the fallback keeps five fields, and its toJson preserves the ORIGINAL
       // discriminator. Upgrading that peer must not turn every read of the row
       // into a crash.
-      Map<String, dynamic> oldPeerRoundTrip(String runtimeType) =>
-          jsonDecode(
-                jsonEncode(
-                  AgentDomainEntity.unknown(
-                    id: 'truncated-001',
-                    agentId: 'agent-003',
-                    createdAt: createdAt,
-                    // ignore: avoid_redundant_argument_values
-                    vectorClock: null,
-                  ).toJson()..['runtimeType'] = runtimeType,
-                ),
-              )
-              as Map<String, dynamic>;
+      Map<String, dynamic> oldPeerRoundTrip(String runtimeType) => jsonDecode(
+        jsonEncode(
+          AgentDomainEntity.unknown(
+            id: 'truncated-001',
+            agentId: 'agent-003',
+            createdAt: createdAt,
+            // ignore: avoid_redundant_argument_values
+            vectorClock: null,
+          ).toJson()..['runtimeType'] = runtimeType,
+        ),
+      ) as Map<String, dynamic>;
 
       for (final variant in const ['relationshipNudge', 'goalNudge']) {
         test(
@@ -1530,22 +1518,20 @@ void main() {
       test(
         'user rejection roundtrips with rejectionReason and default actor',
         () {
-          final original =
-              AgentDomainEntity.changeDecision(
-                    id: 'decision-001',
-                    agentId: 'agent-010',
-                    changeSetId: 'cs-001',
-                    itemIndex: 2,
-                    toolName: 'update_task_priority',
-                    verdict: ChangeDecisionVerdict.rejected,
-                    createdAt: createdAt,
-                    vectorClock: vectorClock,
-                    taskId: 'task-001',
-                    rejectionReason: 'Already P1, unnecessary',
-                    humanSummary: 'Set priority to P1',
-                    args: const {'priority': 'P1'},
-                  )
-                  as ChangeDecisionEntity;
+          final original = AgentDomainEntity.changeDecision(
+            id: 'decision-001',
+            agentId: 'agent-010',
+            changeSetId: 'cs-001',
+            itemIndex: 2,
+            toolName: 'update_task_priority',
+            verdict: ChangeDecisionVerdict.rejected,
+            createdAt: createdAt,
+            vectorClock: vectorClock,
+            taskId: 'task-001',
+            rejectionReason: 'Already P1, unnecessary',
+            humanSummary: 'Set priority to P1',
+            args: const {'priority': 'P1'},
+          ) as ChangeDecisionEntity;
 
           final roundtripped = roundtrip(original) as ChangeDecisionEntity;
 
@@ -1561,23 +1547,21 @@ void main() {
       );
 
       test('agent retraction roundtrips with actor and retractionReason', () {
-        final original =
-            AgentDomainEntity.changeDecision(
-                  id: 'decision-002',
-                  agentId: 'agent-010',
-                  changeSetId: 'cs-001',
-                  itemIndex: 0,
-                  toolName: 'update_task_priority',
-                  verdict: ChangeDecisionVerdict.retracted,
-                  actor: DecisionActor.agent,
-                  retractionReason: 'Duplicate of open proposal fp=a7c',
-                  humanSummary: 'Set priority to P1',
-                  args: const {'priority': 'P1'},
-                  createdAt: createdAt,
-                  vectorClock: vectorClock,
-                  taskId: 'task-001',
-                )
-                as ChangeDecisionEntity;
+        final original = AgentDomainEntity.changeDecision(
+          id: 'decision-002',
+          agentId: 'agent-010',
+          changeSetId: 'cs-001',
+          itemIndex: 0,
+          toolName: 'update_task_priority',
+          verdict: ChangeDecisionVerdict.retracted,
+          actor: DecisionActor.agent,
+          retractionReason: 'Duplicate of open proposal fp=a7c',
+          humanSummary: 'Set priority to P1',
+          args: const {'priority': 'P1'},
+          createdAt: createdAt,
+          vectorClock: vectorClock,
+          taskId: 'task-001',
+        ) as ChangeDecisionEntity;
 
         final roundtripped = roundtrip(original) as ChangeDecisionEntity;
 
@@ -1623,18 +1607,16 @@ void main() {
       );
 
       test('runtimeType discriminator key is "changeDecision"', () {
-        final original =
-            AgentDomainEntity.changeDecision(
-                  id: 'decision-003',
-                  agentId: 'agent-010',
-                  changeSetId: 'cs-001',
-                  itemIndex: 0,
-                  toolName: 'update_task_due_date',
-                  verdict: ChangeDecisionVerdict.confirmed,
-                  createdAt: createdAt,
-                  vectorClock: vectorClock,
-                )
-                as ChangeDecisionEntity;
+        final original = AgentDomainEntity.changeDecision(
+          id: 'decision-003',
+          agentId: 'agent-010',
+          changeSetId: 'cs-001',
+          itemIndex: 0,
+          toolName: 'update_task_due_date',
+          verdict: ChangeDecisionVerdict.confirmed,
+          createdAt: createdAt,
+          vectorClock: vectorClock,
+        ) as ChangeDecisionEntity;
 
         final json = original.toJson();
 

@@ -79,7 +79,7 @@ void main(List<String> args) {
 /// [maxContradictionRate], it restates the status as accurately, and its
 /// context stays under [maxUserVoiceTokens] at the full horizon.
 class GoalCompactionPassBar {
-  const GoalCompactionPassBar({
+  const new({
     this.minRecallRatioVsFull = 0.9,
     this.hallucinationSlack = 0.05,
     this.minRecommendationAgreement = 0.9,

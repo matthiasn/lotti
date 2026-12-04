@@ -14,7 +14,7 @@ const notificationsDbFileName = 'notifications.sqlite';
 
 @DriftDatabase(include: {'notifications_db.drift'})
 class NotificationsDb extends _$NotificationsDb {
-  NotificationsDb({
+  new({
     this.inMemoryDatabase = false,
     bool background = true,
     int readPool = 2,
@@ -165,12 +165,12 @@ class NotificationsDb extends _$NotificationsDb {
 }
 
 class NotificationStateMergeResult {
-  const NotificationStateMergeResult({
+  const new({
     required this.entity,
     required this.changed,
   });
 
-  const NotificationStateMergeResult.missing() : entity = null, changed = false;
+  const new missing() : entity = null, changed = false;
 
   final NotificationEntity? entity;
   final bool changed;

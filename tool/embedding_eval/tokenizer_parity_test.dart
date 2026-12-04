@@ -23,14 +23,12 @@ void main() {
     final tokenizerJson = File(
       '$modelsDir/embeddinggemma-300m-ONNX/tokenizer.json',
     ).readAsStringSync();
-    final cases =
-        jsonDecode(
-              File(
-                Platform.environment['EMBEDDING_EVAL_TOKEN_IDS'] ??
-                    'build/embedding_eval/token_ids.json',
-              ).readAsStringSync(),
-            )
-            as List<dynamic>;
+    final cases = jsonDecode(
+      File(
+        Platform.environment['EMBEDDING_EVAL_TOKEN_IDS'] ??
+            'build/embedding_eval/token_ids.json',
+      ).readAsStringSync(),
+    ) as List<dynamic>;
 
     final decode = Stopwatch()..start();
     final decoded = jsonDecode(tokenizerJson) as Map<String, dynamic>;

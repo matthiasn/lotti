@@ -40,7 +40,7 @@ const int _maxSiblingsPerProject = 24;
 
 /// The graph for a task plus the real category colors + names to render it.
 class TaskGraphData {
-  const TaskGraphData({
+  const new({
     required this.scenario,
     required this.categoryColors,
     this.categoryNames = const {},

@@ -1,11 +1,12 @@
 part of 'beamer_app.dart';
 
 typedef GlobalCommandLinkedIdResolver = Future<String?> Function();
-typedef GlobalCommandCreationAction =
-    Future<Object?> Function({String? linkedId});
+typedef GlobalCommandCreationAction = Future<Object?> Function({
+  String? linkedId,
+});
 
 class MyBeamerApp extends ConsumerStatefulWidget {
-  const MyBeamerApp({
+  const new({
     super.key,
     this.navService,
     this.userActivityService,

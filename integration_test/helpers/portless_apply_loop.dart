@@ -28,7 +28,7 @@ import '../../test/features/sync/queue/local_inbound_queue_gateway.dart';
 /// relaying journal writes as the missing-base re-arm the worker runs for
 /// `SyncIsolateJournalChanged`.
 class PortlessApplyLoop {
-  PortlessApplyLoop({
+  new({
     required QueuePipelineCoordinator coordinator,
     required SyncEventProcessor processor,
     required JournalDb journalDb,
@@ -86,7 +86,7 @@ class PortlessApplyLoop {
 /// no ready time reported, until the coordinator has started and pruned what
 /// an earlier room left; its start wakes the loop.
 class _StartedQueueGateway implements InboundQueueGateway {
-  _StartedQueueGateway(this._coordinator)
+  new(this._coordinator)
     : _local = LocalInboundQueueGateway(_coordinator.queue) {
     _coordinator.onStarted = () => _started.add(null);
   }

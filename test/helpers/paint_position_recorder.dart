@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Scroll-stability widget tests use this to catch one-frame displacement that
 /// a final-geometry assertion would miss.
 class PaintPositionRecorder extends SingleChildRenderObjectWidget {
-  const PaintPositionRecorder({
+  const new({
     required this.onPaint,
     required super.child,
     super.key,
@@ -29,7 +29,7 @@ class PaintPositionRecorder extends SingleChildRenderObjectWidget {
 }
 
 class PaintPositionRecorderRenderObject extends RenderProxyBox {
-  PaintPositionRecorderRenderObject(this.onPaint);
+  new(this.onPaint);
 
   ValueChanged<double>? onPaint;
 

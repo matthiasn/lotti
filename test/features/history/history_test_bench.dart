@@ -18,7 +18,7 @@ import '../../test_data/test_data.dart';
 /// are what "exists now", so renaming or deleting an entity between two reads
 /// is one map write.
 class HistoryTestBench {
-  HistoryTestBench() {
+  new() {
     when(() => journalDb.getJournalEntitiesForIds(any())).thenAnswer(
       (invocation) async {
         final ids = invocation.positionalArguments.first as Set<String>;
@@ -73,7 +73,7 @@ HistoryTarget taskTarget(String id) => HistoryTarget(
 /// Tab delegates, desktop selections and the tab index of a [MockNavService],
 /// all real objects the test moves the way the app would.
 class HistoryNavFixture {
-  HistoryNavFixture() {
+  new() {
     when(() => nav.tasksDelegate).thenReturn(tasks);
     when(() => nav.journalDelegate).thenReturn(journal);
     when(() => nav.projectsDelegate).thenReturn(projects);

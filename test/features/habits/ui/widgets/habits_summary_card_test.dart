@@ -52,7 +52,7 @@ Future<void> _pump(WidgetTester tester, HabitsState state) async {
 /// A habits controller whose state can be mutated in place so the card's
 /// completion animations (count-up, progress fill) can be driven mid-test.
 class _ControllableController extends HabitsController {
-  _ControllableController(this._initial);
+  new(this._initial);
 
   final HabitsState _initial;
 

@@ -25,7 +25,7 @@ enum InsightsTrendValence {
 /// qualifier next to it, not by draining the color (which erased direction at
 /// a glance). Renders nothing when both values are zero.
 class InsightsDeltaChip extends StatelessWidget {
-  const InsightsDeltaChip({
+  const new({
     required this.current,
     required this.previous,
     this.prominent = false,

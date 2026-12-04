@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'checklist_completion_functions.dart';
@@ -9,6 +9,7 @@ part of 'checklist_completion_functions.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ChecklistCompletionSuggestionCopyWith<ChecklistCompletionSuggestion> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistCompletionSuggestion&&(identical(other.checklistItemId, checklistItemId) || other.checklistItemId == checklistItemId)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.confidence, confidence) || other.confidence == confidence));
+  final _this = this as ChecklistCompletionSuggestion;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistCompletionSuggestion&&(identical(other.checklistItemId, _this.checklistItemId) || other.checklistItemId == _this.checklistItemId)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.confidence, _this.confidence) || other.confidence == _this.confidence));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,checklistItemId,reason,confidence);
+int get hashCode {
+  final _this = this as ChecklistCompletionSuggestion;
+  return Object.hash(runtimeType,_this.checklistItemId,_this.reason,_this.confidence);
+}
 
 @override
 String toString() {
-  return 'ChecklistCompletionSuggestion(checklistItemId: $checklistItemId, reason: $reason, confidence: $confidence)';
+  final _this = this as ChecklistCompletionSuggestion;
+  return 'ChecklistCompletionSuggestion(checklistItemId: ${_this.checklistItemId}, reason: ${_this.reason}, confidence: ${_this.confidence})';
 }
 
 
@@ -63,7 +69,7 @@ class _$ChecklistCompletionSuggestionCopyWithImpl<$Res>
 /// Create a copy of ChecklistCompletionSuggestion
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? checklistItemId = null,Object? reason = null,Object? confidence = null,}) {
-  return _then(_self.copyWith(
+  return _then(ChecklistCompletionSuggestion(
 checklistItemId: null == checklistItemId ? _self.checklistItemId : checklistItemId // ignore: cast_nullable_to_non_nullable
 as String,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String,confidence: null == confidence ? _self.confidence : confidence // ignore: cast_nullable_to_non_nullable
@@ -225,16 +231,18 @@ _$ChecklistCompletionSuggestionCopyWith<_ChecklistCompletionSuggestion> get copy
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistCompletionSuggestion&&(identical(other.checklistItemId, checklistItemId) || other.checklistItemId == checklistItemId)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.confidence, confidence) || other.confidence == confidence));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistCompletionSuggestion&&(identical(other.checklistItemId, checklistItemId) || other.checklistItemId == checklistItemId)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.confidence, confidence) || other.confidence == confidence));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,checklistItemId,reason,confidence);
+int get hashCode {
+    return Object.hash(runtimeType,checklistItemId,reason,confidence);
+}
 
 @override
 String toString() {
-  return 'ChecklistCompletionSuggestion(checklistItemId: $checklistItemId, reason: $reason, confidence: $confidence)';
+    return 'ChecklistCompletionSuggestion(checklistItemId: $checklistItemId, reason: $reason, confidence: $confidence)';
 }
 
 

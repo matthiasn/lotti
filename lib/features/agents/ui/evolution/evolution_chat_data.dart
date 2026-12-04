@@ -3,7 +3,7 @@ import 'package:lotti/features/agents/ui/evolution/evolution_chat_message.dart';
 
 /// Holds the full state for an active evolution chat session.
 class EvolutionChatData {
-  const EvolutionChatData({
+  const new({
     required this.messages,
     this.sessionId,
     this.isWaiting = false,

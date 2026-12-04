@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'rating_data.dart';
@@ -9,6 +9,7 @@ part of 'rating_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -39,16 +40,21 @@ $RatingDataCopyWith<RatingData> get copyWith => _$RatingDataCopyWithImpl<RatingD
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingData&&(identical(other.targetId, targetId) || other.targetId == targetId)&&const DeepCollectionEquality().equals(other.dimensions, dimensions)&&(identical(other.catalogId, catalogId) || other.catalogId == catalogId)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.note, note) || other.note == note));
+  final _this = this as RatingData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingData&&(identical(other.targetId, _this.targetId) || other.targetId == _this.targetId)&&const DeepCollectionEquality().equals(other.dimensions, _this.dimensions)&&(identical(other.catalogId, _this.catalogId) || other.catalogId == _this.catalogId)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.note, _this.note) || other.note == _this.note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,targetId,const DeepCollectionEquality().hash(dimensions),catalogId,schemaVersion,note);
+int get hashCode {
+  final _this = this as RatingData;
+  return Object.hash(runtimeType,_this.targetId,const DeepCollectionEquality().hash(_this.dimensions),_this.catalogId,_this.schemaVersion,_this.note);
+}
 
 @override
 String toString() {
-  return 'RatingData(targetId: $targetId, dimensions: $dimensions, catalogId: $catalogId, schemaVersion: $schemaVersion, note: $note)';
+  final _this = this as RatingData;
+  return 'RatingData(targetId: ${_this.targetId}, dimensions: ${_this.dimensions}, catalogId: ${_this.catalogId}, schemaVersion: ${_this.schemaVersion}, note: ${_this.note})';
 }
 
 
@@ -77,7 +83,7 @@ class _$RatingDataCopyWithImpl<$Res>
 /// Create a copy of RatingData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? targetId = null,Object? dimensions = null,Object? catalogId = null,Object? schemaVersion = null,Object? note = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RatingData(
 targetId: null == targetId ? _self.targetId : targetId // ignore: cast_nullable_to_non_nullable
 as String,dimensions: null == dimensions ? _self.dimensions : dimensions // ignore: cast_nullable_to_non_nullable
 as List<RatingDimension>,catalogId: null == catalogId ? _self.catalogId : catalogId // ignore: cast_nullable_to_non_nullable
@@ -224,7 +230,7 @@ return $default(_that.targetId,_that.dimensions,_that.catalogId,_that.schemaVers
 @JsonSerializable()
 
 class _RatingData extends RatingData {
-  const _RatingData({@JsonKey(name: 'timeEntryId') required this.targetId, required final  List<RatingDimension> dimensions, this.catalogId = 'session', this.schemaVersion = 1, this.note}): _dimensions = dimensions,super._();
+  const _RatingData({@JsonKey(name: 'timeEntryId') required this.targetId, required  List<RatingDimension> dimensions, this.catalogId = 'session', this.schemaVersion = 1, this.note}): _dimensions = dimensions,super._();
   factory _RatingData.fromJson(Map<String, dynamic> json) => _$RatingDataFromJson(json);
 
 /// The rated entity's ID. For session ratings this is the time entry ID.
@@ -264,16 +270,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RatingData&&(identical(other.targetId, targetId) || other.targetId == targetId)&&const DeepCollectionEquality().equals(other._dimensions, _dimensions)&&(identical(other.catalogId, catalogId) || other.catalogId == catalogId)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.note, note) || other.note == note));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RatingData&&(identical(other.targetId, targetId) || other.targetId == targetId)&&const DeepCollectionEquality().equals(other.dimensions, _dimensions)&&(identical(other.catalogId, catalogId) || other.catalogId == catalogId)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,targetId,const DeepCollectionEquality().hash(_dimensions),catalogId,schemaVersion,note);
+int get hashCode {
+    return Object.hash(runtimeType,targetId,const DeepCollectionEquality().hash(_dimensions),catalogId,schemaVersion,note);
+}
 
 @override
 String toString() {
-  return 'RatingData(targetId: $targetId, dimensions: $dimensions, catalogId: $catalogId, schemaVersion: $schemaVersion, note: $note)';
+    return 'RatingData(targetId: $targetId, dimensions: $dimensions, catalogId: $catalogId, schemaVersion: $schemaVersion, note: $note)';
 }
 
 
@@ -351,16 +359,21 @@ $RatingDimensionCopyWith<RatingDimension> get copyWith => _$RatingDimensionCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingDimension&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.question, question) || other.question == question)&&(identical(other.description, description) || other.description == description)&&(identical(other.inputType, inputType) || other.inputType == inputType)&&const DeepCollectionEquality().equals(other.optionLabels, optionLabels)&&const DeepCollectionEquality().equals(other.optionValues, optionValues));
+  final _this = this as RatingDimension;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingDimension&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.question, _this.question) || other.question == _this.question)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.inputType, _this.inputType) || other.inputType == _this.inputType)&&const DeepCollectionEquality().equals(other.optionLabels, _this.optionLabels)&&const DeepCollectionEquality().equals(other.optionValues, _this.optionValues));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,question,description,inputType,const DeepCollectionEquality().hash(optionLabels),const DeepCollectionEquality().hash(optionValues));
+int get hashCode {
+  final _this = this as RatingDimension;
+  return Object.hash(runtimeType,_this.key,_this.value,_this.question,_this.description,_this.inputType,const DeepCollectionEquality().hash(_this.optionLabels),const DeepCollectionEquality().hash(_this.optionValues));
+}
 
 @override
 String toString() {
-  return 'RatingDimension(key: $key, value: $value, question: $question, description: $description, inputType: $inputType, optionLabels: $optionLabels, optionValues: $optionValues)';
+  final _this = this as RatingDimension;
+  return 'RatingDimension(key: ${_this.key}, value: ${_this.value}, question: ${_this.question}, description: ${_this.description}, inputType: ${_this.inputType}, optionLabels: ${_this.optionLabels}, optionValues: ${_this.optionValues})';
 }
 
 
@@ -389,7 +402,7 @@ class _$RatingDimensionCopyWithImpl<$Res>
 /// Create a copy of RatingDimension
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? value = null,Object? question = freezed,Object? description = freezed,Object? inputType = freezed,Object? optionLabels = freezed,Object? optionValues = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RatingDimension(
 key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as double,question: freezed == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
@@ -538,7 +551,7 @@ return $default(_that.key,_that.value,_that.question,_that.description,_that.inp
 @JsonSerializable()
 
 class _RatingDimension implements RatingDimension {
-  const _RatingDimension({required this.key, required this.value, this.question, this.description, this.inputType, final  List<String>? optionLabels, final  List<double>? optionValues}): _optionLabels = optionLabels,_optionValues = optionValues;
+  const _RatingDimension({required this.key, required this.value, this.question, this.description, this.inputType,  List<String>? optionLabels,  List<double>? optionValues}): _optionLabels = optionLabels,_optionValues = optionValues;
   factory _RatingDimension.fromJson(Map<String, dynamic> json) => _$RatingDimensionFromJson(json);
 
 /// Stable key for this dimension (e.g., "productivity", "energy",
@@ -604,16 +617,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RatingDimension&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.question, question) || other.question == question)&&(identical(other.description, description) || other.description == description)&&(identical(other.inputType, inputType) || other.inputType == inputType)&&const DeepCollectionEquality().equals(other._optionLabels, _optionLabels)&&const DeepCollectionEquality().equals(other._optionValues, _optionValues));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RatingDimension&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.question, question) || other.question == question)&&(identical(other.description, description) || other.description == description)&&(identical(other.inputType, inputType) || other.inputType == inputType)&&const DeepCollectionEquality().equals(other.optionLabels, _optionLabels)&&const DeepCollectionEquality().equals(other.optionValues, _optionValues));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,question,description,inputType,const DeepCollectionEquality().hash(_optionLabels),const DeepCollectionEquality().hash(_optionValues));
+int get hashCode {
+    return Object.hash(runtimeType,key,value,question,description,inputType,const DeepCollectionEquality().hash(_optionLabels),const DeepCollectionEquality().hash(_optionValues));
+}
 
 @override
 String toString() {
-  return 'RatingDimension(key: $key, value: $value, question: $question, description: $description, inputType: $inputType, optionLabels: $optionLabels, optionValues: $optionValues)';
+    return 'RatingDimension(key: $key, value: $value, question: $question, description: $description, inputType: $inputType, optionLabels: $optionLabels, optionValues: $optionValues)';
 }
 
 

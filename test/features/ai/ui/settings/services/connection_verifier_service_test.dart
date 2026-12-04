@@ -1328,7 +1328,7 @@ void main() {
 /// `dart:io`-specific types (`SocketException` etc., which a pure
 /// MockClient wouldn't otherwise raise).
 class _StubNetworkException implements Exception {
-  const _StubNetworkException(this.message);
+  const new(this.message);
   final String message;
 
   @override
@@ -1340,7 +1340,7 @@ class _StubNetworkException implements Exception {
 /// MockClient exceptions inside the helper, so a probe-level throw is
 /// the only way to bubble up to the controller's catch.
 class _ThrowingProbe implements ConnectionProbe {
-  const _ThrowingProbe(this.error);
+  const new(this.error);
   final Exception error;
 
   @override

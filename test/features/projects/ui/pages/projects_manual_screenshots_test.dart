@@ -102,7 +102,7 @@ AppLocalizations _messages(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(AppCommandHost)))!;
 
 class _ManualProjectDetailController extends ProjectDetailController {
-  _ManualProjectDetailController(this._record) : super(_record.project.meta.id);
+  new(this._record) : super(_record.project.meta.id);
 
   final ProjectRecord _record;
 

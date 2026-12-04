@@ -21,23 +21,22 @@ SurveyEntry hMakeSurveyEntry({
   required int scoreValue,
 }) {
   return JournalEntity.survey(
-        meta: Metadata(
-          id: id,
-          createdAt: dateFrom,
-          updatedAt: dateFrom,
-          dateFrom: dateFrom,
-          dateTo: dateFrom.add(const Duration(minutes: 5)),
-          vectorClock: const VectorClock({}),
-        ),
-        data: SurveyData(
-          taskResult: RPTaskResult(identifier: 'test_survey'),
-          scoreDefinitions: {
-            scoreKey: {'q1', 'q2'},
-          },
-          calculatedScores: {scoreKey: scoreValue},
-        ),
-      )
-      as SurveyEntry;
+    meta: Metadata(
+      id: id,
+      createdAt: dateFrom,
+      updatedAt: dateFrom,
+      dateFrom: dateFrom,
+      dateTo: dateFrom.add(const Duration(minutes: 5)),
+      vectorClock: const VectorClock({}),
+    ),
+    data: SurveyData(
+      taskResult: RPTaskResult(identifier: 'test_survey'),
+      scoreDefinitions: {
+        scoreKey: {'q1', 'q2'},
+      },
+      calculatedScores: {scoreKey: scoreValue},
+    ),
+  ) as SurveyEntry;
 }
 
 /// Pumps [DashboardSurveyChart] inside a sized surface so fl_chart can lay

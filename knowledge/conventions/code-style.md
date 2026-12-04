@@ -46,8 +46,15 @@ committing.
 
 # Generated code is checked in and never hand-edited
 
-`*.g.dart`, `*.freezed.dart`, `objectbox.g.dart` and the generated design tokens
-are regenerated with `make build_runner` (or the design-system import).
+`*.g.dart`, `*.freezed.dart` and the generated design tokens are regenerated
+with `make build_runner` (or the design-system import).
+
+`lib/objectbox.g.dart` and `lib/objectbox-model.json` are the exception:
+`objectbox_generator` is not a dependency, because its analyzer cap (below 11)
+cannot coexist with the analyzer 13 that Flutter 3.50's `test_api` requires.
+Changing an `@Entity` class means adding `objectbox_generator` to a scratch copy
+of the package on an older Flutter, running `build_runner` there, and committing
+the two files it writes.
 
 **One trap is worth memorizing: never pair `--build-filter` with
 `--delete-conflicting-outputs`.** The combination deletes generated files

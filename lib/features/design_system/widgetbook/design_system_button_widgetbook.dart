@@ -102,7 +102,7 @@ WidgetbookFolder buildDesignSystemWidgetbookFolder() {
 }
 
 class _ButtonOverviewPage extends StatelessWidget {
-  const _ButtonOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +126,7 @@ class _ButtonOverviewPage extends StatelessWidget {
 }
 
 class _ButtonSection extends StatelessWidget {
-  const _ButtonSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -151,7 +151,7 @@ class _ButtonSection extends StatelessWidget {
 }
 
 class _ButtonSizeScale extends StatelessWidget {
-  const _ButtonSizeScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +177,7 @@ class _ButtonSizeScale extends StatelessWidget {
 }
 
 class _ButtonVariantMatrix extends StatelessWidget {
-  const _ButtonVariantMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +219,7 @@ class _ButtonVariantMatrix extends StatelessWidget {
 }
 
 class _StateRow {
-  const _StateRow({
+  const new({
     required this.label,
     required this.enabled,
     this.state,

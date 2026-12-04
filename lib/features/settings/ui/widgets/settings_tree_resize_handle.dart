@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 ///   [SystemMouseCursors.resizeColumn]; hover fades in a 2 dp
 ///   `interactive.enabled @ 40 %` bar, drag solidifies to 100 %.
 class SettingsTreeResizeHandle extends ConsumerStatefulWidget {
-  const SettingsTreeResizeHandle({
+  const new({
     this.focusNode,
     super.key,
   });

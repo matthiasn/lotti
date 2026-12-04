@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// Progress of a deep-backfill round: a bar while records are listed, then
 /// how many were listed for the other devices, or the error that stopped it.
 class DeepBackfillProgress extends StatelessWidget {
-  const DeepBackfillProgress({required this.state, super.key});
+  const new({required this.state, super.key});
 
   final DeepBackfillState state;
 

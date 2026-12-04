@@ -64,7 +64,7 @@ typedef GoalObservationFact = ({
 /// derive, so this renderer is the single place the model's worldview is
 /// assembled.
 class GoalFactsRenderer {
-  const GoalFactsRenderer();
+  const new();
 
   String render({
     required GoalSpecVersionEntity version,

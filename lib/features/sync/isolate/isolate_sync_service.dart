@@ -43,7 +43,7 @@ import 'package:matrix/matrix.dart' show MatrixException;
 /// started again — a respawned worker boots from the config the host was
 /// built with and knows nothing else.
 class IsolateSyncService implements SyncService {
-  IsolateSyncService({
+  new({
     required SyncIsolateHost host,
     required SecureStorage secureStorage,
     required InboundQueue inboundQueue,
@@ -59,7 +59,7 @@ class IsolateSyncService implements SyncService {
          connectivityStream,
        );
 
-  IsolateSyncService._(
+  new _(
     this._host,
     this._secureStorage,
     this.inboundQueue,
@@ -615,7 +615,7 @@ class IsolateSyncService implements SyncService {
 
 /// The producer side of the pipeline over the proxy.
 class _IsolateSyncQueueControl implements SyncQueueControl {
-  _IsolateSyncQueueControl(this._service);
+  new(this._service);
 
   final IsolateSyncService _service;
 

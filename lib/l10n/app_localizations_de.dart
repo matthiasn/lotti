@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3067,8 +3068,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Setzt alle $count unlösbaren Sequenzlog-Einträge zurück auf fehlend, damit der reguläre Backfill-Sweep Peers erneut fragt. Peers, die die Daten noch haben, antworten; wirklich nicht wiederherstellbare Einträge werden nach dem 7-Tage-Schonfenster erneut zurückgezogen.',
-      one:
-          'Setzt 1 unlösbaren Sequenzlog-Eintrag zurück auf fehlend, damit der reguläre Backfill-Sweep Peers erneut fragt. Peers, die die Daten noch haben, antworten; wirklich nicht wiederherstellbare Einträge werden nach dem 7-Tage-Schonfenster erneut zurückgezogen.',
+      one: 'Setzt 1 unlösbaren Sequenzlog-Eintrag zurück auf fehlend, damit der reguläre Backfill-Sweep Peers erneut fragt. Peers, die die Daten noch haben, antworten; wirklich nicht wiederherstellbare Einträge werden nach dem 7-Tage-Schonfenster erneut zurückgezogen.',
     );
     return '$_temp0';
   }
@@ -3215,8 +3215,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Markiert $count aktuell offene (fehlende oder angeforderte) Sequenzlog-Einträge als unlösbar. Nutze dies, um den Watermark zu entsperren, wenn Einträge bereits eine Weile feststecken, ohne dass das 7-Tage-Schonfenster abgelaufen ist. Einträge können später wiederhergestellt werden, wenn ihre Nutzdaten mit gültiger Vector Clock auf der Festplatte ankommen.',
-      one:
-          'Markiert 1 aktuell offenen (fehlenden oder angeforderten) Sequenzlog-Eintrag als unlösbar. Nutze dies, um den Watermark zu entsperren, wenn Einträge bereits eine Weile feststecken, ohne dass das 7-Tage-Schonfenster abgelaufen ist. Einträge können später wiederhergestellt werden, wenn ihre Nutzdaten mit gültiger Vector Clock auf der Festplatte ankommen.',
+      one: 'Markiert 1 aktuell offenen (fehlenden oder angeforderten) Sequenzlog-Eintrag als unlösbar. Nutze dies, um den Watermark zu entsperren, wenn Einträge bereits eine Weile feststecken, ohne dass das 7-Tage-Schonfenster abgelaufen ist. Einträge können später wiederhergestellt werden, wenn ihre Nutzdaten mit gültiger Vector Clock auf der Festplatte ankommen.',
     );
     return '$_temp0';
   }
@@ -8170,8 +8169,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Dieser Pull-Request ist schon mit $count anderen Aufgaben verknüpft. Auch mit dieser Aufgabe verknüpfen?',
-      one:
-          'Dieser Pull-Request ist schon mit einer anderen Aufgabe verknüpft. Auch mit dieser Aufgabe verknüpfen?',
+      one: 'Dieser Pull-Request ist schon mit einer anderen Aufgabe verknüpft. Auch mit dieser Aufgabe verknüpfen?',
     );
     return '$_temp0';
   }
@@ -13760,8 +13758,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count Aufnahmen hatten keinen durchsuchbaren Text, als diese Antwort entstand.',
-      one:
-          '1 Aufnahme hatte keinen durchsuchbaren Text, als diese Antwort entstand.',
+      one: '1 Aufnahme hatte keinen durchsuchbaren Text, als diese Antwort entstand.',
     );
     return '$_temp0';
   }
@@ -14021,8 +14018,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count Sync-Ereignisse, die die Warteschlange aufgegeben hat. Tippe auf Wiederholen, um sie erneut zu versuchen.',
-      one:
-          '1 Sync-Ereignis, das die Warteschlange aufgegeben hat. Tippe auf Wiederholen, um es erneut zu versuchen.',
+      one: '1 Sync-Ereignis, das die Warteschlange aufgegeben hat. Tippe auf Wiederholen, um es erneut zu versuchen.',
     );
     return '$_temp0';
   }
@@ -14172,10 +14168,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Noch kein Briefing. „Jetzt aktualisieren“ schreibt eins aus deinen $count Check-ins; Telefonnummer und E-Mail sieht es nie.',
-      one:
-          'Noch kein Briefing. „Jetzt aktualisieren“ schreibt eins aus deinem Check-in; Telefonnummer und E-Mail sieht es nie.',
-      zero:
-          'Noch kein Briefing. „Jetzt aktualisieren“ schreibt eins, sobald du einen Check-in erfasst hast; Telefonnummer und E-Mail sieht es nie.',
+      one: 'Noch kein Briefing. „Jetzt aktualisieren“ schreibt eins aus deinem Check-in; Telefonnummer und E-Mail sieht es nie.',
+      zero: 'Noch kein Briefing. „Jetzt aktualisieren“ schreibt eins, sobald du einen Check-in erfasst hast; Telefonnummer und E-Mail sieht es nie.',
     );
     return '$_temp0';
   }
@@ -17193,8 +17187,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count nicht verifizierte Geräte können neue Einträge nicht lesen — lösche oder verifiziere sie unten.',
-      one:
-          '1 nicht verifiziertes Gerät kann neue Einträge nicht lesen — lösche oder verifiziere es unten.',
+      one: '1 nicht verifiziertes Gerät kann neue Einträge nicht lesen — lösche oder verifiziere es unten.',
     );
     return '$_temp0';
   }
@@ -17206,8 +17199,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count nicht verifizierte Geräte können neue Einträge nicht lesen — lösche sie unten.',
-      one:
-          '1 nicht verifiziertes Gerät kann neue Einträge nicht lesen — lösche es unten.',
+      one: '1 nicht verifiziertes Gerät kann neue Einträge nicht lesen — lösche es unten.',
     );
     return '$_temp0';
   }
@@ -17219,8 +17211,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count nicht verifizierte Geräte können neue Einträge nicht lesen — verifiziere sie unten.',
-      one:
-          '1 nicht verifiziertes Gerät kann neue Einträge nicht lesen — verifiziere es unten.',
+      one: '1 nicht verifiziertes Gerät kann neue Einträge nicht lesen — verifiziere es unten.',
     );
     return '$_temp0';
   }

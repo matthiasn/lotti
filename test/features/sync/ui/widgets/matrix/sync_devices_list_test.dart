@@ -24,7 +24,7 @@ import '../../../../../mocks/mocks.dart';
 import '../../../../../widget_test_utils.dart';
 
 class _FakeSyncDevicesController extends SyncDevicesController {
-  _FakeSyncDevicesController(this.devices);
+  new(this.devices);
 
   final List<SyncDeviceInfo> devices;
   int buildCount = 0;

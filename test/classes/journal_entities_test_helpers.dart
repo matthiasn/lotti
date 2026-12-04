@@ -7,7 +7,7 @@ import 'package:lotti/classes/vector_clock.dart';
 // ---------------------------------------------------------------------------
 
 class GeneratedMetadata {
-  const GeneratedMetadata({
+  const new({
     required this.idSlot,
     required this.dateSlot,
     required this.categorySlot,

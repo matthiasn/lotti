@@ -12,7 +12,7 @@ import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
 
-class MockStreamedResponse extends Mock implements http.StreamedResponse {}
+class MockStreamedResponse extends Mock implements http.StreamedResponse;
 
 void main() {
   late OllamaInferenceRepository repository;
@@ -2323,9 +2323,9 @@ void main() {
           .toList();
 
       expect(capturedRequest, isNotNull);
-      final body =
-          jsonDecode((capturedRequest! as http.Request).body)
-              as Map<String, dynamic>;
+      final body = jsonDecode(
+        (capturedRequest! as http.Request).body,
+      ) as Map<String, dynamic>;
       expect(body['think'], isTrue);
     });
 
@@ -2368,9 +2368,9 @@ void main() {
           .toList();
 
       expect(capturedRequest, isNotNull);
-      final body =
-          jsonDecode((capturedRequest! as http.Request).body)
-              as Map<String, dynamic>;
+      final body = jsonDecode(
+        (capturedRequest! as http.Request).body,
+      ) as Map<String, dynamic>;
       expect(body.containsKey('think'), isFalse);
     });
 

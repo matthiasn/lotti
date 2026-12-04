@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 
 /// Result of processing a task status transition.
 class TaskStatusResult {
-  const TaskStatusResult({
+  const new({
     required this.success,
     required this.message,
     this.error,
@@ -33,7 +33,7 @@ class TaskStatusResult {
 /// Uses [clock.now()] from the `clock` package for testability instead of
 /// `DateTime.now()`.
 class TaskStatusHandler {
-  TaskStatusHandler({
+  new({
     required this.task,
     required this.journalRepository,
     required this._domainLogger,

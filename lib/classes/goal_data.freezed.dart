@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'goal_data.dart';
@@ -9,6 +9,7 @@ part of 'goal_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -46,16 +47,21 @@ $GoalDataCopyWith<GoalData> get copyWith => _$GoalDataCopyWithImpl<GoalData>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalData&&(identical(other.title, title) || other.title == title)&&(identical(other.statement, statement) || other.statement == statement)&&(identical(other.criteria, criteria) || other.criteria == criteria)&&(identical(other.specVersion, specVersion) || other.specVersion == specVersion)&&(identical(other.specVersionId, specVersionId) || other.specVersionId == specVersionId)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.snapshotOf, snapshotOf) || other.snapshotOf == snapshotOf));
+  final _this = this as GoalData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.statement, _this.statement) || other.statement == _this.statement)&&(identical(other.criteria, _this.criteria) || other.criteria == _this.criteria)&&(identical(other.specVersion, _this.specVersion) || other.specVersion == _this.specVersion)&&(identical(other.specVersionId, _this.specVersionId) || other.specVersionId == _this.specVersionId)&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.targetDate, _this.targetDate) || other.targetDate == _this.targetDate)&&(identical(other.rationale, _this.rationale) || other.rationale == _this.rationale)&&(identical(other.snapshotOf, _this.snapshotOf) || other.snapshotOf == _this.snapshotOf));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,statement,criteria,specVersion,specVersionId,startDate,targetDate,rationale,snapshotOf);
+int get hashCode {
+  final _this = this as GoalData;
+  return Object.hash(runtimeType,_this.title,_this.statement,_this.criteria,_this.specVersion,_this.specVersionId,_this.startDate,_this.targetDate,_this.rationale,_this.snapshotOf);
+}
 
 @override
 String toString() {
-  return 'GoalData(title: $title, statement: $statement, criteria: $criteria, specVersion: $specVersion, specVersionId: $specVersionId, startDate: $startDate, targetDate: $targetDate, rationale: $rationale, snapshotOf: $snapshotOf)';
+  final _this = this as GoalData;
+  return 'GoalData(title: ${_this.title}, statement: ${_this.statement}, criteria: ${_this.criteria}, specVersion: ${_this.specVersion}, specVersionId: ${_this.specVersionId}, startDate: ${_this.startDate}, targetDate: ${_this.targetDate}, rationale: ${_this.rationale}, snapshotOf: ${_this.snapshotOf})';
 }
 
 
@@ -84,7 +90,7 @@ class _$GoalDataCopyWithImpl<$Res>
 /// Create a copy of GoalData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? statement = null,Object? criteria = null,Object? specVersion = null,Object? specVersionId = null,Object? startDate = freezed,Object? targetDate = freezed,Object? rationale = freezed,Object? snapshotOf = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(GoalData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,statement: null == statement ? _self.statement : statement // ignore: cast_nullable_to_non_nullable
 as String,criteria: null == criteria ? _self.criteria : criteria // ignore: cast_nullable_to_non_nullable
@@ -288,16 +294,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GoalData&&(identical(other.title, title) || other.title == title)&&(identical(other.statement, statement) || other.statement == statement)&&(identical(other.criteria, criteria) || other.criteria == criteria)&&(identical(other.specVersion, specVersion) || other.specVersion == specVersion)&&(identical(other.specVersionId, specVersionId) || other.specVersionId == specVersionId)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.snapshotOf, snapshotOf) || other.snapshotOf == snapshotOf));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GoalData&&(identical(other.title, title) || other.title == title)&&(identical(other.statement, statement) || other.statement == statement)&&(identical(other.criteria, criteria) || other.criteria == criteria)&&(identical(other.specVersion, specVersion) || other.specVersion == specVersion)&&(identical(other.specVersionId, specVersionId) || other.specVersionId == specVersionId)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.snapshotOf, snapshotOf) || other.snapshotOf == snapshotOf));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,statement,criteria,specVersion,specVersionId,startDate,targetDate,rationale,snapshotOf);
+int get hashCode {
+    return Object.hash(runtimeType,title,statement,criteria,specVersion,specVersionId,startDate,targetDate,rationale,snapshotOf);
+}
 
 @override
 String toString() {
-  return 'GoalData(title: $title, statement: $statement, criteria: $criteria, specVersion: $specVersion, specVersionId: $specVersionId, startDate: $startDate, targetDate: $targetDate, rationale: $rationale, snapshotOf: $snapshotOf)';
+    return 'GoalData(title: $title, statement: $statement, criteria: $criteria, specVersion: $specVersion, specVersionId: $specVersionId, startDate: $startDate, targetDate: $targetDate, rationale: $rationale, snapshotOf: $snapshotOf)';
 }
 
 

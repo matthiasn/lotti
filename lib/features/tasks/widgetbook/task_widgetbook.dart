@@ -33,7 +33,7 @@ WidgetbookComponent buildTaskListDetailWidgetbookComponent() {
 }
 
 class _TaskListDetailOverviewPage extends StatelessWidget {
-  const _TaskListDetailOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +54,7 @@ class _TaskListDetailOverviewPage extends StatelessWidget {
 }
 
 class _TaskListDetailMobilePage extends StatelessWidget {
-  const _TaskListDetailMobilePage();
+  const new();
 
   @override
   Widget build(BuildContext context) {

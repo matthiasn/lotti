@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// across the whole width; the surface's own clock and controls still say a
 /// take is running.
 class DesignSystemVoiceWaveform extends StatelessWidget {
-  const DesignSystemVoiceWaveform({
+  const new({
     required this.levels,
     this.sampleInterval = defaultSampleInterval,
     this.color,
@@ -85,7 +85,7 @@ class DesignSystemVoiceWaveform extends StatelessWidget {
 /// Paints [DesignSystemVoiceWaveform]. Public so its geometry can be tested.
 @visibleForTesting
 class DesignSystemVoiceWaveformPainter extends CustomPainter {
-  DesignSystemVoiceWaveformPainter({
+  new({
     required this.levels,
     required this.samplesPerBar,
     required this.barWidth,

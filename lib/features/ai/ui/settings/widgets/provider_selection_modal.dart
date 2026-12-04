@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Professional loading indicators
 /// - Proper accessibility support
 class ProviderSelectionModal extends ConsumerWidget {
-  const ProviderSelectionModal({
+  const new({
     required this.onProviderSelected,
     required this.selectedProviderId,
     super.key,
@@ -78,7 +78,7 @@ class ProviderSelectionModal extends ConsumerWidget {
 
 /// List of available providers
 class _ProvidersList extends StatelessWidget {
-  const _ProvidersList({
+  const new({
     required this.providers,
     required this.onProviderSelected,
     required this.selectedProviderId,
@@ -129,7 +129,7 @@ class _ProvidersList extends StatelessWidget {
 
 /// Individual provider card
 class _ProviderCard extends StatelessWidget {
-  const _ProviderCard({
+  const new({
     required this.provider,
     required this.isSelected,
     required this.onTap,
@@ -287,7 +287,7 @@ class _ProviderCard extends StatelessWidget {
 
 /// Loading state widget
 class _LoadingState extends StatelessWidget {
-  const _LoadingState();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -300,7 +300,7 @@ class _LoadingState extends StatelessWidget {
 
 /// Error state widget
 class _ErrorState extends StatelessWidget {
-  const _ErrorState();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -330,7 +330,7 @@ class _ErrorState extends StatelessWidget {
 
 /// Empty state widget when no providers are available
 class _EmptyProvidersState extends StatelessWidget {
-  const _EmptyProvidersState();
+  const new();
 
   @override
   Widget build(BuildContext context) {

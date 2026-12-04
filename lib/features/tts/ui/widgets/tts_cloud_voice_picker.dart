@@ -55,7 +55,7 @@ Future<void> speakCloudVoiceSample(
 /// and the full play/stop disc with its progress ring only while that sample
 /// is preparing or playing.
 class CloudVoicePreviewButton extends ConsumerWidget {
-  const CloudVoicePreviewButton({
+  const new({
     required this.sourceId,
     required this.voiceName,
     required this.onPlay,
@@ -180,7 +180,7 @@ Future<void> showCloudVoicePicker(
 /// pinning it, so the language keeps following the default if the catalog
 /// changes.
 class CloudVoicePicker extends ConsumerStatefulWidget {
-  const CloudVoicePicker({
+  const new({
     required this.service,
     required this.catalog,
     required this.language,
@@ -359,7 +359,7 @@ class _CloudVoicePickerState extends ConsumerState<CloudVoicePicker> {
 }
 
 class _VoiceOption extends ConsumerWidget {
-  const _VoiceOption({
+  const new({
     required this.service,
     required this.language,
     required this.voice,

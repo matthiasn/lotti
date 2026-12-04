@@ -1,39 +1,38 @@
 part of 'agent_chat_view.dart';
 
-typedef AgentChatMessageAttachmentBuilder =
-    Widget? Function(BuildContext context, AgentChatMessage message);
+typedef AgentChatMessageAttachmentBuilder = Widget? Function(
+  BuildContext context,
+  AgentChatMessage message,
+);
 
 /// Builds what separates [message] from [previous] — a day divider in a
 /// thread that runs across days — or null for nothing. [previous] is null
 /// for the first message.
-typedef AgentChatMessageDividerBuilder =
-    Widget? Function(
-      BuildContext context,
-      AgentChatMessage message,
-      AgentChatMessage? previous,
-    );
+typedef AgentChatMessageDividerBuilder = Widget? Function(
+  BuildContext context,
+  AgentChatMessage message,
+  AgentChatMessage? previous,
+);
 
 /// Reusable durable-agent conversation surface. Consumers own sending and
 /// draft state; this component owns only projection, bubbles and composition.
 /// Draws an agent reply's body; see [AgentChatView.replyBodyBuilder].
-typedef AgentReplyBodyBuilder =
-    Widget? Function(
-      BuildContext context,
-      AgentChatMessage message,
-      Widget Function(String markdown) prose,
-    );
+typedef AgentReplyBodyBuilder = Widget? Function(
+  BuildContext context,
+  AgentChatMessage message,
+  Widget Function(String markdown) prose,
+);
 
 /// Wraps the user's [bubble] for [message] — the host's own actions on
 /// what the user said, around or under it.
-typedef AgentUserMessageDecorator =
-    Widget Function(
-      BuildContext context,
-      AgentChatMessage message,
-      Widget bubble,
-    );
+typedef AgentUserMessageDecorator = Widget Function(
+  BuildContext context,
+  AgentChatMessage message,
+  Widget bubble,
+);
 
 class AgentChatView extends ConsumerStatefulWidget {
-  const AgentChatView({
+  const new({
     required this.agentId,
     required this.agentName,
     required this.draft,
@@ -224,7 +223,7 @@ class AgentChatView extends ConsumerStatefulWidget {
 /// Watches the recorder itself, so its 10 Hz levels rebuild only this
 /// subtree, not the thread above.
 class _ChatComposer extends ConsumerWidget {
-  const _ChatComposer({
+  const new({
     required this.controller,
     required this.hintText,
     required this.isSending,
@@ -325,7 +324,7 @@ class _ChatComposer extends ConsumerWidget {
 }
 
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({
+  const new({
     required this.message,
     required this.agentName,
     required this.measuredHeights,

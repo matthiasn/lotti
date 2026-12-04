@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// a goal's check-in — so a refused microphone reads the same wherever it
 /// happens.
 class RecordingFailureCallout extends StatelessWidget {
-  const RecordingFailureCallout({
+  const new({
     required this.failure,
     required this.stopping,
     required this.onOpenSettings,

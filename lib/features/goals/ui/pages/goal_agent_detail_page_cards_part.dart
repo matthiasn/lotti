@@ -13,7 +13,7 @@ typedef _GoalChatHeader = ({
 /// Its header carries the SAME computed pill as the page — one status
 /// vocabulary, one source, so the two can never disagree.
 class _GoalChatDrawer extends StatelessWidget {
-  const _GoalChatDrawer({
+  const new({
     required this.agentId,
     required this.header,
     required this.onClose,
@@ -110,7 +110,7 @@ class _GoalChatDrawer extends StatelessWidget {
 }
 
 class _GoalHeader extends StatelessWidget {
-  const _GoalHeader({
+  const new({
     required this.identity,
     required this.health,
     required this.healthAvailable,
@@ -244,7 +244,7 @@ class _GoalHeader extends StatelessWidget {
 /// self-demotes to the out-of-date notice (the freshness contract). Ask-why
 /// hands the verdict on screen to the conversation.
 class _AgentReadCard extends ConsumerStatefulWidget {
-  const _AgentReadCard({
+  const new({
     required this.agentId,
     required this.identity,
     required this.agentState,
@@ -672,7 +672,7 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
 /// renders nothing once the deadline passes — at that instant the dock shows
 /// the banner again and the caption would be stating a falsehood.
 class _GoalBannerShellReturnCountdown extends StatefulWidget {
-  const _GoalBannerShellReturnCountdown({required this.hiddenUntil});
+  const new({required this.hiddenUntil});
 
   final DateTime hiddenUntil;
 
@@ -768,7 +768,7 @@ double goalTimelineRailWidth(double paneWidth, {double? dragged}) => math
 /// The desktop check-in rail: its own scroll axis beside the dashboard, so a
 /// long history never drags the cards with it.
 class _CheckInRail extends StatelessWidget {
-  const _CheckInRail({required this.card});
+  const new({required this.card});
 
   final Widget card;
 

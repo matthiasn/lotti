@@ -74,7 +74,7 @@ export 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_pa
 ///   token lookup
 /// * `assign_agent_cta_part.dart` — fallback CTA + create flow
 class AiSummaryCard extends ConsumerWidget {
-  const AiSummaryCard({
+  const new({
     required this.taskId,
     this.proposalsFocusKey,
     this.onSuggestionResolveStart,
@@ -142,7 +142,7 @@ class AiSummaryCard extends ConsumerWidget {
 }
 
 class _AiSummaryShell extends ConsumerStatefulWidget {
-  const _AiSummaryShell({
+  const new({
     required this.taskId,
     required this.identity,
     required this.proposalsFocusKey,

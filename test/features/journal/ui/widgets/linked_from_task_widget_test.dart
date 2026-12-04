@@ -45,7 +45,7 @@ Checklist _makeChecklist({List<String> linkedTasks = const []}) => Checklist(
 // ---------------------------------------------------------------------------
 
 class _FakeEntryController extends EntryController {
-  _FakeEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity? _entry;
 

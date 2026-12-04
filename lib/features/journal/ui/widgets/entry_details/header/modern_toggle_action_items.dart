@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// is visible on the entry underneath. No trailing glyph: the tap does not
 /// hand off to another surface, it acts on the entry you came from.
 class ModernToggleMapItem extends ConsumerWidget {
-  const ModernToggleMapItem({
+  const new({
     required this.entryId,
     super.key,
   });
@@ -57,7 +57,7 @@ class ModernToggleMapItem extends ConsumerWidget {
 /// the list's divider. It carries no trailing glyph for the same reason the
 /// copy rows do not: the confirmation is a question, not a destination.
 class ModernDeleteItem extends ConsumerWidget {
-  const ModernDeleteItem({
+  const new({
     required this.entryId,
     required this.beamBack,
     super.key,

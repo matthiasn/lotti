@@ -50,7 +50,7 @@ void _setSpeaks(WidgetRef ref, CompanionCustomization current, bool speaks) =>
 /// no conversation she could speak in (the inbox). Nothing at all while she
 /// may not be muted from here.
 class FrontVoiceSwitch extends ConsumerWidget {
-  const FrontVoiceSwitch({this.conversationId, super.key});
+  const new({this.conversationId, super.key});
 
   final String? conversationId;
 
@@ -119,7 +119,7 @@ double nextTtsSpeed(double speed) => kTtsSpeedSequence.firstWhere(
 /// same setting as Settings → Speech, so it is every read-aloud's speed, and
 /// a change reaches the clip she is speaking at once.
 class FrontVoiceSpeedRow extends ConsumerWidget {
-  const FrontVoiceSpeedRow({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

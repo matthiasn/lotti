@@ -5057,8 +5057,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_entities WHERE agent_id = ?1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<String>(agentId), Variable<int>(limit)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getAgentEntitiesByType(
@@ -5073,8 +5073,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
         Variable<String>(type),
         Variable<int>(limit),
       ],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getAgentEntitiesByTypeAndSubtype(
@@ -5091,31 +5091,31 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
         Variable<String>(subtype),
         Variable<int>(limit),
       ],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getDayStatusEventsSince(DateTime since, int limit) {
     return customSelect(
       'SELECT * FROM agent_entities WHERE type = \'day_status_event\' AND deleted_at IS NULL AND created_at > ?1 ORDER BY created_at ASC LIMIT ?2',
       variables: [Variable<DateTime>(since), Variable<int>(limit)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getAgentEntityById(String id) {
     return customSelect(
       'SELECT * FROM agent_entities WHERE id = ?1 AND deleted_at IS NULL',
       variables: [Variable<String>(id)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<String?> getAgentEntityVectorClockById(String id) {
     return customSelect(
       'SELECT json_extract(serialized, \'\$.vectorClock\') AS vector_clock FROM agent_entities WHERE id = ?1 AND deleted_at IS NULL',
       variables: [Variable<String>(id)],
-      readsFrom: {agentEntities},
+      readsFrom: {this.agentEntities},
     ).map((QueryRow row) => row.readNullable<String>('vector_clock'));
   }
 
@@ -5123,15 +5123,15 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_links WHERE id = ?1 AND deleted_at IS NULL',
       variables: [Variable<String>(id)],
-      readsFrom: {agentLinks},
-    ).asyncMap(agentLinks.mapFromRow);
+      readsFrom: {this.agentLinks},
+    ).asyncMap(this.agentLinks.mapFromRow);
   }
 
   Selectable<String?> getAgentLinkVectorClockById(String id) {
     return customSelect(
       'SELECT json_extract(serialized, \'\$.vectorClock\') AS vector_clock FROM agent_links WHERE id = ?1 AND deleted_at IS NULL',
       variables: [Variable<String>(id)],
-      readsFrom: {agentLinks},
+      readsFrom: {this.agentLinks},
     ).map((QueryRow row) => row.readNullable<String>('vector_clock'));
   }
 
@@ -5139,8 +5139,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_links WHERE from_id = ?1 AND deleted_at IS NULL',
       variables: [Variable<String>(fromId)],
-      readsFrom: {agentLinks},
-    ).asyncMap(agentLinks.mapFromRow);
+      readsFrom: {this.agentLinks},
+    ).asyncMap(this.agentLinks.mapFromRow);
   }
 
   Selectable<AgentLink> getAgentLinksByFromIdAndType(
@@ -5150,32 +5150,32 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_links WHERE from_id = ?1 AND type = ?2 AND deleted_at IS NULL',
       variables: [Variable<String>(fromId), Variable<String>(type)],
-      readsFrom: {agentLinks},
-    ).asyncMap(agentLinks.mapFromRow);
+      readsFrom: {this.agentLinks},
+    ).asyncMap(this.agentLinks.mapFromRow);
   }
 
   Selectable<AgentLink> getAgentLinksByToId(String toId) {
     return customSelect(
       'SELECT * FROM agent_links WHERE to_id = ?1 AND deleted_at IS NULL',
       variables: [Variable<String>(toId)],
-      readsFrom: {agentLinks},
-    ).asyncMap(agentLinks.mapFromRow);
+      readsFrom: {this.agentLinks},
+    ).asyncMap(this.agentLinks.mapFromRow);
   }
 
   Selectable<AgentLink> getAgentLinksByToIdAndType(String toId, String type) {
     return customSelect(
       'SELECT * FROM agent_links WHERE to_id = ?1 AND type = ?2 AND deleted_at IS NULL',
       variables: [Variable<String>(toId), Variable<String>(type)],
-      readsFrom: {agentLinks},
-    ).asyncMap(agentLinks.mapFromRow);
+      readsFrom: {this.agentLinks},
+    ).asyncMap(this.agentLinks.mapFromRow);
   }
 
   Selectable<WakeRunLogData> getWakeRunsByAgentId(String agentId, int limit) {
     return customSelect(
       'SELECT * FROM wake_run_log WHERE agent_id = ?1 ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<String>(agentId), Variable<int>(limit)],
-      readsFrom: {wakeRunLog},
-    ).asyncMap(wakeRunLog.mapFromRow);
+      readsFrom: {this.wakeRunLog},
+    ).asyncMap(this.wakeRunLog.mapFromRow);
   }
 
   Selectable<WakeRunLogData> getWakeRunByThreadId(
@@ -5185,23 +5185,23 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM wake_run_log WHERE agent_id = ?1 AND thread_id = ?2 ORDER BY created_at DESC LIMIT 1',
       variables: [Variable<String>(agentId), Variable<String>(threadId)],
-      readsFrom: {wakeRunLog},
-    ).asyncMap(wakeRunLog.mapFromRow);
+      readsFrom: {this.wakeRunLog},
+    ).asyncMap(this.wakeRunLog.mapFromRow);
   }
 
   Selectable<WakeRunLogData> getWakeRunByRunKey(String runKey) {
     return customSelect(
       'SELECT * FROM wake_run_log WHERE run_key = ?1',
       variables: [Variable<String>(runKey)],
-      readsFrom: {wakeRunLog},
-    ).asyncMap(wakeRunLog.mapFromRow);
+      readsFrom: {this.wakeRunLog},
+    ).asyncMap(this.wakeRunLog.mapFromRow);
   }
 
   Selectable<String?> getLatestCompletedWakeInputFingerprint(String agentId) {
     return customSelect(
       'SELECT input_fingerprint FROM wake_run_log WHERE agent_id = ?1 AND status = \'completed\' ORDER BY created_at DESC LIMIT 1',
       variables: [Variable<String>(agentId)],
-      readsFrom: {wakeRunLog},
+      readsFrom: {this.wakeRunLog},
     ).map((QueryRow row) => row.readNullable<String>('input_fingerprint'));
   }
 
@@ -5209,15 +5209,15 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_entities WHERE type = \'agent\' AND deleted_at IS NULL ORDER BY created_at DESC',
       variables: [],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Future<int> deleteAgentEntities(String agentId) {
     return customUpdate(
       'DELETE FROM agent_entities WHERE agent_id = ?1',
       variables: [Variable<String>(agentId)],
-      updates: {agentEntities},
+      updates: {this.agentEntities},
       updateKind: UpdateKind.delete,
     );
   }
@@ -5234,7 +5234,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
         Variable<DateTime>(deletedAt),
         Variable<String>(identity),
       ],
-      updates: {deletedAgents},
+      updates: {this.deletedAgents},
     );
   }
 
@@ -5242,7 +5242,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT identity FROM deleted_agents WHERE agent_id = ?1',
       variables: [Variable<String>(agentId)],
-      readsFrom: {deletedAgents},
+      readsFrom: {this.deletedAgents},
     ).map((QueryRow row) => row.readNullable<String>('identity'));
   }
 
@@ -5250,7 +5250,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customInsert(
       'INSERT OR IGNORE INTO pruned_agent_entities (id, pruned_at) VALUES (?1, ?2)',
       variables: [Variable<String>(id), Variable<DateTime>(prunedAt)],
-      updates: {prunedAgentEntities},
+      updates: {this.prunedAgentEntities},
     );
   }
 
@@ -5261,7 +5261,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT id FROM pruned_agent_entities WHERE id IN ($expandedids)',
       variables: [for (var $ in ids) Variable<String>($)],
-      readsFrom: {prunedAgentEntities},
+      readsFrom: {this.prunedAgentEntities},
     ).map((QueryRow row) => row.read<String>('id'));
   }
 
@@ -5272,7 +5272,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT agent_id FROM deleted_agents WHERE agent_id IN ($expandedagentIds)',
       variables: [for (var $ in agentIds) Variable<String>($)],
-      readsFrom: {deletedAgents},
+      readsFrom: {this.deletedAgents},
     ).map((QueryRow row) => row.read<String>('agent_id'));
   }
 
@@ -5280,7 +5280,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT deleted_at FROM deleted_agents WHERE agent_id = ?1',
       variables: [Variable<String>(agentId)],
-      readsFrom: {deletedAgents},
+      readsFrom: {this.deletedAgents},
     ).map((QueryRow row) => row.read<DateTime>('deleted_at'));
   }
 
@@ -5288,7 +5288,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customUpdate(
       'DELETE FROM deleted_agents WHERE agent_id = ?1',
       variables: [Variable<String>(agentId)],
-      updates: {deletedAgents},
+      updates: {this.deletedAgents},
       updateKind: UpdateKind.delete,
     );
   }
@@ -5297,7 +5297,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customUpdate(
       'DELETE FROM agent_links WHERE from_id = ?1 OR to_id = ?1 OR from_id IN (SELECT id FROM agent_entities WHERE agent_id = ?1) OR to_id IN (SELECT id FROM agent_entities WHERE agent_id = ?1)',
       variables: [Variable<String>(agentId)],
-      updates: {agentLinks},
+      updates: {this.agentLinks},
       updateKind: UpdateKind.delete,
     );
   }
@@ -5306,7 +5306,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customUpdate(
       'DELETE FROM wake_run_log WHERE agent_id = ?1',
       variables: [Variable<String>(agentId)],
-      updates: {wakeRunLog},
+      updates: {this.wakeRunLog},
       updateKind: UpdateKind.delete,
     );
   }
@@ -5315,7 +5315,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customUpdate(
       'DELETE FROM saga_log WHERE agent_id = ?1',
       variables: [Variable<String>(agentId)],
-      updates: {sagaLog},
+      updates: {this.sagaLog},
       updateKind: UpdateKind.delete,
     );
   }
@@ -5324,16 +5324,16 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_entities WHERE type = \'agentTemplate\' AND deleted_at IS NULL ORDER BY created_at DESC',
       variables: [],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getAgentEntitiesByTypeGlobal(String type) {
     return customSelect(
       'SELECT * FROM agent_entities WHERE type = ?1 AND deleted_at IS NULL ORDER BY updated_at DESC',
       variables: [Variable<String>(type)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getAgentEntitiesInInterval(
@@ -5350,15 +5350,15 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
         Variable<int>(limit),
         Variable<int>(offset),
       ],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<int> countAgentEntitiesInInterval(DateTime start, DateTime end) {
     return customSelect(
       'SELECT COUNT(*) AS cnt FROM agent_entities WHERE updated_at >= ?1 AND updated_at < ?2',
       variables: [Variable<DateTime>(start), Variable<DateTime>(end)],
-      readsFrom: {agentEntities},
+      readsFrom: {this.agentEntities},
     ).map((QueryRow row) => row.read<int>('cnt'));
   }
 
@@ -5366,7 +5366,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT COUNT(*) AS cnt FROM agent_entities WHERE type = ?1',
       variables: [Variable<String>(type)],
-      readsFrom: {agentEntities},
+      readsFrom: {this.agentEntities},
     ).map((QueryRow row) => row.read<int>('cnt'));
   }
 
@@ -5384,15 +5384,15 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
         Variable<int>(limit),
         Variable<int>(offset),
       ],
-      readsFrom: {agentLinks},
-    ).asyncMap(agentLinks.mapFromRow);
+      readsFrom: {this.agentLinks},
+    ).asyncMap(this.agentLinks.mapFromRow);
   }
 
   Selectable<int> countAgentLinksInInterval(DateTime start, DateTime end) {
     return customSelect(
       'SELECT COUNT(*) AS cnt FROM agent_links WHERE updated_at >= ?1 AND updated_at < ?2',
       variables: [Variable<DateTime>(start), Variable<DateTime>(end)],
-      readsFrom: {agentLinks},
+      readsFrom: {this.agentLinks},
     ).map((QueryRow row) => row.read<int>('cnt'));
   }
 
@@ -5403,15 +5403,15 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM wake_run_log WHERE template_id = ?1 ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<String>(templateId), Variable<int>(limit)],
-      readsFrom: {wakeRunLog},
-    ).asyncMap(wakeRunLog.mapFromRow);
+      readsFrom: {this.wakeRunLog},
+    ).asyncMap(this.wakeRunLog.mapFromRow);
   }
 
   Selectable<int> countWakeRunsByTemplateId(String? templateId) {
     return customSelect(
       'SELECT COUNT(*) AS cnt FROM wake_run_log WHERE template_id = ?1',
       variables: [Variable<String>(templateId)],
-      readsFrom: {wakeRunLog},
+      readsFrom: {this.wakeRunLog},
     ).map((QueryRow row) => row.read<int>('cnt'));
   }
 
@@ -5420,7 +5420,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT COUNT(CASE WHEN status = \'completed\' THEN 1 END) AS success_count, COUNT(CASE WHEN status = \'failed\' THEN 1 END) AS failure_count, CAST(SUM(CASE WHEN started_at IS NOT NULL AND completed_at IS NOT NULL AND completed_at - started_at > 0 THEN(completed_at - started_at)* 1000 ELSE 0 END) AS INT) AS duration_sum_ms, COUNT(CASE WHEN started_at IS NOT NULL AND completed_at IS NOT NULL AND completed_at - started_at > 0 THEN 1 END) AS duration_count, MIN(created_at) AS first_wake_at, MAX(created_at) AS last_wake_at FROM wake_run_log WHERE template_id = ?1',
       variables: [Variable<String>(templateId)],
-      readsFrom: {wakeRunLog},
+      readsFrom: {this.wakeRunLog},
     ).map(
       (QueryRow row) => AggregateWakeRunMetricsByTemplateIdResult(
         successCount: row.read<int>('success_count'),
@@ -5445,8 +5445,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
         Variable<DateTime>(since),
         Variable<DateTime>(until),
       ],
-      readsFrom: {wakeRunLog},
-    ).asyncMap(wakeRunLog.mapFromRow);
+      readsFrom: {this.wakeRunLog},
+    ).asyncMap(this.wakeRunLog.mapFromRow);
   }
 
   Selectable<AgentEntity> getRecentReportsByTemplate(
@@ -5456,8 +5456,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT ae.* FROM agent_entities AS ae INNER JOIN agent_links AS al ON al.to_id = ae.agent_id AND al.type = \'template_assignment\' WHERE al.from_id = ?1 AND ae.type = \'agentReport\' AND ae.subtype = \'current\' AND ae.deleted_at IS NULL AND al.deleted_at IS NULL ORDER BY ae.created_at DESC LIMIT ?2',
       variables: [Variable<String>(templateId), Variable<int>(limit)],
-      readsFrom: {agentEntities, agentLinks},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities, this.agentLinks},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getRecentObservationsByTemplate(
@@ -5467,8 +5467,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT ae.* FROM agent_entities AS ae INNER JOIN agent_links AS al ON al.to_id = ae.agent_id AND al.type = \'template_assignment\' WHERE al.from_id = ?1 AND ae.type = \'agentMessage\' AND ae.subtype = \'observation\' AND ae.deleted_at IS NULL AND al.deleted_at IS NULL ORDER BY ae.created_at DESC LIMIT ?2',
       variables: [Variable<String>(templateId), Variable<int>(limit)],
-      readsFrom: {agentEntities, agentLinks},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities, this.agentLinks},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getEvolutionSessionsByTemplate(
@@ -5478,18 +5478,18 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_entities WHERE agent_id = ?1 AND type = \'evolutionSession\' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<String>(templateId), Variable<int>(limit)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<GetAllEvolutionSessionsResult> getAllEvolutionSessions() {
     return customSelect(
       'SELECT"es"."id" AS "nested_0.id", "es"."agent_id" AS "nested_0.agent_id", "es"."type" AS "nested_0.type", "es"."subtype" AS "nested_0.subtype", "es"."thread_id" AS "nested_0.thread_id", "es"."created_at" AS "nested_0.created_at", "es"."updated_at" AS "nested_0.updated_at", "es"."deleted_at" AS "nested_0.deleted_at", "es"."serialized" AS "nested_0.serialized", "es"."schema_version" AS "nested_0.schema_version" FROM agent_entities AS es INNER JOIN agent_entities AS tpl ON tpl.id = es.agent_id AND tpl.type = \'agentTemplate\' AND tpl.deleted_at IS NULL WHERE es.type = \'evolutionSession\' AND es.deleted_at IS NULL ORDER BY es.updated_at DESC',
       variables: [],
-      readsFrom: {agentEntities},
+      readsFrom: {this.agentEntities},
     ).asyncMap(
       (QueryRow row) async => GetAllEvolutionSessionsResult(
-        es: await agentEntities.mapFromRow(row, tablePrefix: 'nested_0'),
+        es: await this.agentEntities.mapFromRow(row, tablePrefix: 'nested_0'),
       ),
     );
   }
@@ -5501,8 +5501,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_entities WHERE agent_id = ?1 AND type = \'evolutionNote\' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<String>(templateId), Variable<int>(limit)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<int> countEntitiesChangedSinceForTemplate(
@@ -5512,7 +5512,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT COUNT(*) AS cnt FROM agent_entities AS ae INNER JOIN agent_links AS al ON al.to_id = ae.agent_id AND al.type = \'template_assignment\' WHERE al.from_id = ?1 AND ae.updated_at > ?2 AND ae.deleted_at IS NULL AND al.deleted_at IS NULL',
       variables: [Variable<String>(templateId), Variable<DateTime>(since)],
-      readsFrom: {agentEntities, agentLinks},
+      readsFrom: {this.agentEntities, this.agentLinks},
     ).map((QueryRow row) => row.read<int>('cnt'));
   }
 
@@ -5520,8 +5520,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_entities WHERE agent_id = ?1 AND type = \'changeSet\' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<String>(agentId), Variable<int>(limit)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getPendingChangeSetsForAgent(
@@ -5531,8 +5531,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_entities WHERE id NOT LIKE \'query-chat:%\' AND agent_id = ?1 AND type = \'changeSet\' AND subtype IN (\'pending\', \'partiallyResolved\') AND deleted_at IS NULL ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<String>(agentId), Variable<int>(limit)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getRecentDecisionsByTemplate(
@@ -5547,16 +5547,16 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
         Variable<DateTime>(since),
         Variable<int>(limit),
       ],
-      readsFrom: {agentEntities, agentLinks},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities, this.agentLinks},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getTokenUsageByAgentId(String agentId, int limit) {
     return customSelect(
       'SELECT * FROM agent_entities WHERE agent_id = ?1 AND type = \'wakeTokenUsage\' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<String>(agentId), Variable<int>(limit)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getTokenUsageByTemplateId(
@@ -5566,8 +5566,8 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT ae.* FROM agent_entities AS ae INNER JOIN agent_links AS al ON al.to_id = ae.agent_id AND al.type = \'template_assignment\' WHERE al.from_id = ?1 AND ae.type = \'wakeTokenUsage\' AND ae.deleted_at IS NULL AND al.deleted_at IS NULL ORDER BY ae.created_at DESC LIMIT ?2',
       variables: [Variable<String>(templateId), Variable<int>(limit)],
-      readsFrom: {agentEntities, agentLinks},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities, this.agentLinks},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<SumTokenUsageByTemplateResult> sumTokenUsageByTemplate(
@@ -5576,7 +5576,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT CAST(COALESCE(SUM(json_extract(ae.serialized, \'\$.inputTokens\')), 0) AS INT) AS total_input, CAST(COALESCE(SUM(json_extract(ae.serialized, \'\$.outputTokens\')), 0) AS INT) AS total_output, CAST(COALESCE(SUM(json_extract(ae.serialized, \'\$.thoughtsTokens\')), 0) AS INT) AS total_thoughts FROM agent_entities AS ae INNER JOIN agent_links AS al ON al.to_id = ae.agent_id AND al.type = \'template_assignment\' WHERE al.from_id = ?1 AND ae.type = \'wakeTokenUsage\' AND ae.deleted_at IS NULL AND al.deleted_at IS NULL',
       variables: [Variable<String>(templateId)],
-      readsFrom: {agentEntities, agentLinks},
+      readsFrom: {this.agentEntities, this.agentLinks},
     ).map(
       (QueryRow row) => SumTokenUsageByTemplateResult(
         totalInput: row.read<int>('total_input'),
@@ -5593,7 +5593,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT CAST(COALESCE(SUM(json_extract(ae.serialized, \'\$.inputTokens\')), 0) AS INT) AS total_input, CAST(COALESCE(SUM(json_extract(ae.serialized, \'\$.outputTokens\')), 0) AS INT) AS total_output, CAST(COALESCE(SUM(json_extract(ae.serialized, \'\$.thoughtsTokens\')), 0) AS INT) AS total_thoughts FROM agent_entities AS ae INNER JOIN agent_links AS al ON al.to_id = ae.agent_id AND al.type = \'template_assignment\' WHERE al.from_id = ?1 AND ae.type = \'wakeTokenUsage\' AND ae.created_at >= ?2 AND ae.deleted_at IS NULL AND al.deleted_at IS NULL',
       variables: [Variable<String>(templateId), Variable<DateTime>(since)],
-      readsFrom: {agentEntities, agentLinks},
+      readsFrom: {this.agentEntities, this.agentLinks},
     ).map(
       (QueryRow row) => SumTokenUsageByTemplateSinceResult(
         totalInput: row.read<int>('total_input'),
@@ -5607,23 +5607,23 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_entities WHERE type = \'agentState\' AND deleted_at IS NULL AND json_extract(serialized, \'\$.scheduledWakeAt\') IS NOT NULL AND json_extract(serialized, \'\$.scheduledWakeAt\') <= ?1',
       variables: [Variable<String>(nowIso)],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<AgentEntity> getAgentEntitiesWithNullVectorClock() {
     return customSelect(
       'SELECT * FROM agent_entities WHERE json_extract(serialized, \'\$.vectorClock\') IS NULL ORDER BY created_at ASC',
       variables: [],
-      readsFrom: {agentEntities},
-    ).asyncMap(agentEntities.mapFromRow);
+      readsFrom: {this.agentEntities},
+    ).asyncMap(this.agentEntities.mapFromRow);
   }
 
   Selectable<int> countAgentEntitiesWithNullVectorClock() {
     return customSelect(
       'SELECT COUNT(*) AS cnt FROM agent_entities WHERE json_extract(serialized, \'\$.vectorClock\') IS NULL',
       variables: [],
-      readsFrom: {agentEntities},
+      readsFrom: {this.agentEntities},
     ).map((QueryRow row) => row.read<int>('cnt'));
   }
 
@@ -5631,15 +5631,15 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM agent_links WHERE json_extract(serialized, \'\$.vectorClock\') IS NULL ORDER BY created_at ASC',
       variables: [],
-      readsFrom: {agentLinks},
-    ).asyncMap(agentLinks.mapFromRow);
+      readsFrom: {this.agentLinks},
+    ).asyncMap(this.agentLinks.mapFromRow);
   }
 
   Selectable<int> countAgentLinksWithNullVectorClock() {
     return customSelect(
       'SELECT COUNT(*) AS cnt FROM agent_links WHERE json_extract(serialized, \'\$.vectorClock\') IS NULL',
       variables: [],
-      readsFrom: {agentLinks},
+      readsFrom: {this.agentLinks},
     ).map((QueryRow row) => row.read<int>('cnt'));
   }
 
@@ -5647,7 +5647,7 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT DISTINCT to_id FROM agent_links WHERE type = \'agent_task\' AND deleted_at IS NULL',
       variables: [],
-      readsFrom: {agentLinks},
+      readsFrom: {this.agentLinks},
     ).map((QueryRow row) => row.read<String>('to_id'));
   }
 
@@ -5696,34 +5696,32 @@ abstract class _$AgentDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $AgentEntitiesCreateCompanionBuilder =
-    AgentEntitiesCompanion Function({
-      required String id,
-      required String agentId,
-      required String type,
-      Value<String?> subtype,
-      Value<String?> threadId,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<DateTime?> deletedAt,
-      required String serialized,
-      Value<int> schemaVersion,
-      Value<int> rowid,
-    });
-typedef $AgentEntitiesUpdateCompanionBuilder =
-    AgentEntitiesCompanion Function({
-      Value<String> id,
-      Value<String> agentId,
-      Value<String> type,
-      Value<String?> subtype,
-      Value<String?> threadId,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String> serialized,
-      Value<int> schemaVersion,
-      Value<int> rowid,
-    });
+typedef $AgentEntitiesCreateCompanionBuilder = AgentEntitiesCompanion Function({
+  required String id,
+  required String agentId,
+  required String type,
+  Value<String?> subtype,
+  Value<String?> threadId,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  required String serialized,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
+typedef $AgentEntitiesUpdateCompanionBuilder = AgentEntitiesCompanion Function({
+  Value<String> id,
+  Value<String> agentId,
+  Value<String> type,
+  Value<String?> subtype,
+  Value<String?> threadId,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> serialized,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
 
 class $AgentEntitiesFilterComposer
     extends Composer<_$AgentDatabase, AgentEntities> {
@@ -5971,7 +5969,16 @@ class $AgentEntitiesTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<AgentEntities, AgentEntity>(table),
+                  BaseReferences<_$AgentDatabase, AgentEntities, AgentEntity>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5995,32 +6002,30 @@ typedef $AgentEntitiesProcessedTableManager =
       AgentEntity,
       PrefetchHooks Function()
     >;
-typedef $AgentLinksCreateCompanionBuilder =
-    AgentLinksCompanion Function({
-      required String id,
-      required String fromId,
-      required String toId,
-      required String type,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<DateTime?> deletedAt,
-      required String serialized,
-      Value<int> schemaVersion,
-      Value<int> rowid,
-    });
-typedef $AgentLinksUpdateCompanionBuilder =
-    AgentLinksCompanion Function({
-      Value<String> id,
-      Value<String> fromId,
-      Value<String> toId,
-      Value<String> type,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String> serialized,
-      Value<int> schemaVersion,
-      Value<int> rowid,
-    });
+typedef $AgentLinksCreateCompanionBuilder = AgentLinksCompanion Function({
+  required String id,
+  required String fromId,
+  required String toId,
+  required String type,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  required String serialized,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
+typedef $AgentLinksUpdateCompanionBuilder = AgentLinksCompanion Function({
+  Value<String> id,
+  Value<String> fromId,
+  Value<String> toId,
+  Value<String> type,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> serialized,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
 
 class $AgentLinksFilterComposer extends Composer<_$AgentDatabase, AgentLinks> {
   $AgentLinksFilterComposer({
@@ -6247,7 +6252,16 @@ class $AgentLinksTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<AgentLinks, AgentLink>(table),
+                  BaseReferences<_$AgentDatabase, AgentLinks, AgentLink>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6591,7 +6605,18 @@ class $AttentionClaimIndexTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<AttentionClaimIndex, AttentionClaimIndexData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AgentDatabase,
+                    AttentionClaimIndex,
+                    AttentionClaimIndexData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6984,7 +7009,19 @@ class $StandingAgreementIndexTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    StandingAgreementIndex,
+                    StandingAgreementIndexData
+                  >(table),
+                  BaseReferences<
+                    _$AgentDatabase,
+                    StandingAgreementIndex,
+                    StandingAgreementIndexData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7012,52 +7049,50 @@ typedef $StandingAgreementIndexProcessedTableManager =
       StandingAgreementIndexData,
       PrefetchHooks Function()
     >;
-typedef $WakeRunLogCreateCompanionBuilder =
-    WakeRunLogCompanion Function({
-      required String runKey,
-      required String agentId,
-      required String reason,
-      Value<String?> reasonId,
-      required String threadId,
-      required String status,
-      Value<String?> logicalChangeKey,
-      required DateTime createdAt,
-      Value<DateTime?> startedAt,
-      Value<DateTime?> completedAt,
-      Value<String?> errorMessage,
-      Value<String?> templateId,
-      Value<String?> templateVersionId,
-      Value<String?> resolvedModelId,
-      Value<String?> soulId,
-      Value<String?> soulVersionId,
-      Value<double?> userRating,
-      Value<DateTime?> ratedAt,
-      Value<String?> inputFingerprint,
-      Value<int> rowid,
-    });
-typedef $WakeRunLogUpdateCompanionBuilder =
-    WakeRunLogCompanion Function({
-      Value<String> runKey,
-      Value<String> agentId,
-      Value<String> reason,
-      Value<String?> reasonId,
-      Value<String> threadId,
-      Value<String> status,
-      Value<String?> logicalChangeKey,
-      Value<DateTime> createdAt,
-      Value<DateTime?> startedAt,
-      Value<DateTime?> completedAt,
-      Value<String?> errorMessage,
-      Value<String?> templateId,
-      Value<String?> templateVersionId,
-      Value<String?> resolvedModelId,
-      Value<String?> soulId,
-      Value<String?> soulVersionId,
-      Value<double?> userRating,
-      Value<DateTime?> ratedAt,
-      Value<String?> inputFingerprint,
-      Value<int> rowid,
-    });
+typedef $WakeRunLogCreateCompanionBuilder = WakeRunLogCompanion Function({
+  required String runKey,
+  required String agentId,
+  required String reason,
+  Value<String?> reasonId,
+  required String threadId,
+  required String status,
+  Value<String?> logicalChangeKey,
+  required DateTime createdAt,
+  Value<DateTime?> startedAt,
+  Value<DateTime?> completedAt,
+  Value<String?> errorMessage,
+  Value<String?> templateId,
+  Value<String?> templateVersionId,
+  Value<String?> resolvedModelId,
+  Value<String?> soulId,
+  Value<String?> soulVersionId,
+  Value<double?> userRating,
+  Value<DateTime?> ratedAt,
+  Value<String?> inputFingerprint,
+  Value<int> rowid,
+});
+typedef $WakeRunLogUpdateCompanionBuilder = WakeRunLogCompanion Function({
+  Value<String> runKey,
+  Value<String> agentId,
+  Value<String> reason,
+  Value<String?> reasonId,
+  Value<String> threadId,
+  Value<String> status,
+  Value<String?> logicalChangeKey,
+  Value<DateTime> createdAt,
+  Value<DateTime?> startedAt,
+  Value<DateTime?> completedAt,
+  Value<String?> errorMessage,
+  Value<String?> templateId,
+  Value<String?> templateVersionId,
+  Value<String?> resolvedModelId,
+  Value<String?> soulId,
+  Value<String?> soulVersionId,
+  Value<double?> userRating,
+  Value<DateTime?> ratedAt,
+  Value<String?> inputFingerprint,
+  Value<int> rowid,
+});
 
 class $WakeRunLogFilterComposer extends Composer<_$AgentDatabase, WakeRunLog> {
   $WakeRunLogFilterComposer({
@@ -7471,7 +7506,16 @@ class $WakeRunLogTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<WakeRunLog, WakeRunLogData>(table),
+                  BaseReferences<_$AgentDatabase, WakeRunLog, WakeRunLogData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7495,32 +7539,30 @@ typedef $WakeRunLogProcessedTableManager =
       WakeRunLogData,
       PrefetchHooks Function()
     >;
-typedef $SagaLogCreateCompanionBuilder =
-    SagaLogCompanion Function({
-      required String operationId,
-      required String agentId,
-      required String runKey,
-      required String phase,
-      required String status,
-      required String toolName,
-      Value<String?> lastError,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<int> rowid,
-    });
-typedef $SagaLogUpdateCompanionBuilder =
-    SagaLogCompanion Function({
-      Value<String> operationId,
-      Value<String> agentId,
-      Value<String> runKey,
-      Value<String> phase,
-      Value<String> status,
-      Value<String> toolName,
-      Value<String?> lastError,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
+typedef $SagaLogCreateCompanionBuilder = SagaLogCompanion Function({
+  required String operationId,
+  required String agentId,
+  required String runKey,
+  required String phase,
+  required String status,
+  required String toolName,
+  Value<String?> lastError,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $SagaLogUpdateCompanionBuilder = SagaLogCompanion Function({
+  Value<String> operationId,
+  Value<String> agentId,
+  Value<String> runKey,
+  Value<String> phase,
+  Value<String> status,
+  Value<String> toolName,
+  Value<String?> lastError,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
 
 class $SagaLogFilterComposer extends Composer<_$AgentDatabase, SagaLog> {
   $SagaLogFilterComposer({
@@ -7743,7 +7785,16 @@ class $SagaLogTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<SagaLog, SagaLogData>(table),
+                  BaseReferences<_$AgentDatabase, SagaLog, SagaLogData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7764,20 +7815,18 @@ typedef $SagaLogProcessedTableManager =
       SagaLogData,
       PrefetchHooks Function()
     >;
-typedef $DeletedAgentsCreateCompanionBuilder =
-    DeletedAgentsCompanion Function({
-      required String agentId,
-      required DateTime deletedAt,
-      Value<String?> identity,
-      Value<int> rowid,
-    });
-typedef $DeletedAgentsUpdateCompanionBuilder =
-    DeletedAgentsCompanion Function({
-      Value<String> agentId,
-      Value<DateTime> deletedAt,
-      Value<String?> identity,
-      Value<int> rowid,
-    });
+typedef $DeletedAgentsCreateCompanionBuilder = DeletedAgentsCompanion Function({
+  required String agentId,
+  required DateTime deletedAt,
+  Value<String?> identity,
+  Value<int> rowid,
+});
+typedef $DeletedAgentsUpdateCompanionBuilder = DeletedAgentsCompanion Function({
+  Value<String> agentId,
+  Value<DateTime> deletedAt,
+  Value<String?> identity,
+  Value<int> rowid,
+});
 
 class $DeletedAgentsFilterComposer
     extends Composer<_$AgentDatabase, DeletedAgents> {
@@ -7902,7 +7951,16 @@ class $DeletedAgentsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<DeletedAgents, DeletedAgent>(table),
+                  BaseReferences<_$AgentDatabase, DeletedAgents, DeletedAgent>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -8051,7 +8109,16 @@ class $PrunedAgentEntitiesTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<PrunedAgentEntities, PrunedAgentEntity>(table),
+                  BaseReferences<
+                    _$AgentDatabase,
+                    PrunedAgentEntities,
+                    PrunedAgentEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

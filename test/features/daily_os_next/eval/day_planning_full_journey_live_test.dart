@@ -142,20 +142,18 @@ void main() {
           thinkingModelId: modelId,
           createdAt: DateTime(2026, 7, 27),
         );
-        final model =
-            AiConfig.model(
-                  id: 'model-full-journey-$modelId',
-                  name: modelId,
-                  providerModelId: modelId,
-                  inferenceProviderId: provider.id,
-                  createdAt: DateTime(2026, 7, 27),
-                  inputModalities: const [Modality.text],
-                  outputModalities: const [Modality.text],
-                  isReasoningModel: true,
-                  supportsFunctionCalling: true,
-                  description: 'Model under the full-journey planning eval.',
-                )
-                as AiConfigModel;
+        final model = AiConfig.model(
+          id: 'model-full-journey-$modelId',
+          name: modelId,
+          providerModelId: modelId,
+          inferenceProviderId: provider.id,
+          createdAt: DateTime(2026, 7, 27),
+          inputModalities: const [Modality.text],
+          outputModalities: const [Modality.text],
+          isReasoningModel: true,
+          supportsFunctionCalling: true,
+          description: 'Model under the full-journey planning eval.',
+        ) as AiConfigModel;
 
         for (final journey in validatedScenarios) {
           final scenario = journey.scenario;

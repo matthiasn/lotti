@@ -22,14 +22,14 @@ import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
 
 // We need to register fallback values for complex types that will be used with 'any()' matcher
-class FakeGeminiThinkingConfig extends Fake implements GeminiThinkingConfig {}
+class FakeGeminiThinkingConfig extends Fake implements GeminiThinkingConfig;
 
 /// Shared scaffolding for CloudInferenceRepository tests: a container with
 /// the routing repositories mocked, the repository under test, and (when
 /// requested) a mock HTTP client. Groups add routing-specific overrides via
 /// `extraOverrides`. A fresh bench per test keeps tests isolated.
 class _TestBench {
-  _TestBench({
+  new({
     bool withHttpClient = true,
     List<Override> extraOverrides = const [],
   }) : mockHttpClient = withHttpClient ? MockHttpClient() : null,
@@ -146,16 +146,14 @@ void main() {
       mockHttpClient = bench.mockHttpClient!;
       container = bench.container;
       repository = bench.repository;
-      testProvider =
-          AiConfig.inferenceProvider(
-                id: 'test-provider-id',
-                name: 'Test Provider',
-                baseUrl: baseUrl,
-                apiKey: apiKey,
-                createdAt: DateTime(2024, 3, 15),
-                inferenceProviderType: InferenceProviderType.genericOpenAi,
-              )
-              as AiConfigInferenceProvider;
+      testProvider = AiConfig.inferenceProvider(
+        id: 'test-provider-id',
+        name: 'Test Provider',
+        baseUrl: baseUrl,
+        apiKey: apiKey,
+        createdAt: DateTime(2024, 3, 15),
+        inferenceProviderType: InferenceProviderType.genericOpenAi,
+      ) as AiConfigInferenceProvider;
     });
 
     tearDown(() => bench.dispose());
@@ -362,16 +360,14 @@ void main() {
       'require it (alibaba)',
       () {
         const audioBase64 = 'QUJD';
-        final alibabaProvider =
-            AiConfig.inferenceProvider(
-                  id: 'alibaba-provider',
-                  name: 'Alibaba',
-                  baseUrl: baseUrl,
-                  apiKey: apiKey,
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.alibaba,
-                )
-                as AiConfigInferenceProvider;
+        final alibabaProvider = AiConfig.inferenceProvider(
+          id: 'alibaba-provider',
+          name: 'Alibaba',
+          baseUrl: baseUrl,
+          apiKey: apiKey,
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.alibaba,
+        ) as AiConfigInferenceProvider;
 
         when(
           () => mockClient.createChatCompletionStream(
@@ -912,21 +908,24 @@ void main() {
       },
     );
 
-    test('generateWithAudio without overrideClient creates new OpenAIClient', () {
-      // Act - Don't provide overrideClient for non-FastWhisper provider
-      final stream = repository.generateWithAudio(
-        prompt,
-        model: model,
-        baseUrl: baseUrl,
-        apiKey: apiKey,
-        audioBase64: 'audio-data',
-        provider: testProvider, // genericOpenAi type
-      );
+    test(
+      'generateWithAudio without overrideClient creates new OpenAIClient',
+      () {
+        // Act - Don't provide overrideClient for non-FastWhisper provider
+        final stream = repository.generateWithAudio(
+          prompt,
+          model: model,
+          baseUrl: baseUrl,
+          apiKey: apiKey,
+          audioBase64: 'audio-data',
+          provider: testProvider, // genericOpenAi type
+        );
 
-      // Just verify the stream is created (it will fail to connect, but that tests the path)
-      expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
-      expect(stream.isBroadcast, isTrue);
-    });
+        // Just verify the stream is created (it will fail to connect, but that tests the path)
+        expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+        expect(stream.isBroadcast, isTrue);
+      },
+    );
 
     test('generateWithImages does not use _filterAnthropicPings', () async {
       // Arrange
@@ -1026,16 +1025,14 @@ void main() {
       'generateWithAudio handles Whisper provider type successfully',
       () async {
         // Create a Whisper provider
-        final whisperProvider =
-            AiConfig.inferenceProvider(
-                  id: 'whisper-id',
-                  name: 'OpenAI Whisper',
-                  baseUrl: 'http://localhost:8084',
-                  apiKey: '',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.whisper,
-                )
-                as AiConfigInferenceProvider;
+        final whisperProvider = AiConfig.inferenceProvider(
+          id: 'whisper-id',
+          name: 'OpenAI Whisper',
+          baseUrl: 'http://localhost:8084',
+          apiKey: '',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.whisper,
+        ) as AiConfigInferenceProvider;
 
         const audioBase64 = 'audio-base64-data';
         const transcribedText = 'This is the OpenAI Whisper transcription.';
@@ -1090,16 +1087,14 @@ void main() {
 
     test('generateWithAudio handles Whisper provider HTTP error', () async {
       // Create a Whisper provider
-      final whisperProvider =
-          AiConfig.inferenceProvider(
-                id: 'whisper-id',
-                name: 'OpenAI Whisper',
-                baseUrl: 'http://localhost:8084',
-                apiKey: '',
-                createdAt: DateTime(2024, 3, 15),
-                inferenceProviderType: InferenceProviderType.whisper,
-              )
-              as AiConfigInferenceProvider;
+      final whisperProvider = AiConfig.inferenceProvider(
+        id: 'whisper-id',
+        name: 'OpenAI Whisper',
+        baseUrl: 'http://localhost:8084',
+        apiKey: '',
+        createdAt: DateTime(2024, 3, 15),
+        inferenceProviderType: InferenceProviderType.whisper,
+      ) as AiConfigInferenceProvider;
 
       const audioBase64 = 'audio-base64-data';
 
@@ -1146,16 +1141,14 @@ void main() {
       'generateWithAudio handles Whisper provider invalid JSON response',
       () async {
         // Create a Whisper provider
-        final whisperProvider =
-            AiConfig.inferenceProvider(
-                  id: 'whisper-id',
-                  name: 'OpenAI Whisper',
-                  baseUrl: 'http://localhost:8084',
-                  apiKey: '',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.whisper,
-                )
-                as AiConfigInferenceProvider;
+        final whisperProvider = AiConfig.inferenceProvider(
+          id: 'whisper-id',
+          name: 'OpenAI Whisper',
+          baseUrl: 'http://localhost:8084',
+          apiKey: '',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.whisper,
+        ) as AiConfigInferenceProvider;
 
         const audioBase64 = 'audio-base64-data';
 
@@ -1199,16 +1192,14 @@ void main() {
       'generateWithAudio handles Whisper provider missing text field',
       () async {
         // Create a Whisper provider
-        final whisperProvider =
-            AiConfig.inferenceProvider(
-                  id: 'whisper-id',
-                  name: 'OpenAI Whisper',
-                  baseUrl: 'http://localhost:8084',
-                  apiKey: '',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.whisper,
-                )
-                as AiConfigInferenceProvider;
+        final whisperProvider = AiConfig.inferenceProvider(
+          id: 'whisper-id',
+          name: 'OpenAI Whisper',
+          baseUrl: 'http://localhost:8084',
+          apiKey: '',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.whisper,
+        ) as AiConfigInferenceProvider;
 
         const audioBase64 = 'audio-base64-data';
 
@@ -1252,16 +1243,14 @@ void main() {
       'generateWithAudio uses maxCompletionTokens parameter for Whisper',
       () async {
         // Create a Whisper provider
-        final whisperProvider =
-            AiConfig.inferenceProvider(
-                  id: 'whisper-id',
-                  name: 'OpenAI Whisper',
-                  baseUrl: 'http://localhost:8084',
-                  apiKey: '',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.whisper,
-                )
-                as AiConfigInferenceProvider;
+        final whisperProvider = AiConfig.inferenceProvider(
+          id: 'whisper-id',
+          name: 'OpenAI Whisper',
+          baseUrl: 'http://localhost:8084',
+          apiKey: '',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.whisper,
+        ) as AiConfigInferenceProvider;
 
         const audioBase64 = 'audio-base64-data';
         const transcribedText = 'This is the transcription.';
@@ -1309,16 +1298,14 @@ void main() {
 
     test('generateWithAudio with empty audio data for Whisper', () async {
       // Create a Whisper provider
-      final whisperProvider =
-          AiConfig.inferenceProvider(
-                id: 'whisper-id',
-                name: 'OpenAI Whisper',
-                baseUrl: 'http://localhost:8084',
-                apiKey: '',
-                createdAt: DateTime(2024, 3, 15),
-                inferenceProviderType: InferenceProviderType.whisper,
-              )
-              as AiConfigInferenceProvider;
+      final whisperProvider = AiConfig.inferenceProvider(
+        id: 'whisper-id',
+        name: 'OpenAI Whisper',
+        baseUrl: 'http://localhost:8084',
+        apiKey: '',
+        createdAt: DateTime(2024, 3, 15),
+        inferenceProviderType: InferenceProviderType.whisper,
+      ) as AiConfigInferenceProvider;
 
       const audioBase64 = '';
       const transcribedText = '';
@@ -1383,16 +1370,14 @@ void main() {
       'generateWithAudio creates proper response structure for Whisper',
       () async {
         // Create a Whisper provider
-        final whisperProvider =
-            AiConfig.inferenceProvider(
-                  id: 'whisper-id',
-                  name: 'OpenAI Whisper',
-                  baseUrl: 'http://localhost:8084',
-                  apiKey: '',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.whisper,
-                )
-                as AiConfigInferenceProvider;
+        final whisperProvider = AiConfig.inferenceProvider(
+          id: 'whisper-id',
+          name: 'OpenAI Whisper',
+          baseUrl: 'http://localhost:8084',
+          apiKey: '',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.whisper,
+        ) as AiConfigInferenceProvider;
 
         const audioBase64 = 'audio-base64-data';
         const transcribedText = 'Test transcription';
@@ -1552,16 +1537,14 @@ void main() {
     test(
       'generateWithImages maps Gemini 3 thinking mode to reasoning effort',
       () async {
-        final geminiProvider =
-            AiConfig.inferenceProvider(
-                  id: 'gemini-provider',
-                  name: 'Gemini',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  apiKey: 'test-api-key',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.gemini,
-                )
-                as AiConfigInferenceProvider;
+        final geminiProvider = AiConfig.inferenceProvider(
+          id: 'gemini-provider',
+          name: 'Gemini',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          apiKey: 'test-api-key',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.gemini,
+        ) as AiConfigInferenceProvider;
 
         when(
           () => mockClient.createChatCompletionStream(
@@ -1597,16 +1580,14 @@ void main() {
     test(
       'generateWithImages skips reasoning effort for pre-Gemini 3 models',
       () async {
-        final geminiProvider =
-            AiConfig.inferenceProvider(
-                  id: 'gemini-provider',
-                  name: 'Gemini',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  apiKey: 'test-api-key',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.gemini,
-                )
-                as AiConfigInferenceProvider;
+        final geminiProvider = AiConfig.inferenceProvider(
+          id: 'gemini-provider',
+          name: 'Gemini',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          apiKey: 'test-api-key',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.gemini,
+        ) as AiConfigInferenceProvider;
 
         when(
           () => mockClient.createChatCompletionStream(
@@ -1643,16 +1624,14 @@ void main() {
       'generateWithAudio collapses unsupported thinking modes for '
       'non-Flash Gemini 3 models',
       () async {
-        final geminiProvider =
-            AiConfig.inferenceProvider(
-                  id: 'gemini-provider',
-                  name: 'Gemini',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  apiKey: 'test-api-key',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.gemini,
-                )
-                as AiConfigInferenceProvider;
+        final geminiProvider = AiConfig.inferenceProvider(
+          id: 'gemini-provider',
+          name: 'Gemini',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          apiKey: 'test-api-key',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.gemini,
+        ) as AiConfigInferenceProvider;
 
         // Gemini 3 Pro only accepts low/high; minimal must collapse to low
         // (mirroring GeminiThinkingConfig's thinkingLevel collapse).
@@ -1702,16 +1681,14 @@ void main() {
     test(
       'generateWithAudio keeps all four reasoning efforts for Gemini 3 Flash',
       () async {
-        final geminiProvider =
-            AiConfig.inferenceProvider(
-                  id: 'gemini-provider',
-                  name: 'Gemini',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  apiKey: 'test-api-key',
-                  createdAt: DateTime(2024, 3, 15),
-                  inferenceProviderType: InferenceProviderType.gemini,
-                )
-                as AiConfigInferenceProvider;
+        final geminiProvider = AiConfig.inferenceProvider(
+          id: 'gemini-provider',
+          name: 'Gemini',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          apiKey: 'test-api-key',
+          createdAt: DateTime(2024, 3, 15),
+          inferenceProviderType: InferenceProviderType.gemini,
+        ) as AiConfigInferenceProvider;
 
         const expectedByMode = {
           GeminiThinkingMode.minimal: ReasoningEffort.minimal,

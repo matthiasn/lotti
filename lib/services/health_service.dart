@@ -15,7 +15,7 @@ import 'package:health/health.dart';
 /// names the cause. Rather than making every caller remember the handshake,
 /// each method here awaits [_ensureConfigured] first.
 class HealthService {
-  HealthService(this._health);
+  new(this._health);
 
   final Health _health;
 

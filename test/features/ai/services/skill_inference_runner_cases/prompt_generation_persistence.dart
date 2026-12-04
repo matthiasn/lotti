@@ -66,29 +66,27 @@ extension _PromptGenerationPersistenceCases on _SkillInferenceTestSetup {
 
   void registerPromptGenerationPersistence() {
     test('happy path: generates prompt and saves AiResponseEntry', () async {
-      final audioEntity =
-          JournalEntity.journalAudio(
-                meta: Metadata(
-                  id: 'audio-happy',
-                  createdAt: DateTime(2024),
-                  updatedAt: DateTime(2024),
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                  categoryId: 'cat-1',
-                ),
-                data: AudioData(
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                  duration: const Duration(minutes: 1),
-                  audioDirectory: '/audio/',
-                  audioFile: 'test.aac',
-                ),
-                entryText: const EntryText(
-                  plainText: 'Fix the login bug on mobile',
-                  markdown: 'Fix the login bug on mobile',
-                ),
-              )
-              as JournalAudio;
+      final audioEntity = JournalEntity.journalAudio(
+        meta: Metadata(
+          id: 'audio-happy',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+          categoryId: 'cat-1',
+        ),
+        data: AudioData(
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+          duration: const Duration(minutes: 1),
+          audioDirectory: '/audio/',
+          audioFile: 'test.aac',
+        ),
+        entryText: const EntryText(
+          plainText: 'Fix the login bug on mobile',
+          markdown: 'Fix the login bug on mobile',
+        ),
+      ) as JournalAudio;
 
       when(
         () => mockAiInputRepo.getEntity('audio-happy'),
@@ -159,29 +157,27 @@ extension _PromptGenerationPersistenceCases on _SkillInferenceTestSetup {
     test(
       'coding prompt links to the source entry when there is no task',
       () async {
-        final audioEntity =
-            JournalEntity.journalAudio(
-                  meta: Metadata(
-                    id: 'audio-no-task',
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    categoryId: 'cat-1',
-                  ),
-                  data: AudioData(
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    duration: const Duration(minutes: 1),
-                    audioDirectory: '/audio/',
-                    audioFile: 'test.aac',
-                  ),
-                  entryText: const EntryText(
-                    plainText: 'Fix the login bug',
-                    markdown: 'Fix the login bug',
-                  ),
-                )
-                as JournalAudio;
+        final audioEntity = JournalEntity.journalAudio(
+          meta: Metadata(
+            id: 'audio-no-task',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            categoryId: 'cat-1',
+          ),
+          data: AudioData(
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            duration: const Duration(minutes: 1),
+            audioDirectory: '/audio/',
+            audioFile: 'test.aac',
+          ),
+          entryText: const EntryText(
+            plainText: 'Fix the login bug',
+            markdown: 'Fix the login bug',
+          ),
+        ) as JournalAudio;
 
         when(
           () => mockAiInputRepo.getEntity('audio-no-task'),
@@ -233,43 +229,39 @@ extension _PromptGenerationPersistenceCases on _SkillInferenceTestSetup {
     test(
       'image-prompt generation keeps the source-entry link even with a task',
       () async {
-        final imagePromptSkill =
-            AiConfig.skill(
-                  id: 'skill-image-prompt-gen',
-                  name: 'Generate Image Prompt',
-                  skillType: SkillType.imagePromptGeneration,
-                  requiredInputModalities: const [Modality.audio],
-                  contextPolicy: ContextPolicy.fullTask,
-                  systemInstructions: 'You are a prompt engineer.',
-                  userInstructions: 'Generate an image prompt.',
-                  useReasoning: true,
-                  createdAt: DateTime(2024),
-                )
-                as AiConfigSkill;
+        final imagePromptSkill = AiConfig.skill(
+          id: 'skill-image-prompt-gen',
+          name: 'Generate Image Prompt',
+          skillType: SkillType.imagePromptGeneration,
+          requiredInputModalities: const [Modality.audio],
+          contextPolicy: ContextPolicy.fullTask,
+          systemInstructions: 'You are a prompt engineer.',
+          userInstructions: 'Generate an image prompt.',
+          useReasoning: true,
+          createdAt: DateTime(2024),
+        ) as AiConfigSkill;
 
-        final audioEntity =
-            JournalEntity.journalAudio(
-                  meta: Metadata(
-                    id: 'audio-image-prompt',
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    categoryId: 'cat-1',
-                  ),
-                  data: AudioData(
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    duration: const Duration(minutes: 1),
-                    audioDirectory: '/audio/',
-                    audioFile: 'test.aac',
-                  ),
-                  entryText: const EntryText(
-                    plainText: 'A serene mountain lake',
-                    markdown: 'A serene mountain lake',
-                  ),
-                )
-                as JournalAudio;
+        final audioEntity = JournalEntity.journalAudio(
+          meta: Metadata(
+            id: 'audio-image-prompt',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            categoryId: 'cat-1',
+          ),
+          data: AudioData(
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            duration: const Duration(minutes: 1),
+            audioDirectory: '/audio/',
+            audioFile: 'test.aac',
+          ),
+          entryText: const EntryText(
+            plainText: 'A serene mountain lake',
+            markdown: 'A serene mountain lake',
+          ),
+        ) as JournalAudio;
 
         when(
           () => mockAiInputRepo.getEntity('audio-image-prompt'),
@@ -395,19 +387,17 @@ extension _PromptGenerationPersistenceCases on _SkillInferenceTestSetup {
       'persists imagePromptGeneration responses under the matching '
       'AiResponseType',
       () async {
-        final imagePromptSkill =
-            AiConfig.skill(
-                  id: 'skill-img-prompt',
-                  name: 'Generate Image Prompt',
-                  skillType: SkillType.imagePromptGeneration,
-                  requiredInputModalities: const [Modality.text],
-                  contextPolicy: ContextPolicy.fullTask,
-                  systemInstructions: 'sys',
-                  userInstructions: 'usr',
-                  useReasoning: true,
-                  createdAt: DateTime(2024),
-                )
-                as AiConfigSkill;
+        final imagePromptSkill = AiConfig.skill(
+          id: 'skill-img-prompt',
+          name: 'Generate Image Prompt',
+          skillType: SkillType.imagePromptGeneration,
+          requiredInputModalities: const [Modality.text],
+          contextPolicy: ContextPolicy.fullTask,
+          systemInstructions: 'sys',
+          userInstructions: 'usr',
+          useReasoning: true,
+          createdAt: DateTime(2024),
+        ) as AiConfigSkill;
 
         final result = AutomationResult(
           handled: true,

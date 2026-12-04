@@ -29,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 /// It is presentational, bound to the app-wide recorder: it never starts a
 /// take of its own.
 class RecordingStripTray extends ConsumerStatefulWidget {
-  const RecordingStripTray({super.key});
+  const new({super.key});
 
   static const Key trayKey = ValueKey('recording-strip-tray');
   static const Key grabberKey = ValueKey('recording-strip-tray-grabber');
@@ -161,7 +161,7 @@ class _RecordingStripTrayState extends ConsumerState<RecordingStripTray> {
 /// The handle at the tray's top edge: a short bar, the whole strip of it
 /// one button that folds the tray.
 class _Grabber extends StatelessWidget {
-  const _Grabber({required this.label, required this.onTap});
+  const new({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;

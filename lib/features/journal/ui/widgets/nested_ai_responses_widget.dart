@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// Renders nothing while the entry has no responses, and says so when they
 /// could not be loaded. A response arriving later is animated in.
 class NestedAiResponsesWidget extends ConsumerStatefulWidget {
-  const NestedAiResponsesWidget({
+  const new({
     required this.parentEntryId,
     required this.linkedFromEntity,
     this.contextTaskId,

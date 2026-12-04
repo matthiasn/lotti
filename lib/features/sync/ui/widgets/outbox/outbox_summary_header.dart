@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// when signed out, and a clear failure line (with a one-tap **Retry all**)
 /// when items couldn't send.
 class OutboxSummaryHeader extends StatelessWidget {
-  const OutboxSummaryHeader({
+  const new({
     required this.summary,
     this.onRetryAll,
     super.key,

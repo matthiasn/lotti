@@ -16,18 +16,20 @@ const onboardingTerminalCounterChunkSize = 250;
 const _inbound = 'inbound';
 const _outbound = 'outbound';
 
-typedef OnboardingAcceptanceWaiter =
-    Future<void> Function(Future<void> acceptance, Duration timeout);
+typedef OnboardingAcceptanceWaiter = Future<void> Function(
+  Future<void> acceptance,
+  Duration timeout,
+);
 
 class OnboardingSyncTarget {
-  const OnboardingSyncTarget({required this.userId, required this.deviceId});
+  const new({required this.userId, required this.deviceId});
 
   final String userId;
   final String deviceId;
 }
 
 class OutboundOnboardingRound {
-  const OutboundOnboardingRound({
+  const new({
     required this.roundId,
     required this.senderHostId,
     required this.target,
@@ -44,7 +46,7 @@ class OutboundOnboardingRound {
 /// device onboarding. Wire messages remain broadcast Matrix events, while
 /// target checks ensure that only the named device mutates local state.
 class OnboardingSyncService {
-  OnboardingSyncService({
+  new({
     required this._syncDatabase,
     required this._enqueueMessage,
     required this._getHostId,

@@ -20,26 +20,25 @@ ChangeSetEntity makeTestChangeSet({
   DateTime? resolvedAt,
 }) {
   return AgentDomainEntity.changeSet(
-        id: id,
-        agentId: agentId,
-        taskId: taskId,
-        threadId: threadId,
-        runKey: runKey,
-        status: status,
-        items:
-            items ??
-            const [
-              ChangeItem(
-                toolName: 'update_task_estimate',
-                args: {'minutes': 120},
-                humanSummary: 'Set estimate to 2 hours',
-              ),
-            ],
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        resolvedAt: resolvedAt,
-      )
-      as ChangeSetEntity;
+    id: id,
+    agentId: agentId,
+    taskId: taskId,
+    threadId: threadId,
+    runKey: runKey,
+    status: status,
+    items:
+        items ??
+        const [
+          ChangeItem(
+            toolName: 'update_task_estimate',
+            args: {'minutes': 120},
+            humanSummary: 'Set estimate to 2 hours',
+          ),
+        ],
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    resolvedAt: resolvedAt,
+  ) as ChangeSetEntity;
 }
 
 ChangeDecisionEntity makeTestChangeDecision({
@@ -59,22 +58,21 @@ ChangeDecisionEntity makeTestChangeDecision({
   Map<String, dynamic>? args,
 }) {
   return AgentDomainEntity.changeDecision(
-        id: id,
-        agentId: agentId,
-        changeSetId: changeSetId,
-        itemIndex: itemIndex,
-        toolName: toolName,
-        verdict: verdict,
-        actor: actor,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        taskId: taskId,
-        rejectionReason: rejectionReason,
-        retractionReason: retractionReason,
-        humanSummary: humanSummary,
-        args: args,
-      )
-      as ChangeDecisionEntity;
+    id: id,
+    agentId: agentId,
+    changeSetId: changeSetId,
+    itemIndex: itemIndex,
+    toolName: toolName,
+    verdict: verdict,
+    actor: actor,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    taskId: taskId,
+    rejectionReason: rejectionReason,
+    retractionReason: retractionReason,
+    humanSummary: humanSummary,
+    args: args,
+  ) as ChangeDecisionEntity;
 }
 
 ProjectRecommendationEntity makeTestProjectRecommendation({
@@ -99,24 +97,23 @@ ProjectRecommendationEntity makeTestProjectRecommendation({
 }) {
   final timestamp = createdAt ?? kAgentTestDate;
   return AgentDomainEntity.projectRecommendation(
-        id: id,
-        agentId: agentId,
-        projectId: projectId,
-        title: title,
-        position: position,
-        status: status,
-        createdAt: timestamp,
-        updatedAt: updatedAt ?? timestamp,
-        vectorClock: vectorClock,
-        sourceRunId: sourceRunId,
-        sourceChangeSetId: sourceChangeSetId,
-        sourceDecisionId: sourceDecisionId,
-        rationale: rationale,
-        priority: priority,
-        createdTaskId: createdTaskId,
-        resolvedAt: resolvedAt,
-        dismissedAt: dismissedAt,
-        supersededAt: supersededAt,
-      )
-      as ProjectRecommendationEntity;
+    id: id,
+    agentId: agentId,
+    projectId: projectId,
+    title: title,
+    position: position,
+    status: status,
+    createdAt: timestamp,
+    updatedAt: updatedAt ?? timestamp,
+    vectorClock: vectorClock,
+    sourceRunId: sourceRunId,
+    sourceChangeSetId: sourceChangeSetId,
+    sourceDecisionId: sourceDecisionId,
+    rationale: rationale,
+    priority: priority,
+    createdTaskId: createdTaskId,
+    resolvedAt: resolvedAt,
+    dismissedAt: dismissedAt,
+    supersededAt: supersededAt,
+  ) as ProjectRecommendationEntity;
 }

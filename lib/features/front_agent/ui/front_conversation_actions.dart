@@ -33,7 +33,7 @@ abstract final class FrontConversationActionKeys {
 /// Archiving says so with an undo; deleting asks first and says what it
 /// does; a write that fails says so instead of being lost.
 class FrontConversationActions {
-  const FrontConversationActions(this._context, this._ref);
+  const new(this._context, this._ref);
 
   final BuildContext _context;
   final WidgetRef _ref;
@@ -146,7 +146,7 @@ class FrontConversationActions {
 /// rounded, raised off the page behind the shared scrim, which a tap or
 /// Escape dismisses — on the list's rows and in her header alike.
 class FrontMenuButton extends StatelessWidget {
-  const FrontMenuButton({
+  const new({
     required this.items,
     this.iconColor,
     this.header,
@@ -194,7 +194,7 @@ class FrontMenuButton extends StatelessWidget {
 
 /// Owns the title field until the modal route finishes its dismissal.
 class _RenameDialog extends StatefulWidget {
-  const _RenameDialog({required this.title});
+  const new({required this.title});
 
   final String title;
 

@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// [minFraction]..[maxFraction] of the painted height so shallow boxes
 /// keep a fully opaque region.
 class EdgeFade extends StatelessWidget {
-  const EdgeFade({
+  const new({
     required this.rampExtent,
     required this.child,
     this.fadeTop = true,

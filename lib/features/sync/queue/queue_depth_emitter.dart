@@ -14,7 +14,7 @@ import 'package:lotti/features/sync/queue/inbound_queue_models.dart';
 /// is invalid after commit and trips drift's "transaction used after
 /// being closed" guard.
 class QueueDepthEmitter {
-  QueueDepthEmitter({required this._loadStats});
+  new({required this._loadStats});
 
   final Future<QueueStats> Function() _loadStats;
 

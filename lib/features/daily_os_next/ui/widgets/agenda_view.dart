@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// With no plan ([hasPlan] false) the body is a dashed "No plan yet" card.
 class AgendaView extends StatefulWidget {
-  const AgendaView({
+  const new({
     required this.draft,
     this.hasPlan = true,
     this.onRenameItem,
@@ -207,7 +207,7 @@ class _AgendaViewState extends State<AgendaView> {
 /// The day's leading finished items, folded into one row: the first one's
 /// time, how many there are, and a chevron that unfolds them in place.
 class _DoneRunRow extends StatelessWidget {
-  const _DoneRunRow({
+  const new({
     required this.count,
     required this.first,
     required this.expanded,
@@ -263,7 +263,7 @@ class _DoneRunRow extends StatelessWidget {
 /// An agenda row that follows its linked task: the task's live category and
 /// title, or a visible fallback once the task is gone.
 class _LiveAgendaRow extends ConsumerWidget {
-  const _LiveAgendaRow({
+  const new({
     required this.item,
     required this.start,
     required this.plannedMinutes,
@@ -301,7 +301,7 @@ class _LiveAgendaRow extends ConsumerWidget {
 /// so, which starts the check-in when tapped. The footer carries the filled
 /// action; the day's tracked time follows.
 class _AgendaEmptyState extends StatelessWidget {
-  const _AgendaEmptyState({required this.onTap});
+  const new({required this.onTap});
 
   final VoidCallback? onTap;
 

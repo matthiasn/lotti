@@ -27,8 +27,9 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/consts.dart';
 
 /// Finds the agent that owns a task or project, or null when it has none.
-typedef FrontOwnerAgentLookup =
-    Future<AgentIdentityEntity?> Function(String ownerId);
+typedef FrontOwnerAgentLookup = Future<AgentIdentityEntity?> Function(
+  String ownerId,
+);
 
 /// Walks the doors a dispatch names, one claimed segment at a time.
 ///
@@ -48,7 +49,7 @@ typedef FrontOwnerAgentLookup =
 /// a second device finds the claim and moves on; a claim older than
 /// [frontDoorClaimGrace] belongs to a walker that died and is taken over.
 class FrontDoorWalker {
-  const FrontDoorWalker({
+  const new({
     required AgentRepository repository,
     required AgentSyncService syncService,
     required QueryBuilderFactory queryBuilderFactory,
@@ -74,7 +75,7 @@ class FrontDoorWalker {
          notifications,
        );
 
-  const FrontDoorWalker._(
+  const new _(
     this._repository,
     this._syncService,
     this._queryBuilderFactory,
@@ -519,16 +520,14 @@ class FrontDoorWalker {
       return null;
     }
     final now = clock.now();
-    final event =
-        AgentDomainEntity.queryChatEvent(
-              id: '$sourceMessageId:${scope.kind.name}:${scope.id}:question',
-              agentId: agentId,
-              chatId: sourceMessageId,
-              data: QueryChatEventData.question(text: question),
-              createdAt: now,
-              vectorClock: null,
-            )
-            as AgentQueryChatEventEntity;
+    final event = AgentDomainEntity.queryChatEvent(
+      id: '$sourceMessageId:${scope.kind.name}:${scope.id}:question',
+      agentId: agentId,
+      chatId: sourceMessageId,
+      data: QueryChatEventData.question(text: question),
+      createdAt: now,
+      vectorClock: null,
+    ) as AgentQueryChatEventEntity;
     return builder.build(
       chat: QueryChatHistory(
         id: sourceMessageId,

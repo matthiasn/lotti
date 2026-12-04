@@ -70,7 +70,7 @@ class HabitsRepositoryImpl implements HabitsRepository {
   ///
   /// [_journalDb] is the database for habit data access.
   /// [_updateNotifications] provides the stream of update notifications.
-  HabitsRepositoryImpl({
+  new({
     required this._journalDb,
     required this._updateNotifications,
   });

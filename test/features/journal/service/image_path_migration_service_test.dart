@@ -11,7 +11,7 @@ import '../../../mocks/mocks.dart';
 
 const _failingEntryId = 'dfb5db6b-215c-5d1f-b05a-53830b125fad';
 
-class _MockUuid extends Mock implements Uuid {}
+class _MockUuid extends Mock implements Uuid;
 
 JournalImage _image({
   String id = _failingEntryId,

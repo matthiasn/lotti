@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// [bottomGap] follows the callout, so the page's sections keep one rhythm
 /// whether or not it is there.
 class PausedReminderCallout extends ConsumerWidget {
-  const PausedReminderCallout({
+  const new({
     required this.relationshipId,
     required this.bottomGap,
     super.key,

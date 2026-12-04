@@ -302,7 +302,7 @@ void main() {
 
 /// Test modal implementation using all selection widgets
 class _TestSelectionModal extends StatefulWidget {
-  const _TestSelectionModal({
+  const new({
     required this.options,
     required this.selectedOptions,
     required this.onSave,

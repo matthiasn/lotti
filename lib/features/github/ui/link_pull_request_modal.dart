@@ -51,7 +51,7 @@ Future<void> showLinkPullRequestModal(
 );
 
 class _LinkPullRequestForm extends ConsumerStatefulWidget {
-  const _LinkPullRequestForm({required this.taskId});
+  const new({required this.taskId});
 
   final String taskId;
 
@@ -268,7 +268,7 @@ class _LinkPullRequestFormState extends ConsumerState<_LinkPullRequestForm> {
 /// a frame of their own, so the list reads as one thing to choose from
 /// rather than more of the form.
 class _OpenPullRequests extends ConsumerWidget {
-  const _OpenPullRequests({
+  const new({
     required this.repository,
     required this.linking,
     required this.picked,
@@ -402,7 +402,7 @@ class _OpenPullRequests extends ConsumerWidget {
 /// surface, as the field's is — inset so each row's rounded hover fill
 /// floats inside its edge.
 class _Panel extends StatelessWidget {
-  const _Panel({required this.children});
+  const new({required this.children});
 
   final List<Widget> children;
 
@@ -435,7 +435,7 @@ class _Panel extends StatelessWidget {
 /// which its trailing link glyph says in the action ink — the one mark on
 /// the row in it, a phone having no pointer to light it.
 class _OpenPullRequestRow extends StatelessWidget {
-  const _OpenPullRequestRow({
+  const new({
     required this.pr,
     required this.size,
     required this.linking,
@@ -519,7 +519,7 @@ class _OpenPullRequestRow extends StatelessWidget {
 /// line — on the real row's metrics, so the list does not jump when it
 /// arrives.
 class _SkeletonRow extends StatelessWidget {
-  const _SkeletonRow();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -587,7 +587,7 @@ class _SkeletonRow extends StatelessWidget {
 /// leave it where it is. Names the other task when there is one and the
 /// viewer may see it.
 class _ElsewhereQuestion extends ConsumerWidget {
-  const _ElsewhereQuestion({
+  const new({
     required this.taskIds,
     required this.linking,
     required this.onLinkHereToo,
@@ -643,7 +643,7 @@ class _ElsewhereQuestion extends ConsumerWidget {
 /// What a pick came to, led by which pull request it is about — for when
 /// its row is not there to say so.
 class _AboutPullRequest extends StatelessWidget {
-  const _AboutPullRequest({required this.ref, required this.child});
+  const new({required this.ref, required this.child});
 
   final PullRequestRef ref;
   final Widget child;
@@ -671,7 +671,7 @@ class _AboutPullRequest extends StatelessWidget {
 /// A line of the sheet's own prose: a hint, or — as an [error] — why a
 /// pick did not link, announced when it appears as a field's error is.
 class _Note extends StatelessWidget {
-  const _Note({required this.text, this.error = false});
+  const new({required this.text, this.error = false});
 
   final String text;
   final bool error;

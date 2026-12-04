@@ -16,7 +16,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CalendarLocation extends BeamLocation<BeamState> {
-  CalendarLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => [
@@ -101,7 +101,7 @@ _dailyOsNextRouteFrom(Uri uri) {
 }
 
 class _DailyOsNextRoutePage extends ConsumerWidget {
-  const _DailyOsNextRoutePage({
+  const new({
     required this.target,
     required this.date,
   });
@@ -131,7 +131,7 @@ class _DailyOsNextRoutePage extends ConsumerWidget {
 }
 
 class _DailyOsNextRouteLoadingPage extends StatelessWidget {
-  const _DailyOsNextRouteLoadingPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +157,7 @@ AppBar _dailyOsNextRouteAppBar(BuildContext context) {
 }
 
 class _DailyOsNextRouteErrorPage extends StatelessWidget {
-  const _DailyOsNextRouteErrorPage({required this.error});
+  const new({required this.error});
 
   final Object error;
 
@@ -190,7 +190,7 @@ class _DailyOsNextRouteErrorPage extends StatelessWidget {
 /// calendar tab's navigation history.
 @visibleForTesting
 class CalendarRoot extends StatelessWidget {
-  const CalendarRoot({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,5 @@
 // Every geometry argument is stated even when it matches a default: the
 // numbers are what the assertions below are about.
-// ignore_for_file: avoid_redundant_argument_values
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/projects/ui/widgets/project_header_title_row.dart';

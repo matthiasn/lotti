@@ -108,7 +108,7 @@ WoltModalType _measurementModalTypeBuilder(BuildContext context) {
 typedef _MeasurementSaveState = ({bool isSaving, String? error});
 
 class _MeasurementCaptureLifetime extends StatefulWidget {
-  const _MeasurementCaptureLifetime({
+  const new({
     required this.draft,
     required this.child,
   });
@@ -134,7 +134,7 @@ class _MeasurementCaptureLifetimeState
 }
 
 class _MeasurementCaptureBackHandler extends StatelessWidget {
-  const _MeasurementCaptureBackHandler({
+  const new({
     required this.draft,
     required this.child,
   });
@@ -176,7 +176,7 @@ class _MeasurementCaptureBackHandler extends StatelessWidget {
 }
 
 class _MeasurementModalTitle extends StatelessWidget {
-  const _MeasurementModalTitle({required this.dataType});
+  const new({required this.dataType});
 
   final MeasurableDataType dataType;
 
@@ -214,7 +214,7 @@ class _MeasurementModalTitle extends StatelessWidget {
 }
 
 class _MeasurementEditorPage extends StatefulWidget {
-  const _MeasurementEditorPage({required this.draft});
+  const new({required this.draft});
 
   final _MeasurementCaptureDraft draft;
 
@@ -348,7 +348,7 @@ class _MeasurementEditorPageState extends State<_MeasurementEditorPage> {
 }
 
 class _MeasurementSaveFooter extends StatelessWidget {
-  const _MeasurementSaveFooter({
+  const new({
     required this.draft,
   });
 
@@ -383,7 +383,7 @@ class _MeasurementSaveFooter extends StatelessWidget {
 }
 
 class _MeasurementDateTimeEditor extends StatefulWidget {
-  const _MeasurementDateTimeEditor({required this.draft});
+  const new({required this.draft});
 
   final _MeasurementCaptureDraft draft;
 
@@ -557,7 +557,7 @@ InputDecoration _bareInputDecoration({String? hintText, TextStyle? hintStyle}) {
 /// one decimal separator (`.` or `,`) — so malformed numbers like `1..2` can
 /// never be entered and silently disable Save.
 class _DecimalTextInputFormatter extends TextInputFormatter {
-  const _DecimalTextInputFormatter();
+  const new();
 
   static final RegExp _pattern = RegExp(r'^-?\d*[.,]?\d*$');
 
@@ -572,7 +572,7 @@ class _DecimalTextInputFormatter extends TextInputFormatter {
 
 /// A field with a design-system label above the [child] box.
 class _LabeledField extends StatelessWidget {
-  const _LabeledField({required this.label, required this.child});
+  const new({required this.label, required this.child});
 
   final String label;
   final Widget child;
@@ -610,7 +610,7 @@ class _LabeledField extends StatelessWidget {
 /// The box counts as part of the field it frames, not as somewhere else on the
 /// screen, which is what [TextFieldTapRegion] declares.
 class _FieldShell extends StatefulWidget {
-  const _FieldShell({
+  const new({
     required this.focusNode,
     required this.child,
     this.padding,
@@ -720,7 +720,7 @@ class _FieldShellState extends State<_FieldShell> {
 /// an adjacent inline suffix on the same baseline, so the number and unit read
 /// as one measurement ("750 ml").
 class _ValueHeroField extends StatelessWidget {
-  const _ValueHeroField({
+  const new({
     required this.controller,
     required this.focusNode,
     required this.unit,
@@ -801,7 +801,7 @@ class _ValueHeroField extends StatelessWidget {
 /// comment to offer, so the save stays with the footer button rather than
 /// firing on the tap.
 class _ChoiceField extends StatelessWidget {
-  const _ChoiceField({
+  const new({
     required this.choices,
     required this.selectedId,
     required this.enabled,

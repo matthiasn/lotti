@@ -59,7 +59,7 @@ bool frontCanStartConversation(WidgetRef ref) {
 /// carries its own new-chat row, so the row is her face, her name and the
 /// close.
 class FrontChatHeader extends ConsumerWidget {
-  const FrontChatHeader({
+  const new({
     required this.onClose,
     this.listBeside = false,
     this.drawerFocusNode,
@@ -237,7 +237,7 @@ class FrontChatHeader extends ConsumerWidget {
 /// Only her face, never a control, while she cannot float: with the
 /// character off, or in the inbox.
 class _CompanionFace extends ConsumerWidget {
-  const _CompanionFace({required this.enabled});
+  const new({required this.enabled});
 
   final bool enabled;
 

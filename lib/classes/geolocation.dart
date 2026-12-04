@@ -5,7 +5,7 @@ part 'geolocation.g.dart';
 
 @freezed
 abstract class Geolocation with _$Geolocation {
-  const factory Geolocation({
+  const factory({
     required DateTime createdAt,
     required double latitude,
     required double longitude,
@@ -20,6 +20,5 @@ abstract class Geolocation with _$Geolocation {
     double? altitude,
   }) = _Geolocation;
 
-  factory Geolocation.fromJson(Map<String, dynamic> json) =>
-      _$GeolocationFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$GeolocationFromJson(json);
 }

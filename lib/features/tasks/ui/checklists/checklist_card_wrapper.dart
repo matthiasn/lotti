@@ -27,7 +27,7 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 ///
 /// Replaces the old `ChecklistWrapper`.
 class ChecklistCardWrapper extends ConsumerWidget {
-  const ChecklistCardWrapper({
+  const new({
     required this.entryId,
     required this.taskId,
     this.categoryId,
@@ -44,7 +44,6 @@ class ChecklistCardWrapper extends ConsumerWidget {
 
   final bool isSortingMode;
 
-  // ignore: avoid_positional_boolean_parameters
   final void Function(String checklistId, bool isExpanded)? onExpansionChanged;
   final bool? initiallyExpanded;
   final int? reorderIndex;

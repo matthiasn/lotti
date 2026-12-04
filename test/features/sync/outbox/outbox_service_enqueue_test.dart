@@ -585,9 +585,8 @@ void main() {
               ).captured.single
               as OutboxCompanion;
       return SyncMessage.fromJson(
-            jsonDecode(companion.message.value) as Map<String, dynamic>,
-          )
-          as SyncEntityDefinition;
+        jsonDecode(companion.message.value) as Map<String, dynamic>,
+      ) as SyncEntityDefinition;
     }
 
     test(
@@ -1441,11 +1440,9 @@ void main() {
       expect(companion.subject.value, 'configFlag:enableDailyOs');
       expect(companion.outboxEntryId.value, 'configFlag:enableDailyOs');
 
-      final queued =
-          SyncMessage.fromJson(
-                jsonDecode(companion.message.value) as Map<String, dynamic>,
-              )
-              as SyncConfigFlag;
+      final queued = SyncMessage.fromJson(
+        jsonDecode(companion.message.value) as Map<String, dynamic>,
+      ) as SyncConfigFlag;
       expect(queued.status, isTrue);
       expect(queued.originatingHostId, 'hostA');
     });
@@ -1630,11 +1627,9 @@ void main() {
       // mistaken for a media row and pulled out of the bundler.
       expect(companion.filePath.value, isNull);
       // Round-trips intact, so the responder sees the ids it must answer for.
-      final decoded =
-          SyncMessage.fromJson(
-                jsonDecode(companion.message.value) as Map<String, dynamic>,
-              )
-              as SyncMediaRequest;
+      final decoded = SyncMessage.fromJson(
+        jsonDecode(companion.message.value) as Map<String, dynamic>,
+      ) as SyncMediaRequest;
       expect(decoded.entryIds, ['entry-1', 'entry-2']);
       expect(decoded.requesterId, 'requester-device');
     });

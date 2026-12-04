@@ -75,7 +75,7 @@ enum AppCommandPaletteVisibility {
 
 /// Intent produced by every catalog shortcut and resolved by the command host.
 class AppCommandIntent extends Intent {
-  const AppCommandIntent(this.id);
+  const new(this.id);
 
   final AppCommandId id;
 }
@@ -83,7 +83,7 @@ class AppCommandIntent extends Intent {
 /// Immutable command metadata independent of localization and handler state.
 @immutable
 class AppCommandDefinition {
-  const AppCommandDefinition({
+  const new({
     required this.id,
     required this.category,
     required this.bindings,

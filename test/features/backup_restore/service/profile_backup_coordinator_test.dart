@@ -23,7 +23,7 @@ import '../../../helpers/package_info.dart';
 /// Stands in for [ProfileSwitcher.runWithGenerationClosed]: records the
 /// close/restart bracket and can fail the close or cancel while closed.
 class _FakeRunner {
-  _FakeRunner(this.closed);
+  new(this.closed);
 
   final ClosedProfileGeneration closed;
   final calls = <String>[];
@@ -267,12 +267,11 @@ void main() {
           coordinator(
             runner,
             hooks: ProfileSnapshotTestHooks(
-              afterFileCopied:
-                  ({
-                    required sourceFile,
-                    required targetFile,
-                    required relativePath,
-                  }) async => copied.add(relativePath),
+              afterFileCopied: ({
+                required sourceFile,
+                required targetFile,
+                required relativePath,
+              }) async => copied.add(relativePath),
             ),
           ).capture(stagingParent: stagingParent, cancellation: cancellation),
           throwsA(isA<ProfileBackupCancelledException>()),

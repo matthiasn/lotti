@@ -26,7 +26,7 @@ AudioRecorderState _state({
 /// A recorder controller the test drives by hand, so it can push a new state
 /// and observe what the button does with it.
 class _DrivenRecorderController extends AudioRecorderController {
-  _DrivenRecorderController(this._initial);
+  new(this._initial);
 
   final AudioRecorderState _initial;
 

@@ -30,7 +30,7 @@ export 'package:lotti/features/sync/ui/backfill_settings_recovery.dart';
 /// renders its own header, so it embeds [BackfillSettingsBody]
 /// directly without this wrapper.
 class BackfillSettingsPage extends StatelessWidget {
-  const BackfillSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +71,7 @@ class BackfillSettingsPage extends StatelessWidget {
 /// (legacy [BackfillSettingsPage] and the desktop settings detail pane)
 /// supply their own.
 class BackfillSettingsBody extends StatelessWidget {
-  const BackfillSettingsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +117,7 @@ int _missingCount(WidgetRef ref) =>
     0;
 
 class _RecordCountsSection extends ConsumerWidget {
-  const _RecordCountsSection();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -132,7 +132,7 @@ class _RecordCountsSection extends ConsumerWidget {
 }
 
 class _StatusSection extends ConsumerWidget {
-  const _StatusSection({required this.depth});
+  const new({required this.depth});
 
   final ValueListenable<QueueDepthSignal?> depth;
 
@@ -150,7 +150,7 @@ class _StatusSection extends ConsumerWidget {
 }
 
 class _StatsSection extends ConsumerWidget {
-  const _StatsSection({required this.skipped});
+  const new({required this.skipped});
 
   final ValueListenable<int> skipped;
 
@@ -179,7 +179,7 @@ class _StatsSection extends ConsumerWidget {
 }
 
 class _AutomaticBackfillSection extends ConsumerWidget {
-  const _AutomaticBackfillSection();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -194,7 +194,7 @@ class _AutomaticBackfillSection extends ConsumerWidget {
 }
 
 class _RecoverySection extends ConsumerWidget {
-  const _RecoverySection({required this.depth, required this.coordinator});
+  const new({required this.depth, required this.coordinator});
 
   final ValueListenable<QueueDepthSignal?> depth;
   final SyncQueueControl? coordinator;
@@ -220,7 +220,7 @@ class _RecoverySection extends ConsumerWidget {
 /// during a sync the queue emits several a second. Mirrors the binding
 /// pattern in `QueueDepthCard`.
 class _QueueDepthScope extends StatefulWidget {
-  const _QueueDepthScope({required this.queue, required this.builder});
+  const new({required this.queue, required this.builder});
 
   final InboundQueue? queue;
   final Widget Function(
@@ -310,7 +310,7 @@ class _QueueDepthScopeState extends State<_QueueDepthScope> {
 }
 
 class _AutomaticBackfillCard extends StatelessWidget {
-  const _AutomaticBackfillCard({
+  const new({
     required this.isEnabled,
     required this.isBusy,
     required this.onToggle,
@@ -371,7 +371,7 @@ class _AutomaticBackfillCard extends StatelessWidget {
 }
 
 class SurfaceCard extends StatelessWidget {
-  const SurfaceCard({required this.child, this.padding, super.key});
+  const new({required this.child, this.padding, super.key});
 
   final Widget child;
   final EdgeInsetsGeometry? padding;

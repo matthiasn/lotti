@@ -150,8 +150,7 @@ void main() {
       await _pumpHeader(
         tester,
         title: 'Extremely Long Matrix Sync Maintenance Header Variant',
-        subtitle:
-            'Detailed description that wraps across multiple lines for accessibility validation.',
+        subtitle: 'Detailed description that wraps across multiple lines for accessibility validation.',
         showBackButton: true,
         scale: 1.6,
         contentHeight: 800,
@@ -378,7 +377,7 @@ void main() {
 }
 
 class _TestBottomBar extends StatelessWidget implements PreferredSizeWidget {
-  const _TestBottomBar({required this.label, this.height = 100});
+  const new({required this.label, this.height = 100});
 
   final String label;
   final double height;

@@ -11,7 +11,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// agent with a profile that includes an image analysis skill, the skill is
 /// invoked via [SkillInferenceRunner]. Otherwise, nothing happens.
 class AutomaticImageAnalysisTrigger implements ImageAnalysisTrigger {
-  AutomaticImageAnalysisTrigger({
+  new({
     required this.ref,
     required this.loggingService,
   });

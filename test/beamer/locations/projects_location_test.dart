@@ -11,7 +11,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/mocks.dart';
 
-class _MockBuildContext extends Mock implements BuildContext {}
+class _MockBuildContext extends Mock implements BuildContext;
 
 void main() {
   group('ProjectsLocation', () {

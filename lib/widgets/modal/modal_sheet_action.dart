@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 @immutable
 class ModalSheetAction<T> {
-  const ModalSheetAction({
+  const new({
     required this.label,
     this.key,
     this.icon,

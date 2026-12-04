@@ -45,7 +45,7 @@ import 'package:material_ui/material_ui.dart';
 /// Its final chart reserves the shell-reported bottom overlay height so it can
 /// scroll completely clear of mobile navigation and recording indicators.
 class HabitsTabPage extends ConsumerStatefulWidget {
-  const HabitsTabPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<HabitsTabPage> createState() => _HabitsTabPageState();
@@ -411,7 +411,7 @@ class _HabitsTabPageState extends ConsumerState<HabitsTabPage> {
 /// the list snapping shut under it. Under [reduceMotion] it removes itself at
 /// once (no animation).
 class _CollapsibleRow extends StatefulWidget {
-  const _CollapsibleRow({
+  const new({
     required this.collapsing,
     required this.reduceMotion,
     required this.onCollapsed,

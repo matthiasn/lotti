@@ -2,8 +2,11 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// A sink for content-free workflow errors, shaped like
 /// [AgentErrorLogging.logError] so collaborators can take either.
-typedef LogErrorCallback =
-    void Function(String message, {Object? error, StackTrace? stackTrace});
+typedef LogErrorCallback = void Function(
+  String message, {
+  Object? error,
+  StackTrace? stackTrace,
+});
 
 /// Shared structured error and progress logging for the agent runtime and
 /// workflow classes.

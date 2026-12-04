@@ -26,14 +26,14 @@ import 'sync_head_conformance.dart';
 /// Minimal base subclass of [IOOverrides] that lets the outer [IOOverrides]
 /// scope call the default (real) file factory without re-entering the zone and
 /// causing infinite recursion.
-base class _BaseIO extends IOOverrides {}
+base class _BaseIO extends IOOverrides;
 
 /// A [File] wrapper whose [existsSync] always returns `true` and whose
 /// [deleteSync] always throws a [FileSystemException].  All other calls are
 /// forwarded to the real [File] delegate.  Used to exercise the catch branch
 /// inside `_sweepLocalFiles` without any chmod / external-process dependency.
 class _UndeletableFile implements File {
-  _UndeletableFile(this._real);
+  new(this._real);
   final File _real;
 
   @override
@@ -51,7 +51,7 @@ class _UndeletableFile implements File {
 }
 
 class _GeneratedBackfillCandidate {
-  const _GeneratedBackfillCandidate({
+  const new({
     required this.useAliceHost,
     required this.alreadyQueued,
   });
@@ -76,7 +76,7 @@ class _GeneratedBackfillCandidate {
 }
 
 class _BackfillSelectionScenario {
-  const _BackfillSelectionScenario({
+  const new({
     required this.maxBatchSize,
     required this.candidates,
   });
@@ -144,7 +144,7 @@ class _BackfillSelectionScenario {
 }
 
 class _AutomaticBackfillSelectionScenario {
-  const _AutomaticBackfillSelectionScenario({
+  const new({
     required this.maxBatchSize,
     required this.bypassDebounce,
     required this.bridgeInFlight,

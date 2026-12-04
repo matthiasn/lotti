@@ -93,8 +93,8 @@ class _RawValueVisitor extends RecursiveAstVisitor<void> {
   static bool _isPrefixedType(String qualifier, String name) =>
       _countedTypes.contains(name) && !_countedTypes.contains(qualifier);
 
-  static bool _numeric(Expression e) {
-    final unwrapped = e is NamedExpression ? e.expression : e;
+  static bool _numeric(Argument e) {
+    final unwrapped = e.argumentExpression;
     return unwrapped is IntegerLiteral ||
         unwrapped is DoubleLiteral ||
         (unwrapped is PrefixExpression &&
@@ -110,15 +110,15 @@ class _RawValueVisitor extends RecursiveAstVisitor<void> {
       case 'EdgeInsets' || 'EdgeInsetsDirectional' when member != null:
         if (arguments.any(_numeric)) _hit(TokenCategory.spacing);
       case 'SizedBox' when member == null:
-        final sized = arguments.whereType<NamedExpression>().any(
+        final sized = arguments.whereType<NamedArgument>().any(
           (a) =>
-              (a.name.label.name == 'width' || a.name.label.name == 'height') &&
-              _numeric(a.expression),
+              (a.name.lexeme == 'width' || a.name.lexeme == 'height') &&
+              _numeric(a.argumentExpression),
         );
         if (sized) _hit(TokenCategory.spacing);
       case 'SizedBox' when member == 'square':
-        final sized = arguments.whereType<NamedExpression>().any(
-          (a) => a.name.label.name == 'dimension' && _numeric(a.expression),
+        final sized = arguments.whereType<NamedArgument>().any(
+          (a) => a.name.lexeme == 'dimension' && _numeric(a.argumentExpression),
         );
         if (sized) _hit(TokenCategory.spacing);
       case 'TextStyle' when member == null:
@@ -193,11 +193,11 @@ class _RawValueVisitor extends RecursiveAstVisitor<void> {
   }
 
   @override
-  void visitNamedExpression(NamedExpression node) {
-    if (node.name.label.name == 'fontSize' && _insideTextStyle == 0) {
+  void visitNamedArgument(NamedArgument node) {
+    if (node.name.lexeme == 'fontSize' && _insideTextStyle == 0) {
       _hit(TokenCategory.typography);
     }
-    super.visitNamedExpression(node);
+    super.visitNamedArgument(node);
   }
 
   @override
@@ -211,7 +211,7 @@ class _RawValueVisitor extends RecursiveAstVisitor<void> {
 
 /// A file that grew in some category.
 class TokenViolation {
-  const TokenViolation(this.path, this.message);
+  const new(this.path, this.message);
 
   final String path;
   final String message;
@@ -222,7 +222,7 @@ class TokenViolation {
 
 /// The result of a scan: each file's counts, and the files that grew.
 class GuardResult {
-  const GuardResult(this.counts, this.violations);
+  const new(this.counts, this.violations);
 
   final Map<String, Map<TokenCategory, int>> counts;
   final List<TokenViolation> violations;

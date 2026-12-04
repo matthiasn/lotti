@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'relationship_data.dart';
@@ -9,6 +9,7 @@ part of 'relationship_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $ContactChannelCopyWith<ContactChannel> get copyWith => _$ContactChannelCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContactChannel&&(identical(other.type, type) || other.type == type)&&(identical(other.value, value) || other.value == value)&&(identical(other.label, label) || other.label == label));
+  final _this = this as ContactChannel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContactChannel&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.label, _this.label) || other.label == _this.label));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,value,label);
+int get hashCode {
+  final _this = this as ContactChannel;
+  return Object.hash(runtimeType,_this.type,_this.value,_this.label);
+}
 
 @override
 String toString() {
-  return 'ContactChannel(type: $type, value: $value, label: $label)';
+  final _this = this as ContactChannel;
+  return 'ContactChannel(type: ${_this.type}, value: ${_this.value}, label: ${_this.label})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ContactChannelCopyWithImpl<$Res>
 /// Create a copy of ContactChannel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? value = null,Object? label = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ContactChannel(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ContactChannelType,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String,label: freezed == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -231,16 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContactChannel&&(identical(other.type, type) || other.type == type)&&(identical(other.value, value) || other.value == value)&&(identical(other.label, label) || other.label == label));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContactChannel&&(identical(other.type, type) || other.type == type)&&(identical(other.value, value) || other.value == value)&&(identical(other.label, label) || other.label == label));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,value,label);
+int get hashCode {
+    return Object.hash(runtimeType,type,value,label);
+}
 
 @override
 String toString() {
-  return 'ContactChannel(type: $type, value: $value, label: $label)';
+    return 'ContactChannel(type: $type, value: $value, label: $label)';
 }
 
 
@@ -297,16 +305,21 @@ $AvatarCropCopyWith<AvatarCrop> get copyWith => _$AvatarCropCopyWithImpl<AvatarC
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvatarCrop&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y)&&(identical(other.scale, scale) || other.scale == scale));
+  final _this = this as AvatarCrop;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvatarCrop&&(identical(other.x, _this.x) || other.x == _this.x)&&(identical(other.y, _this.y) || other.y == _this.y)&&(identical(other.scale, _this.scale) || other.scale == _this.scale));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,x,y,scale);
+int get hashCode {
+  final _this = this as AvatarCrop;
+  return Object.hash(runtimeType,_this.x,_this.y,_this.scale);
+}
 
 @override
 String toString() {
-  return 'AvatarCrop(x: $x, y: $y, scale: $scale)';
+  final _this = this as AvatarCrop;
+  return 'AvatarCrop(x: ${_this.x}, y: ${_this.y}, scale: ${_this.scale})';
 }
 
 
@@ -335,7 +348,7 @@ class _$AvatarCropCopyWithImpl<$Res>
 /// Create a copy of AvatarCrop
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? x = null,Object? y = null,Object? scale = null,}) {
-  return _then(_self.copyWith(
+  return _then(AvatarCrop(
 x: null == x ? _self.x : x // ignore: cast_nullable_to_non_nullable
 as double,y: null == y ? _self.y : y // ignore: cast_nullable_to_non_nullable
 as double,scale: null == scale ? _self.scale : scale // ignore: cast_nullable_to_non_nullable
@@ -500,16 +513,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvatarCrop&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y)&&(identical(other.scale, scale) || other.scale == scale));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvatarCrop&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y)&&(identical(other.scale, scale) || other.scale == scale));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,x,y,scale);
+int get hashCode {
+    return Object.hash(runtimeType,x,y,scale);
+}
 
 @override
 String toString() {
-  return 'AvatarCrop(x: $x, y: $y, scale: $scale)';
+    return 'AvatarCrop(x: $x, y: $y, scale: $scale)';
 }
 
 
@@ -593,16 +608,21 @@ $RelationshipStatusCopyWith<RelationshipStatus> get copyWith => _$RelationshipSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipStatus&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+  final _this = this as RelationshipStatus;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipStatus&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.utcOffset, _this.utcOffset) || other.utcOffset == _this.utcOffset)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.geolocation, _this.geolocation) || other.geolocation == _this.geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+  final _this = this as RelationshipStatus;
+  return Object.hash(runtimeType,_this.id,_this.createdAt,_this.utcOffset,_this.timezone,_this.geolocation);
+}
 
 @override
 String toString() {
-  return 'RelationshipStatus(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+  final _this = this as RelationshipStatus;
+  return 'RelationshipStatus(id: ${_this.id}, createdAt: ${_this.createdAt}, utcOffset: ${_this.utcOffset}, timezone: ${_this.timezone}, geolocation: ${_this.geolocation})';
 }
 
 
@@ -796,7 +816,7 @@ return archived(_that.id,_that.createdAt,_that.utcOffset,_that.timezone,_that.ge
 @JsonSerializable()
 
 class RelationshipActive implements RelationshipStatus {
-  const RelationshipActive({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'active';
+  const RelationshipActive({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'active';
   factory RelationshipActive.fromJson(Map<String, dynamic> json) => _$RelationshipActiveFromJson(json);
 
 @override final  String id;
@@ -822,16 +842,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipActive&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipActive&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'RelationshipStatus.active(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'RelationshipStatus.active(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -889,7 +911,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class RelationshipDormant implements RelationshipStatus {
-  const RelationshipDormant({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'dormant';
+  const RelationshipDormant({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'dormant';
   factory RelationshipDormant.fromJson(Map<String, dynamic> json) => _$RelationshipDormantFromJson(json);
 
 @override final  String id;
@@ -915,16 +937,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipDormant&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipDormant&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'RelationshipStatus.dormant(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'RelationshipStatus.dormant(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -982,7 +1006,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class RelationshipArchived implements RelationshipStatus {
-  const RelationshipArchived({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'archived';
+  const RelationshipArchived({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'archived';
   factory RelationshipArchived.fromJson(Map<String, dynamic> json) => _$RelationshipArchivedFromJson(json);
 
 @override final  String id;
@@ -1008,16 +1032,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipArchived&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipArchived&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'RelationshipStatus.archived(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'RelationshipStatus.archived(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -1121,16 +1147,21 @@ $RelationshipDataCopyWith<RelationshipData> get copyWith => _$RelationshipDataCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipData&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&const DeepCollectionEquality().equals(other.knownTerms, knownTerms)&&(identical(other.important, important) || other.important == important)&&(identical(other.importantSince, importantSince) || other.importantSince == importantSince)&&const DeepCollectionEquality().equals(other.statusHistory, statusHistory)&&(identical(other.checkInCadenceDays, checkInCadenceDays) || other.checkInCadenceDays == checkInCadenceDays)&&(identical(other.birthday, birthday) || other.birthday == birthday)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.avatarImageId, avatarImageId) || other.avatarImageId == avatarImageId)&&(identical(other.avatarCrop, avatarCrop) || other.avatarCrop == avatarCrop)&&(identical(other.bannerImageId, bannerImageId) || other.bannerImageId == bannerImageId)&&(identical(other.bannerCropX, bannerCropX) || other.bannerCropX == bannerCropX)&&const DeepCollectionEquality().equals(other.contactChannels, contactChannels)&&const DeepCollectionEquality().equals(other.contactRefs, contactRefs));
+  final _this = this as RelationshipData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.nickname, _this.nickname) || other.nickname == _this.nickname)&&const DeepCollectionEquality().equals(other.knownTerms, _this.knownTerms)&&(identical(other.important, _this.important) || other.important == _this.important)&&(identical(other.importantSince, _this.importantSince) || other.importantSince == _this.importantSince)&&const DeepCollectionEquality().equals(other.statusHistory, _this.statusHistory)&&(identical(other.checkInCadenceDays, _this.checkInCadenceDays) || other.checkInCadenceDays == _this.checkInCadenceDays)&&(identical(other.birthday, _this.birthday) || other.birthday == _this.birthday)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.avatarImageId, _this.avatarImageId) || other.avatarImageId == _this.avatarImageId)&&(identical(other.avatarCrop, _this.avatarCrop) || other.avatarCrop == _this.avatarCrop)&&(identical(other.bannerImageId, _this.bannerImageId) || other.bannerImageId == _this.bannerImageId)&&(identical(other.bannerCropX, _this.bannerCropX) || other.bannerCropX == _this.bannerCropX)&&const DeepCollectionEquality().equals(other.contactChannels, _this.contactChannels)&&const DeepCollectionEquality().equals(other.contactRefs, _this.contactRefs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,status,nickname,const DeepCollectionEquality().hash(knownTerms),important,importantSince,const DeepCollectionEquality().hash(statusHistory),checkInCadenceDays,birthday,profileId,languageCode,avatarImageId,avatarCrop,bannerImageId,bannerCropX,const DeepCollectionEquality().hash(contactChannels),const DeepCollectionEquality().hash(contactRefs));
+int get hashCode {
+  final _this = this as RelationshipData;
+  return Object.hash(runtimeType,_this.title,_this.status,_this.nickname,const DeepCollectionEquality().hash(_this.knownTerms),_this.important,_this.importantSince,const DeepCollectionEquality().hash(_this.statusHistory),_this.checkInCadenceDays,_this.birthday,_this.profileId,_this.languageCode,_this.avatarImageId,_this.avatarCrop,_this.bannerImageId,_this.bannerCropX,const DeepCollectionEquality().hash(_this.contactChannels),const DeepCollectionEquality().hash(_this.contactRefs));
+}
 
 @override
 String toString() {
-  return 'RelationshipData(title: $title, status: $status, nickname: $nickname, knownTerms: $knownTerms, important: $important, importantSince: $importantSince, statusHistory: $statusHistory, checkInCadenceDays: $checkInCadenceDays, birthday: $birthday, profileId: $profileId, languageCode: $languageCode, avatarImageId: $avatarImageId, avatarCrop: $avatarCrop, bannerImageId: $bannerImageId, bannerCropX: $bannerCropX, contactChannels: $contactChannels, contactRefs: $contactRefs)';
+  final _this = this as RelationshipData;
+  return 'RelationshipData(title: ${_this.title}, status: ${_this.status}, nickname: ${_this.nickname}, knownTerms: ${_this.knownTerms}, important: ${_this.important}, importantSince: ${_this.importantSince}, statusHistory: ${_this.statusHistory}, checkInCadenceDays: ${_this.checkInCadenceDays}, birthday: ${_this.birthday}, profileId: ${_this.profileId}, languageCode: ${_this.languageCode}, avatarImageId: ${_this.avatarImageId}, avatarCrop: ${_this.avatarCrop}, bannerImageId: ${_this.bannerImageId}, bannerCropX: ${_this.bannerCropX}, contactChannels: ${_this.contactChannels}, contactRefs: ${_this.contactRefs})';
 }
 
 
@@ -1159,7 +1190,7 @@ class _$RelationshipDataCopyWithImpl<$Res>
 /// Create a copy of RelationshipData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? status = null,Object? nickname = freezed,Object? knownTerms = null,Object? important = null,Object? importantSince = freezed,Object? statusHistory = null,Object? checkInCadenceDays = freezed,Object? birthday = freezed,Object? profileId = freezed,Object? languageCode = freezed,Object? avatarImageId = freezed,Object? avatarCrop = freezed,Object? bannerImageId = freezed,Object? bannerCropX = null,Object? contactChannels = null,Object? contactRefs = null,}) {
-  return _then(_self.copyWith(
+  return _then(RelationshipData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RelationshipStatus,nickname: freezed == nickname ? _self.nickname : nickname // ignore: cast_nullable_to_non_nullable
@@ -1339,7 +1370,7 @@ return $default(_that.title,_that.status,_that.nickname,_that.knownTerms,_that.i
 @JsonSerializable()
 
 class _RelationshipData implements RelationshipData {
-  const _RelationshipData({required this.title, required this.status, this.nickname, final  List<String> knownTerms = const [], this.important = false, this.importantSince, final  List<RelationshipStatus> statusHistory = const [], this.checkInCadenceDays, this.birthday, this.profileId, this.languageCode, this.avatarImageId, @JsonKey(fromJson: avatarCropFromJson) this.avatarCrop, this.bannerImageId, @JsonKey(fromJson: cropFractionFromJson) this.bannerCropX = 0.5, final  List<ContactChannel> contactChannels = const [], final  Map<String, String> contactRefs = const <String, String>{}}): _knownTerms = knownTerms,_statusHistory = statusHistory,_contactChannels = contactChannels,_contactRefs = contactRefs;
+  const _RelationshipData({required this.title, required this.status, this.nickname,  List<String> knownTerms = const [], this.important = false, this.importantSince,  List<RelationshipStatus> statusHistory = const [], this.checkInCadenceDays, this.birthday, this.profileId, this.languageCode, this.avatarImageId, @JsonKey(fromJson: avatarCropFromJson) this.avatarCrop, this.bannerImageId, @JsonKey(fromJson: cropFractionFromJson) this.bannerCropX = 0.5,  List<ContactChannel> contactChannels = const [],  Map<String, String> contactRefs = const <String, String>{}}): _knownTerms = knownTerms,_statusHistory = statusHistory,_contactChannels = contactChannels,_contactRefs = contactRefs;
   factory _RelationshipData.fromJson(Map<String, dynamic> json) => _$RelationshipDataFromJson(json);
 
 /// The person's display name.
@@ -1439,16 +1470,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RelationshipData&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&const DeepCollectionEquality().equals(other._knownTerms, _knownTerms)&&(identical(other.important, important) || other.important == important)&&(identical(other.importantSince, importantSince) || other.importantSince == importantSince)&&const DeepCollectionEquality().equals(other._statusHistory, _statusHistory)&&(identical(other.checkInCadenceDays, checkInCadenceDays) || other.checkInCadenceDays == checkInCadenceDays)&&(identical(other.birthday, birthday) || other.birthday == birthday)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.avatarImageId, avatarImageId) || other.avatarImageId == avatarImageId)&&(identical(other.avatarCrop, avatarCrop) || other.avatarCrop == avatarCrop)&&(identical(other.bannerImageId, bannerImageId) || other.bannerImageId == bannerImageId)&&(identical(other.bannerCropX, bannerCropX) || other.bannerCropX == bannerCropX)&&const DeepCollectionEquality().equals(other._contactChannels, _contactChannels)&&const DeepCollectionEquality().equals(other._contactRefs, _contactRefs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RelationshipData&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&const DeepCollectionEquality().equals(other.knownTerms, _knownTerms)&&(identical(other.important, important) || other.important == important)&&(identical(other.importantSince, importantSince) || other.importantSince == importantSince)&&const DeepCollectionEquality().equals(other.statusHistory, _statusHistory)&&(identical(other.checkInCadenceDays, checkInCadenceDays) || other.checkInCadenceDays == checkInCadenceDays)&&(identical(other.birthday, birthday) || other.birthday == birthday)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.avatarImageId, avatarImageId) || other.avatarImageId == avatarImageId)&&(identical(other.avatarCrop, avatarCrop) || other.avatarCrop == avatarCrop)&&(identical(other.bannerImageId, bannerImageId) || other.bannerImageId == bannerImageId)&&(identical(other.bannerCropX, bannerCropX) || other.bannerCropX == bannerCropX)&&const DeepCollectionEquality().equals(other.contactChannels, _contactChannels)&&const DeepCollectionEquality().equals(other.contactRefs, _contactRefs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,status,nickname,const DeepCollectionEquality().hash(_knownTerms),important,importantSince,const DeepCollectionEquality().hash(_statusHistory),checkInCadenceDays,birthday,profileId,languageCode,avatarImageId,avatarCrop,bannerImageId,bannerCropX,const DeepCollectionEquality().hash(_contactChannels),const DeepCollectionEquality().hash(_contactRefs));
+int get hashCode {
+    return Object.hash(runtimeType,title,status,nickname,const DeepCollectionEquality().hash(_knownTerms),important,importantSince,const DeepCollectionEquality().hash(_statusHistory),checkInCadenceDays,birthday,profileId,languageCode,avatarImageId,avatarCrop,bannerImageId,bannerCropX,const DeepCollectionEquality().hash(_contactChannels),const DeepCollectionEquality().hash(_contactRefs));
+}
 
 @override
 String toString() {
-  return 'RelationshipData(title: $title, status: $status, nickname: $nickname, knownTerms: $knownTerms, important: $important, importantSince: $importantSince, statusHistory: $statusHistory, checkInCadenceDays: $checkInCadenceDays, birthday: $birthday, profileId: $profileId, languageCode: $languageCode, avatarImageId: $avatarImageId, avatarCrop: $avatarCrop, bannerImageId: $bannerImageId, bannerCropX: $bannerCropX, contactChannels: $contactChannels, contactRefs: $contactRefs)';
+    return 'RelationshipData(title: $title, status: $status, nickname: $nickname, knownTerms: $knownTerms, important: $important, importantSince: $importantSince, statusHistory: $statusHistory, checkInCadenceDays: $checkInCadenceDays, birthday: $birthday, profileId: $profileId, languageCode: $languageCode, avatarImageId: $avatarImageId, avatarCrop: $avatarCrop, bannerImageId: $bannerImageId, bannerCropX: $bannerCropX, contactChannels: $contactChannels, contactRefs: $contactRefs)';
 }
 
 

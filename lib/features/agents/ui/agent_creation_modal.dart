@@ -82,7 +82,7 @@ class AgentCreationModal {
 }
 
 class _TemplateSelectionPage extends StatefulWidget {
-  const _TemplateSelectionPage({
+  const new({
     required this.templates,
     required this.onTemplateSelected,
   });
@@ -156,7 +156,7 @@ class _TemplateSelectionPageState extends State<_TemplateSelectionPage> {
 }
 
 class _ProfileSelectionPage extends ConsumerWidget {
-  const _ProfileSelectionPage({
+  const new({
     required this.onProfileSelected,
   });
 

@@ -9,7 +9,7 @@ part 'rating_question.freezed.dart';
 /// of the dimension for LLM consumption.
 @freezed
 abstract class RatingQuestion with _$RatingQuestion {
-  const factory RatingQuestion({
+  const factory({
     /// Stable identifier for this question (e.g., "productivity").
     required String key,
 
@@ -36,7 +36,7 @@ abstract class RatingQuestion with _$RatingQuestion {
 /// A single option within a segmented rating question.
 @freezed
 abstract class RatingQuestionOption with _$RatingQuestionOption {
-  const factory RatingQuestionOption({
+  const factory({
     /// Display label for this option (localized).
     required String label,
 

@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// `EmptyScaffoldWithTitle` "not found" page while the lookup is null
 /// (missing or still loading).
 class EditDashboardPage extends StatelessWidget {
-  EditDashboardPage({
+  new({
     required this.dashboardId,
     super.key,
   });

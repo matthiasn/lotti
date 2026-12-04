@@ -9,7 +9,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GraphConnectionGroup {
-  const GraphConnectionGroup({
+  const new({
     required this.kind,
     required this.outgoing,
     required this.nodes,
@@ -25,7 +25,7 @@ class GraphConnectionGroup {
 /// List-oriented alternative to the canvas for users who navigate better by
 /// names and relationship groups than by spatial position.
 class GraphConnectionsView extends StatelessWidget {
-  const GraphConnectionsView({
+  const new({
     required this.scenario,
     required this.focusId,
     required this.filters,
@@ -107,7 +107,7 @@ class GraphConnectionsView extends StatelessWidget {
 }
 
 class _ConnectionRow extends StatelessWidget {
-  const _ConnectionRow({
+  const new({
     required this.node,
     required this.categoryLabel,
     required this.ageLabel,

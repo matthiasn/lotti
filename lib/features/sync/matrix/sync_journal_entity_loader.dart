@@ -19,7 +19,7 @@ abstract class SyncJournalEntityLoader {
 
 /// Loads journal entities from the documents directory on disk.
 class FileSyncJournalEntityLoader implements SyncJournalEntityLoader {
-  const FileSyncJournalEntityLoader({this.documentsDirectory});
+  const new({this.documentsDirectory});
 
   @override
   final Directory? documentsDirectory;

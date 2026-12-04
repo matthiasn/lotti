@@ -359,7 +359,7 @@ Future<BootstrapResult> collectForwardForBootstrapImpl({
 /// millisecond instead of comparing them. Older ids are dropped as the
 /// timestamp advances, which keeps the set to one millisecond's events.
 final class _ForwardFrontier {
-  _ForwardFrontier(Event anchor)
+  new(Event anchor)
     : timestamp = TimelineEventOrdering.timestamp(anchor),
       _emittedAtTimestamp = {anchor.eventId};
 

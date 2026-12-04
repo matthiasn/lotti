@@ -17,7 +17,7 @@ import '../../mocks/mocks.dart';
 const _generatedAudioExtensions = ['m4a', 'aac', 'mp3', 'wav', 'ogg'];
 
 class _GeneratedAudioFilenameScenario {
-  const _GeneratedAudioFilenameScenario({
+  const new({
     required this.year,
     required this.monthSeed,
     required this.daySeed,
@@ -737,41 +737,44 @@ void main() {
         AudioMetadataExtractor.playerFactory = originalFactory;
       });
 
-      test('returns the first non-zero duration emitted by the stream', () async {
-        const expected = Duration(seconds: 42);
-        mt
-            .when(() => player.open(mt.any(), play: mt.any(named: 'play')))
-            .thenAnswer((_) async {});
-        mt
-            .when(() => playerStream.duration)
-            .thenAnswer(
-              (_) => Stream<Duration>.fromIterable(const [
-                Duration.zero, // skipped by firstWhere(d > zero)
-                expected,
-                Duration(seconds: 99),
-              ]),
-            );
+      test(
+        'returns the first non-zero duration emitted by the stream',
+        () async {
+          const expected = Duration(seconds: 42);
+          mt
+              .when(() => player.open(mt.any(), play: mt.any(named: 'play')))
+              .thenAnswer((_) async {});
+          mt
+              .when(() => playerStream.duration)
+              .thenAnswer(
+                (_) => Stream<Duration>.fromIterable(const [
+                  Duration.zero, // skipped by firstWhere(d > zero)
+                  expected,
+                  Duration(seconds: 99),
+                ]),
+              );
 
-        final duration = await AudioMetadataExtractor.extractDuration(
-          'any/path.m4a',
-        );
+          final duration = await AudioMetadataExtractor.extractDuration(
+            'any/path.m4a',
+          );
 
-        expect(duration, expected);
-        // Player was opened with play disabled and disposed in the finally block.
-        final captured = mt
-            .verify(
-              () => player.open(
-                mt.captureAny(),
-                play: mt.captureAny(named: 'play'),
-              ),
-            )
-            .captured;
-        expect(captured[0], isA<Media>());
-        // Media normalizes the path; the filename must survive.
-        expect((captured[0] as Media).uri, endsWith('path.m4a'));
-        expect(captured[1], isFalse);
-        mt.verify(() => player.dispose()).called(1);
-      });
+          expect(duration, expected);
+          // Player was opened with play disabled and disposed in the finally block.
+          final captured = mt
+              .verify(
+                () => player.open(
+                  mt.captureAny(),
+                  play: mt.captureAny(named: 'play'),
+                ),
+              )
+              .captured;
+          expect(captured[0], isA<Media>());
+          // Media normalizes the path; the filename must survive.
+          expect((captured[0] as Media).uri, endsWith('path.m4a'));
+          expect(captured[1], isFalse);
+          mt.verify(() => player.dispose()).called(1);
+        },
+      );
 
       test('returns Duration.zero when the stream only emits zero', () async {
         mt

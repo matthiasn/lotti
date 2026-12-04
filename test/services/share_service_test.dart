@@ -9,7 +9,7 @@ import 'package:share_plus_platform_interface/share_plus_platform_interface.dart
 
 class _MockSharePlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements SharePlatform {}
+    implements SharePlatform;
 
 void main() {
   late _MockSharePlatform platform;

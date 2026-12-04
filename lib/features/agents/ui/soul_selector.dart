@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// Shows the currently assigned soul (or a placeholder) and opens a
 /// [SelectionModalBase] picker when tapped.
 class SoulSelector extends ConsumerWidget {
-  const SoulSelector({
+  const new({
     required this.selectedSoulId,
     required this.onSoulSelected,
     super.key,
@@ -106,7 +106,7 @@ class SoulSelector extends ConsumerWidget {
 }
 
 class _SoulPickerContent extends StatelessWidget {
-  const _SoulPickerContent({
+  const new({
     required this.souls,
     required this.selectedSoulId,
     required this.onSelected,

@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// desktop detail pane of the dashboards list; opening the definition editor
 /// slides in a side panel on desktop and pushes full-screen on mobile.
 class DashboardPage extends ConsumerStatefulWidget {
-  const DashboardPage({
+  const new({
     required this.dashboardId,
     super.key,
   });
@@ -155,7 +155,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 /// in a compact, back-navigable block. The title font is fixed at every scroll
 /// offset.
 class _DashboardHeader extends StatelessWidget {
-  const _DashboardHeader({
+  const new({
     required this.title,
     required this.isDesktop,
     required this.timeSpanDays,
@@ -259,7 +259,7 @@ class _DashboardHeader extends StatelessWidget {
 /// back/save) or tapping the scrim. The editor fills the panel's bounded box,
 /// so its own scaffold and action bar render normally.
 class _DefinitionSidePanelRoute<T> extends PageRouteBuilder<T> {
-  _DefinitionSidePanelRoute({
+  new({
     required Widget child,
     required String barrierLabel,
   }) : super(

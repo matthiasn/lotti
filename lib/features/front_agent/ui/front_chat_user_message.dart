@@ -56,7 +56,7 @@ abstract final class FrontChatUserMessageKeys {
 /// so nothing shifts — a pencil dimmed while she works, which says the same
 /// when clicked; a secondary click opens the same menu where it was made.
 class FrontChatUserMessage extends StatefulWidget {
-  const FrontChatUserMessage({
+  const new({
     required this.messageId,
     required this.text,
     required this.status,

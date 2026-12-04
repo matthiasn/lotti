@@ -32,7 +32,7 @@ enum DesignSystemListItemVisualState {
 /// focus border to the group's corner radius so neither is cropped by the
 /// group's clip.
 class DesignSystemListItem extends StatefulWidget {
-  const DesignSystemListItem({
+  const new({
     this.title,
     this.subtitle,
     this.titleContent,
@@ -354,7 +354,7 @@ class _DesignSystemListItemState extends State<DesignSystemListItem> {
 /// rows that can wrap get an [IntrinsicHeight] + stretch so the glyph slots
 /// can centre against the full text block ([_SlotAlign]).
 class _RowAlign extends StatelessWidget {
-  const _RowAlign({required this.children, required this.multiLine});
+  const new({required this.children, required this.multiLine});
 
   final List<Widget> children;
   final bool multiLine;
@@ -380,7 +380,7 @@ class _RowAlign extends StatelessWidget {
 /// row cannot wrap — centring and the title rail are the same thing on a
 /// single line.
 class _SlotAlign extends StatelessWidget {
-  const _SlotAlign({required this.child, required this.multiLine});
+  const new({required this.child, required this.multiLine});
 
   final Widget child;
   final bool multiLine;
@@ -393,7 +393,7 @@ class _SlotAlign extends StatelessWidget {
 }
 
 class _TitleContent extends StatelessWidget {
-  const _TitleContent({
+  const new({
     required this.spec,
     required this.titleMaxLines,
     required this.subtitleMaxLines,
@@ -469,7 +469,7 @@ class _TitleContent extends StatelessWidget {
 }
 
 class _ListItemSpec {
-  const _ListItemSpec({
+  const new({
     required this.horizontalPadding,
     required this.verticalPadding,
     required this.itemGap,
@@ -478,7 +478,7 @@ class _ListItemSpec {
     required this.subtitleStyle,
   });
 
-  factory _ListItemSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemListItemSize size,
   ) {

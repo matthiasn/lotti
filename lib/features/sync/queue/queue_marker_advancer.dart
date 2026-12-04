@@ -10,7 +10,7 @@ import 'package:lotti/features/sync/queue/inbound_queue_models.dart';
 /// (drift transactions are zone-based, so this class participates in
 /// the caller's ambient transaction through the shared [SyncDatabase]).
 class QueueMarkerAdvancer {
-  QueueMarkerAdvancer(this._db);
+  new(this._db);
 
   final SyncDatabase _db;
   final Map<String, int> _resumeFloorRevisions = <String, int>{};

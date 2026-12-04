@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Shared by the voice-recording control widgets.
 class EvolutionCancelStopButtons extends StatelessWidget {
-  const EvolutionCancelStopButtons({
+  const new({
     required this.onCancel,
     required this.onStop,
     required this.cancelTooltip,

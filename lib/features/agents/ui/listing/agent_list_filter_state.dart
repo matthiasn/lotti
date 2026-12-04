@@ -7,7 +7,7 @@ import 'package:lotti/features/agents/ui/listing/agent_list_data.dart';
 /// stays free of typed enums (each tab has its own enums).
 @immutable
 class AgentListFilterState {
-  const AgentListFilterState({
+  const new({
     required this.groupAxisId,
     required this.sortAxisId,
     this.selectionsByAxis = const {},
@@ -73,7 +73,7 @@ class AgentListFilterState {
 /// Output of the filter → sort → group pipeline.
 @immutable
 class AgentListPipelineResult {
-  const AgentListPipelineResult({
+  const new({
     required this.totalBeforeFilter,
     required this.totalAfterFilter,
     required this.groups,
@@ -87,12 +87,11 @@ class AgentListPipelineResult {
 /// Page-supplied predicate. Returns true if [row] passes [axisId]'s
 /// selection set [selectedOptionIds] (the page knows how to map an
 /// option id back to its enum).
-typedef AgentListAxisMatcher =
-    bool Function(
-      String axisId,
-      Set<String> selectedOptionIds,
-      AgentListRowData row,
-    );
+typedef AgentListAxisMatcher = bool Function(
+  String axisId,
+  Set<String> selectedOptionIds,
+  AgentListRowData row,
+);
 
 /// Pure transform: filter → sort → group. Side-effect-free so the page
 /// can call it directly from `build` and tests can drive it without

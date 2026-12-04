@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'config.dart';
@@ -9,6 +9,7 @@ part of 'config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -31,12 +32,16 @@ $MatrixConfigCopyWith<MatrixConfig> get copyWith => _$MatrixConfigCopyWithImpl<M
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MatrixConfig&&(identical(other.homeServer, homeServer) || other.homeServer == homeServer)&&(identical(other.user, user) || other.user == user)&&(identical(other.password, password) || other.password == password)&&(identical(other.attestation, attestation) || other.attestation == attestation));
+  final _this = this as MatrixConfig;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MatrixConfig&&(identical(other.homeServer, _this.homeServer) || other.homeServer == _this.homeServer)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.attestation, _this.attestation) || other.attestation == _this.attestation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,homeServer,user,password,attestation);
+int get hashCode {
+  final _this = this as MatrixConfig;
+  return Object.hash(runtimeType,_this.homeServer,_this.user,_this.password,_this.attestation);
+}
 
 
 
@@ -65,7 +70,7 @@ class _$MatrixConfigCopyWithImpl<$Res>
 /// Create a copy of MatrixConfig
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? homeServer = null,Object? user = null,Object? password = null,Object? attestation = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MatrixConfig(
 homeServer: null == homeServer ? _self.homeServer : homeServer // ignore: cast_nullable_to_non_nullable
 as String,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
@@ -247,12 +252,14 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MatrixConfig&&(identical(other.homeServer, homeServer) || other.homeServer == homeServer)&&(identical(other.user, user) || other.user == user)&&(identical(other.password, password) || other.password == password)&&(identical(other.attestation, attestation) || other.attestation == attestation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MatrixConfig&&(identical(other.homeServer, homeServer) || other.homeServer == homeServer)&&(identical(other.user, user) || other.user == user)&&(identical(other.password, password) || other.password == password)&&(identical(other.attestation, attestation) || other.attestation == attestation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,homeServer,user,password,attestation);
+int get hashCode {
+    return Object.hash(runtimeType,homeServer,user,password,attestation);
+}
 
 
 
@@ -322,16 +329,21 @@ $BundleAttestationCopyWith<BundleAttestation> get copyWith => _$BundleAttestatio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BundleAttestation&&(identical(other.kid, kid) || other.kid == kid)&&(identical(other.iat, iat) || other.iat == iat)&&(identical(other.exp, exp) || other.exp == exp)&&(identical(other.sig, sig) || other.sig == sig));
+  final _this = this as BundleAttestation;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BundleAttestation&&(identical(other.kid, _this.kid) || other.kid == _this.kid)&&(identical(other.iat, _this.iat) || other.iat == _this.iat)&&(identical(other.exp, _this.exp) || other.exp == _this.exp)&&(identical(other.sig, _this.sig) || other.sig == _this.sig));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,kid,iat,exp,sig);
+int get hashCode {
+  final _this = this as BundleAttestation;
+  return Object.hash(runtimeType,_this.kid,_this.iat,_this.exp,_this.sig);
+}
 
 @override
 String toString() {
-  return 'BundleAttestation(kid: $kid, iat: $iat, exp: $exp, sig: $sig)';
+  final _this = this as BundleAttestation;
+  return 'BundleAttestation(kid: ${_this.kid}, iat: ${_this.iat}, exp: ${_this.exp}, sig: ${_this.sig})';
 }
 
 
@@ -360,7 +372,7 @@ class _$BundleAttestationCopyWithImpl<$Res>
 /// Create a copy of BundleAttestation
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? kid = null,Object? iat = null,Object? exp = null,Object? sig = null,}) {
-  return _then(_self.copyWith(
+  return _then(BundleAttestation(
 kid: null == kid ? _self.kid : kid // ignore: cast_nullable_to_non_nullable
 as String,iat: null == iat ? _self.iat : iat // ignore: cast_nullable_to_non_nullable
 as int,exp: null == exp ? _self.exp : exp // ignore: cast_nullable_to_non_nullable
@@ -527,16 +539,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BundleAttestation&&(identical(other.kid, kid) || other.kid == kid)&&(identical(other.iat, iat) || other.iat == iat)&&(identical(other.exp, exp) || other.exp == exp)&&(identical(other.sig, sig) || other.sig == sig));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BundleAttestation&&(identical(other.kid, kid) || other.kid == kid)&&(identical(other.iat, iat) || other.iat == iat)&&(identical(other.exp, exp) || other.exp == exp)&&(identical(other.sig, sig) || other.sig == sig));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,kid,iat,exp,sig);
+int get hashCode {
+    return Object.hash(runtimeType,kid,iat,exp,sig);
+}
 
 @override
 String toString() {
-  return 'BundleAttestation(kid: $kid, iat: $iat, exp: $exp, sig: $sig)';
+    return 'BundleAttestation(kid: $kid, iat: $iat, exp: $exp, sig: $sig)';
 }
 
 
@@ -594,12 +608,16 @@ $SyncProvisioningBundleCopyWith<SyncProvisioningBundle> get copyWith => _$SyncPr
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncProvisioningBundle&&(identical(other.v, v) || other.v == v)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.homeServer, homeServer) || other.homeServer == homeServer)&&(identical(other.user, user) || other.user == user)&&(identical(other.password, password) || other.password == password)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.att, att) || other.att == att));
+  final _this = this as SyncProvisioningBundle;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncProvisioningBundle&&(identical(other.v, _this.v) || other.v == _this.v)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.homeServer, _this.homeServer) || other.homeServer == _this.homeServer)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.roomId, _this.roomId) || other.roomId == _this.roomId)&&(identical(other.att, _this.att) || other.att == _this.att));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,v,kind,homeServer,user,password,roomId,att);
+int get hashCode {
+  final _this = this as SyncProvisioningBundle;
+  return Object.hash(runtimeType,_this.v,_this.kind,_this.homeServer,_this.user,_this.password,_this.roomId,_this.att);
+}
 
 
 
@@ -628,7 +646,7 @@ class _$SyncProvisioningBundleCopyWithImpl<$Res>
 /// Create a copy of SyncProvisioningBundle
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? v = null,Object? kind = null,Object? homeServer = null,Object? user = null,Object? password = null,Object? roomId = null,Object? att = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(SyncProvisioningBundle(
 v: null == v ? _self.v : v // ignore: cast_nullable_to_non_nullable
 as int,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as SyncBundleKind,homeServer: null == homeServer ? _self.homeServer : homeServer // ignore: cast_nullable_to_non_nullable
@@ -813,12 +831,14 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncProvisioningBundle&&(identical(other.v, v) || other.v == v)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.homeServer, homeServer) || other.homeServer == homeServer)&&(identical(other.user, user) || other.user == user)&&(identical(other.password, password) || other.password == password)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.att, att) || other.att == att));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncProvisioningBundle&&(identical(other.v, v) || other.v == v)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.homeServer, homeServer) || other.homeServer == homeServer)&&(identical(other.user, user) || other.user == user)&&(identical(other.password, password) || other.password == password)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.att, att) || other.att == att));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,v,kind,homeServer,user,password,roomId,att);
+int get hashCode {
+    return Object.hash(runtimeType,v,kind,homeServer,user,password,roomId,att);
+}
 
 
 

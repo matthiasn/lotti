@@ -11,12 +11,11 @@ typedef ToneTrackCue = ({Duration start, int? approval, SassBeat? beat});
 /// words turn from praise to what needs work, and the beats — a question, a
 /// "but", a "finally" — she pulls a face on as the voice reaches them.
 class ToneTrack {
-  ToneTrack(List<ToneTrackCue> cues, {this.end})
-    : cues = List.unmodifiable(cues);
+  new(List<ToneTrackCue> cues, {this.end}) : cues = List.unmodifiable(cues);
 
   /// The tones of [text] ([readTones]) at the times [mouth] speaks them.
   /// A mouth with no words to place (a voice alone) gives no cues.
-  factory ToneTrack.read(String text, MouthTrack mouth) => ToneTrack(
+  factory read(String text, MouthTrack mouth) => ToneTrack(
     [
       for (final cue in readTones(text))
         if (mouth.timeOf(cue.offset) case final start?)

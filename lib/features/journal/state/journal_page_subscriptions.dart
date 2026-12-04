@@ -19,7 +19,7 @@ typedef JournalConfigFlags = ({
 /// Manages the reactive stream subscriptions for the journal page controller,
 /// keeping the subscription wiring out of the controller class.
 class JournalPageSubscriptions {
-  JournalPageSubscriptions({
+  new({
     required this._db,
     required this._updateNotifications,
   });
@@ -39,7 +39,6 @@ class JournalPageSubscriptions {
   /// [onUpdateNotification] is called with affected IDs when entities change.
   void setup({
     required bool showTasks,
-    // ignore: avoid_positional_boolean_parameters
     required void Function(bool showPrivate) onPrivateFlagChanged,
     required void Function(JournalConfigFlags flags)
     onJournalConfigFlagsChanged,
@@ -147,7 +146,7 @@ class JournalPageSubscriptions {
 
 /// Result of applying config-flag changes.
 class ConfigFlagResult {
-  const ConfigFlagResult({
+  const new({
     required this.enableEvents,
     required this.enableHabits,
     required this.enableDashboards,

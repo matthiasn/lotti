@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemSpinnerWidgetbookComponent() {
 }
 
 class _SpinnerOverviewPage extends StatelessWidget {
-  const _SpinnerOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class _SpinnerOverviewPage extends StatelessWidget {
 }
 
 class _SpinnerSection extends StatelessWidget {
-  const _SpinnerSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -66,7 +66,7 @@ class _SpinnerSection extends StatelessWidget {
 }
 
 class _SpinnerVariants extends StatelessWidget {
-  const _SpinnerVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +99,7 @@ class _SpinnerVariants extends StatelessWidget {
 }
 
 class _SkeletonVariants extends StatelessWidget {
-  const _SkeletonVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {

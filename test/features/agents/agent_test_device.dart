@@ -47,7 +47,7 @@ import '../../mocks/mocks.dart';
 ///
 /// Callers close the database with [close] (in `addTearDown`).
 class AgentTestDevice {
-  AgentTestDevice(
+  new(
     this.host, {
     int firstCounter = firstVectorClockCounter,
     bool background = true,
@@ -256,7 +256,7 @@ class AgentTestDevice {
 
 /// The real repository, able to park one stored-version read.
 class _HoldableAgentRepository extends AgentRepository {
-  _HoldableAgentRepository(super.db);
+  new(super.db);
 
   String? _heldId;
   var _release = Completer<void>();

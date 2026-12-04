@@ -332,7 +332,7 @@ void main() {
 // ---------------------------------------------------------------------------
 
 class _GeneratedDayDate {
-  const _GeneratedDayDate({
+  const new({
     required this.yearSlot,
     required this.monthSlot,
     required this.daySlot,
@@ -367,7 +367,7 @@ class _GeneratedDayDate {
 }
 
 class _GeneratedDayPlanBlocks {
-  const _GeneratedDayPlanBlocks(this.slots);
+  const new(this.slots);
 
   final List<int> slots;
 

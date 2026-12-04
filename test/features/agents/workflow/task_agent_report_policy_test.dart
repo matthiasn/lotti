@@ -189,16 +189,15 @@ void main() {
     );
     AgentReportEntity report([Map<String, Object?>? facts]) =>
         AgentDomainEntity.agentReport(
-              id: 'report',
-              agentId: 'agent',
-              scope: 'current',
-              createdAt: reportAt,
-              vectorClock: null,
-              provenance: {
-                TaskAgentReportPolicy.taskFactsProvenanceKey: ?facts,
-              },
-            )
-            as AgentReportEntity;
+          id: 'report',
+          agentId: 'agent',
+          scope: 'current',
+          createdAt: reportAt,
+          vectorClock: null,
+          provenance: {
+            TaskAgentReportPolicy.taskFactsProvenanceKey: ?facts,
+          },
+        ) as AgentReportEntity;
     List<ReportFactDrift> drifts(
       TaskData data,
       AgentReportEntity? prior, {

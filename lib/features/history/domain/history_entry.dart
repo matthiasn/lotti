@@ -26,7 +26,7 @@ enum HistoryEntityKind {
 /// the history records.
 @immutable
 class HistoryTarget {
-  const HistoryTarget({
+  const new({
     required this.kind,
     required this.entityId,
     required this.route,
@@ -97,7 +97,7 @@ HistoryTarget? historyTargetForRoute(String route) {
 /// One stored visit.
 @immutable
 class HistoryEntry {
-  const HistoryEntry({
+  const new({
     required this.id,
     required this.target,
     required this.visitedAt,
@@ -138,7 +138,7 @@ class HistoryEntry {
 /// A stored visit with the entity's title as it reads now.
 @immutable
 class ResolvedHistoryEntry {
-  const ResolvedHistoryEntry({required this.entry, required this.title});
+  const new({required this.entry, required this.title});
 
   final HistoryEntry entry;
 

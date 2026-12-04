@@ -50,7 +50,7 @@ class WakeOutputWriter {
   ///
   /// [uuid] is injectable so tests can pin generated ids; production passes the
   /// default `const Uuid()`.
-  WakeOutputWriter({
+  new({
     required AgentSyncService syncService,
     required AgentRepository agentRepository,
     Uuid uuid = const Uuid(),

@@ -117,7 +117,7 @@ Future<ResolvedAgentSetup?> taskAgentResolvedSetup(
 }
 
 class TaskAgentSetupOptions {
-  const TaskAgentSetupOptions({
+  const new({
     required this.profiles,
     required this.models,
     required this.providers,

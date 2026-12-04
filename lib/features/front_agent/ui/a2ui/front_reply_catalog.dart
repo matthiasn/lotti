@@ -31,7 +31,7 @@ const frontQuickReplyAction = 'quick_reply';
 /// closed task, and says which cards are already shown elsewhere under the
 /// reply. The catalog stays static; what a tap does comes from here.
 class FrontReplyScope extends InheritedWidget {
-  const FrontReplyScope({
+  const new({
     required this.surface,
     required this.prose,
     required this.onOpen,

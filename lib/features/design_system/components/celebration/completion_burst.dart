@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// so particles can leave the row's rounded rect. [origin] is the burst centre
 /// in fractional coordinates (default: over the trailing complete button).
 class CompletionBurst extends StatelessWidget {
-  const CompletionBurst({
+  const new({
     required this.progress,
     this.params,
     this.secondParams,

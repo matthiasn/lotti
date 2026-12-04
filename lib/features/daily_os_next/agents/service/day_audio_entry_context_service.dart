@@ -6,7 +6,7 @@ import 'package:lotti/database/database.dart';
 
 @immutable
 class DayAudioEntryContext {
-  const DayAudioEntryContext({
+  const new({
     required this.audioId,
     required this.activityEntryId,
     required this.capturedAt,
@@ -38,7 +38,7 @@ class DayAudioEntryContext {
 /// available to later wakes as soon as its durable transcription receipt is
 /// attached, even if the user has not opened Reconcile yet.
 class DayAudioEntryContextService {
-  const DayAudioEntryContextService({required this.journalDb, this.assetRoot});
+  const new({required this.journalDb, this.assetRoot});
 
   final JournalDb journalDb;
   final Directory? assetRoot;

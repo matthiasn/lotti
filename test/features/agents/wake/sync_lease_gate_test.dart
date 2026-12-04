@@ -6,7 +6,7 @@ import 'package:lotti/features/agents/wake/sync_lease_gate.dart';
 
 /// A gate over controllable sync, connection and inbox signals.
 class _GateBench {
-  _GateBench({
+  new({
     this.syncEnabled = true,
     this.connected = true,
     Future<bool> Function()? currentlyOnline,

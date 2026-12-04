@@ -259,7 +259,7 @@ String goalRegisterDigest(GoalProgressEntity row) => _evidenceDigest(
 /// (ADR 0054): everything downstream — escalation, and in PR 3 the FACTS
 /// block and the tool gate — reads these, never raw signals.
 class GoalWakeFacts {
-  const GoalWakeFacts({
+  const new({
     required this.trackStatus,
     required this.evaluation,
     this.previousStatus,
@@ -380,7 +380,7 @@ class GoalWakeFacts {
 /// Phase A's register/escalation writes AND by Phase B's FACTS renderer —
 /// one derivation, two tiers, zero drift.
 class GoalWakeDerivation {
-  const GoalWakeDerivation({
+  const new({
     required this.version,
     required this.facts,
     required this.periodKey,

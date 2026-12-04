@@ -21,7 +21,7 @@ enum QueueState { synced, waiting, sending, failed, offline }
 
 @immutable
 class QueueSummary {
-  const QueueSummary({
+  const new({
     required this.state,
     required this.activeCount,
     required this.failedCount,

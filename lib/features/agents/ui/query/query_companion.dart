@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// Closing unmounts chat so a hidden composer cannot consume another chat's
 /// recording result. Drafts and running requests remain controller-owned.
 class QueryCompanion extends ConsumerStatefulWidget {
-  const QueryCompanion({
+  const new({
     required this.scope,
     required this.child,
     required this.entryViewBuilder,

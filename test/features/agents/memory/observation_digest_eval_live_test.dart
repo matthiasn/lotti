@@ -422,18 +422,17 @@ void main() {
         (_) async => [
           for (final digest in stored.values)
             AgentDomainEntity.agentMessage(
-                  id: goalObservationDigestId(_agentId, digest.month),
-                  agentId: _agentId,
-                  threadId: goalObservationDigestId(_agentId, digest.month),
-                  kind: AgentMessageKind.action,
-                  createdAt: digest.writtenAt,
-                  vectorClock: null,
-                  metadata: const AgentMessageMetadata(
-                    toolName: goalObservationDigestToolName,
-                  ),
-                  contentEntryId: payloadId(digest.month),
-                )
-                as AgentMessageEntity,
+              id: goalObservationDigestId(_agentId, digest.month),
+              agentId: _agentId,
+              threadId: goalObservationDigestId(_agentId, digest.month),
+              kind: AgentMessageKind.action,
+              createdAt: digest.writtenAt,
+              vectorClock: null,
+              metadata: const AgentMessageMetadata(
+                toolName: goalObservationDigestToolName,
+              ),
+              contentEntryId: payloadId(digest.month),
+            ) as AgentMessageEntity,
         ],
       );
       when(() => repository.getEntity(any())).thenAnswer((invocation) async {

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// resolved) image and crop offset.
 @immutable
 class EventCoverChoice {
-  const EventCoverChoice({
+  const new({
     required this.id,
     required this.image,
     this.cropX = 0.5,
@@ -24,7 +24,7 @@ class EventCoverChoice {
 /// with the current cover ringed and a trailing "add photo" tile. Pure and
 /// presentational: the page resolves [choices] and handles the selection.
 class EventCoverPicker extends StatelessWidget {
-  const EventCoverPicker({
+  const new({
     required this.choices,
     this.currentCoverId,
     this.onSelect,
@@ -91,7 +91,7 @@ class EventCoverPicker extends StatelessWidget {
 }
 
 class _CoverTile extends StatelessWidget {
-  const _CoverTile({
+  const new({
     required this.choice,
     required this.selected,
     required this.size,
@@ -132,7 +132,7 @@ class _CoverTile extends StatelessWidget {
 }
 
 class _AddPhotoTile extends StatelessWidget {
-  const _AddPhotoTile({required this.size, required this.onTap});
+  const new({required this.size, required this.onTap});
 
   final double size;
   final VoidCallback onTap;

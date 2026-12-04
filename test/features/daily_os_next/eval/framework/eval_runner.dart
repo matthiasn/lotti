@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
@@ -43,7 +44,7 @@ import 'eval_variant.dart';
 /// vary the endpoint per scenario if it needs to.
 @immutable
 class EvalRunRequest {
-  const EvalRunRequest({
+  const new({
     required this.scenario,
     required this.variant,
     required this.modelId,
@@ -68,7 +69,7 @@ class EvalRunRequest {
 /// against it.
 @immutable
 class EvalLlmLayer {
-  const EvalLlmLayer({
+  const new({
     required this.conversationRepository,
     required this.cloudInferenceRepository,
     required this.profile,
@@ -90,7 +91,7 @@ class EvalLlmLayer {
 /// One model under test and how to reach it.
 @immutable
 class EvalModelTarget {
-  const EvalModelTarget({required this.id, required this.open});
+  const new({required this.id, required this.open});
 
   /// Reported model id — the leaderboard key.
   final String id;
@@ -102,7 +103,7 @@ class EvalModelTarget {
 /// Everything one cell produced.
 @immutable
 class EvalRunResult {
-  const EvalRunResult({
+  const new({
     required this.request,
     required this.outcome,
     required this.constraints,
@@ -546,17 +547,15 @@ Future<CaptureId> _seedCapture(
     planDate,
   );
   final now = clock.now();
-  final capture =
-      AgentDomainEntity.capture(
-            id: 'capture_${scenario.id}',
-            agentId: identity.agentId,
-            transcript: scenario.captureTranscript!,
-            capturedAt: now,
-            createdAt: now,
-            vectorClock: null,
-            dayId: dayAgentIdForDate(planDate),
-          )
-          as CaptureEntity;
+  final capture = AgentDomainEntity.capture(
+    id: 'capture_${scenario.id}',
+    agentId: identity.agentId,
+    transcript: scenario.captureTranscript!,
+    capturedAt: now,
+    createdAt: now,
+    vectorClock: null,
+    dayId: dayAgentIdForDate(planDate),
+  ) as CaptureEntity;
   await harness.syncService.upsertEntity(capture);
   return CaptureId(capture.id);
 }
@@ -716,7 +715,7 @@ String preserveDayPlanningWakeRole(String? currentRole, String message) {
 /// One conversation the model was driven through, as it was sent.
 @immutable
 class EvalWakeTranscript {
-  const EvalWakeTranscript({
+  const new({
     required this.conversationId,
     required this.systemPrompt,
     required this.userMessages,
@@ -752,7 +751,7 @@ class _MutableWake {
 /// the user message and nothing else. Wrapping also makes the forced-retry
 /// path visible, since it shows up as a second `sendMessage`.
 class EvalPromptRecorder extends ConversationRepository {
-  EvalPromptRecorder(this._inner);
+  new(this._inner);
 
   final ConversationRepository _inner;
   final Map<String, _MutableWake> _byConversation = {};

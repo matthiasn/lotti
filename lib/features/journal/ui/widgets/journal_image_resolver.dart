@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// ThumbHash stand-in the entry carries, or nothing. This is that answer.
 @immutable
 class ResolvedJournalImage {
-  const ResolvedJournalImage({
+  const new({
     required this.image,
     required this.path,
     required this.fileExists,
@@ -61,13 +61,17 @@ class ResolvedJournalImage {
 /// Builds a host's picture from what [JournalImageResolver] resolved, or from
 /// `null` while the id does not resolve to a `JournalImage` at all — the
 /// entry has not synced yet, was deleted, or is some other entry kind.
-typedef ResolvedJournalImageBuilder =
-    Widget Function(BuildContext context, ResolvedJournalImage? resolved);
+typedef ResolvedJournalImageBuilder = Widget Function(
+  BuildContext context,
+  ResolvedJournalImage? resolved,
+);
 
 /// Builds a host's picture from what [JournalImageFileResolver] resolved.
 /// Never null: the host handed the entry in, so there is always one.
-typedef ResolvedJournalImageFileBuilder =
-    Widget Function(BuildContext context, ResolvedJournalImage resolved);
+typedef ResolvedJournalImageFileBuilder = Widget Function(
+  BuildContext context,
+  ResolvedJournalImage resolved,
+);
 
 /// Resolves a `JournalImage` id to what can be drawn right now, and rebuilds
 /// when that changes: when the entry arrives, and when its file lands on
@@ -80,7 +84,7 @@ typedef ResolvedJournalImageFileBuilder =
 /// each host is *only* its rendering: a square thumbnail, a circular avatar,
 /// a full-bleed background.
 class JournalImageResolver extends ConsumerWidget {
-  const JournalImageResolver({
+  const new({
     required this.imageId,
     required this.builder,
     super.key,
@@ -108,7 +112,7 @@ class JournalImageResolver extends ConsumerWidget {
 /// one, a bounded poll) is [FileWatcherMixin]'s; this widget only owns
 /// *when* to watch and hands the host a [ResolvedJournalImage] to draw.
 class JournalImageFileResolver extends StatefulWidget {
-  const JournalImageFileResolver({
+  const new({
     required this.image,
     required this.builder,
     super.key,

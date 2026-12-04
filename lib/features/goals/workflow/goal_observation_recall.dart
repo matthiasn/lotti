@@ -37,11 +37,10 @@ typedef GoalObservationMemory = ({
 
 /// Writes and picks the month digests of a wake, given its observation
 /// window (newest first) and the ids it already shows verbatim.
-typedef GoalObservationDigester =
-    Future<ObservationDigestSelection> Function(
-      List<RecalledObservation> recalled,
-      Set<String> shownVerbatim,
-    );
+typedef GoalObservationDigester = Future<ObservationDigestSelection> Function(
+  List<RecalledObservation> recalled,
+  Set<String> shownVerbatim,
+);
 
 /// Tokens the older critical observations may take beside the recent ones.
 const goalCriticalObservationTokenBudget = 400;

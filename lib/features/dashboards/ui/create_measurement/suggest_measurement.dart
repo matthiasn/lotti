@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// is self-describing. Renders nothing until the suggestion controller has
 /// values (a brand-new measurable simply shows no chips).
 class MeasurementSuggestions extends ConsumerWidget {
-  const MeasurementSuggestions({
+  const new({
     required this.measurableDataType,
     required this.onSelect,
     this.enabled = true,

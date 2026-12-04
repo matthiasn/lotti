@@ -34,7 +34,7 @@ part 'goal_data.g.dart';
 /// is never re-read as a judgement of the current ones.
 @freezed
 abstract class GoalData with _$GoalData {
-  const factory GoalData({
+  const factory({
     /// The goal's short name, as the user wrote it ("Blood pressure").
     required String title,
 
@@ -72,6 +72,5 @@ abstract class GoalData with _$GoalData {
     String? snapshotOf,
   }) = _GoalData;
 
-  factory GoalData.fromJson(Map<String, dynamic> json) =>
-      _$GoalDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$GoalDataFromJson(json);
 }

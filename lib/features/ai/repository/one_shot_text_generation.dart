@@ -12,7 +12,7 @@ import 'package:openai_dart/openai_dart.dart';
 
 /// Why a one-shot generation ran, for the AI consumption ledger.
 class OneShotGenerationAttribution {
-  const OneShotGenerationAttribution({
+  const new({
     required this.workType,
     this.triggerType = AiTriggerType.manual,
     this.automationId,

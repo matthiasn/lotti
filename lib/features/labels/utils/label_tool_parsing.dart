@@ -5,7 +5,7 @@ import 'dart:convert';
 /// Carries the chosen IDs plus telemetry the assignment processor forwards into
 /// structured logs.
 class LabelCallParseResult {
-  const LabelCallParseResult({
+  const new({
     required this.selectedIds,
     required this.droppedLow,
     required this.legacyUsed,

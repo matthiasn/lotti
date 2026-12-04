@@ -11,7 +11,7 @@ import 'package:path/path.dart' as p;
 
 /// A model of two files, the second in a subdirectory.
 class _Model implements PinnedModel {
-  _Model(this.files);
+  new(this.files);
 
   @override
   String get id => 'model';
@@ -53,7 +53,7 @@ class _ManualTimers {
 }
 
 class _ManualTimer implements Timer {
-  _ManualTimer(this.duration, this._callback);
+  new(this.duration, this._callback);
 
   final Duration duration;
   final void Function() _callback;
@@ -77,7 +77,7 @@ class _ManualTimer implements Timer {
 /// A client whose answer the test controls, recording the requests' abort
 /// triggers.
 class _StallingClient extends http.BaseClient {
-  _StallingClient(this.respond);
+  new(this.respond);
 
   final Future<http.StreamedResponse> Function(http.BaseRequest) respond;
   final aborted = <Future<void>>[];

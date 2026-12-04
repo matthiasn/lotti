@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// commands; arrow keys and Enter move through both as one list, and
 /// choosing one calls [onJumpSelected].
 class CommandCatalogView extends StatefulWidget {
-  const CommandCatalogView({
+  const new({
     required this.paletteMode,
     this.snapshot,
     this.onCommandSelected,
@@ -503,7 +503,7 @@ class _CommandCatalogViewState extends State<CommandCatalogView> {
 }
 
 class _ShortcutBadge extends StatelessWidget {
-  const _ShortcutBadge({required this.label});
+  const new({required this.label});
 
   final String label;
 

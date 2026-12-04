@@ -38,7 +38,7 @@ enum _GeneratedHandlerConfidenceShape {
 }
 
 class _GeneratedHandlerLabelItem {
-  const _GeneratedHandlerLabelItem({
+  const new({
     required this.idShape,
     required this.confidenceShape,
     required this.value,
@@ -90,7 +90,7 @@ class _GeneratedHandlerLabelItem {
 }
 
 class _GeneratedTaskLabelHandlerScenario {
-  const _GeneratedTaskLabelHandlerScenario({
+  const new({
     required this.payloadShape,
     required this.items,
     required this.existingCount,

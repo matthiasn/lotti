@@ -42,20 +42,19 @@ void main() {
 
   AgentIdentityEntity goalIdentity(AgentLifecycle lifecycle) =>
       AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.goalAgent,
-            displayName: 'Steps',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026, 8),
-            updatedAt: DateTime(2026, 8),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+        id: agentId,
+        agentId: agentId,
+        kind: AgentKinds.goalAgent,
+        displayName: 'Steps',
+        lifecycle: lifecycle,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: '$agentId:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026, 8),
+        updatedAt: DateTime(2026, 8),
+        vectorClock: null,
+      ) as AgentIdentityEntity;
 
   setUp(() {
     repository = MockAgentRepository();
@@ -179,28 +178,26 @@ void main() {
     'an agent proposal mint leaves other pending proposals untouched',
     () async {
       stubSpec();
-      final pending =
-          AgentDomainEntity.changeSet(
-                id: 'pending-revision',
-                agentId: agentId,
-                taskId: agentId,
-                threadId: 'thread-1',
-                runKey: 'run-1',
-                status: ChangeSetStatus.pending,
-                items: const [
-                  ChangeItem(
-                    toolName: GoalAgentToolNames.proposeGoalRevision,
-                    args: {
-                      'baseVersionId': '$agentId:spec-v1',
-                      'changes': {'targetValue': 7000},
-                    },
-                    humanSummary: 'Lower the target again',
-                  ),
-                ],
-                createdAt: DateTime(2026, 8),
-                vectorClock: null,
-              )
-              as ChangeSetEntity;
+      final pending = AgentDomainEntity.changeSet(
+        id: 'pending-revision',
+        agentId: agentId,
+        taskId: agentId,
+        threadId: 'thread-1',
+        runKey: 'run-1',
+        status: ChangeSetStatus.pending,
+        items: const [
+          ChangeItem(
+            toolName: GoalAgentToolNames.proposeGoalRevision,
+            args: {
+              'baseVersionId': '$agentId:spec-v1',
+              'changes': {'targetValue': 7000},
+            },
+            humanSummary: 'Lower the target again',
+          ),
+        ],
+        createdAt: DateTime(2026, 8),
+        vectorClock: null,
+      ) as ChangeSetEntity;
       when(
         () => repository.getEntitiesByAgentIdAndSubtypes(
           agentId,
@@ -367,40 +364,38 @@ void main() {
 
   test('an owner edit retracts pending goal revision proposals', () async {
     stubSpec();
-    final pending =
-        AgentDomainEntity.changeSet(
-              id: 'goal-revision-set',
-              agentId: agentId,
-              taskId: agentId,
-              threadId: 'thread-1',
-              runKey: 'run-1',
-              status: ChangeSetStatus.pending,
-              items: const [
-                ChangeItem(
-                  toolName: 'propose_goal_revision',
-                  args: {
-                    'changes': {'targetValue': 3},
-                  },
-                  humanSummary: 'Lower the target',
-                ),
-                ChangeItem(
-                  toolName: 'reply_to_user',
-                  args: {'message': 'Keep this pending'},
-                  humanSummary: 'Unrelated proposal',
-                ),
-                ChangeItem(
-                  toolName: 'propose_goal_revision',
-                  args: {
-                    'changes': {'targetValue': 4},
-                  },
-                  humanSummary: 'Already retracted proposal',
-                  status: ChangeItemStatus.retracted,
-                ),
-              ],
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as ChangeSetEntity;
+    final pending = AgentDomainEntity.changeSet(
+      id: 'goal-revision-set',
+      agentId: agentId,
+      taskId: agentId,
+      threadId: 'thread-1',
+      runKey: 'run-1',
+      status: ChangeSetStatus.pending,
+      items: const [
+        ChangeItem(
+          toolName: 'propose_goal_revision',
+          args: {
+            'changes': {'targetValue': 3},
+          },
+          humanSummary: 'Lower the target',
+        ),
+        ChangeItem(
+          toolName: 'reply_to_user',
+          args: {'message': 'Keep this pending'},
+          humanSummary: 'Unrelated proposal',
+        ),
+        ChangeItem(
+          toolName: 'propose_goal_revision',
+          args: {
+            'changes': {'targetValue': 4},
+          },
+          humanSummary: 'Already retracted proposal',
+          status: ChangeItemStatus.retracted,
+        ),
+      ],
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as ChangeSetEntity;
     final unrelated = pending.copyWith(
       id: 'unrelated-set',
       items: const [
@@ -453,27 +448,25 @@ void main() {
     stubSpec();
     final pending = List<ChangeSetEntity>.generate(
       25,
-      (index) =>
-          AgentDomainEntity.changeSet(
-                id: 'revision-$index',
-                agentId: agentId,
-                taskId: agentId,
-                threadId: 'thread-$index',
-                runKey: 'run-$index',
-                status: ChangeSetStatus.pending,
-                items: const [
-                  ChangeItem(
-                    toolName: GoalAgentToolNames.proposeGoalRevision,
-                    args: {
-                      'changes': {'targetValue': 3},
-                    },
-                    humanSummary: 'Lower the target',
-                  ),
-                ],
-                createdAt: DateTime(2026, 8),
-                vectorClock: null,
-              )
-              as ChangeSetEntity,
+      (index) => AgentDomainEntity.changeSet(
+        id: 'revision-$index',
+        agentId: agentId,
+        taskId: agentId,
+        threadId: 'thread-$index',
+        runKey: 'run-$index',
+        status: ChangeSetStatus.pending,
+        items: const [
+          ChangeItem(
+            toolName: GoalAgentToolNames.proposeGoalRevision,
+            args: {
+              'changes': {'targetValue': 3},
+            },
+            humanSummary: 'Lower the target',
+          ),
+        ],
+        createdAt: DateTime(2026, 8),
+        vectorClock: null,
+      ) as ChangeSetEntity,
     );
     when(
       () => repository.getEntitiesByAgentIdAndSubtypes(
@@ -670,20 +663,19 @@ void main() {
     stubSpec();
     GoalNudgeEntity nudgeRow(String id, NudgeStatus status) =>
         AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: agentId,
-              status: status,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8, 9),
-              updatedAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+          id: id,
+          agentId: agentId,
+          status: status,
+          brief: const NudgeBrief(
+            headline: 'h',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-$id',
+          createdAt: DateTime(2026, 8, 9),
+          updatedAt: DateTime(2026, 8, 9),
+          vectorClock: null,
+        ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(agentId, type: 'goalNudge'),
     ).thenAnswer(
@@ -731,21 +723,19 @@ void main() {
       String id,
       int number,
       GoalSpecVersionStatus status,
-    ) =>
-        AgentDomainEntity.goalSpecVersion(
-              id: id,
-              agentId: agentId,
-              version: number,
-              status: status,
-              authoredBy: 'user',
-              title: 'Steps',
-              statement: 'Average 10,000 steps per day.',
-              criteria: criteria,
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-              startDate: DateTime(2026, 8),
-            )
-            as GoalSpecVersionEntity;
+    ) => AgentDomainEntity.goalSpecVersion(
+      id: id,
+      agentId: agentId,
+      version: number,
+      status: status,
+      authoredBy: 'user',
+      title: 'Steps',
+      statement: 'Average 10,000 steps per day.',
+      criteria: criteria,
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+      startDate: DateTime(2026, 8),
+    ) as GoalSpecVersionEntity;
     when(
       () => repository.getEntitiesByAgentId(agentId, type: 'goalSpecVersion'),
     ).thenAnswer(
@@ -792,27 +782,25 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.scheduledWake(
-              id: 'scheduled_wake:$agentId:goal-escalation:2026-08-10',
-              agentId: agentId,
-              scheduledAt: DateTime(2026, 8, 10, 9),
-              status: ScheduledWakeStatus.pending,
-              reason: 'scheduled',
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-              workspaceKey: 'goal-escalation:2026-08-10',
-            )
-            as ScheduledWakeEntity,
+          id: 'scheduled_wake:$agentId:goal-escalation:2026-08-10',
+          agentId: agentId,
+          scheduledAt: DateTime(2026, 8, 10, 9),
+          status: ScheduledWakeStatus.pending,
+          reason: 'scheduled',
+          updatedAt: DateTime(2026, 8, 10),
+          vectorClock: null,
+          workspaceKey: 'goal-escalation:2026-08-10',
+        ) as ScheduledWakeEntity,
         AgentDomainEntity.scheduledWake(
-              id: 'scheduled_wake:$agentId:goal-cadence',
-              agentId: agentId,
-              scheduledAt: DateTime(2026, 8, 11, 6),
-              status: ScheduledWakeStatus.pending,
-              reason: 'scheduled',
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-              workspaceKey: 'goal-cadence',
-            )
-            as ScheduledWakeEntity,
+          id: 'scheduled_wake:$agentId:goal-cadence',
+          agentId: agentId,
+          scheduledAt: DateTime(2026, 8, 11, 6),
+          status: ScheduledWakeStatus.pending,
+          reason: 'scheduled',
+          updatedAt: DateTime(2026, 8, 10),
+          vectorClock: null,
+          workspaceKey: 'goal-cadence',
+        ) as ScheduledWakeEntity,
       ],
     );
     final outcome = await withClock(
@@ -1046,13 +1034,12 @@ void main() {
       (_) async =>
           upserts.whereType<GoalSpecHeadEntity>().lastOrNull ??
           AgentDomainEntity.goalSpecHead(
-                id: goalSpecHeadId(agentId),
-                agentId: agentId,
-                versionId: '$agentId:spec-v1',
-                updatedAt: DateTime(2026, 8),
-                vectorClock: null,
-              )
-              as GoalSpecHeadEntity,
+            id: goalSpecHeadId(agentId),
+            agentId: agentId,
+            versionId: '$agentId:spec-v1',
+            updatedAt: DateTime(2026, 8),
+            vectorClock: null,
+          ) as GoalSpecHeadEntity,
     );
     when(
       () => repository.getEntity(
@@ -1085,7 +1072,7 @@ void main() {
 }
 
 class _OrderRecordingSyncService extends MockAgentSyncService {
-  _OrderRecordingSyncService(this.order);
+  new(this.order);
 
   final List<String> order;
 

@@ -11,7 +11,7 @@ import '../../../test_helper.dart';
 import '../test_utils.dart';
 
 class _FakeInferenceProfileController extends InferenceProfileController {
-  _FakeInferenceProfileController(this._profiles);
+  new(this._profiles);
 
   final List<AiConfig> _profiles;
 

@@ -31,8 +31,7 @@ ProjectListData buildProjectListDetailMockData() {
     id: 'device-sync',
     categoryId: workCategory.id,
     title: 'Device Sync',
-    description:
-        'Device Sync establishes real-time synchronisation across all user devices — ensuring journal entries, tasks and daily plans remain consistent and available anywhere. Covers sync engine design, conflict resolution and offline cache support.',
+    description: 'Device Sync establishes real-time synchronisation across all user devices — ensuring journal entries, tasks and daily plans remain consistent and available anywhere. Covers sync engine design, conflict resolution and offline cache support.',
     status: _projectActive(DateTime(2026, 4, 2, 9)),
     targetDate: DateTime(2026, 4, 15),
   );
@@ -40,8 +39,7 @@ ProjectListData buildProjectListDetailMockData() {
     id: 'api-migration',
     categoryId: workCategory.id,
     title: 'API Migration',
-    description:
-        'Move the remaining task endpoints to the consolidated API surface while keeping mobile clients compatible during rollout.',
+    description: 'Move the remaining task endpoints to the consolidated API surface while keeping mobile clients compatible during rollout.',
     status: _projectActive(DateTime(2026, 3, 28, 10)),
     targetDate: DateTime(2026, 6, 30),
   );
@@ -49,8 +47,7 @@ ProjectListData buildProjectListDetailMockData() {
     id: 'ci-cd-pipeline',
     categoryId: workCategory.id,
     title: 'CI/CD Pipeline',
-    description:
-        'Refresh the build, release, and signing pipeline so releases can be produced with fewer manual steps.',
+    description: 'Refresh the build, release, and signing pipeline so releases can be produced with fewer manual steps.',
     status: _projectCompleted(DateTime(2026, 3, 20, 8)),
     targetDate: DateTime(2026, 5, 20),
   );
@@ -58,8 +55,7 @@ ProjectListData buildProjectListDetailMockData() {
     id: 'weekly-meal-prep',
     categoryId: mealsCategory.id,
     title: 'Weekly Meal Prep',
-    description:
-        'Plan and batch-cook weekday lunches, ingredients, and shopping lists for predictable nutrition during the week.',
+    description: 'Plan and batch-cook weekday lunches, ingredients, and shopping lists for predictable nutrition during the week.',
     status: _projectActive(DateTime(2026, 4, 1, 18)),
     targetDate: null,
   );
@@ -67,8 +63,7 @@ ProjectListData buildProjectListDetailMockData() {
     id: 'react-course',
     categoryId: studyCategory.id,
     title: 'React Course',
-    description:
-        'Finish the remaining lessons on concurrent rendering, routing, and advanced state management patterns.',
+    description: 'Finish the remaining lessons on concurrent rendering, routing, and advanced state management patterns.',
     status: _projectArchived(DateTime(2026, 3, 30, 20)),
     targetDate: DateTime(2026, 3, 30),
   );
@@ -76,8 +71,7 @@ ProjectListData buildProjectListDetailMockData() {
     id: 'design-system-book',
     categoryId: studyCategory.id,
     title: 'Design System Book',
-    description:
-        'Wrap up the final chapters on component inventories, tokens, and rollout strategy for multi-platform systems.',
+    description: 'Wrap up the final chapters on component inventories, tokens, and rollout strategy for multi-platform systems.',
     status: _projectCompleted(DateTime(2026, 3, 28, 20)),
     targetDate: DateTime(2026, 3, 28),
   );
@@ -97,14 +91,12 @@ ProjectListData buildProjectListDetailMockData() {
         category: workCategory,
         healthMetrics: const ProjectHealthMetrics(
           band: ProjectHealthBand.watch,
-          rationale:
-              'Offline mode implementation is behind and one critical task is blocked.',
+          rationale: 'Offline mode implementation is behind and one critical task is blocked.',
         ),
         completedTaskCount: 3,
         totalTaskCount: 5,
         blockedTaskCount: 1,
-        aiSummary:
-            'Device Sync is progressing well. The sync engine core is complete and conflict resolution is in testing. Main risk: offline mode implementation is behind by ~3 days. Recommend prioritizing the offline cache task this week.',
+        aiSummary: 'Device Sync is progressing well. The sync engine core is complete and conflict resolution is in testing. Main risk: offline mode implementation is behind by ~3 days. Recommend prioritizing the offline cache task this week.',
         reportContent: '''
 ## 📋 TLDR
 Device Sync is progressing well. The sync engine core is complete and conflict resolution is in testing. Main risk: offline mode implementation is behind by ~3 days.
@@ -157,8 +149,7 @@ Device Sync is progressing well. The sync engine core is complete and conflict r
         completedTaskCount: 2,
         totalTaskCount: 3,
         blockedTaskCount: 0,
-        aiSummary:
-            'API Migration is on track after the auth adapter landed. The biggest remaining work is deprecating the legacy webhook bridge.',
+        aiSummary: 'API Migration is on track after the auth adapter landed. The biggest remaining work is deprecating the legacy webhook bridge.',
         reportContent: '''
 ## 📋 TLDR
 API Migration is on track after the auth adapter landed.
@@ -180,10 +171,8 @@ API Migration is on track after the auth adapter landed.
         completedTaskCount: 8,
         totalTaskCount: 8,
         blockedTaskCount: 0,
-        aiSummary:
-            'The refreshed pipeline is stable. Release signing, smoke tests, and notarization all run automatically now.',
-        reportContent:
-            'The refreshed pipeline is stable. Release signing, smoke tests, and notarization all run automatically now.',
+        aiSummary: 'The refreshed pipeline is stable. Release signing, smoke tests, and notarization all run automatically now.',
+        reportContent: 'The refreshed pipeline is stable. Release signing, smoke tests, and notarization all run automatically now.',
         reportUpdatedAt: DateTime(2026, 3, 20, 18),
         highlightedTaskSummaries: const [],
         highlightedTasksTotalDuration: Duration.zero,
@@ -193,16 +182,13 @@ API Migration is on track after the auth adapter landed.
         category: mealsCategory,
         healthMetrics: const ProjectHealthMetrics(
           band: ProjectHealthBand.surviving,
-          rationale:
-              'The work is active, but shopping and prep windows keep slipping.',
+          rationale: 'The work is active, but shopping and prep windows keep slipping.',
         ),
         completedTaskCount: 1,
         totalTaskCount: 4,
         blockedTaskCount: 0,
-        aiSummary:
-            'Weekly Meal Prep is active but drifting because shopping and prep windows keep slipping into evenings.',
-        reportContent:
-            'Weekly Meal Prep is active but drifting because shopping and prep windows keep slipping into evenings.',
+        aiSummary: 'Weekly Meal Prep is active but drifting because shopping and prep windows keep slipping into evenings.',
+        reportContent: 'Weekly Meal Prep is active but drifting because shopping and prep windows keep slipping into evenings.',
         reportUpdatedAt: DateTime(2026, 4, 2, 8),
         highlightedTaskSummaries: const [],
         highlightedTasksTotalDuration: Duration.zero,
@@ -218,10 +204,8 @@ API Migration is on track after the auth adapter landed.
         completedTaskCount: 1,
         totalTaskCount: 6,
         blockedTaskCount: 0,
-        aiSummary:
-            'React Course is archived after priorities shifted to delivery work.',
-        reportContent:
-            'React Course is archived after priorities shifted to delivery work.',
+        aiSummary: 'React Course is archived after priorities shifted to delivery work.',
+        reportContent: 'React Course is archived after priorities shifted to delivery work.',
         reportUpdatedAt: DateTime(2026, 3, 30, 21),
         highlightedTaskSummaries: const [],
         highlightedTasksTotalDuration: Duration.zero,
@@ -237,10 +221,8 @@ API Migration is on track after the auth adapter landed.
         completedTaskCount: 2,
         totalTaskCount: 2,
         blockedTaskCount: 0,
-        aiSummary:
-            'Design System Book is complete and the main takeaways have already been folded into current UI work.',
-        reportContent:
-            'Design System Book is complete and the main takeaways have already been folded into current UI work.',
+        aiSummary: 'Design System Book is complete and the main takeaways have already been folded into current UI work.',
+        reportContent: 'Design System Book is complete and the main takeaways have already been folded into current UI work.',
         reportUpdatedAt: DateTime(2026, 3, 28, 21),
         highlightedTaskSummaries: const [],
         highlightedTasksTotalDuration: Duration.zero,
@@ -257,17 +239,16 @@ CategoryDefinition _category({
 }) {
   final timestamp = DateTime(2026, 3, 20, 9);
   return EntityDefinition.categoryDefinition(
-        id: id,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-        name: name,
-        vectorClock: null,
-        private: false,
-        active: true,
-        color: color,
-        icon: icon,
-      )
-      as CategoryDefinition;
+    id: id,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    name: name,
+    vectorClock: null,
+    private: false,
+    active: true,
+    color: color,
+    icon: icon,
+  ) as CategoryDefinition;
 }
 
 ProjectEntry _project({
@@ -280,24 +261,23 @@ ProjectEntry _project({
 }) {
   final createdAt = DateTime(2026, 3, 20, 9);
   return JournalEntity.project(
-        meta: Metadata(
-          id: id,
-          createdAt: createdAt,
-          updatedAt: createdAt,
-          dateFrom: createdAt,
-          dateTo: createdAt,
-          categoryId: categoryId,
-        ),
-        data: ProjectData(
-          title: title,
-          status: status,
-          dateFrom: createdAt,
-          dateTo: createdAt,
-          targetDate: targetDate,
-        ),
-        entryText: EntryText(plainText: description),
-      )
-      as ProjectEntry;
+    meta: Metadata(
+      id: id,
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+      categoryId: categoryId,
+    ),
+    data: ProjectData(
+      title: title,
+      status: status,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+      targetDate: targetDate,
+    ),
+    entryText: EntryText(plainText: description),
+  ) as ProjectEntry;
 }
 
 Task _task({
@@ -308,23 +288,22 @@ Task _task({
 }) {
   final createdAt = DateTime(2026, 4, 1, 9);
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: createdAt,
-          updatedAt: createdAt,
-          dateFrom: createdAt,
-          dateTo: createdAt,
-        ),
-        data: TaskData(
-          title: title,
-          status: status,
-          statusHistory: const [],
-          dateFrom: createdAt,
-          dateTo: createdAt,
-          due: due,
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+    ),
+    data: TaskData(
+      title: title,
+      status: status,
+      statusHistory: const [],
+      dateFrom: createdAt,
+      dateTo: createdAt,
+      due: due,
+    ),
+  ) as Task;
 }
 
 ProjectStatus _projectActive(DateTime createdAt) => ProjectStatus.active(

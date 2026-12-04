@@ -24,7 +24,7 @@ enum HabitCompositeRule { any, all, atLeast }
 /// One row of the editor's signal card.
 @immutable
 class HabitSignalForm {
-  const HabitSignalForm({
+  const new({
     required this.kind,
     required this.id,
     this.mode = HabitSignalMode.any,
@@ -98,7 +98,7 @@ class HabitSignalForm {
 /// The editor's whole signal card: the rows and how they combine.
 @immutable
 class HabitSignalsForm {
-  const HabitSignalsForm({
+  const new({
     this.signals = const [],
     this.composite = HabitCompositeRule.any,
     this.requiredCount = 1,

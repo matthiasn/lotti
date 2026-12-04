@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Shared by the transcription progress widgets.
 class EvolutionTranscriptContainer extends StatelessWidget {
-  const EvolutionTranscriptContainer({
+  const new({
     required this.child,
     super.key,
   });

@@ -59,18 +59,15 @@ TaskListData buildTaskListDetailMockData() {
         status: mockTaskBlocked(DateTime(2026, 4, 1, 9), 'Recruiting gap'),
         timeRange: '8:00-9:30am',
         labels: const [],
-        aiSummary:
-            'Recruiting fell short this morning. Move the remaining interviews to tomorrow and reuse the payment flow prototype for the final pass.',
-        description:
-            'Validate the onboarding and checkout steps with a fresh batch of participants before the QA handoff.',
+        aiSummary: 'Recruiting fell short this morning. Move the remaining interviews to tomorrow and reuse the payment flow prototype for the final pass.',
+        description: 'Validate the onboarding and checkout steps with a fresh batch of participants before the QA handoff.',
         trackedDurationLabel: '6m 10s',
         trackerEntries: const [
           TaskShowcaseTimeEntry(
             title: 'Session 1 of 1',
             subtitle: '1 Apr 26, 09:12',
             durationLabel: '6m 10s',
-            note:
-                'Prepared prompts, aligned note-taking, and captured the final blocker for the next iteration.',
+            note: 'Prepared prompts, aligned note-taking, and captured the final blocker for the next iteration.',
           ),
         ],
         checklistItems: const [
@@ -105,25 +102,21 @@ TaskListData buildTaskListDetailMockData() {
             color: Color(0xFFFBA337),
           ),
         ],
-        aiSummary:
-            'TLDR: The fix for the payment status bug is currently sitting on the main branch. Your next step is to push this work to the QA environment for final testing before a production release.',
-        description:
-            'We are excited to announce a new initiative aimed at enhancing user experience by implementing payment confirmation across all platforms. This improvement will ensure that every transaction is securely verified, providing our users with peace of mind and a seamless experience. Stay tuned for more updates!',
+        aiSummary: 'TLDR: The fix for the payment status bug is currently sitting on the main branch. Your next step is to push this work to the QA environment for final testing before a production release.',
+        description: 'We are excited to announce a new initiative aimed at enhancing user experience by implementing payment confirmation across all platforms. This improvement will ensure that every transaction is securely verified, providing our users with peace of mind and a seamless experience. Stay tuned for more updates!',
         trackedDurationLabel: '11m 38s',
         trackerEntries: const [
           TaskShowcaseTimeEntry(
             title: 'Session 1 of 2',
             subtitle: '1 Aug 26, 11:45',
             durationLabel: '7m 24s',
-            note:
-                'It centered around fixing the bug in the payment status update within the admin solution.',
+            note: 'It centered around fixing the bug in the payment status update within the admin solution.',
           ),
           TaskShowcaseTimeEntry(
             title: 'Session 2 of 2',
             subtitle: '1 Aug 26, 11:45',
             durationLabel: '4m 14s',
-            note:
-                'It centered around fixing the bug in the payment status update within the admin solution.',
+            note: 'It centered around fixing the bug in the payment status update within the admin solution.',
           ),
         ],
         checklistItems: const [
@@ -141,8 +134,7 @@ TaskListData buildTaskListDetailMockData() {
             title: 'Recording 1',
             subtitle: '1 Aug 26, 11:45',
             durationLabel: '01:59',
-            transcriptPreview:
-                'So this is my recording for the new task I’m about to work on. It centered around fixing the bug in the payment status update within the admin solution.',
+            transcriptPreview: 'So this is my recording for the new task I’m about to work on. It centered around fixing the bug in the payment status update within the admin solution.',
             waveform: [
               0.24,
               0.58,
@@ -161,8 +153,7 @@ TaskListData buildTaskListDetailMockData() {
             title: 'Recording 2',
             subtitle: '2 Aug 26, 14:30',
             durationLabel: '03:22',
-            transcriptPreview:
-                'So I’m proposing to push the fix I worked on to the main branch to QA, then I’ll progress it to the production branch as well.',
+            transcriptPreview: 'So I’m proposing to push the fix I worked on to the main branch to QA, then I’ll progress it to the production branch as well.',
             waveform: [
               0.18,
               0.42,
@@ -181,8 +172,7 @@ TaskListData buildTaskListDetailMockData() {
             title: 'Recording 3',
             subtitle: '2 Aug 26, 09:15',
             durationLabel: '00:45',
-            transcriptPreview:
-                'Need to double-check the QA status after the payment confirmation patch lands.',
+            transcriptPreview: 'Need to double-check the QA status after the payment confirmation patch lands.',
             waveform: [
               0.16,
               0.26,

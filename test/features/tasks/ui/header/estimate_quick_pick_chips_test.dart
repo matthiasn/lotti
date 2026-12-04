@@ -13,7 +13,7 @@ import '../../../../test_helper.dart';
 /// Serves a fixed row of suggestions, so a test states the values it is
 /// asserting about instead of standing up a database.
 class _FixedSuggestions extends TaskEstimateSuggestionsController {
-  _FixedSuggestions(this.values);
+  new(this.values);
   final List<Duration> values;
 
   @override

@@ -49,7 +49,7 @@ enum _AnswerKind {
 enum _GroupSlot { none, a, b, c }
 
 class _AnswerSpec {
-  const _AnswerSpec({
+  const new({
     required this.kind,
     required this.value,
     required this.slot,
@@ -72,7 +72,7 @@ class _AnswerSpec {
 }
 
 class _ScoreScenario {
-  const _ScoreScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_AnswerSpec> specs;
 

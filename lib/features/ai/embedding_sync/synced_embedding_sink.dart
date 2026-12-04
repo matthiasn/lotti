@@ -2,7 +2,7 @@ import 'package:lotti/features/ai/database/embedding_register.dart';
 
 /// A register version that arrived by sync, with its attachment.
 class IncomingEmbeddingVersion {
-  const IncomingEmbeddingVersion({required this.register, this.payload});
+  const new({required this.register, this.payload});
 
   /// The version as the sender stored it; its clock is the sender's.
   final EmbeddingRegister register;

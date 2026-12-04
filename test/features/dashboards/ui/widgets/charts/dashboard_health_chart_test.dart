@@ -53,12 +53,10 @@ void main() {
   group('HealthChartInfoWidget', () {
     testWidgets('shows display name for a known health type', (tester) async {
       // 'HealthDataType.RESTING_HEART_RATE' → 'Resting Heart Rate'
-      const config =
-          DashboardItem.healthChart(
-                color: '#FF0000',
-                healthType: 'HealthDataType.RESTING_HEART_RATE',
-              )
-              as DashboardHealthItem;
+      const config = DashboardItem.healthChart(
+        color: '#FF0000',
+        healthType: 'HealthDataType.RESTING_HEART_RATE',
+      ) as DashboardHealthItem;
 
       await tester.pumpWidget(
         makeTestableWidget(
@@ -80,12 +78,10 @@ void main() {
     testWidgets('falls back to raw healthType string when type is unknown', (
       tester,
     ) async {
-      const config =
-          DashboardItem.healthChart(
-                color: '#00FF00',
-                healthType: 'SomeUnknownType',
-              )
-              as DashboardHealthItem;
+      const config = DashboardItem.healthChart(
+        color: '#00FF00',
+        healthType: 'SomeUnknownType',
+      ) as DashboardHealthItem;
 
       await tester.pumpWidget(
         makeTestableWidget(
@@ -108,12 +104,10 @@ void main() {
   // ------------------------------------------------------------------ //
 
   group('DashboardHealthChart — BLOOD_PRESSURE branch', () {
-    const bpConfig =
-        DashboardItem.healthChart(
-              color: '#FF0000',
-              healthType: 'BLOOD_PRESSURE',
-            )
-            as DashboardHealthItem;
+    const bpConfig = DashboardItem.healthChart(
+      color: '#FF0000',
+      healthType: 'BLOOD_PRESSURE',
+    ) as DashboardHealthItem;
 
     testWidgets('renders DashboardHealthBpChart for BLOOD_PRESSURE', (
       tester,
@@ -155,12 +149,10 @@ void main() {
   // ------------------------------------------------------------------ //
 
   group('DashboardHealthChart — BODY_MASS_INDEX branch', () {
-    const bmiConfig =
-        DashboardItem.healthChart(
-              color: '#0000FF',
-              healthType: 'BODY_MASS_INDEX',
-            )
-            as DashboardHealthItem;
+    const bmiConfig = DashboardItem.healthChart(
+      color: '#0000FF',
+      healthType: 'BODY_MASS_INDEX',
+    ) as DashboardHealthItem;
 
     testWidgets('renders DashboardHealthBmiChart for BODY_MASS_INDEX', (
       tester,
@@ -196,12 +188,10 @@ void main() {
   // ------------------------------------------------------------------ //
 
   group('DashboardHealthChart — line chart branch', () {
-    const hrConfig =
-        DashboardItem.healthChart(
-              color: '#FF0000',
-              healthType: 'HealthDataType.RESTING_HEART_RATE',
-            )
-            as DashboardHealthItem;
+    const hrConfig = DashboardItem.healthChart(
+      color: '#FF0000',
+      healthType: 'HealthDataType.RESTING_HEART_RATE',
+    ) as DashboardHealthItem;
 
     testWidgets('renders TimeSeriesLineChart with observation data', (
       tester,
@@ -375,12 +365,10 @@ void main() {
   // ------------------------------------------------------------------ //
 
   group('DashboardHealthChart — bar chart branch', () {
-    const stepsConfig =
-        DashboardItem.healthChart(
-              color: '#00FF00',
-              healthType: 'cumulative_step_count',
-            )
-            as DashboardHealthItem;
+    const stepsConfig = DashboardItem.healthChart(
+      color: '#00FF00',
+      healthType: 'cumulative_step_count',
+    ) as DashboardHealthItem;
 
     testWidgets('renders TimeSeriesBarChart for a bar-chart health type', (
       tester,
@@ -466,12 +454,10 @@ void main() {
       'a bar health type without thresholds uses the single series colour',
       (tester) async {
         // Distance is a bar chart but defines no colorByValue thresholds.
-        const distanceConfig =
-            DashboardItem.healthChart(
-                  color: '#00FF00',
-                  healthType: 'cumulative_distance',
-                )
-                as DashboardHealthItem;
+        const distanceConfig = DashboardItem.healthChart(
+          color: '#00FF00',
+          healthType: 'cumulative_distance',
+        ) as DashboardHealthItem;
 
         await tester.pumpWidget(
           makeTestableWidget(
@@ -600,12 +586,10 @@ void main() {
   // ------------------------------------------------------------------ //
 
   group('DashboardHealthChart — sleep bar chart (valueInHours)', () {
-    const sleepConfig =
-        DashboardItem.healthChart(
-              color: '#8800FF',
-              healthType: 'HealthDataType.SLEEP_ASLEEP',
-            )
-            as DashboardHealthItem;
+    const sleepConfig = DashboardItem.healthChart(
+      color: '#8800FF',
+      healthType: 'HealthDataType.SLEEP_ASLEEP',
+    ) as DashboardHealthItem;
 
     testWidgets('renders TimeSeriesBarChart for SLEEP_ASLEEP', (tester) async {
       final observations = makeObservations([420.0, 480.0]);

@@ -5,7 +5,7 @@ import 'package:lotti/features/habits/state/habits_state.dart';
 /// [HabitsState] and records which mutation methods were invoked, without
 /// touching the database-backed production controller.
 class FakeHabitsController extends HabitsController {
-  FakeHabitsController(this._state);
+  new(this._state);
 
   final HabitsState _state;
 

@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// runs when a timer starts or stops, not on every tick. [child] is a
 /// prebuilt subtree passed through untouched.
 class MobileActivityBuilder extends ConsumerStatefulWidget {
-  const MobileActivityBuilder({
+  const new({
     required this.builder,
     required this.child,
     super.key,
@@ -98,7 +98,7 @@ class _MobileActivityBuilderState extends ConsumerState<MobileActivityBuilder> {
 /// person page) has no such row, and the island never shows there. The
 /// shell applies this rule.
 class MobileActivityIsland extends ConsumerWidget {
-  const MobileActivityIsland({super.key});
+  const new({super.key});
 
   static const Key islandKey = ValueKey('mobileActivityIsland');
   static const Key timerKey = ValueKey('mobileActivityIslandTimer');
@@ -210,7 +210,7 @@ class MobileActivityIsland extends ConsumerWidget {
 /// launcher row or floats, and the launcher that goes with it.
 @immutable
 class MobileIslandLayout {
-  const MobileIslandLayout({required this.launcher, required this.inRow});
+  const new({required this.launcher, required this.inRow});
 
   /// The capsule in the row while the row has room for it (the page action
   /// keeping its word if it can, else down to its glyph); past that, floating
@@ -221,7 +221,7 @@ class MobileIslandLayout {
   /// the layout it already had.
   ///
   /// [buildLauncher] builds the row with a given reserved centre width.
-  factory MobileIslandLayout.resolve(
+  factory resolve(
     BuildContext context, {
     required bool timerRuns,
     required MobileNavigationLauncher Function(double reservedCenterWidth)
@@ -254,7 +254,7 @@ TextStyle _elapsedStyle(DsTokens tokens) =>
 /// The running timer's capsule: the launcher chips' glass, a red dot and the
 /// elapsed time, one button end to end that opens the running entry.
 class _TimerCapsule extends ConsumerWidget {
-  const _TimerCapsule({
+  const new({
     required this.entry,
     required this.elapsed,
     required this.linkedFrom,

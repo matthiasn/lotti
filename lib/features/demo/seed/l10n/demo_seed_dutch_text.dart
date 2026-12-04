@@ -33,8 +33,7 @@ const _copy = <String, String>{
       "Toevoegen: \"Test de sardinevoeder met nul zwaartekracht\"",
   "Estimate: 45m → 1h 15m": "Schatting: 45m → 1u 15m",
   "45m → 1h 15m": "45m → 1u 15m",
-  "Automatic updates are off. Wake the agent when you want a fresh report.":
-      "Automatische updates staan uit. Maak de agent wakker als je een nieuw rapport wilt.",
+  "Automatic updates are off. Wake the agent when you want a fresh report.": "Automatische updates staan uit. Maak de agent wakker als je een nieuw rapport wilt.",
   "This summary is out of date": "Deze samenvatting is verouderd",
   "The task changed after this summary was generated.":
       "De taak veranderde nadat deze samenvatting was gegenereerd.",
@@ -46,14 +45,11 @@ const _copy = <String, String>{
   "Admiral Pebble’s Phone": "Telefoon van admiraal Pebble",
   "Inspect orbital penguin habitat before launch":
       "Inspecteer het orbitale pinguïnverblijf vóór de lancering",
-  "Launch orbital penguin habitat after seal inspection":
-      "Lanceer het orbitale pinguïnverblijf na de inspectie van de afdichtingen",
-  "Mission Control cleared 36 penguins. Recheck pressure seal C and hold the sardine cargo pod until the final emperor arrives.":
-      "Mission Control heeft 36 pinguïns vrijgegeven. Controleer drukzegel C opnieuw en houd de sardineladingscapsule vast tot de laatste keizerpinguïn arriveert.",
+  "Launch orbital penguin habitat after seal inspection": "Lanceer het orbitale pinguïnverblijf na de inspectie van de afdichtingen",
+  "Mission Control cleared 36 penguins. Recheck pressure seal C and hold the sardine cargo pod until the final emperor arrives.": "Mission Control heeft 36 pinguïns vrijgegeven. Controleer drukzegel C opnieuw en houd de sardineladingscapsule vast tot de laatste keizerpinguïn arriveert.",
   "Inspect orbital penguin habitat — before launch":
       "Inspecteer het orbitale pinguïnverblijf — vóór de lancering",
-  "Habitat Console cleared all 37 penguins and pressure seal C. Release the zero-gravity sardine cargo pod at 11:20.":
-      "Habitat Console heeft alle 37 pinguïns en drukzegel C vrijgegeven. Laat de sardineladingscapsule met nul zwaartekracht om 11:20 vrij.",
+  "Habitat Console cleared all 37 penguins and pressure seal C. Release the zero-gravity sardine cargo pod at 11:20.": "Habitat Console heeft alle 37 pinguïns en drukzegel C vrijgegeven. Laat de sardineladingscapsule met nul zwaartekracht om 11:20 vrij.",
   "Europa sardine cargo manifest revised by Admiral Pebble.":
       "Europa-sardinevrachtmanifest herzien door admiraal Pebble.",
   "Project Waddle node profile": "Project Waddle-knooppuntprofiel",
@@ -100,12 +96,9 @@ const _copy = <String, String>{
   "Save": "Opslaan",
   "Europa sardine futures summit": "Top over Europa-sardinefutures",
   "Project Waddle launch gala": "Project Waddle lanceergala",
-  "Voice memo: Europa sardines are colder than the diplomatic protocol requires.":
-      "Spraakmemo: Europa-sardines zijn kouder dan het diplomatieke protocol vereist.",
-  "Project Waddle voice memo. Europa sardine cargo is holding at minus eighteen degrees. All 37 emperor penguins are present. Recalibrate the zero-gravity fish feeder before the launch review, and ask Sir Flaps-a-Lot to stop saluting the pressure gauge.":
-      "Spraakmemo van Project Waddle. De Europa-sardinelading blijft op min achttien graden. Alle 37 keizerpinguïns zijn aanwezig. Herkalibreer de visvoederautomaat met nul zwaartekracht vóór de lanceringsbeoordeling, en vraag Sir Flaps-a-Lot om te stoppen met salueren naar de manometer.",
-  "Europa cold-chain check: sardines stable, emperor penguin roll call complete, feeder calibration still pending.":
-      "Europa-koudeketencontrole: sardines stabiel, keizerpinguïn-appèl voltooid, kalibratie van de voederautomaat nog in afwachting.",
+  "Voice memo: Europa sardines are colder than the diplomatic protocol requires.": "Spraakmemo: Europa-sardines zijn kouder dan het diplomatieke protocol vereist.",
+  "Project Waddle voice memo. Europa sardine cargo is holding at minus eighteen degrees. All 37 emperor penguins are present. Recalibrate the zero-gravity fish feeder before the launch review, and ask Sir Flaps-a-Lot to stop saluting the pressure gauge.": "Spraakmemo van Project Waddle. De Europa-sardinelading blijft op min achttien graden. Alle 37 keizerpinguïns zijn aanwezig. Herkalibreer de visvoederautomaat met nul zwaartekracht vóór de lanceringsbeoordeling, en vraag Sir Flaps-a-Lot om te stoppen met salueren naar de manometer.",
+  "Europa cold-chain check: sardines stable, emperor penguin roll call complete, feeder calibration still pending.": "Europa-koudeketencontrole: sardines stabiel, keizerpinguïn-appèl voltooid, kalibratie van de voederautomaat nog in afwachting.",
   "All 37 emperor penguins": "Alle 37 keizerpinguïns",
   "Generate…": "Genereren...",
   "Skills": "Vaardigheden",
@@ -206,32 +199,25 @@ const _copy = <String, String>{
   "Fast tool-calling model for routine Project Waddle operations.":
       "Snel tool-calling-model voor routinematige Project Waddle-operaties.",
   "Emperor Reasoning XL": "Keizer redeneren XL",
-  "Deliberate model for launch reviews and unusually formal penguins.":
-      "Bedachtzaam model voor lanceringsbeoordelingen en ongewoon formele pinguïns.",
+  "Deliberate model for launch reviews and unusually formal penguins.": "Bedachtzaam model voor lanceringsbeoordelingen en ongewoon formele pinguïns.",
   "Sardine Logistics 14B": "Sardine Logistiek 14B",
-  "Local planning model for cargo manifests and feeder calibration.":
-      "Lokaal planningsmodel voor vrachtmanifesten en kalibratie van de voederautomaat.",
+  "Local planning model for cargo manifests and feeder calibration.": "Lokaal planningsmodel voor vrachtmanifesten en kalibratie van de voederautomaat.",
   "Habitat Vision Pro": "Habitat Vision Pro",
-  "Checks pressure gauges, ice seals, and suspicious fish-shaped alerts.":
-      "Controleert manometers, ijsafdichtingen, en verdachte visvormige waarschuwingen.",
+  "Checks pressure gauges, ice seals, and suspicious fish-shaped alerts.": "Controleert manometers, ijsafdichtingen, en verdachte visvormige waarschuwingen.",
   "Voxtral Penguin Briefings": "Voxtral Penguin Briefings",
-  "Transcribes habitat voice memos with Project Waddle vocabulary.":
-      "Transcribeert habitatspraakmemo's met de woordenschat van Project Waddle.",
+  "Transcribes habitat voice memos with Project Waddle vocabulary.": "Transcribeert habitatspraakmemo's met de woordenschat van Project Waddle.",
   "Project Waddle Cover Artist": "Project Waddle Cover Artist",
-  "Creates centered 16:9 mission art that survives square thumbnail crops.":
-      "Creëert gecentreerde 16:9-missiekunst die vierkante miniatuuruitsnedes overleeft.",
+  "Creates centered 16:9 mission art that survives square thumbnail crops.": "Creëert gecentreerde 16:9-missiekunst die vierkante miniatuuruitsnedes overleeft.",
   "Project Waddle Command": "Project Waddle-opdracht",
   "Launch-critical planning, habitat vision, briefings, and cover art.":
       "Lanceringskritische planning, habitatvisie, briefings en omslagkunst.",
   "Habitat Local-First": "Habitat lokaal-eerste",
-  "Keeps private colony notes and routine sardine logistics local.":
-      "Houdt privénotities van de kolonie en routinematige sardinelogistiek lokaal.",
+  "Keeps private colony notes and routine sardine logistics local.": "Houdt privénotities van de kolonie en routinematige sardinelogistiek lokaal.",
   "Fish Diplomacy": "Visdiplomatie",
   "Extra deliberation for Europa sardine markets and passenger law.":
       "Extra beraad voor de Europa-sardinemarkten en het passagiersrecht.",
   "Transcribe habitat briefing": "Habitatbriefing transcriberen",
-  "Turn a Project Waddle voice memo into punctuated mission notes.":
-      "Maak van een spraakmemo van Project Waddle missienotities met interpunctie.",
+  "Turn a Project Waddle voice memo into punctuated mission notes.": "Maak van een spraakmemo van Project Waddle missienotities met interpunctie.",
   "Transcribe the mission briefing accurately.":
       "Transcribeer de missiebriefing nauwkeurig.",
   "Preserve Project Waddle names and terminology.":
@@ -244,15 +230,13 @@ const _copy = <String, String>{
   "Report only visible and actionable findings.":
       "Rapporteer alleen zichtbare en uitvoerbare bevindingen.",
   "Generate Project Waddle cover art": "Project Waddle-hoes maken",
-  "Create centered 16:9 art for the task and its square thumbnail.":
-      "Creëer gecentreerde 16:9 kunst voor de taak en zijn vierkante miniatuur.",
+  "Create centered 16:9 art for the task and its square thumbnail.": "Creëer gecentreerde 16:9 kunst voor de taak en zijn vierkante miniatuur.",
   "Create memorable mission cover art.":
       "Creëer gedenkwaardige omslagkunst voor de missie.",
   "Keep the penguin subject inside the square-safe area.":
       "Houd het pinguïnonderwerp binnen het vierkant-veilige gebied.",
   "Draft launch-review prompt": "Prompt voor lanceringsbeoordeling opstellen",
-  "Prepare a complete AI prompt for the next Mission Control review.":
-      "Bereid een volledige AI-prompt voor op de volgende Mission Control beoordeling.",
+  "Prepare a complete AI prompt for the next Mission Control review.": "Bereid een volledige AI-prompt voor op de volgende Mission Control beoordeling.",
   "Write a precise operational prompt.":
       "Schrijf een precieze operationele prompt.",
   "Include the task context and outstanding risks.":
@@ -275,8 +259,7 @@ const _copy = <String, String>{
       "Project Waddle; Sir Flaps-a-Lot; sardine; Europa",
   "Launch-critical work for the first interplanetary penguin habitat.":
       "Lanceringskritisch werk voor de eerste interplanetaire pinguïnhabitat.",
-  "Must be resolved before emperor penguins enter the orbital habitat.":
-      "Moet opgelost worden voordat keizerpinguïns de orbitale habitat betreden.",
+  "Must be resolved before emperor penguins enter the orbital habitat.": "Moet opgelost worden voordat keizerpinguïns de orbitale habitat betreden.",
   "Awaiting Mission Control": "Wachten op missiecontrole",
   "Blocked until the lunar shift sends clearance.":
       "Geblokkeerd tot de maandienst toestemming geeft.",
@@ -332,8 +315,7 @@ const _copy = <String, String>{
   "Add charts by type": "Grafieken per type toevoegen",
   "Measurements": "Metingen",
   "Health": "Gezondheid",
-  "The habitat passed inspection, all 37 emperor penguins saluted in roughly the same direction, and the sardine cargo arrived cold.":
-      "De habitat kwam door de inspectie, alle 37 keizerpinguïns groetten in ongeveer dezelfde richting, en de sardinelading kwam koud aan.",
+  "The habitat passed inspection, all 37 emperor penguins saluted in roughly the same direction, and the sardine cargo arrived cold.": "De habitat kwam door de inspectie, alle 37 keizerpinguïns groetten in ongeveer dezelfde richting, en de sardinelading kwam koud aan.",
   "Price discovery, cold-chain diplomacy, and formal fish hats.":
       "Prijsvorming, koudeketendiplomatie en formele vishoedjes.",
   "Emperor penguin roll-call gala": "Keizerpinguïn-appèlgala",
@@ -351,41 +333,30 @@ const _copy = <String, String>{
       "Drukafdichtingen groen. Kleine zuurstofpakketten twee keer geteld.",
   "The orbital habitat, five minutes before the ceremonial sardines.":
       "De orbitale habitat, vijf minuten voor de ceremoniële sardines.",
-  "Europa cargo pods arrive at a crisp and diplomatic temperature.":
-      "De vrachtcapsules van Europa arriveren op een frisse en diplomatieke temperatuur.",
-  "Count every expedition penguin, check the tiny oxygen packs, and record any suspiciously formal salutes.":
-      "Tel elke expeditiepinguïn, controleer de kleine zuurstofpakketten en registreer alle verdacht formele saluten.",
+  "Europa cargo pods arrive at a crisp and diplomatic temperature.": "De vrachtcapsules van Europa arriveren op een frisse en diplomatieke temperatuur.",
+  "Count every expedition penguin, check the tiny oxygen packs, and record any suspiciously formal salutes.": "Tel elke expeditiepinguïn, controleer de kleine zuurstofpakketten en registreer alle verdacht formele saluten.",
   "Inspect orbital penguin habitat": "Inspecteer het orbitale pinguïnverblijf",
-  "Inspect pressure seals, confirm all 37 emperor penguins are present, and route the sardine cargo pods before the live Project Waddle demonstration.":
-      "Controleer de drukafdichtingen, bevestig dat alle 37 keizerpinguïns aanwezig zijn en leid de sardineladingscapsules vóór de live Project Waddle-demonstratie.",
+  "Inspect pressure seals, confirm all 37 emperor penguins are present, and route the sardine cargo pods before the live Project Waddle demonstration.": "Controleer de drukafdichtingen, bevestig dat alle 37 keizerpinguïns aanwezig zijn en leid de sardineladingscapsules vóór de live Project Waddle-demonstratie.",
   "Project Waddle launch review": "Project Waddle-lanceringsbeoordeling",
-  "Review the ice-pad trajectory, confirm the snack manifest, and make sure Mission Control has removed the fish-shaped cursor from the launch display.":
-      "Bekijk het traject van het ijsplatform, bevestig de snacklijst en zorg ervoor dat Mission Control de visvormige cursor uit het lanceerscherm heeft verwijderd.",
+  "Review the ice-pad trajectory, confirm the snack manifest, and make sure Mission Control has removed the fish-shaped cursor from the launch display.": "Bekijk het traject van het ijsplatform, bevestig de snacklijst en zorg ervoor dat Mission Control de visvormige cursor uit het lanceerscherm heeft verwijderd.",
   "Lunch (coffee is not a vegetable)": "Lunch (koffie is geen groente)",
-  "Eat something recognizable as food before the robot nutritionist files another orbital wellness incident.":
-      "Eet iets herkenbaars als voedsel voordat de robotvoedingsdeskundige nog een orbitaal wellnessincident indient.",
+  "Eat something recognizable as food before the robot nutritionist files another orbital wellness incident.": "Eet iets herkenbaars als voedsel voordat de robotvoedingsdeskundige nog een orbitaal wellnessincident indient.",
   "Negotiate sardine futures": "Onderhandel over sardinefutures",
-  "Lock the colony's Q3 sardine price before the Europa exchange discovers why the emergency fish ceiling is shaped like a penguin.":
-      "Zet de Q3-sardineprijs van de kolonie vast voordat de Europa-beurs ontdekt waarom het noodvisplafond de vorm van een pinguïn heeft.",
+  "Lock the colony's Q3 sardine price before the Europa exchange discovers why the emergency fish ceiling is shaped like a penguin.": "Zet de Q3-sardineprijs van de kolonie vast voordat de Europa-beurs ontdekt waarom het noodvisplafond de vorm van een pinguïn heeft.",
   "Recalibrate the zero-gravity fish feeder":
       "Herkalibreer de visvoederautomaat met nul zwaartekracht",
-  "Run the low-orbit sardine test and stop the feeder from launching lunch toward Mission Control.":
-      "Doe de sardinetest in een lage baan en voorkom dat de voederautomaat de lunch richting Mission Control lanceert.",
+  "Run the low-orbit sardine test and stop the feeder from launching lunch toward Mission Control.": "Doe de sardinetest in een lage baan en voorkom dat de voederautomaat de lunch richting Mission Control lanceert.",
   "Confirm the interplanetary sardine cargo pods":
       "Bevestig de interplanetaire sardineladingscapsules",
-  "Reconcile the cold-chain manifest with the colony dashboard before the next supply shuttle leaves Europa.":
-      "Vergelijk het koudeketenmanifest met het koloniedashboard voordat de volgende bevoorradingsshuttle Europa verlaat.",
+  "Reconcile the cold-chain manifest with the colony dashboard before the next supply shuttle leaves Europa.": "Vergelijk het koudeketenmanifest met het koloniedashboard voordat de volgende bevoorradingsshuttle Europa verlaat.",
   "Ask Legal whether a penguin is a passenger":
       "Vraag Legal of een pinguïn een passagier is",
-  "Resolve whether Sir Flaps-a-Lot needs a boarding pass or a cargo declaration before launch.":
-      "Bepaal of Sir Flaps-a-Lot vóór de lancering een instapkaart of een vrachtaangifte nodig heeft.",
+  "Resolve whether Sir Flaps-a-Lot needs a boarding pass or a cargo declaration before launch.": "Bepaal of Sir Flaps-a-Lot vóór de lancering een instapkaart of een vrachtaangifte nodig heeft.",
   "Walk without a headset": "Wandelen zonder headset",
-  "Take one quiet lap around the orbital ice garden without turning it into a briefing, podcast, or emergency call.":
-      "Maak één rustige ronde door de orbitale ijstuin zonder er een briefing, podcast of noodoproep van te maken.",
+  "Take one quiet lap around the orbital ice garden without turning it into a briefing, podcast, or emergency call.": "Maak één rustige ronde door de orbitale ijstuin zonder er een briefing, podcast of noodoproep van te maken.",
   "Tomorrow starts with the orbital penguin habitat inspection":
       "Morgen begint met de inspectie van de orbitale pinguïnhabitat",
-  "Tomorrow I need to inspect the orbital penguin habitat before Mission Control wakes up, run the emperor penguin roll call, and negotiate the sardine futures contract with Reykjavik. At eleven we have the Project Waddle launch review. Please protect lunch because apparently coffee is not a vegetable. In the afternoon I need ninety minutes for the zero-gravity fish feeder, a legal review called Is a penguin a passenger, and the board briefing. Add a buffer before the live habitat demo, then leave thirty minutes for a walk and a debrief with Sir Flaps-a-Lot. Nothing important should begin after five.":
-      "Morgen moet ik de orbitale pinguïnhabitat inspecteren voordat Mission Control wakker wordt, het keizerpinguïn-appèl uitvoeren en het sardinefuturescontract met Reykjavik onderhandelen. Om elf uur hebben we de lanceringsbeoordeling van Project Waddle. Bescherm alsjeblieft de lunch, want koffie is blijkbaar geen groente. In de middag heb ik negentig minuten nodig voor de visvoederautomaat met nul zwaartekracht, een juridische beoordeling genaamd Is een pinguïn een passagier, en de bestuursbriefing. Voeg een buffer toe vóór de live habitatdemo en laat daarna dertig minuten over voor een wandeling en een debriefing met Sir Flaps-a-Lot. Niets belangrijks mag na vijven beginnen.",
+  "Tomorrow I need to inspect the orbital penguin habitat before Mission Control wakes up, run the emperor penguin roll call, and negotiate the sardine futures contract with Reykjavik. At eleven we have the Project Waddle launch review. Please protect lunch because apparently coffee is not a vegetable. In the afternoon I need ninety minutes for the zero-gravity fish feeder, a legal review called Is a penguin a passenger, and the board briefing. Add a buffer before the live habitat demo, then leave thirty minutes for a walk and a debrief with Sir Flaps-a-Lot. Nothing important should begin after five.": "Morgen moet ik de orbitale pinguïnhabitat inspecteren voordat Mission Control wakker wordt, het keizerpinguïn-appèl uitvoeren en het sardinefuturescontract met Reykjavik onderhandelen. Om elf uur hebben we de lanceringsbeoordeling van Project Waddle. Bescherm alsjeblieft de lunch, want koffie is blijkbaar geen groente. In de middag heb ik negentig minuten nodig voor de visvoederautomaat met nul zwaartekracht, een juridische beoordeling genaamd Is een pinguïn een passagier, en de bestuursbriefing. Voeg een buffer toe vóór de live habitatdemo en laat daarna dertig minuten over voor een wandeling en een debriefing met Sir Flaps-a-Lot. Niets belangrijks mag na vijven beginnen.",
   "Orbital habitat inspection": "Inspectie van de orbitale habitat",
   "Zero-gravity fish feeder": "Zwaartekrachtloze visvoeder",
   "Best done before Mission Control and the penguins get chatty":
@@ -407,12 +378,10 @@ const _copy = <String, String>{
   "Lunch, technically": "Lunch, technisch gezien",
   "Habitat work lands before Mission Control wakes":
       "Habitatwerk gebeurt voordat Mission Control wakker wordt",
-  "Habitat inspections started before the first call run 30% longer before a penguin or executive finds the red button.":
-      "Habitatinspecties die vóór het eerste gesprek beginnen, duren 30% langer voordat een pinguïn of directielid de rode knop vindt.",
+  "Habitat inspections started before the first call run 30% longer before a penguin or executive finds the red button.": "Habitatinspecties die vóór het eerste gesprek beginnen, duren 30% langer voordat een pinguïn of directielid de rode knop vindt.",
   "Walks get skipped after penguin escapes":
       "Wandelingen worden overgeslagen na ontsnappingen van de pinguïn",
-  "When a penguin enters the ventilation system, the planned walk is usually dropped — protect it explicitly.":
-      "Wanneer een pinguïn het ventilatiesysteem binnenkomt, wordt de geplande wandeling meestal geschrapt — bescherm hem uitdrukkelijk.",
+  "When a penguin enters the ventilation system, the planned walk is usually dropped — protect it explicitly.": "Wanneer een pinguïn het ventilatiesysteem binnenkomt, wordt de geplande wandeling meestal geschrapt — bescherm hem uitdrukkelijk.",
   "No briefings before 10:00": "Geen briefings voor 10:00",
   "Keep mornings briefing-free until 10:00 — stated preference.":
       "Houd de ochtenden briefingvrij tot 10:00 — uitgesproken voorkeur.",
@@ -436,10 +405,8 @@ const _copy = <String, String>{
   "Mission Control review ran long.":
       "De beoordeling van Mission Control liep uit.",
   "→ tomorrow afternoon": "→ morgenmiddag",
-  "Start with the live fish-feeder demo at 09:00, then resolve the penguin passenger question before the launch window opens.":
-      "Begin om 09:00 met de live demo van de visvoederautomaat en los daarna de pinguïnpassagiersvraag op voordat het lanceervenster opent.",
-  "Protect the launch review, move sardine negotiations later, and keep the fish-feeder demo clear.":
-      "Bescherm de lanceringsevaluatie, verplaats de sardineonderhandelingen naar later en houd de demo van de visvoederautomaat vrij.",
+  "Start with the live fish-feeder demo at 09:00, then resolve the penguin passenger question before the launch window opens.": "Begin om 09:00 met de live demo van de visvoederautomaat en los daarna de pinguïnpassagiersvraag op voordat het lanceervenster opent.",
+  "Protect the launch review, move sardine negotiations later, and keep the fish-feeder demo clear.": "Bescherm de lanceringsevaluatie, verplaats de sardineonderhandelingen naar later en houd de demo van de visvoederautomaat vrij.",
   "Send Project Waddle briefing": "Project Waddle-briefing versturen",
   "the Project Waddle launch review":
       "de lanceringsbeoordeling van Project Waddle",
@@ -460,10 +427,8 @@ const _copy = <String, String>{
       "Oefen kalmte tijdens plotseling geklapwiek",
   "Last skipped Thursday": "Laatst overgeslagen donderdag",
   "Habitat Watcher": "Habitatwatcher",
-  "All 37 emperor penguins are accounted for. Habitat pressure held at 101.3 kPa overnight; the remaining launch risk is the zero-gravity sardine feeder calibration.":
-      "Alle 37 keizerpinguïns zijn geteld. De habitatdruk bleef 's nachts op 101,3 kPa; het resterende lanceringsrisico is de kalibratie van de sardinevoederautomaat met nul zwaartekracht.",
-  "Habitat stable; zero-gravity sardine feeder blocks sign-off.":
-      "Habitat stabiel; de sardinevoederautomaat met nul zwaartekracht blokkeert de vrijgave.",
+  "All 37 emperor penguins are accounted for. Habitat pressure held at 101.3 kPa overnight; the remaining launch risk is the zero-gravity sardine feeder calibration.": "Alle 37 keizerpinguïns zijn geteld. De habitatdruk bleef 's nachts op 101,3 kPa; het resterende lanceringsrisico is de kalibratie van de sardinevoederautomaat met nul zwaartekracht.",
+  "Habitat stable; zero-gravity sardine feeder blocks sign-off.": "Habitat stabiel; de sardinevoederautomaat met nul zwaartekracht blokkeert de vrijgave.",
   "\n## Latest assessment\n\n- Pressure seals A–F stayed stable across the night shift.\n- 840 sardines are loaded; feeder calibration still blocks sign-off.\n- Mission Control clearance is due before the 06:30 roll call.\n\n## Recommended next step\n\nRun the feeder test, attach the telemetry image, then request launch approval.\n":
       """
 ## Laatste beoordeling
@@ -491,30 +456,20 @@ Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestem
   "Cargo Bay": "Vrachtruim",
   "Interplanetary Relations": "Interplanetaire betrekkingen",
   "Habitat Science": "Habitat Science",
-  "Protect Project Waddle by checking pressure seals, habitat telemetry, and every suspiciously cheerful penguin before launch.":
-      "Bescherm Project Waddle door drukafdichtingen, habitattelemetrie en elke verdacht vrolijke pinguïn te controleren voor de lancering.",
-  "End with a concise go/no-go recommendation and list any seals that need a human inspection.":
-      "Eindig met een beknopte go/no-go aanbeveling en geef een lijst van alle zegels die een menselijke inspectie nodig hebben.",
-  "Build a realistic day around energy, fixed launch windows, and the colony rule that lunch still counts even during a sardine emergency.":
-      "Bouw een realistische dag rond energie, vaste lanceerramen en de kolonieregel dat de lunch nog steeds telt, zelfs tijdens een sardinenoodgeval.",
+  "Protect Project Waddle by checking pressure seals, habitat telemetry, and every suspiciously cheerful penguin before launch.": "Bescherm Project Waddle door drukafdichtingen, habitattelemetrie en elke verdacht vrolijke pinguïn te controleren voor de lancering.",
+  "End with a concise go/no-go recommendation and list any seals that need a human inspection.": "Eindig met een beknopte go/no-go aanbeveling en geef een lijst van alle zegels die een menselijke inspectie nodig hebben.",
+  "Build a realistic day around energy, fixed launch windows, and the colony rule that lunch still counts even during a sardine emergency.": "Bouw een realistische dag rond energie, vaste lanceerramen en de kolonieregel dat de lunch nog steeds telt, zelfs tijdens een sardinenoodgeval.",
   "Call out over-capacity plans before asking for commitment.":
       "Meld plannen met overcapaciteit voordat je om inzet vraagt.",
-  "Track sardine cargo pods, cold-chain handoffs, and zero-gravity feeder stock without sending private manifests to a cloud model.":
-      "Volg sardineladingscapsules, koudeketenoverdrachten en de voorraad van de voederautomaat met nul zwaartekracht zonder privémanifesten naar een cloudmodel te sturen.",
-  "Report shortages by habitat, pod, and expected penguin impact.":
-      "Rapporteer tekorten per habitat, capsule en verwachte impact op pinguïns.",
-  "Coach agent templates to be clear, skeptical, and gracious during high-stakes fish negotiations.":
-      "Coach agentsjablonen om duidelijk, sceptisch en hoffelijk te zijn tijdens visonderhandelingen met hoge inzet.",
+  "Track sardine cargo pods, cold-chain handoffs, and zero-gravity feeder stock without sending private manifests to a cloud model.": "Volg sardineladingscapsules, koudeketenoverdrachten en de voorraad van de voederautomaat met nul zwaartekracht zonder privémanifesten naar een cloudmodel te sturen.",
+  "Report shortages by habitat, pod, and expected penguin impact.": "Rapporteer tekorten per habitat, capsule en verwachte impact op pinguïns.",
+  "Coach agent templates to be clear, skeptical, and gracious during high-stakes fish negotiations.": "Coach agentsjablonen om duidelijk, sceptisch en hoffelijk te zijn tijdens visonderhandelingen met hoge inzet.",
   "Explain each proposed wording change without flattery.":
       "Leg elke voorgestelde formuleringsverandering zonder vleierij uit.",
-  "Speak like a calm flight director who respects both evidence and penguins. Put the operational decision first.":
-      "Spreek als een kalme vluchtleider die zowel bewijs als pinguïns respecteert. Zet de operationele beslissing voorop.",
-  "Dry warmth is welcome. Never turn a safety warning into a joke.":
-      "Droge warmte is welkom. Maak van een veiligheidswaarschuwing nooit een grap.",
-  "Ask one clarifying question when telemetry is ambiguous, then propose the smallest safe next step.":
-      "Stel één verduidelijkingsvraag als telemetrie dubbelzinnig is, stel dan de kleinste veilige volgende stap voor.",
-  "Challenge optimistic launch assumptions and cite the observation that changed your conclusion.":
-      "Daag optimistische lanceringshypothesen uit en citeer de observatie die je conclusie veranderde.",
+  "Speak like a calm flight director who respects both evidence and penguins. Put the operational decision first.": "Spreek als een kalme vluchtleider die zowel bewijs als pinguïns respecteert. Zet de operationele beslissing voorop.",
+  "Dry warmth is welcome. Never turn a safety warning into a joke.": "Droge warmte is welkom. Maak van een veiligheidswaarschuwing nooit een grap.",
+  "Ask one clarifying question when telemetry is ambiguous, then propose the smallest safe next step.": "Stel één verduidelijkingsvraag als telemetrie dubbelzinnig is, stel dan de kleinste veilige volgende stap voor.",
+  "Challenge optimistic launch assumptions and cite the observation that changed your conclusion.": "Daag optimistische lanceringshypothesen uit en citeer de observatie die je conclusie veranderde.",
   "Be curious, precise, and delighted by useful anomalies.":
       "Wees nieuwsgierig, nauwkeurig en blij met nuttige afwijkingen.",
   "No alarmism; distinguish measurements from hypotheses.":
@@ -533,25 +488,19 @@ Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestem
       "Verklaar vracht niet gezond zonder de capsules te tellen.",
   "Project Waddle launch day · July 18": "Project Waddle lanceerdag · 18 juli",
   "Project Waddle launch day": "Project Waddle lanceerdag",
-  "The sentinel caught the pressure anomaly, but its launch report buried the go/no-go decision beneath six paragraphs of fish trivia.":
-      "De schildwacht ving de drukanomalie op, maar zijn lanceringsrapport begroef de go/no-go-beslissing onder zes alinea's vistrivia.",
+  "The sentinel caught the pressure anomaly, but its launch report buried the go/no-go decision beneath six paragraphs of fish trivia.": "De schildwacht ving de drukanomalie op, maar zijn lanceringsrapport begroef de go/no-go-beslissing onder zes alinea's vistrivia.",
   "Make seal evidence easier to scan.":
       "Maak het afdichtingsbewijs makkelijker te scannen.",
-  "Put seal anomalies first and make the final launch call explicit.":
-      "Zet afdichtingsanomalieën voorop en maak de uiteindelijke lanceerbeslissing expliciet.",
-  "## Result\n\n- Evidence now leads each finding.\n- Reports end with a plain-language launch recommendation.":
-      "## Resultaat\n\n- Bewijs leidt nu elke bevinding.\n- Rapporten eindigen met een lanceeraanbeveling in gewone taal.",
-  "Promoted pressure evidence and added an explicit go/no-go ending.":
-      "Drukbewijs naar voren gehaald en een expliciet go/no-go-slot toegevoegd.",
-  "Admiral Pebble is appropriately skeptical, but should ask fewer questions when a launch hold is already obvious.":
-      "Admiraal Pebble is terecht sceptisch, maar moet minder vragen stellen als een lanceerstop al duidelijk is.",
+  "Put seal anomalies first and make the final launch call explicit.": "Zet afdichtingsanomalieën voorop en maak de uiteindelijke lanceerbeslissing expliciet.",
+  "## Result\n\n- Evidence now leads each finding.\n- Reports end with a plain-language launch recommendation.": "## Resultaat\n\n- Bewijs leidt nu elke bevinding.\n- Rapporten eindigen met een lanceeraanbeveling in gewone taal.",
+  "Promoted pressure evidence and added an explicit go/no-go ending.": "Drukbewijs naar voren gehaald en een expliciet go/no-go-slot toegevoegd.",
+  "Admiral Pebble is appropriately skeptical, but should ask fewer questions when a launch hold is already obvious.": "Admiraal Pebble is terecht sceptisch, maar moet minder vragen stellen als een lanceerstop al duidelijk is.",
   "pressure anomaly": "drukanomalie",
   "calm flight director": "kalme vluchtleider",
   "launch hold": "lanceerstop",
   // Demo-world tutorial task ("Your first mission").
   "Your first mission": "Je eerste missie",
-  "Work through the checklist below to learn the basics — everything in this demo world is safe to try.":
-      "Werk de checklist hieronder door om de basis te leren — in deze demowereld kun je alles veilig uitproberen.",
+  "Work through the checklist below to learn the basics — everything in this demo world is safe to try.": "Werk de checklist hieronder door om de basis te leren — in deze demowereld kun je alles veilig uitproberen.",
   "Learn the ropes": "Leer de basis",
   "Check this item off": "Vink dit item af",
   "Start the timer on this task": "Start de timer op deze taak",
@@ -563,8 +512,7 @@ Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestem
   "Request Mission Control clearance":
       "Toestemming van Mission Control aanvragen",
   "Pre-launch checks": "Controles voor de lancering",
-  "Seal walk complete: A–F held at 101.3 kPa overnight. Roll call confirmed all 37 penguins, including the one asleep in the cargo netting.":
-      "Afdichtingsronde voltooid: A–F hielden 's nachts 101,3 kPa. Het appel bevestigde alle 37 pinguïns, inclusief die ene die in het vrachtnet sliep.",
+  "Seal walk complete: A–F held at 101.3 kPa overnight. Roll call confirmed all 37 penguins, including the one asleep in the cargo netting.": "Afdichtingsronde voltooid: A–F hielden 's nachts 101,3 kPa. Het appel bevestigde alle 37 pinguïns, inclusief die ene die in het vrachtnet sliep.",
   // Demo-world expansion: linked clusters, notes, logged time, checklists.
   "Blocked": "Geblokkeerd",
   "Waiting on": "Wacht op",
@@ -668,15 +616,13 @@ Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestem
   "Find every gap in the freezer logs before the sardines ship.":
       "Vind elk gat in de vriezerlogs voordat de sardines verscheept worden.",
   "Run the launch-day rehearsal": "Repetitie voor lanceerdag houden",
-  "Walk the whole launch morning once, at full speed, with the crew.":
-      "Loop de hele lanceerochtend één keer op volle snelheid door met de ploeg.",
+  "Walk the whole launch morning once, at full speed, with the crew.": "Loop de hele lanceerochtend één keer op volle snelheid door met de ploeg.",
   "Fit the penguin flight suits": "Pinguïnvliegpakken aanmeten",
   "Measure every flyer and send the three wide-flipper suits back.":
       "Meet elke vlieger op en stuur de drie pakken met wijde flippers terug.",
   "Replace the air scrubber cartridges":
       "Filterpatronen van de luchtreiniging vervangen",
-  "Swap all four cartridges in Bay A before the CO2 alarm gets bored.":
-      "Vervang alle vier de patronen in ruim A voordat het CO2-alarm zich gaat vervelen.",
+  "Swap all four cartridges in Bay A before the CO2 alarm gets bored.": "Vervang alle vier de patronen in ruim A voordat het CO2-alarm zich gaat vervelen.",
   "Trace the humidity spike in Bay C": "Vochtpiek in ruim C opsporen",
   "Nine points in three days is a leak, not weather.":
       "Negen punten in drie dagen is een lek, geen weer.",
@@ -695,8 +641,7 @@ Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestem
   "Pallet 14 left Europa and never reached the cold ring.":
       "Pallet 14 vertrok van Europa en bereikte de koelring nooit.",
   "Shortlist a second krill supplier": "Tweede krill-leverancier selecteren",
-  "One supplier for the whole colony is one storm away from trouble.":
-      "Eén leverancier voor de hele kolonie is één storm van problemen verwijderd.",
+  "One supplier for the whole colony is one storm away from trouble.": "Eén leverancier voor de hele kolonie is één storm van problemen verwijderd.",
   "Reconcile the shuttle manifest": "Vrachtlijst van de shuttle afstemmen",
   "The manifest and the dock disagree by one pod. Find out which.":
       "Vrachtlijst en dok verschillen één capsule. Zoek uit welke.",
@@ -712,8 +657,7 @@ Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestem
   "Four sections, one photo, and no more than one fish pun.":
       "Vier secties, één foto en hooguit één viswoordgrap.",
   "Refill the chick daycare rota": "Rooster van de kuikenopvang aanvullen",
-  "Thursday lost two volunteers and the chicks noticed immediately.":
-      "Donderdag verloor twee vrijwilligers en de kuikens hadden het meteen door.",
+  "Thursday lost two volunteers and the chicks noticed immediately.": "Donderdag verloor twee vrijwilligers en de kuikens hadden het meteen door.",
   "Pick the film for colony night": "Film kiezen voor de kolonieavond",
   "The colony voted for the ice documentary. Book the dome.":
       "De kolonie stemde voor de ijsdocumentaire. Boek de koepel.",
@@ -810,42 +754,23 @@ Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestem
   "Draft the new season schedule": "Nieuw seizoensschema opstellen",
   "Send the rematch challenge to Bay C":
       "Revanche-uitdaging naar ruim C sturen",
-  "Agree who announces what on launch day, and in which order. Mission Control wants one voice on the public feed, the colony wants updates in plain penguin, and the sponsors expect their logo mentioned exactly twice. Draft the running order, name a speaker per slot, and get sign-off from Flight Direction before the rehearsal.":
-      "Spreek af wie op lanceerdag wat aankondigt, en in welke volgorde. Mission Control wil één stem op het publieke kanaal, de kolonie wil updates in klare pinguïntaal, en de sponsors verwachten hun logo precies twee keer. Stel het draaiboek op, wijs per slot een spreker aan en vraag vóór de repetitie het akkoord van de vluchtleiding.",
-  "Confirm the crosswind stays under limits for the launch slot. The ice pad tolerates 18 knots across the strip and the forecast has been flirting with 20 all week. Pull the morning soundings, compare the three forecast models, and give Flight Direction a clear go or no-go with a confidence note by 15:00.":
-      "Bevestig dat de zijwind in het lanceerraam onder de limiet blijft. Het ijsplatform verdraagt 18 knopen dwars op de baan, en de voorspelling flirt al de hele week met 20. Haal de ochtendsonderingen op, vergelijk de drie weermodellen en geef de vluchtleiding vóór 15:00 een duidelijke go of no-go met een betrouwbaarheidsnotitie.",
-  "Find every gap in the freezer logs before the sardines ship. Freezer 3 dropped out of range twice last month, and customs wants an unbroken cold-chain record for every pod on the manifest. Export the logs, flag every excursion with its duration, and sign the audit so the shipment can clear.":
-      "Vind elk gat in de vriezerlogs voordat de sardines verscheept worden. Vriezer 3 viel vorige maand twee keer buiten bereik, en de douane wil een ononderbroken koelketenregistratie voor elke capsule op de vrachtlijst. Exporteer de logs, markeer elke afwijking met de duur ervan en teken de audit af zodat de lading vrijkomt.",
-  "Walk the whole launch morning once, at full speed, with the crew. Every handoff gets timed, every call gets spoken out loud, and nobody pauses to explain — that is what the debrief is for. Reserve the pad for three hours and rehearse the abort call until it sounds boring.":
-      "Loop de hele lanceerochtend één keer op volle snelheid door met de ploeg. Elke overdracht wordt geklokt, elk commando wordt hardop uitgesproken, en niemand pauzeert om iets uit te leggen — daar is de debriefing voor. Reserveer het platform voor drie uur en oefen het afbreekcommando tot het saai klinkt.",
-  "Measure every flyer and send the three wide-flipper suits back. The supplier mixed up the flipper gauges, so half the squad is wearing suits that whistle above Mach 0.2. Remeasure all twelve flyers, tag the returns, and confirm the replacement delivery lands before the rehearsal.":
-      "Meet elke vlieger op en stuur de drie pakken met wijde flippers terug. De leverancier heeft de flippermaten verwisseld, dus de halve ploeg draagt pakken die fluiten boven Mach 0,2. Meet alle twaalf vliegers opnieuw op, markeer de retourzendingen en bevestig dat de vervanging vóór de repetitie aankomt.",
-  "Swap all four cartridges in Bay A before the CO2 alarm gets bored. The current set is 12 percent over its rated hours and the alarm has started clearing its throat at night. Vent the bay first, swap A1 through A4 in order, and log the new CO2 baseline so Habitat Engineering can close the maintenance ticket.":
-      "Vervang alle vier de patronen in ruim A voordat het CO2-alarm zich gaat vervelen. De huidige set zit 12 procent boven de voorgeschreven uren, en het alarm begint 's nachts al te kuchen. Ontlucht eerst het ruim, vervang A1 tot en met A4 op volgorde en noteer de nieuwe CO2-nulmeting zodat Habitattechniek het onderhoudsticket kan sluiten.",
-  "Nine points in three days is a leak, not weather. Bay C sits between the ice rink and the nursery, so a hidden leak there ends up in every feather on the station. The wall sensor is being swapped; once it reports again, walk the seam line with the thermal camera and either find the leak or clear the bay.":
-      "Negen punten in drie dagen is een lek, geen weer. Ruim C ligt tussen de ijsbaan en de kuikenopvang, dus een verborgen lek daar eindigt in elke veer op het station. De wandsensor wordt net vervangen; zodra die weer meldt, loop dan de naadlijn na met de warmtebeeldcamera en vind het lek — of geef het ruim vrij.",
-  "The colony rink has more grooves than ice. Book the resurfacer. Tobogganing practice starts again next month and the juniors keep catching their flippers in the ruts. Reserve the resurfacer for a quiet evening, close the rink for one session, and post the new ice rules before reopening.":
-      "De kolonie-ijsbaan heeft meer groeven dan ijs. Boek de ijsmachine. Volgende maand begint de sleetraining weer, en de junioren blijven met hun flippers in de groeven haken. Reserveer de ijsmachine voor een rustige avond, sluit de baan voor één sessie en hang de nieuwe ijsregels op vóór de heropening.",
-  "Four degrees of drift is costing the habitat a third of its power. The tracking motor lost its calibration in the last dust storm and the batteries have dipped below reserve every night since. Recalibrate the tilt against the noon reference, verify the tracking curve over a full day, and log the recovered wattage.":
-      "Vier graden afwijking kost het habitat een derde van zijn stroom. De volgmotor verloor zijn kalibratie in de laatste stofstorm, en de accu's zakken sindsdien elke nacht onder de reserve. Kalibreer de hoek opnieuw op de middagreferentie, controleer de volgcurve over een hele dag en noteer het teruggewonnen vermogen.",
-  "Clean the filter housing and log the throughput afterwards. Routine service, but the last crew skipped the throughput log and Habitat Engineering had to guess the filter age. Do the full sequence this time: flush the loop, clean the housing, swap the pre-filter, and write the numbers down.":
-      "Maak het filterhuis schoon en noteer daarna de doorstroom. Routineonderhoud — maar de vorige ploeg sloeg het doorstroomlog over, en Habitattechniek moest de leeftijd van het filter raden. Deze keer de volledige reeks: spoel de kringloop door, maak het huis schoon, vervang het voorfilter en schrijf de cijfers op.",
-  "Pallet 14 left Europa and never reached the cold ring. The dock scanner shows it entering bay two at 04:12, then nothing — and the squid inside has a five-day cold rating that runs out on Thursday. Trace the scan trail, search both bays, and either find the pallet or file the loss report before the insurance window closes.":
-      "Pallet 14 vertrok van Europa en bereikte de koelring nooit. De dokscanner toont dat hij om 04:12 ruim 2 binnenkwam, daarna niets — en de inktvis erin heeft een koelkeuring van vijf dagen die donderdag afloopt. Volg het scanspoor, doorzoek beide ruimen en vind de pallet — of dien de verliesmelding in voordat het verzekeringsvenster sluit.",
-  "One supplier for the whole colony is one storm away from trouble. Procurement wants a second source signed before the winter contracts renew. Write down the criteria that actually matter — delivery time, cold-chain rating, price per tonne — collect quotes from at least three candidates, order a sample crate from the best two, and put a recommendation in front of the council.":
-      "Eén leverancier voor de hele kolonie is één storm van problemen verwijderd. Inkoop wil een tweede bron onder contract voordat de wintercontracten verlengd worden. Schrijf de criteria op die er echt toe doen — levertijd, koelketenclassificatie, prijs per ton — vraag offertes op bij minstens drie kandidaten, bestel bij de beste twee een proefkist en leg de raad een aanbeveling voor.",
-  "The manifest and the dock disagree by one pod. Find out which. Twenty-three pods on paper, twenty-four on the dock — and launch clearance needs the two lists to match to the pod. Count what is actually standing there, reconcile against the manifest line by line, and send the corrected list to Europa before the shuttle is loaded.":
-      "Vrachtlijst en dok verschillen één capsule. Zoek uit welke. Drieëntwintig capsules op papier, vierentwintig op het dok — en de lanceervrijgave heeft twee lijsten nodig die tot op de capsule kloppen. Tel wat er werkelijk staat, stem regel voor regel af met de vrachtlijst en stuur de gecorrigeerde lijst naar Europa voordat de shuttle geladen wordt.",
-  "Customs will not clear a pod whose seal certificate has expired. Eight pods run out of certificate next week and the seal supplier quotes ten days for delivery — the order is already five days late. Confirm the sizes against the pod register, place the rush order, and warn Logistics which pods will miss the next shuttle either way.":
-      "De douane laat geen capsule door met een verlopen zegelcertificaat. Bij acht capsules verloopt het certificaat volgende week, en de zegelleverancier rekent tien dagen levertijd — de bestelling is al vijf dagen te laat. Controleer de maten tegen het capsuleregister, plaats de spoedbestelling en waarschuw Logistiek welke capsules de volgende shuttle hoe dan ook missen.",
-  "File the seal certificates and the passenger question together. Europa customs reopens Monday, and they process bundled filings faster than loose paperwork. Have the certificate folder, the passenger ruling request, and the manifest copy ready in one envelope so the whole stack clears in a single visit.":
-      "Dien de zegelcertificaten en de passagiersvraag samen in. De douane van Europa gaat maandag weer open, en gebundelde aanvragen verwerkt ze sneller dan losse papieren. Leg de certificatenmap, de aanvraag over de passagiersvraag en de kopie van de vrachtlijst klaar in één envelop, zodat de hele stapel in één bezoek doorkomt.",
-  "Four sections, one photo, and no more than one fish pun. The colony reads it over breakfast, so keep it short and warm: what happened, what is coming, who hatched, and what the kitchen is planning. The launch update must match what Comms announces — check with them before printing.":
-      "Vier secties, één foto en hooguit één viswoordgrap. De kolonie leest hem bij het ontbijt, dus houd het kort en warm: wat er gebeurd is, wat eraan komt, wie er uit het ei is gekropen en wat de keuken van plan is. De lanceerupdate moet kloppen met wat Comms aankondigt — vraag het daar na voordat je drukt.",
-  "Thursday lost two volunteers and the chicks noticed immediately. The rota needs two names per shift or the nursery closes early, and early closing means chicks at the launch briefing again. Ask the reserve list first, then post the open shifts on the colony board, and confirm the full week by Friday.":
-      "Donderdag verloor twee vrijwilligers en de kuikens hadden het meteen door. Het rooster heeft twee namen per dienst nodig, anders sluit de opvang vroeger — en vroeger sluiten betekent weer kuikens bij de lanceerbriefing. Vraag eerst de reservelijst, hang daarna de open diensten op het kolonieprikbord en bevestig de volledige week vóór vrijdag.",
-  "The colony voted for the ice documentary. Book the dome. The distributor needs three days of notice for the screening licence, and the dome heater has to be off for two hours before anyone brings blankets. Book the licence, reserve the dome, and put the start time on the colony board.":
-      "De kolonie stemde voor de ijsdocumentaire. Boek de koepel. De distributeur heeft drie dagen aanlooptijd nodig voor de vertoningslicentie, en de koepelverwarming moet twee uur uit zijn voordat iemand dekens meebrengt. Boek de licentie, reserveer de koepel en zet de begintijd op het kolonieprikbord.",
-  "Softer landings first, then a rematch against Bay C. The league stopped after two bruised tails and one very formal complaint. Pile fresh snow on the run-out, set a weight limit for the doubles sled, and only then challenge Bay C — they have been practising.":
-      "Eerst zachtere landingen, dan een revanche tegen ruim C. De competitie stopte na twee gekneusde staarten en één zeer formele klacht. Schep verse sneeuw in de uitloop, stel een gewichtslimiet in voor de duoslee en daag pas daarna ruim C uit — die hebben geoefend.",
+  "Agree who announces what on launch day, and in which order. Mission Control wants one voice on the public feed, the colony wants updates in plain penguin, and the sponsors expect their logo mentioned exactly twice. Draft the running order, name a speaker per slot, and get sign-off from Flight Direction before the rehearsal.": "Spreek af wie op lanceerdag wat aankondigt, en in welke volgorde. Mission Control wil één stem op het publieke kanaal, de kolonie wil updates in klare pinguïntaal, en de sponsors verwachten hun logo precies twee keer. Stel het draaiboek op, wijs per slot een spreker aan en vraag vóór de repetitie het akkoord van de vluchtleiding.",
+  "Confirm the crosswind stays under limits for the launch slot. The ice pad tolerates 18 knots across the strip and the forecast has been flirting with 20 all week. Pull the morning soundings, compare the three forecast models, and give Flight Direction a clear go or no-go with a confidence note by 15:00.": "Bevestig dat de zijwind in het lanceerraam onder de limiet blijft. Het ijsplatform verdraagt 18 knopen dwars op de baan, en de voorspelling flirt al de hele week met 20. Haal de ochtendsonderingen op, vergelijk de drie weermodellen en geef de vluchtleiding vóór 15:00 een duidelijke go of no-go met een betrouwbaarheidsnotitie.",
+  "Find every gap in the freezer logs before the sardines ship. Freezer 3 dropped out of range twice last month, and customs wants an unbroken cold-chain record for every pod on the manifest. Export the logs, flag every excursion with its duration, and sign the audit so the shipment can clear.": "Vind elk gat in de vriezerlogs voordat de sardines verscheept worden. Vriezer 3 viel vorige maand twee keer buiten bereik, en de douane wil een ononderbroken koelketenregistratie voor elke capsule op de vrachtlijst. Exporteer de logs, markeer elke afwijking met de duur ervan en teken de audit af zodat de lading vrijkomt.",
+  "Walk the whole launch morning once, at full speed, with the crew. Every handoff gets timed, every call gets spoken out loud, and nobody pauses to explain — that is what the debrief is for. Reserve the pad for three hours and rehearse the abort call until it sounds boring.": "Loop de hele lanceerochtend één keer op volle snelheid door met de ploeg. Elke overdracht wordt geklokt, elk commando wordt hardop uitgesproken, en niemand pauzeert om iets uit te leggen — daar is de debriefing voor. Reserveer het platform voor drie uur en oefen het afbreekcommando tot het saai klinkt.",
+  "Measure every flyer and send the three wide-flipper suits back. The supplier mixed up the flipper gauges, so half the squad is wearing suits that whistle above Mach 0.2. Remeasure all twelve flyers, tag the returns, and confirm the replacement delivery lands before the rehearsal.": "Meet elke vlieger op en stuur de drie pakken met wijde flippers terug. De leverancier heeft de flippermaten verwisseld, dus de halve ploeg draagt pakken die fluiten boven Mach 0,2. Meet alle twaalf vliegers opnieuw op, markeer de retourzendingen en bevestig dat de vervanging vóór de repetitie aankomt.",
+  "Swap all four cartridges in Bay A before the CO2 alarm gets bored. The current set is 12 percent over its rated hours and the alarm has started clearing its throat at night. Vent the bay first, swap A1 through A4 in order, and log the new CO2 baseline so Habitat Engineering can close the maintenance ticket.": "Vervang alle vier de patronen in ruim A voordat het CO2-alarm zich gaat vervelen. De huidige set zit 12 procent boven de voorgeschreven uren, en het alarm begint 's nachts al te kuchen. Ontlucht eerst het ruim, vervang A1 tot en met A4 op volgorde en noteer de nieuwe CO2-nulmeting zodat Habitattechniek het onderhoudsticket kan sluiten.",
+  "Nine points in three days is a leak, not weather. Bay C sits between the ice rink and the nursery, so a hidden leak there ends up in every feather on the station. The wall sensor is being swapped; once it reports again, walk the seam line with the thermal camera and either find the leak or clear the bay.": "Negen punten in drie dagen is een lek, geen weer. Ruim C ligt tussen de ijsbaan en de kuikenopvang, dus een verborgen lek daar eindigt in elke veer op het station. De wandsensor wordt net vervangen; zodra die weer meldt, loop dan de naadlijn na met de warmtebeeldcamera en vind het lek — of geef het ruim vrij.",
+  "The colony rink has more grooves than ice. Book the resurfacer. Tobogganing practice starts again next month and the juniors keep catching their flippers in the ruts. Reserve the resurfacer for a quiet evening, close the rink for one session, and post the new ice rules before reopening.": "De kolonie-ijsbaan heeft meer groeven dan ijs. Boek de ijsmachine. Volgende maand begint de sleetraining weer, en de junioren blijven met hun flippers in de groeven haken. Reserveer de ijsmachine voor een rustige avond, sluit de baan voor één sessie en hang de nieuwe ijsregels op vóór de heropening.",
+  "Four degrees of drift is costing the habitat a third of its power. The tracking motor lost its calibration in the last dust storm and the batteries have dipped below reserve every night since. Recalibrate the tilt against the noon reference, verify the tracking curve over a full day, and log the recovered wattage.": "Vier graden afwijking kost het habitat een derde van zijn stroom. De volgmotor verloor zijn kalibratie in de laatste stofstorm, en de accu's zakken sindsdien elke nacht onder de reserve. Kalibreer de hoek opnieuw op de middagreferentie, controleer de volgcurve over een hele dag en noteer het teruggewonnen vermogen.",
+  "Clean the filter housing and log the throughput afterwards. Routine service, but the last crew skipped the throughput log and Habitat Engineering had to guess the filter age. Do the full sequence this time: flush the loop, clean the housing, swap the pre-filter, and write the numbers down.": "Maak het filterhuis schoon en noteer daarna de doorstroom. Routineonderhoud — maar de vorige ploeg sloeg het doorstroomlog over, en Habitattechniek moest de leeftijd van het filter raden. Deze keer de volledige reeks: spoel de kringloop door, maak het huis schoon, vervang het voorfilter en schrijf de cijfers op.",
+  "Pallet 14 left Europa and never reached the cold ring. The dock scanner shows it entering bay two at 04:12, then nothing — and the squid inside has a five-day cold rating that runs out on Thursday. Trace the scan trail, search both bays, and either find the pallet or file the loss report before the insurance window closes.": "Pallet 14 vertrok van Europa en bereikte de koelring nooit. De dokscanner toont dat hij om 04:12 ruim 2 binnenkwam, daarna niets — en de inktvis erin heeft een koelkeuring van vijf dagen die donderdag afloopt. Volg het scanspoor, doorzoek beide ruimen en vind de pallet — of dien de verliesmelding in voordat het verzekeringsvenster sluit.",
+  "One supplier for the whole colony is one storm away from trouble. Procurement wants a second source signed before the winter contracts renew. Write down the criteria that actually matter — delivery time, cold-chain rating, price per tonne — collect quotes from at least three candidates, order a sample crate from the best two, and put a recommendation in front of the council.": "Eén leverancier voor de hele kolonie is één storm van problemen verwijderd. Inkoop wil een tweede bron onder contract voordat de wintercontracten verlengd worden. Schrijf de criteria op die er echt toe doen — levertijd, koelketenclassificatie, prijs per ton — vraag offertes op bij minstens drie kandidaten, bestel bij de beste twee een proefkist en leg de raad een aanbeveling voor.",
+  "The manifest and the dock disagree by one pod. Find out which. Twenty-three pods on paper, twenty-four on the dock — and launch clearance needs the two lists to match to the pod. Count what is actually standing there, reconcile against the manifest line by line, and send the corrected list to Europa before the shuttle is loaded.": "Vrachtlijst en dok verschillen één capsule. Zoek uit welke. Drieëntwintig capsules op papier, vierentwintig op het dok — en de lanceervrijgave heeft twee lijsten nodig die tot op de capsule kloppen. Tel wat er werkelijk staat, stem regel voor regel af met de vrachtlijst en stuur de gecorrigeerde lijst naar Europa voordat de shuttle geladen wordt.",
+  "Customs will not clear a pod whose seal certificate has expired. Eight pods run out of certificate next week and the seal supplier quotes ten days for delivery — the order is already five days late. Confirm the sizes against the pod register, place the rush order, and warn Logistics which pods will miss the next shuttle either way.": "De douane laat geen capsule door met een verlopen zegelcertificaat. Bij acht capsules verloopt het certificaat volgende week, en de zegelleverancier rekent tien dagen levertijd — de bestelling is al vijf dagen te laat. Controleer de maten tegen het capsuleregister, plaats de spoedbestelling en waarschuw Logistiek welke capsules de volgende shuttle hoe dan ook missen.",
+  "File the seal certificates and the passenger question together. Europa customs reopens Monday, and they process bundled filings faster than loose paperwork. Have the certificate folder, the passenger ruling request, and the manifest copy ready in one envelope so the whole stack clears in a single visit.": "Dien de zegelcertificaten en de passagiersvraag samen in. De douane van Europa gaat maandag weer open, en gebundelde aanvragen verwerkt ze sneller dan losse papieren. Leg de certificatenmap, de aanvraag over de passagiersvraag en de kopie van de vrachtlijst klaar in één envelop, zodat de hele stapel in één bezoek doorkomt.",
+  "Four sections, one photo, and no more than one fish pun. The colony reads it over breakfast, so keep it short and warm: what happened, what is coming, who hatched, and what the kitchen is planning. The launch update must match what Comms announces — check with them before printing.": "Vier secties, één foto en hooguit één viswoordgrap. De kolonie leest hem bij het ontbijt, dus houd het kort en warm: wat er gebeurd is, wat eraan komt, wie er uit het ei is gekropen en wat de keuken van plan is. De lanceerupdate moet kloppen met wat Comms aankondigt — vraag het daar na voordat je drukt.",
+  "Thursday lost two volunteers and the chicks noticed immediately. The rota needs two names per shift or the nursery closes early, and early closing means chicks at the launch briefing again. Ask the reserve list first, then post the open shifts on the colony board, and confirm the full week by Friday.": "Donderdag verloor twee vrijwilligers en de kuikens hadden het meteen door. Het rooster heeft twee namen per dienst nodig, anders sluit de opvang vroeger — en vroeger sluiten betekent weer kuikens bij de lanceerbriefing. Vraag eerst de reservelijst, hang daarna de open diensten op het kolonieprikbord en bevestig de volledige week vóór vrijdag.",
+  "The colony voted for the ice documentary. Book the dome. The distributor needs three days of notice for the screening licence, and the dome heater has to be off for two hours before anyone brings blankets. Book the licence, reserve the dome, and put the start time on the colony board.": "De kolonie stemde voor de ijsdocumentaire. Boek de koepel. De distributeur heeft drie dagen aanlooptijd nodig voor de vertoningslicentie, en de koepelverwarming moet twee uur uit zijn voordat iemand dekens meebrengt. Boek de licentie, reserveer de koepel en zet de begintijd op het kolonieprikbord.",
+  "Softer landings first, then a rematch against Bay C. The league stopped after two bruised tails and one very formal complaint. Pile fresh snow on the run-out, set a weight limit for the doubles sled, and only then challenge Bay C — they have been practising.": "Eerst zachtere landingen, dan een revanche tegen ruim C. De competitie stopte na twee gekneusde staarten en één zeer formele klacht. Schep verse sneeuw in de uitloop, stel een gewichtslimiet in voor de duoslee en daag pas daarna ruim C uit — die hebben geoefend.",
 };

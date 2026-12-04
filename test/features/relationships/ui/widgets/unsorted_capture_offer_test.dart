@@ -14,7 +14,7 @@ import '../../../../widget_test_utils.dart';
 
 /// The markers an earlier run left, without a settings read.
 class _Marked extends UnsortedCaptures {
-  _Marked(this.initial);
+  new(this.initial);
 
   final Map<String, String> initial;
 

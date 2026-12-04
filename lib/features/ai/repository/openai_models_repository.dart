@@ -24,7 +24,7 @@ const _exceptionProvider = 'OpenAI';
 /// and Whisper transcription — which the app's transcription router can't call)
 /// are dropped so they can't be installed and then fail at inference time.
 class OpenAiModelsRepository {
-  OpenAiModelsRepository({
+  new({
     required this._domainLogger,
     http.Client? httpClient,
   }) : _httpClient = httpClient ?? http.Client();
@@ -325,7 +325,7 @@ class OpenAiModelsRepository {
 
 /// Capability + modality classification for an uncurated OpenAI catalog row.
 class _OpenAiClassification {
-  _OpenAiClassification({
+  new({
     required this.inputModalities,
     required this.outputModalities,
     this.supportsFunctionCalling = false,

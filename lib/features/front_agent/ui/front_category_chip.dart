@@ -25,11 +25,11 @@ abstract final class FrontCategoryChipKeys {
 /// ("Everything"), its outline. Never alone: wherever it stands, the
 /// category's name is said beside it or in the semantics around it.
 class FrontCategorySwatch extends StatelessWidget {
-  const FrontCategorySwatch({this.category, super.key}) : _slot = false;
+  const new({this.category, super.key}) : _slot = false;
 
   /// The swatch centred in a glyph-sized box: a row's leading slot, so its
   /// label starts where the label of a row led by an icon does.
-  const FrontCategorySwatch.inSlot({this.category, super.key}) : _slot = true;
+  const new inSlot({this.category, super.key}) : _slot = true;
 
   final CategoryDefinition? category;
   final bool _slot;
@@ -64,7 +64,7 @@ class FrontCategorySwatch extends StatelessWidget {
 /// a chevron — or "Everything". A tap opens [FrontCategorySheet] to change
 /// it; every turn sent from then on carries what is picked.
 class FrontCategoryChip extends ConsumerWidget {
-  const FrontCategoryChip({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -96,7 +96,7 @@ class FrontCategoryChip extends ConsumerWidget {
 /// category she may see plus "Everything", the current one checked, and a
 /// word on `@`, which narrows one question rather than the conversation.
 class FrontCategorySheet extends ConsumerWidget {
-  const FrontCategorySheet({super.key});
+  const new({super.key});
 
   /// Opens the sheet over the chat: a bottom sheet on a phone, a dialog on
   /// a wide window.

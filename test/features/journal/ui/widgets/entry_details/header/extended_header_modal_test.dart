@@ -24,7 +24,7 @@ import '../../../../../../test_data/test_data.dart';
 import '../../../../../../widget_test_utils.dart';
 
 class _TestEntryController extends EntryController {
-  _TestEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity _entry;
 

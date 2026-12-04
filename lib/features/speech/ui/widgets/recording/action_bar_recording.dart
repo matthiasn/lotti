@@ -25,8 +25,10 @@ import 'package:material_ui/material_ui.dart';
 /// Builds a sticky action bar's row of actions; [mic] is the bar's record
 /// button, or null while the take runs here — then the mic has become the
 /// recording row's Stop.
-typedef ActionBarActionsBuilder =
-    Widget Function(BuildContext context, Widget? mic);
+typedef ActionBarActionsBuilder = Widget Function(
+  BuildContext context,
+  Widget? mic,
+);
 
 /// A sticky action bar's actions, and the take running for its subject in
 /// a recording row: the live dot, the level, the running time, pause, and a
@@ -49,7 +51,7 @@ typedef ActionBarActionsBuilder =
 /// strip — or, on a wide window, in the sidebar's activity — with the way
 /// back here.
 class ActionBarRecording extends ConsumerStatefulWidget {
-  const ActionBarRecording({
+  const new({
     required this.linkedId,
     required this.route,
     required this.mic,
@@ -333,7 +335,7 @@ class _ActionBarRecordingState extends ConsumerState<ActionBarRecording>
 /// The recording row at the bar's foot: the live dot, the level over all
 /// the room it leaves, the running time as words, pause, then [stop].
 class _RecordingRow extends ConsumerWidget {
-  const _RecordingRow({required this.stop});
+  const new({required this.stop});
 
   final Widget stop;
 
@@ -391,7 +393,7 @@ class _RecordingRow extends ConsumerWidget {
 
 /// The row's Stop: round, the time beside it rather than in it.
 class _Stop extends ConsumerWidget {
-  const _Stop();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -419,7 +421,7 @@ class _Stop extends ConsumerWidget {
 /// The mic on its way to Stop ([t] 0 → 1), or back: the accent ring and
 /// glyph on the glass becoming the red disc with the stop square.
 class _FlyingDisc extends StatelessWidget {
-  const _FlyingDisc({required this.t});
+  const new({required this.t});
 
   final double t;
 
@@ -460,7 +462,7 @@ class _FlyingDisc extends StatelessWidget {
 
 /// A listenable that never changes: the route of a bar with no navigation.
 class _Still implements Listenable {
-  const _Still();
+  const new();
 
   @override
   void addListener(VoidCallback listener) {}

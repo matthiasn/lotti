@@ -28,7 +28,7 @@ Future<ProjectStatus?> showProjectStatusPickerModal({
 
 /// Shared full-width option list for choosing a project status.
 class ProjectStatusModalContent extends StatelessWidget {
-  const ProjectStatusModalContent({
+  const new({
     required this.currentStatus,
     super.key,
   });

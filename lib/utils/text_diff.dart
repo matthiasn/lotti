@@ -17,7 +17,7 @@ enum TextDiffOp {
 /// One step of the edit script [diffTokens] returns.
 @immutable
 class TextDiffEdit {
-  const TextDiffEdit(this.op, this.token);
+  const new(this.op, this.token);
 
   final TextDiffOp op;
   final String token;

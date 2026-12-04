@@ -43,7 +43,7 @@ TimeBlock _block({
 );
 
 class _Launcher extends StatelessWidget {
-  const _Launcher({
+  const new({
     required this.block,
     required this.onResult,
     required this.categories,

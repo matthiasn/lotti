@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 // Concrete implementation for testing
 class TestSelectionModal extends StatelessWidget {
-  const TestSelectionModal({
+  const new({
     required this.title,
     required this.child,
     this.onSave,

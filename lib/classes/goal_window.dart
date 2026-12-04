@@ -13,25 +13,23 @@ part 'goal_window.g.dart';
 @freezed
 sealed class GoalWindow with _$GoalWindow {
   /// A single calendar day.
-  const factory GoalWindow.day() = GoalWindowDay;
+  const factory day() = GoalWindowDay;
 
   /// A trailing window of [count] days ending on the evaluation day.
   ///
   /// Each evaluation day anchors its own period ("rolling 7-day average"),
   /// so [periodKey] is the day key of the reference date.
-  const factory GoalWindow.rollingDays({required int count}) =
-      GoalWindowRollingDays;
+  const factory rollingDays({required int count}) = GoalWindowRollingDays;
 
   /// An ISO-8601 calendar week, Monday through Sunday.
-  const factory GoalWindow.calendarWeek() = GoalWindowCalendarWeek;
+  const factory calendarWeek() = GoalWindowCalendarWeek;
 
   /// A calendar month.
-  const factory GoalWindow.calendarMonth() = GoalWindowCalendarMonth;
+  const factory calendarMonth() = GoalWindowCalendarMonth;
 
-  const GoalWindow._();
+  const new _();
 
-  factory GoalWindow.fromJson(Map<String, dynamic> json) =>
-      _$GoalWindowFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$GoalWindowFromJson(json);
 
   /// Collapses [instant] to its local calendar date as a midnight-UTC key.
   ///

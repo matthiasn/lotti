@@ -80,7 +80,7 @@ Future<void> _pump(
 }
 
 class _SeededTreePath extends SettingsTreePath {
-  _SeededTreePath(this._seed);
+  new(this._seed);
 
   final List<String> _seed;
 

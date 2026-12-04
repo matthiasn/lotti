@@ -15,7 +15,7 @@ import 'package:lotti/logic/repositories/journal_repository.dart';
 /// required input-data modalities and the entity's task linkage, then applies
 /// the platform capability filter.
 class AiPromptResolver {
-  AiPromptResolver({required this.ref});
+  new({required this.ref});
 
   final Ref ref;
 

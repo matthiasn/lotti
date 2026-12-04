@@ -13,7 +13,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DesktopMenuWrapper extends StatelessWidget {
-  const DesktopMenuWrapper({
+  const new({
     required this.child,
     this.onZoomIn,
     this.onZoomOut,

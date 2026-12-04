@@ -87,7 +87,7 @@ class _NullEntryController extends EntryController {
 
 /// Fake EntryController that tracks the estimate parameter passed to save.
 class _EstimateTrackingEntryController extends EntryController {
-  _EstimateTrackingEntryController({required this.onSave});
+  new({required this.onSave});
 
   final void Function(Duration?) onSave;
 

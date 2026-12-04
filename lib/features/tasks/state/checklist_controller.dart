@@ -29,7 +29,7 @@ final checklistControllerProvider = AsyncNotifierProvider.autoDispose
 /// items in, moving items across checklists, unlink/relink, and deleting the
 /// checklist (removing its id from the parent task when possible).
 class ChecklistController extends AsyncNotifier<Checklist?> {
-  ChecklistController(this.params);
+  new(this.params);
 
   final ChecklistParams params;
   final subscribedIds = <String>{};

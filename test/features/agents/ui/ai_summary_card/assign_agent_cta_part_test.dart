@@ -50,7 +50,7 @@ class _NullEntryController extends EntryController {
 /// Emits a fixed list of inference profiles so the creation modal's
 /// profile page renders selectable rows.
 class _FakeInferenceProfileController extends InferenceProfileController {
-  _FakeInferenceProfileController(this._profiles);
+  new(this._profiles);
 
   final List<AiConfig> _profiles;
 
@@ -59,7 +59,7 @@ class _FakeInferenceProfileController extends InferenceProfileController {
 }
 
 class _TaskEntryController extends EntryController {
-  _TaskEntryController(this._task);
+  new(this._task);
 
   final Task _task;
 
@@ -537,7 +537,7 @@ void main() {
 /// a marker once an agent is attached, so the post-create invalidate is
 /// observable without pulling in the whole recap card.
 class _EventHarness {
-  _EventHarness._({
+  new _({
     required this.event,
     required this.entity,
     required this.templateService,
@@ -545,7 +545,7 @@ class _EventHarness {
     required this.profile,
   });
 
-  factory _EventHarness.create({
+  factory create({
     required String categoryId,
     JournalEntity? entity,
     List<AgentTemplateEntity>? categoryTemplates,
@@ -653,7 +653,7 @@ class _EventHarness {
 /// `invalidate(taskAgentProvider)` would re-resolve to null and the CTA
 /// would never disappear.
 class _SuccessPathHarness {
-  _SuccessPathHarness._({
+  new _({
     required this.task,
     required this.templateService,
     required this.taskAgentService,
@@ -663,7 +663,7 @@ class _SuccessPathHarness {
   /// Wires a [task] carrying a [categoryId] so `_createTaskAgent` takes
   /// the `categoryId != null` branches: it queries the category-scoped
   /// template list and threads the category into `allowedCategoryIds`.
-  factory _SuccessPathHarness.create({required String categoryId}) {
+  factory create({required String categoryId}) {
     final task = testTask.copyWith(
       meta: testTask.meta.copyWith(categoryId: categoryId),
     );

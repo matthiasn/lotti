@@ -7,7 +7,7 @@ import 'package:lotti/features/profiles/model/profile.dart';
 /// constructed, so they cannot touch device-global state (keychain sync
 /// credentials, health stores).
 class ProfileCapabilities {
-  const ProfileCapabilities({
+  const new({
     required this.syncEnabled,
     required this.healthImportEnabled,
   });
@@ -34,7 +34,7 @@ class ProfileCapabilities {
 /// in. Registered in getIt by the bootstrap before any other service, so
 /// registration and runtime code can consult it.
 class ProfileContext {
-  const ProfileContext({
+  const new({
     required this.profile,
     required this.root,
     required this.capabilities,
@@ -42,7 +42,7 @@ class ProfileContext {
 
   /// Builds the context for [profile] rooted at [root], with capabilities
   /// derived from the profile type.
-  factory ProfileContext.forProfile({
+  factory forProfile({
     required Profile profile,
     required Directory root,
   }) => ProfileContext(

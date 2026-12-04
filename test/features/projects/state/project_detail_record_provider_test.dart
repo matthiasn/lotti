@@ -69,25 +69,24 @@ void main() {
   }) {
     final now = DateTime(2024, 3, 15);
     return JournalEntity.task(
-          meta: Metadata(
-            id: uuid.v1(),
-            createdAt: now,
-            updatedAt: now,
-            dateFrom: now,
-            dateTo: now,
-          ),
-          data: TaskData(
-            title: title,
-            status: status,
-            statusHistory: const [],
-            dateFrom: now,
-            dateTo: now,
-            due: due,
-            estimate: estimate,
-          ),
-          entryText: const EntryText(plainText: ''),
-        )
-        as Task;
+      meta: Metadata(
+        id: uuid.v1(),
+        createdAt: now,
+        updatedAt: now,
+        dateFrom: now,
+        dateTo: now,
+      ),
+      data: TaskData(
+        title: title,
+        status: status,
+        statusHistory: const [],
+        dateFrom: now,
+        dateTo: now,
+        due: due,
+        estimate: estimate,
+      ),
+      entryText: const EntryText(plainText: ''),
+    ) as Task;
   }
 
   TaskStatus openStatus() => TaskStatus.open(
@@ -978,7 +977,7 @@ void main() {
 /// A minimal controller that returns a fixed state, used to override
 /// [projectDetailControllerProvider] in tests.
 class _FixedProjectDetailController extends ProjectDetailController {
-  _FixedProjectDetailController(this._fixedState) : super('');
+  new(this._fixedState) : super('');
 
   final ProjectDetailState _fixedState;
 

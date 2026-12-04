@@ -59,7 +59,7 @@ abstract final class SidebarWakeQueueTestHooks {
 /// [SizedBox.shrink] so the card is hidden entirely rather than
 /// presenting an empty section in the expanded activity disclosure.
 class SidebarWakeQueue extends ConsumerWidget {
-  const SidebarWakeQueue({super.key});
+  const new({super.key});
 
   /// Matches the detailed timer/recording cards' transition rhythm.
   static const Duration animationDuration = Duration(milliseconds: 220);
@@ -147,7 +147,7 @@ class SidebarWakeQueue extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
+  const new({
     required this.activeCount,
     required this.queuedCount,
   });
@@ -231,7 +231,7 @@ class _Header extends StatelessWidget {
 /// observes the abort, marks the wake-run row as `aborted`, and releases
 /// the lock; the underlying executor future is left to settle on its own.
 class _OngoingWakeRow extends ConsumerStatefulWidget {
-  const _OngoingWakeRow({required this.record});
+  const new({required this.record});
 
   final OngoingWakeRecord record;
 
@@ -366,7 +366,7 @@ class _OngoingWakeRowState extends ConsumerState<_OngoingWakeRow> {
 }
 
 class _WakeRow extends ConsumerStatefulWidget {
-  const _WakeRow({required this.record});
+  const new({required this.record});
 
   final PendingWakeRecord record;
 
@@ -537,7 +537,7 @@ class _WakeRowState extends ConsumerState<_WakeRow> {
 }
 
 class _MoreWakesRow extends StatelessWidget {
-  const _MoreWakesRow({
+  const new({
     required this.hiddenActiveCount,
     required this.hiddenQueuedCount,
   });
@@ -602,7 +602,7 @@ class _MoreWakesRow extends StatelessWidget {
 
 /// Compact 18 px trailing × button that cancels the row's pending wake.
 class _CancelWakeButton extends StatelessWidget {
-  const _CancelWakeButton({
+  const new({
     required this.onPressed,
     required this.cancelling,
   });

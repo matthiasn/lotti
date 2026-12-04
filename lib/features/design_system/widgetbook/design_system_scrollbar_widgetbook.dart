@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemScrollbarWidgetbookComponent() {
 }
 
 class _ScrollbarOverviewPage extends StatelessWidget {
-  const _ScrollbarOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class _ScrollbarOverviewPage extends StatelessWidget {
 }
 
 class _ScrollbarSection extends StatelessWidget {
-  const _ScrollbarSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -61,7 +61,7 @@ class _ScrollbarSection extends StatelessWidget {
 }
 
 class _ScrollbarSizes extends StatelessWidget {
-  const _ScrollbarSizes();
+  const new();
 
   @override
   Widget build(BuildContext context) {

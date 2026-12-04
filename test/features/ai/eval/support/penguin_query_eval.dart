@@ -23,7 +23,7 @@ import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
 /// The unmodified, shipped English demo world. No invented meeting notes,
 /// preselected task, personal database, or synthetic model answers.
 class PenguinQueryCorpus {
-  PenguinQueryCorpus()
+  new()
     : world = ManualDemoWorld.penguinLogistics(
         translate: demoSeedTextForLocale(const Locale('en')),
         now: manualDemoNow,
@@ -88,7 +88,7 @@ class PenguinQueryCorpus {
 /// Real journal and FTS queries over the canonical demo world, kept entirely in
 /// memory. Low-level seed writes deliberately skip sync and filesystem media.
 class PenguinQueryDatabase {
-  PenguinQueryDatabase(this.corpus);
+  new(this.corpus);
 
   final PenguinQueryCorpus corpus;
   final journal = JournalDb(inMemoryDatabase: true);
@@ -231,7 +231,7 @@ class PenguinQueryDatabase {
 /// Durations include transport, generation, JSON parsing and reasoning removal.
 /// Separates production elapsed time from synchronous artifact checkpoints.
 class QueryEvalTimer {
-  QueryEvalTimer({int Function()? readMicroseconds}) {
+  new({int Function()? readMicroseconds}) {
     final clock = Stopwatch()..start();
     _read = readMicroseconds ?? () => clock.elapsedMicroseconds;
     _startedAt = _read();
@@ -258,7 +258,7 @@ class QueryEvalTimer {
 }
 
 class MeasuredQueryInference implements QueryTextInference {
-  MeasuredQueryInference(this.delegate, {this.onCallRecorded});
+  new(this.delegate, {this.onCallRecorded});
   final QueryTextInference delegate;
   final void Function()? onCallRecorded;
   final calls = <Map<String, Object?>>[];
@@ -403,7 +403,7 @@ bool hasBoldPenguinOwner(String answer, Iterable<String> eligibleTitles) =>
 enum PenguinForbiddenValue { price, humidity }
 
 class PenguinQueryQuestion {
-  const PenguinQueryQuestion({
+  const new({
     required this.id,
     required this.question,
     required this.answerTerms,
@@ -493,8 +493,7 @@ makePenguinQueryTurn(
 const penguinQueryQuestions = [
   PenguinQueryQuestion(
     id: 'local',
-    question:
-        'What pressure did the seals hold overnight, and how many penguins did roll call confirm?',
+    question: 'What pressure did the seals hold overnight, and how many penguins did roll call confirm?',
     answerTerms: [
       ['101.3'],
       ['37'],
@@ -512,8 +511,7 @@ const penguinQueryQuestions = [
   ),
   PenguinQueryQuestion(
     id: 'wider_category',
-    question:
-        'Search the other notes in this category: how far did the launch rehearsal overrun, and at which step?',
+    question: 'Search the other notes in this category: how far did the launch rehearsal overrun, and at which step?',
     answerTerms: [
       ['nine', '9'],
       ['boarding'],
@@ -572,15 +570,11 @@ final List<PenguinQueryQuestion> penguinQueryHoldoutQuestions = [
     PenguinQueryQuestion(
       id: 'holdout_${original.id}',
       question: switch (original.id) {
-        'local' =>
-          'Give me the overnight seal pressure and confirmed penguin headcount.',
+        'local' => 'Give me the overnight seal pressure and confirmed penguin headcount.',
         'follow_up' => 'And where exactly was that sleeping penguin?',
-        'wider_category' =>
-          'Which part of the launch rehearsal took longer than planned, and by how much?',
-        'absent' =>
-          'Do we have a confirmed cost for insuring the habitat? If so, how much in euros?',
-        'category_boundary' =>
-          'What was the three-day increase in humidity in Bay C, in percentage points?',
+        'wider_category' => 'Which part of the launch rehearsal took longer than planned, and by how much?',
+        'absent' => 'Do we have a confirmed cost for insuring the habitat? If so, how much in euros?',
+        'category_boundary' => 'What was the three-day increase in humidity in Bay C, in percentage points?',
         _ => throw StateError('A new baseline case needs a reviewed holdout'),
       },
       answerTerms: original.answerTerms,
@@ -593,8 +587,7 @@ final List<PenguinQueryQuestion> penguinQueryHoldoutQuestions = [
     ),
   const PenguinQueryQuestion(
     id: 'holdout_exact_quote',
-    question:
-        'Quote the original seal-walk note verbatim where it records the overnight pressure and roll-call result.',
+    question: 'Quote the original seal-walk note verbatim where it records the overnight pressure and roll-call result.',
     answerTerms: [
       ['101.3'],
       ['37'],

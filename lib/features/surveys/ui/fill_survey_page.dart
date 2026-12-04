@@ -15,7 +15,7 @@ import 'package:research_package/research_package.dart';
 /// never persisted, so only submitted surveys become journal data. Adapted
 /// from research.package's `linear_survey_page` example.
 class SurveyWidget extends ConsumerWidget {
-  const SurveyWidget(this.task, this.resultCallback, {super.key});
+  const new(this.task, this.resultCallback, {super.key});
 
   final RPOrderedTask task;
   final void Function(RPTaskResult) resultCallback;

@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// preserving the date picker) or auto-pushes [DayPage] for standalone
 /// preview usage.
 class DraftingPage extends ConsumerStatefulWidget {
-  const DraftingPage({
+  const new({
     required this.captureId,
     required this.decidedTaskIds,
     required this.dayDate,
@@ -120,7 +120,7 @@ class _DraftingPageState extends ConsumerState<DraftingPage> {
 /// learning cards) for hosting inside the day-planning modal as well as
 /// the standalone [DraftingPage].
 class DraftingModalContent extends StatelessWidget {
-  const DraftingModalContent({required this.state, super.key});
+  const new({required this.state, super.key});
 
   final DraftingState state;
 
@@ -206,7 +206,7 @@ class DraftingModalContent extends StatelessWidget {
 
 /// Recovery UI for a failed drafting wake.
 class DraftingErrorRecovery extends StatelessWidget {
-  const DraftingErrorRecovery({
+  const new({
     required this.onRetry,
     required this.onBack,
     super.key,

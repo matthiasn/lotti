@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// so nothing to its right moves when it appears or goes: the card's header
 /// never reflows after a rating.
 class NudgeBannerQuietActions extends StatelessWidget {
-  const NudgeBannerQuietActions({
+  const new({
     required this.ratingDue,
     required this.onRate,
     required this.onSnooze,

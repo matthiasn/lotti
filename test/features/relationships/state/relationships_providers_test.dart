@@ -71,22 +71,20 @@ void main() {
     ),
   );
 
-  Task task(String id) =>
-      JournalEntity.task(
-            meta: meta(id),
-            data: TaskData(
-              status: TaskStatus.open(
-                id: 'ts-$id',
-                createdAt: testDate,
-                utcOffset: 0,
-              ),
-              dateFrom: testDate,
-              dateTo: testDate,
-              statusHistory: const [],
-              title: 'Task $id',
-            ),
-          )
-          as Task;
+  Task task(String id) => JournalEntity.task(
+    meta: meta(id),
+    data: TaskData(
+      status: TaskStatus.open(
+        id: 'ts-$id',
+        createdAt: testDate,
+        utcOffset: 0,
+      ),
+      dateFrom: testDate,
+      dateTo: testDate,
+      statusHistory: const [],
+      title: 'Task $id',
+    ),
+  ) as Task;
 
   setUp(() {
     mockRepository = MockRelationshipRepository();

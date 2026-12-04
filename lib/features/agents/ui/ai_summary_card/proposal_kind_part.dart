@@ -29,7 +29,7 @@ enum ProposalKind {
 }
 
 class KindMeta {
-  const KindMeta({required this.label});
+  const new({required this.label});
 
   final String label;
 }

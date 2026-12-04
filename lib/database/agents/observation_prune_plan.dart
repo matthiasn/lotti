@@ -8,7 +8,7 @@ import 'package:meta/meta.dart';
 /// invariant below testable without a database.
 @immutable
 class PrunableMessage {
-  const PrunableMessage({
+  const new({
     required this.id,
     required this.createdAt,
     required this.isObservation,
@@ -43,7 +43,7 @@ class PrunableMessage {
 /// What a sweep should delete for one agent's message log.
 @immutable
 class ObservationPrunePlan {
-  const ObservationPrunePlan({required this.messageIds});
+  const new({required this.messageIds});
 
   /// Ids to hard-delete, in an order where every id precedes its descendants.
   ///

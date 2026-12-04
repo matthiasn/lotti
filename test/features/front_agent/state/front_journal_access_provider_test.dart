@@ -19,7 +19,7 @@ import '../../../mocks/mocks.dart';
 
 /// Counts the reads and answers each with an empty snapshot.
 class _CountingAccess extends QuerySourceAccess {
-  _CountingAccess()
+  new()
     : super(
         journal: MockJournalDb(),
         readLockdown: () => LockdownState.inactive,

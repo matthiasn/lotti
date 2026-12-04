@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Combines [GlassIconContainer] with Material and InkWell for tap feedback.
 /// Accepts any child widget (typically an Icon) and an onTap callback.
 class GlassActionButton extends StatelessWidget {
-  const GlassActionButton({
+  const new({
     required this.child,
     required this.onTap,
     this.size = defaultSize,

@@ -13,7 +13,7 @@ import 'package:lotti/features/relationships/model/relationship_calendar.dart';
 
 /// One row on a person's timeline.
 sealed class PersonTimelineItem {
-  const PersonTimelineItem();
+  const new();
 
   /// The id the row is keyed by, and that opens it.
   String get id;
@@ -24,7 +24,7 @@ sealed class PersonTimelineItem {
 
 /// A logged interaction, with what it holds.
 final class TimelineCheckIn extends PersonTimelineItem {
-  const TimelineCheckIn(this.checkIn, {this.entries = const []});
+  const new(this.checkIn, {this.entries = const []});
 
   final CheckInEntry checkIn;
 
@@ -40,7 +40,7 @@ final class TimelineCheckIn extends PersonTimelineItem {
 
 /// A typed note about the person.
 final class TimelineNote extends PersonTimelineItem {
-  const TimelineNote(this.note);
+  const new(this.note);
 
   final JournalEntry note;
 
@@ -56,7 +56,7 @@ final class TimelineNote extends PersonTimelineItem {
 
 /// A recording about the person that is not part of a check-in.
 final class TimelineVoiceNote extends PersonTimelineItem {
-  const TimelineVoiceNote(this.audio);
+  const new(this.audio);
 
   final JournalAudio audio;
 
@@ -69,7 +69,7 @@ final class TimelineVoiceNote extends PersonTimelineItem {
 
 /// The photos added on one day, as one row.
 final class TimelinePhotos extends PersonTimelineItem {
-  const TimelinePhotos(this.photos);
+  const new(this.photos);
 
   /// Newest first; never empty.
   final List<JournalImage> photos;
@@ -83,7 +83,7 @@ final class TimelinePhotos extends PersonTimelineItem {
 
 /// A task for the person.
 final class TimelineTask extends PersonTimelineItem {
-  const TimelineTask(this.task);
+  const new(this.task);
 
   final Task task;
 
@@ -109,7 +109,7 @@ final class TimelineTask extends PersonTimelineItem {
 
 /// A meeting with the person.
 final class TimelineMeeting extends PersonTimelineItem {
-  const TimelineMeeting(this.event);
+  const new(this.event);
 
   final JournalEvent event;
 
@@ -164,7 +164,7 @@ enum PersonTimelineSectionKind {
 
 /// A run of rows under one heading.
 final class PersonTimelineSection {
-  const PersonTimelineSection({
+  const new({
     required this.kind,
     required this.items,
     this.month,
@@ -180,7 +180,7 @@ final class PersonTimelineSection {
 
 /// Everything the person page renders below the briefing.
 final class PersonTimeline {
-  const PersonTimeline({
+  const new({
     required this.pinned,
     required this.sections,
     required this.itemCount,

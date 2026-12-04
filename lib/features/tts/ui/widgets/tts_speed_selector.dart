@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// rest of the app's segmented controls. Fill-width (`expand`) keeps every
 /// step in a single row at any pane width instead of wrapping.
 class TtsSpeedSelector extends StatelessWidget {
-  const TtsSpeedSelector({
+  const new({
     required this.value,
     required this.onChanged,
     super.key,

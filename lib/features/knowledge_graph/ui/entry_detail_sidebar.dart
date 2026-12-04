@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// detail pages (which carry their own tests); only the load/error/empty shells
 /// live here.
 class EntryDetailSidebar extends ConsumerWidget {
-  const EntryDetailSidebar({
+  const new({
     required this.entryId,
     required this.onClose,
     required this.tokens,
@@ -109,7 +109,7 @@ class EntryDetailSidebar extends ConsumerWidget {
 }
 
 class _CloseButton extends StatelessWidget {
-  const _CloseButton({
+  const new({
     required this.onClose,
     required this.tokens,
     required this.tooltip,
@@ -144,7 +144,7 @@ class _CloseButton extends StatelessWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.text, required this.tokens});
+  const new({required this.text, required this.tokens});
 
   final String text;
   final DsTokens tokens;
@@ -171,7 +171,7 @@ class _Message extends StatelessWidget {
 /// own Scaffold + chrome and are exercised by their own tests, so this thin
 /// embedding shell is excluded from coverage.
 class _EmbeddedDetailPage extends StatelessWidget {
-  const _EmbeddedDetailPage({
+  const new({
     required this.item,
     required this.entryId,
     required this.taskDetailPage,

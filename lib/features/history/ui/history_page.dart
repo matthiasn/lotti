@@ -44,7 +44,7 @@ const _loadMoreThreshold = 5;
 /// The history: every entity the user opened, newest first, under a title
 /// search and a time filter.
 class HistoryPage extends ConsumerWidget {
-  const HistoryPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,7 +110,7 @@ class HistoryPage extends ConsumerWidget {
 }
 
 class _RangeFilter extends ConsumerWidget {
-  const _RangeFilter({required this.filter});
+  const new({required this.filter});
 
   final HistoryFilter filter;
 
@@ -213,7 +213,7 @@ class _RangeFilter extends ConsumerWidget {
 }
 
 class _HistoryList extends ConsumerWidget {
-  const _HistoryList({required this.state});
+  const new({required this.state});
 
   final HistoryViewState state;
 
@@ -285,7 +285,7 @@ class _HistoryList extends ConsumerWidget {
 }
 
 class _HistoryRow extends ConsumerWidget {
-  const _HistoryRow({
+  const new({
     required this.item,
     required this.timestamp,
     required this.showDivider,

@@ -49,7 +49,7 @@ import '../../tts/test_utils.dart';
 /// Canned probe so the API-key step's live verification resolves without a
 /// network call.
 class _FakeProbe extends ConnectionProbe {
-  _FakeProbe(this.result);
+  new(this.result);
   final ConnectionCheckState result;
   @override
   Future<ConnectionCheckState> probe({
@@ -93,7 +93,7 @@ void main() {
   tearDown(() async {
     await db.close();
     if (getIt.isRegistered<LoggingService>()) {
-      getIt.unregister<LoggingService>();
+      await getIt.unregister<LoggingService>();
     }
   });
 

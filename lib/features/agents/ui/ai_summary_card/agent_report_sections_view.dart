@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// each section a title over a points list, a read-only checklist or a
 /// paragraph. Row and paragraph text is inline Markdown, so links still open.
 class AgentReportSectionsView extends StatelessWidget {
-  const AgentReportSectionsView({
+  const new({
     required this.sections,
     required this.bodyStyle,
     this.openTodoAction,
@@ -70,7 +70,7 @@ class AgentReportSectionsView extends StatelessWidget {
 }
 
 class _ItemRow extends StatelessWidget {
-  const _ItemRow({
+  const new({
     required this.item,
     required this.checklist,
     required this.bodyStyle,

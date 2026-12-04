@@ -5,7 +5,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HeaderStrip extends StatelessWidget {
-  const HeaderStrip({
+  const new({
     required this.modelName,
     required this.providerType,
     required this.providerName,
@@ -86,7 +86,7 @@ class HeaderStrip extends StatelessWidget {
 }
 
 class Section extends StatelessWidget {
-  const Section({required this.title, required this.child, super.key});
+  const new({required this.title, required this.child, super.key});
 
   final String title;
   final Widget child;
@@ -113,7 +113,7 @@ class Section extends StatelessWidget {
 }
 
 class SectionCard extends StatelessWidget {
-  const SectionCard({required this.children, super.key});
+  const new({required this.children, super.key});
 
   final List<Widget> children;
 
@@ -141,7 +141,7 @@ class SectionCard extends StatelessWidget {
 /// — the previous `AbsorbPointer(AiTextField(controller: TextEditingController(...)))`
 /// pattern leaked a controller on every rebuild.
 class SelectorField extends StatelessWidget {
-  const SelectorField({
+  const new({
     required this.label,
     required this.value,
     required this.isEmpty,

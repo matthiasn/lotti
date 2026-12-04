@@ -73,7 +73,7 @@ extension ConsumptionMetricLens on ConsumptionMetric {
 /// day-keyed, so a single-day range renders as one day bucket.
 @immutable
 class ImpactChartData {
-  const ImpactChartData({
+  const new({
     required this.granularity,
     required this.bucketStarts,
     required this.seriesKeys,

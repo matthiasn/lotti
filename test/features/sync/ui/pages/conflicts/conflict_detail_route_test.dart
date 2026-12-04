@@ -67,7 +67,7 @@ Conflict _conflict({
 }
 
 class _Bench {
-  _Bench._({
+  new _({
     required this.db,
     required this.persistence,
     required this.controller,

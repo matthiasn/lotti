@@ -305,7 +305,7 @@ abstract final class WhatsNewModal {
 /// handle, dismisses downward, and animates with a combined fade + subtle
 /// scale-up.
 class _TallDialogType extends WoltModalType {
-  const _TallDialogType()
+  const new()
     : super(
         shapeBorder: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(28)),

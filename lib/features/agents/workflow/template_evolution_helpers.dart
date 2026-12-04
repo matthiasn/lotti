@@ -133,20 +133,19 @@ extension TemplateEvolutionHelpers on TemplateEvolutionWorkflow {
     }
 
     return AgentDomainEntity.evolutionSessionRecap(
-          id: evolutionSessionRecapId(active.sessionId),
-          agentId: active.templateId,
-          sessionId: active.sessionId,
-          createdAt: clock.now(),
-          vectorClock: null,
-          tldr: recapTldr,
-          recapMarkdown: recapMarkdown,
-          categoryRatings: Map.unmodifiable(categoryRatings),
-          transcript: transcript,
-          approvedChangeSummary: approvedChangeSummary.isEmpty
-              ? null
-              : approvedChangeSummary,
-        )
-        as EvolutionSessionRecapEntity;
+      id: evolutionSessionRecapId(active.sessionId),
+      agentId: active.templateId,
+      sessionId: active.sessionId,
+      createdAt: clock.now(),
+      vectorClock: null,
+      tldr: recapTldr,
+      recapMarkdown: recapMarkdown,
+      categoryRatings: Map.unmodifiable(categoryRatings),
+      transcript: transcript,
+      approvedChangeSummary: approvedChangeSummary.isEmpty
+          ? null
+          : approvedChangeSummary,
+    ) as EvolutionSessionRecapEntity;
   }
 
   List<Map<String, String>> _snapshotTranscript(
@@ -247,19 +246,18 @@ extension TemplateEvolutionHelpers on TemplateEvolutionWorkflow {
     }
 
     return AgentDomainEntity.evolutionSessionRecap(
-          id: evolutionSessionRecapId(active.sessionId),
-          agentId: active.templateId,
-          sessionId: active.sessionId,
-          createdAt: clock.now(),
-          vectorClock: null,
-          tldr: recapTldr,
-          recapMarkdown: recapMarkdown,
-          categoryRatings: Map.unmodifiable(categoryRatings),
-          transcript: transcript,
-          approvedChangeSummary: approvedChangeSummary.isEmpty
-              ? null
-              : approvedChangeSummary,
-        )
-        as EvolutionSessionRecapEntity;
+      id: evolutionSessionRecapId(active.sessionId),
+      agentId: active.templateId,
+      sessionId: active.sessionId,
+      createdAt: clock.now(),
+      vectorClock: null,
+      tldr: recapTldr,
+      recapMarkdown: recapMarkdown,
+      categoryRatings: Map.unmodifiable(categoryRatings),
+      transcript: transcript,
+      approvedChangeSummary: approvedChangeSummary.isEmpty
+          ? null
+          : approvedChangeSummary,
+    ) as EvolutionSessionRecapEntity;
   }
 }

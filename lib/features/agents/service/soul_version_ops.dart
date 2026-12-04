@@ -25,7 +25,7 @@ void _requireNonBlank(String fieldName, String value) {
 /// active-version/head reads. [SoulTemplateOps] depends on this class for
 /// [getActiveSoulVersion] when resolving template assignments.
 class SoulVersionOps {
-  SoulVersionOps({
+  new({
     required this.repository,
     required this.syncService,
     required this._domainLogger,
@@ -72,16 +72,14 @@ class SoulVersionOps {
         throw StateError('Soul document $id already exists');
       }
 
-      final soul =
-          AgentDomainEntity.soulDocument(
-                id: id,
-                agentId: id,
-                displayName: displayName,
-                createdAt: stampedAt,
-                updatedAt: stampedAt,
-                vectorClock: null,
-              )
-              as SoulDocumentEntity;
+      final soul = AgentDomainEntity.soulDocument(
+        id: id,
+        agentId: id,
+        displayName: displayName,
+        createdAt: stampedAt,
+        updatedAt: stampedAt,
+        vectorClock: null,
+      ) as SoulDocumentEntity;
 
       final version = AgentDomainEntity.soulDocumentVersion(
         id: versionId,
@@ -175,23 +173,21 @@ class SoulVersionOps {
         soulId,
       );
 
-      final newVersion =
-          AgentDomainEntity.soulDocumentVersion(
-                id: newVersionId,
-                agentId: soulId,
-                version: nextVersion,
-                status: SoulDocumentVersionStatus.active,
-                authoredBy: authoredBy,
-                createdAt: now,
-                vectorClock: null,
-                voiceDirective: voiceDirective,
-                toneBounds: toneBounds,
-                coachingStyle: coachingStyle,
-                antiSycophancyPolicy: antiSycophancyPolicy,
-                sourceSessionId: sourceSessionId,
-                diffFromVersionId: currentHead?.versionId,
-              )
-              as SoulDocumentVersionEntity;
+      final newVersion = AgentDomainEntity.soulDocumentVersion(
+        id: newVersionId,
+        agentId: soulId,
+        version: nextVersion,
+        status: SoulDocumentVersionStatus.active,
+        authoredBy: authoredBy,
+        createdAt: now,
+        vectorClock: null,
+        voiceDirective: voiceDirective,
+        toneBounds: toneBounds,
+        coachingStyle: coachingStyle,
+        antiSycophancyPolicy: antiSycophancyPolicy,
+        sourceSessionId: sourceSessionId,
+        diffFromVersionId: currentHead?.versionId,
+      ) as SoulDocumentVersionEntity;
       await syncService.upsertEntity(newVersion);
 
       // Carry the head this move replaces (ADR 0068 addendum): built on no
@@ -270,22 +266,20 @@ class SoulVersionOps {
         soulId,
       );
 
-      final newVersion =
-          AgentDomainEntity.soulDocumentVersion(
-                id: newVersionId,
-                agentId: soulId,
-                version: nextVersion,
-                status: SoulDocumentVersionStatus.active,
-                authoredBy: authoredBy,
-                createdAt: now,
-                vectorClock: null,
-                voiceDirective: voiceDirective,
-                toneBounds: toneBounds,
-                coachingStyle: coachingStyle,
-                antiSycophancyPolicy: antiSycophancyPolicy,
-                diffFromVersionId: currentHead?.versionId,
-              )
-              as SoulDocumentVersionEntity;
+      final newVersion = AgentDomainEntity.soulDocumentVersion(
+        id: newVersionId,
+        agentId: soulId,
+        version: nextVersion,
+        status: SoulDocumentVersionStatus.active,
+        authoredBy: authoredBy,
+        createdAt: now,
+        vectorClock: null,
+        voiceDirective: voiceDirective,
+        toneBounds: toneBounds,
+        coachingStyle: coachingStyle,
+        antiSycophancyPolicy: antiSycophancyPolicy,
+        diffFromVersionId: currentHead?.versionId,
+      ) as SoulDocumentVersionEntity;
       await syncService.upsertEntity(newVersion);
 
       // Carry the head this move replaces (ADR 0068 addendum): built on no

@@ -61,7 +61,7 @@ final List<_Step> _steps = [
 ];
 
 class _Step {
-  const _Step(this.op, this.device);
+  const new(this.op, this.device);
 
   final _Op op;
   final int device;
@@ -71,13 +71,14 @@ class _Step {
 }
 
 extension _AnyCoordinationTrace on glados.Any {
-  glados.Generator<List<_Step>> get coordinationTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        40,
-        glados.IntAnys(this).intInRange(0, _steps.length),
-      )
-      .map((codes) => [for (final code in codes) _steps[code]]);
+  glados.Generator<List<_Step>> get coordinationTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            40,
+            glados.IntAnys(this).intInRange(0, _steps.length),
+          )
+          .map((codes) => [for (final code in codes) _steps[code]]);
 }
 
 const _tick = Duration(seconds: 15);
@@ -96,7 +97,7 @@ class _ModelView {
 typedef _Origin = ({String host, int counter});
 
 class _TraceDevice {
-  _TraceDevice(this.name);
+  new(this.name);
 
   final String name;
   final edits = <int>{};
@@ -113,7 +114,7 @@ class _TraceDevice {
 }
 
 class _CoordinationTrace {
-  _CoordinationTrace(this.async) {
+  new(this.async) {
     devices.forEach(boot);
   }
 

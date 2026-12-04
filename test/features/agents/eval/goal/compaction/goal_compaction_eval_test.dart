@@ -48,7 +48,7 @@ String _reportArguments(String status, String oneLiner) => jsonEncode({
 /// the probe turn with JSON, and answers a digest request with prose. The
 /// user turn's text decides which; a tool-result turn ends the exchange.
 class _ScriptedInference extends InferenceRepositoryInterface {
-  _ScriptedInference({
+  new({
     this.reportedStatus = 'offTrack',
     this.failOn,
     this.blankDigest = false,
@@ -262,7 +262,7 @@ class _WeightRecordingDigestWriter
 }
 
 class _CallbackDigestWriter implements GoalCheckInDigestWriter {
-  _CallbackDigestWriter(this._write);
+  new(this._write);
   final Future<String> Function(GoalCheckInDigestRequest) _write;
   @override
   Future<String> write(GoalCheckInDigestRequest request) => _write(request);

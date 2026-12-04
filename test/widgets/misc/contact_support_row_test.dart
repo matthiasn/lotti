@@ -18,7 +18,7 @@ import '../../widget_test_utils.dart';
 /// Pins the Manual override so the tests do not depend on a `SettingsDb`
 /// registration; `null` is the shipped *Follow system* default.
 class _FixedManualLanguageController extends ManualLanguageController {
-  _FixedManualLanguageController(this._override);
+  new(this._override);
 
   final ManualLanguage? _override;
 

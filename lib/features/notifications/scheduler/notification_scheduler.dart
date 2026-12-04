@@ -11,7 +11,7 @@ class NotificationScheduler {
   /// thunk keeps `NotificationService` lazy: it is not materialised at app
   /// startup just to wire up the scheduler, so sandboxed builds (e.g. flatpak)
   /// where the plugin may fail to register stay startable.
-  NotificationScheduler({
+  new({
     required this._notificationsDb,
     required this._notificationServiceProvider,
     required this._isKindEnabled,

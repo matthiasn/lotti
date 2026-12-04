@@ -45,7 +45,7 @@ class _Calls {
 /// driven deterministically instead of by a wall-clock poll. [refreshSucceeds]
 /// stands in for a homeserver that cannot be reached.
 class _FakeSyncDevicesController extends SyncDevicesController {
-  _FakeSyncDevicesController(
+  new(
     this.devices, {
     required this.calls,
     this.refreshSucceeds = true,
@@ -68,7 +68,7 @@ class _FakeSyncDevicesController extends SyncDevicesController {
 /// A roster that resolves only when the test says so — a slow homeserver on
 /// the first fetch after the sheet opened.
 class _PendingSyncDevicesController extends SyncDevicesController {
-  _PendingSyncDevicesController(this.roster);
+  new(this.roster);
 
   final Completer<List<SyncDeviceInfo>> roster;
 
@@ -87,7 +87,7 @@ class _FailingSyncDevicesController extends SyncDevicesController {
 /// persisted Matrix config. [handover] is what that call resolves to; a
 /// [completer] holds the call open so the loading state can be observed.
 class _FakeProvisioningController extends ProvisioningController {
-  _FakeProvisioningController({
+  new({
     required this.calls,
     this.handover,
     this.completer,

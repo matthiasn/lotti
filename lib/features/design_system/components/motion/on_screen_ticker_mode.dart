@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// runs. [onVisibilityChanged] reports each transition, for callers that
 /// measure exposure on top of the gate.
 class OnScreenTickerMode extends StatefulWidget {
-  const OnScreenTickerMode({
+  const new({
     required this.child,
     this.onVisibilityChanged,
     super.key,

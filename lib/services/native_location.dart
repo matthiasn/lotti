@@ -7,7 +7,7 @@ import 'package:geolocator_platform_interface/geolocator_platform_interface.dart
 /// rather than carrying the platform's "invalid" sentinel (Apple reports an
 /// unknown course or speed as -1, and an unmeasured altitude as 0).
 class NativeLocationFix {
-  const NativeLocationFix({
+  const new({
     required this.latitude,
     required this.longitude,
     this.altitude,
@@ -45,7 +45,7 @@ abstract interface class NativeLocationSource {
 
 /// CoreLocation through `geolocator_apple`, on iOS and macOS.
 class AppleLocationSource implements NativeLocationSource {
-  AppleLocationSource({GeolocatorPlatform? platform})
+  new({GeolocatorPlatform? platform})
     : _platform = platform ?? GeolocatorPlatform.instance;
 
   final GeolocatorPlatform _platform;
@@ -91,7 +91,7 @@ class AppleLocationSource implements NativeLocationSource {
 
 /// The AOSP `LocationManager`, through the app's own `LottiLocationPlugin`.
 class AndroidLocationSource implements NativeLocationSource {
-  AndroidLocationSource({MethodChannel? channel})
+  new({MethodChannel? channel})
     : _channel = channel ?? const MethodChannel(channelName);
 
   /// Must match `LottiLocationPlugin.CHANNEL` on the Kotlin side.

@@ -77,7 +77,6 @@ String formatRangeDuration(Duration duration) {
 
 /// Treats a nullable flag (e.g. `meta.private`/`meta.starred`) as false when
 /// unset.
-// ignore: avoid_positional_boolean_parameters
 bool fromNullableBool(bool? value) {
   if (value != null) {
     return value;

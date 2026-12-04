@@ -77,7 +77,7 @@ String hGeneratedGroupAxisId(GeneratedPipelineGroupKind kind) {
 }
 
 class GeneratedFilterOperation {
-  const GeneratedFilterOperation({
+  const new({
     required this.kind,
     required this.axisSlot,
     required this.optionSlot,
@@ -104,7 +104,7 @@ class GeneratedFilterOperation {
 }
 
 class GeneratedFilterScenario {
-  const GeneratedFilterScenario({required this.operations});
+  const new({required this.operations});
 
   final List<GeneratedFilterOperation> operations;
 
@@ -113,7 +113,7 @@ class GeneratedFilterScenario {
 }
 
 class GeneratedPipelineScenario {
-  const GeneratedPipelineScenario({
+  const new({
     required this.typeSelection,
     required this.statusSelection,
     required this.search,

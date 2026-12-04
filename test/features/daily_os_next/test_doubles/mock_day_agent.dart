@@ -1,5 +1,6 @@
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+
 import 'mock_day_agent_capture.dart';
 import 'mock_day_agent_planning.dart';
 
@@ -18,7 +19,7 @@ import 'mock_day_agent_planning.dart';
 /// items across calls.
 class MockDayAgent implements DayAgentInterface {
   /// Creates a scripted day agent and wires its collaborators.
-  MockDayAgent({
+  new({
     Duration parseLatency = const Duration(milliseconds: 220),
     Duration pendingLatency = const Duration(milliseconds: 180),
     Duration triageLatency = const Duration(milliseconds: 120),

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'audio_note.dart';
@@ -9,6 +9,7 @@ part of 'audio_note.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $AudioNoteCopyWith<AudioNote> get copyWith => _$AudioNoteCopyWithImpl<AudioNote>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioNote&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext));
+  final _this = this as AudioNote;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioNote&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.audioFile, _this.audioFile) || other.audioFile == _this.audioFile)&&(identical(other.audioDirectory, _this.audioDirectory) || other.audioDirectory == _this.audioDirectory)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.dayContext, _this.dayContext) || other.dayContext == _this.dayContext));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,createdAt,audioFile,audioDirectory,duration,dayContext);
+int get hashCode {
+  final _this = this as AudioNote;
+  return Object.hash(runtimeType,_this.createdAt,_this.audioFile,_this.audioDirectory,_this.duration,_this.dayContext);
+}
 
 @override
 String toString() {
-  return 'AudioNote(createdAt: $createdAt, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, dayContext: $dayContext)';
+  final _this = this as AudioNote;
+  return 'AudioNote(createdAt: ${_this.createdAt}, audioFile: ${_this.audioFile}, audioDirectory: ${_this.audioDirectory}, duration: ${_this.duration}, dayContext: ${_this.dayContext})';
 }
 
 
@@ -63,7 +69,7 @@ class _$AudioNoteCopyWithImpl<$Res>
 /// Create a copy of AudioNote
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? createdAt = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? dayContext = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AudioNote(
 createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
 as String,audioDirectory: null == audioDirectory ? _self.audioDirectory : audioDirectory // ignore: cast_nullable_to_non_nullable
@@ -241,16 +247,18 @@ _$AudioNoteCopyWith<_AudioNote> get copyWith => __$AudioNoteCopyWithImpl<_AudioN
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioNote&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioNote&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,createdAt,audioFile,audioDirectory,duration,dayContext);
+int get hashCode {
+    return Object.hash(runtimeType,createdAt,audioFile,audioDirectory,duration,dayContext);
+}
 
 @override
 String toString() {
-  return 'AudioNote(createdAt: $createdAt, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, dayContext: $dayContext)';
+    return 'AudioNote(createdAt: $createdAt, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, dayContext: $dayContext)';
 }
 
 

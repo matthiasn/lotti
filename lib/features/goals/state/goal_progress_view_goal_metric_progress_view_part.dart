@@ -14,7 +14,7 @@ enum GoalDimensionKind {
 enum GoalCompositeRuleKind { all, any, atLeast }
 
 class GoalRecordedMeasurementProvenance {
-  const GoalRecordedMeasurementProvenance({
+  const new({
     required this.agentName,
     required this.recordedAt,
   });
@@ -29,7 +29,7 @@ class GoalRecordedMeasurementProvenance {
 /// the immediately preceding [slippedDay] so callers can explain what just
 /// left the window without corrupting the active-period progress math.
 class GoalHabitProgressView {
-  const GoalHabitProgressView({
+  const new({
     required this.habitId,
     required this.name,
     required this.targetCount,
@@ -106,7 +106,7 @@ class GoalHabitProgressView {
 /// for the period anchored at that day; bars must not compare a raw daily
 /// contribution with a multi-day target.
 class GoalMetricProgressView {
-  const GoalMetricProgressView({
+  const new({
     required this.name,
     required this.target,
     required this.days,
@@ -224,7 +224,7 @@ class GoalMetricProgressView {
 }
 
 class GoalProgressDay {
-  const GoalProgressDay({
+  const new({
     required this.day,
     required this.value,
     this.habitCompletionType,
@@ -242,7 +242,7 @@ class GoalProgressDay {
 }
 
 class GoalProgressView {
-  GoalProgressView({
+  new({
     required this.today,
     this.habits = const [],
     GoalMetricProgressView? metric,

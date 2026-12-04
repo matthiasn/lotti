@@ -4,7 +4,7 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// Internal record of which entities an agent mutated and when.
 class MutationRecord {
-  MutationRecord({required this.entityIds, required this.recordedAt});
+  new({required this.entityIds, required this.recordedAt});
 
   final Set<String> entityIds;
   final DateTime recordedAt;

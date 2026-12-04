@@ -1212,7 +1212,7 @@ void main() {
 /// a fresh `AgentSettingsPage` instead would re-initState and not
 /// exercise the re-sync path.
 class _InitialTabHarness extends StatefulWidget {
-  const _InitialTabHarness({required this.initial});
+  const new({required this.initial});
 
   final AgentSettingsTab initial;
 

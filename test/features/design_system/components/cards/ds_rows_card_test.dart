@@ -9,7 +9,7 @@ import '../../../../widget_test_utils.dart';
 /// A row that counts its own state objects, so a test can tell a row that
 /// kept its element from one rebuilt in its place.
 class _StatefulRow extends StatefulWidget {
-  const _StatefulRow(this.label, {super.key});
+  const new(this.label, {super.key});
 
   final String label;
 

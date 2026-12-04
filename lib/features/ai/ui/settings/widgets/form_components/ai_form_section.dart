@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// presentational — it groups related form fields visually and carries no
 /// state or validation of its own.
 class AiFormSection extends StatelessWidget {
-  const AiFormSection({
+  const new({
     required this.title,
     required this.children,
     this.icon,

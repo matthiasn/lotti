@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 const _compactBreakpoint = 600.0;
 
 class ConflictListItem extends StatelessWidget {
-  const ConflictListItem({
+  const new({
     required this.conflict,
     this.onTap,
     super.key,
@@ -72,7 +72,7 @@ class ConflictListItem extends StatelessWidget {
 }
 
 class _WideLayout extends StatelessWidget {
-  const _WideLayout({required this.viewModel, required this.hasTap});
+  const new({required this.viewModel, required this.hasTap});
 
   final ConflictListItemViewModel viewModel;
   final bool hasTap;
@@ -116,7 +116,7 @@ class _WideLayout extends StatelessWidget {
 }
 
 class _CompactLayout extends StatelessWidget {
-  const _CompactLayout({required this.viewModel, required this.hasTap});
+  const new({required this.viewModel, required this.hasTap});
 
   final ConflictListItemViewModel viewModel;
   final bool hasTap;
@@ -171,7 +171,7 @@ class _CompactLayout extends StatelessWidget {
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.tone, required this.label});
+  const new({required this.tone, required this.label});
 
   final ConflictStatusTone tone;
   final String label;
@@ -187,7 +187,7 @@ class _StatusBadge extends StatelessWidget {
 }
 
 class _ConflictIdMeta extends StatelessWidget {
-  const _ConflictIdMeta({required this.viewModel});
+  const new({required this.viewModel});
 
   final ConflictListItemViewModel viewModel;
 

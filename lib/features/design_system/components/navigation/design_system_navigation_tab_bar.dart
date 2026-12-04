@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// One entry in [DesignSystemNavigationTabBar]: a [label], an [icon] (with an
 /// optional [activeIcon] swapped in when [active]), and a tap callback.
 class DesignSystemNavigationTabBarItem {
-  const DesignSystemNavigationTabBarItem({
+  const new({
     required this.label,
     required this.icon,
     this.activeIcon,
@@ -29,7 +29,7 @@ class DesignSystemNavigationTabBarItem {
 /// many tabs are visible. It survives for the design-handoff showcase mockups
 /// and the widgetbook artboards that depict the original handoff spec.
 class DesignSystemNavigationTabBar extends StatelessWidget {
-  const DesignSystemNavigationTabBar({
+  const new({
     required this.items,
     this.minimized = false,
     super.key,
@@ -73,7 +73,7 @@ class DesignSystemNavigationTabBar extends StatelessWidget {
 /// a soft drop shadow. Used by the pill tab bar and any surface that needs the
 /// same blurred treatment.
 class DesignSystemNavigationFrostedSurface extends StatelessWidget {
-  const DesignSystemNavigationFrostedSurface({
+  const new({
     required this.child,
     required this.borderRadius,
     this.padding = EdgeInsets.zero,
@@ -137,7 +137,7 @@ class DesignSystemNavigationFrostedSurface extends StatelessWidget {
 }
 
 class _DesignSystemNavigationTabBarItem extends StatelessWidget {
-  const _DesignSystemNavigationTabBarItem({
+  const new({
     required this.item,
     required this.symbol,
   });

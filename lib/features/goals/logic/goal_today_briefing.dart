@@ -39,7 +39,7 @@ bool goalReportBelongsToSpec(
 /// one-liner, and the first thing to do next.
 @immutable
 class GoalTodayBriefingItem {
-  const GoalTodayBriefingItem({
+  const new({
     required this.agentId,
     required this.title,
     required this.status,

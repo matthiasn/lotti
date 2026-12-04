@@ -3,7 +3,7 @@ import 'dart:async';
 /// One service or database that did not dispose cleanly: it threw, or it did
 /// not finish within its deadline (a [TimeoutException]).
 class ServiceDisposalFailure {
-  const ServiceDisposalFailure({
+  const new({
     required this.service,
     required this.error,
     required this.stackTrace,
@@ -19,5 +19,8 @@ class ServiceDisposalFailure {
 }
 
 /// Logs one service that failed to dispose, named by [service].
-typedef DisposalErrorLogger =
-    void Function(dynamic error, StackTrace stackTrace, String service);
+typedef DisposalErrorLogger = void Function(
+  dynamic error,
+  StackTrace stackTrace,
+  String service,
+);

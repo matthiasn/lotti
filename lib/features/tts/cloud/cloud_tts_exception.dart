@@ -31,7 +31,7 @@ enum CloudTtsFailure {
 }
 
 class CloudTtsException implements Exception {
-  const CloudTtsException(
+  const new(
     this.failure,
     this.message, {
     this.statusCode,

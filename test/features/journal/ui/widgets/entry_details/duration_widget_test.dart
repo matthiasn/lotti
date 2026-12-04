@@ -43,7 +43,7 @@ class _FakeTimeService extends Fake implements TimeService {
 
 /// Stub NewestLinkedIdController that returns a fixed ID synchronously.
 class _StubNewestLinkedIdController extends NewestLinkedIdController {
-  _StubNewestLinkedIdController(this._id);
+  new(this._id);
   final String? _id;
 
   @override
@@ -52,7 +52,7 @@ class _StubNewestLinkedIdController extends NewestLinkedIdController {
 
 /// A test subclass that pre-populates session-ended state.
 class _PreloadedSessionEndedController extends SessionEndedController {
-  _PreloadedSessionEndedController(this._initial);
+  new(this._initial);
   final Set<String> _initial;
 
   @override

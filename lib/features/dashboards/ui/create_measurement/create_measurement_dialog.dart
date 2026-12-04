@@ -25,7 +25,7 @@ part 'create_measurement_dialog_measurement_editor_page_state_part.dart';
 part 'create_measurement_dialog_observed_at_field_part.dart';
 
 class _MeasurementCaptureDraft {
-  _MeasurementCaptureDraft({
+  new({
     required this.dataType,
     required DateTime initialDateTime,
     required this.routeClock,

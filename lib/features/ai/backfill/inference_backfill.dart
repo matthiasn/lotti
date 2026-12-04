@@ -24,7 +24,7 @@ enum InferenceBackfillKind {
     skillType: SkillType.audioSummary,
   );
 
-  const InferenceBackfillKind({
+  new({
     required this.toolName,
     required this.skillType,
   });
@@ -52,7 +52,7 @@ enum InferenceBackfillKind {
 /// A task entry that is missing one kind of inference.
 @immutable
 class InferenceBackfillCandidate {
-  const InferenceBackfillCandidate({
+  const new({
     required this.entryId,
     required this.kind,
     required this.capturedAt,

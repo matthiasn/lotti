@@ -197,7 +197,7 @@ void main() {
 
 /// A day agent still reading today's plan when the surface goes away.
 class _SlowPlan extends MockDayAgent {
-  _SlowPlan(this._read);
+  new(this._read);
 
   final Completer<DraftPlan?> _read;
 

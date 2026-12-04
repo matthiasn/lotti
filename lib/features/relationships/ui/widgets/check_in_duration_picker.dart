@@ -16,7 +16,7 @@ String checkInDurationLabel(BuildContext context, Duration duration) =>
 /// most, ranked by [checkInDurationSuggestionsControllerProvider], above
 /// the wheel.
 class CheckInDurationQuickPickChips extends ConsumerWidget {
-  const CheckInDurationQuickPickChips({
+  const new({
     required this.current,
     required this.onPick,
     super.key,

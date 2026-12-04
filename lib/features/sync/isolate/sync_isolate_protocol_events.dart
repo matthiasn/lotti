@@ -5,7 +5,7 @@ part of 'sync_isolate_protocol.dart';
 
 /// The session's identity changed: a login, a logout, a homeserver resolved.
 final class SyncIsolateSessionChanged extends SyncIsolateEvent {
-  const SyncIsolateSessionChanged({
+  const new({
     required this.isLoggedIn,
     required this.ownUserId,
     required this.ownDeviceId,
@@ -20,14 +20,14 @@ final class SyncIsolateSessionChanged extends SyncIsolateEvent {
 
 /// A login-state transition, as `SyncService.loginStateChanges` reports it.
 final class SyncIsolateLoginStateChanged extends SyncIsolateEvent {
-  const SyncIsolateLoginStateChanged(this.state);
+  const new(this.state);
 
   final SyncLoginState state;
 }
 
 /// The sync room changed, null when cleared.
 final class SyncIsolateRoomIdChanged extends SyncIsolateEvent {
-  const SyncIsolateRoomIdChanged(this.roomId);
+  const new(this.roomId);
 
   final String? roomId;
 }
@@ -46,7 +46,7 @@ enum SyncIsolateVerificationStream {
 
 /// A ceremony snapshot on one of the three verification streams.
 final class SyncIsolateVerificationChanged extends SyncIsolateEvent {
-  const SyncIsolateVerificationChanged({
+  const new({
     required this.stream,
     required this.state,
   });
@@ -59,14 +59,14 @@ final class SyncIsolateVerificationChanged extends SyncIsolateEvent {
 /// Sent after a login, a session change, every verification snapshot and an
 /// explicit roster read, so the proxy's synchronous reader stays current.
 final class SyncIsolateUnverifiedDevicesChanged extends SyncIsolateEvent {
-  const SyncIsolateUnverifiedDevicesChanged(this.devices);
+  const new(this.devices);
 
   final List<SyncDeviceInfo> devices;
 }
 
 /// The send counters changed.
 final class SyncIsolateStatsChanged extends SyncIsolateEvent {
-  const SyncIsolateStatsChanged(this.stats);
+  const new(this.stats);
 
   final MatrixStats stats;
 }
@@ -75,14 +75,14 @@ final class SyncIsolateStatsChanged extends SyncIsolateEvent {
 /// mirror records it too, so the apply step's synchronous lookups and the
 /// `pathRecorded` subscribers see what the worker saw.
 final class SyncIsolateAttachmentRecorded extends SyncIsolateEvent {
-  const SyncIsolateAttachmentRecorded(this.descriptor);
+  const new(this.descriptor);
 
   final AttachmentDescriptor descriptor;
 }
 
 /// The catch-up bridge started or finished a walk.
 final class SyncIsolateBridgeChanged extends SyncIsolateEvent {
-  const SyncIsolateBridgeChanged({required this.inFlight});
+  const new({required this.inFlight});
 
   /// True while the bridge is walking; a false is also the "bridge
   /// completed" nudge the backfill service listens for.
@@ -92,7 +92,7 @@ final class SyncIsolateBridgeChanged extends SyncIsolateEvent {
 /// Whether the worker's Matrix stack is up. Sent after the stack composed
 /// (or failed to), so the proxy knows commands will be answered.
 final class SyncIsolateStackChanged extends SyncIsolateEvent {
-  const SyncIsolateStackChanged({required this.ready, this.error});
+  const new({required this.ready, this.error});
 
   final bool ready;
   final String? error;

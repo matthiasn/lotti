@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The trigger is a >=48px (WCAG 2.5.5) touch target wrapping a compact glyph.
 class DesignSystemContextMenuButton extends StatelessWidget {
-  const DesignSystemContextMenuButton({
+  const new({
     required this.items,
     this.icon = LottiIcons.more,
     this.tooltip,

@@ -222,7 +222,7 @@ int? cadenceOverdueDays({
 /// in [style], so a missing match degrades to the plain line rather than to
 /// a wrong one.
 class RelationshipLineWithDate extends StatelessWidget {
-  const RelationshipLineWithDate({
+  const new({
     required this.text,
     required this.date,
     required this.style,

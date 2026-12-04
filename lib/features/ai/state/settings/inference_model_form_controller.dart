@@ -37,7 +37,7 @@ inferenceModelFormControllerProvider({
 
 class InferenceModelFormController
     extends AsyncNotifier<InferenceModelFormState?> {
-  InferenceModelFormController(this._providerArgs);
+  new(this._providerArgs);
 
   final ({String? configId, String? preselectedProviderId}) _providerArgs;
   String? get configId => _providerArgs.configId;
@@ -196,12 +196,10 @@ class InferenceModelFormController
     _setAllFields(outputModalities: modalities);
   }
 
-  // ignore: avoid_positional_boolean_parameters
   void isReasoningModelChanged(bool value) {
     _setAllFields(isReasoningModel: value);
   }
 
-  // ignore: avoid_positional_boolean_parameters
   void supportsFunctionCallingChanged(bool value) {
     _setAllFields(supportsFunctionCalling: value);
   }

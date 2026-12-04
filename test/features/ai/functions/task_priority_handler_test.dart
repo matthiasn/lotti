@@ -22,7 +22,7 @@ enum _GeneratedPriorityRequestShape {
 }
 
 class _GeneratedPriorityToolCallScenario {
-  const _GeneratedPriorityToolCallScenario({
+  const new({
     required this.currentPriority,
     required this.requestPriority,
     required this.requestShape,

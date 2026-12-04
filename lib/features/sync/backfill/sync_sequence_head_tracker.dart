@@ -8,7 +8,7 @@ import 'package:lotti/features/sync/sequence/sync_sequence_log_service.dart';
 /// are observations, not receipts. They expire when an origin stops announcing;
 /// after a restart, a subsequent announcement restores this volatile state.
 class SyncSequenceHeadTracker {
-  SyncSequenceHeadTracker({
+  new({
     required this._database,
     required this._sequenceLog,
     required this._freshness,
@@ -128,7 +128,7 @@ class SyncSequenceHeadTracker {
 }
 
 class _AnnouncedHead {
-  _AnnouncedHead(this.counter, this.seenAt);
+  new(this.counter, this.seenAt);
 
   int counter;
   DateTime seenAt;

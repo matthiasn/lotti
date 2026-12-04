@@ -5,16 +5,15 @@ typedef _SupplementalChecklist = ({
   List<ChecklistItem> items,
 });
 
-typedef _SupplementalChecklistBuilder =
-    _SupplementalChecklist Function({
-      required String slug,
-      required String taskId,
-      required (String, String) taskTitle,
-      List<(String, String)>? runbook,
-      List<(String, String)>? steps,
-      int checkedCount,
-      String categoryId,
-    });
+typedef _SupplementalChecklistBuilder = _SupplementalChecklist Function({
+  required String slug,
+  required String taskId,
+  required (String, String) taskTitle,
+  List<(String, String)>? runbook,
+  List<(String, String)>? steps,
+  int checkedCount,
+  String categoryId,
+});
 
 /// The checklists that give every remaining penguin task the same
 /// interactive, mixed-progress experience: the shared runbooks for the

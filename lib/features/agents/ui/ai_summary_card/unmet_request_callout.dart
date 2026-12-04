@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// [reason] is the agent's own words, in the task's language: data, not
 /// copy. A blank reason drops the line and keeps the title.
 class UnmetRequestCallout extends StatelessWidget {
-  const UnmetRequestCallout({
+  const new({
     required this.reason,
     required this.onShowObservations,
     required this.onClear,

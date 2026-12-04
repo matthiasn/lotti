@@ -17,7 +17,7 @@ import 'package:lotti/utils/consts.dart';
 
 /// Bundles all filter/search state needed to execute a single query.
 class JournalQueryParams {
-  const JournalQueryParams({
+  const new({
     required this.showTasks,
     required this.selectedEntryTypes,
     required this.selectedCategoryIds,
@@ -70,7 +70,7 @@ const MeaningSearchResult _noMeaningResults = (
 /// Executes queries against the journal/task databases, including full-text
 /// search, vector search, post-filtering, and sorting.
 class JournalQueryRunner {
-  JournalQueryRunner({
+  new({
     required this._db,
     required this._fts5Db,
     required this._entitiesCacheService,

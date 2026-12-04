@@ -12,29 +12,29 @@ import 'package:lotti/features/relationships/service/person_capture_sorter.dart'
 ///         ↘ Discarded    ↘ VoiceNote ↗ (Sort this)
 /// ```
 sealed class PersonCapturePhase {
-  const PersonCapturePhase();
+  const new();
 }
 
 /// The recorder is running.
 final class PersonCaptureRecording extends PersonCapturePhase {
-  const PersonCaptureRecording();
+  const new();
 }
 
 /// The recording was thrown away before it was saved.
 final class PersonCaptureDiscarded extends PersonCapturePhase {
-  const PersonCaptureDiscarded();
+  const new();
 }
 
 /// Saved as voice note [audioId]; its words are on their way.
 final class PersonCaptureTranscribing extends PersonCapturePhase {
-  const PersonCaptureTranscribing(this.audioId);
+  const new(this.audioId);
 
   final String audioId;
 }
 
 /// The words of [audioId] are being sorted.
 final class PersonCaptureSorting extends PersonCapturePhase {
-  const PersonCaptureSorting(this.audioId, this.transcript);
+  const new(this.audioId, this.transcript);
 
   final String audioId;
   final String transcript;
@@ -43,7 +43,7 @@ final class PersonCaptureSorting extends PersonCapturePhase {
 /// The user reviews what [transcript] sorted into: each item accepted or
 /// set aside, and editable, before anything is filed.
 final class PersonCaptureReview extends PersonCapturePhase {
-  const PersonCaptureReview(this.audioId, this.transcript, this.items);
+  const new(this.audioId, this.transcript, this.items);
 
   final String audioId;
   final String transcript;
@@ -58,7 +58,7 @@ final class PersonCaptureReview extends PersonCapturePhase {
 
 /// One proposed item under review.
 final class PersonCaptureReviewItem {
-  const PersonCaptureReviewItem(this.item, {this.accepted = true});
+  const new(this.item, {this.accepted = true});
 
   final PersonCaptureItem item;
   final bool accepted;
@@ -88,7 +88,7 @@ enum PersonCaptureKept {
 /// The capture stays voice note [audioId] — [transcript] its words when it
 /// has any — for [reason]. *Sort this* on its row starts sorting again.
 final class PersonCaptureVoiceNote extends PersonCapturePhase {
-  const PersonCaptureVoiceNote(this.audioId, this.reason, {this.transcript});
+  const new(this.audioId, this.reason, {this.transcript});
 
   final String audioId;
   final PersonCaptureKept reason;
@@ -97,20 +97,20 @@ final class PersonCaptureVoiceNote extends PersonCapturePhase {
 
 /// The accepted items were filed.
 final class PersonCaptureFiled extends PersonCapturePhase {
-  const PersonCaptureFiled(this.audioId);
+  const new(this.audioId);
 
   final String audioId;
 }
 
 /// What happens to a capture.
 sealed class PersonCaptureEvent {
-  const PersonCaptureEvent();
+  const new();
 }
 
 /// The recording was saved as [audioId]; [canTranscribe] says whether
 /// anything will turn it into words.
 final class PersonCaptureSaved extends PersonCaptureEvent {
-  const PersonCaptureSaved(this.audioId, {required this.canTranscribe});
+  const new(this.audioId, {required this.canTranscribe});
 
   final String audioId;
   final bool canTranscribe;
@@ -118,33 +118,33 @@ final class PersonCaptureSaved extends PersonCaptureEvent {
 
 /// The recording was thrown away.
 final class PersonCaptureThrownAway extends PersonCaptureEvent {
-  const PersonCaptureThrownAway();
+  const new();
 }
 
 /// The words arrived, or null when they never will.
 final class PersonCaptureHeard extends PersonCaptureEvent {
-  const PersonCaptureHeard(this.transcript);
+  const new(this.transcript);
 
   final String? transcript;
 }
 
 /// The sort came back.
 final class PersonCaptureSortedAs extends PersonCaptureEvent {
-  const PersonCaptureSortedAs(this.sort);
+  const new(this.sort);
 
   final PersonCaptureSort sort;
 }
 
 /// The user set item [index] aside, or took it back.
 final class PersonCaptureToggled extends PersonCaptureEvent {
-  const PersonCaptureToggled(this.index);
+  const new(this.index);
 
   final int index;
 }
 
 /// The user changed item [index] to [item].
 final class PersonCaptureEdited extends PersonCaptureEvent {
-  const PersonCaptureEdited(this.index, this.item);
+  const new(this.index, this.item);
 
   final int index;
   final PersonCaptureItem item;
@@ -152,13 +152,13 @@ final class PersonCaptureEdited extends PersonCaptureEvent {
 
 /// The user closed the review without filing.
 final class PersonCaptureClosed extends PersonCaptureEvent {
-  const PersonCaptureClosed();
+  const new();
 }
 
 /// Items were filed; [remaining] are the accepted ones that could not be,
 /// which stay in review so nothing the user accepted is silently lost.
 final class PersonCaptureFiledItems extends PersonCaptureEvent {
-  const PersonCaptureFiledItems({this.remaining = const []});
+  const new({this.remaining = const []});
 
   final List<PersonCaptureItem> remaining;
 }
@@ -166,7 +166,7 @@ final class PersonCaptureFiledItems extends PersonCaptureEvent {
 /// *Sort this*: voice note [audioId], whose words are [transcript], is
 /// sorted again.
 final class PersonCaptureSortAgain extends PersonCaptureEvent {
-  const PersonCaptureSortAgain(this.audioId, this.transcript);
+  const new(this.audioId, this.transcript);
 
   final String audioId;
   final String transcript;

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
@@ -6,6 +5,7 @@ import 'package:lotti/features/documents/logic/rewrite_word_marks.dart';
 import 'package:lotti/features/documents/ui/widgets/review_block_cell.dart';
 import 'package:lotti/features/documents/ui/widgets/review_block_row.dart';
 import 'package:lotti/features/documents/ui/widgets/review_side_head.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
 

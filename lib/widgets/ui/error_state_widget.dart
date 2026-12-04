@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Full: Shows icon, title, and error details in a decorated container
 /// - Inline: Shows a compact error message bar
 class ErrorStateWidget extends StatelessWidget {
-  const ErrorStateWidget({
+  const new({
     required this.error,
     super.key,
     this.title,

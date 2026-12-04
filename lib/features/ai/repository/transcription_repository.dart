@@ -19,7 +19,7 @@ export 'transcription_exception.dart';
 /// (multipart, JSON POST, etc.) and call [executeTranscription] with
 /// a closure that sends the request.
 class TranscriptionRepository {
-  TranscriptionRepository({
+  new({
     required this.domainLogger,
     http.Client? httpClient,
   }) : httpClient = httpClient ?? http.Client();

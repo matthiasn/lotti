@@ -7,7 +7,7 @@ part 'template_performance_metrics.freezed.dart';
 /// from [WakeRunLogData] entries.
 @freezed
 abstract class TemplatePerformanceMetrics with _$TemplatePerformanceMetrics {
-  const factory TemplatePerformanceMetrics({
+  const factory({
     required String templateId,
     required int totalWakes,
     required int successCount,

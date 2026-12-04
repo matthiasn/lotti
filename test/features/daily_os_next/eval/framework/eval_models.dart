@@ -15,7 +15,7 @@ import 'package:meta/meta.dart';
 /// score against, including the ADR 0043 `blockedBy` annotation.
 @immutable
 class EvalCorpusTask {
-  const EvalCorpusTask({
+  const new({
     required this.taskId,
     required this.title,
     this.status = 'OPEN',
@@ -52,7 +52,7 @@ class EvalCorpusTask {
 /// the plan says rather than by `taskId`.
 @immutable
 class EvalDirectiveCommitment {
-  const EvalDirectiveCommitment({
+  const new({
     required this.id,
     required this.title,
     required this.minutes,
@@ -72,7 +72,7 @@ class EvalDirectiveCommitment {
 /// one is the failure.
 @immutable
 class EvalDirective {
-  const EvalDirective({
+  const new({
     required this.commitments,
     required this.availableMinutes,
     this.alreadyScheduledMinutes = 0,
@@ -100,7 +100,7 @@ class EvalDirective {
 /// scorer never has to re-derive what the model was asked to do.
 @immutable
 class EvalFixtureInputs {
-  const EvalFixtureInputs({
+  const new({
     required this.dayId,
     required this.planDate,
     this.corpus = const [],
@@ -309,7 +309,7 @@ class EvalFixtureInputs {
 /// rejection text is where guarded constraints are actually scored.
 @immutable
 class EvalToolCall {
-  const EvalToolCall({
+  const new({
     required this.name,
     required this.accepted,
     this.rejectionMessage,
@@ -328,7 +328,7 @@ class EvalToolCall {
 /// Everything one run produced, as the scorers see it.
 @immutable
 class EvalRunOutcome {
-  const EvalRunOutcome({
+  const new({
     required this.inputs,
     this.blocks = const [],
     this.toolCalls = const [],
@@ -374,14 +374,14 @@ class EvalRunOutcome {
 /// model respects blockers, and averaging that in as a pass would flatter it.
 @immutable
 class EvalConstraintResult {
-  const EvalConstraintResult({
+  const new({
     required this.id,
     required this.passed,
     required this.detail,
     this.heuristic = false,
   });
 
-  const EvalConstraintResult.notApplicable(this.id, this.detail)
+  const new notApplicable(this.id, this.detail)
     : passed = null,
       heuristic = false;
 

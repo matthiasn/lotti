@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 /// (unordered) comparison of the counts map.
 @immutable
 class MatrixStats {
-  const MatrixStats({
+  const new({
     required this.sentCount,
     required this.messageCounts,
   });

@@ -220,55 +220,58 @@ void main() {
   // -------------------------------------------------------------------------
 
   group('TrackedDurationMeta live provider path', () {
-    testWidgets('shows tracked duration from live provider when no labelOverride', (
-      tester,
-    ) async {
-      const taskId = 'task-live-duration';
-      const testProgress = TaskProgressState(
-        progress: Duration(hours: 2, minutes: 30),
-        estimate: Duration(hours: 4),
-      );
+    testWidgets(
+      'shows tracked duration from live provider when no labelOverride',
+      (
+        tester,
+      ) async {
+        const taskId = 'task-live-duration';
+        const testProgress = TaskProgressState(
+          progress: Duration(hours: 2, minutes: 30),
+          estimate: Duration(hours: 4),
+        );
 
-      final task = TestTaskFactory.create(
-        id: taskId,
-        title: 'Live Duration Task',
-        dateFrom: DateTime(2026, 4, 8),
-      );
+        final task = TestTaskFactory.create(
+          id: taskId,
+          title: 'Live Duration Task',
+          dateFrom: DateTime(2026, 4, 8),
+        );
 
-      // Build without trackedDurationLabelOverride to exercise the live provider path
-      final widget = TaskBrowseListItem(
-        entry: TaskBrowseEntry(
-          task: task,
-          sectionKey: const TaskBrowseSectionKey.dueToday(),
-          showSectionHeader: false,
-          isFirstInSection: true,
-          isLastInSection: true,
-        ),
-        sortOption: TaskSortOption.byPriority,
-        showCreationDate: false,
-        showDueDate: false,
-        showCoverArt: false,
-        onTap: () {},
-        // No trackedDurationLabelOverride — provider is consulted
-      );
+        // Build without trackedDurationLabelOverride to exercise the live provider path
+        final widget = TaskBrowseListItem(
+          entry: TaskBrowseEntry(
+            task: task,
+            sectionKey: const TaskBrowseSectionKey.dueToday(),
+            showSectionHeader: false,
+            isFirstInSection: true,
+            isLastInSection: true,
+          ),
+          sortOption: TaskSortOption.byPriority,
+          showCreationDate: false,
+          showDueDate: false,
+          showCoverArt: false,
+          onTap: () {},
+          // No trackedDurationLabelOverride — provider is consulted
+        );
 
-      await tester.pumpWidget(
-        makeTestableWidget(
-          widget,
-          overrides: [
-            taskProgressControllerProvider(taskId).overrideWith(
-              () => FakeTaskProgressController(testProgress),
-            ),
-          ],
-        ),
-      );
-      // First pump starts the widget; second pump lets the async provider resolve.
-      await tester.pump();
-      await tester.pump();
+        await tester.pumpWidget(
+          makeTestableWidget(
+            widget,
+            overrides: [
+              taskProgressControllerProvider(taskId).overrideWith(
+                () => FakeTaskProgressController(testProgress),
+              ),
+            ],
+          ),
+        );
+        // First pump starts the widget; second pump lets the async provider resolve.
+        await tester.pump();
+        await tester.pump();
 
-      // The provider returns 2h 30m; the widget formats it as "2h 30m"
-      expect(find.text('2h 30m'), findsOneWidget);
-    });
+        // The provider returns 2h 30m; the widget formats it as "2h 30m"
+        expect(find.text('2h 30m'), findsOneWidget);
+      },
+    );
 
     testWidgets('shows zero duration label when provider returns null', (
       tester,

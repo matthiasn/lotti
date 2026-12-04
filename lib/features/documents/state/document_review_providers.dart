@@ -31,7 +31,7 @@ extension on DocumentReviewKey {
 /// rows aligning the two.
 @immutable
 class DocumentReviewSnapshot {
-  const DocumentReviewSnapshot({
+  const new({
     required this.version,
     required this.baseVersion,
     required this.pairs,
@@ -83,7 +83,7 @@ documentReviewSnapshotProvider = FutureProvider.autoDispose
 /// version they are of.
 @immutable
 class DocumentReview {
-  const DocumentReview({required this.snapshot, required this.isCurrent});
+  const new({required this.snapshot, required this.isCurrent});
 
   final DocumentReviewSnapshot snapshot;
 
@@ -130,7 +130,7 @@ documentReviewOpenProvider =
     );
 
 class DocumentReviewOpen extends Notifier<DocumentReviewKey?> {
-  DocumentReviewOpen(this.taskId);
+  new(this.taskId);
 
   final String taskId;
 

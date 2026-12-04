@@ -15,7 +15,7 @@ enum DesignSystemCaptionIconPosition {
 /// and tinted by [iconColor], plus optional [primaryAction]/[secondaryAction]
 /// widgets. Asserts an icon is supplied whenever [iconPosition] is not `none`.
 class DesignSystemCaption extends StatelessWidget {
-  const DesignSystemCaption({
+  const new({
     required this.title,
     required this.description,
     this.iconPosition = DesignSystemCaptionIconPosition.none,
@@ -128,7 +128,7 @@ class DesignSystemCaption extends StatelessWidget {
 }
 
 class _CaptionSpec {
-  const _CaptionSpec({
+  const new({
     required this.backgroundColor,
     required this.borderColor,
     required this.borderRadius,
@@ -142,7 +142,7 @@ class _CaptionSpec {
     required this.descriptionStyle,
   });
 
-  factory _CaptionSpec.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     return _CaptionSpec(
       backgroundColor: tokens.colors.surface.enabled,
       borderColor: tokens.colors.text.highEmphasis.withValues(alpha: 0.12),

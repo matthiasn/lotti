@@ -2,7 +2,7 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/agents/workflow/evolution_context_builder.dart';
 
 class GeneratedEvolutionContextCounts {
-  const GeneratedEvolutionContextCounts({
+  const new({
     required this.reportCount,
     required this.observationCount,
     required this.noteCount,

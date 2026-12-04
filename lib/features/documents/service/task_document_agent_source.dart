@@ -8,7 +8,7 @@ import 'package:lotti/features/documents/repository/task_document_repository.dar
 /// (ADR 0167), through [TaskDocumentRepository] — so an agent version is the
 /// same compare-and-set as a hand edit, recorded as the agent's.
 class TaskDocumentAgentSource implements TaskDocumentSource {
-  TaskDocumentAgentSource(this._repository);
+  new(this._repository);
 
   final TaskDocumentRepository _repository;
 

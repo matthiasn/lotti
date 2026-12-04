@@ -10,7 +10,7 @@ part of 'front_entity_preview_card.dart';
 /// shows here. A status is kept in memory only: after a restart a cover or a
 /// prompt that arrived still shows, a run that never finished says nothing.
 class _TaskWithGenerated extends ConsumerWidget {
-  const _TaskWithGenerated({
+  const new({
     required this.task,
     required this.onTap,
     required this.codingPromptRequested,

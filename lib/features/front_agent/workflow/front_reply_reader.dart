@@ -8,7 +8,7 @@ import 'package:lotti/features/front_agent/model/front_routing_index.dart';
 /// A reply the reader refused: one without prose, which leaves nothing to
 /// say. Its message says what was missing.
 class FrontReplyException implements Exception {
-  const FrontReplyException(this.message);
+  const new(this.message);
 
   final String message;
 

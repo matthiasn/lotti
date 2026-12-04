@@ -34,7 +34,7 @@ const _taskTitleSyncPlanLimit = 120;
 /// mocked surface (`MockDayAgentPlanService`) stays stable.
 class DayAgentPlanService {
   /// Creates a day-plan service and wires its collaborators.
-  DayAgentPlanService({
+  new({
     required this.agentRepository,
     required this.syncService,
     required this.journalDb,

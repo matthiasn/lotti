@@ -20,7 +20,7 @@ enum _GeneratedTitleRequestShape {
 }
 
 class _GeneratedTaskTitleScenario {
-  const _GeneratedTaskTitleScenario({
+  const new({
     required this.currentSeed,
     required this.requestSeed,
     required this.shape,

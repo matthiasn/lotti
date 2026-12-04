@@ -6,7 +6,7 @@ part of 'provider_prompt_setup_service.dart';
 
 /// Result of the Melious FTUE setup process.
 class MeliousFtueResult extends AiFtueResult {
-  const MeliousFtueResult({
+  const new({
     required super.modelsCreated,
     required super.modelsVerified,
     required super.categoryCreated,

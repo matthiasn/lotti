@@ -5,7 +5,7 @@ import 'package:meta/meta.dart';
 /// belonging to it (an entry, a checklist item, …).
 @immutable
 class TaskSearchHit {
-  const TaskSearchHit({
+  const new({
     required this.taskId,
     required this.snippet,
     required this.matchedType,

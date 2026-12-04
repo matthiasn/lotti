@@ -24,7 +24,7 @@ WidgetbookComponent buildDesignSystemHeaderWidgetbookComponent() {
 }
 
 class _HeaderOverviewPage extends StatelessWidget {
-  const _HeaderOverviewPage();
+  const new();
 
   static const _avatarImage = AssetImage(
     'assets/design_system/avatar_placeholder.png',

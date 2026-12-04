@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// that write runs ([applying]) the buttons wait; one that failed stays
 /// pending and is applied from here like any other change.
 class QueryActionReview extends ConsumerStatefulWidget {
-  const QueryActionReview({
+  const new({
     required this.chatKey,
     required this.chatId,
     required this.answer,

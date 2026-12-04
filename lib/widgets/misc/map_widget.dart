@@ -7,7 +7,7 @@ import 'package:lotti/themes/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MapWidget extends StatefulWidget {
-  const MapWidget({super.key, this.geolocation});
+  const new({super.key, this.geolocation});
 
   final Geolocation? geolocation;
 

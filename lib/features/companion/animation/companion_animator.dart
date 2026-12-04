@@ -39,7 +39,7 @@ const List<GestureName> talkingGestures = [
 /// whole timeline in advance, here the next gesture or line arrives at any
 /// moment.
 class CompanionAnimator {
-  CompanionAnimator({int seed = 11}) : _rng = math.Random(seed) {
+  new({int seed = 11}) : _rng = math.Random(seed) {
     _nextBlink = 0.8;
     _nextGlance = 0;
     _nextFlick = 2.5;

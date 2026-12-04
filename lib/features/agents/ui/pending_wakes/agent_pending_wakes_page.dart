@@ -28,7 +28,7 @@ const String _sortName = 'name';
 /// shared [AgentListingShell] with a page-scoped 1Hz ticker so 1K rows
 /// don't each spawn their own `Timer`.
 class AgentPendingWakesPage extends ConsumerWidget {
-  const AgentPendingWakesPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,7 +78,7 @@ class AgentPendingWakesPage extends ConsumerWidget {
 /// elapsed pill is driven by [wakeCountdownTickerProvider] so all rows
 /// share a single page-scoped 1Hz tick.
 class _RunningInstancesBlock extends ConsumerWidget {
-  const _RunningInstancesBlock({required this.records});
+  const new({required this.records});
 
   final List<OngoingWakeRecord> records;
 
@@ -137,7 +137,7 @@ class _RunningInstancesBlock extends ConsumerWidget {
 }
 
 class _RunningInstanceRow extends ConsumerWidget {
-  const _RunningInstanceRow({required this.record});
+  const new({required this.record});
 
   final OngoingWakeRecord record;
 
@@ -204,9 +204,9 @@ class _RunningInstanceRow extends ConsumerWidget {
 /// Adapter output: row list + per-id hint with the typed wake fields so
 /// the matcher / group axes don't have to decode localized labels.
 class _AdaptedRows {
-  const _AdaptedRows({required this.rows, required this.hints});
+  const new({required this.rows, required this.hints});
 
-  factory _AdaptedRows.from(
+  factory from(
     List<PendingWakeVm> vms,
     AppLocalizations messages,
   ) {
@@ -224,7 +224,7 @@ class _AdaptedRows {
 }
 
 class _RowHint {
-  const _RowHint({required this.type});
+  const new({required this.type});
   final PendingWakeType type;
 }
 
@@ -285,7 +285,7 @@ IconData _wakeIcon(PendingWakeType type) {
 /// fed by [wakeCountdownTickerProvider]) plus the delete affordance.
 /// The delete state is local because it's per-row; the timer is not.
 class _PendingWakeTrailing extends ConsumerStatefulWidget {
-  const _PendingWakeTrailing({
+  const new({
     required this.dueAt,
     required this.type,
     required this.agentId,

@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// Done invoke [onMarkAllSeen] (which closes the modal and marks releases
 /// as seen), while the chevrons drive in-modal page changes via [onNavigate].
 class NavigationFooter extends StatelessWidget {
-  const NavigationFooter({
+  const new({
     required this.totalReleases,
     required this.currentRelease,
     required this.colorScheme,
@@ -145,7 +145,7 @@ class NavigationFooter extends StatelessWidget {
 
 /// Navigation arrow button with animated visibility.
 class _NavigationArrow extends StatelessWidget {
-  const _NavigationArrow({
+  const new({
     required this.icon,
     required this.isVisible,
     required this.onTap,
@@ -182,7 +182,7 @@ class _NavigationArrow extends StatelessWidget {
 
 /// Animated indicator dots showing current position in releases.
 class _IndicatorDots extends StatelessWidget {
-  const _IndicatorDots({
+  const new({
     required this.total,
     required this.current,
     required this.colorScheme,

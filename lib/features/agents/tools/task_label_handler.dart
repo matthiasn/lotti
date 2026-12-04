@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// Result of processing a task label assignment.
 class TaskLabelResult {
-  const TaskLabelResult({
+  const new({
     required this.success,
     required this.message,
     this.error,
@@ -30,7 +30,7 @@ class TaskLabelResult {
 /// The handler does NOT use `getIt` — all dependencies are injected via
 /// constructor parameters for testability.
 class TaskLabelHandler {
-  TaskLabelHandler({
+  new({
     required this.task,
     required this.processor,
     required this._domainLogger,

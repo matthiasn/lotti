@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// already shutting down. While the notice is up, [child] keeps its state
 /// but receives neither pointer input nor focus.
 class AppClosingOverlay extends StatelessWidget {
-  const AppClosingOverlay({
+  const new({
     required this.closing,
     required this.child,
     super.key,
@@ -46,7 +46,7 @@ class AppClosingOverlay extends StatelessWidget {
 /// The notice itself: an undismissable scrim with a centred card holding a
 /// spinner, a heading and a short reassurance.
 class AppClosingNotice extends StatelessWidget {
-  const AppClosingNotice({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

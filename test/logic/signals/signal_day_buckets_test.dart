@@ -140,13 +140,10 @@ void main() {
     });
 
     test('missing distance and energy contribute zero, not a crash', () {
-      final data =
-          (workoutEntity(
-                    DateTime(2026, 8, 8),
-                    length: const Duration(minutes: 1),
-                  )
-                  as WorkoutEntry)
-              .data;
+      final data = (workoutEntity(
+        DateTime(2026, 8, 8),
+        length: const Duration(minutes: 1),
+      ) as WorkoutEntry).data;
       expect(workoutSignalValue(data, WorkoutValueType.distance), 0);
       expect(workoutSignalValue(data, WorkoutValueType.energy), 0);
     });

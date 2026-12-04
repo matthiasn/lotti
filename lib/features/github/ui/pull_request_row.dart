@@ -280,7 +280,7 @@ DateTime? pullRequestStateTime(PullRequestSnapshot snapshot) =>
 /// on its status line ticks on its own, so it never reads younger than the
 /// pull request's state is.
 class PullRequestRow extends ConsumerStatefulWidget {
-  const PullRequestRow({required this.taskId, required this.entry, super.key});
+  const new({required this.taskId, required this.entry, super.key});
 
   /// The task the pull request is linked from, which unlinking removes it
   /// from.
@@ -453,7 +453,7 @@ class _PullRequestRowState extends ConsumerState<PullRequestRow> {
 }
 
 class _PullRequestMenu extends StatelessWidget {
-  const _PullRequestMenu({
+  const new({
     required this.entryId,
     required this.refreshing,
     required this.onRefresh,

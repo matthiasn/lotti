@@ -62,7 +62,7 @@ final recordingStripContentProvider = Provider<RecordingStripContent>((ref) {
 /// [showsTake] false leaves the running take to someone else — the desktop
 /// sidebar's activity — and draws only what opens over it: the tray.
 class RecordingStripLayer extends ConsumerStatefulWidget {
-  const RecordingStripLayer({this.showsTake = true, super.key});
+  const new({this.showsTake = true, super.key});
 
   /// Whether the strip, and its held place while a take saves, are drawn.
   final bool showsTake;

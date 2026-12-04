@@ -18,7 +18,7 @@ enum CompanionPlacement {
   /// far taller than she is.
   header(CompanionFraming.bust);
 
-  const CompanionPlacement(this.framing);
+  new(this.framing);
 
   /// The framing she is drawn in for this placement.
   final CompanionFraming framing;
@@ -60,7 +60,7 @@ typedef CompanionHeaderSlot = ({
 /// goal agent's read. The host keeps whatever it shows below the block
 /// (proposals, history).
 class CompanionReportScaffold extends StatelessWidget {
-  const CompanionReportScaffold({
+  const new({
     required this.header,
     required this.footer,
     this.body,
@@ -141,7 +141,7 @@ class CompanionReportScaffold extends StatelessWidget {
 /// step4 floor under her shoes, the freshness row's own bottom inset, so
 /// under a short summary her feet and the status band end on one line.
 class CompanionBesideReport extends StatelessWidget {
-  const CompanionBesideReport({
+  const new({
     required this.companion,
     required this.header,
     required this.body,
@@ -213,7 +213,7 @@ class CompanionBesideReport extends StatelessWidget {
 /// its full head-to-toe frame, centred and overhanging both sides by the
 /// difference.
 class CompanionSlot extends StatelessWidget {
-  const CompanionSlot({required this.height, required this.child, super.key});
+  const new({required this.height, required this.child, super.key});
 
   final double height;
   final Widget child;

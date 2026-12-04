@@ -173,7 +173,7 @@ class ToolCallAccumulator {
 
 /// Internal data class representing an accumulated tool call.
 class _AccumulatedToolCall {
-  const _AccumulatedToolCall({
+  const new({
     required this.index,
     required this.functionName,
     required this.functionArguments,

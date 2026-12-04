@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -43,11 +42,12 @@ import 'package:material_ui/material_ui.dart';
 /// through [CardWrapperWidget] (optionally with a vector-search distance
 /// badge). Pull-to-refresh calls `refreshQuery`, keeping the visible entries
 /// on screen until the fresh ones replace them.
-typedef InfiniteJournalCreateEntryCallback =
-    Future<JournalEntity?> Function({String? categoryId});
+typedef InfiniteJournalCreateEntryCallback = Future<JournalEntity?> Function({
+  String? categoryId,
+});
 
 class InfiniteJournalPage extends ConsumerWidget {
-  const InfiniteJournalPage({
+  const new({
     this.onCreateEntry = createTextEntry,
     super.key,
   });
@@ -127,7 +127,7 @@ class InfiniteJournalPage extends ConsumerWidget {
 /// [CreateEntryModal] path as the FAB, which sits far from where the user is
 /// looking).
 class _LogbookEmptyState extends StatelessWidget {
-  const _LogbookEmptyState({
+  const new({
     required this.narrowedByUserInput,
   });
 
@@ -203,7 +203,7 @@ bool _entryTypesNarrowedByUser(JournalPageState state) {
 }
 
 class _InfiniteJournalPageBody extends ConsumerStatefulWidget {
-  const _InfiniteJournalPageBody();
+  const new();
 
   @override
   ConsumerState<_InfiniteJournalPageBody> createState() =>

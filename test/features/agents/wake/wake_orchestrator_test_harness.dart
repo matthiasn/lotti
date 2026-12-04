@@ -120,7 +120,7 @@ enum GeneratedPostRunQueuedSlot { empty, direct, propagatedOnly }
 enum GeneratedPostRunClockSlot { beforeMorning, afterMorning }
 
 class GeneratedWakeSubscriptionSpec {
-  const GeneratedWakeSubscriptionSpec({
+  const new({
     required this.id,
     required this.agentId,
     required this.matchEntityIds,
@@ -143,7 +143,7 @@ class GeneratedWakeSubscriptionSpec {
 }
 
 class ExpectedWakeJob {
-  ExpectedWakeJob({
+  new({
     required this.agentId,
     required this.reasonId,
     required Set<String> triggerTokens,
@@ -155,7 +155,7 @@ class ExpectedWakeJob {
 }
 
 class GeneratedWakeRoutingScenario {
-  const GeneratedWakeRoutingScenario({
+  const new({
     required this.replacementSlot,
     required this.extraSubscriptionSlot,
     required this.removalSlot,
@@ -365,7 +365,7 @@ String generatedWakeDrainTaskId(GeneratedWakeDrainAgentSlot slot) {
 }
 
 class GeneratedWakeDrainJobSpec {
-  const GeneratedWakeDrainJobSpec({
+  const new({
     required this.agentSlot,
     required this.reasonSlot,
     required this.insertSlot,
@@ -421,7 +421,7 @@ class GeneratedWakeDrainJobSpec {
 }
 
 class GeneratedWakeDrainScenario {
-  const GeneratedWakeDrainScenario({
+  const new({
     required this.jobs,
     required this.agentAContent,
     required this.agentBContent,
@@ -544,7 +544,7 @@ class GeneratedWakeDrainScenario {
 }
 
 class ExpectedWakeDrainModel {
-  const ExpectedWakeDrainModel({
+  const new({
     required this.insertRunKeys,
     required this.executedRunKeys,
     required this.statusUpdates,
@@ -560,7 +560,7 @@ class ExpectedWakeDrainModel {
 }
 
 class ExpectedWakeDrainStatusUpdate {
-  const ExpectedWakeDrainStatusUpdate({
+  const new({
     required this.runKey,
     required this.status,
   });
@@ -570,7 +570,7 @@ class ExpectedWakeDrainStatusUpdate {
 }
 
 class ObservedWakeDrainExecution {
-  const ObservedWakeDrainExecution({
+  const new({
     required this.agentId,
     required this.runKey,
     required this.triggers,
@@ -584,7 +584,7 @@ class ObservedWakeDrainExecution {
 }
 
 class ObservedWakeDrainStatusUpdate {
-  const ObservedWakeDrainStatusUpdate({
+  const new({
     required this.runKey,
     required this.status,
     required this.errorMessage,
@@ -596,7 +596,7 @@ class ObservedWakeDrainStatusUpdate {
 }
 
 class GeneratedPendingWakeRestoreSpec {
-  const GeneratedPendingWakeRestoreSpec({required this.dueSlot});
+  const new({required this.dueSlot});
 
   final GeneratedPendingWakeRestoreDueSlot dueSlot;
 
@@ -627,7 +627,7 @@ class GeneratedPendingWakeRestoreSpec {
 }
 
 class GeneratedPendingWakeRestoreScenario {
-  const GeneratedPendingWakeRestoreScenario({
+  const new({
     required this.specs,
     required this.priorThrottleSlot,
     required this.duplicateRestoreCalls,
@@ -661,7 +661,7 @@ class GeneratedPendingWakeRestoreScenario {
 }
 
 class GeneratedPostRunThrottleScenario {
-  const GeneratedPostRunThrottleScenario({
+  const new({
     required this.reasonSlot,
     required this.queuedSlot,
     required this.clockSlot,

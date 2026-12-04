@@ -13,7 +13,7 @@ import 'package:lotti/themes/theme.dart';
 /// date-and-time modes use [CupertinoDatePicker]. Every value the wheel
 /// settles on goes to [onDateTimeSelected], starting with [initial].
 class DateTimeBottomSheet extends StatefulWidget {
-  const DateTimeBottomSheet(
+  const new(
     this.initial, {
     required this.mode,
     required this.onDateTimeSelected,
@@ -81,7 +81,7 @@ class _DateTimeBottomSheetState extends State<DateTimeBottomSheet> {
 
 /// Sticky action bar for the date time selection modal
 class DateTimeStickyActionBar extends StatelessWidget {
-  const DateTimeStickyActionBar({
+  const new({
     required this.onCancel,
     required this.onNow,
     required this.onDone,

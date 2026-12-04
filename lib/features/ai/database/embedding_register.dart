@@ -17,7 +17,7 @@ String embeddingRegisterId(String entityId, String modelId) =>
 /// the entry's clock when it was embedded: which text the vectors describe.
 @immutable
 class EmbeddingRegister {
-  const EmbeddingRegister({
+  const new({
     required this.entityId,
     required this.modelId,
     required this.entityType,
@@ -30,7 +30,7 @@ class EmbeddingRegister {
     this.originatingHostId = '',
   });
 
-  factory EmbeddingRegister.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     VectorClock? clock(Object? value) => value == null
         ? null
         : VectorClock.fromJson(value as Map<String, dynamic>);

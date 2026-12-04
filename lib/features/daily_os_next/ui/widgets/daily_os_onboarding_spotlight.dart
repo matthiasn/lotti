@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// enabled; under `MediaQuery.disableAnimationsOf` it renders as a static ring
 /// so the accessible path keeps the same layout and interaction.
 class DailyOsOnboardingSpotlight extends StatefulWidget {
-  const DailyOsOnboardingSpotlight({
+  const new({
     required this.targetRect,
     required this.title,
     required this.message,
@@ -251,7 +251,7 @@ class _DailyOsOnboardingSpotlightState extends State<DailyOsOnboardingSpotlight>
 /// Paints the dim scrim with a rounded rectangular hole around the target and a
 /// single attention ring around that hole.
 class _SpotlightScrimPainter extends CustomPainter {
-  _SpotlightScrimPainter({
+  new({
     required this.target,
     required this.padding,
     required this.radius,

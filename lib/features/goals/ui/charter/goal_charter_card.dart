@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// longer than one wake can carry says so, because the agent would otherwise
 /// silently read half of it.
 class GoalCharterCard extends ConsumerWidget {
-  const GoalCharterCard({
+  const new({
     required this.agentId,
     required this.editable,
     super.key,
@@ -186,7 +186,7 @@ class GoalCharterCard extends ConsumerWidget {
 /// them — for the agent to read word for word, so the page shows them the
 /// same way. Tapping them edits them when [onTap] is given.
 class _GoalCharterWords extends StatelessWidget {
-  const _GoalCharterWords({
+  const new({
     required this.entryId,
     required this.text,
     required this.onTap,
@@ -221,7 +221,7 @@ class _GoalCharterWords extends StatelessWidget {
 
 /// A written charter entry.
 class _GoalCharterNoteTile extends StatelessWidget {
-  const _GoalCharterNoteTile({required this.entry, required this.onTap});
+  const new({required this.entry, required this.onTap});
 
   final JournalEntity entry;
   final VoidCallback? onTap;
@@ -239,7 +239,7 @@ class _GoalCharterNoteTile extends StatelessWidget {
 /// ([RecordingTranscript]), with Retry where nothing is coming. It
 /// wakes itself when its grace window closes, as the rail does.
 class _GoalCharterRecordingTile extends ConsumerStatefulWidget {
-  const _GoalCharterRecordingTile({
+  const new({
     required this.recording,
     required this.onEdit,
   });

@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// one that decides: a row that hides itself after being listed still costs
 /// its slot in the sheet's rhythm.
 class InitialModalPageContent extends ConsumerWidget {
-  const InitialModalPageContent({
+  const new({
     required this.entryId,
     required this.linkedFromId,
     required this.inLinkedEntries,

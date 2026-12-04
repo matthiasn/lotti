@@ -24,7 +24,7 @@ int selectedSegmentIndex(
 /// Tapping stores the exact horizontal position as 0.0-1.0.
 /// No snapping — a tap between tick 3 and 4 stores ~0.35.
 class RatingTapBar extends StatelessWidget {
-  const RatingTapBar({
+  const new({
     required this.value,
     required this.onChanged,
     super.key,
@@ -85,7 +85,7 @@ class RatingTapBar extends StatelessWidget {
 }
 
 class _TapBarPainter extends CustomPainter {
-  _TapBarPainter({
+  new({
     required this.value,
     required this.tickCount,
     required this.activeColor,
@@ -157,7 +157,7 @@ class _TapBarPainter extends CustomPainter {
 /// Renders each option as a [SegmentedButton] segment. When an option
 /// is selected, [onChanged] is called with its normalized value.
 class RatingSegmentedInput extends StatelessWidget {
-  const RatingSegmentedInput({
+  const new({
     required this.label,
     required this.segments,
     required this.value,

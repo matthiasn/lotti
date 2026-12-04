@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// read from the registry, so a settings page is wired up in exactly one
 /// place.
 class SettingsLocation extends BeamLocation<BeamState> {
-  SettingsLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => settingsRoutes.patterns;

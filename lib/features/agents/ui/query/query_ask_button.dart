@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// Opens discussion on the existing scope. Opening has no model request or
 /// effect on the agent's automatic-update preference.
 class QueryAskButton extends ConsumerWidget {
-  const QueryAskButton({
+  const new({
     required this.scope,
     this.fullLabel = false,
     this.disc = false,

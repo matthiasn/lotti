@@ -129,7 +129,7 @@ TaskStatus? _findResolution(List<TaskStatus> statusHistory) {
 }
 
 class _LinkedAgentTask {
-  const _LinkedAgentTask({
+  const new({
     required this.agentId,
     required this.agentCreatedAt,
     required this.taskId,

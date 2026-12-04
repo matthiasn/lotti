@@ -42,7 +42,7 @@ String _generatedGeminiFrameText(_GeneratedGeminiFrame frame) {
 }
 
 class _GeneratedGeminiFramingScenario {
-  const _GeneratedGeminiFramingScenario({
+  const new({
     required this.frames,
     required this.payloadKind,
     required this.value,

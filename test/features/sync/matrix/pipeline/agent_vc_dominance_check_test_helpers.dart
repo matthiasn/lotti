@@ -36,7 +36,7 @@ enum GeneratedLocalVcKind {
 }
 
 class GeneratedAgentVcScenario {
-  const GeneratedAgentVcScenario({
+  const new({
     required this.pathKind,
     required this.incomingKind,
     required this.localKind,

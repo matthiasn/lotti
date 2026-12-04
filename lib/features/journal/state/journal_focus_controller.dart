@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 /// Intent to focus on a specific entry within a journal entry
 class JournalFocusIntent {
-  JournalFocusIntent({
+  new({
     required this.journalId,
     required this.entryId,
     this.alignment = 0.0,
@@ -35,7 +35,7 @@ journalFocusControllerProvider = NotifierProvider.autoDispose
     );
 
 class JournalFocusController extends Notifier<JournalFocusIntent?> {
-  JournalFocusController(this.id);
+  new(this.id);
 
   final String id;
 

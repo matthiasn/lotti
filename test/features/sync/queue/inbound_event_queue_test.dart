@@ -84,7 +84,7 @@ Event _buildGeneratedBatchEvent(
 enum _GeneratedTerminalAction { commit, skip }
 
 class _GeneratedInboundQueueRow {
-  const _GeneratedInboundQueueRow({
+  const new({
     required this.timestampBucket,
     required this.processingBucket,
     required this.terminalAction,
@@ -107,7 +107,7 @@ class _GeneratedInboundQueueRow {
 }
 
 class _GeneratedInboundQueueMarkerScenario {
-  const _GeneratedInboundQueueMarkerScenario({required this.rows});
+  const new({required this.rows});
 
   final List<_GeneratedInboundQueueRow> rows;
 
@@ -141,7 +141,7 @@ class _GeneratedInboundQueueMarkerScenario {
 }
 
 class _GeneratedResurrectionRow {
-  const _GeneratedResurrectionRow({
+  const new({
     required this.pathSlot,
     required this.timestampBucket,
     required this.withLeadingSlash,
@@ -169,7 +169,7 @@ class _GeneratedResurrectionRow {
 }
 
 class _GeneratedResurrectionScenario {
-  const _GeneratedResurrectionScenario({
+  const new({
     required this.targetSlot,
     required this.rows,
   });
@@ -218,7 +218,7 @@ class _GeneratedResurrectionScenario {
 /// union of individual single-path `resurrectByPaths` calls, no matter how many
 /// chunks the padding forces.
 class _GeneratedChunkingScenario {
-  const _GeneratedChunkingScenario({
+  const new({
     required this.seededSlots,
     required this.requestedMask,
     required this.paddingCount,
@@ -276,7 +276,7 @@ enum _GeneratedJsonPathShape {
 }
 
 class _GeneratedBatchEventRow {
-  const _GeneratedBatchEventRow({
+  const new({
     required this.eventSlot,
     required this.timestampBucket,
     required this.kind,
@@ -320,7 +320,7 @@ class _GeneratedBatchEventRow {
 }
 
 class _GeneratedBatchAccountingScenario {
-  const _GeneratedBatchAccountingScenario({required this.rows});
+  const new({required this.rows});
 
   final List<_GeneratedBatchEventRow> rows;
 
@@ -361,7 +361,7 @@ class _GeneratedBatchAccountingScenario {
 }
 
 class _ExpectedAcceptedBatchRow {
-  const _ExpectedAcceptedBatchRow({
+  const new({
     required this.originTsMs,
     required this.jsonPath,
   });
@@ -371,7 +371,7 @@ class _ExpectedAcceptedBatchRow {
 }
 
 class _ExpectedBatchAccounting {
-  const _ExpectedBatchAccounting({
+  const new({
     required this.acceptedByEventId,
     required this.duplicates,
     required this.filtered,
@@ -555,7 +555,7 @@ extension _AnyInboundQueueScenario on glados.Any {
 /// ordering invariant: the waiter completes exactly when the active total
 /// reaches the threshold and never before.
 class _DrainWaiterScenario {
-  _DrainWaiterScenario({
+  new({
     required int rawCount,
     required int rawThreshold,
     required this.seed,
@@ -584,8 +584,7 @@ class _DrainWaiterScenario {
 /// invariant: in-transaction emissions are suppressed; one post-commit
 /// emission fires iff any mutation happened anywhere in the nest.
 class _DepthCoalescingScenario {
-  _DepthCoalescingScenario({required int rawDepth, required this.seed})
-    : depth = rawDepth % 4 + 1;
+  new({required int rawDepth, required this.seed}) : depth = rawDepth % 4 + 1;
 
   final int depth;
   final int seed;

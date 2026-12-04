@@ -1,7 +1,7 @@
 import 'dart:async';
 
 class UpdateNotifications {
-  UpdateNotifications();
+  new();
 
   final _controller = StreamController<Set<String>>.broadcast();
   final _localController = StreamController<Set<String>>.broadcast();

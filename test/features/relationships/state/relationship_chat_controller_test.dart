@@ -274,20 +274,18 @@ void main() {
 RelationshipNudgeEntity _relationshipNudge({
   required String id,
   Map<String, String> provenance = const {},
-}) =>
-    AgentDomainEntity.relationshipNudge(
-          id: id,
-          agentId: 'relationship_agent:person-1',
-          status: NudgeStatus.active,
-          brief: const NudgeBrief(
-            headline: 'Check in with Anna.',
-            tone: NudgeTone.nudge,
-            animation: NudgeBannerAnimation.steady,
-          ),
-          briefDigest: id,
-          createdAt: DateTime(2026, 8, 11),
-          updatedAt: DateTime(2026, 8, 11),
-          vectorClock: null,
-          provenance: provenance,
-        )
-        as RelationshipNudgeEntity;
+}) => AgentDomainEntity.relationshipNudge(
+  id: id,
+  agentId: 'relationship_agent:person-1',
+  status: NudgeStatus.active,
+  brief: const NudgeBrief(
+    headline: 'Check in with Anna.',
+    tone: NudgeTone.nudge,
+    animation: NudgeBannerAnimation.steady,
+  ),
+  briefDigest: id,
+  createdAt: DateTime(2026, 8, 11),
+  updatedAt: DateTime(2026, 8, 11),
+  vectorClock: null,
+  provenance: provenance,
+) as RelationshipNudgeEntity;

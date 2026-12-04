@@ -13,7 +13,7 @@ const kSmallItemHeight = 36.0;
 /// Carries the [label], an optional leading [icon], a tap [onTap] callback, and
 /// an [isDestructive] flag that renders the row in the danger tone.
 class DesignSystemContextMenuItem {
-  const DesignSystemContextMenuItem({
+  const new({
     required this.label,
     this.key,
     this.icon,
@@ -56,7 +56,7 @@ enum DesignSystemContextMenuSize {
 /// (default 320px); once items exceed the visible cap the body scrolls within a
 /// bounded height. [semanticsLabel] labels the menu container.
 class DesignSystemContextMenu extends StatelessWidget {
-  const DesignSystemContextMenu({
+  const new({
     required this.items,
     this.size = DesignSystemContextMenuSize.medium,
     this.width = _kMenuWidth,
@@ -290,7 +290,7 @@ class DesignSystemContextMenu extends StatelessWidget {
 }
 
 class _ContextMenuSpec {
-  const _ContextMenuSpec({
+  const new({
     required this.borderRadius,
     required this.horizontalPadding,
     required this.headerHeight,
@@ -301,7 +301,7 @@ class _ContextMenuSpec {
     required this.textStyle,
   });
 
-  factory _ContextMenuSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemContextMenuSize size,
   ) {
@@ -335,7 +335,7 @@ class _ContextMenuSpec {
 
 /// [IntrinsicWidth] around a fitted menu's rows, a pass-through otherwise.
 class _FitWidth extends StatelessWidget {
-  const _FitWidth({required this.enabled, required this.child});
+  const new({required this.enabled, required this.child});
 
   final bool enabled;
   final Widget child;

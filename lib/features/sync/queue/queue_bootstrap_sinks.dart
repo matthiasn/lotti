@@ -18,7 +18,7 @@ enum BootstrapOutcome {
 /// swallowed so it cannot abort `collectHistoryForBootstrap` mid-walk and
 /// leave the queue partially filled.
 class ProgressForwardingSink implements BootstrapSink {
-  ProgressForwardingSink({
+  new({
     required this.inner,
     this.onProgress,
   });
@@ -50,7 +50,7 @@ class ProgressForwardingSink implements BootstrapSink {
 /// wedged on a stale SDK cache and the gap-recovery unbounded walk
 /// needs to fire on the next live gap. Pure pass-through otherwise.
 class TotalAcceptedCountingSink implements BootstrapSink {
-  TotalAcceptedCountingSink(this._inner);
+  new(this._inner);
 
   final BootstrapSink _inner;
   int totalAccepted = 0;

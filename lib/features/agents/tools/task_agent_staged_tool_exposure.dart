@@ -28,7 +28,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// Whether that trade is worth it is a measurement, not an assumption, which is
 /// why this is opt-in.
 class TaskAgentStagedToolExposure {
-  TaskAgentStagedToolExposure({
+  new({
     required this.allTools,
     Set<String>? openingTurnExclusions,
   }) : openingTurnExclusions =

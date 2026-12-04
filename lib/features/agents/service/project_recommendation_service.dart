@@ -15,7 +15,7 @@ import 'package:uuid/uuid.dart';
 /// Successful analyst runs replace active suggestions; failed runs leave them
 /// intact. Legacy pending batches are materialized once, newest run first.
 class ProjectRecommendationService {
-  ProjectRecommendationService({
+  new({
     required this._syncService,
     this._notifications,
     this.taskDispatcher,
@@ -728,7 +728,7 @@ class ProjectRecommendationService {
 }
 
 class _RecommendationDraft {
-  const _RecommendationDraft({
+  const new({
     required this.title,
     this.rationale,
     this.priority,
@@ -743,14 +743,12 @@ class _RecommendationDraft {
 /// order, plus when that run was published so an empty or fully decided band
 /// can say when the agent last looked.
 class ProjectNextStepsSnapshot {
-  const ProjectNextStepsSnapshot({
+  const new({
     required this.steps,
     required this.runCreatedAt,
   });
 
-  const ProjectNextStepsSnapshot.empty()
-    : steps = const [],
-      runCreatedAt = null;
+  const new empty() : steps = const [], runCreatedAt = null;
 
   /// Every open, added, done or dismissed step of the run, by position.
   final List<ProjectRecommendationEntity> steps;

@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// time; then everything already handled — plans, summaries, check-ins and
 /// used recordings — on a card of their own, oldest first.
 class DayActivityView extends ConsumerWidget {
-  const DayActivityView({
+  const new({
     required this.date,
     required this.hasPlan,
     required this.onUseEntry,
@@ -199,7 +199,7 @@ class DayActivityView extends ConsumerWidget {
 }
 
 class _ActivityErrorState extends StatelessWidget {
-  const _ActivityErrorState({required this.onRetry});
+  const new({required this.onRetry});
 
   final VoidCallback onRetry;
 
@@ -232,7 +232,7 @@ class _ActivityErrorState extends StatelessWidget {
 }
 
 class _ActivityEmptyState extends StatelessWidget {
-  const _ActivityEmptyState();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -268,7 +268,7 @@ class _ActivityEmptyState extends StatelessWidget {
 /// for its kind and its state — over its words, and whatever it offers below
 /// them (its recording, its editable transcript, retry, set up, use, delete).
 class _ActivityRow extends StatelessWidget {
-  const _ActivityRow({
+  const new({
     required this.entry,
     required this.hasPlan,
     required this.onUse,
@@ -657,7 +657,7 @@ class _ActivityRow extends StatelessWidget {
 }
 
 class _AsyncActivityButton extends StatefulWidget {
-  const _AsyncActivityButton({
+  const new({
     required this.label,
     required this.action,
     required this.variant,

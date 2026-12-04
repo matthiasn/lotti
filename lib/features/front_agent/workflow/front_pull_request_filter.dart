@@ -4,20 +4,18 @@ import 'package:lotti/features/front_agent/model/front_pull_requests.dart';
 /// first: at most [frontPullRequestsFoundMax], none when none is. With
 /// `every`, each one about it, uncapped: for a size ranking, which must
 /// see every match before it picks the largest.
-typedef FrontPullRequestFilter =
-    Future<List<String>> Function(
-      String topic,
-      List<FrontFoundPullRequest> candidates, {
-      bool every,
-    });
+typedef FrontPullRequestFilter = Future<List<String>> Function(
+  String topic,
+  List<FrontFoundPullRequest> candidates, {
+  bool every,
+});
 
 /// Asks a model [prompt] under [systemMessage], once and without tools;
 /// its answer, or null when it gave none.
-typedef FrontOneOffAsk =
-    Future<String?> Function({
-      required String systemMessage,
-      required String prompt,
-    });
+typedef FrontOneOffAsk = Future<String?> Function({
+  required String systemMessage,
+  required String prompt,
+});
 
 /// The system message of the filter call: a task of its own, outside her
 /// conversation, so a month of pull requests never enters it.

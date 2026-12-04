@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// Speech page and the Voice tab of the companion's settings — so a setting
 /// is wired once.
 class TtsVoiceSection extends ConsumerWidget {
-  const TtsVoiceSection({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,7 +52,7 @@ class TtsVoiceSection extends ConsumerWidget {
 /// How fast she reads, under its heading
 /// ([TtsSettingsController.setSpeed]).
 class TtsSpeedSection extends ConsumerWidget {
-  const TtsSpeedSection({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,7 +77,7 @@ class TtsSpeedSection extends ConsumerWidget {
 /// ([TtsSettingsController.setAutoPrepareChatAudio]). [described] where no
 /// section heading around it says what that means.
 class TtsAutoPrepareRow extends ConsumerWidget {
-  const TtsAutoPrepareRow({this.described = false, super.key});
+  const new({this.described = false, super.key});
 
   /// Whether the row explains itself in a subtitle.
   final bool described;

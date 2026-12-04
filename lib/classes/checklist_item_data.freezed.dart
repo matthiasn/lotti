@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'checklist_item_data.dart';
@@ -9,16 +9,14 @@ part of 'checklist_item_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChecklistItemData {
 
- String get title; bool get isChecked; List<String> get linkedChecklists; bool get isArchived; String? get id;@JsonKey(unknownEnumValue: ChangeSource.user) ChangeSource get checkedBy; DateTime? get checkedAt; List<ChecklistItemProvenance> get approvalHistory;// When the title and the archived state last changed — the counterparts
-// of [checkedAt] that let a later edit supersede an approval even when
-// it lands back on the approved value. Stamped by [stampedAfter].
- DateTime? get titleSetAt; DateTime? get archivedSetAt;
+ String get title; bool get isChecked; List<String> get linkedChecklists; bool get isArchived; String? get id;@JsonKey(unknownEnumValue: ChangeSource.user) ChangeSource get checkedBy; DateTime? get checkedAt; List<ChecklistItemProvenance> get approvalHistory; DateTime? get titleSetAt; DateTime? get archivedSetAt;
 /// Create a copy of ChecklistItemData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,16 +29,21 @@ $ChecklistItemDataCopyWith<ChecklistItemData> get copyWith => _$ChecklistItemDat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistItemData&&(identical(other.title, title) || other.title == title)&&(identical(other.isChecked, isChecked) || other.isChecked == isChecked)&&const DeepCollectionEquality().equals(other.linkedChecklists, linkedChecklists)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.id, id) || other.id == id)&&(identical(other.checkedBy, checkedBy) || other.checkedBy == checkedBy)&&(identical(other.checkedAt, checkedAt) || other.checkedAt == checkedAt)&&const DeepCollectionEquality().equals(other.approvalHistory, approvalHistory)&&(identical(other.titleSetAt, titleSetAt) || other.titleSetAt == titleSetAt)&&(identical(other.archivedSetAt, archivedSetAt) || other.archivedSetAt == archivedSetAt));
+  final _this = this as ChecklistItemData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistItemData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.isChecked, _this.isChecked) || other.isChecked == _this.isChecked)&&const DeepCollectionEquality().equals(other.linkedChecklists, _this.linkedChecklists)&&(identical(other.isArchived, _this.isArchived) || other.isArchived == _this.isArchived)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.checkedBy, _this.checkedBy) || other.checkedBy == _this.checkedBy)&&(identical(other.checkedAt, _this.checkedAt) || other.checkedAt == _this.checkedAt)&&const DeepCollectionEquality().equals(other.approvalHistory, _this.approvalHistory)&&(identical(other.titleSetAt, _this.titleSetAt) || other.titleSetAt == _this.titleSetAt)&&(identical(other.archivedSetAt, _this.archivedSetAt) || other.archivedSetAt == _this.archivedSetAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,isChecked,const DeepCollectionEquality().hash(linkedChecklists),isArchived,id,checkedBy,checkedAt,const DeepCollectionEquality().hash(approvalHistory),titleSetAt,archivedSetAt);
+int get hashCode {
+  final _this = this as ChecklistItemData;
+  return Object.hash(runtimeType,_this.title,_this.isChecked,const DeepCollectionEquality().hash(_this.linkedChecklists),_this.isArchived,_this.id,_this.checkedBy,_this.checkedAt,const DeepCollectionEquality().hash(_this.approvalHistory),_this.titleSetAt,_this.archivedSetAt);
+}
 
 @override
 String toString() {
-  return 'ChecklistItemData(title: $title, isChecked: $isChecked, linkedChecklists: $linkedChecklists, isArchived: $isArchived, id: $id, checkedBy: $checkedBy, checkedAt: $checkedAt, approvalHistory: $approvalHistory, titleSetAt: $titleSetAt, archivedSetAt: $archivedSetAt)';
+  final _this = this as ChecklistItemData;
+  return 'ChecklistItemData(title: ${_this.title}, isChecked: ${_this.isChecked}, linkedChecklists: ${_this.linkedChecklists}, isArchived: ${_this.isArchived}, id: ${_this.id}, checkedBy: ${_this.checkedBy}, checkedAt: ${_this.checkedAt}, approvalHistory: ${_this.approvalHistory}, titleSetAt: ${_this.titleSetAt}, archivedSetAt: ${_this.archivedSetAt})';
 }
 
 
@@ -69,7 +72,7 @@ class _$ChecklistItemDataCopyWithImpl<$Res>
 /// Create a copy of ChecklistItemData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? isChecked = null,Object? linkedChecklists = null,Object? isArchived = null,Object? id = freezed,Object? checkedBy = null,Object? checkedAt = freezed,Object? approvalHistory = null,Object? titleSetAt = freezed,Object? archivedSetAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ChecklistItemData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,isChecked: null == isChecked ? _self.isChecked : isChecked // ignore: cast_nullable_to_non_nullable
 as bool,linkedChecklists: null == linkedChecklists ? _self.linkedChecklists : linkedChecklists // ignore: cast_nullable_to_non_nullable
@@ -221,7 +224,7 @@ return $default(_that.title,_that.isChecked,_that.linkedChecklists,_that.isArchi
 @JsonSerializable()
 
 class _ChecklistItemData extends ChecklistItemData {
-  const _ChecklistItemData({required this.title, required this.isChecked, required final  List<String> linkedChecklists, this.isArchived = false, this.id, @JsonKey(unknownEnumValue: ChangeSource.user) this.checkedBy = ChangeSource.user, this.checkedAt, final  List<ChecklistItemProvenance> approvalHistory = const [], this.titleSetAt, this.archivedSetAt}): _linkedChecklists = linkedChecklists,_approvalHistory = approvalHistory,super._();
+  const _ChecklistItemData({required this.title, required this.isChecked, required  List<String> linkedChecklists, this.isArchived = false, this.id, @JsonKey(unknownEnumValue: ChangeSource.user) this.checkedBy = ChangeSource.user, this.checkedAt,  List<ChecklistItemProvenance> approvalHistory = const [], this.titleSetAt, this.archivedSetAt}): _linkedChecklists = linkedChecklists,_approvalHistory = approvalHistory,super._();
   factory _ChecklistItemData.fromJson(Map<String, dynamic> json) => _$ChecklistItemDataFromJson(json);
 
 @override final  String title;
@@ -244,9 +247,6 @@ class _ChecklistItemData extends ChecklistItemData {
   return EqualUnmodifiableListView(_approvalHistory);
 }
 
-// When the title and the archived state last changed — the counterparts
-// of [checkedAt] that let a later edit supersede an approval even when
-// it lands back on the approved value. Stamped by [stampedAfter].
 @override final  DateTime? titleSetAt;
 @override final  DateTime? archivedSetAt;
 
@@ -263,16 +263,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistItemData&&(identical(other.title, title) || other.title == title)&&(identical(other.isChecked, isChecked) || other.isChecked == isChecked)&&const DeepCollectionEquality().equals(other._linkedChecklists, _linkedChecklists)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.id, id) || other.id == id)&&(identical(other.checkedBy, checkedBy) || other.checkedBy == checkedBy)&&(identical(other.checkedAt, checkedAt) || other.checkedAt == checkedAt)&&const DeepCollectionEquality().equals(other._approvalHistory, _approvalHistory)&&(identical(other.titleSetAt, titleSetAt) || other.titleSetAt == titleSetAt)&&(identical(other.archivedSetAt, archivedSetAt) || other.archivedSetAt == archivedSetAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistItemData&&(identical(other.title, title) || other.title == title)&&(identical(other.isChecked, isChecked) || other.isChecked == isChecked)&&const DeepCollectionEquality().equals(other.linkedChecklists, _linkedChecklists)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.id, id) || other.id == id)&&(identical(other.checkedBy, checkedBy) || other.checkedBy == checkedBy)&&(identical(other.checkedAt, checkedAt) || other.checkedAt == checkedAt)&&const DeepCollectionEquality().equals(other.approvalHistory, _approvalHistory)&&(identical(other.titleSetAt, titleSetAt) || other.titleSetAt == titleSetAt)&&(identical(other.archivedSetAt, archivedSetAt) || other.archivedSetAt == archivedSetAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,isChecked,const DeepCollectionEquality().hash(_linkedChecklists),isArchived,id,checkedBy,checkedAt,const DeepCollectionEquality().hash(_approvalHistory),titleSetAt,archivedSetAt);
+int get hashCode {
+    return Object.hash(runtimeType,title,isChecked,const DeepCollectionEquality().hash(_linkedChecklists),isArchived,id,checkedBy,checkedAt,const DeepCollectionEquality().hash(_approvalHistory),titleSetAt,archivedSetAt);
+}
 
 @override
 String toString() {
-  return 'ChecklistItemData(title: $title, isChecked: $isChecked, linkedChecklists: $linkedChecklists, isArchived: $isArchived, id: $id, checkedBy: $checkedBy, checkedAt: $checkedAt, approvalHistory: $approvalHistory, titleSetAt: $titleSetAt, archivedSetAt: $archivedSetAt)';
+    return 'ChecklistItemData(title: $title, isChecked: $isChecked, linkedChecklists: $linkedChecklists, isArchived: $isArchived, id: $id, checkedBy: $checkedBy, checkedAt: $checkedAt, approvalHistory: $approvalHistory, titleSetAt: $titleSetAt, archivedSetAt: $archivedSetAt)';
 }
 
 
@@ -323,8 +325,7 @@ as DateTime?,
 /// @nodoc
 mixin _$ChecklistItemProvenance {
 
- String get approvedBy; String get approvalHost; DateTime get approvedAt; ChecklistApprovalMode get approvalMode; String get originatingMessageId; String get conversationId; String get changeSetId; String get decisionId; String get agentId; String get source; String get appliedBy;// The values this approval set; null for a field the change left alone.
- bool? get isChecked; String? get title; bool? get isArchived;
+ String get approvedBy; String get approvalHost; DateTime get approvedAt; ChecklistApprovalMode get approvalMode; String get originatingMessageId; String get conversationId; String get changeSetId; String get decisionId; String get agentId; String get source; String get appliedBy; bool? get isChecked; String? get title; bool? get isArchived;
 /// Create a copy of ChecklistItemProvenance
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -337,16 +338,21 @@ $ChecklistItemProvenanceCopyWith<ChecklistItemProvenance> get copyWith => _$Chec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistItemProvenance&&(identical(other.approvedBy, approvedBy) || other.approvedBy == approvedBy)&&(identical(other.approvalHost, approvalHost) || other.approvalHost == approvalHost)&&(identical(other.approvedAt, approvedAt) || other.approvedAt == approvedAt)&&(identical(other.approvalMode, approvalMode) || other.approvalMode == approvalMode)&&(identical(other.originatingMessageId, originatingMessageId) || other.originatingMessageId == originatingMessageId)&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.changeSetId, changeSetId) || other.changeSetId == changeSetId)&&(identical(other.decisionId, decisionId) || other.decisionId == decisionId)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.source, source) || other.source == source)&&(identical(other.appliedBy, appliedBy) || other.appliedBy == appliedBy)&&(identical(other.isChecked, isChecked) || other.isChecked == isChecked)&&(identical(other.title, title) || other.title == title)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived));
+  final _this = this as ChecklistItemProvenance;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistItemProvenance&&(identical(other.approvedBy, _this.approvedBy) || other.approvedBy == _this.approvedBy)&&(identical(other.approvalHost, _this.approvalHost) || other.approvalHost == _this.approvalHost)&&(identical(other.approvedAt, _this.approvedAt) || other.approvedAt == _this.approvedAt)&&(identical(other.approvalMode, _this.approvalMode) || other.approvalMode == _this.approvalMode)&&(identical(other.originatingMessageId, _this.originatingMessageId) || other.originatingMessageId == _this.originatingMessageId)&&(identical(other.conversationId, _this.conversationId) || other.conversationId == _this.conversationId)&&(identical(other.changeSetId, _this.changeSetId) || other.changeSetId == _this.changeSetId)&&(identical(other.decisionId, _this.decisionId) || other.decisionId == _this.decisionId)&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.appliedBy, _this.appliedBy) || other.appliedBy == _this.appliedBy)&&(identical(other.isChecked, _this.isChecked) || other.isChecked == _this.isChecked)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.isArchived, _this.isArchived) || other.isArchived == _this.isArchived));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,approvedBy,approvalHost,approvedAt,approvalMode,originatingMessageId,conversationId,changeSetId,decisionId,agentId,source,appliedBy,isChecked,title,isArchived);
+int get hashCode {
+  final _this = this as ChecklistItemProvenance;
+  return Object.hash(runtimeType,_this.approvedBy,_this.approvalHost,_this.approvedAt,_this.approvalMode,_this.originatingMessageId,_this.conversationId,_this.changeSetId,_this.decisionId,_this.agentId,_this.source,_this.appliedBy,_this.isChecked,_this.title,_this.isArchived);
+}
 
 @override
 String toString() {
-  return 'ChecklistItemProvenance(approvedBy: $approvedBy, approvalHost: $approvalHost, approvedAt: $approvedAt, approvalMode: $approvalMode, originatingMessageId: $originatingMessageId, conversationId: $conversationId, changeSetId: $changeSetId, decisionId: $decisionId, agentId: $agentId, source: $source, appliedBy: $appliedBy, isChecked: $isChecked, title: $title, isArchived: $isArchived)';
+  final _this = this as ChecklistItemProvenance;
+  return 'ChecklistItemProvenance(approvedBy: ${_this.approvedBy}, approvalHost: ${_this.approvalHost}, approvedAt: ${_this.approvedAt}, approvalMode: ${_this.approvalMode}, originatingMessageId: ${_this.originatingMessageId}, conversationId: ${_this.conversationId}, changeSetId: ${_this.changeSetId}, decisionId: ${_this.decisionId}, agentId: ${_this.agentId}, source: ${_this.source}, appliedBy: ${_this.appliedBy}, isChecked: ${_this.isChecked}, title: ${_this.title}, isArchived: ${_this.isArchived})';
 }
 
 
@@ -375,7 +381,7 @@ class _$ChecklistItemProvenanceCopyWithImpl<$Res>
 /// Create a copy of ChecklistItemProvenance
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? approvedBy = null,Object? approvalHost = null,Object? approvedAt = null,Object? approvalMode = null,Object? originatingMessageId = null,Object? conversationId = null,Object? changeSetId = null,Object? decisionId = null,Object? agentId = null,Object? source = null,Object? appliedBy = null,Object? isChecked = freezed,Object? title = freezed,Object? isArchived = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ChecklistItemProvenance(
 approvedBy: null == approvedBy ? _self.approvedBy : approvedBy // ignore: cast_nullable_to_non_nullable
 as String,approvalHost: null == approvalHost ? _self.approvalHost : approvalHost // ignore: cast_nullable_to_non_nullable
 as String,approvedAt: null == approvedAt ? _self.approvedAt : approvedAt // ignore: cast_nullable_to_non_nullable
@@ -545,7 +551,6 @@ class _ChecklistItemProvenance implements ChecklistItemProvenance {
 @override final  String agentId;
 @override@JsonKey() final  String source;
 @override@JsonKey() final  String appliedBy;
-// The values this approval set; null for a field the change left alone.
 @override final  bool? isChecked;
 @override final  String? title;
 @override final  bool? isArchived;
@@ -563,16 +568,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistItemProvenance&&(identical(other.approvedBy, approvedBy) || other.approvedBy == approvedBy)&&(identical(other.approvalHost, approvalHost) || other.approvalHost == approvalHost)&&(identical(other.approvedAt, approvedAt) || other.approvedAt == approvedAt)&&(identical(other.approvalMode, approvalMode) || other.approvalMode == approvalMode)&&(identical(other.originatingMessageId, originatingMessageId) || other.originatingMessageId == originatingMessageId)&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.changeSetId, changeSetId) || other.changeSetId == changeSetId)&&(identical(other.decisionId, decisionId) || other.decisionId == decisionId)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.source, source) || other.source == source)&&(identical(other.appliedBy, appliedBy) || other.appliedBy == appliedBy)&&(identical(other.isChecked, isChecked) || other.isChecked == isChecked)&&(identical(other.title, title) || other.title == title)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistItemProvenance&&(identical(other.approvedBy, approvedBy) || other.approvedBy == approvedBy)&&(identical(other.approvalHost, approvalHost) || other.approvalHost == approvalHost)&&(identical(other.approvedAt, approvedAt) || other.approvedAt == approvedAt)&&(identical(other.approvalMode, approvalMode) || other.approvalMode == approvalMode)&&(identical(other.originatingMessageId, originatingMessageId) || other.originatingMessageId == originatingMessageId)&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.changeSetId, changeSetId) || other.changeSetId == changeSetId)&&(identical(other.decisionId, decisionId) || other.decisionId == decisionId)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.source, source) || other.source == source)&&(identical(other.appliedBy, appliedBy) || other.appliedBy == appliedBy)&&(identical(other.isChecked, isChecked) || other.isChecked == isChecked)&&(identical(other.title, title) || other.title == title)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,approvedBy,approvalHost,approvedAt,approvalMode,originatingMessageId,conversationId,changeSetId,decisionId,agentId,source,appliedBy,isChecked,title,isArchived);
+int get hashCode {
+    return Object.hash(runtimeType,approvedBy,approvalHost,approvedAt,approvalMode,originatingMessageId,conversationId,changeSetId,decisionId,agentId,source,appliedBy,isChecked,title,isArchived);
+}
 
 @override
 String toString() {
-  return 'ChecklistItemProvenance(approvedBy: $approvedBy, approvalHost: $approvalHost, approvedAt: $approvedAt, approvalMode: $approvalMode, originatingMessageId: $originatingMessageId, conversationId: $conversationId, changeSetId: $changeSetId, decisionId: $decisionId, agentId: $agentId, source: $source, appliedBy: $appliedBy, isChecked: $isChecked, title: $title, isArchived: $isArchived)';
+    return 'ChecklistItemProvenance(approvedBy: $approvedBy, approvalHost: $approvalHost, approvedAt: $approvedAt, approvalMode: $approvalMode, originatingMessageId: $originatingMessageId, conversationId: $conversationId, changeSetId: $changeSetId, decisionId: $decisionId, agentId: $agentId, source: $source, appliedBy: $appliedBy, isChecked: $isChecked, title: $title, isArchived: $isArchived)';
 }
 
 

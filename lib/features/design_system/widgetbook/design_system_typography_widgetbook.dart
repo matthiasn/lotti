@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemTypographyWidgetbookComponent() {
 }
 
 class _TypographyOverviewPage extends StatelessWidget {
-  const _TypographyOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,7 @@ class _TypographyOverviewPage extends StatelessWidget {
 }
 
 class _TypographyBoard extends StatelessWidget {
-  const _TypographyBoard();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +88,7 @@ class _TypographyBoard extends StatelessWidget {
 }
 
 class _TypographyPanel extends StatelessWidget {
-  const _TypographyPanel({
+  const new({
     required this.heading,
     required this.tokens,
   });
@@ -150,7 +150,7 @@ class _TypographyPanel extends StatelessWidget {
 }
 
 class _TypographySpecimenLine extends StatelessWidget {
-  const _TypographySpecimenLine({
+  const new({
     required this.specimen,
     required this.tokens,
     required this.foreground,
@@ -183,7 +183,7 @@ class _TypographySpecimenLine extends StatelessWidget {
 }
 
 class _TypographyDetails extends StatelessWidget {
-  const _TypographyDetails();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -269,7 +269,7 @@ class _TypographyDetails extends StatelessWidget {
 }
 
 class _TypographyInfoCard extends StatelessWidget {
-  const _TypographyInfoCard({
+  const new({
     required this.title,
     required this.child,
   });
@@ -311,7 +311,7 @@ class _TypographyInfoCard extends StatelessWidget {
 }
 
 class _TypographySpecimen {
-  const _TypographySpecimen({
+  const new({
     required this.label,
     required this.resolve,
   });

@@ -594,7 +594,7 @@ void main() {
 }
 
 class _ShiftTextScaler extends TextScaler {
-  const _ShiftTextScaler(this.delta);
+  const new(this.delta);
 
   final double delta;
 
@@ -640,7 +640,7 @@ Finder _visibleText(String text) {
 }
 
 class _SearchRebuildHarness extends StatefulWidget {
-  const _SearchRebuildHarness();
+  const new();
 
   @override
   State<_SearchRebuildHarness> createState() => _SearchRebuildHarnessState();

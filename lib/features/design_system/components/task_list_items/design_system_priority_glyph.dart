@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// The task row, the task header and the priority filter all draw it, so a
 /// priority looks the same wherever it is read.
 class DesignSystemPriorityGlyph extends StatelessWidget {
-  const DesignSystemPriorityGlyph({
+  const new({
     required this.priority,
     this.size = IconSizes.s,
     super.key,

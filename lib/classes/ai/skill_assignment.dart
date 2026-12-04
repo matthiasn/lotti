@@ -11,11 +11,11 @@ part 'skill_assignment.g.dart';
 /// assignments when deciding whether to trigger inference without a tap.
 @freezed
 abstract class SkillAssignment with _$SkillAssignment {
-  const factory SkillAssignment({
+  const factory({
     required String skillId,
     @Default(false) bool automate,
   }) = _SkillAssignment;
 
-  factory SkillAssignment.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$SkillAssignmentFromJson(json);
 }

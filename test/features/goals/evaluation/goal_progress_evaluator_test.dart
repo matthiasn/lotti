@@ -1753,7 +1753,7 @@ void main() {
 /// One generated leaf: a measurable (or a habit when [isMeasurable] is false)
 /// reading series `m<i>` / `h<i>` in days before 2026-08-08.
 class _GoalLeaf {
-  const _GoalLeaf({
+  const new({
     required this.index,
     required this.isMeasurable,
     required this.aggregation,
@@ -1830,7 +1830,7 @@ class _GoalLeaf {
 /// A leaf (kind 3) or a composite of kind 0 allOf, 1 anyOf, 2 atLeastCount,
 /// over integer or (with [decimals]) tenth-valued measurables.
 class _GoalTree {
-  _GoalTree(
+  new(
     this.kind,
     List<_GoalLeaf> leaves,
     int successes, {
@@ -1905,16 +1905,17 @@ class _GoalTree {
 }
 
 extension _AnyGoalTree on glados.Any {
-  glados.Generator<GoalWindow> get _evaluationWindow => glados.IntAnys(this)
-      .intInRange(0, 13)
-      .map(
-        (seed) => switch (seed) {
-          0 => const GoalWindow.day(),
-          11 => const GoalWindow.calendarWeek(),
-          12 => const GoalWindow.calendarMonth(),
-          _ => GoalWindow.rollingDays(count: seed),
-        },
-      );
+  glados.Generator<GoalWindow> get _evaluationWindow =>
+      glados.IntAnys(this)
+          .intInRange(0, 13)
+          .map(
+            (seed) => switch (seed) {
+              0 => const GoalWindow.day(),
+              11 => const GoalWindow.calendarWeek(),
+              12 => const GoalWindow.calendarMonth(),
+              _ => GoalWindow.rollingDays(count: seed),
+            },
+          );
 
   glados.Generator<_GoalLeaf> get goalLeaf =>
       glados.CombinableAny(this).combine6(

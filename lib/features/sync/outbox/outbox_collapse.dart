@@ -20,9 +20,9 @@ import 'package:lotti/database/sync_db.dart';
 /// The row [row] as the send pipeline sees it: its decoded message and the
 /// clock that orders it among the rows of the same entity.
 class CollapseCandidate {
-  CollapseCandidate(this.row, this.message);
+  new(this.row, this.message);
 
-  factory CollapseCandidate.decode(OutboxItem row) => CollapseCandidate(
+  factory decode(OutboxItem row) => CollapseCandidate(
     row,
     SyncMessage.fromJson(json.decode(row.message) as Map<String, dynamic>),
   );

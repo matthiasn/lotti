@@ -39,9 +39,8 @@ void main() {
       mockDb = getIt<JournalDb>() as MockJournalDb;
 
       // Replace UpdateNotifications with our stream-backed mock.
-      getIt
-        ..unregister<UpdateNotifications>()
-        ..registerSingleton<UpdateNotifications>(mockNotifications);
+      await getIt.unregister<UpdateNotifications>();
+      getIt.registerSingleton<UpdateNotifications>(mockNotifications);
     });
 
     tearDown(tearDownTestGetIt);

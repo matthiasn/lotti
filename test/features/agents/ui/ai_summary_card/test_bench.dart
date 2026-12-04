@@ -59,7 +59,7 @@ final defaultResolvedSetup = ResolvedAgentSetup(
 
 /// Shared overrides for the "no agent attached" path.
 class NoAgentOverrides {
-  const NoAgentOverrides();
+  const new();
 
   List<Override> build() => [
     taskAgentProvider.overrideWith((ref, id) async => null),
@@ -70,7 +70,7 @@ class NoAgentOverrides {
 /// reads with sensible defaults; pass mocks via `confirmationService` /
 /// [updateNotifications] / [taskAgentService] to verify dispatch.
 class AgentTestBench {
-  AgentTestBench({
+  new({
     this._report,
     this._suggestions = const UnifiedSuggestionList.empty(),
     this.isRunning = false,

@@ -12,7 +12,7 @@ import 'package:uuid/uuid.dart';
 /// This runs inside a task-agent wake and resolves obvious terminal states
 /// without waking agents from the day-planning critical path.
 class AttentionClaimMaintenanceService {
-  AttentionClaimMaintenanceService({
+  new({
     required this.agentRepository,
     required this.syncService,
   });

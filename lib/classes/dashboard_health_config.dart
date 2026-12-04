@@ -37,7 +37,7 @@ enum HealthAggregationType {
 /// map. The key in [healthTypes] is the storage `healthType` string (a
 /// `HealthDataType.*` enum name, or a synthetic key like `BLOOD_PRESSURE`).
 class HealthTypeConfig {
-  HealthTypeConfig({
+  new({
     required this.displayName,
     required this.healthType,
     required this.chartType,

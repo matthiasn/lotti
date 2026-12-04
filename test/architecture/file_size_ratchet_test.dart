@@ -121,9 +121,9 @@ void main() {
   });
 
   test('no file in lib/ outgrows the limit or its baseline entry', () {
-    final decoded =
-        jsonDecode(File(_baselinePath).readAsStringSync())
-            as Map<String, dynamic>;
+    final decoded = jsonDecode(
+      File(_baselinePath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final baseline = (decoded['files'] as Map<String, dynamic>).map(
       (path, lines) => MapEntry(path, lines as int),
     );

@@ -53,7 +53,7 @@ String _celebrateParamsKey(CelebrationVariant variant) =>
 /// defaults for any variant the user hasn't customized.
 @immutable
 class CelebrationPreferences {
-  const CelebrationPreferences({
+  const new({
     required this.enabled,
     required this.haptics,
     required this.habits,
@@ -67,7 +67,7 @@ class CelebrationPreferences {
 
   /// The default before the user has chosen otherwise: every celebration on,
   /// haptics on, each content type's product-default variant, untouched params.
-  const CelebrationPreferences.allEnabled()
+  const new allEnabled()
     : enabled = true,
       haptics = true,
       habits = true,

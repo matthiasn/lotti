@@ -20,7 +20,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_helper.dart';
 
 class _FakeTaskLinkGroupsController extends TaskLinkGroupsController {
-  _FakeTaskLinkGroupsController(this._groups);
+  new(this._groups);
   final TaskLinkGroups _groups;
 
   @override

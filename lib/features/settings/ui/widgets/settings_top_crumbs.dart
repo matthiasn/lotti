@@ -53,7 +53,7 @@ import 'package:material_ui/material_ui.dart';
 /// safer than rendering raw ids and doesn't require a brittle scope
 /// fallback path.
 class SettingsTopCrumbs extends ConsumerWidget {
-  const SettingsTopCrumbs({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -153,7 +153,7 @@ EdgeInsets _segmentPadding(DsTokens tokens) => EdgeInsets.symmetric(
 /// its label in [hoverColor] while hovered or focused so the
 /// affordance is visible without an underline decoration.
 class _TopCrumbLink extends StatefulWidget {
-  const _TopCrumbLink({
+  const new({
     required this.label,
     required this.onTap,
     required this.style,

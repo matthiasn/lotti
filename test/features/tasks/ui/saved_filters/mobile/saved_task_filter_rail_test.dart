@@ -72,7 +72,7 @@ double _leftOf(WidgetTester tester, Key key) =>
     tester.getTopLeft(find.byKey(key)).dx;
 
 class _StubSavedController extends SavedTaskFiltersController {
-  _StubSavedController(this._seed);
+  new(this._seed);
   final List<SavedTaskFilter> _seed;
 
   @override
@@ -83,7 +83,7 @@ class _StubSavedController extends SavedTaskFiltersController {
 /// [gate] is set — used to hold the counts provider in the loading state while
 /// keeping its previous value (stale-while-revalidate).
 class _GatedRepo implements SavedTaskFilterCountRepository {
-  _GatedRepo(this.value);
+  new(this.value);
   int value;
   Completer<int>? gate;
 
@@ -554,9 +554,9 @@ void main() {
     await tester.tap(find.byKey(SavedTaskFilterRailKeys.pill('f2')));
     await tester.pump();
 
-    final fake =
-        result.container.read(journalPageControllerProvider(true).notifier)
-            as FakeJournalPageController;
+    final fake = result.container.read(
+      journalPageControllerProvider(true).notifier,
+    ) as FakeJournalPageController;
     expect(fake.applyBatchFilterUpdateCalled, 1);
     expect(fake.setSelectedTaskStatusesCalls.single, {'BLOCKED'});
   });
@@ -625,9 +625,9 @@ void main() {
     await tester.tap(find.byKey(SavedTaskFilterRailKeys.allPill));
     await tester.pump();
 
-    final fake =
-        result.container.read(journalPageControllerProvider(true).notifier)
-            as FakeJournalPageController;
+    final fake = result.container.read(
+      journalPageControllerProvider(true).notifier,
+    ) as FakeJournalPageController;
     expect(fake.applyBatchFilterUpdateCalled, 1);
   });
 

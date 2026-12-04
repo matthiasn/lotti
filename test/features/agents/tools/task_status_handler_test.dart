@@ -29,7 +29,7 @@ enum _GeneratedReasonShape {
 enum _GeneratedInvalidStatusKind { userOnly, unknown }
 
 class _GeneratedAllowedStatusScenario {
-  const _GeneratedAllowedStatusScenario({
+  const new({
     required this.currentStatus,
     required this.targetStatus,
     required this.spelling,
@@ -82,7 +82,7 @@ class _GeneratedAllowedStatusScenario {
 }
 
 class _GeneratedInvalidStatusScenario {
-  const _GeneratedInvalidStatusScenario({
+  const new({
     required this.kind,
     required this.spelling,
     required this.seed,

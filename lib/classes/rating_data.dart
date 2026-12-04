@@ -5,7 +5,7 @@ part 'rating_data.g.dart';
 
 @freezed
 abstract class RatingData with _$RatingData {
-  const factory RatingData({
+  const factory({
     /// The rated entity's ID. For session ratings this is the time entry ID.
     /// For day ratings it will be the DayPlanEntry ID, for task ratings
     /// the Task ID. JSON key remains 'timeEntryId' for wire compatibility.
@@ -27,15 +27,14 @@ abstract class RatingData with _$RatingData {
     /// Optional free-text note about the session.
     String? note,
   }) = _RatingData;
-  const RatingData._();
+  const new _();
 
-  factory RatingData.fromJson(Map<String, dynamic> json) =>
-      _$RatingDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$RatingDataFromJson(json);
 }
 
 @freezed
 abstract class RatingDimension with _$RatingDimension {
-  const factory RatingDimension({
+  const factory({
     /// Stable key for this dimension (e.g., "productivity", "energy",
     /// "focus", "challenge_skill").
     required String key,
@@ -70,6 +69,6 @@ abstract class RatingDimension with _$RatingDimension {
     List<double>? optionValues,
   }) = _RatingDimension;
 
-  factory RatingDimension.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$RatingDimensionFromJson(json);
 }

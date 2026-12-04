@@ -19,7 +19,7 @@ enum SleepAsleepBackfillStatus {
 }
 
 class SleepAsleepBackfillReport {
-  SleepAsleepBackfillReport(Iterable<SleepAsleepBackfillStatus> outcomes)
+  new(Iterable<SleepAsleepBackfillStatus> outcomes)
     : outcomes = List.unmodifiable(outcomes);
 
   final List<SleepAsleepBackfillStatus> outcomes;
@@ -65,7 +65,7 @@ class SleepAsleepBackfillReport {
 /// backfill idempotent and leaves a later re-import a no-op instead of a source
 /// of double-counted nights.
 class SleepAsleepBackfillService {
-  SleepAsleepBackfillService({
+  new({
     required this.journalDb,
     required this.persistenceLogic,
     required this.logger,

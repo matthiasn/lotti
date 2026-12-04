@@ -697,23 +697,23 @@ abstract class _$AiConfigDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM ai_configs WHERE id = ?1',
       variables: [Variable<String>(id)],
-      readsFrom: {aiConfigs},
-    ).asyncMap(aiConfigs.mapFromRow);
+      readsFrom: {this.aiConfigs},
+    ).asyncMap(this.aiConfigs.mapFromRow);
   }
 
   Selectable<AiConfigDbEntity> configsByType(String type) {
     return customSelect(
       'SELECT * FROM ai_configs WHERE type = ?1 ORDER BY created_at DESC',
       variables: [Variable<String>(type)],
-      readsFrom: {aiConfigs},
-    ).asyncMap(aiConfigs.mapFromRow);
+      readsFrom: {this.aiConfigs},
+    ).asyncMap(this.aiConfigs.mapFromRow);
   }
 
   Selectable<int> versionStampById(String id) {
     return customSelect(
       'SELECT stamp FROM ai_config_versions WHERE id = ?1',
       variables: [Variable<String>(id)],
-      readsFrom: {aiConfigVersions},
+      readsFrom: {this.aiConfigVersions},
     ).map((QueryRow row) => row.read<int>('stamp'));
   }
 
@@ -721,24 +721,24 @@ abstract class _$AiConfigDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM ai_config_versions WHERE id = ?1',
       variables: [Variable<String>(id)],
-      readsFrom: {aiConfigVersions},
-    ).asyncMap(aiConfigVersions.mapFromRow);
+      readsFrom: {this.aiConfigVersions},
+    ).asyncMap(this.aiConfigVersions.mapFromRow);
   }
 
   Selectable<AiConfigVersionEntity> hardDeletions() {
     return customSelect(
       'SELECT * FROM ai_config_versions WHERE id NOT IN (SELECT id FROM ai_configs) ORDER BY id',
       variables: [],
-      readsFrom: {aiConfigVersions, aiConfigs},
-    ).asyncMap(aiConfigVersions.mapFromRow);
+      readsFrom: {this.aiConfigVersions, this.aiConfigs},
+    ).asyncMap(this.aiConfigVersions.mapFromRow);
   }
 
   Selectable<AiConfigDbEntity> allConfigs() {
     return customSelect(
       'SELECT * FROM ai_configs ORDER BY created_at DESC',
       variables: [],
-      readsFrom: {aiConfigs},
-    ).asyncMap(aiConfigs.mapFromRow);
+      readsFrom: {this.aiConfigs},
+    ).asyncMap(this.aiConfigs.mapFromRow);
   }
 
   @override
@@ -751,26 +751,24 @@ abstract class _$AiConfigDb extends GeneratedDatabase {
   ];
 }
 
-typedef $AiConfigsCreateCompanionBuilder =
-    AiConfigsCompanion Function({
-      required String id,
-      required String type,
-      required String name,
-      required String serialized,
-      required DateTime createdAt,
-      Value<DateTime?> updatedAt,
-      Value<int> rowid,
-    });
-typedef $AiConfigsUpdateCompanionBuilder =
-    AiConfigsCompanion Function({
-      Value<String> id,
-      Value<String> type,
-      Value<String> name,
-      Value<String> serialized,
-      Value<DateTime> createdAt,
-      Value<DateTime?> updatedAt,
-      Value<int> rowid,
-    });
+typedef $AiConfigsCreateCompanionBuilder = AiConfigsCompanion Function({
+  required String id,
+  required String type,
+  required String name,
+  required String serialized,
+  required DateTime createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
+typedef $AiConfigsUpdateCompanionBuilder = AiConfigsCompanion Function({
+  Value<String> id,
+  Value<String> type,
+  Value<String> name,
+  Value<String> serialized,
+  Value<DateTime> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
 
 class $AiConfigsFilterComposer extends Composer<_$AiConfigDb, AiConfigs> {
   $AiConfigsFilterComposer({
@@ -945,7 +943,16 @@ class $AiConfigsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<AiConfigs, AiConfigDbEntity>(table),
+                  BaseReferences<_$AiConfigDb, AiConfigs, AiConfigDbEntity>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -1113,7 +1120,16 @@ class $AiConfigVersionsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<AiConfigVersions, AiConfigVersionEntity>(table),
+                  BaseReferences<
+                    _$AiConfigDb,
+                    AiConfigVersions,
+                    AiConfigVersionEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

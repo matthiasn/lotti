@@ -19,7 +19,7 @@ export 'package:lotti/features/journal/ui/widgets/entry_details/header/modern_me
 export 'package:lotti/features/journal/ui/widgets/entry_details/header/modern_toggle_action_items.dart';
 
 class ModernUnlinkItem extends ConsumerWidget {
-  const ModernUnlinkItem({
+  const new({
     required this.entryId,
     required this.linkedFromId,
     super.key,
@@ -64,7 +64,7 @@ class ModernUnlinkItem extends ConsumerWidget {
 
 /// Modern styled toggle hidden action item
 class ModernToggleHiddenItem extends ConsumerWidget {
-  const ModernToggleHiddenItem({
+  const new({
     required this.link,
     super.key,
   });
@@ -92,7 +92,7 @@ class ModernToggleHiddenItem extends ConsumerWidget {
 
 /// Modern styled copy image action item
 class ModernCopyImageItem extends ConsumerWidget {
-  const ModernCopyImageItem({
+  const new({
     required this.entryId,
     super.key,
   });
@@ -125,7 +125,7 @@ class ModernCopyImageItem extends ConsumerWidget {
 
 /// Reusable copy entry text action item (plain or markdown)
 class ModernCopyEntryTextItem extends ConsumerWidget {
-  const ModernCopyEntryTextItem({
+  const new({
     required this.entryId,
     required this.markdown,
     super.key,
@@ -174,7 +174,7 @@ class ModernCopyEntryTextItem extends ConsumerWidget {
 /// Modern styled labels action item for non-task entries.
 /// Opens a dedicated single-page modal for label selection.
 class ModernLabelsItem extends ConsumerWidget {
-  const ModernLabelsItem({
+  const new({
     required this.entryId,
     super.key,
   });
@@ -231,7 +231,7 @@ const double _flagAspectRatio = 4 / 3;
 /// the same language selection modal used elsewhere in the app. On selection,
 /// the task's `languageCode` is updated via the journal repository.
 class ModernSetTaskLanguageItem extends ConsumerWidget {
-  const ModernSetTaskLanguageItem({
+  const new({
     required this.entryId,
     super.key,
   });

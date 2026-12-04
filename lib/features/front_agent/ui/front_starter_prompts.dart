@@ -16,7 +16,7 @@ abstract final class FrontStarterPromptsKeys {
 /// (`FrontAskOptionsRow`). A tap sends the question in its own words, as
 /// typing it would.
 class FrontStarterPrompts extends StatelessWidget {
-  const FrontStarterPrompts({
+  const new({
     required this.onChosen,
     this.enabled = true,
     super.key,

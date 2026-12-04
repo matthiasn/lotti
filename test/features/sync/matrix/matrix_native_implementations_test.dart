@@ -22,7 +22,7 @@ class _RecordingInline extends NativeImplementationsDummy {
 
 /// Stops the offloaded callback right after it initialised vodozemac, before
 /// it reaches the native decryption a unit test cannot run.
-class _InitReached implements Exception {}
+class _InitReached implements Exception;
 
 EncryptedFile _file(int size) =>
     EncryptedFile(data: Uint8List(size), k: 'k', iv: 'iv', sha256: 'sha');

@@ -45,7 +45,7 @@ Map<String, Object?> recordObservationsParameters({
 };
 
 class _Parser with ObservationRecordParsing {
-  const _Parser();
+  const new();
 }
 
 /// Parses `record_observations` arguments into records, or explains in an

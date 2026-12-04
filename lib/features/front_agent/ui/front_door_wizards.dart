@@ -14,8 +14,10 @@ import 'package:material_ui/material_ui.dart';
 /// Takes [words] the user told the companion about today into the Daily OS
 /// planning, opened over her; resolves the day a plan was accepted for, or
 /// null when none was.
-typedef FrontDayPlanner =
-    Future<DateTime?> Function(BuildContext context, String words);
+typedef FrontDayPlanner = Future<DateTime?> Function(
+  BuildContext context,
+  String words,
+);
 
 /// The day door's tap: today's plan refined with the words, or the day
 /// planned from them when it has no plan yet. The plan changes only when
@@ -45,8 +47,10 @@ DayPlanningIntent frontDayPlanningIntent(DraftPlan? plan, String words) =>
 
 /// Opens the project form with [words] as its title; resolves the id of
 /// the project it created, or null when the user closed it.
-typedef FrontNewProject =
-    Future<String?> Function(BuildContext context, String words);
+typedef FrontNewProject = Future<String?> Function(
+  BuildContext context,
+  String words,
+);
 
 /// The inbox's "New project" way: the project form, titled with the words.
 final frontNewProjectProvider = Provider<FrontNewProject>(

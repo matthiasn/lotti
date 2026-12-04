@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// Provides a multi-turn conversation with the evolution agent, an inline
 /// proposal review flow, and a one-line reminder of why the session exists.
 class EvolutionChatPage extends ConsumerStatefulWidget {
-  const EvolutionChatPage({
+  const new({
     required this.templateId,
     super.key,
   });
@@ -98,7 +98,7 @@ class _EvolutionChatPageState extends ConsumerState<EvolutionChatPage> {
 /// conversation is happening now. Replaces a collapsible Performance card
 /// that repeated, in full, the card on the page you arrived from.
 class _ChatTitle extends ConsumerWidget {
-  const _ChatTitle({
+  const new({
     required this.templateName,
     required this.templateId,
   });

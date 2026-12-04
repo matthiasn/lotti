@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// replaces that pattern so each surface can declare an explicit list of menu
 /// rows.
 class AiCardMenuAction {
-  const AiCardMenuAction({
+  const new({
     required this.icon,
     required this.label,
     required this.onSelected,
@@ -36,7 +36,7 @@ class AiCardMenuAction {
 /// defaults to the generic, surface-neutral "More actions" so the same trigger
 /// reads correctly on provider, model and profile cards.
 class AiCardActionMenuButton extends StatelessWidget {
-  const AiCardActionMenuButton({
+  const new({
     required this.actions,
     this.tooltip,
     super.key,

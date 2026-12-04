@@ -42,7 +42,7 @@ const actualTimeBlockIdPrefix = 'actual:';
 /// string that the UI surfaces in the agenda why tooltip.
 @immutable
 class TimeBlock {
-  const TimeBlock({
+  const new({
     required this.id,
     required this.title,
     required this.start,
@@ -145,7 +145,7 @@ extension TimeBlockListTotals on List<TimeBlock> {
 /// scheduling decisions ("Pushed to 2pm because of your 9am meeting").
 @immutable
 class EnergyBand {
-  const EnergyBand({
+  const new({
     required this.start,
     required this.end,
     required this.level,

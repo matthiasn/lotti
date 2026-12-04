@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// to extract the TLDR section (always visible) and additional content
 /// (shown on expand).
 class AgentReportSection extends StatefulWidget {
-  const AgentReportSection({
+  const new({
     required this.content,
     this.tldr,
     super.key,

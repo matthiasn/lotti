@@ -329,7 +329,7 @@ void main() {
 }
 
 class _GeneratedProjectStatus {
-  const _GeneratedProjectStatus({
+  const new({
     required this.kind,
     required this.idSlot,
     required this.dateSlot,
@@ -425,7 +425,7 @@ class _GeneratedProjectStatus {
 }
 
 class _GeneratedProjectData {
-  const _GeneratedProjectData({
+  const new({
     required this.title,
     required this.status,
     required this.dateFromSlot,

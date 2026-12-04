@@ -28,7 +28,7 @@ final agentKnowledgeServiceProvider = Provider<AgentKnowledgeService>(
 /// set and the proposals still awaiting the user's confirmation (ADR 0022
 /// Decision 10).
 class AgentKnowledgeView {
-  const AgentKnowledgeView({required this.confirmed, required this.proposed});
+  const new({required this.confirmed, required this.proposed});
 
   /// The active Head set — most recent confirmed per key.
   final List<PlannerKnowledgeEntity> confirmed;

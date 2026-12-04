@@ -16,23 +16,22 @@ import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// Dispatch with optional trusted chat approval metadata, outside tool JSON.
-typedef ApprovedTaskToolDispatch =
-    Future<ToolExecutionResult> Function(
-      String name,
-      Map<String, dynamic> args,
-      String taskId,
-      ChecklistItemProvenance? approval,
-    );
+typedef ApprovedTaskToolDispatch = Future<ToolExecutionResult> Function(
+  String name,
+  Map<String, dynamic> args,
+  String taskId,
+  ChecklistItemProvenance? approval,
+);
 
-typedef ConfirmedDecisionCallback =
-    Future<void> Function({
-      required ChangeSetEntity changeSet,
-      required ChangeItem item,
-      required ChangeDecisionEntity decision,
-    });
+typedef ConfirmedDecisionCallback = Future<void> Function({
+  required ChangeSetEntity changeSet,
+  required ChangeItem item,
+  required ChangeDecisionEntity decision,
+});
 
-typedef ChangeSetResolvedCallback =
-    Future<void> Function(ChangeSetEntity changeSet);
+typedef ChangeSetResolvedCallback = Future<void> Function(
+  ChangeSetEntity changeSet,
+);
 
 typedef _ClaimedDecision = ({
   ChangeSetEntity changeSet,
@@ -60,7 +59,7 @@ typedef _ClaimedDecision = ({
 /// is stored in the [ChangeSetResolutionStore] so subsequent
 /// `migrate_checklist_item` items can resolve the target task ID.
 class ChangeSetConfirmationService {
-  ChangeSetConfirmationService({
+  new({
     required this._syncService,
     required this._toolDispatcher,
     required this._labelsRepository,

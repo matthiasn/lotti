@@ -10,7 +10,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 /// and habits can both consume it without importing each other.
 @immutable
 class SignalWindow {
-  const SignalWindow({
+  const new({
     required this.start,
     required this.end,
     this.quantitativeByDay = const {},

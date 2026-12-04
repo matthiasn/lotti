@@ -2,7 +2,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MetricsGrid extends StatelessWidget {
-  const MetricsGrid({
+  const new({
     required this.entries,
     required this.labelFor,
     super.key,
@@ -50,7 +50,7 @@ class MetricsGrid extends StatelessWidget {
 }
 
 class MetricTile extends StatelessWidget {
-  const MetricTile({
+  const new({
     required this.label,
     required this.value,
     required this.toneKey,

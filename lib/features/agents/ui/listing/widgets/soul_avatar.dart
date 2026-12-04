@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// HSL space so we don't need OKLCH support; close enough visually for
 /// the tile tones the design called for.
 class SoulAvatar extends StatelessWidget {
-  const SoulAvatar({
+  const new({
     required this.label,
     required this.hue,
     this.size = 22,

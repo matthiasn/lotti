@@ -21,7 +21,7 @@ export 'package:lotti/features/ai/util/known_models_ftue.dart';
 /// Represents a known model configuration that can be automatically
 /// populated when creating a new inference provider.
 class KnownModel {
-  const KnownModel({
+  const new({
     required this.providerModelId,
     required this.name,
     required this.inputModalities,

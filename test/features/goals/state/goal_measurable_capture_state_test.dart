@@ -132,18 +132,16 @@ void main() {
       required String payloadId,
       required String toolName,
       required DateTime createdAt,
-    }) =>
-        AgentDomainEntity.agentMessage(
-              id: id,
-              agentId: 'goal-1',
-              threadId: 'thread-1',
-              kind: AgentMessageKind.action,
-              createdAt: createdAt,
-              vectorClock: null,
-              contentEntryId: payloadId,
-              metadata: AgentMessageMetadata(toolName: toolName),
-            )
-            as AgentMessageEntity;
+    }) => AgentDomainEntity.agentMessage(
+      id: id,
+      agentId: 'goal-1',
+      threadId: 'thread-1',
+      kind: AgentMessageKind.action,
+      createdAt: createdAt,
+      vectorClock: null,
+      contentEntryId: payloadId,
+      metadata: AgentMessageMetadata(toolName: toolName),
+    ) as AgentMessageEntity;
     final recorded = action(
       id: 'recorded',
       payloadId: 'payload-recorded',
@@ -199,20 +197,18 @@ void main() {
       'keeps the agent name it was recorded under', () async {
     final repository = MockAgentRepository();
     final at = DateTime(2026, 8, 11, 9);
-    final recorded =
-        AgentDomainEntity.agentMessage(
-              id: 'recorded',
-              agentId: 'goal-1',
-              threadId: 'thread-1',
-              kind: AgentMessageKind.action,
-              createdAt: at,
-              vectorClock: null,
-              contentEntryId: 'payload-recorded',
-              metadata: const AgentMessageMetadata(
-                toolName: GoalMeasurableCaptureToolNames.recorded,
-              ),
-            )
-            as AgentMessageEntity;
+    final recorded = AgentDomainEntity.agentMessage(
+      id: 'recorded',
+      agentId: 'goal-1',
+      threadId: 'thread-1',
+      kind: AgentMessageKind.action,
+      createdAt: at,
+      vectorClock: null,
+      contentEntryId: 'payload-recorded',
+      metadata: const AgentMessageMetadata(
+        toolName: GoalMeasurableCaptureToolNames.recorded,
+      ),
+    ) as AgentMessageEntity;
     when(
       () => repository.getEntitiesByAgentId(
         'goal-1',

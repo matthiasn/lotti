@@ -60,7 +60,7 @@ abstract final class LabelSelectionModalUtils {
 }
 
 class _LabelPickerBody extends ConsumerWidget {
-  const _LabelPickerBody({
+  const new({
     required this.initialLabelIds,
     required this.categoryId,
     required this.staged,
@@ -151,7 +151,7 @@ PickerItem _labelPickerItem(
 }
 
 class _LabelApplyFooter extends ConsumerWidget {
-  const _LabelApplyFooter({
+  const new({
     required this.staged,
     required this.shown,
     required this.entryId,
@@ -200,7 +200,7 @@ class _LabelApplyFooter extends ConsumerWidget {
 /// The label leading: a colour dot centred in a slot the same width as the
 /// category icon chip, so label and category rows align identically.
 class _LabelColorDot extends StatelessWidget {
-  const _LabelColorDot(this.colorHex);
+  const new(this.colorHex);
 
   final String? colorHex;
 

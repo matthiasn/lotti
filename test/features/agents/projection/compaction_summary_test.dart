@@ -73,7 +73,7 @@ TailLine _line(
 );
 
 class _SelectionScenario {
-  const _SelectionScenario({
+  const new({
     required this.summarySpecs,
     required this.eventSpecs,
   });

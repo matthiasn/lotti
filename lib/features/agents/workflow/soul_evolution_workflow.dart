@@ -266,18 +266,16 @@ extension SoulEvolutionWorkflow on TemplateEvolutionWorkflow {
 
       // Create session entity with agentId=soulId, templateId=soulId.
       final now = clock.now();
-      final session =
-          AgentDomainEntity.evolutionSession(
-                id: sessionId,
-                agentId: soulId,
-                templateId: soulId,
-                sessionNumber: sessionNumber,
-                status: EvolutionSessionStatus.active,
-                createdAt: now,
-                updatedAt: now,
-                vectorClock: null,
-              )
-              as EvolutionSessionEntity;
+      final session = AgentDomainEntity.evolutionSession(
+        id: sessionId,
+        agentId: soulId,
+        templateId: soulId,
+        sessionNumber: sessionNumber,
+        status: EvolutionSessionStatus.active,
+        createdAt: now,
+        updatedAt: now,
+        vectorClock: null,
+      ) as EvolutionSessionEntity;
       await sync.upsertEntity(session);
 
       // Set up GenUI infrastructure.

@@ -16,7 +16,7 @@ import '../test_doubles/mock_day_agent.dart';
 /// the `() => disposed` closure in the controller. This subclass closes
 /// that gap by capturing and invoking the callback.
 class _CancelProbeAgent extends MockDayAgent {
-  _CancelProbeAgent({required this.gate})
+  new({required this.gate})
     : super(
         summarizeLatency: Duration.zero,
       );
@@ -56,7 +56,7 @@ class _CancelProbeAgent extends MockDayAgent {
 /// the draft error before `await learningsFuture` returns, so build() must
 /// surface that error instead of emitting a drafting state.
 class _DraftErrorAgent extends MockDayAgent {
-  _DraftErrorAgent({required this.learningsGate})
+  new({required this.learningsGate})
     : super(
         summarizeLatency: Duration.zero,
       );

@@ -37,7 +37,7 @@ enum DayAgentWakeStep {
 /// Wall-clock time one finished [DayAgentWakeStep] took.
 @immutable
 class DayAgentWakeStepTiming {
-  const DayAgentWakeStepTiming({required this.step, required this.elapsed});
+  const new({required this.step, required this.elapsed});
 
   final DayAgentWakeStep step;
   final Duration elapsed;
@@ -46,7 +46,7 @@ class DayAgentWakeStepTiming {
 /// One provider turn of a wake.
 @immutable
 class DayAgentModelTurn {
-  const DayAgentModelTurn({
+  const new({
     required this.index,
     this.timeToFirstChunk,
     this.elapsed,
@@ -96,7 +96,7 @@ class DayAgentModelTurn {
 /// One tool call the model made during a wake.
 @immutable
 class DayAgentToolCallTiming {
-  const DayAgentToolCallTiming({
+  const new({
     required this.name,
     this.elapsed,
     this.succeeded,
@@ -121,7 +121,7 @@ class DayAgentToolCallTiming {
 /// — names, counts and durations — so nothing here is user data.
 @immutable
 class DayAgentWakeProgress {
-  const DayAgentWakeProgress({
+  const new({
     required this.dayId,
     required this.runKey,
     required this.step,
@@ -209,7 +209,7 @@ class DayAgentWakeProgress {
 /// backoff, or one that gave up.
 @immutable
 class DayAgentJobAttempt {
-  const DayAgentJobAttempt({
+  const new({
     required this.dayId,
     required this.attempts,
     required this.maxAttempts,
@@ -235,7 +235,7 @@ class DayAgentJobAttempt {
 /// What the drafting screen knows about one day's agent work right now.
 @immutable
 class DayAgentLiveStatus {
-  const DayAgentLiveStatus({this.wake, this.lastAttempt});
+  const new({this.wake, this.lastAttempt});
 
   /// The newest wake for the day, running or finished.
   final DayAgentWakeProgress? wake;

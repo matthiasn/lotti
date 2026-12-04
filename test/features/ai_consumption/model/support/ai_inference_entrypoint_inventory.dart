@@ -14,7 +14,7 @@ enum AiAttributionCoverage {
 
 /// Auditable inventory row for every production-level AI call funnel.
 class AiInferenceEntrypoint {
-  const AiInferenceEntrypoint({
+  const new({
     required this.id,
     required this.owner,
     required this.workTypes,
@@ -96,8 +96,7 @@ const aiInferenceEntrypoints = <AiInferenceEntrypoint>[
   ),
   AiInferenceEntrypoint(
     id: 'onboarding-task-structuring',
-    owner:
-        'lib/features/onboarding/services/onboarding_task_structuring_service.dart',
+    owner: 'lib/features/onboarding/services/onboarding_task_structuring_service.dart',
     workTypes: {AiWorkType.textGeneration},
     coverage: AiAttributionCoverage.interactionOnly,
     outputCarrier: null,

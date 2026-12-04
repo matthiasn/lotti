@@ -15,7 +15,7 @@ enum QwenLocalEvalFailureCategory {
 }
 
 class QwenLocalEvalToolCall {
-  const QwenLocalEvalToolCall({
+  const new({
     required this.name,
     required this.argumentsJson,
   });
@@ -52,7 +52,7 @@ class QwenLocalEvalToolCall {
 }
 
 class QwenLocalEvalCaseResult {
-  const QwenLocalEvalCaseResult({
+  const new({
     required this.profile,
     required this.scenario,
     required this.provider,
@@ -124,7 +124,7 @@ class QwenLocalEvalCaseResult {
 }
 
 class QwenLocalEvalProfileSummary {
-  const QwenLocalEvalProfileSummary({
+  const new({
     required this.profile,
     required this.totalScenarios,
     required this.passedScenarios,
@@ -178,7 +178,7 @@ class QwenLocalEvalProfileSummary {
 }
 
 class QwenLocalEvalReport {
-  const QwenLocalEvalReport({
+  const new({
     required this.provider,
     required this.scenarios,
     required this.profiles,

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Lightweight builder for Quill's horizontal rule embed (type: 'divider').
 class DividerEmbedBuilder extends EmbedBuilder {
-  const DividerEmbedBuilder();
+  const new();
 
   static const double _dividerOpacity = 0.6;
   static const double _verticalPadding = 12;
@@ -33,7 +33,7 @@ class DividerEmbedBuilder extends EmbedBuilder {
 
 /// Graceful fallback builder for any embed type we don't explicitly support.
 class UnknownEmbedBuilder extends EmbedBuilder {
-  const UnknownEmbedBuilder();
+  const new();
 
   static const double _containerOpacity = 0.12;
   static const double _outlineOpacity = 0.31;

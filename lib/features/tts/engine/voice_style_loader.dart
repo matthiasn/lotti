@@ -14,7 +14,7 @@ import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 /// Loaded voice style: the two conditioning tensors.
 class VoiceStyle {
-  VoiceStyle(this.ttl, this.dp);
+  new(this.ttl, this.dp);
 
   final OrtValue ttl;
   final OrtValue dp;
@@ -26,8 +26,10 @@ Future<String> _readJson(String path) => path.startsWith('assets/')
 
 /// Builds an ONNX tensor from flat float data + a shape (wraps the static,
 /// native OrtValue.fromList).
-typedef VoiceTensorBuilder =
-    Future<OrtValue> Function(dynamic data, List<int> shape);
+typedef VoiceTensorBuilder = Future<OrtValue> Function(
+  dynamic data,
+  List<int> shape,
+);
 
 /// Loads one or more voice-style JSON files into a batched [VoiceStyle].
 ///

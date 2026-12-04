@@ -20,7 +20,7 @@ import 'package:path/path.dart' as p;
 import '../../../mocks/mocks.dart';
 
 class _FakeWaveformExtractor {
-  _FakeWaveformExtractor(this.waveform);
+  new(this.waveform);
 
   Waveform waveform;
   int callCount = 0;

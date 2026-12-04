@@ -177,17 +177,15 @@ AgentReportEntity relationshipEvalPreviousBriefing({
   String tldr =
       'Tove is steady. The Oslo move is the live thread; the interview '
       'on the 12th is the next thing she is waiting on.',
-}) =>
-    AgentDomainEntity.agentReport(
-          id: 'report-prev',
-          agentId: relationshipEvalToveAgentId,
-          scope: 'current',
-          createdAt: createdAt,
-          vectorClock: null,
-          content: '$tldr\n\nFull briefing from the previous wake.',
-          tldr: tldr,
-        )
-        as AgentReportEntity;
+}) => AgentDomainEntity.agentReport(
+  id: 'report-prev',
+  agentId: relationshipEvalToveAgentId,
+  scope: 'current',
+  createdAt: createdAt,
+  vectorClock: null,
+  content: '$tldr\n\nFull briefing from the previous wake.',
+  tldr: tldr,
+) as AgentReportEntity;
 
 /// A banner row. Keep the field semantics production-reachable: a hard
 /// dismissal is `status: dismissed` + [dismissedAt], while a day-dismissal
@@ -202,25 +200,23 @@ RelationshipNudgeEntity relationshipEvalNudge({
   DateTime? activatedAt,
   DateTime? dismissedAt,
   DateTime? dismissedForDayAt,
-}) =>
-    AgentDomainEntity.relationshipNudge(
-          id: id,
-          agentId: relationshipEvalToveAgentId,
-          status: status,
-          brief: NudgeBrief(
-            headline: headline,
-            tone: NudgeTone.nudge,
-            animation: NudgeBannerAnimation.steady,
-          ),
-          briefDigest: 'digest-$id',
-          createdAt: createdAt,
-          updatedAt: createdAt,
-          vectorClock: null,
-          activatedAt: activatedAt ?? createdAt,
-          dismissedAt: dismissedAt,
-          dismissedForDayAt: dismissedForDayAt,
-        )
-        as RelationshipNudgeEntity;
+}) => AgentDomainEntity.relationshipNudge(
+  id: id,
+  agentId: relationshipEvalToveAgentId,
+  status: status,
+  brief: NudgeBrief(
+    headline: headline,
+    tone: NudgeTone.nudge,
+    animation: NudgeBannerAnimation.steady,
+  ),
+  briefDigest: 'digest-$id',
+  createdAt: createdAt,
+  updatedAt: createdAt,
+  vectorClock: null,
+  activatedAt: activatedAt ?? createdAt,
+  dismissedAt: dismissedAt,
+  dismissedForDayAt: dismissedForDayAt,
+) as RelationshipNudgeEntity;
 
 // ---------------------------------------------------------------------------
 // Check-in sets
@@ -346,7 +342,7 @@ List<CheckInEntry> relationshipEvalPetterHistory() => [
 
 /// One eval world: everything a Phase B wake reads, and nothing else.
 class RelationshipEvalWorld {
-  const RelationshipEvalWorld({
+  const new({
     required this.relationship,
     required this.checkIns,
     this.linkedTasks = const [],

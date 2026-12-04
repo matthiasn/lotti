@@ -29,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 /// only while this run's one rating is due, in a slot the group always holds
 /// so the header never reflows when it goes.
 class GoalBannerCard extends ConsumerWidget {
-  const GoalBannerCard({required this.entry, this.onCtaPressed, super.key});
+  const new({required this.entry, this.onCtaPressed, super.key});
 
   final NudgeBannerEntry entry;
 

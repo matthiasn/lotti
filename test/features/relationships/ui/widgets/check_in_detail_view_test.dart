@@ -53,7 +53,7 @@ import '../../helpers/person_timeline_fakes.dart';
 /// What the timeline's link list holds, changeable mid-test so a link can
 /// land after the detail it belongs to.
 class _Links extends Notifier<List<EntryLink>> {
-  _Links(this._initial);
+  new(this._initial);
   final List<EntryLink> _initial;
 
   @override
@@ -68,7 +68,7 @@ final _linksProvider = NotifierProvider<_Links, List<EntryLink>>(
 );
 
 class _FixedDurationSuggestions extends CheckInDurationSuggestionsController {
-  _FixedDurationSuggestions(this.values);
+  new(this.values);
   final List<Duration> values;
 
   @override

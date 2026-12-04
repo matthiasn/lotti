@@ -20,7 +20,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 class _FakeReader extends GoalSignalReader {
-  _FakeReader() : super(journalDb: MockJournalDb());
+  new() : super(journalDb: MockJournalDb());
 
   @override
   Future<GoalSignalWindow> read({
@@ -55,7 +55,7 @@ class _ThrowingThenRecordingPhaseA extends _RecordingPhaseA {
 }
 
 class _RecordingPhaseA extends GoalAgentPhaseA {
-  _RecordingPhaseA()
+  new()
     : super(
         repository: MockAgentRepository(),
         syncService: MockAgentSyncService(),
@@ -96,20 +96,19 @@ void main() {
 
   AgentIdentityEntity identity(String id, String kind) =>
       AgentDomainEntity.agent(
-            id: id,
-            agentId: id,
-            kind: kind,
-            displayName: id,
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$id:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+        id: id,
+        agentId: id,
+        kind: kind,
+        displayName: id,
+        lifecycle: AgentLifecycle.active,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: '$id:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity;
 
   late MockAgentService agentService;
   late MockAgentRepository repository;
@@ -441,19 +440,18 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.goalProgress(
-              id: 'goal_progress:goal-a:2026-08-10',
-              agentId: 'goal-a',
-              periodKey: '2026-08-10',
-              trackStatus: GoalTrackStatus.onTrack,
-              attainment: 1,
-              dataCoverage: 1,
-              satisfied: true,
-              specVersionId: 'goal-a:spec-v2-loser',
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalProgressEntity,
+          id: 'goal_progress:goal-a:2026-08-10',
+          agentId: 'goal-a',
+          periodKey: '2026-08-10',
+          trackStatus: GoalTrackStatus.onTrack,
+          attainment: 1,
+          dataCoverage: 1,
+          satisfied: true,
+          specVersionId: 'goal-a:spec-v2-loser',
+          createdAt: DateTime(2026, 8, 10),
+          updatedAt: DateTime(2026, 8, 10),
+          vectorClock: null,
+        ) as GoalProgressEntity,
       ],
     );
 

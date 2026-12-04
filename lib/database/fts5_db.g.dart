@@ -1068,15 +1068,15 @@ abstract class _$Fts5Db extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM search_doc WHERE entity_id = ?1',
       variables: [Variable<String>(entityId)],
-      readsFrom: {searchDoc},
-    ).asyncMap(searchDoc.mapFromRow);
+      readsFrom: {this.searchDoc},
+    ).asyncMap(this.searchDoc.mapFromRow);
   }
 
   Future<int> deleteSearchText(int rowId) {
     return customUpdate(
       'DELETE FROM search_fts WHERE "rowid" = ?1',
       variables: [Variable<int>(rowId)],
-      updates: {searchFts},
+      updates: {this.searchFts},
       updateKind: UpdateKind.delete,
     );
   }
@@ -1085,7 +1085,7 @@ abstract class _$Fts5Db extends GeneratedDatabase {
     return customUpdate(
       'DELETE FROM search_doc WHERE id = ?1',
       variables: [Variable<int>(rowId)],
-      updates: {searchDoc},
+      updates: {this.searchDoc},
       updateKind: UpdateKind.delete,
     );
   }
@@ -1104,7 +1104,7 @@ abstract class _$Fts5Db extends GeneratedDatabase {
         Variable<String>(body),
         Variable<String>(extra),
       ],
-      updates: {searchFts},
+      updates: {this.searchFts},
     );
   }
 
@@ -1112,7 +1112,7 @@ abstract class _$Fts5Db extends GeneratedDatabase {
     return customSelect(
       'SELECT int_value FROM search_index_state WHERE name = ?1',
       variables: [Variable<String>(name)],
-      readsFrom: {searchIndexState},
+      readsFrom: {this.searchIndexState},
     ).map((QueryRow row) => row.read<int>('int_value'));
   }
 
@@ -1120,7 +1120,7 @@ abstract class _$Fts5Db extends GeneratedDatabase {
     return customInsert(
       'INSERT OR REPLACE INTO search_index_state (name, int_value) VALUES (?1, ?2)',
       variables: [Variable<String>(name), Variable<int>(intValue)],
-      updates: {searchIndexState},
+      updates: {this.searchIndexState},
     );
   }
 
@@ -1128,7 +1128,7 @@ abstract class _$Fts5Db extends GeneratedDatabase {
     return customUpdate(
       'DELETE FROM search_index_state WHERE name = ?1',
       variables: [Variable<String>(name)],
-      updates: {searchIndexState},
+      updates: {this.searchIndexState},
       updateKind: UpdateKind.delete,
     );
   }
@@ -1137,7 +1137,7 @@ abstract class _$Fts5Db extends GeneratedDatabase {
     return customUpdate(
       'DELETE FROM title_trigram WHERE "rowid" = ?1',
       variables: [Variable<int>(rowId)],
-      updates: {titleTrigram},
+      updates: {this.titleTrigram},
       updateKind: UpdateKind.delete,
     );
   }
@@ -1146,7 +1146,7 @@ abstract class _$Fts5Db extends GeneratedDatabase {
     return customInsert(
       'INSERT INTO title_trigram ("rowid", title) VALUES (?1, ?2)',
       variables: [Variable<int>(rowId), Variable<String>(title)],
-      updates: {titleTrigram},
+      updates: {this.titleTrigram},
     );
   }
 
@@ -1163,24 +1163,22 @@ abstract class _$Fts5Db extends GeneratedDatabase {
   ];
 }
 
-typedef $SearchDocCreateCompanionBuilder =
-    SearchDocCompanion Function({
-      Value<int> id,
-      required String entityId,
-      required String type,
-      Value<String> categoryId,
-      Value<bool> private,
-      required int dateFrom,
-    });
-typedef $SearchDocUpdateCompanionBuilder =
-    SearchDocCompanion Function({
-      Value<int> id,
-      Value<String> entityId,
-      Value<String> type,
-      Value<String> categoryId,
-      Value<bool> private,
-      Value<int> dateFrom,
-    });
+typedef $SearchDocCreateCompanionBuilder = SearchDocCompanion Function({
+  Value<int> id,
+  required String entityId,
+  required String type,
+  Value<String> categoryId,
+  Value<bool> private,
+  required int dateFrom,
+});
+typedef $SearchDocUpdateCompanionBuilder = SearchDocCompanion Function({
+  Value<int> id,
+  Value<String> entityId,
+  Value<String> type,
+  Value<String> categoryId,
+  Value<bool> private,
+  Value<int> dateFrom,
+});
 
 class $SearchDocFilterComposer extends Composer<_$Fts5Db, SearchDoc> {
   $SearchDocFilterComposer({
@@ -1348,7 +1346,16 @@ class $SearchDocTableManager
                 dateFrom: dateFrom,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<SearchDoc, SearchDocRow>(table),
+                  BaseReferences<_$Fts5Db, SearchDoc, SearchDocRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -1369,20 +1376,18 @@ typedef $SearchDocProcessedTableManager =
       SearchDocRow,
       PrefetchHooks Function()
     >;
-typedef $SearchFtsCreateCompanionBuilder =
-    SearchFtsCompanion Function({
-      required String title,
-      required String body,
-      required String extra,
-      Value<int> rowid,
-    });
-typedef $SearchFtsUpdateCompanionBuilder =
-    SearchFtsCompanion Function({
-      Value<String> title,
-      Value<String> body,
-      Value<String> extra,
-      Value<int> rowid,
-    });
+typedef $SearchFtsCreateCompanionBuilder = SearchFtsCompanion Function({
+  required String title,
+  required String body,
+  required String extra,
+  Value<int> rowid,
+});
+typedef $SearchFtsUpdateCompanionBuilder = SearchFtsCompanion Function({
+  Value<String> title,
+  Value<String> body,
+  Value<String> extra,
+  Value<int> rowid,
+});
 
 class $SearchFtsFilterComposer extends Composer<_$Fts5Db, SearchFts> {
   $SearchFtsFilterComposer({
@@ -1501,7 +1506,12 @@ class $SearchFtsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<SearchFts, SearchFt>(table),
+                  BaseReferences<_$Fts5Db, SearchFts, SearchFt>(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -1522,10 +1532,14 @@ typedef $SearchFtsProcessedTableManager =
       SearchFt,
       PrefetchHooks Function()
     >;
-typedef $TitleTrigramCreateCompanionBuilder =
-    TitleTrigramCompanion Function({required String title, Value<int> rowid});
-typedef $TitleTrigramUpdateCompanionBuilder =
-    TitleTrigramCompanion Function({Value<String> title, Value<int> rowid});
+typedef $TitleTrigramCreateCompanionBuilder = TitleTrigramCompanion Function({
+  required String title,
+  Value<int> rowid,
+});
+typedef $TitleTrigramUpdateCompanionBuilder = TitleTrigramCompanion Function({
+  Value<String> title,
+  Value<int> rowid,
+});
 
 class $TitleTrigramFilterComposer extends Composer<_$Fts5Db, TitleTrigram> {
   $TitleTrigramFilterComposer({
@@ -1596,18 +1610,25 @@ class $TitleTrigramTableManager
               $TitleTrigramOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $TitleTrigramAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> title = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => TitleTrigramCompanion(title: title, rowid: rowid),
-          createCompanionCallback:
-              ({
-                required String title,
-                Value<int> rowid = const Value.absent(),
-              }) => TitleTrigramCompanion.insert(title: title, rowid: rowid),
+          updateCompanionCallback: ({
+            Value<String> title = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => TitleTrigramCompanion(title: title, rowid: rowid),
+          createCompanionCallback: ({
+            required String title,
+            Value<int> rowid = const Value.absent(),
+          }) => TitleTrigramCompanion.insert(title: title, rowid: rowid),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<TitleTrigram, TitleTrigramData>(table),
+                  BaseReferences<_$Fts5Db, TitleTrigram, TitleTrigramData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -1750,7 +1771,16 @@ class $SearchIndexStateTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<SearchIndexState, SearchIndexStateData>(table),
+                  BaseReferences<
+                    _$Fts5Db,
+                    SearchIndexState,
+                    SearchIndexStateData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

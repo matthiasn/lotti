@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/features/ai/model_files/pinned_model_files.dart';
 import 'package:lotti/features/ai/on_device_embedding/on_device_embedding_repository.dart';
@@ -8,6 +7,7 @@ import 'package:lotti/features/design_system/components/spinners/design_system_s
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/download_size.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Opens a link outside the app.
@@ -25,7 +25,7 @@ Future<bool> _openExternally(Uri uri) =>
 /// [ready] turns true once the model is on this device, which is when
 /// embeddings can be generated.
 class EmbeddingModelSection extends StatefulWidget {
-  const EmbeddingModelSection({
+  const new({
     required this.repository,
     required this.ready,
     this.openLink = _openExternally,

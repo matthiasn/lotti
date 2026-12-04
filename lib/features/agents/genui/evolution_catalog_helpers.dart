@@ -340,7 +340,7 @@ Map<String, Object?> evolutionProps(ComponentProps props) => {
 /// `a2ui_flutter` keeps its own scope private, so the chat provides this one
 /// around each `A2uiSurface`.
 class EvolutionSurfaceScope extends InheritedWidget {
-  const EvolutionSurfaceScope({
+  const new({
     required this.surface,
     required super.child,
     super.key,

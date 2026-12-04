@@ -3,7 +3,7 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/ai/model/inference_usage.dart';
 
 class _GeneratedInferenceUsageSpec {
-  const _GeneratedInferenceUsageSpec({
+  const new({
     required this.inputTokens,
     required this.outputTokens,
     required this.thoughtsTokens,
@@ -40,7 +40,7 @@ class _GeneratedInferenceUsageSpec {
 }
 
 class _GeneratedInferenceUsageMergeScenario {
-  const _GeneratedInferenceUsageMergeScenario({
+  const new({
     required this.left,
     required this.right,
   });

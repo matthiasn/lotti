@@ -15,7 +15,7 @@ import '../widget_test_utils.dart';
 /// A wildcard [BeamLocation] that renders an empty page for any path. Used to
 /// satisfy the nav-service delegates without pulling real pages into the tree.
 class EmptyTestLocation extends BeamLocation<BeamState> {
-  EmptyTestLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {

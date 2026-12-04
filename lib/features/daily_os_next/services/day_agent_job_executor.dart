@@ -10,17 +10,17 @@ import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 
 /// Outcome of one [DayAgentJobExecutor] attempt.
 sealed class DayAgentJobOutcome {
-  const DayAgentJobOutcome();
+  const new();
 }
 
 class DayAgentJobSucceeded extends DayAgentJobOutcome {
-  const DayAgentJobSucceeded({this.resultEntityId});
+  const new({this.resultEntityId});
 
   final String? resultEntityId;
 }
 
 class DayAgentJobFailed extends DayAgentJobOutcome {
-  const DayAgentJobFailed({
+  const new({
     required this.failureClass,
     required this.error,
     this.retryAfter,
@@ -68,7 +68,7 @@ class DayAgentJobExecutions {
 /// from the agents layer — the closures are supplied by the Riverpod wiring
 /// in `day_processing_runtime_provider.dart`.
 class DayAgentJobExecutor {
-  DayAgentJobExecutor({
+  new({
     required this.resolveAgentId,
     required this.enqueueWake,
     required this.runCompletions,

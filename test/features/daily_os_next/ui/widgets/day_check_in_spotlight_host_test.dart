@@ -15,7 +15,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
 class _CountingCadence extends DailyOsOnboardingCadence {
-  _CountingCadence(this.onRecordShown);
+  new(this.onRecordShown);
 
   final void Function() onRecordShown;
 

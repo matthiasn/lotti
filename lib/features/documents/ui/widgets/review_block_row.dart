@@ -34,7 +34,7 @@ abstract final class ReviewBlockRowKeys {
 /// green mean removed and added on every width — its old text quiet above
 /// its new text.
 class ReviewBlockRow extends StatelessWidget {
-  const ReviewBlockRow({
+  const new({
     required this.pair,
     required this.baseVersion,
     required this.version,

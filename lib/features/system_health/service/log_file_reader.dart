@@ -9,7 +9,7 @@ import 'package:path/path.dart' as p;
 
 /// Everything the reader pulled from disk for one request.
 class LogReadResult {
-  const LogReadResult({
+  const new({
     required this.records,
     required this.infoCounts,
     required this.slowQueries,
@@ -49,7 +49,7 @@ class LogReadResult {
 /// text is the safe line matched to those frames by domain, sub-domain and a
 /// timestamp within [frameMatchWindow].
 class LogFileReader {
-  LogFileReader({required this.logsDirectory});
+  new({required this.logsDirectory});
 
   final Directory logsDirectory;
 
@@ -324,7 +324,7 @@ class LogFileReader {
 /// carry the queue-depth counters the interceptor wrote for the entry (see
 /// `SlowQueryInterceptor.fileReporter`).
 class _PendingSlowQuery {
-  _PendingSlowQuery({
+  new({
     required this.timestamp,
     required this.databaseName,
     required this.operation,
@@ -383,7 +383,7 @@ class _PendingSlowQuery {
 
 /// An error entry from a per-domain file, kept for its stack frames only.
 class _FrameSource {
-  const _FrameSource({
+  const new({
     required this.timestamp,
     required this.domain,
     required this.subDomain,

@@ -26,7 +26,7 @@ import '../../../categories/test_utils.dart';
 /// exact `_args` instance it created in `initState`. Overriding the whole
 /// family with this subclass sidesteps the need to reconstruct an equal key.
 class _RecordingLabelEditorController extends LabelEditorController {
-  _RecordingLabelEditorController() : super(const LabelEditorArgs());
+  new() : super(const LabelEditorArgs());
 
   static _RecordingLabelEditorController? last;
 

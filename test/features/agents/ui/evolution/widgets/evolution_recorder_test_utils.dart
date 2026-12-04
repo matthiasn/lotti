@@ -17,7 +17,7 @@ class RecordingTestController extends ChatRecorderController {
 
 /// Recording controller that tracks cancel/stop calls.
 class RecordingCallbackController extends ChatRecorderController {
-  RecordingCallbackController({
+  new({
     this.onCancelCalled,
     this.onStopCalled,
     this.initialElapsed = Duration.zero,
@@ -58,7 +58,7 @@ class RecordingCallbackController extends ChatRecorderController {
 
 /// Controller that starts in processing state.
 class ProcessingTestController extends ChatRecorderController {
-  ProcessingTestController({
+  new({
     required this._partialTranscript,
     this.onCancelCalled,
   });
@@ -131,7 +131,7 @@ class TranscriptEmittingController extends ChatRecorderController {
 
 /// Idle controller that tracks start calls.
 class IdleCallbackController extends ChatRecorderController {
-  IdleCallbackController({this.onStartCalled});
+  new({this.onStartCalled});
 
   final VoidCallback? onStartCalled;
   ChatTranscriptionTargetResolver? lastTranscriptionTargetResolver;

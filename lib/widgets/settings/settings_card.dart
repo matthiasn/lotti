@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// prefer the design-system `DesignSystemListItem`; this widget keeps the
 /// older `settingsCardTextStyle` look for the screens that haven't migrated.
 class SettingsCard extends StatelessWidget {
-  const SettingsCard({
+  const new({
     required this.onTap,
     required this.title,
     this.titleColor,

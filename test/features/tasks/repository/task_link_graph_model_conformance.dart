@@ -34,9 +34,9 @@ enum _GraphOp {
 }
 
 class _GraphStep {
-  const _GraphStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _GraphStep.decode(int code, List<_GraphOp> ops) => _GraphStep(
+  factory decode(int code, List<_GraphOp> ops) => _GraphStep(
     ops[code % ops.length],
     (code ~/ ops.length) % 2,
     code ~/ (ops.length * 2),
@@ -111,7 +111,7 @@ void _put<T extends Object>(T instance) {
 
 /// One device: its databases, its clock, and the writers over them.
 class _GraphDevice {
-  _GraphDevice._(this.db, this.settings, this.outbox);
+  new _(this.db, this.settings, this.outbox);
 
   final JournalDb db;
   final SettingsDb settings;
@@ -163,7 +163,7 @@ class _GraphDevice {
 }
 
 class _GraphBench {
-  _GraphBench(this.devices, {this.projects = const ['p1', 'p2']}) {
+  new(this.devices, {this.projects = const ['p1', 'p2']}) {
     for (var d = 0; d < devices.length; d++) {
       when(() => devices[d].outbox.enqueueMessage(any())).thenAnswer((
         invocation,
@@ -534,7 +534,7 @@ void _registerTaskLinkGraphConformance() {
         getIt.unregister<EntitiesCacheService>,
         getIt.unregister<Directory>,
       ]) {
-        unregister();
+        await unregister();
       }
     });
 

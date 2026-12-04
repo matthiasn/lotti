@@ -164,7 +164,7 @@ CompanionMood _moodKnob(BuildContext context) => context.knobs.object.dropdown(
 /// ([TextLipSync]) on the view's own clock from the press of the button, and
 /// her face follows how they land ([ToneTrack]) with [sass].
 class CompanionPlayground extends StatefulWidget {
-  const CompanionPlayground({
+  const new({
     required this.look,
     required this.mood,
     required this.framing,
@@ -277,7 +277,7 @@ class _CompanionPlaygroundState extends State<CompanionPlayground> {
 
 /// Several of her side by side, each captioned.
 class _Lineup extends StatelessWidget {
-  const _Lineup({required this.framing, required this.entries});
+  const new({required this.framing, required this.entries});
 
   final CompanionFraming framing;
   final List<(String, CompanionLook, CompanionMood)> entries;
@@ -321,7 +321,7 @@ class _Lineup extends StatelessWidget {
 /// Her bust at the sizes a chat or a card would show her, to judge what
 /// still reads.
 class _AvatarSizes extends StatelessWidget {
-  const _AvatarSizes({required this.look});
+  const new({required this.look});
 
   final CompanionLook look;
 
@@ -371,7 +371,7 @@ class _AvatarSizes extends StatelessWidget {
 /// lowest approval on the left to the highest on the right, each holding its
 /// gesture.
 class CompanionReactionGrid extends StatelessWidget {
-  const CompanionReactionGrid({required this.look, super.key});
+  const new({required this.look, super.key});
 
   final CompanionLook look;
 

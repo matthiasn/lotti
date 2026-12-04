@@ -15,7 +15,7 @@ enum PendingWakeType {
 /// `pendingWakeRecordsProvider` by merging state-derived and workspace-scoped
 /// scheduled wakes into one timeline-sorted view.
 class PendingWakeRecord {
-  const PendingWakeRecord({
+  const new({
     required this.agent,
     required this.state,
     required this.type,

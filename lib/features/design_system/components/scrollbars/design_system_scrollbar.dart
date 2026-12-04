@@ -18,7 +18,7 @@ enum DesignSystemScrollbarSize {
 /// drives an optional [controller] and honors [thumbVisibility] (always-on vs.
 /// fade-on-scroll).
 class DesignSystemScrollbar extends StatelessWidget {
-  const DesignSystemScrollbar({
+  const new({
     required this.child,
     this.controller,
     this.size = DesignSystemScrollbarSize.defaultSize,
@@ -60,13 +60,13 @@ class DesignSystemScrollbar extends StatelessWidget {
 }
 
 class _ScrollbarSpec {
-  const _ScrollbarSpec({
+  const new({
     required this.thumbColor,
     required this.thumbThickness,
     required this.minThumbLength,
   });
 
-  factory _ScrollbarSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemScrollbarSize size,
   ) {

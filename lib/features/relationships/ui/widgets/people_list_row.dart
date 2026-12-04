@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// shared hover and focus fill. Its label is one sentence — name, state,
 /// status line — rather than three fragments read one by one.
 class PeopleListRow extends StatelessWidget {
-  const PeopleListRow({
+  const new({
     required this.item,
     required this.onTap,
     this.onLongPress,
@@ -167,7 +167,7 @@ class PeopleListRow extends StatelessWidget {
 /// the person page's pill use the same — and every other state is a quiet
 /// word in the line's medium ink.
 class _StateSegment extends StatelessWidget {
-  const _StateSegment({required this.label, required this.overdue});
+  const new({required this.label, required this.overdue});
 
   final String label;
   final bool overdue;

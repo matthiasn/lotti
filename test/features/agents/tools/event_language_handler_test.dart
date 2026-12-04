@@ -25,16 +25,15 @@ void main() {
 
   JournalEvent event({String? languageCode, ChangeSource? source}) =>
       JournalEntity.event(
-            meta: meta('event-1'),
-            data: EventData(
-              title: 'Ice garden picnic',
-              stars: 0,
-              status: EventStatus.completed,
-              languageCode: languageCode,
-              languageSource: source ?? ChangeSource.user,
-            ),
-          )
-          as JournalEvent;
+        meta: meta('event-1'),
+        data: EventData(
+          title: 'Ice garden picnic',
+          stars: 0,
+          status: EventStatus.completed,
+          languageCode: languageCode,
+          languageSource: source ?? ChangeSource.user,
+        ),
+      ) as JournalEvent;
 
   JournalEntity memo(String transcript, {DateTime? deletedAt}) =>
       JournalEntity.journalAudio(

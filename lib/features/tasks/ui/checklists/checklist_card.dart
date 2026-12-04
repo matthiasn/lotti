@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The parent is responsible for providing real callbacks that persist changes.
 class ChecklistCard extends ConsumerStatefulWidget {
-  const ChecklistCard({
+  const new({
     required this.id,
     required this.taskId,
     required this.title,

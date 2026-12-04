@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// callers keep their existing [Semantics] wrappers. It supplies the click
 /// cursor through [InkWell]'s built-in [MouseRegion].
 class DsQuietInk extends StatefulWidget {
-  const DsQuietInk({
+  const new({
     required this.builder,
     this.onTap,
     this.onLongPress,
@@ -50,7 +50,6 @@ class DsQuietInk extends StatefulWidget {
   ///
   /// Positional bool by design, matching the codebase's builder idiom
   /// (`StaleAsyncValue`): a builder signature reads best positionally.
-  // ignore: avoid_positional_boolean_parameters
   final Widget Function(BuildContext context, bool highlighted) builder;
 
   final VoidCallback? onTap;

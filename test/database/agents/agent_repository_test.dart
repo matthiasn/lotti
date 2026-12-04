@@ -194,37 +194,36 @@ void main() {
     DateTime? deletedAt,
   }) {
     return AgentDomainEntity.attentionRequest(
-          id: id,
-          agentId: agentId,
-          kind: AttentionRequestKind.task,
-          title: title,
-          categoryId: 'work',
-          requestedMinutes: 45,
-          impact: 4,
-          urgency: 3,
-          energyFit: AttentionEnergyFit.high,
-          evidenceRefs: const [
-            AttentionEvidenceRef(
-              kind: AttentionEvidenceKind.task,
-              id: 'task-1',
-              label: 'Task 1',
-            ),
-          ],
-          scopeKind: scopeKind,
-          status: status,
-          rangeStart: rangeStart,
-          rangeEnd: rangeEnd,
-          earliestStart: earliestStart,
-          latestEnd: latestEnd,
-          deadline: deadline,
-          nextReviewAt: nextReviewAt,
-          targetId: targetId,
-          targetKind: targetKind,
-          createdAt: createdAt ?? testDate,
-          vectorClock: const VectorClock({'node-1': 10}),
-          deletedAt: deletedAt,
-        )
-        as AttentionRequestEntity;
+      id: id,
+      agentId: agentId,
+      kind: AttentionRequestKind.task,
+      title: title,
+      categoryId: 'work',
+      requestedMinutes: 45,
+      impact: 4,
+      urgency: 3,
+      energyFit: AttentionEnergyFit.high,
+      evidenceRefs: const [
+        AttentionEvidenceRef(
+          kind: AttentionEvidenceKind.task,
+          id: 'task-1',
+          label: 'Task 1',
+        ),
+      ],
+      scopeKind: scopeKind,
+      status: status,
+      rangeStart: rangeStart,
+      rangeEnd: rangeEnd,
+      earliestStart: earliestStart,
+      latestEnd: latestEnd,
+      deadline: deadline,
+      nextReviewAt: nextReviewAt,
+      targetId: targetId,
+      targetKind: targetKind,
+      createdAt: createdAt ?? testDate,
+      vectorClock: const VectorClock({'node-1': 10}),
+      deletedAt: deletedAt,
+    ) as AttentionRequestEntity;
   }
 
   AttentionClaimDispositionEntity makeAttentionDisposition({
@@ -239,19 +238,18 @@ void main() {
     String? reason,
   }) {
     return AgentDomainEntity.attentionClaimDisposition(
-          id: id,
-          agentId: 'planner-agent-001',
-          requestId: requestId,
-          status: status,
-          awardId: awardId,
-          planId: planId,
-          changeSetId: changeSetId,
-          reason: reason,
-          nextReviewAt: nextReviewAt,
-          createdAt: createdAt ?? testDate,
-          vectorClock: const VectorClock({'node-1': 11}),
-        )
-        as AttentionClaimDispositionEntity;
+      id: id,
+      agentId: 'planner-agent-001',
+      requestId: requestId,
+      status: status,
+      awardId: awardId,
+      planId: planId,
+      changeSetId: changeSetId,
+      reason: reason,
+      nextReviewAt: nextReviewAt,
+      createdAt: createdAt ?? testDate,
+      vectorClock: const VectorClock({'node-1': 11}),
+    ) as AttentionClaimDispositionEntity;
   }
 
   StandingAgreementEntity makeStandingAgreement({
@@ -281,31 +279,30 @@ void main() {
     DateTime? deletedAt,
   }) {
     return AgentDomainEntity.standingAgreement(
-          id: id,
-          agentId: agentId,
-          title: title,
-          scope: scope,
-          cadence: cadence,
-          status: status,
-          enforcement: enforcement,
-          approvalMode: approvalMode,
-          categoryId: categoryId,
-          targetId: targetId,
-          targetKind: targetKind,
-          minCount: minCount,
-          minMinutes: minMinutes,
-          maxMinutes: maxMinutes,
-          preferredSessionMinutes: preferredSessionMinutes,
-          priority: priority,
-          canPreempt: canPreempt,
-          activeFrom: activeFrom,
-          activeUntil: activeUntil,
-          createdAt: createdAt ?? testDate,
-          updatedAt: updatedAt ?? testDate,
-          vectorClock: const VectorClock({'node-1': 12}),
-          deletedAt: deletedAt,
-        )
-        as StandingAgreementEntity;
+      id: id,
+      agentId: agentId,
+      title: title,
+      scope: scope,
+      cadence: cadence,
+      status: status,
+      enforcement: enforcement,
+      approvalMode: approvalMode,
+      categoryId: categoryId,
+      targetId: targetId,
+      targetKind: targetKind,
+      minCount: minCount,
+      minMinutes: minMinutes,
+      maxMinutes: maxMinutes,
+      preferredSessionMinutes: preferredSessionMinutes,
+      priority: priority,
+      canPreempt: canPreempt,
+      activeFrom: activeFrom,
+      activeUntil: activeUntil,
+      createdAt: createdAt ?? testDate,
+      updatedAt: updatedAt ?? testDate,
+      vectorClock: const VectorClock({'node-1': 12}),
+      deletedAt: deletedAt,
+    ) as StandingAgreementEntity;
   }
 
   setUp(() {
@@ -877,18 +874,16 @@ void main() {
         required DateTime capturedAt,
         String dayId = '',
         DateTime? deletedAt,
-      }) =>
-          AgentDomainEntity.capture(
-                id: id,
-                agentId: testAgentId,
-                transcript: 'a long transcript for $id',
-                capturedAt: capturedAt,
-                createdAt: createdAt,
-                vectorClock: null,
-                dayId: dayId,
-                deletedAt: deletedAt,
-              )
-              as CaptureEntity;
+      }) => AgentDomainEntity.capture(
+        id: id,
+        agentId: testAgentId,
+        transcript: 'a long transcript for $id',
+        capturedAt: capturedAt,
+        createdAt: createdAt,
+        vectorClock: null,
+        dayId: dayId,
+        deletedAt: deletedAt,
+      ) as CaptureEntity;
 
       test(
         'returns id + ordering timestamps for this agent, excluding deleted, '
@@ -931,14 +926,13 @@ void main() {
           // Another agent's capture — excluded.
           await repo.upsertEntity(
             AgentDomainEntity.capture(
-                  id: 'cap-other',
-                  agentId: otherAgentId,
-                  transcript: 'x',
-                  capturedAt: DateTime.utc(2026, 6, 4),
-                  createdAt: DateTime.utc(2026, 6, 4),
-                  vectorClock: null,
-                )
-                as CaptureEntity,
+              id: 'cap-other',
+              agentId: otherAgentId,
+              transcript: 'x',
+              capturedAt: DateTime.utc(2026, 6, 4),
+              createdAt: DateTime.utc(2026, 6, 4),
+              vectorClock: null,
+            ) as CaptureEntity,
           );
           // A non-capture entity for this agent — excluded.
           await repo.upsertEntity(makeAgentState());
@@ -1537,46 +1531,38 @@ void main() {
       });
 
       test('prefers the newest report head when duplicates exist', () async {
-        final olderReport =
-            AgentDomainEntity.agentReport(
-                  id: 'report-old',
-                  agentId: testAgentId,
-                  scope: 'daily',
-                  createdAt: testDate,
-                  vectorClock: null,
-                  content: 'Old report',
-                )
-                as AgentReportEntity;
-        final newerReport =
-            AgentDomainEntity.agentReport(
-                  id: 'report-new',
-                  agentId: testAgentId,
-                  scope: 'daily',
-                  createdAt: testDate.add(const Duration(minutes: 1)),
-                  vectorClock: null,
-                  content: 'New report',
-                )
-                as AgentReportEntity;
-        final olderHead =
-            AgentDomainEntity.agentReportHead(
-                  id: 'head-old',
-                  agentId: testAgentId,
-                  scope: 'daily',
-                  reportId: 'report-old',
-                  updatedAt: testDate,
-                  vectorClock: null,
-                )
-                as AgentReportHeadEntity;
-        final newerHead =
-            AgentDomainEntity.agentReportHead(
-                  id: 'head-new',
-                  agentId: testAgentId,
-                  scope: 'daily',
-                  reportId: 'report-new',
-                  updatedAt: testDate.add(const Duration(minutes: 1)),
-                  vectorClock: null,
-                )
-                as AgentReportHeadEntity;
+        final olderReport = AgentDomainEntity.agentReport(
+          id: 'report-old',
+          agentId: testAgentId,
+          scope: 'daily',
+          createdAt: testDate,
+          vectorClock: null,
+          content: 'Old report',
+        ) as AgentReportEntity;
+        final newerReport = AgentDomainEntity.agentReport(
+          id: 'report-new',
+          agentId: testAgentId,
+          scope: 'daily',
+          createdAt: testDate.add(const Duration(minutes: 1)),
+          vectorClock: null,
+          content: 'New report',
+        ) as AgentReportEntity;
+        final olderHead = AgentDomainEntity.agentReportHead(
+          id: 'head-old',
+          agentId: testAgentId,
+          scope: 'daily',
+          reportId: 'report-old',
+          updatedAt: testDate,
+          vectorClock: null,
+        ) as AgentReportHeadEntity;
+        final newerHead = AgentDomainEntity.agentReportHead(
+          id: 'head-new',
+          agentId: testAgentId,
+          scope: 'daily',
+          reportId: 'report-new',
+          updatedAt: testDate.add(const Duration(minutes: 1)),
+          vectorClock: null,
+        ) as AgentReportHeadEntity;
 
         await repo.upsertEntity(olderReport);
         await repo.upsertEntity(newerReport);
@@ -5955,18 +5941,17 @@ void main() {
       DateTime? deletedAt,
     }) {
       return AgentDomainEntity.scheduledWake(
-            id: id,
-            agentId: agentId,
-            scheduledAt: scheduledAt,
-            status: status,
-            reason: WakeReason.scheduled.name,
-            updatedAt: testDate,
-            vectorClock: const VectorClock({'node-1': 7}),
-            triggerTokens: triggerTokens,
-            workspaceKey: workspaceKey,
-            deletedAt: deletedAt,
-          )
-          as ScheduledWakeEntity;
+        id: id,
+        agentId: agentId,
+        scheduledAt: scheduledAt,
+        status: status,
+        reason: WakeReason.scheduled.name,
+        updatedAt: testDate,
+        vectorClock: const VectorClock({'node-1': 7}),
+        triggerTokens: triggerTokens,
+        workspaceKey: workspaceKey,
+        deletedAt: deletedAt,
+      ) as ScheduledWakeEntity;
     }
 
     test(
@@ -6101,17 +6086,16 @@ void main() {
       DateTime? deletedAt,
     }) {
       return AgentDomainEntity.scheduledWake(
-            id: id,
-            agentId: testAgentId,
-            scheduledAt: scheduledAt,
-            status: status,
-            reason: WakeReason.scheduled.name,
-            updatedAt: testDate,
-            vectorClock: const VectorClock({'node-1': 7}),
-            workspaceKey: workspaceKey,
-            deletedAt: deletedAt,
-          )
-          as ScheduledWakeEntity;
+        id: id,
+        agentId: testAgentId,
+        scheduledAt: scheduledAt,
+        status: status,
+        reason: WakeReason.scheduled.name,
+        updatedAt: testDate,
+        vectorClock: const VectorClock({'node-1': 7}),
+        workspaceKey: workspaceKey,
+        deletedAt: deletedAt,
+      ) as ScheduledWakeEntity;
     }
 
     test(

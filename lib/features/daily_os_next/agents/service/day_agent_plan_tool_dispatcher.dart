@@ -12,7 +12,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// [DayAgentPlanEditor] operations and wraps the result for the agent loop.
 class DayAgentPlanToolDispatcher {
   /// Creates the plan tool dispatcher collaborator.
-  DayAgentPlanToolDispatcher({
+  new({
     required this.writer,
     required this.editor,
     required this.domainLogger,

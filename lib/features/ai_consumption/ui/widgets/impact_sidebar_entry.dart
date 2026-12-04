@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// `DashboardsLocation`, so the URL stays the single source of truth) and opens
 /// the full-screen AI Impact dashboard at `/dashboards/impact`.
 class ImpactSidebarEntry extends ConsumerWidget {
-  const ImpactSidebarEntry({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

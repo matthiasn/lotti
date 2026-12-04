@@ -16,7 +16,7 @@ import 'package:quiver/collection.dart';
 /// design-system choice pills the tasks filter uses, each carrying the type's
 /// feed glyph so the filter and the list share one visual vocabulary.
 class EntryTypeFilter extends ConsumerWidget {
-  const EntryTypeFilter({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,7 +75,7 @@ class EntryTypeFilter extends ConsumerWidget {
 }
 
 class EntryTypeChip extends ConsumerWidget {
-  const EntryTypeChip(this.entryType, {super.key});
+  const new(this.entryType, {super.key});
 
   final String entryType;
 
@@ -117,7 +117,7 @@ class EntryTypeChip extends ConsumerWidget {
 }
 
 class EntryTypeAllChip extends ConsumerWidget {
-  const EntryTypeAllChip({
+  const new({
     required this.filteredEntryTypes,
     super.key,
   });

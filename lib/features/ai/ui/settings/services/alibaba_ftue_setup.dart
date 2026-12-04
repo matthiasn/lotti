@@ -6,7 +6,7 @@ part of 'provider_prompt_setup_service.dart';
 
 /// Result of the Alibaba FTUE setup process.
 class AlibabaFtueResult extends AiFtueResult {
-  const AlibabaFtueResult({
+  const new({
     required super.modelsCreated,
     required super.modelsVerified,
     required super.categoryCreated,

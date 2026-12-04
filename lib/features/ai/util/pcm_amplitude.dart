@@ -7,7 +7,7 @@ import 'dart:typed_data';
 /// the floor for silence). [peakSample] / [rmsSample] are in raw int16 units
 /// (0–32767). Used to drive the live mic visualizers and silence detection.
 class Pcm16AmplitudeStats {
-  const Pcm16AmplitudeStats({
+  const new({
     required this.dbfs,
     required this.nonZeroSampleCount,
     required this.peakSample,

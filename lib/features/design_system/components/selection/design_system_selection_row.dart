@@ -25,7 +25,7 @@ enum DesignSystemSelectionRowType {
 /// entity ("Open Garden"), not just the verb.
 @immutable
 class DesignSystemSelectionRowAction {
-  const DesignSystemSelectionRowAction({
+  const new({
     required this.label,
     required this.onPressed,
     this.key,
@@ -52,7 +52,7 @@ class DesignSystemSelectionRowAction {
 /// an active row is never bisected by a partial-width rule. Every row preserves
 /// the design system's minimum interactive height, including iconless actions.
 class DesignSystemSelectionRow extends StatelessWidget {
-  const DesignSystemSelectionRow({
+  const new({
     required this.title,
     required this.type,
     required this.onTap,
@@ -288,7 +288,7 @@ class DesignSystemSelectionRow extends StatelessWidget {
 /// item, whose own fill would stop where the button begins. The selected band
 /// wins over hover, as it does on an unsplit row.
 class _SplitRow extends StatefulWidget {
-  const _SplitRow({
+  const new({
     required this.banded,
     required this.hoverable,
     required this.content,
@@ -342,7 +342,7 @@ class _SplitRowState extends State<_SplitRow> {
 /// full-height target whose circular ink marks it as its own control inside
 /// the row's surface.
 class _SecondaryActionButton extends StatelessWidget {
-  const _SecondaryActionButton({
+  const new({
     required this.action,
     required this.enabled,
   });
@@ -392,7 +392,7 @@ class _SecondaryActionButton extends StatelessWidget {
 }
 
 class _SelectionMarker extends StatelessWidget {
-  const _SelectionMarker({this.label});
+  const new({this.label});
 
   final String? label;
 

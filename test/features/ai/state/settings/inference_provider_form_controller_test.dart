@@ -82,7 +82,7 @@ InferenceProviderType _generatedProviderType(
 }
 
 class _GeneratedProviderFormOperation {
-  const _GeneratedProviderFormOperation({
+  const new({
     required this.kind,
     required this.textSlot,
     required this.typeSlot,
@@ -104,7 +104,7 @@ class _GeneratedProviderFormOperation {
 }
 
 class _GeneratedProviderFormScenario {
-  const _GeneratedProviderFormScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedProviderFormOperation> operations;
 

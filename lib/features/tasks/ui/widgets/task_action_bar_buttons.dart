@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// row has width for it and falls back to the bare circle only below the
 /// narrow-width threshold.
 class AddMenuPill extends StatelessWidget {
-  const AddMenuPill({
+  const new({
     required this.label,
     required this.onPressed,
     this.icon = LottiIcons.add,

@@ -766,16 +766,15 @@ void main() {
 
         coordinator.onMessage(
           SyncMessage.agentWakeCoordination(
-                agentId: kTestAgentId,
-                kind: AgentWakeCoordinationKind.done,
-                watermark: const {'peer-device': 3},
-                readsPrivate: false,
-                definitionsDigest: 'sha256-v1:definitions',
-                runKey: 'peer-run',
-                hostId: 'peer-device',
-                sentAt: DateTime(2024, 3, 15),
-              )
-              as SyncAgentWakeCoordination,
+            agentId: kTestAgentId,
+            kind: AgentWakeCoordinationKind.done,
+            watermark: const {'peer-device': 3},
+            readsPrivate: false,
+            definitionsDigest: 'sha256-v1:definitions',
+            runKey: 'peer-run',
+            hostId: 'peer-device',
+            sentAt: DateTime(2024, 3, 15),
+          ) as SyncAgentWakeCoordination,
         );
 
         verify(
@@ -2798,7 +2797,7 @@ void main() {
         initialized = true;
       });
       if (getIt.isRegistered<VectorClockService>()) {
-        getIt.unregister<VectorClockService>();
+        await getIt.unregister<VectorClockService>();
       }
       getIt.registerSingleton<VectorClockService>(vectorClockService);
       addTearDown(() => getIt.unregister<VectorClockService>());
@@ -2818,16 +2817,15 @@ void main() {
 
       ScheduledWakeEntity recordOn(String? workspaceKey) =>
           AgentDomainEntity.scheduledWake(
-                id: 'wake-1',
-                agentId: 'agent-1',
-                scheduledAt: DateTime(2026, 5, 20, 6),
-                status: ScheduledWakeStatus.pending,
-                reason: 'digest',
-                updatedAt: DateTime(2026, 5, 20, 6),
-                vectorClock: null,
-                workspaceKey: workspaceKey,
-              )
-              as ScheduledWakeEntity;
+            id: 'wake-1',
+            agentId: 'agent-1',
+            scheduledAt: DateTime(2026, 5, 20, 6),
+            status: ScheduledWakeStatus.pending,
+            reason: 'digest',
+            updatedAt: DateTime(2026, 5, 20, 6),
+            vectorClock: null,
+            workspaceKey: workspaceKey,
+          ) as ScheduledWakeEntity;
 
       // Shared work: one inference billed per device for a single result.
       expect(
@@ -3469,17 +3467,15 @@ void main() {
       armProjectUpdate,
     );
 
-    final slot =
-        AgentDomainEntity.scheduledWake(
-              id: 'slot-1',
-              agentId: 'project-agent',
-              scheduledAt: DateTime.utc(2026, 10, 2, 11),
-              status: ScheduledWakeStatus.pending,
-              reason: WakeReason.scheduled.name,
-              updatedAt: DateTime(2026, 10, 2, 10),
-              vectorClock: null,
-            )
-            as ScheduledWakeEntity;
+    final slot = AgentDomainEntity.scheduledWake(
+      id: 'slot-1',
+      agentId: 'project-agent',
+      scheduledAt: DateTime.utc(2026, 10, 2, 11),
+      status: ScheduledWakeStatus.pending,
+      reason: WakeReason.scheduled.name,
+      updatedAt: DateTime(2026, 10, 2, 10),
+      vectorClock: null,
+    ) as ScheduledWakeEntity;
 
     setUp(() {
       cadence = MockProjectUpdateCadence();
@@ -3539,20 +3535,18 @@ void main() {
   group('projectUpdateCadenceProvider', () {
     test("reads the agent store's pending slots", () async {
       final repository = MockAgentRepository();
-      final slot =
-          AgentDomainEntity.scheduledWake(
-                id: 'slot-1',
-                agentId: 'project-agent',
-                scheduledAt: DateTime.utc(2026, 10, 2, 11),
-                status: ScheduledWakeStatus.pending,
-                reason: WakeReason.scheduled.name,
-                updatedAt: DateTime(2026, 10, 2, 10),
-                vectorClock: null,
-                workspaceKey: projectUpdateWorkspaceKey(
-                  DateTime.utc(2026, 10, 2, 11),
-                ),
-              )
-              as ScheduledWakeEntity;
+      final slot = AgentDomainEntity.scheduledWake(
+        id: 'slot-1',
+        agentId: 'project-agent',
+        scheduledAt: DateTime.utc(2026, 10, 2, 11),
+        status: ScheduledWakeStatus.pending,
+        reason: WakeReason.scheduled.name,
+        updatedAt: DateTime(2026, 10, 2, 10),
+        vectorClock: null,
+        workspaceKey: projectUpdateWorkspaceKey(
+          DateTime.utc(2026, 10, 2, 11),
+        ),
+      ) as ScheduledWakeEntity;
       when(
         repository.getPendingScheduledWakeRecords,
       ).thenAnswer((_) async => [slot]);

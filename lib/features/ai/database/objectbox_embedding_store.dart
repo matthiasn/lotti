@@ -20,7 +20,7 @@ class ObjectBoxEmbeddingStore implements EmbeddingStore {
   /// Creates an [ObjectBoxEmbeddingStore] backed by the given [ObjectBoxOps].
   ///
   /// The caller owns construction and lifecycle of the backing [ObjectBoxOps].
-  ObjectBoxEmbeddingStore(this._ops);
+  new(this._ops);
 
   final ObjectBoxOps _ops;
 

@@ -14,7 +14,7 @@ import 'package:lotti/classes/relationship_data.dart';
 /// the essentials the detail hero reuses.
 @immutable
 class EventCardData {
-  const EventCardData({
+  const new({
     required this.id,
     required this.title,
     required this.dateLabel,
@@ -72,7 +72,7 @@ class EventCardData {
 /// Upcoming), so a single item never strands empty grid columns on desktop.
 @immutable
 class EventSection {
-  const EventSection({
+  const new({
     required this.title,
     required this.events,
     this.featured = false,
@@ -87,7 +87,7 @@ class EventSection {
 /// header.
 @immutable
 class EventCategoryFilter {
-  const EventCategoryFilter({
+  const new({
     required this.id,
     required this.label,
     required this.color,
@@ -103,7 +103,7 @@ enum EventTimelineKind { photo, note, audio, timeRecording }
 
 @immutable
 class EventPhoto {
-  const EventPhoto(
+  const new(
     this.image, {
     this.id,
     this.isCover = false,
@@ -140,7 +140,7 @@ class EventPhoto {
 /// One item on an event's vertical timeline of linked entries.
 @immutable
 class EventTimelineEntry {
-  const EventTimelineEntry({
+  const new({
     required this.timeLabel,
     required this.kind,
     this.entryId,
@@ -179,7 +179,7 @@ class EventTimelineEntry {
 /// the page maps it from the relationship entry.
 @immutable
 class EventPerson {
-  const EventPerson({
+  const new({
     required this.id,
     required this.name,
     this.avatarImageId,
@@ -196,7 +196,7 @@ class EventPerson {
 /// A prep/follow-up task linked to the event.
 @immutable
 class EventTaskRef {
-  const EventTaskRef({
+  const new({
     required this.title,
     required this.done,
     this.id,
@@ -218,7 +218,7 @@ class EventTaskRef {
 /// Everything the detail view renders for one event.
 @immutable
 class EventDetailData {
-  const EventDetailData({
+  const new({
     required this.card,
     this.whenLabel,
     this.summary,

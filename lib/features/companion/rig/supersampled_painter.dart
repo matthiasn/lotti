@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 /// a GL driver with no multisampling, as in a Linux VM) otherwise shows her
 /// outline as stair steps that crawl as she moves.
 class SupersampledPainter extends CustomPainter {
-  SupersampledPainter({
+  new({
     required this.inner,
     required this.devicePixelRatio,
     this.factor = 4,

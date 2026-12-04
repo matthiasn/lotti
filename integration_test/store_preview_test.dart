@@ -95,7 +95,7 @@ Map<String, Duration> _parseBeatFloors(String define) {
 /// rate, so transitions and scrolls record smoothly. Keeps the timeline the
 /// host cuts and narrates by.
 class _Walk {
-  _Walk(this.tester, this.floors);
+  new(this.tester, this.floors);
 
   final WidgetTester tester;
 

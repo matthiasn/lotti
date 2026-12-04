@@ -50,7 +50,7 @@ enum OnboardingCompanionBeat {
   /// The first task landed: she celebrates.
   created(surface: _firstTask, cue: GestureName.celebrate);
 
-  const OnboardingCompanionBeat({
+  new({
     required this.surface,
     this.cue,
     this.holding,
@@ -112,7 +112,7 @@ enum OnboardingCompanionBeat {
 /// provider the user has just connected, for the fixed line of the areas
 /// step, so a new user hears her for the first time the moment the key works.
 class OnboardingCompanion extends ConsumerStatefulWidget {
-  const OnboardingCompanion({
+  const new({
     required this.beat,
     this.line,
     this.framing = CompanionFraming.full,

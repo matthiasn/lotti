@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// optional session summary, and a trailing progress indicator while the
 /// parent widget is busy.
 class TimeEntryTile extends StatelessWidget {
-  const TimeEntryTile({
+  const new({
     required this.args,
     required this.busy,
     super.key,
@@ -105,7 +105,7 @@ class TimeEntryTile extends StatelessWidget {
 }
 
 class _TimeField extends StatelessWidget {
-  const _TimeField({
+  const new({
     required this.label,
     required this.value,
     required this.dimStyle,

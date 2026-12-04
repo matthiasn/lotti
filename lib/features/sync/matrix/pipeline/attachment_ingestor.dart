@@ -28,11 +28,10 @@ part 'attachment_saver.dart';
 /// When [incomingVectorClock] is null, the event carries no VC and
 /// callers should return false — we have no way to prove the local
 /// copy is current.
-typedef LocalVectorClockDominanceCheck =
-    Future<bool> Function(
-      String relativePath,
-      VectorClock? incomingVectorClock,
-    );
+typedef LocalVectorClockDominanceCheck = Future<bool> Function(
+  String relativePath,
+  VectorClock? incomingVectorClock,
+);
 
 /// AttachmentIngestor
 ///
@@ -43,7 +42,7 @@ typedef LocalVectorClockDominanceCheck =
 ///
 /// This helper operates on provided arguments and the documents directory.
 class AttachmentIngestor {
-  AttachmentIngestor({
+  new({
     this.documentsDirectory,
     int maxConcurrentDownloads = _defaultMaxConcurrentDownloads,
     int? handledEventCapacity,
@@ -349,7 +348,7 @@ class AttachmentIngestor {
 }
 
 class _DownloadRequest {
-  const _DownloadRequest({
+  const new({
     required this.event,
     required this.relativePath,
     required this.logging,

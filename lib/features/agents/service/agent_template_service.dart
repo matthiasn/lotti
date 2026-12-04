@@ -15,7 +15,7 @@ export 'package:lotti/classes/agents/agent_template_ids.dart';
 
 /// Thrown when a template cannot be deleted because active agents reference it.
 class TemplateInUseException implements Exception {
-  const TemplateInUseException({
+  const new({
     required this.templateId,
     required this.activeCount,
   });
@@ -34,7 +34,7 @@ class TemplateInUseException implements Exception {
 /// Contains all data needed to build an evolution session context, fetched
 /// in parallel for efficiency.
 class EvolutionDataBundle {
-  const EvolutionDataBundle({
+  const new({
     required this.metrics,
     required this.recentVersions,
     required this.instanceReports,
@@ -76,7 +76,7 @@ const kDefaultAgentTemplateModelId = 'models/gemini-3-flash-preview';
 /// delegates every public method to the one that owns it. Metrics and seeding
 /// share the CRUD collaborator for template reads and version writes.
 class AgentTemplateService implements AgentTemplateVersionLookup {
-  AgentTemplateService({
+  new({
     required this.repository,
     required this.syncService,
     required this._domainLogger,

@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// the same `Label · N` grammar the page title and the list's band headings
 /// already use, so one count convention covers the feature.
 class PersonCardHeader extends StatelessWidget {
-  const PersonCardHeader({
+  const new({
     required this.title,
     this.count,
     this.countKey,

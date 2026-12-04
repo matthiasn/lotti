@@ -60,7 +60,7 @@ CompanionCue goalCompanionPose(
 /// ([goalReportSpeechSourceId]). Decorative — the status pill beside her
 /// carries the verdict in words.
 class GoalCompanionBust extends ConsumerWidget {
-  const GoalCompanionBust({
+  const new({
     required this.pose,
     required this.fill,
     required this.agentId,

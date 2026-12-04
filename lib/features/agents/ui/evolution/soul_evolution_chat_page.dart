@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// Provides a multi-turn conversation with the personality evolution agent,
 /// inline soul proposal review, and message input.
 class SoulEvolutionChatPage extends ConsumerStatefulWidget {
-  const SoulEvolutionChatPage({
+  const new({
     required this.soulId,
     super.key,
   });
@@ -97,7 +97,7 @@ class _SoulEvolutionChatPageState extends ConsumerState<SoulEvolutionChatPage> {
 }
 
 class _SoulChatError extends StatelessWidget {
-  const _SoulChatError();
+  const new();
 
   @override
   Widget build(BuildContext context) {

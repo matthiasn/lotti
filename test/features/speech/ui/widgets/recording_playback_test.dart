@@ -12,7 +12,7 @@ import '../../../../widget_test_utils.dart';
 
 /// Holds a fixed state and records what the widget asked it to play.
 class _FixedPlayer extends AudioPlayerController {
-  _FixedPlayer(this._fixed);
+  new(this._fixed);
 
   final AudioPlayerState _fixed;
   final played = <String>[];

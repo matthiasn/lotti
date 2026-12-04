@@ -12,7 +12,7 @@ enum GraphDensity { calm, balanced, explore }
 /// keeping them together prevents painter, layout, and overlays from drifting.
 @immutable
 class GraphVisualSpec {
-  const GraphVisualSpec({
+  const new({
     required this.style,
     this.calmNodeLimit = defaultCalmNodeLimit,
     this.balancedNodeLimit = defaultBalancedNodeLimit,
@@ -34,7 +34,7 @@ class GraphVisualSpec {
     this.mediaNodeScale = defaultMediaNodeScale,
   });
 
-  factory GraphVisualSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens, {
     Map<String, Color>? categoryColors,
     bool highContrast = false,

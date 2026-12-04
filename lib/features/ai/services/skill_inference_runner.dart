@@ -145,7 +145,7 @@ final imageAnalysisRunsProvider = Provider<EntryRuns>(
 /// on. The public `run*` methods are real, mockable class members so
 /// `MockSkillInferenceRunner` intercepts the public API.
 class SkillInferenceRunner {
-  const SkillInferenceRunner({
+  const new({
     required this._ref,
     required this._cloudRepository,
     required this._aiInputRepository,
@@ -774,7 +774,7 @@ enum _OverrideSlotKind {
   imageGeneration('image generation'),
   audioSummary('audio summary');
 
-  const _OverrideSlotKind(this.label);
+  new(this.label);
 
   /// Human-readable form used in log messages.
   final String label;

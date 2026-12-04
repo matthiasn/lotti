@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// constructors. Colors are generated opaque (alpha 255) since these styles
 /// pass the color straight through and never touch the alpha channel.
 class _GeneratedTabularInput {
-  const _GeneratedTabularInput({
+  const new({
     required this.fontSize,
     required this.red,
     required this.green,

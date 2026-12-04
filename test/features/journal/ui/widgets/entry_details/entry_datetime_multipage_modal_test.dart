@@ -73,7 +73,7 @@ final JournalEntry _utcMultiDay = _entry(
 );
 
 class _Launcher extends StatelessWidget {
-  const _Launcher({required this.entry});
+  const new({required this.entry});
   final JournalEntity entry;
 
   @override
@@ -89,7 +89,7 @@ class _Launcher extends StatelessWidget {
 // A controller whose updateFromTo always throws, to exercise the Save handler's
 // catch block (logs and keeps the modal open).
 class _ThrowingEntryController extends EntryController {
-  _ThrowingEntryController(this._entity);
+  new(this._entity);
 
   final JournalEntity _entity;
 

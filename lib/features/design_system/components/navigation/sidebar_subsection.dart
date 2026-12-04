@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Used by destinations whose active row expands into secondary controls, such
 /// as Daily OS' calendar/time-analysis section and Insights' AI impact link.
 class SidebarSubsectionSurface extends StatelessWidget {
-  const SidebarSubsectionSurface({
+  const new({
     required this.children,
     this.padding,
     super.key,
@@ -38,7 +38,7 @@ class SidebarSubsectionSurface extends StatelessWidget {
 
 /// A token-backed action row for [SidebarSubsectionSurface].
 class SidebarSubsectionAction extends StatelessWidget {
-  const SidebarSubsectionAction({
+  const new({
     required this.label,
     required this.icon,
     required this.active,

@@ -29,7 +29,7 @@ String formatProjectNextStepsAge(AppLocalizations messages, Duration elapsed) {
 /// run was already decided when the page opened, or because the user has just
 /// dismissed or added the last of them.
 class ProjectNextStepsSummary extends StatelessWidget {
-  const ProjectNextStepsSummary({
+  const new({
     required this.steps,
     required this.runCreatedAt,
     required this.now,
@@ -142,7 +142,7 @@ class ProjectNextStepsSummary extends StatelessWidget {
 /// one-line summary of a finished run and, while open steps remain, behind
 /// the band's own history disclosure.
 class ProjectNextStepsHistory extends StatelessWidget {
-  const ProjectNextStepsHistory({
+  const new({
     required this.steps,
     this.onUndo,
     this.busyStepIds = const <String>{},
@@ -177,7 +177,7 @@ class ProjectNextStepsHistory extends StatelessWidget {
 }
 
 class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({
+  const new({
     required this.step,
     required this.outcome,
     this.onUndo,
@@ -271,7 +271,7 @@ class _HistoryRow extends StatelessWidget {
 /// The band when the newest run has nothing open: says so, and when the agent
 /// last looked, instead of leaving an unexplained gap under the report.
 class ProjectNextStepsEmpty extends StatelessWidget {
-  const ProjectNextStepsEmpty({
+  const new({
     required this.runCreatedAt,
     required this.now,
     super.key,

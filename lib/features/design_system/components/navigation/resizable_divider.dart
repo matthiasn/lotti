@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// real height, so all of it can be grabbed, and shows a grip at its centre
 /// where a column divider shows its line; ↑/↓ from the keyboard.
 class ResizableDivider extends StatefulWidget {
-  const ResizableDivider({
+  const new({
     required this.onDrag,
     this.axis = Axis.horizontal,
     this.hitTargetWidth = 8,

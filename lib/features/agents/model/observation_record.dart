@@ -9,7 +9,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 ///
 /// Shared across agent types (task agent, project agent, etc.).
 class ObservationRecord {
-  const ObservationRecord({
+  const new({
     required this.text,
     this.priority = ObservationPriority.routine,
     this.category = ObservationCategory.operational,

@@ -6,20 +6,19 @@ import 'package:lotti/features/ai/database/embedding_register.dart';
 
 /// A received version waiting for the text it was made from.
 class HeldEmbeddingVersion {
-  const HeldEmbeddingVersion({
+  const new({
     required this.register,
     required this.payload,
     this.labelIds = const [],
   });
 
-  factory HeldEmbeddingVersion.fromJson(Map<String, dynamic> json) =>
-      HeldEmbeddingVersion(
-        register: EmbeddingRegister.fromJson(
-          json['register'] as Map<String, dynamic>,
-        ),
-        payload: json['payload'] as String,
-        labelIds: [...?(json['labelIds'] as List<dynamic>?)?.cast<String>()],
-      );
+  factory fromJson(Map<String, dynamic> json) => HeldEmbeddingVersion(
+    register: EmbeddingRegister.fromJson(
+      json['register'] as Map<String, dynamic>,
+    ),
+    payload: json['payload'] as String,
+    labelIds: [...?(json['labelIds'] as List<dynamic>?)?.cast<String>()],
+  );
 
   final EmbeddingRegister register;
 
@@ -45,7 +44,7 @@ class HeldEmbeddingVersion {
 /// caught up — so every change rewrites the whole file, through a temporary
 /// file and a rename.
 class HeldEmbeddingVersions {
-  HeldEmbeddingVersions._(this._file, this._held);
+  new _(this._file, this._held);
 
   /// Opens the table at [path]. A missing or unreadable file is an empty
   /// table: what it held is versions a later backfill can deliver again.

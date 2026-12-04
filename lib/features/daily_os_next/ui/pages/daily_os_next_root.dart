@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// ([showDayPlanningModal]) for the Capture → Reconcile → Drafting ritual.
 /// The page's masthead and week strip pick the day ([DayNavigation]).
 class DailyOsNextRoot extends ConsumerStatefulWidget {
-  const DailyOsNextRoot({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<DailyOsNextRoot> createState() => _DailyOsNextRootState();
@@ -178,7 +178,7 @@ class _DailyOsNextRootState extends ConsumerState<DailyOsNextRoot> {
 }
 
 class _LoadingShell extends StatelessWidget {
-  const _LoadingShell();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +191,7 @@ class _LoadingShell extends StatelessWidget {
 }
 
 class _ErrorShell extends StatelessWidget {
-  const _ErrorShell({required this.error});
+  const new({required this.error});
 
   final String error;
 

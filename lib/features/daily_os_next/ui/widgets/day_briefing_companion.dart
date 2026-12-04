@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// does — and when she is shown at all — is [DayBriefingVoice]; while she
 /// cannot speak this takes no room.
 class DayBriefingCompanion extends ConsumerWidget {
-  const DayBriefingCompanion({
+  const new({
     required this.draft,
     required this.hasPlan,
     super.key,
@@ -98,7 +98,7 @@ class DayBriefingCompanion extends ConsumerWidget {
 /// The words go to that cloud voice only on a tap.
 @immutable
 class DayBriefingVoice {
-  const DayBriefingVoice._({required this.active, required this.toggle});
+  const new _({required this.active, required this.toggle});
 
   /// Whether she is preparing or speaking this day's briefing.
   final bool active;

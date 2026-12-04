@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'rating_question.dart';
@@ -9,6 +9,7 @@ part of 'rating_question.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -36,16 +37,21 @@ $RatingQuestionCopyWith<RatingQuestion> get copyWith => _$RatingQuestionCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingQuestion&&(identical(other.key, key) || other.key == key)&&(identical(other.question, question) || other.question == question)&&(identical(other.description, description) || other.description == description)&&(identical(other.inputType, inputType) || other.inputType == inputType)&&const DeepCollectionEquality().equals(other.options, options));
+  final _this = this as RatingQuestion;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingQuestion&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.question, _this.question) || other.question == _this.question)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.inputType, _this.inputType) || other.inputType == _this.inputType)&&const DeepCollectionEquality().equals(other.options, _this.options));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,key,question,description,inputType,const DeepCollectionEquality().hash(options));
+int get hashCode {
+  final _this = this as RatingQuestion;
+  return Object.hash(runtimeType,_this.key,_this.question,_this.description,_this.inputType,const DeepCollectionEquality().hash(_this.options));
+}
 
 @override
 String toString() {
-  return 'RatingQuestion(key: $key, question: $question, description: $description, inputType: $inputType, options: $options)';
+  final _this = this as RatingQuestion;
+  return 'RatingQuestion(key: ${_this.key}, question: ${_this.question}, description: ${_this.description}, inputType: ${_this.inputType}, options: ${_this.options})';
 }
 
 
@@ -74,7 +80,7 @@ class _$RatingQuestionCopyWithImpl<$Res>
 /// Create a copy of RatingQuestion
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? question = null,Object? description = null,Object? inputType = null,Object? options = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RatingQuestion(
 key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
 as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
@@ -221,7 +227,7 @@ return $default(_that.key,_that.question,_that.description,_that.inputType,_that
 
 
 class _RatingQuestion implements RatingQuestion {
-  const _RatingQuestion({required this.key, required this.question, required this.description, this.inputType = 'tapBar', final  List<RatingQuestionOption>? options}): _options = options;
+  const _RatingQuestion({required this.key, required this.question, required this.description, this.inputType = 'tapBar',  List<RatingQuestionOption>? options}): _options = options;
   
 
 /// Stable identifier for this question (e.g., "productivity").
@@ -261,16 +267,18 @@ _$RatingQuestionCopyWith<_RatingQuestion> get copyWith => __$RatingQuestionCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RatingQuestion&&(identical(other.key, key) || other.key == key)&&(identical(other.question, question) || other.question == question)&&(identical(other.description, description) || other.description == description)&&(identical(other.inputType, inputType) || other.inputType == inputType)&&const DeepCollectionEquality().equals(other._options, _options));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RatingQuestion&&(identical(other.key, key) || other.key == key)&&(identical(other.question, question) || other.question == question)&&(identical(other.description, description) || other.description == description)&&(identical(other.inputType, inputType) || other.inputType == inputType)&&const DeepCollectionEquality().equals(other.options, _options));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,key,question,description,inputType,const DeepCollectionEquality().hash(_options));
+int get hashCode {
+    return Object.hash(runtimeType,key,question,description,inputType,const DeepCollectionEquality().hash(_options));
+}
 
 @override
 String toString() {
-  return 'RatingQuestion(key: $key, question: $question, description: $description, inputType: $inputType, options: $options)';
+    return 'RatingQuestion(key: $key, question: $question, description: $description, inputType: $inputType, options: $options)';
 }
 
 
@@ -328,16 +336,21 @@ $RatingQuestionOptionCopyWith<RatingQuestionOption> get copyWith => _$RatingQues
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingQuestionOption&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value));
+  final _this = this as RatingQuestionOption;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RatingQuestionOption&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.value, _this.value) || other.value == _this.value));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,label,value);
+int get hashCode {
+  final _this = this as RatingQuestionOption;
+  return Object.hash(runtimeType,_this.label,_this.value);
+}
 
 @override
 String toString() {
-  return 'RatingQuestionOption(label: $label, value: $value)';
+  final _this = this as RatingQuestionOption;
+  return 'RatingQuestionOption(label: ${_this.label}, value: ${_this.value})';
 }
 
 
@@ -366,7 +379,7 @@ class _$RatingQuestionOptionCopyWithImpl<$Res>
 /// Create a copy of RatingQuestionOption
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? label = null,Object? value = null,}) {
-  return _then(_self.copyWith(
+  return _then(RatingQuestionOption(
 label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as double,
@@ -528,16 +541,18 @@ _$RatingQuestionOptionCopyWith<_RatingQuestionOption> get copyWith => __$RatingQ
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RatingQuestionOption&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RatingQuestionOption&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,label,value);
+int get hashCode {
+    return Object.hash(runtimeType,label,value);
+}
 
 @override
 String toString() {
-  return 'RatingQuestionOption(label: $label, value: $value)';
+    return 'RatingQuestionOption(label: $label, value: $value)';
 }
 
 

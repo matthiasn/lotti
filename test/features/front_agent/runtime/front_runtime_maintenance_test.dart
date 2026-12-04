@@ -10,7 +10,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../agents/test_data/entity_factories.dart';
 
-class _MockFrontChatService extends Mock implements FrontChatService {}
+class _MockFrontChatService extends Mock implements FrontChatService;
 
 void main() {
   setUpAll(registerAllFallbackValues);

@@ -47,7 +47,7 @@ Future<void> showTaskPreviewModal({
 /// report exists — the task's own notes, so a task never previews as blank
 /// when it has something to say.
 class TaskPreviewContent extends ConsumerWidget {
-  const TaskPreviewContent({
+  const new({
     required this.taskId,
     required this.onOpenTask,
     super.key,
@@ -77,7 +77,7 @@ class TaskPreviewContent extends ConsumerWidget {
 }
 
 class _PreviewBody extends StatelessWidget {
-  const _PreviewBody({required this.preview, required this.onOpenTask});
+  const new({required this.preview, required this.onOpenTask});
 
   final TaskPreview preview;
   final VoidCallback onOpenTask;
@@ -126,7 +126,7 @@ class _PreviewBody extends StatelessWidget {
 }
 
 class _OpenTaskButton extends StatelessWidget {
-  const _OpenTaskButton({required this.onPressed});
+  const new({required this.onPressed});
 
   final VoidCallback onPressed;
 

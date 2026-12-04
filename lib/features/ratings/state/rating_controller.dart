@@ -34,7 +34,7 @@ ratingControllerProvider({
 }
 
 class RatingController extends AsyncNotifier<JournalEntity?> {
-  RatingController([
+  new([
     this._providerArgs = (targetId: '', catalogId: 'session'),
   ]);
 

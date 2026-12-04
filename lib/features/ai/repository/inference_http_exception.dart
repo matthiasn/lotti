@@ -7,7 +7,7 @@
 /// HTTP status when there was a response, and [originalError] the cause when
 /// the request never got one (a transport failure, an unreadable body).
 class InferenceHttpException implements Exception {
-  const InferenceHttpException(
+  const new(
     this.message, {
     required this.provider,
     this.statusCode,

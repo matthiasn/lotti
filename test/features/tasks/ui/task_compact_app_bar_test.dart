@@ -32,7 +32,7 @@ import '../../../widget_test_utils.dart';
 /// Test-only TaskAppBarController that emits a pinned scroll offset so the
 /// persistent-title threshold check can be exercised deterministically.
 class _FixedOffsetController extends TaskAppBarController {
-  _FixedOffsetController(this._offset);
+  new(this._offset);
 
   final double _offset;
 

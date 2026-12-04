@@ -67,7 +67,7 @@ typedef FrontDueQuery = ({
 /// the local day the question was asked on, each row a destination the turn
 /// may now route to and link.
 class FrontDueTasks {
-  const FrontDueTasks({
+  const new({
     required this.window,
     required this.today,
     required this.through,
@@ -148,7 +148,7 @@ enum FrontTimePeriod {
   thisMonth('this_month'),
   lastMonth('last_month');
 
-  const FrontTimePeriod(this.wireName);
+  new(this.wireName);
 
   /// The name the tool contract uses.
   final String wireName;
@@ -221,7 +221,7 @@ typedef FrontLoggedTask = ({
 /// through [through], per category, project and day, and the tasks that
 /// time went to.
 class FrontLoggedTime {
-  const FrontLoggedTime({
+  const new({
     required this.from,
     required this.through,
     required this.byCategory,
@@ -402,7 +402,7 @@ class FrontLoggedTime {
 /// What one `list_closed_tasks` found: every task completed or rejected in
 /// its window, each at the moment it was, oldest first.
 class FrontClosedTasks {
-  const FrontClosedTasks({
+  const new({
     required this.period,
     required this.from,
     required this.through,
@@ -493,7 +493,7 @@ class FrontClosedTasks {
 /// One category she may see, as the routing index names it: [chosen] when
 /// the conversation's chips narrow the turn to it.
 class FrontCategory {
-  const FrontCategory({
+  const new({
     required this.id,
     required this.name,
     this.chosen = false,
@@ -507,7 +507,7 @@ class FrontCategory {
 /// One destination the front agent may route to: enough to recognise it by
 /// name and by what it is about right now, never its raw content.
 class FrontIndexRow {
-  const FrontIndexRow({
+  const new({
     required this.kind,
     required this.id,
     required this.title,
@@ -542,7 +542,7 @@ class FrontIndexRow {
 /// are rendered on purpose: they are the sentence that says what a task is
 /// about right now, the routing signal; TL;DRs stay behind `read_tldr`.
 class FrontRoutingIndex {
-  FrontRoutingIndex({
+  new({
     List<FrontIndexRow> tasks = const [],
     List<FrontIndexRow> projects = const [],
     List<FrontIndexRow> goals = const [],

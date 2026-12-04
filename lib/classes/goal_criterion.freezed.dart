@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'goal_criterion.dart';
@@ -9,6 +9,7 @@ part of 'goal_criterion.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $GoalDailyTimeRangeCopyWith<GoalDailyTimeRange> get copyWith => _$GoalDailyTimeR
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalDailyTimeRange&&(identical(other.startMinute, startMinute) || other.startMinute == startMinute)&&(identical(other.endMinute, endMinute) || other.endMinute == endMinute));
+  final _this = this as GoalDailyTimeRange;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalDailyTimeRange&&(identical(other.startMinute, _this.startMinute) || other.startMinute == _this.startMinute)&&(identical(other.endMinute, _this.endMinute) || other.endMinute == _this.endMinute));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,startMinute,endMinute);
+int get hashCode {
+  final _this = this as GoalDailyTimeRange;
+  return Object.hash(runtimeType,_this.startMinute,_this.endMinute);
+}
 
 @override
 String toString() {
-  return 'GoalDailyTimeRange(startMinute: $startMinute, endMinute: $endMinute)';
+  final _this = this as GoalDailyTimeRange;
+  return 'GoalDailyTimeRange(startMinute: ${_this.startMinute}, endMinute: ${_this.endMinute})';
 }
 
 
@@ -66,7 +72,7 @@ class _$GoalDailyTimeRangeCopyWithImpl<$Res>
 /// Create a copy of GoalDailyTimeRange
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? startMinute = null,Object? endMinute = null,}) {
-  return _then(_self.copyWith(
+  return _then(GoalDailyTimeRange(
 startMinute: null == startMinute ? _self.startMinute : startMinute // ignore: cast_nullable_to_non_nullable
 as int,endMinute: null == endMinute ? _self.endMinute : endMinute // ignore: cast_nullable_to_non_nullable
 as int,
@@ -229,16 +235,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GoalDailyTimeRange&&(identical(other.startMinute, startMinute) || other.startMinute == startMinute)&&(identical(other.endMinute, endMinute) || other.endMinute == endMinute));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GoalDailyTimeRange&&(identical(other.startMinute, startMinute) || other.startMinute == startMinute)&&(identical(other.endMinute, endMinute) || other.endMinute == endMinute));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,startMinute,endMinute);
+int get hashCode {
+    return Object.hash(runtimeType,startMinute,endMinute);
+}
 
 @override
 String toString() {
-  return 'GoalDailyTimeRange(startMinute: $startMinute, endMinute: $endMinute)';
+    return 'GoalDailyTimeRange(startMinute: $startMinute, endMinute: $endMinute)';
 }
 
 
@@ -342,16 +350,21 @@ $GoalCriterionCopyWith<GoalCriterion> get copyWith => _$GoalCriterionCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterion&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.title, title) || other.title == title));
+  final _this = this as GoalCriterion;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterion&&(identical(other.criterionId, _this.criterionId) || other.criterionId == _this.criterionId)&&(identical(other.title, _this.title) || other.title == _this.title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,title);
+int get hashCode {
+  final _this = this as GoalCriterion;
+  return Object.hash(runtimeType,_this.criterionId,_this.title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion(criterionId: $criterionId, title: $title)';
+  final _this = this as GoalCriterion;
+  return 'GoalCriterion(criterionId: ${_this.criterionId}, title: ${_this.title})';
 }
 
 
@@ -572,7 +585,7 @@ return unsupported(_that.criterionId,_that.title,_that.source);case _:
 @JsonSerializable()
 
 class GoalCriterionMetric extends GoalCriterion {
-  const GoalCriterionMetric({required this.criterionId, required this.dataType, required this.window, required this.aggregation, required this.target, this.direction = GoalDirection.atLeast, this.title, final  String? $type}): $type = $type ?? 'metric',super._();
+  const GoalCriterionMetric({required this.criterionId, required this.dataType, required this.window, required this.aggregation, required this.target, this.direction = GoalDirection.atLeast, this.title,  String? $type}): $type = $type ?? 'metric',super._();
   factory GoalCriterionMetric.fromJson(Map<String, dynamic> json) => _$GoalCriterionMetricFromJson(json);
 
 @override final  String criterionId;
@@ -600,16 +613,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionMetric&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.target, target) || other.target == target)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionMetric&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.target, target) || other.target == target)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,dataType,window,aggregation,target,direction,title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,dataType,window,aggregation,target,direction,title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.metric(criterionId: $criterionId, dataType: $dataType, window: $window, aggregation: $aggregation, target: $target, direction: $direction, title: $title)';
+    return 'GoalCriterion.metric(criterionId: $criterionId, dataType: $dataType, window: $window, aggregation: $aggregation, target: $target, direction: $direction, title: $title)';
 }
 
 
@@ -666,7 +681,7 @@ $GoalWindowCopyWith<$Res> get window {
 @JsonSerializable()
 
 class GoalCriterionHabit extends GoalCriterion {
-  const GoalCriterionHabit({required this.criterionId, required this.habitId, required this.window, required this.targetCount, this.title, final  String? $type}): $type = $type ?? 'habit',super._();
+  const GoalCriterionHabit({required this.criterionId, required this.habitId, required this.window, required this.targetCount, this.title,  String? $type}): $type = $type ?? 'habit',super._();
   factory GoalCriterionHabit.fromJson(Map<String, dynamic> json) => _$GoalCriterionHabitFromJson(json);
 
 @override final  String criterionId;
@@ -692,16 +707,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionHabit&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.window, window) || other.window == window)&&(identical(other.targetCount, targetCount) || other.targetCount == targetCount)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionHabit&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.window, window) || other.window == window)&&(identical(other.targetCount, targetCount) || other.targetCount == targetCount)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,habitId,window,targetCount,title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,habitId,window,targetCount,title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.habit(criterionId: $criterionId, habitId: $habitId, window: $window, targetCount: $targetCount, title: $title)';
+    return 'GoalCriterion.habit(criterionId: $criterionId, habitId: $habitId, window: $window, targetCount: $targetCount, title: $title)';
 }
 
 
@@ -756,7 +773,7 @@ $GoalWindowCopyWith<$Res> get window {
 @JsonSerializable()
 
 class GoalCriterionMeasurable extends GoalCriterion {
-  const GoalCriterionMeasurable({required this.criterionId, required this.dataTypeId, required this.window, required this.aggregation, required this.target, this.direction = GoalDirection.atLeast, this.title, final  String? $type}): $type = $type ?? 'measurable',super._();
+  const GoalCriterionMeasurable({required this.criterionId, required this.dataTypeId, required this.window, required this.aggregation, required this.target, this.direction = GoalDirection.atLeast, this.title,  String? $type}): $type = $type ?? 'measurable',super._();
   factory GoalCriterionMeasurable.fromJson(Map<String, dynamic> json) => _$GoalCriterionMeasurableFromJson(json);
 
 @override final  String criterionId;
@@ -784,16 +801,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionMeasurable&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.dataTypeId, dataTypeId) || other.dataTypeId == dataTypeId)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.target, target) || other.target == target)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionMeasurable&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.dataTypeId, dataTypeId) || other.dataTypeId == dataTypeId)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.target, target) || other.target == target)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,dataTypeId,window,aggregation,target,direction,title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,dataTypeId,window,aggregation,target,direction,title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.measurable(criterionId: $criterionId, dataTypeId: $dataTypeId, window: $window, aggregation: $aggregation, target: $target, direction: $direction, title: $title)';
+    return 'GoalCriterion.measurable(criterionId: $criterionId, dataTypeId: $dataTypeId, window: $window, aggregation: $aggregation, target: $target, direction: $direction, title: $title)';
 }
 
 
@@ -850,7 +869,7 @@ $GoalWindowCopyWith<$Res> get window {
 @JsonSerializable()
 
 class GoalCriterionCategoryTime extends GoalCriterion {
-  const GoalCriterionCategoryTime({required this.criterionId, required this.categoryId, required this.window, required this.aggregation, required this.targetHours, this.direction = GoalDirection.atMost, this.dailyTimeRange, this.title, final  String? $type}): $type = $type ?? 'categoryTime',super._();
+  const GoalCriterionCategoryTime({required this.criterionId, required this.categoryId, required this.window, required this.aggregation, required this.targetHours, this.direction = GoalDirection.atMost, this.dailyTimeRange, this.title,  String? $type}): $type = $type ?? 'categoryTime',super._();
   factory GoalCriterionCategoryTime.fromJson(Map<String, dynamic> json) => _$GoalCriterionCategoryTimeFromJson(json);
 
 @override final  String criterionId;
@@ -879,16 +898,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionCategoryTime&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.targetHours, targetHours) || other.targetHours == targetHours)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.dailyTimeRange, dailyTimeRange) || other.dailyTimeRange == dailyTimeRange)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionCategoryTime&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.targetHours, targetHours) || other.targetHours == targetHours)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.dailyTimeRange, dailyTimeRange) || other.dailyTimeRange == dailyTimeRange)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,categoryId,window,aggregation,targetHours,direction,dailyTimeRange,title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,categoryId,window,aggregation,targetHours,direction,dailyTimeRange,title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.categoryTime(criterionId: $criterionId, categoryId: $categoryId, window: $window, aggregation: $aggregation, targetHours: $targetHours, direction: $direction, dailyTimeRange: $dailyTimeRange, title: $title)';
+    return 'GoalCriterion.categoryTime(criterionId: $criterionId, categoryId: $categoryId, window: $window, aggregation: $aggregation, targetHours: $targetHours, direction: $direction, dailyTimeRange: $dailyTimeRange, title: $title)';
 }
 
 
@@ -958,7 +979,7 @@ $GoalDailyTimeRangeCopyWith<$Res>? get dailyTimeRange {
 @JsonSerializable()
 
 class GoalCriterionLabelTime extends GoalCriterion {
-  const GoalCriterionLabelTime({required this.criterionId, required this.labelId, required this.window, required this.aggregation, required this.targetHours, this.direction = GoalDirection.atLeast, this.categoryId, this.dailyTimeRange, this.title, final  String? $type}): $type = $type ?? 'labelTime',super._();
+  const GoalCriterionLabelTime({required this.criterionId, required this.labelId, required this.window, required this.aggregation, required this.targetHours, this.direction = GoalDirection.atLeast, this.categoryId, this.dailyTimeRange, this.title,  String? $type}): $type = $type ?? 'labelTime',super._();
   factory GoalCriterionLabelTime.fromJson(Map<String, dynamic> json) => _$GoalCriterionLabelTimeFromJson(json);
 
 @override final  String criterionId;
@@ -988,16 +1009,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionLabelTime&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.labelId, labelId) || other.labelId == labelId)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.targetHours, targetHours) || other.targetHours == targetHours)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.dailyTimeRange, dailyTimeRange) || other.dailyTimeRange == dailyTimeRange)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionLabelTime&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.labelId, labelId) || other.labelId == labelId)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.targetHours, targetHours) || other.targetHours == targetHours)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.dailyTimeRange, dailyTimeRange) || other.dailyTimeRange == dailyTimeRange)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,labelId,window,aggregation,targetHours,direction,categoryId,dailyTimeRange,title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,labelId,window,aggregation,targetHours,direction,categoryId,dailyTimeRange,title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.labelTime(criterionId: $criterionId, labelId: $labelId, window: $window, aggregation: $aggregation, targetHours: $targetHours, direction: $direction, categoryId: $categoryId, dailyTimeRange: $dailyTimeRange, title: $title)';
+    return 'GoalCriterion.labelTime(criterionId: $criterionId, labelId: $labelId, window: $window, aggregation: $aggregation, targetHours: $targetHours, direction: $direction, categoryId: $categoryId, dailyTimeRange: $dailyTimeRange, title: $title)';
 }
 
 
@@ -1068,7 +1091,7 @@ $GoalDailyTimeRangeCopyWith<$Res>? get dailyTimeRange {
 @JsonSerializable()
 
 class GoalCriterionCheckInTime extends GoalCriterion {
-  const GoalCriterionCheckInTime({required this.criterionId, required this.window, required this.aggregation, required this.targetMinutes, this.direction = GoalDirection.atLeast, this.title, final  String? $type}): $type = $type ?? 'checkInTime',super._();
+  const GoalCriterionCheckInTime({required this.criterionId, required this.window, required this.aggregation, required this.targetMinutes, this.direction = GoalDirection.atLeast, this.title,  String? $type}): $type = $type ?? 'checkInTime',super._();
   factory GoalCriterionCheckInTime.fromJson(Map<String, dynamic> json) => _$GoalCriterionCheckInTimeFromJson(json);
 
 @override final  String criterionId;
@@ -1095,16 +1118,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionCheckInTime&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.targetMinutes, targetMinutes) || other.targetMinutes == targetMinutes)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionCheckInTime&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.window, window) || other.window == window)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.targetMinutes, targetMinutes) || other.targetMinutes == targetMinutes)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,window,aggregation,targetMinutes,direction,title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,window,aggregation,targetMinutes,direction,title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.checkInTime(criterionId: $criterionId, window: $window, aggregation: $aggregation, targetMinutes: $targetMinutes, direction: $direction, title: $title)';
+    return 'GoalCriterion.checkInTime(criterionId: $criterionId, window: $window, aggregation: $aggregation, targetMinutes: $targetMinutes, direction: $direction, title: $title)';
 }
 
 
@@ -1160,7 +1185,7 @@ $GoalWindowCopyWith<$Res> get window {
 @JsonSerializable()
 
 class GoalCriterionAllOf extends GoalCriterion {
-  const GoalCriterionAllOf({required this.criterionId, required final  List<GoalCriterion> criteria, this.title, final  String? $type}): _criteria = criteria,$type = $type ?? 'allOf',super._();
+  const GoalCriterionAllOf({required this.criterionId, required  List<GoalCriterion> criteria, this.title,  String? $type}): _criteria = criteria,$type = $type ?? 'allOf',super._();
   factory GoalCriterionAllOf.fromJson(Map<String, dynamic> json) => _$GoalCriterionAllOfFromJson(json);
 
 @override final  String criterionId;
@@ -1190,16 +1215,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionAllOf&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&const DeepCollectionEquality().equals(other._criteria, _criteria)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionAllOf&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&const DeepCollectionEquality().equals(other.criteria, _criteria)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,const DeepCollectionEquality().hash(_criteria),title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,const DeepCollectionEquality().hash(_criteria),title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.allOf(criterionId: $criterionId, criteria: $criteria, title: $title)';
+    return 'GoalCriterion.allOf(criterionId: $criterionId, criteria: $criteria, title: $title)';
 }
 
 
@@ -1243,7 +1270,7 @@ as String?,
 @JsonSerializable()
 
 class GoalCriterionAnyOf extends GoalCriterion {
-  const GoalCriterionAnyOf({required this.criterionId, required final  List<GoalCriterion> criteria, this.title, final  String? $type}): _criteria = criteria,$type = $type ?? 'anyOf',super._();
+  const GoalCriterionAnyOf({required this.criterionId, required  List<GoalCriterion> criteria, this.title,  String? $type}): _criteria = criteria,$type = $type ?? 'anyOf',super._();
   factory GoalCriterionAnyOf.fromJson(Map<String, dynamic> json) => _$GoalCriterionAnyOfFromJson(json);
 
 @override final  String criterionId;
@@ -1273,16 +1300,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionAnyOf&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&const DeepCollectionEquality().equals(other._criteria, _criteria)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionAnyOf&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&const DeepCollectionEquality().equals(other.criteria, _criteria)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,const DeepCollectionEquality().hash(_criteria),title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,const DeepCollectionEquality().hash(_criteria),title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.anyOf(criterionId: $criterionId, criteria: $criteria, title: $title)';
+    return 'GoalCriterion.anyOf(criterionId: $criterionId, criteria: $criteria, title: $title)';
 }
 
 
@@ -1326,7 +1355,7 @@ as String?,
 @JsonSerializable()
 
 class GoalCriterionAtLeastCount extends GoalCriterion {
-  const GoalCriterionAtLeastCount({required this.criterionId, required final  List<GoalCriterion> criteria, required this.successes, this.title, final  String? $type}): _criteria = criteria,$type = $type ?? 'atLeastCount',super._();
+  const GoalCriterionAtLeastCount({required this.criterionId, required  List<GoalCriterion> criteria, required this.successes, this.title,  String? $type}): _criteria = criteria,$type = $type ?? 'atLeastCount',super._();
   factory GoalCriterionAtLeastCount.fromJson(Map<String, dynamic> json) => _$GoalCriterionAtLeastCountFromJson(json);
 
 @override final  String criterionId;
@@ -1357,16 +1386,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionAtLeastCount&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&const DeepCollectionEquality().equals(other._criteria, _criteria)&&(identical(other.successes, successes) || other.successes == successes)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionAtLeastCount&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&const DeepCollectionEquality().equals(other.criteria, _criteria)&&(identical(other.successes, successes) || other.successes == successes)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,const DeepCollectionEquality().hash(_criteria),successes,title);
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,const DeepCollectionEquality().hash(_criteria),successes,title);
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.atLeastCount(criterionId: $criterionId, criteria: $criteria, successes: $successes, title: $title)';
+    return 'GoalCriterion.atLeastCount(criterionId: $criterionId, criteria: $criteria, successes: $successes, title: $title)';
 }
 
 
@@ -1411,7 +1442,7 @@ as String?,
 @JsonSerializable()
 
 class GoalCriterionUnsupported extends GoalCriterion {
-  const GoalCriterionUnsupported({required this.criterionId, this.title, @JsonKey(name: goalCriterionSourceKey, readValue: _readSource) final  Map<String, dynamic>? source, final  String? $type}): _source = source,$type = $type ?? 'unsupported',super._();
+  const GoalCriterionUnsupported({required this.criterionId, this.title, @JsonKey(name: goalCriterionSourceKey, readValue: _readSource)  Map<String, dynamic>? source,  String? $type}): _source = source,$type = $type ?? 'unsupported',super._();
   factory GoalCriterionUnsupported.fromJson(Map<String, dynamic> json) => _$GoalCriterionUnsupportedFromJson(json);
 
 @override final  String criterionId;
@@ -1443,16 +1474,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionUnsupported&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other._source, _source));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalCriterionUnsupported&&(identical(other.criterionId, criterionId) || other.criterionId == criterionId)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other.source, _source));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,criterionId,title,const DeepCollectionEquality().hash(_source));
+int get hashCode {
+    return Object.hash(runtimeType,criterionId,title,const DeepCollectionEquality().hash(_source));
+}
 
 @override
 String toString() {
-  return 'GoalCriterion.unsupported(criterionId: $criterionId, title: $title, source: $source)';
+    return 'GoalCriterion.unsupported(criterionId: $criterionId, title: $title, source: $source)';
 }
 
 

@@ -48,7 +48,7 @@ final savedTaskFiltersRepositoryProvider = Provider<SavedTaskFiltersRepository>(
 /// counts are computed per-device and are never synced, and so is the
 /// pinned-only switch ([savePinnedOnly]).
 class SavedTaskFiltersRepository {
-  SavedTaskFiltersRepository(
+  new(
     this._persistence,
     this._updateNotifications, {
     this.retryDelay = const Duration(minutes: 1),

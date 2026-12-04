@@ -236,7 +236,7 @@ Set<String> violationsIn(String path, String source) {
 
 /// The outcome of a scan.
 class LayerResult {
-  const LayerResult({
+  const new({
     required this.current,
     required this.added,
     required this.removed,

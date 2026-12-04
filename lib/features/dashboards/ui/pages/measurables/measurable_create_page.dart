@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Seeds a blank [MeasurableDataType] (fresh uuid, empty name/unit) and
 /// opens [MeasurableDetailsPage] in create mode.
 class CreateMeasurablePage extends StatelessWidget {
-  CreateMeasurablePage({super.key});
+  new({super.key});
 
   final _measurableDataType = MeasurableDataType(
     id: uuid.v1(),

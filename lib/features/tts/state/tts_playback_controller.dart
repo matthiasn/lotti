@@ -38,7 +38,7 @@ typedef _SpeechKey = ({
 /// kept so playing it again replays the clip instead of synthesizing it — or,
 /// for a cloud voice, uploading the text — a second time.
 class _PreparedSpeech {
-  _PreparedSpeech(this.key);
+  new(this.key);
 
   final _SpeechKey key;
   final done = Completer<void>();
@@ -93,7 +93,7 @@ Future<void> stopReadAloudForRecording(Ref ref) async {
 }
 
 class TtsPlaybackController extends Notifier<TtsPlaybackState> {
-  TtsPlaybackController({DomainLogger? logger}) : _injectedLogger = logger;
+  new({DomainLogger? logger}) : _injectedLogger = logger;
 
   StreamSubscription<void>? _completedSub;
   StreamSubscription<Duration>? _positionSub;

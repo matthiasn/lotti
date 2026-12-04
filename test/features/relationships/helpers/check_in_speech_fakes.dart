@@ -8,7 +8,7 @@ import 'package:lotti/features/speech/state/recording_origin.dart';
 /// Stands in for the transcription service: answers the preflight probe
 /// and hands back a wait the test drives directly.
 class StubCheckInTranscriptionService implements CheckInTranscriptionService {
-  StubCheckInTranscriptionService({
+  new({
     this.canTranscribeResult = true,
     this.transcript,
     this.gate,
@@ -105,7 +105,7 @@ class StubCheckInTranscriptionService implements CheckInTranscriptionService {
 /// with a chosen entry id, and lets a test drive the running time and the
 /// level so the timer and the strip can be asserted on.
 class FakeAudioRecorderController extends AudioRecorderController {
-  FakeAudioRecorderController({
+  new({
     this.recordFailure,
     this.stopResult = 'audio-1',
     this.stopThrows = false,

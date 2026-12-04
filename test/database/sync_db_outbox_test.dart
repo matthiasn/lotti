@@ -11,7 +11,7 @@ import 'slow_query_logging_test_utils.dart';
 import 'sync_db_test_utils.dart';
 
 class _OutboxClaimRowSpec {
-  const _OutboxClaimRowSpec({
+  const new({
     required this.createdMinute,
     required this.hasMedia,
     required this.status,
@@ -42,7 +42,7 @@ class _OutboxClaimRowSpec {
 }
 
 class _OutboxClaimScenario {
-  const _OutboxClaimScenario({
+  const new({
     required this.maxSize,
     required this.rows,
   });
@@ -52,7 +52,7 @@ class _OutboxClaimScenario {
 }
 
 class _OutboxClaimModelRow {
-  const _OutboxClaimModelRow({
+  const new({
     required this.id,
     required this.spec,
     required this.createdAt,

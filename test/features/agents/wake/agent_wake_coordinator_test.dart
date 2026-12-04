@@ -48,7 +48,7 @@ final _start = DateTime(2024, 3, 15, 10);
 /// One device's coordinator with controllable inputs and watermark,
 /// capturing what it broadcasts.
 class _Device {
-  _Device(this.host, {this.watermark = _held}) {
+  new(this.host, {this.watermark = _held}) {
     coordinator = AgentWakeCoordinator(
       readInputs: (agentId) async {
         final error = inputsError;
@@ -100,19 +100,17 @@ SyncAgentWakeCoordination _message({
   DateTime? sentAt,
   String runKey = 'peer-run',
   bool reportUpdated = true,
-}) =>
-    SyncMessage.agentWakeCoordination(
-          agentId: _agent,
-          kind: kind,
-          watermark: watermark,
-          readsPrivate: readsPrivate,
-          definitionsDigest: definitions,
-          runKey: runKey,
-          hostId: hostId,
-          sentAt: sentAt ?? clock.now(),
-          reportUpdated: reportUpdated,
-        )
-        as SyncAgentWakeCoordination;
+}) => SyncMessage.agentWakeCoordination(
+  agentId: _agent,
+  kind: kind,
+  watermark: watermark,
+  readsPrivate: readsPrivate,
+  definitionsDigest: definitions,
+  runKey: runKey,
+  hostId: hostId,
+  sentAt: sentAt ?? clock.now(),
+  reportUpdated: reportUpdated,
+) as SyncAgentWakeCoordination;
 
 /// Runs [body] in fake time starting at [_start].
 void _fake(void Function(FakeAsync async) body) {

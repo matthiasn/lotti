@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 /// `testWidgets`' fake async zone (see test/README.md, "Image decoding never
 /// completes inside `testWidgets`").
 class BrokenImageProvider extends ImageProvider<BrokenImageProvider> {
-  const BrokenImageProvider();
+  const new();
 
   @override
   Future<BrokenImageProvider> obtainKey(ImageConfiguration configuration) =>

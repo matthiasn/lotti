@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// projects, and the logbook — shares one width constraint without depending on
 /// another feature for it.
 class DetailContentWidth extends StatelessWidget {
-  const DetailContentWidth({
+  const new({
     required this.child,
     this.endBleed = 0,
     super.key,

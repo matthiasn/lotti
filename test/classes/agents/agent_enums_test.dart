@@ -44,7 +44,7 @@ enum _GeneratedInvalidEnumNameKind {
 }
 
 class _GeneratedEnumParseScenario {
-  const _GeneratedEnumParseScenario({
+  const new({
     required this.family,
     required this.valueIndex,
     required this.nameStyle,
@@ -69,7 +69,7 @@ class _GeneratedEnumParseScenario {
 }
 
 class _GeneratedInvalidEnumParseScenario {
-  const _GeneratedInvalidEnumParseScenario({
+  const new({
     required this.family,
     required this.valueIndex,
     required this.invalidNameKind,

@@ -25,10 +25,10 @@ class _PropertyTestVisitor extends RecursiveAstVisitor<void> {
       node.target?.accept(constructor);
       if (constructor.found) {
         final tags = node.argumentList.arguments
-            .whereType<NamedExpression>()
-            .where((argument) => argument.name.label.name == 'tags');
+            .whereType<NamedArgument>()
+            .where((argument) => argument.name.lexeme == 'tags');
         final tagged = tags.any((argument) {
-          final expression = argument.expression;
+          final expression = argument.argumentExpression;
           return _isGlados(expression) ||
               (expression is ListLiteral && expression.elements.any(_isGlados));
         });

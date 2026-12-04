@@ -21,7 +21,7 @@ enum EventPersonStanding {
 
 /// One person the user keeps, as the event agent sees them.
 class EventKnownPerson {
-  const EventKnownPerson({
+  const new({
     required this.id,
     required this.name,
     this.nickname,
@@ -42,7 +42,7 @@ class EventKnownPerson {
 /// private person is absent while private entries are hidden, so a
 /// suggestion row never shows a name the page would hide.
 class EventPeopleDirectory {
-  EventPeopleDirectory({
+  new({
     required List<EventKnownPerson> people,
     Set<String> withEventIds = const {},
     Set<String> suggestedIds = const {},

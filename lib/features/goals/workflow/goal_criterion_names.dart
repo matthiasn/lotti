@@ -15,8 +15,9 @@ typedef GoalCriterionEntityIds = ({
 /// older or hand-written spec — is named after the entity it measures
 /// instead, and this is where that name comes from. Ids missing from the
 /// result simply stay unnamed.
-typedef GoalCriterionNameReader =
-    Future<Map<String, String>> Function(GoalCriterionEntityIds ids);
+typedef GoalCriterionNameReader = Future<Map<String, String>> Function(
+  GoalCriterionEntityIds ids,
+);
 
 /// Every habit id and measurable data-type id under [criterion].
 GoalCriterionEntityIds goalCriterionEntityIds(GoalCriterion criterion) {

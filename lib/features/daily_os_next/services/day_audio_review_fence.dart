@@ -18,7 +18,7 @@ import 'package:lotti/services/db_notification.dart';
 /// provider work can no longer overwrite the user's wording or spend
 /// inference tokens unnecessarily.
 class DayAudioReviewFence {
-  DayAudioReviewFence({
+  new({
     required this.updates,
     required this.outbox,
     required this.journalDb,

@@ -31,7 +31,7 @@ habitCompletionControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class HabitCompletionController extends AsyncNotifier<List<HabitResult>> {
-  HabitCompletionController([
+  new([
     ({String habitId, DateTime rangeStart, DateTime rangeEnd})? providerArgs,
   ]) : _providerArgs =
            providerArgs ??

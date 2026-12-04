@@ -33,7 +33,7 @@ import 'package:lotti/widgets/settings/settings_icon.dart';
 /// [platform] is forwarded to [HealthImportBody]; it defaults to the platform
 /// the app is running on.
 class HealthImportPage extends StatelessWidget {
-  const HealthImportPage({this.platform, super.key});
+  const new({this.platform, super.key});
 
   /// The platform the page is laid out for; `null` means the running one.
   final TargetPlatform? platform;
@@ -57,7 +57,7 @@ class HealthImportPage extends StatelessWidget {
 /// injected rather than read from the host process, so a phone layout rendered
 /// on a desktop machine (a test, a screenshot) shows the phone page.
 class HealthImportBody extends ConsumerWidget {
-  const HealthImportBody({this.platform, super.key});
+  const new({this.platform, super.key});
 
   /// The platform the page is laid out for; `null` means
   /// [defaultTargetPlatform].
@@ -204,7 +204,7 @@ bool _isDesktopPlatform(TargetPlatform platform) => switch (platform) {
 
 /// Uppercase eyebrow above a band of content.
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
+  const new(this.text);
 
   final String text;
 
@@ -226,7 +226,7 @@ class _SectionLabel extends StatelessWidget {
 /// and then nudging a date visibly deselects it rather than leaving a lie on
 /// screen.
 class _QuickRanges extends StatelessWidget {
-  const _QuickRanges({
+  const new({
     required this.dateFrom,
     required this.dateTo,
     required this.onSelected,
@@ -266,7 +266,7 @@ class _QuickRanges extends StatelessWidget {
 /// One data-family row: glyph, name, and a subtitle that switches from "what
 /// this imports" to "what just happened" once a run has produced a result.
 class _CategoryRow extends StatelessWidget {
-  const _CategoryRow({
+  const new({
     required this.category,
     required this.categoryState,
     required this.result,
@@ -314,7 +314,7 @@ class _CategoryRow extends StatelessWidget {
 /// Trailing affordance: a spinner while running, an outcome glyph once a run
 /// has finished, and the "run me" glyph otherwise.
 class _CategoryTrailing extends StatelessWidget {
-  const _CategoryTrailing({
+  const new({
     required this.isRunning,
     required this.result,
     required this.tokens,

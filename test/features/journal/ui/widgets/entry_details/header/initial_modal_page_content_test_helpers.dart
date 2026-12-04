@@ -9,7 +9,7 @@ import 'package:lotti/features/journal/state/entry_controller.dart';
 // (the provider instantiates the notifier itself, and mocked notifiers are
 // rejected by riverpod's lifecycle assertions).
 class TestEntryController extends EntryController {
-  TestEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity? _entry;
 

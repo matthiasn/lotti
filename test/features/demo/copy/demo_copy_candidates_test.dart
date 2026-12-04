@@ -68,14 +68,13 @@ void main() {
 
   AiConfigInferenceProvider provider(String id, String name) =>
       AiConfig.inferenceProvider(
-            id: id,
-            baseUrl: 'https://example.test',
-            apiKey: 'key-$id',
-            name: name,
-            createdAt: fixed,
-            inferenceProviderType: InferenceProviderType.gemini,
-          )
-          as AiConfigInferenceProvider;
+        id: id,
+        baseUrl: 'https://example.test',
+        apiKey: 'key-$id',
+        name: name,
+        createdAt: fixed,
+        inferenceProviderType: InferenceProviderType.gemini,
+      ) as AiConfigInferenceProvider;
 
   Future<DemoCopyCandidates> load() => loadDemoCopyCandidates(
     journalDb: world.journalDb,

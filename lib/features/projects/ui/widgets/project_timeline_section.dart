@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// out: they have their panel above, and each keeps its own entries. With
 /// nothing linked the section is not there at all.
 class ProjectTimelineSection extends ConsumerWidget {
-  const ProjectTimelineSection({required this.project, super.key});
+  const new({required this.project, super.key});
 
   final ProjectEntry project;
 

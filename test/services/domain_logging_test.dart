@@ -17,7 +17,7 @@ import '../mocks/mocks.dart';
 import '../widget_test_utils.dart';
 
 class _GeneratedId {
-  const _GeneratedId({
+  const new({
     required this.length,
     required this.seed,
   });

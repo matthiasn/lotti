@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// bottom action — the floating button on desktop, the launcher's docked
 /// chip on phones.
 class PeopleListHeader extends StatelessWidget {
-  const PeopleListHeader({
+  const new({
     required this.itemCount,
     required this.searchController,
     required this.onQueryChanged,
@@ -116,7 +116,7 @@ class PeopleListHeader extends StatelessWidget {
 /// card steps aside, since its counts describe everyone; a query that
 /// matches nobody shows [PeopleSearchMiss] in place of the bands.
 class PeopleListSliver extends StatelessWidget {
-  const PeopleListSliver({
+  const new({
     required this.items,
     required this.query,
     required this.selectedRelationshipId,
@@ -211,7 +211,7 @@ class PeopleListSliver extends StatelessWidget {
 
 /// One child of [PeopleListSliver], built lazily under its [key].
 class _Slot {
-  const _Slot(this.key, this.build);
+  const new(this.key, this.build);
 
   final Key key;
   final Widget Function(Key key) build;
@@ -225,7 +225,7 @@ class _Slot {
 /// ones; every row but the first carries the divider above it. The segment
 /// clips, so a selected or hovered row's fill stops at the card's corners.
 class PeopleRowsCardSegment extends StatelessWidget {
-  const PeopleRowsCardSegment({
+  const new({
     required this.first,
     required this.last,
     required this.child,
@@ -260,7 +260,7 @@ class PeopleRowsCardSegment extends StatelessWidget {
 
 /// A band's caption: `Due · 1`, `On track · 3`, `No reminders · 1`.
 class _GroupHeading extends StatelessWidget {
-  const _GroupHeading({required this.group, required this.count});
+  const new({required this.group, required this.count});
 
   final PeopleListGroup group;
   final int count;
@@ -287,7 +287,7 @@ class _GroupHeading extends StatelessWidget {
 /// A search that matches nobody: it says so with the words typed, and
 /// offers the way back to everyone.
 class PeopleSearchMiss extends StatelessWidget {
-  const PeopleSearchMiss({
+  const new({
     required this.query,
     required this.onClear,
     super.key,

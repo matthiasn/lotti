@@ -71,15 +71,14 @@ String formatGoalAggregate(NumberFormat number, num value, {num? against}) {
 
 /// Rolling-window detail visual. Habit routines render one row per watched
 /// habit; metric goals render seven bars against the target frame.
-typedef GoalHabitOutcomeSelected =
-    Future<bool> Function({
-      required String habitId,
-      required DateTime day,
-      required HabitCompletionType outcome,
-    });
+typedef GoalHabitOutcomeSelected = Future<bool> Function({
+  required String habitId,
+  required DateTime day,
+  required HabitCompletionType outcome,
+});
 
 class GoalProgressCard extends StatelessWidget {
-  const GoalProgressCard({
+  const new({
     required this.progress,
     this.onHabitOutcomeSelected,
     this.habitsHeadingTrailing,
@@ -212,7 +211,7 @@ class GoalProgressCard extends StatelessWidget {
 /// with the user's verdict colours, the Reflect-on-today row, and (for
 /// composite goals) the yesterday dimension tally.
 class GoalThisWeekCard extends StatelessWidget {
-  const GoalThisWeekCard({
+  const new({
     required this.progress,
     this.onReflectDay,
     this.ratingsByDay = const {},
@@ -391,7 +390,7 @@ double goalTextWidth(BuildContext context, String text, TextStyle style) =>
 /// breakpoint can tell whether "Über den heutigen Tag nachdenken" fits
 /// beside a title at 1.6x.
 class _GoalDaysHeader extends StatelessWidget {
-  const _GoalDaysHeader({required this.title, required this.action});
+  const new({required this.title, required this.action});
 
   final String title;
 
@@ -458,7 +457,7 @@ class _GoalDaysHeader extends StatelessWidget {
 /// tap to find out. Once a rating exists the button wears that verdict's glyph
 /// and word, so the corner reads as today's answer and stays the way back in.
 class _ReflectTodayButton extends StatelessWidget {
-  const _ReflectTodayButton({
+  const new({
     required this.recorded,
     required this.onReflect,
   });

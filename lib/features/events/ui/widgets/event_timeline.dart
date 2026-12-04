@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// was seen as — its full analysis — while the rest of the row still opens
 /// the entry.
 class EventTimeline extends StatelessWidget {
-  const EventTimeline({
+  const new({
     required this.entries,
     this.onOpenEntry,
     this.onOpenPhoto,
@@ -62,7 +62,7 @@ class EventTimeline extends StatelessWidget {
 }
 
 class _EventTimelineRow extends StatelessWidget {
-  const _EventTimelineRow({
+  const new({
     required this.entry,
     required this.last,
     required this.onOpenEntry,
@@ -191,7 +191,7 @@ class _EventTimelineRow extends StatelessWidget {
 /// photo's one-line caption. With [onTap] the two are one target of their
 /// own, announced as the photo's analysis.
 class _PhotoFooter extends StatelessWidget {
-  const _PhotoFooter({
+  const new({
     required this.photos,
     required this.caption,
     this.onTap,
@@ -255,7 +255,7 @@ class _PhotoFooter extends StatelessWidget {
 /// every width instead of a tall block that pushes the next row off a phone
 /// screen. A picture that fails to load leaves a neutral fill.
 class EventTimelinePhotoBand extends StatelessWidget {
-  const EventTimelinePhotoBand({required this.photo, super.key});
+  const new({required this.photo, super.key});
 
   final EventPhoto photo;
 
@@ -297,7 +297,7 @@ class EventTimelinePhotoBand extends StatelessWidget {
 
 /// The non-interactive stand-in shown when no player was resolved.
 class _AudioPlaceholder extends StatelessWidget {
-  const _AudioPlaceholder({required this.label});
+  const new({required this.label});
 
   final String label;
 

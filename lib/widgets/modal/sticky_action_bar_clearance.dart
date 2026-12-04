@@ -41,7 +41,7 @@ class StickyActionBarClearance {
 /// Reports its child's laid-out height to [onHeight] whenever it changes,
 /// after the frame — a listener may rebuild, which layout cannot.
 class _HeightReporter extends SingleChildRenderObjectWidget {
-  const _HeightReporter({required this.onHeight, required super.child});
+  const new({required this.onHeight, required super.child});
 
   final ValueChanged<double> onHeight;
 
@@ -57,7 +57,7 @@ class _HeightReporter extends SingleChildRenderObjectWidget {
 }
 
 class _RenderHeightReporter extends RenderProxyBox {
-  _RenderHeightReporter(this.onHeight);
+  new(this.onHeight);
 
   ValueChanged<double> onHeight;
   double? _reported;

@@ -14,7 +14,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// actually ran. It forwards every chunk and error unchanged.
 class DayAgentTracingInferenceRepository
     implements InferenceRepositoryInterface {
-  DayAgentTracingInferenceRepository({
+  new({
     required this.delegate,
     required this.trace,
   });

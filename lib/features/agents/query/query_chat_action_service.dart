@@ -12,17 +12,16 @@ import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 
-typedef QueryActionContextReader =
-    Future<QueryTaskActionContext> Function(
-      String taskId,
-      Iterable<String> relatedIds,
-    );
+typedef QueryActionContextReader = Future<QueryTaskActionContext> Function(
+  String taskId,
+  Iterable<String> relatedIds,
+);
 
 /// The only bridge from query chat to task mutations. Callers supply identifiers
 /// and a human verdict, never executable arguments. Saved reviewed arguments,
 /// live chat visibility and task ownership are checked at every dispatch.
 class QueryChatActionService {
-  QueryChatActionService({
+  new({
     required this.store,
     required this.readContext,
     required this.dispatch,

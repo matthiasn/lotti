@@ -15,7 +15,7 @@ import 'package:flutter/widgets.dart';
 /// the meta ink. The rendered widget is then a rich text, so a test reads
 /// the wording through the span rather than `Text.data`.
 class DsTieredText extends StatelessWidget {
-  const DsTieredText({
+  const new({
     required this.tiers,
     required this.style,
     this.maxLines = 1,

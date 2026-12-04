@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// the person — a form that kept saving from the entry it opened with would
 /// write the old photo back over the new one.
 class PersonPhotoCard extends ConsumerStatefulWidget {
-  const PersonPhotoCard({
+  const new({
     required this.person,
     required this.actions,
     required this.onChanged,
@@ -277,7 +277,7 @@ class _PersonPhotoCardState extends ConsumerState<PersonPhotoCard> {
 /// picture under the finger by [CoverCropGeometry], the arithmetic the hero
 /// renders with, so what the user frames here is what the page shows.
 class _BannerPreview extends StatelessWidget {
-  const _BannerPreview({
+  const new({
     required this.imageId,
     required this.cropX,
     required this.enabled,

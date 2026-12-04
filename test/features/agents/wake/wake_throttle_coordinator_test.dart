@@ -98,7 +98,7 @@ Duration _generatedElapsedDuration(_GeneratedThrottleElapsed elapsed) {
 }
 
 class _GeneratedThrottleOperation {
-  const _GeneratedThrottleOperation({
+  const new({
     required this.kind,
     required this.agentSlot,
     required this.hydrationOffset,
@@ -121,7 +121,7 @@ class _GeneratedThrottleOperation {
 }
 
 class _GeneratedThrottleScenario {
-  const _GeneratedThrottleScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedThrottleOperation> operations;
 
@@ -130,7 +130,7 @@ class _GeneratedThrottleScenario {
 }
 
 class _GeneratedThrottlePersistenceAgent {
-  const _GeneratedThrottlePersistenceAgent({
+  const new({
     required this.stateSlot,
     required this.failure,
   });
@@ -146,7 +146,7 @@ class _GeneratedThrottlePersistenceAgent {
 }
 
 class _GeneratedThrottlePersistenceOperation {
-  const _GeneratedThrottlePersistenceOperation({
+  const new({
     required this.kind,
     required this.agentSlot,
   });
@@ -164,7 +164,7 @@ class _GeneratedThrottlePersistenceOperation {
 }
 
 class _GeneratedThrottlePersistenceScenario {
-  const _GeneratedThrottlePersistenceScenario({
+  const new({
     required this.firstAgent,
     required this.secondAgent,
     required this.thirdAgent,
@@ -196,7 +196,7 @@ class _GeneratedThrottlePersistenceScenario {
 
 @immutable
 class _GeneratedThrottlePersistenceWrite {
-  const _GeneratedThrottlePersistenceWrite({
+  const new({
     required this.agentId,
     required this.nextWakeAt,
     required this.updatedAt,

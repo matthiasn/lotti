@@ -23,7 +23,7 @@ import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 
 class SpySyncController extends SyncMaintenanceController {
-  SpySyncController();
+  new();
 
   static void Function(Set<SyncStep> steps)? onSyncAll;
 
@@ -37,7 +37,7 @@ class SpySyncController extends SyncMaintenanceController {
 /// Returns a fixed [SyncState] from [build] and no-ops the real sync work, so
 /// progress-view rendering can be driven entirely from the test.
 class TestSyncController extends SyncMaintenanceController {
-  TestSyncController(this._initialState);
+  new(this._initialState);
 
   final SyncState _initialState;
 
@@ -54,7 +54,7 @@ class TestSyncController extends SyncMaintenanceController {
 /// Keeps [syncAll] pending until [complete] is called so the modal stays on
 /// the progress page; [reset] records whether the Done button invoked it.
 class _PendingSyncController extends SyncMaintenanceController {
-  _PendingSyncController(this.pendingState);
+  new(this.pendingState);
 
   final SyncState pendingState;
   final Completer<void> _completer = Completer<void>();

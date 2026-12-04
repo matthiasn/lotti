@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// End-of-day surface. Mirrors `prototype/screens/closing.jsx →
 /// ShutdownDesktop`. Two columns, scrollable.
 class ShutdownPage extends ConsumerWidget {
-  const ShutdownPage({required this.forDate, super.key});
+  const new({required this.forDate, super.key});
 
   final DateTime forDate;
 
@@ -65,7 +65,7 @@ class ShutdownPage extends ConsumerWidget {
 }
 
 class _ShutdownBody extends ConsumerWidget {
-  const _ShutdownBody({required this.forDate, required this.data});
+  const new({required this.forDate, required this.data});
 
   final DateTime forDate;
   final ShutdownData data;
@@ -128,7 +128,7 @@ class _ShutdownBody extends ConsumerWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
+  const new({
     required this.icon,
     required this.label,
     required this.count,
@@ -174,7 +174,7 @@ class _SectionHeader extends StatelessWidget {
 /// Evening-review section listing what got done today — each [CompletedItem]
 /// as a [_CompletedRow] with its tracked duration.
 class _CompletedSection extends StatelessWidget {
-  const _CompletedSection({required this.items});
+  const new({required this.items});
 
   final List<CompletedItem> items;
 
@@ -202,7 +202,7 @@ class _CompletedSection extends StatelessWidget {
 }
 
 class _CompletedRow extends StatelessWidget {
-  const _CompletedRow({required this.item});
+  const new({required this.item});
 
   final CompletedItem item;
 
@@ -274,7 +274,7 @@ class _CompletedRow extends StatelessWidget {
 /// [_CarryoverRow] whose action applies a [CarryoverAction] (move to tomorrow,
 /// drop, etc.) through the shutdown controller.
 class _CarryoverSection extends ConsumerWidget {
-  const _CarryoverSection({required this.forDate, required this.data});
+  const new({required this.forDate, required this.data});
 
   final DateTime forDate;
   final ShutdownData data;
@@ -351,7 +351,7 @@ String _dayLabel(BuildContext context, DateTime date) {
 }
 
 class _EmptyLine extends StatelessWidget {
-  const _EmptyLine(this.text);
+  const new(this.text);
 
   final String text;
 
@@ -368,7 +368,7 @@ class _EmptyLine extends StatelessWidget {
 }
 
 class _CarryoverRow extends StatelessWidget {
-  const _CarryoverRow({
+  const new({
     required this.item,
     required this.decision,
     required this.onAction,
@@ -434,7 +434,7 @@ class _CarryoverRow extends StatelessWidget {
 }
 
 class _CarryoverActions extends StatelessWidget {
-  const _CarryoverActions({required this.item, required this.onAction});
+  const new({required this.item, required this.onAction});
 
   final CarryoverItem item;
   final ValueChanged<CarryoverAction> onAction;
@@ -494,7 +494,7 @@ class _CarryoverActions extends StatelessWidget {
 }
 
 class _DecisionPill extends StatelessWidget {
-  const _DecisionPill({required this.decision});
+  const new({required this.decision});
 
   final CarryoverDecision decision;
 

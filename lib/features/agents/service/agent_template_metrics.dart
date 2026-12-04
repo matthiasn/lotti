@@ -13,7 +13,7 @@ import 'package:lotti/features/agents/service/agent_template_service.dart';
 /// an evolution session context. Shared reads (template version history,
 /// linked agents) are delegated to [AgentTemplateCrud].
 class AgentTemplateMetrics {
-  AgentTemplateMetrics({
+  new({
     required this.repository,
     required this.crud,
   });

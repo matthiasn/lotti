@@ -23,18 +23,17 @@ void main() {
 
   JournalEvent event({String? languageCode, String? note}) =>
       JournalEntity.event(
-            meta: meta('event-1'),
-            data: EventData(
-              title: ' Ice garden picnic ',
-              stars: 5,
-              status: EventStatus.completed,
-              languageCode: languageCode,
-            ),
-            entryText: note == null
-                ? null
-                : EntryText(plainText: note, markdown: note),
-          )
-          as JournalEvent;
+        meta: meta('event-1'),
+        data: EventData(
+          title: ' Ice garden picnic ',
+          stars: 5,
+          status: EventStatus.completed,
+          languageCode: languageCode,
+        ),
+        entryText: note == null
+            ? null
+            : EntryText(plainText: note, markdown: note),
+      ) as JournalEvent;
 
   final task = Task(
     meta: meta('task-1'),

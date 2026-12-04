@@ -44,7 +44,7 @@ double minimumReadableBlockHeight(
 /// overlap slot, so concurrent blocks share the width instead of the same
 /// pixels.
 class BlockPosition extends StatefulWidget {
-  const BlockPosition({
+  const new({
     required this.block,
     required this.windowStart,
     required this.foldingState,
@@ -334,7 +334,7 @@ class _BlockPositionState extends State<BlockPosition> {
 }
 
 class _ResizeHandle extends StatelessWidget {
-  const _ResizeHandle({
+  const new({
     required this.handleKey,
     required this.alignment,
     required this.tooltip,
@@ -397,7 +397,7 @@ class _ResizeHandle extends StatelessWidget {
 /// fill, a green check when done, and a mono time range. Doing is what
 /// makes a block alive, so the recorded lane carries the color.
 class DayBlock extends ConsumerWidget {
-  const DayBlock({
+  const new({
     required this.block,
     this.tracked = false,
     this.onRename,
@@ -697,7 +697,7 @@ Border? _raisedSeam(DsTokens tokens, {required bool raised}) => raised
 /// planned, never the title. A raised slab keeps its seam: two redacted
 /// blocks share one fill, so without it the day's layering would vanish.
 class _RedactedBlock extends StatelessWidget {
-  const _RedactedBlock({
+  const new({
     required this.block,
     required this.tracked,
     required this.raised,
@@ -766,7 +766,7 @@ BorderRadius _contentRadius(DsTokens tokens, Border? seam) =>
 /// shape of its own — the card's `ClipRRect` cuts it to the corner arc — so
 /// it reads as the edge of the card rather than a bar laid on top of it.
 class _CategoryStripe extends StatelessWidget {
-  const _CategoryStripe({required this.blockId, required this.color});
+  const new({required this.blockId, required this.color});
 
   final String blockId;
   final Color color;
@@ -782,7 +782,7 @@ class _CategoryStripe extends StatelessWidget {
 }
 
 class NowLine extends StatelessWidget {
-  const NowLine({
+  const new({
     required this.windowStart,
     required this.now,
     required this.foldingState,

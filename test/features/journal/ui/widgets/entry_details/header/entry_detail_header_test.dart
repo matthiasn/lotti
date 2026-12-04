@@ -282,17 +282,15 @@ void main() {
           () => mockJournalDb.journalEntityById(testTextEntry.meta.id),
         ).thenAnswer((_) async => flaggedTextEntry);
 
-        final textSkill =
-            AiConfig.skill(
-                  id: 'skill-narrow-header',
-                  name: 'Narrow Header Skill',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.promptGeneration,
-                  requiredInputModalities: const [Modality.text],
-                  systemInstructions: 'sys',
-                  userInstructions: 'usr',
-                )
-                as AiConfigSkill;
+        final textSkill = AiConfig.skill(
+          id: 'skill-narrow-header',
+          name: 'Narrow Header Skill',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.promptGeneration,
+          requiredInputModalities: const [Modality.text],
+          systemInstructions: 'sys',
+          userInstructions: 'usr',
+        ) as AiConfigSkill;
 
         const headerWidth = 300.0;
         await tester.pumpWidget(
@@ -353,17 +351,15 @@ void main() {
           () => mockJournalDb.journalEntityById(testTextEntry.meta.id),
         ).thenAnswer((_) async => flaggedTextEntry);
 
-        final textSkill =
-            AiConfig.skill(
-                  id: 'skill-wide-header',
-                  name: 'Wide Header Skill',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.promptGeneration,
-                  requiredInputModalities: const [Modality.text],
-                  systemInstructions: 'sys',
-                  userInstructions: 'usr',
-                )
-                as AiConfigSkill;
+        final textSkill = AiConfig.skill(
+          id: 'skill-wide-header',
+          name: 'Wide Header Skill',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.promptGeneration,
+          requiredInputModalities: const [Modality.text],
+          systemInstructions: 'sys',
+          userInstructions: 'usr',
+        ) as AiConfigSkill;
 
         // Full test-surface width (800px): the compact gaps remain uniform.
         await tester.pumpWidget(
@@ -450,17 +446,15 @@ void main() {
           () => mockJournalDb.journalEntityById(testTextEntry.meta.id),
         ).thenAnswer((_) async => flaggedTextEntry);
 
-        final textSkill =
-            AiConfig.skill(
-                  id: 'skill-collapsible-header',
-                  name: 'Collapsible Header Skill',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.promptGeneration,
-                  requiredInputModalities: const [Modality.text],
-                  systemInstructions: 'sys',
-                  userInstructions: 'usr',
-                )
-                as AiConfigSkill;
+        final textSkill = AiConfig.skill(
+          id: 'skill-collapsible-header',
+          name: 'Collapsible Header Skill',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.promptGeneration,
+          requiredInputModalities: const [Modality.text],
+          systemInstructions: 'sys',
+          userInstructions: 'usr',
+        ) as AiConfigSkill;
 
         const headerWidth = 360.0;
         await tester.pumpWidget(
@@ -779,17 +773,15 @@ void main() {
       'AI assistant icon is visible for text entries when text-modality '
       'skills are available',
       (WidgetTester tester) async {
-        final textSkill =
-            AiConfig.skill(
-                  id: 'skill-test-text-1',
-                  name: 'Test Text Skill',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.promptGeneration,
-                  requiredInputModalities: const [Modality.text],
-                  systemInstructions: 'sys',
-                  userInstructions: 'usr',
-                )
-                as AiConfigSkill;
+        final textSkill = AiConfig.skill(
+          id: 'skill-test-text-1',
+          name: 'Test Text Skill',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.promptGeneration,
+          requiredInputModalities: const [Modality.text],
+          systemInstructions: 'sys',
+          userInstructions: 'usr',
+        ) as AiConfigSkill;
 
         await tester.pumpWidget(
           makeTestableWidgetWithScaffold(
@@ -1801,17 +1793,15 @@ void main() {
       meta: testTextEntry.meta.copyWith(id: 'rail-unstarred', starred: false),
     );
 
-    final skill =
-        AiConfig.skill(
-              id: 'skill-rail',
-              name: 'Rail Skill',
-              createdAt: DateTime(2024, 3, 15),
-              skillType: SkillType.promptGeneration,
-              requiredInputModalities: const [Modality.text],
-              systemInstructions: 'sys',
-              userInstructions: 'usr',
-            )
-            as AiConfigSkill;
+    final skill = AiConfig.skill(
+      id: 'skill-rail',
+      name: 'Rail Skill',
+      createdAt: DateTime(2024, 3, 15),
+      skillType: SkillType.promptGeneration,
+      requiredInputModalities: const [Modality.text],
+      systemInstructions: 'sys',
+      userInstructions: 'usr',
+    ) as AiConfigSkill;
 
     setUpAll(() async {
       await getIt.reset();

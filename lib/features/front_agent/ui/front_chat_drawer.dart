@@ -42,7 +42,7 @@ abstract final class FrontChatDrawerKeys {
 /// desktop window it sits [beside] it, always open, holding the same things
 /// in the same order.
 class FrontChatDrawer extends ConsumerStatefulWidget {
-  const FrontChatDrawer({
+  const new({
     this.beside = false,
     this.keyboardUp = false,
     super.key,
@@ -169,7 +169,7 @@ class _FrontChatDrawerState extends ConsumerState<FrontChatDrawer> {
 /// one in use, and her internals with what the open conversation has cost.
 /// The same calls the header's overflow made, in rows that say their value.
 class FrontChatDrawerFooter extends ConsumerWidget {
-  const FrontChatDrawerFooter({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

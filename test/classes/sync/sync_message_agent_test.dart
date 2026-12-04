@@ -327,19 +327,17 @@ void main() {
         originatingHostId: 'host-a',
         entities: [
           SyncMessage.agentEntity(
-                status: SyncEntryStatus.update,
-                agentEntity: entity,
-                originatingHostId: 'host-a',
-              )
-              as SyncAgentEntity,
+            status: SyncEntryStatus.update,
+            agentEntity: entity,
+            originatingHostId: 'host-a',
+          ) as SyncAgentEntity,
         ],
         links: [
           SyncMessage.agentLink(
-                status: SyncEntryStatus.update,
-                agentLink: link,
-                originatingHostId: 'host-a',
-              )
-              as SyncAgentLink,
+            status: SyncEntryStatus.update,
+            agentLink: link,
+            originatingHostId: 'host-a',
+          ) as SyncAgentLink,
         ],
       );
 

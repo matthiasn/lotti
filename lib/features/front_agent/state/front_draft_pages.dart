@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 /// back from a stopped turn — that turn, which they replace once sent.
 @immutable
 class FrontDraftPage {
-  const FrontDraftPage(this.text, {this.editingMessageId});
+  const new(this.text, {this.editingMessageId});
 
   final String text;
   final String? editingMessageId;
@@ -29,14 +29,14 @@ class FrontDraftPage {
 /// is shown, so the pager counts only pages with words on them.
 @immutable
 class FrontDraftPages {
-  FrontDraftPages(List<FrontDraftPage> pages, this.index)
+  new(List<FrontDraftPage> pages, this.index)
     : pages = List.unmodifiable(pages),
       assert(pages.isNotEmpty, 'the box always has a page'),
       assert(index >= 0 && index < pages.length, 'index out of range');
 
   /// The box as it is, out of the page in it and those [aside], the one in
   /// it being at [index].
-  factory FrontDraftPages.of({
+  factory of({
     required FrontDraftPage current,
     required List<FrontDraftPage> aside,
     required int index,
@@ -48,7 +48,7 @@ class FrontDraftPages {
 
   /// Whatever [pages] are left after a send, with words on them: the last
   /// in the box, or an empty box when none has.
-  factory FrontDraftPages.settle(List<FrontDraftPage> pages) {
+  factory settle(List<FrontDraftPage> pages) {
     final kept = [
       for (final page in pages)
         if (!page.isBlank) page,

@@ -47,17 +47,15 @@ void main() {
 
   AutomationResult handled() => AutomationResult(
     handled: true,
-    skill:
-        AiConfig.skill(
-              id: 'skill-vision',
-              name: 'Image Analysis',
-              skillType: SkillType.imageAnalysis,
-              requiredInputModalities: const [Modality.image],
-              systemInstructions: 'Analyze.',
-              userInstructions: 'Describe.',
-              createdAt: DateTime(2024),
-            )
-            as AiConfigSkill,
+    skill: AiConfig.skill(
+      id: 'skill-vision',
+      name: 'Image Analysis',
+      skillType: SkillType.imageAnalysis,
+      requiredInputModalities: const [Modality.image],
+      systemInstructions: 'Analyze.',
+      userInstructions: 'Describe.',
+      createdAt: DateTime(2024),
+    ) as AiConfigSkill,
   );
 
   setUp(() async {

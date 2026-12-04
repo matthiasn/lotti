@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'agent_config.dart';
@@ -9,6 +9,7 @@ part of 'agent_config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -73,16 +74,21 @@ $AgentConfigCopyWith<AgentConfig> get copyWith => _$AgentConfigCopyWithImpl<Agen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentConfig&&(identical(other.maxTurnsPerWake, maxTurnsPerWake) || other.maxTurnsPerWake == maxTurnsPerWake)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.inferenceSetup, inferenceSetup) || other.inferenceSetup == inferenceSetup)&&(identical(other.automaticUpdatesEnabled, automaticUpdatesEnabled) || other.automaticUpdatesEnabled == automaticUpdatesEnabled)&&(identical(other.wakeCadence, wakeCadence) || other.wakeCadence == wakeCadence)&&(identical(other.maxWakesPerDay, maxWakesPerDay) || other.maxWakesPerDay == maxWakesPerDay)&&(identical(other.updateIntervalMinutes, updateIntervalMinutes) || other.updateIntervalMinutes == updateIntervalMinutes)&&(identical(other.feedbackWindowDays, feedbackWindowDays) || other.feedbackWindowDays == feedbackWindowDays)&&(identical(other.recursionDepth, recursionDepth) || other.recursionDepth == recursionDepth)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+  final _this = this as AgentConfig;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentConfig&&(identical(other.maxTurnsPerWake, _this.maxTurnsPerWake) || other.maxTurnsPerWake == _this.maxTurnsPerWake)&&(identical(other.modelId, _this.modelId) || other.modelId == _this.modelId)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.inferenceSetup, _this.inferenceSetup) || other.inferenceSetup == _this.inferenceSetup)&&(identical(other.automaticUpdatesEnabled, _this.automaticUpdatesEnabled) || other.automaticUpdatesEnabled == _this.automaticUpdatesEnabled)&&(identical(other.wakeCadence, _this.wakeCadence) || other.wakeCadence == _this.wakeCadence)&&(identical(other.maxWakesPerDay, _this.maxWakesPerDay) || other.maxWakesPerDay == _this.maxWakesPerDay)&&(identical(other.updateIntervalMinutes, _this.updateIntervalMinutes) || other.updateIntervalMinutes == _this.updateIntervalMinutes)&&(identical(other.feedbackWindowDays, _this.feedbackWindowDays) || other.feedbackWindowDays == _this.feedbackWindowDays)&&(identical(other.recursionDepth, _this.recursionDepth) || other.recursionDepth == _this.recursionDepth)&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,maxTurnsPerWake,modelId,profileId,inferenceSetup,automaticUpdatesEnabled,wakeCadence,maxWakesPerDay,updateIntervalMinutes,feedbackWindowDays,recursionDepth,languageCode);
+int get hashCode {
+  final _this = this as AgentConfig;
+  return Object.hash(runtimeType,_this.maxTurnsPerWake,_this.modelId,_this.profileId,_this.inferenceSetup,_this.automaticUpdatesEnabled,_this.wakeCadence,_this.maxWakesPerDay,_this.updateIntervalMinutes,_this.feedbackWindowDays,_this.recursionDepth,_this.languageCode);
+}
 
 @override
 String toString() {
-  return 'AgentConfig(maxTurnsPerWake: $maxTurnsPerWake, modelId: $modelId, profileId: $profileId, inferenceSetup: $inferenceSetup, automaticUpdatesEnabled: $automaticUpdatesEnabled, wakeCadence: $wakeCadence, maxWakesPerDay: $maxWakesPerDay, updateIntervalMinutes: $updateIntervalMinutes, feedbackWindowDays: $feedbackWindowDays, recursionDepth: $recursionDepth, languageCode: $languageCode)';
+  final _this = this as AgentConfig;
+  return 'AgentConfig(maxTurnsPerWake: ${_this.maxTurnsPerWake}, modelId: ${_this.modelId}, profileId: ${_this.profileId}, inferenceSetup: ${_this.inferenceSetup}, automaticUpdatesEnabled: ${_this.automaticUpdatesEnabled}, wakeCadence: ${_this.wakeCadence}, maxWakesPerDay: ${_this.maxWakesPerDay}, updateIntervalMinutes: ${_this.updateIntervalMinutes}, feedbackWindowDays: ${_this.feedbackWindowDays}, recursionDepth: ${_this.recursionDepth}, languageCode: ${_this.languageCode})';
 }
 
 
@@ -111,7 +117,7 @@ class _$AgentConfigCopyWithImpl<$Res>
 /// Create a copy of AgentConfig
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? maxTurnsPerWake = null,Object? modelId = null,Object? profileId = freezed,Object? inferenceSetup = freezed,Object? automaticUpdatesEnabled = freezed,Object? wakeCadence = freezed,Object? maxWakesPerDay = freezed,Object? updateIntervalMinutes = freezed,Object? feedbackWindowDays = freezed,Object? recursionDepth = freezed,Object? languageCode = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AgentConfig(
 maxTurnsPerWake: null == maxTurnsPerWake ? _self.maxTurnsPerWake : maxTurnsPerWake // ignore: cast_nullable_to_non_nullable
 as int,modelId: null == modelId ? _self.modelId : modelId // ignore: cast_nullable_to_non_nullable
 as String,profileId: freezed == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
@@ -349,16 +355,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentConfig&&(identical(other.maxTurnsPerWake, maxTurnsPerWake) || other.maxTurnsPerWake == maxTurnsPerWake)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.inferenceSetup, inferenceSetup) || other.inferenceSetup == inferenceSetup)&&(identical(other.automaticUpdatesEnabled, automaticUpdatesEnabled) || other.automaticUpdatesEnabled == automaticUpdatesEnabled)&&(identical(other.wakeCadence, wakeCadence) || other.wakeCadence == wakeCadence)&&(identical(other.maxWakesPerDay, maxWakesPerDay) || other.maxWakesPerDay == maxWakesPerDay)&&(identical(other.updateIntervalMinutes, updateIntervalMinutes) || other.updateIntervalMinutes == updateIntervalMinutes)&&(identical(other.feedbackWindowDays, feedbackWindowDays) || other.feedbackWindowDays == feedbackWindowDays)&&(identical(other.recursionDepth, recursionDepth) || other.recursionDepth == recursionDepth)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentConfig&&(identical(other.maxTurnsPerWake, maxTurnsPerWake) || other.maxTurnsPerWake == maxTurnsPerWake)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.inferenceSetup, inferenceSetup) || other.inferenceSetup == inferenceSetup)&&(identical(other.automaticUpdatesEnabled, automaticUpdatesEnabled) || other.automaticUpdatesEnabled == automaticUpdatesEnabled)&&(identical(other.wakeCadence, wakeCadence) || other.wakeCadence == wakeCadence)&&(identical(other.maxWakesPerDay, maxWakesPerDay) || other.maxWakesPerDay == maxWakesPerDay)&&(identical(other.updateIntervalMinutes, updateIntervalMinutes) || other.updateIntervalMinutes == updateIntervalMinutes)&&(identical(other.feedbackWindowDays, feedbackWindowDays) || other.feedbackWindowDays == feedbackWindowDays)&&(identical(other.recursionDepth, recursionDepth) || other.recursionDepth == recursionDepth)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,maxTurnsPerWake,modelId,profileId,inferenceSetup,automaticUpdatesEnabled,wakeCadence,maxWakesPerDay,updateIntervalMinutes,feedbackWindowDays,recursionDepth,languageCode);
+int get hashCode {
+    return Object.hash(runtimeType,maxTurnsPerWake,modelId,profileId,inferenceSetup,automaticUpdatesEnabled,wakeCadence,maxWakesPerDay,updateIntervalMinutes,feedbackWindowDays,recursionDepth,languageCode);
+}
 
 @override
 String toString() {
-  return 'AgentConfig(maxTurnsPerWake: $maxTurnsPerWake, modelId: $modelId, profileId: $profileId, inferenceSetup: $inferenceSetup, automaticUpdatesEnabled: $automaticUpdatesEnabled, wakeCadence: $wakeCadence, maxWakesPerDay: $maxWakesPerDay, updateIntervalMinutes: $updateIntervalMinutes, feedbackWindowDays: $feedbackWindowDays, recursionDepth: $recursionDepth, languageCode: $languageCode)';
+    return 'AgentConfig(maxTurnsPerWake: $maxTurnsPerWake, modelId: $modelId, profileId: $profileId, inferenceSetup: $inferenceSetup, automaticUpdatesEnabled: $automaticUpdatesEnabled, wakeCadence: $wakeCadence, maxWakesPerDay: $maxWakesPerDay, updateIntervalMinutes: $updateIntervalMinutes, feedbackWindowDays: $feedbackWindowDays, recursionDepth: $recursionDepth, languageCode: $languageCode)';
 }
 
 
@@ -440,16 +448,21 @@ $AgentInferenceSetupCopyWith<AgentInferenceSetup> get copyWith => _$AgentInferen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentInferenceSetup&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.baseProfileId, baseProfileId) || other.baseProfileId == baseProfileId)&&(identical(other.thinkingModelOverrideId, thinkingModelOverrideId) || other.thinkingModelOverrideId == thinkingModelOverrideId)&&(identical(other.originEntityId, originEntityId) || other.originEntityId == originEntityId));
+  final _this = this as AgentInferenceSetup;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentInferenceSetup&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.origin, _this.origin) || other.origin == _this.origin)&&(identical(other.baseProfileId, _this.baseProfileId) || other.baseProfileId == _this.baseProfileId)&&(identical(other.thinkingModelOverrideId, _this.thinkingModelOverrideId) || other.thinkingModelOverrideId == _this.thinkingModelOverrideId)&&(identical(other.originEntityId, _this.originEntityId) || other.originEntityId == _this.originEntityId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mode,origin,baseProfileId,thinkingModelOverrideId,originEntityId);
+int get hashCode {
+  final _this = this as AgentInferenceSetup;
+  return Object.hash(runtimeType,_this.mode,_this.origin,_this.baseProfileId,_this.thinkingModelOverrideId,_this.originEntityId);
+}
 
 @override
 String toString() {
-  return 'AgentInferenceSetup(mode: $mode, origin: $origin, baseProfileId: $baseProfileId, thinkingModelOverrideId: $thinkingModelOverrideId, originEntityId: $originEntityId)';
+  final _this = this as AgentInferenceSetup;
+  return 'AgentInferenceSetup(mode: ${_this.mode}, origin: ${_this.origin}, baseProfileId: ${_this.baseProfileId}, thinkingModelOverrideId: ${_this.thinkingModelOverrideId}, originEntityId: ${_this.originEntityId})';
 }
 
 
@@ -478,7 +491,7 @@ class _$AgentInferenceSetupCopyWithImpl<$Res>
 /// Create a copy of AgentInferenceSetup
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? origin = null,Object? baseProfileId = freezed,Object? thinkingModelOverrideId = freezed,Object? originEntityId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AgentInferenceSetup(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as AgentInferenceSetupMode,origin: null == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
 as AgentInferenceSetupOrigin,baseProfileId: freezed == baseProfileId ? _self.baseProfileId : baseProfileId // ignore: cast_nullable_to_non_nullable
@@ -652,16 +665,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentInferenceSetup&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.baseProfileId, baseProfileId) || other.baseProfileId == baseProfileId)&&(identical(other.thinkingModelOverrideId, thinkingModelOverrideId) || other.thinkingModelOverrideId == thinkingModelOverrideId)&&(identical(other.originEntityId, originEntityId) || other.originEntityId == originEntityId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentInferenceSetup&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.baseProfileId, baseProfileId) || other.baseProfileId == baseProfileId)&&(identical(other.thinkingModelOverrideId, thinkingModelOverrideId) || other.thinkingModelOverrideId == thinkingModelOverrideId)&&(identical(other.originEntityId, originEntityId) || other.originEntityId == originEntityId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mode,origin,baseProfileId,thinkingModelOverrideId,originEntityId);
+int get hashCode {
+    return Object.hash(runtimeType,mode,origin,baseProfileId,thinkingModelOverrideId,originEntityId);
+}
 
 @override
 String toString() {
-  return 'AgentInferenceSetup(mode: $mode, origin: $origin, baseProfileId: $baseProfileId, thinkingModelOverrideId: $thinkingModelOverrideId, originEntityId: $originEntityId)';
+    return 'AgentInferenceSetup(mode: $mode, origin: $origin, baseProfileId: $baseProfileId, thinkingModelOverrideId: $thinkingModelOverrideId, originEntityId: $originEntityId)';
 }
 
 
@@ -748,16 +763,21 @@ $AgentSlotsCopyWith<AgentSlots> get copyWith => _$AgentSlotsCopyWithImpl<AgentSl
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentSlots&&(identical(other.activeTaskId, activeTaskId) || other.activeTaskId == activeTaskId)&&(identical(other.activeDayId, activeDayId) || other.activeDayId == activeDayId)&&(identical(other.activeProjectId, activeProjectId) || other.activeProjectId == activeProjectId)&&(identical(other.activeEventId, activeEventId) || other.activeEventId == activeEventId)&&(identical(other.activeTemplateId, activeTemplateId) || other.activeTemplateId == activeTemplateId)&&(identical(other.lastOneOnOneAt, lastOneOnOneAt) || other.lastOneOnOneAt == lastOneOnOneAt)&&(identical(other.lastFeedbackScanAt, lastFeedbackScanAt) || other.lastFeedbackScanAt == lastFeedbackScanAt)&&(identical(other.feedbackWindowDays, feedbackWindowDays) || other.feedbackWindowDays == feedbackWindowDays)&&(identical(other.totalSessionsCompleted, totalSessionsCompleted) || other.totalSessionsCompleted == totalSessionsCompleted)&&(identical(other.recursionDepth, recursionDepth) || other.recursionDepth == recursionDepth)&&(identical(other.lastDailyWakeAt, lastDailyWakeAt) || other.lastDailyWakeAt == lastDailyWakeAt)&&(identical(other.lastWeeklyReviewAt, lastWeeklyReviewAt) || other.lastWeeklyReviewAt == lastWeeklyReviewAt)&&(identical(other.weeklyReviewCount, weeklyReviewCount) || other.weeklyReviewCount == weeklyReviewCount)&&(identical(other.pendingProjectActivityAt, pendingProjectActivityAt) || other.pendingProjectActivityAt == pendingProjectActivityAt)&&(identical(other.unmetRequestAt, unmetRequestAt) || other.unmetRequestAt == unmetRequestAt)&&(identical(other.unmetRequestReason, unmetRequestReason) || other.unmetRequestReason == unmetRequestReason)&&(identical(other.unmetRequestClearedAt, unmetRequestClearedAt) || other.unmetRequestClearedAt == unmetRequestClearedAt));
+  final _this = this as AgentSlots;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentSlots&&(identical(other.activeTaskId, _this.activeTaskId) || other.activeTaskId == _this.activeTaskId)&&(identical(other.activeDayId, _this.activeDayId) || other.activeDayId == _this.activeDayId)&&(identical(other.activeProjectId, _this.activeProjectId) || other.activeProjectId == _this.activeProjectId)&&(identical(other.activeEventId, _this.activeEventId) || other.activeEventId == _this.activeEventId)&&(identical(other.activeTemplateId, _this.activeTemplateId) || other.activeTemplateId == _this.activeTemplateId)&&(identical(other.lastOneOnOneAt, _this.lastOneOnOneAt) || other.lastOneOnOneAt == _this.lastOneOnOneAt)&&(identical(other.lastFeedbackScanAt, _this.lastFeedbackScanAt) || other.lastFeedbackScanAt == _this.lastFeedbackScanAt)&&(identical(other.feedbackWindowDays, _this.feedbackWindowDays) || other.feedbackWindowDays == _this.feedbackWindowDays)&&(identical(other.totalSessionsCompleted, _this.totalSessionsCompleted) || other.totalSessionsCompleted == _this.totalSessionsCompleted)&&(identical(other.recursionDepth, _this.recursionDepth) || other.recursionDepth == _this.recursionDepth)&&(identical(other.lastDailyWakeAt, _this.lastDailyWakeAt) || other.lastDailyWakeAt == _this.lastDailyWakeAt)&&(identical(other.lastWeeklyReviewAt, _this.lastWeeklyReviewAt) || other.lastWeeklyReviewAt == _this.lastWeeklyReviewAt)&&(identical(other.weeklyReviewCount, _this.weeklyReviewCount) || other.weeklyReviewCount == _this.weeklyReviewCount)&&(identical(other.pendingProjectActivityAt, _this.pendingProjectActivityAt) || other.pendingProjectActivityAt == _this.pendingProjectActivityAt)&&(identical(other.unmetRequestAt, _this.unmetRequestAt) || other.unmetRequestAt == _this.unmetRequestAt)&&(identical(other.unmetRequestReason, _this.unmetRequestReason) || other.unmetRequestReason == _this.unmetRequestReason)&&(identical(other.unmetRequestClearedAt, _this.unmetRequestClearedAt) || other.unmetRequestClearedAt == _this.unmetRequestClearedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,activeTaskId,activeDayId,activeProjectId,activeEventId,activeTemplateId,lastOneOnOneAt,lastFeedbackScanAt,feedbackWindowDays,totalSessionsCompleted,recursionDepth,lastDailyWakeAt,lastWeeklyReviewAt,weeklyReviewCount,pendingProjectActivityAt,unmetRequestAt,unmetRequestReason,unmetRequestClearedAt);
+int get hashCode {
+  final _this = this as AgentSlots;
+  return Object.hash(runtimeType,_this.activeTaskId,_this.activeDayId,_this.activeProjectId,_this.activeEventId,_this.activeTemplateId,_this.lastOneOnOneAt,_this.lastFeedbackScanAt,_this.feedbackWindowDays,_this.totalSessionsCompleted,_this.recursionDepth,_this.lastDailyWakeAt,_this.lastWeeklyReviewAt,_this.weeklyReviewCount,_this.pendingProjectActivityAt,_this.unmetRequestAt,_this.unmetRequestReason,_this.unmetRequestClearedAt);
+}
 
 @override
 String toString() {
-  return 'AgentSlots(activeTaskId: $activeTaskId, activeDayId: $activeDayId, activeProjectId: $activeProjectId, activeEventId: $activeEventId, activeTemplateId: $activeTemplateId, lastOneOnOneAt: $lastOneOnOneAt, lastFeedbackScanAt: $lastFeedbackScanAt, feedbackWindowDays: $feedbackWindowDays, totalSessionsCompleted: $totalSessionsCompleted, recursionDepth: $recursionDepth, lastDailyWakeAt: $lastDailyWakeAt, lastWeeklyReviewAt: $lastWeeklyReviewAt, weeklyReviewCount: $weeklyReviewCount, pendingProjectActivityAt: $pendingProjectActivityAt, unmetRequestAt: $unmetRequestAt, unmetRequestReason: $unmetRequestReason, unmetRequestClearedAt: $unmetRequestClearedAt)';
+  final _this = this as AgentSlots;
+  return 'AgentSlots(activeTaskId: ${_this.activeTaskId}, activeDayId: ${_this.activeDayId}, activeProjectId: ${_this.activeProjectId}, activeEventId: ${_this.activeEventId}, activeTemplateId: ${_this.activeTemplateId}, lastOneOnOneAt: ${_this.lastOneOnOneAt}, lastFeedbackScanAt: ${_this.lastFeedbackScanAt}, feedbackWindowDays: ${_this.feedbackWindowDays}, totalSessionsCompleted: ${_this.totalSessionsCompleted}, recursionDepth: ${_this.recursionDepth}, lastDailyWakeAt: ${_this.lastDailyWakeAt}, lastWeeklyReviewAt: ${_this.lastWeeklyReviewAt}, weeklyReviewCount: ${_this.weeklyReviewCount}, pendingProjectActivityAt: ${_this.pendingProjectActivityAt}, unmetRequestAt: ${_this.unmetRequestAt}, unmetRequestReason: ${_this.unmetRequestReason}, unmetRequestClearedAt: ${_this.unmetRequestClearedAt})';
 }
 
 
@@ -786,7 +806,7 @@ class _$AgentSlotsCopyWithImpl<$Res>
 /// Create a copy of AgentSlots
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? activeTaskId = freezed,Object? activeDayId = freezed,Object? activeProjectId = freezed,Object? activeEventId = freezed,Object? activeTemplateId = freezed,Object? lastOneOnOneAt = freezed,Object? lastFeedbackScanAt = freezed,Object? feedbackWindowDays = freezed,Object? totalSessionsCompleted = null,Object? recursionDepth = freezed,Object? lastDailyWakeAt = freezed,Object? lastWeeklyReviewAt = freezed,Object? weeklyReviewCount = null,Object? pendingProjectActivityAt = freezed,Object? unmetRequestAt = freezed,Object? unmetRequestReason = freezed,Object? unmetRequestClearedAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AgentSlots(
 activeTaskId: freezed == activeTaskId ? _self.activeTaskId : activeTaskId // ignore: cast_nullable_to_non_nullable
 as String?,activeDayId: freezed == activeDayId ? _self.activeDayId : activeDayId // ignore: cast_nullable_to_non_nullable
 as String?,activeProjectId: freezed == activeProjectId ? _self.activeProjectId : activeProjectId // ignore: cast_nullable_to_non_nullable
@@ -1007,16 +1027,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentSlots&&(identical(other.activeTaskId, activeTaskId) || other.activeTaskId == activeTaskId)&&(identical(other.activeDayId, activeDayId) || other.activeDayId == activeDayId)&&(identical(other.activeProjectId, activeProjectId) || other.activeProjectId == activeProjectId)&&(identical(other.activeEventId, activeEventId) || other.activeEventId == activeEventId)&&(identical(other.activeTemplateId, activeTemplateId) || other.activeTemplateId == activeTemplateId)&&(identical(other.lastOneOnOneAt, lastOneOnOneAt) || other.lastOneOnOneAt == lastOneOnOneAt)&&(identical(other.lastFeedbackScanAt, lastFeedbackScanAt) || other.lastFeedbackScanAt == lastFeedbackScanAt)&&(identical(other.feedbackWindowDays, feedbackWindowDays) || other.feedbackWindowDays == feedbackWindowDays)&&(identical(other.totalSessionsCompleted, totalSessionsCompleted) || other.totalSessionsCompleted == totalSessionsCompleted)&&(identical(other.recursionDepth, recursionDepth) || other.recursionDepth == recursionDepth)&&(identical(other.lastDailyWakeAt, lastDailyWakeAt) || other.lastDailyWakeAt == lastDailyWakeAt)&&(identical(other.lastWeeklyReviewAt, lastWeeklyReviewAt) || other.lastWeeklyReviewAt == lastWeeklyReviewAt)&&(identical(other.weeklyReviewCount, weeklyReviewCount) || other.weeklyReviewCount == weeklyReviewCount)&&(identical(other.pendingProjectActivityAt, pendingProjectActivityAt) || other.pendingProjectActivityAt == pendingProjectActivityAt)&&(identical(other.unmetRequestAt, unmetRequestAt) || other.unmetRequestAt == unmetRequestAt)&&(identical(other.unmetRequestReason, unmetRequestReason) || other.unmetRequestReason == unmetRequestReason)&&(identical(other.unmetRequestClearedAt, unmetRequestClearedAt) || other.unmetRequestClearedAt == unmetRequestClearedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentSlots&&(identical(other.activeTaskId, activeTaskId) || other.activeTaskId == activeTaskId)&&(identical(other.activeDayId, activeDayId) || other.activeDayId == activeDayId)&&(identical(other.activeProjectId, activeProjectId) || other.activeProjectId == activeProjectId)&&(identical(other.activeEventId, activeEventId) || other.activeEventId == activeEventId)&&(identical(other.activeTemplateId, activeTemplateId) || other.activeTemplateId == activeTemplateId)&&(identical(other.lastOneOnOneAt, lastOneOnOneAt) || other.lastOneOnOneAt == lastOneOnOneAt)&&(identical(other.lastFeedbackScanAt, lastFeedbackScanAt) || other.lastFeedbackScanAt == lastFeedbackScanAt)&&(identical(other.feedbackWindowDays, feedbackWindowDays) || other.feedbackWindowDays == feedbackWindowDays)&&(identical(other.totalSessionsCompleted, totalSessionsCompleted) || other.totalSessionsCompleted == totalSessionsCompleted)&&(identical(other.recursionDepth, recursionDepth) || other.recursionDepth == recursionDepth)&&(identical(other.lastDailyWakeAt, lastDailyWakeAt) || other.lastDailyWakeAt == lastDailyWakeAt)&&(identical(other.lastWeeklyReviewAt, lastWeeklyReviewAt) || other.lastWeeklyReviewAt == lastWeeklyReviewAt)&&(identical(other.weeklyReviewCount, weeklyReviewCount) || other.weeklyReviewCount == weeklyReviewCount)&&(identical(other.pendingProjectActivityAt, pendingProjectActivityAt) || other.pendingProjectActivityAt == pendingProjectActivityAt)&&(identical(other.unmetRequestAt, unmetRequestAt) || other.unmetRequestAt == unmetRequestAt)&&(identical(other.unmetRequestReason, unmetRequestReason) || other.unmetRequestReason == unmetRequestReason)&&(identical(other.unmetRequestClearedAt, unmetRequestClearedAt) || other.unmetRequestClearedAt == unmetRequestClearedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,activeTaskId,activeDayId,activeProjectId,activeEventId,activeTemplateId,lastOneOnOneAt,lastFeedbackScanAt,feedbackWindowDays,totalSessionsCompleted,recursionDepth,lastDailyWakeAt,lastWeeklyReviewAt,weeklyReviewCount,pendingProjectActivityAt,unmetRequestAt,unmetRequestReason,unmetRequestClearedAt);
+int get hashCode {
+    return Object.hash(runtimeType,activeTaskId,activeDayId,activeProjectId,activeEventId,activeTemplateId,lastOneOnOneAt,lastFeedbackScanAt,feedbackWindowDays,totalSessionsCompleted,recursionDepth,lastDailyWakeAt,lastWeeklyReviewAt,weeklyReviewCount,pendingProjectActivityAt,unmetRequestAt,unmetRequestReason,unmetRequestClearedAt);
+}
 
 @override
 String toString() {
-  return 'AgentSlots(activeTaskId: $activeTaskId, activeDayId: $activeDayId, activeProjectId: $activeProjectId, activeEventId: $activeEventId, activeTemplateId: $activeTemplateId, lastOneOnOneAt: $lastOneOnOneAt, lastFeedbackScanAt: $lastFeedbackScanAt, feedbackWindowDays: $feedbackWindowDays, totalSessionsCompleted: $totalSessionsCompleted, recursionDepth: $recursionDepth, lastDailyWakeAt: $lastDailyWakeAt, lastWeeklyReviewAt: $lastWeeklyReviewAt, weeklyReviewCount: $weeklyReviewCount, pendingProjectActivityAt: $pendingProjectActivityAt, unmetRequestAt: $unmetRequestAt, unmetRequestReason: $unmetRequestReason, unmetRequestClearedAt: $unmetRequestClearedAt)';
+    return 'AgentSlots(activeTaskId: $activeTaskId, activeDayId: $activeDayId, activeProjectId: $activeProjectId, activeEventId: $activeEventId, activeTemplateId: $activeTemplateId, lastOneOnOneAt: $lastOneOnOneAt, lastFeedbackScanAt: $lastFeedbackScanAt, feedbackWindowDays: $feedbackWindowDays, totalSessionsCompleted: $totalSessionsCompleted, recursionDepth: $recursionDepth, lastDailyWakeAt: $lastDailyWakeAt, lastWeeklyReviewAt: $lastWeeklyReviewAt, weeklyReviewCount: $weeklyReviewCount, pendingProjectActivityAt: $pendingProjectActivityAt, unmetRequestAt: $unmetRequestAt, unmetRequestReason: $unmetRequestReason, unmetRequestClearedAt: $unmetRequestClearedAt)';
 }
 
 
@@ -1110,16 +1132,21 @@ $AgentMessageMetadataCopyWith<AgentMessageMetadata> get copyWith => _$AgentMessa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentMessageMetadata&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.toolName, toolName) || other.toolName == toolName)&&(identical(other.operationId, operationId) || other.operationId == operationId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.policyDenied, policyDenied) || other.policyDenied == policyDenied)&&(identical(other.denialReason, denialReason) || other.denialReason == denialReason)&&(identical(other.milestone, milestone) || other.milestone == milestone)&&(identical(other.retractsContentEntryId, retractsContentEntryId) || other.retractsContentEntryId == retractsContentEntryId));
+  final _this = this as AgentMessageMetadata;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentMessageMetadata&&(identical(other.runKey, _this.runKey) || other.runKey == _this.runKey)&&(identical(other.toolName, _this.toolName) || other.toolName == _this.toolName)&&(identical(other.operationId, _this.operationId) || other.operationId == _this.operationId)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.policyDenied, _this.policyDenied) || other.policyDenied == _this.policyDenied)&&(identical(other.denialReason, _this.denialReason) || other.denialReason == _this.denialReason)&&(identical(other.milestone, _this.milestone) || other.milestone == _this.milestone)&&(identical(other.retractsContentEntryId, _this.retractsContentEntryId) || other.retractsContentEntryId == _this.retractsContentEntryId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,runKey,toolName,operationId,errorMessage,policyDenied,denialReason,milestone,retractsContentEntryId);
+int get hashCode {
+  final _this = this as AgentMessageMetadata;
+  return Object.hash(runtimeType,_this.runKey,_this.toolName,_this.operationId,_this.errorMessage,_this.policyDenied,_this.denialReason,_this.milestone,_this.retractsContentEntryId);
+}
 
 @override
 String toString() {
-  return 'AgentMessageMetadata(runKey: $runKey, toolName: $toolName, operationId: $operationId, errorMessage: $errorMessage, policyDenied: $policyDenied, denialReason: $denialReason, milestone: $milestone, retractsContentEntryId: $retractsContentEntryId)';
+  final _this = this as AgentMessageMetadata;
+  return 'AgentMessageMetadata(runKey: ${_this.runKey}, toolName: ${_this.toolName}, operationId: ${_this.operationId}, errorMessage: ${_this.errorMessage}, policyDenied: ${_this.policyDenied}, denialReason: ${_this.denialReason}, milestone: ${_this.milestone}, retractsContentEntryId: ${_this.retractsContentEntryId})';
 }
 
 
@@ -1148,7 +1175,7 @@ class _$AgentMessageMetadataCopyWithImpl<$Res>
 /// Create a copy of AgentMessageMetadata
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? runKey = freezed,Object? toolName = freezed,Object? operationId = freezed,Object? errorMessage = freezed,Object? policyDenied = null,Object? denialReason = freezed,Object? milestone = freezed,Object? retractsContentEntryId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AgentMessageMetadata(
 runKey: freezed == runKey ? _self.runKey : runKey // ignore: cast_nullable_to_non_nullable
 as String?,toolName: freezed == toolName ? _self.toolName : toolName // ignore: cast_nullable_to_non_nullable
 as String?,operationId: freezed == operationId ? _self.operationId : operationId // ignore: cast_nullable_to_non_nullable
@@ -1346,16 +1373,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentMessageMetadata&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.toolName, toolName) || other.toolName == toolName)&&(identical(other.operationId, operationId) || other.operationId == operationId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.policyDenied, policyDenied) || other.policyDenied == policyDenied)&&(identical(other.denialReason, denialReason) || other.denialReason == denialReason)&&(identical(other.milestone, milestone) || other.milestone == milestone)&&(identical(other.retractsContentEntryId, retractsContentEntryId) || other.retractsContentEntryId == retractsContentEntryId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentMessageMetadata&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.toolName, toolName) || other.toolName == toolName)&&(identical(other.operationId, operationId) || other.operationId == operationId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.policyDenied, policyDenied) || other.policyDenied == policyDenied)&&(identical(other.denialReason, denialReason) || other.denialReason == denialReason)&&(identical(other.milestone, milestone) || other.milestone == milestone)&&(identical(other.retractsContentEntryId, retractsContentEntryId) || other.retractsContentEntryId == retractsContentEntryId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,runKey,toolName,operationId,errorMessage,policyDenied,denialReason,milestone,retractsContentEntryId);
+int get hashCode {
+    return Object.hash(runtimeType,runKey,toolName,operationId,errorMessage,policyDenied,denialReason,milestone,retractsContentEntryId);
+}
 
 @override
 String toString() {
-  return 'AgentMessageMetadata(runKey: $runKey, toolName: $toolName, operationId: $operationId, errorMessage: $errorMessage, policyDenied: $policyDenied, denialReason: $denialReason, milestone: $milestone, retractsContentEntryId: $retractsContentEntryId)';
+    return 'AgentMessageMetadata(runKey: $runKey, toolName: $toolName, operationId: $operationId, errorMessage: $errorMessage, policyDenied: $policyDenied, denialReason: $denialReason, milestone: $milestone, retractsContentEntryId: $retractsContentEntryId)';
 }
 
 

@@ -4,7 +4,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MetricsActions extends StatelessWidget {
-  const MetricsActions({
+  const new({
     required this.onForceRescan,
     required this.onRetryNow,
     required this.onCopyDiagnostics,

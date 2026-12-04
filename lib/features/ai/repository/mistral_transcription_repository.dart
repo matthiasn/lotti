@@ -23,7 +23,7 @@ import 'package:uuid/uuid.dart';
 /// attribution in the response segments. When multiple speakers are detected,
 /// the transcription is formatted with `[Speaker N]` labels.
 class MistralTranscriptionRepository extends TranscriptionRepository {
-  MistralTranscriptionRepository({
+  new({
     required super.domainLogger,
     super.httpClient,
   });

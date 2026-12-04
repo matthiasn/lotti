@@ -23,7 +23,7 @@ enum GoalBriefingLanguageSource {
 /// replies in, and where that came from.
 @immutable
 class GoalBriefingLanguage {
-  const GoalBriefingLanguage._(this.language, this.source);
+  const new _(this.language, this.source);
 
   /// Null exactly when [source] is [GoalBriefingLanguageSource.unset].
   final SupportedLanguage? language;

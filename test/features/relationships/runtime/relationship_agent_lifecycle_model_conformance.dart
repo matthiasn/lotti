@@ -52,9 +52,9 @@ enum _LifeOp {
 }
 
 class _LifeStep {
-  const _LifeStep(this.op, this.device, [this.arg = 0]);
+  const new(this.op, this.device, [this.arg = 0]);
 
-  factory _LifeStep.decode(int code) => _LifeStep(
+  factory decode(int code) => _LifeStep(
     _LifeOp.values[code % _LifeOp.values.length],
     (code ~/ _LifeOp.values.length) % 2,
     code ~/ (_LifeOp.values.length * 2),
@@ -71,13 +71,14 @@ class _LifeStep {
 }
 
 extension _AnyLifeTrace on glados.Any {
-  glados.Generator<List<_LifeStep>> get lifeTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        20,
-        glados.IntAnys(this).intInRange(0, _LifeOp.values.length * 2 * 4),
-      )
-      .map((codes) => [for (final code in codes) _LifeStep.decode(code)]);
+  glados.Generator<List<_LifeStep>> get lifeTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            20,
+            glados.IntAnys(this).intInRange(0, _LifeOp.values.length * 2 * 4),
+          )
+          .map((codes) => [for (final code in codes) _LifeStep.decode(code)]);
 }
 
 const _lifePersonId = 'person-1';
@@ -90,7 +91,7 @@ const _lifeMaxCrashes = 1;
 /// One person version on the journal side.
 @immutable
 class _PersonVersion {
-  const _PersonVersion({
+  const new({
     required this.clock,
     required this.dead,
     required this.important,
@@ -188,7 +189,7 @@ MockWakeOrchestrator _lifeOrchestrator() {
 }
 
 class _LifeDevice {
-  _LifeDevice(this.replica) {
+  new(this.replica) {
     when(
       () => people.isRelationshipDeleted(_lifePersonId),
     ).thenAnswer((_) async => person?.dead ?? false);
@@ -311,7 +312,7 @@ class _LifeDevice {
 }
 
 class _LifeWorld {
-  _LifeWorld() {
+  new() {
     devices = [
       _LifeDevice(network.join('hA')),
       _LifeDevice(network.join('hB')),

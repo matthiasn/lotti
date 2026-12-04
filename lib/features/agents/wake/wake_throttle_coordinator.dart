@@ -12,7 +12,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// `nextWakeAt` timestamp to the agent's state entity so the UI can show a
 /// countdown timer.
 class WakeThrottleCoordinator with AgentErrorLogging {
-  WakeThrottleCoordinator({
+  new({
     required this.repository,
     required this.onDrainRequested,
     required this.throttleWindowFor,

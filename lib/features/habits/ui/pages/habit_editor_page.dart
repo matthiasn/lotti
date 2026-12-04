@@ -45,7 +45,7 @@ import 'package:material_ui/material_ui.dart';
 /// Save persists exactly what the card shows. The dashboard picker is gone —
 /// the signals are the association.
 class HabitEditorPage extends ConsumerStatefulWidget {
-  const HabitEditorPage({
+  const new({
     this.habitId,
     this.returnPath = habitsRootPath,
     this.onClose,
@@ -728,7 +728,7 @@ class HabitEditorPageState extends ConsumerState<HabitEditorPage> {
 
 /// One example pill: the name it fills in and the signal it pre-checks.
 class _Example {
-  const _Example(this.name, this.signal);
+  const new(this.name, this.signal);
   final String name;
   final HabitSignalForm? signal;
 }
@@ -736,7 +736,7 @@ class _Example {
 /// Step 1 (create) / the top of the edit page: name, description, and — when
 /// creating — example pills that teach auto-completion by doing.
 class _NameSection extends StatelessWidget {
-  const _NameSection({
+  const new({
     required this.item,
     required this.isCreate,
     required this.onExample,
@@ -846,7 +846,7 @@ class _NameSection extends StatelessWidget {
 }
 
 class _StepProgress extends StatelessWidget {
-  const _StepProgress({required this.step});
+  const new({required this.step});
   final _Step step;
 
   @override

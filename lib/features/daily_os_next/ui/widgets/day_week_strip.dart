@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Presentation only: the host owns the selected day.
 class DayWeekStrip extends ConsumerWidget {
-  const DayWeekStrip({
+  const new({
     required this.selected,
     required this.today,
     required this.onSelect,
@@ -137,7 +137,7 @@ class DayWeekStrip extends ConsumerWidget {
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell({
+  const new({
     required this.day,
     required this.selected,
     required this.today,

@@ -18,9 +18,9 @@ part of 'agent_entity_receive_test.dart';
 enum _RemovalOp { edit, remove, snapshot, staleWrite, deliver, lose, backfill }
 
 class _RemovalStep {
-  const _RemovalStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _RemovalStep.decode(int code) => _RemovalStep(
+  factory decode(int code) => _RemovalStep(
     _RemovalOp.values[code % _RemovalOp.values.length],
     (code ~/ _RemovalOp.values.length) % 3,
     code ~/ (_RemovalOp.values.length * 3),
@@ -51,7 +51,7 @@ extension _AnyRemovalTrace on glados.Any {
 const _maxRemovalWrites = 6;
 
 class _RemovalBench {
-  _RemovalBench() {
+  new() {
     devices = [network.join('hA'), network.join('hB'), network.join('hC')];
   }
 

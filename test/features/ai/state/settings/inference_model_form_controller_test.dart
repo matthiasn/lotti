@@ -94,7 +94,7 @@ GeminiThinkingMode _generatedGeminiThinkingMode(
 }
 
 class _GeneratedModelFormOperation {
-  const _GeneratedModelFormOperation({
+  const new({
     required this.kind,
     required this.textSlot,
     required this.modalitiesSlot,
@@ -128,7 +128,7 @@ class _GeneratedModelFormOperation {
 }
 
 class _GeneratedModelFormScenario {
-  const _GeneratedModelFormScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedModelFormOperation> operations;
 

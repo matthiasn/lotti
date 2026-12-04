@@ -23,21 +23,19 @@ void main() {
       required String payloadId,
       String? toolName,
       String? runKey,
-    }) =>
-        AgentDomainEntity.agentMessage(
-              id: id,
-              agentId: 'goal-1',
-              threadId: 'thread',
-              kind: kind,
-              createdAt: now.add(Duration(minutes: id == 'user' ? 0 : 1)),
-              vectorClock: null,
-              contentEntryId: payloadId,
-              metadata: AgentMessageMetadata(
-                toolName: toolName,
-                runKey: runKey,
-              ),
-            )
-            as AgentMessageEntity;
+    }) => AgentDomainEntity.agentMessage(
+      id: id,
+      agentId: 'goal-1',
+      threadId: 'thread',
+      kind: kind,
+      createdAt: now.add(Duration(minutes: id == 'user' ? 0 : 1)),
+      vectorClock: null,
+      contentEntryId: payloadId,
+      metadata: AgentMessageMetadata(
+        toolName: toolName,
+        runKey: runKey,
+      ),
+    ) as AgentMessageEntity;
 
     final user = message(
       id: 'user',

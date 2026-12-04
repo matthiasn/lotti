@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// Standalone widget — the page is responsible for positioning it
 /// between the page header and the tab row.
 class AiSettingsFtueBanner extends StatelessWidget {
-  const AiSettingsFtueBanner({required this.onStartSetup, super.key});
+  const new({required this.onStartSetup, super.key});
 
   final VoidCallback onStartSetup;
 
@@ -110,7 +110,7 @@ class AiSettingsFtueBanner extends StatelessWidget {
 /// on the connect form with one tap. Additional providers are reachable from
 /// the page-level "+ Add provider" button.
 class AiSettingsNoProvidersCard extends StatelessWidget {
-  const AiSettingsNoProvidersCard({
+  const new({
     required this.onProviderChipTap,
     super.key,
   });
@@ -182,7 +182,7 @@ class AiSettingsNoProvidersCard extends StatelessWidget {
 /// Compact provider chip: small colored icon square + provider name,
 /// inline. Used by the empty state's "No providers yet" card.
 class _ProviderChip extends StatelessWidget {
-  const _ProviderChip({required this.type, required this.onTap});
+  const new({required this.type, required this.onTap});
 
   final InferenceProviderType type;
   final VoidCallback onTap;

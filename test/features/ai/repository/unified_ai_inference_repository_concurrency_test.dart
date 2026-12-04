@@ -680,51 +680,50 @@ void main() {
         ).thenAnswer((_) async => '{"task": "details"}');
 
         // Create stream with multiple tool calls with empty IDs
-        final streamController = StreamController<CreateChatCompletionStreamResponse>()
-          // Add chunks with multiple tool calls, all with empty IDs
-          // Since the implementation uses dynamic checking, we can send a custom object
-          ..add(
-            CreateChatCompletionStreamResponse(
-              id: 'test-completion-id',
-              choices: [
-                ChatCompletionStreamResponseChoice(
-                  index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
-                    toolCalls: [
-                      createMockToolCall(
-                        index: 0,
-                        id: '', // Empty ID
-                        functionName: 'suggest_checklist_completion',
-                        arguments:
-                            '{"checklistItemId":"item-1","reason":"Developed","confidence":"high"}',
+        final streamController =
+            StreamController<CreateChatCompletionStreamResponse>()
+              // Add chunks with multiple tool calls, all with empty IDs
+              // Since the implementation uses dynamic checking, we can send a custom object
+              ..add(
+                CreateChatCompletionStreamResponse(
+                  id: 'test-completion-id',
+                  choices: [
+                    ChatCompletionStreamResponseChoice(
+                      index: 0,
+                      delta: ChatCompletionStreamResponseDelta(
+                        toolCalls: [
+                          createMockToolCall(
+                            index: 0,
+                            id: '', // Empty ID
+                            functionName: 'suggest_checklist_completion',
+                            arguments: '{"checklistItemId":"item-1","reason":"Developed","confidence":"high"}',
+                          ),
+                          createMockToolCall(
+                            index: 0,
+                            id: '', // Empty ID
+                            functionName: 'suggest_checklist_completion',
+                            arguments: '{"checklistItemId":"item-2","reason":"Added tests","confidence":"high"}',
+                          ),
+                          createMockToolCall(
+                            index: 0,
+                            id: '', // Empty ID
+                            functionName: 'suggest_checklist_completion',
+                            arguments: '{"checklistItemId":"item-3","reason":"Released","confidence":"high"}',
+                          ),
+                        ],
                       ),
-                      createMockToolCall(
-                        index: 0,
-                        id: '', // Empty ID
-                        functionName: 'suggest_checklist_completion',
-                        arguments:
-                            '{"checklistItemId":"item-2","reason":"Added tests","confidence":"high"}',
-                      ),
-                      createMockToolCall(
-                        index: 0,
-                        id: '', // Empty ID
-                        functionName: 'suggest_checklist_completion',
-                        arguments:
-                            '{"checklistItemId":"item-3","reason":"Released","confidence":"high"}',
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
+                  created:
+                      DateTime(2024, 3, 15, 10, 30).millisecondsSinceEpoch ~/
+                      1000,
+                  model: 'test-model',
+                  object: 'chat.completion.chunk',
                 ),
-              ],
-              created:
-                  DateTime(2024, 3, 15, 10, 30).millisecondsSinceEpoch ~/ 1000,
-              model: 'test-model',
-              object: 'chat.completion.chunk',
-            ),
-          )
-          // Add content chunk
-          ..add(createStreamChunk('Task completed'))
-          ..close();
+              )
+              // Add content chunk
+              ..add(createStreamChunk('Task completed'))
+              ..close();
 
         stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -795,22 +794,23 @@ void main() {
         ).thenAnswer((_) async => '{"task": "details"}');
 
         // Create stream with concatenated JSON in a single tool call
-        final streamController = StreamController<CreateChatCompletionStreamResponse>()
-          ..add(
-            createStreamChunkWithToolCalls([
-              createMockToolCall(
-                index: 0,
-                id: 'call-1',
-                functionName: 'suggest_checklist_completion',
-                arguments:
-                    '{"checklistItemId":"item-1","reason":"Done 1","confidence":"high"} '
-                    '{"checklistItemId":"item-2","reason":"Done 2","confidence":"medium"} '
-                    '{"checklistItemId":"item-3","reason":"Done 3","confidence":"low"}',
-              ),
-            ]),
-          )
-          ..add(createStreamChunk('Task completed'))
-          ..close();
+        final streamController =
+            StreamController<CreateChatCompletionStreamResponse>()
+              ..add(
+                createStreamChunkWithToolCalls([
+                  createMockToolCall(
+                    index: 0,
+                    id: 'call-1',
+                    functionName: 'suggest_checklist_completion',
+                    arguments:
+                        '{"checklistItemId":"item-1","reason":"Done 1","confidence":"high"} '
+                        '{"checklistItemId":"item-2","reason":"Done 2","confidence":"medium"} '
+                        '{"checklistItemId":"item-3","reason":"Done 3","confidence":"low"}',
+                  ),
+                ]),
+              )
+              ..add(createStreamChunk('Task completed'))
+              ..close();
 
         stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 

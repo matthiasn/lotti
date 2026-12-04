@@ -76,7 +76,7 @@ enum CompanionSpecies {
   /// ears and a thick ringed tail.
   redPanda(headScale: 1.08, legs: CompanionLegs.paws);
 
-  const CompanionSpecies({
+  new({
     required this.headScale,
     required this.legs,
     this.hairStyle = CompanionHairStyle.bun,
@@ -145,7 +145,7 @@ enum EarringKind {
 /// A named outfit: a palette plus the shapes that come and go with it.
 @immutable
 class CompanionLook {
-  const CompanionLook({
+  const new({
     required this.id,
     required this.palette,
     this.species = CompanionSpecies.grandma,

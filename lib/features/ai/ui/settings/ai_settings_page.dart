@@ -50,7 +50,7 @@ const String kAiPickProviderDismissedKey = 'AI_PICK_PROVIDER_DISMISSED';
 /// (Providers / Models / Profiles) each map to one focused view —
 /// no in-pane tab strip on top of the sidebar selection.
 class AiSettingsBody extends StatelessWidget {
-  const AiSettingsBody({
+  const new({
     this.initialTab,
     this.hideTabBar = false,
     this.hideHeader = false,
@@ -101,7 +101,7 @@ class AiSettingsBody extends StatelessWidget {
 /// State management combines the tab controller, search debounce, filter
 /// state, navigation service, and persisted AI runtime settings.
 class AiSettingsPage extends ConsumerStatefulWidget {
-  const AiSettingsPage({
+  const new({
     this.initialTab,
     this.hideTabBar = false,
     this.hideHeader = false,

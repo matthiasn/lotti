@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'agent_domain_entity.dart';
@@ -9,6 +9,7 @@ part of 'agent_domain_entity.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 AgentDomainEntity _$AgentDomainEntityFromJson(
@@ -204,16 +205,21 @@ $AgentDomainEntityCopyWith<AgentDomainEntity> get copyWith => _$AgentDomainEntit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentDomainEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+  final _this = this as AgentDomainEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentDomainEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.vectorClock, _this.vectorClock) || other.vectorClock == _this.vectorClock)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,vectorClock,deletedAt);
+int get hashCode {
+  final _this = this as AgentDomainEntity;
+  return Object.hash(runtimeType,_this.id,_this.agentId,_this.vectorClock,_this.deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity(id: $id, agentId: $agentId, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+  final _this = this as AgentDomainEntity;
+  return 'AgentDomainEntity(id: ${_this.id}, agentId: ${_this.agentId}, vectorClock: ${_this.vectorClock}, deletedAt: ${_this.deletedAt})';
 }
 
 
@@ -634,7 +640,7 @@ return unknown(_that.id,_that.agentId,_that.createdAt,_that.vectorClock,_that.de
 @JsonSerializable()
 
 class AgentQueryChatEventEntity implements AgentDomainEntity {
-  const AgentQueryChatEventEntity({required this.id, required this.agentId, required this.chatId, required this.data, required this.createdAt, required this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'queryChatEvent';
+  const AgentQueryChatEventEntity({required this.id, required this.agentId, required this.chatId, required this.data, required this.createdAt, required this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'queryChatEvent';
   factory AgentQueryChatEventEntity.fromJson(Map<String, dynamic> json) => _$AgentQueryChatEventEntityFromJson(json);
 
 @override final  String id;
@@ -662,16 +668,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentQueryChatEventEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.chatId, chatId) || other.chatId == chatId)&&(identical(other.data, data) || other.data == data)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentQueryChatEventEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.chatId, chatId) || other.chatId == chatId)&&(identical(other.data, data) || other.data == data)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,chatId,data,createdAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,chatId,data,createdAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.queryChatEvent(id: $id, agentId: $agentId, chatId: $chatId, data: $data, createdAt: $createdAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.queryChatEvent(id: $id, agentId: $agentId, chatId: $chatId, data: $data, createdAt: $createdAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -728,7 +736,7 @@ $QueryChatEventDataCopyWith<$Res> get data {
 @JsonSerializable()
 
 class AgentIdentityEntity implements AgentDomainEntity {
-  const AgentIdentityEntity({required this.id, required this.agentId, required this.kind, required this.displayName, required this.lifecycle, required this.mode, required final  Set<String> allowedCategoryIds, required this.currentStateId, required this.config, required this.createdAt, required this.updatedAt, required this.vectorClock, this.deletedAt, this.destroyedAt, this.lifecycleUpdatedAt, this.userStoppedAt, this.userStopLifecycle, this.userResumedAt, final  String? $type}): _allowedCategoryIds = allowedCategoryIds,$type = $type ?? 'agent';
+  const AgentIdentityEntity({required this.id, required this.agentId, required this.kind, required this.displayName, required this.lifecycle, required this.mode, required  Set<String> allowedCategoryIds, required this.currentStateId, required this.config, required this.createdAt, required this.updatedAt, required this.vectorClock, this.deletedAt, this.destroyedAt, this.lifecycleUpdatedAt, this.userStoppedAt, this.userStopLifecycle, this.userResumedAt,  String? $type}): _allowedCategoryIds = allowedCategoryIds,$type = $type ?? 'agent';
   factory AgentIdentityEntity.fromJson(Map<String, dynamic> json) => _$AgentIdentityEntityFromJson(json);
 
 @override final  String id;
@@ -784,16 +792,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentIdentityEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.lifecycle, lifecycle) || other.lifecycle == lifecycle)&&(identical(other.mode, mode) || other.mode == mode)&&const DeepCollectionEquality().equals(other._allowedCategoryIds, _allowedCategoryIds)&&(identical(other.currentStateId, currentStateId) || other.currentStateId == currentStateId)&&(identical(other.config, config) || other.config == config)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.destroyedAt, destroyedAt) || other.destroyedAt == destroyedAt)&&(identical(other.lifecycleUpdatedAt, lifecycleUpdatedAt) || other.lifecycleUpdatedAt == lifecycleUpdatedAt)&&(identical(other.userStoppedAt, userStoppedAt) || other.userStoppedAt == userStoppedAt)&&(identical(other.userStopLifecycle, userStopLifecycle) || other.userStopLifecycle == userStopLifecycle)&&(identical(other.userResumedAt, userResumedAt) || other.userResumedAt == userResumedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentIdentityEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.lifecycle, lifecycle) || other.lifecycle == lifecycle)&&(identical(other.mode, mode) || other.mode == mode)&&const DeepCollectionEquality().equals(other.allowedCategoryIds, _allowedCategoryIds)&&(identical(other.currentStateId, currentStateId) || other.currentStateId == currentStateId)&&(identical(other.config, config) || other.config == config)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.destroyedAt, destroyedAt) || other.destroyedAt == destroyedAt)&&(identical(other.lifecycleUpdatedAt, lifecycleUpdatedAt) || other.lifecycleUpdatedAt == lifecycleUpdatedAt)&&(identical(other.userStoppedAt, userStoppedAt) || other.userStoppedAt == userStoppedAt)&&(identical(other.userStopLifecycle, userStopLifecycle) || other.userStopLifecycle == userStopLifecycle)&&(identical(other.userResumedAt, userResumedAt) || other.userResumedAt == userResumedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,kind,displayName,lifecycle,mode,const DeepCollectionEquality().hash(_allowedCategoryIds),currentStateId,config,createdAt,updatedAt,vectorClock,deletedAt,destroyedAt,lifecycleUpdatedAt,userStoppedAt,userStopLifecycle,userResumedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,kind,displayName,lifecycle,mode,const DeepCollectionEquality().hash(_allowedCategoryIds),currentStateId,config,createdAt,updatedAt,vectorClock,deletedAt,destroyedAt,lifecycleUpdatedAt,userStoppedAt,userStopLifecycle,userResumedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agent(id: $id, agentId: $agentId, kind: $kind, displayName: $displayName, lifecycle: $lifecycle, mode: $mode, allowedCategoryIds: $allowedCategoryIds, currentStateId: $currentStateId, config: $config, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt, destroyedAt: $destroyedAt, lifecycleUpdatedAt: $lifecycleUpdatedAt, userStoppedAt: $userStoppedAt, userStopLifecycle: $userStopLifecycle, userResumedAt: $userResumedAt)';
+    return 'AgentDomainEntity.agent(id: $id, agentId: $agentId, kind: $kind, displayName: $displayName, lifecycle: $lifecycle, mode: $mode, allowedCategoryIds: $allowedCategoryIds, currentStateId: $currentStateId, config: $config, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt, destroyedAt: $destroyedAt, lifecycleUpdatedAt: $lifecycleUpdatedAt, userStoppedAt: $userStoppedAt, userStopLifecycle: $userStopLifecycle, userResumedAt: $userResumedAt)';
 }
 
 
@@ -861,7 +871,7 @@ $AgentConfigCopyWith<$Res> get config {
 @JsonSerializable()
 
 class AgentStateEntity implements AgentDomainEntity {
-  const AgentStateEntity({required this.id, required this.agentId, required this.slots, required this.updatedAt, required this.vectorClock, this.revision = 0, this.lastWakeAt, this.nextWakeAt, this.sleepUntil, this.scheduledWakeAt, this.recentHeadMessageId, this.latestSummaryMessageId, this.consecutiveFailureCount = 0, @JsonKey(name: 'wakeCounterByHost') this.wakeCounter = const GCounter.empty(), final  Map<String, int> processedCounterByHost = const {}, final  Map<String, int> toolCounterByKey = const {}, @JsonKey(name: 'dailyWakesByDayHost') this.dailyWakes = const GCounter.empty(), this.reportStaleAt, this.reportFreshAt, this.lastWakeFailedAt, this.awaitingContent = false, this.deletedAt, final  String? $type}): _processedCounterByHost = processedCounterByHost,_toolCounterByKey = toolCounterByKey,$type = $type ?? 'agentState';
+  const AgentStateEntity({required this.id, required this.agentId, required this.slots, required this.updatedAt, required this.vectorClock, this.revision = 0, this.lastWakeAt, this.nextWakeAt, this.sleepUntil, this.scheduledWakeAt, this.recentHeadMessageId, this.latestSummaryMessageId, this.consecutiveFailureCount = 0, @JsonKey(name: 'wakeCounterByHost') this.wakeCounter = const GCounter.empty(),  Map<String, int> processedCounterByHost = const {},  Map<String, int> toolCounterByKey = const {}, @JsonKey(name: 'dailyWakesByDayHost') this.dailyWakes = const GCounter.empty(), this.reportStaleAt, this.reportFreshAt, this.lastWakeFailedAt, this.awaitingContent = false, this.deletedAt,  String? $type}): _processedCounterByHost = processedCounterByHost,_toolCounterByKey = toolCounterByKey,$type = $type ?? 'agentState';
   factory AgentStateEntity.fromJson(Map<String, dynamic> json) => _$AgentStateEntityFromJson(json);
 
 @override final  String id;
@@ -940,16 +950,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentStateEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.slots, slots) || other.slots == slots)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.lastWakeAt, lastWakeAt) || other.lastWakeAt == lastWakeAt)&&(identical(other.nextWakeAt, nextWakeAt) || other.nextWakeAt == nextWakeAt)&&(identical(other.sleepUntil, sleepUntil) || other.sleepUntil == sleepUntil)&&(identical(other.scheduledWakeAt, scheduledWakeAt) || other.scheduledWakeAt == scheduledWakeAt)&&(identical(other.recentHeadMessageId, recentHeadMessageId) || other.recentHeadMessageId == recentHeadMessageId)&&(identical(other.latestSummaryMessageId, latestSummaryMessageId) || other.latestSummaryMessageId == latestSummaryMessageId)&&(identical(other.consecutiveFailureCount, consecutiveFailureCount) || other.consecutiveFailureCount == consecutiveFailureCount)&&(identical(other.wakeCounter, wakeCounter) || other.wakeCounter == wakeCounter)&&const DeepCollectionEquality().equals(other._processedCounterByHost, _processedCounterByHost)&&const DeepCollectionEquality().equals(other._toolCounterByKey, _toolCounterByKey)&&(identical(other.dailyWakes, dailyWakes) || other.dailyWakes == dailyWakes)&&(identical(other.reportStaleAt, reportStaleAt) || other.reportStaleAt == reportStaleAt)&&(identical(other.reportFreshAt, reportFreshAt) || other.reportFreshAt == reportFreshAt)&&(identical(other.lastWakeFailedAt, lastWakeFailedAt) || other.lastWakeFailedAt == lastWakeFailedAt)&&(identical(other.awaitingContent, awaitingContent) || other.awaitingContent == awaitingContent)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentStateEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.slots, slots) || other.slots == slots)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.lastWakeAt, lastWakeAt) || other.lastWakeAt == lastWakeAt)&&(identical(other.nextWakeAt, nextWakeAt) || other.nextWakeAt == nextWakeAt)&&(identical(other.sleepUntil, sleepUntil) || other.sleepUntil == sleepUntil)&&(identical(other.scheduledWakeAt, scheduledWakeAt) || other.scheduledWakeAt == scheduledWakeAt)&&(identical(other.recentHeadMessageId, recentHeadMessageId) || other.recentHeadMessageId == recentHeadMessageId)&&(identical(other.latestSummaryMessageId, latestSummaryMessageId) || other.latestSummaryMessageId == latestSummaryMessageId)&&(identical(other.consecutiveFailureCount, consecutiveFailureCount) || other.consecutiveFailureCount == consecutiveFailureCount)&&(identical(other.wakeCounter, wakeCounter) || other.wakeCounter == wakeCounter)&&const DeepCollectionEquality().equals(other.processedCounterByHost, _processedCounterByHost)&&const DeepCollectionEquality().equals(other.toolCounterByKey, _toolCounterByKey)&&(identical(other.dailyWakes, dailyWakes) || other.dailyWakes == dailyWakes)&&(identical(other.reportStaleAt, reportStaleAt) || other.reportStaleAt == reportStaleAt)&&(identical(other.reportFreshAt, reportFreshAt) || other.reportFreshAt == reportFreshAt)&&(identical(other.lastWakeFailedAt, lastWakeFailedAt) || other.lastWakeFailedAt == lastWakeFailedAt)&&(identical(other.awaitingContent, awaitingContent) || other.awaitingContent == awaitingContent)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,agentId,slots,updatedAt,vectorClock,revision,lastWakeAt,nextWakeAt,sleepUntil,scheduledWakeAt,recentHeadMessageId,latestSummaryMessageId,consecutiveFailureCount,wakeCounter,const DeepCollectionEquality().hash(_processedCounterByHost),const DeepCollectionEquality().hash(_toolCounterByKey),dailyWakes,reportStaleAt,reportFreshAt,lastWakeFailedAt,awaitingContent,deletedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,agentId,slots,updatedAt,vectorClock,revision,lastWakeAt,nextWakeAt,sleepUntil,scheduledWakeAt,recentHeadMessageId,latestSummaryMessageId,consecutiveFailureCount,wakeCounter,const DeepCollectionEquality().hash(_processedCounterByHost),const DeepCollectionEquality().hash(_toolCounterByKey),dailyWakes,reportStaleAt,reportFreshAt,lastWakeFailedAt,awaitingContent,deletedAt]);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agentState(id: $id, agentId: $agentId, slots: $slots, updatedAt: $updatedAt, vectorClock: $vectorClock, revision: $revision, lastWakeAt: $lastWakeAt, nextWakeAt: $nextWakeAt, sleepUntil: $sleepUntil, scheduledWakeAt: $scheduledWakeAt, recentHeadMessageId: $recentHeadMessageId, latestSummaryMessageId: $latestSummaryMessageId, consecutiveFailureCount: $consecutiveFailureCount, wakeCounter: $wakeCounter, processedCounterByHost: $processedCounterByHost, toolCounterByKey: $toolCounterByKey, dailyWakes: $dailyWakes, reportStaleAt: $reportStaleAt, reportFreshAt: $reportFreshAt, lastWakeFailedAt: $lastWakeFailedAt, awaitingContent: $awaitingContent, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.agentState(id: $id, agentId: $agentId, slots: $slots, updatedAt: $updatedAt, vectorClock: $vectorClock, revision: $revision, lastWakeAt: $lastWakeAt, nextWakeAt: $nextWakeAt, sleepUntil: $sleepUntil, scheduledWakeAt: $scheduledWakeAt, recentHeadMessageId: $recentHeadMessageId, latestSummaryMessageId: $latestSummaryMessageId, consecutiveFailureCount: $consecutiveFailureCount, wakeCounter: $wakeCounter, processedCounterByHost: $processedCounterByHost, toolCounterByKey: $toolCounterByKey, dailyWakes: $dailyWakes, reportStaleAt: $reportStaleAt, reportFreshAt: $reportFreshAt, lastWakeFailedAt: $lastWakeFailedAt, awaitingContent: $awaitingContent, deletedAt: $deletedAt)';
 }
 
 
@@ -1021,7 +1033,7 @@ $AgentSlotsCopyWith<$Res> get slots {
 @JsonSerializable()
 
 class AgentMessageEntity implements AgentDomainEntity {
-  const AgentMessageEntity({required this.id, required this.agentId, required this.threadId, required this.kind, required this.createdAt, required this.vectorClock, required this.metadata, this.prevMessageId, this.contentEntryId, this.triggerSourceId, this.summaryStartMessageId, this.summaryEndMessageId, this.summaryDepth = 0, this.tokensApprox = 0, this.deletedAt, final  String? $type}): $type = $type ?? 'agentMessage';
+  const AgentMessageEntity({required this.id, required this.agentId, required this.threadId, required this.kind, required this.createdAt, required this.vectorClock, required this.metadata, this.prevMessageId, this.contentEntryId, this.triggerSourceId, this.summaryStartMessageId, this.summaryEndMessageId, this.summaryDepth = 0, this.tokensApprox = 0, this.deletedAt,  String? $type}): $type = $type ?? 'agentMessage';
   factory AgentMessageEntity.fromJson(Map<String, dynamic> json) => _$AgentMessageEntityFromJson(json);
 
 @override final  String id;
@@ -1057,16 +1069,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentMessageEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.metadata, metadata) || other.metadata == metadata)&&(identical(other.prevMessageId, prevMessageId) || other.prevMessageId == prevMessageId)&&(identical(other.contentEntryId, contentEntryId) || other.contentEntryId == contentEntryId)&&(identical(other.triggerSourceId, triggerSourceId) || other.triggerSourceId == triggerSourceId)&&(identical(other.summaryStartMessageId, summaryStartMessageId) || other.summaryStartMessageId == summaryStartMessageId)&&(identical(other.summaryEndMessageId, summaryEndMessageId) || other.summaryEndMessageId == summaryEndMessageId)&&(identical(other.summaryDepth, summaryDepth) || other.summaryDepth == summaryDepth)&&(identical(other.tokensApprox, tokensApprox) || other.tokensApprox == tokensApprox)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentMessageEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.metadata, metadata) || other.metadata == metadata)&&(identical(other.prevMessageId, prevMessageId) || other.prevMessageId == prevMessageId)&&(identical(other.contentEntryId, contentEntryId) || other.contentEntryId == contentEntryId)&&(identical(other.triggerSourceId, triggerSourceId) || other.triggerSourceId == triggerSourceId)&&(identical(other.summaryStartMessageId, summaryStartMessageId) || other.summaryStartMessageId == summaryStartMessageId)&&(identical(other.summaryEndMessageId, summaryEndMessageId) || other.summaryEndMessageId == summaryEndMessageId)&&(identical(other.summaryDepth, summaryDepth) || other.summaryDepth == summaryDepth)&&(identical(other.tokensApprox, tokensApprox) || other.tokensApprox == tokensApprox)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,threadId,kind,createdAt,vectorClock,metadata,prevMessageId,contentEntryId,triggerSourceId,summaryStartMessageId,summaryEndMessageId,summaryDepth,tokensApprox,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,threadId,kind,createdAt,vectorClock,metadata,prevMessageId,contentEntryId,triggerSourceId,summaryStartMessageId,summaryEndMessageId,summaryDepth,tokensApprox,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agentMessage(id: $id, agentId: $agentId, threadId: $threadId, kind: $kind, createdAt: $createdAt, vectorClock: $vectorClock, metadata: $metadata, prevMessageId: $prevMessageId, contentEntryId: $contentEntryId, triggerSourceId: $triggerSourceId, summaryStartMessageId: $summaryStartMessageId, summaryEndMessageId: $summaryEndMessageId, summaryDepth: $summaryDepth, tokensApprox: $tokensApprox, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.agentMessage(id: $id, agentId: $agentId, threadId: $threadId, kind: $kind, createdAt: $createdAt, vectorClock: $vectorClock, metadata: $metadata, prevMessageId: $prevMessageId, contentEntryId: $contentEntryId, triggerSourceId: $triggerSourceId, summaryStartMessageId: $summaryStartMessageId, summaryEndMessageId: $summaryEndMessageId, summaryDepth: $summaryDepth, tokensApprox: $tokensApprox, deletedAt: $deletedAt)';
 }
 
 
@@ -1131,7 +1145,7 @@ $AgentMessageMetadataCopyWith<$Res> get metadata {
 @JsonSerializable()
 
 class AgentMessagePayloadEntity implements AgentDomainEntity {
-  const AgentMessagePayloadEntity({required this.id, required this.agentId, required this.createdAt, required this.vectorClock, required final  Map<String, Object?> content, this.contentType = 'application/json', this.deletedAt, final  String? $type}): _content = content,$type = $type ?? 'agentMessagePayload';
+  const AgentMessagePayloadEntity({required this.id, required this.agentId, required this.createdAt, required this.vectorClock, required  Map<String, Object?> content, this.contentType = 'application/json', this.deletedAt,  String? $type}): _content = content,$type = $type ?? 'agentMessagePayload';
   factory AgentMessagePayloadEntity.fromJson(Map<String, dynamic> json) => _$AgentMessagePayloadEntityFromJson(json);
 
 @override final  String id;
@@ -1165,16 +1179,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentMessagePayloadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other._content, _content)&&(identical(other.contentType, contentType) || other.contentType == contentType)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentMessagePayloadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other.content, _content)&&(identical(other.contentType, contentType) || other.contentType == contentType)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,createdAt,vectorClock,const DeepCollectionEquality().hash(_content),contentType,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,createdAt,vectorClock,const DeepCollectionEquality().hash(_content),contentType,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agentMessagePayload(id: $id, agentId: $agentId, createdAt: $createdAt, vectorClock: $vectorClock, content: $content, contentType: $contentType, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.agentMessagePayload(id: $id, agentId: $agentId, createdAt: $createdAt, vectorClock: $vectorClock, content: $content, contentType: $contentType, deletedAt: $deletedAt)';
 }
 
 
@@ -1222,7 +1238,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AgentReportEntity implements AgentDomainEntity {
-  const AgentReportEntity({required this.id, required this.agentId, required this.scope, required this.createdAt, required this.vectorClock, this.content = '', this.tldr, this.oneLiner, final  List<AgentReportSection> sections = const <AgentReportSection>[], this.confidence, final  Map<String, Object?> provenance = const {}, this.deletedAt, this.threadId, final  String? $type}): _sections = sections,_provenance = provenance,$type = $type ?? 'agentReport';
+  const AgentReportEntity({required this.id, required this.agentId, required this.scope, required this.createdAt, required this.vectorClock, this.content = '', this.tldr, this.oneLiner,  List<AgentReportSection> sections = const <AgentReportSection>[], this.confidence,  Map<String, Object?> provenance = const {}, this.deletedAt, this.threadId,  String? $type}): _sections = sections,_provenance = provenance,$type = $type ?? 'agentReport';
   factory AgentReportEntity.fromJson(Map<String, dynamic> json) => _$AgentReportEntityFromJson(json);
 
 @override final  String id;
@@ -1268,16 +1284,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentReportEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.content, content) || other.content == content)&&(identical(other.tldr, tldr) || other.tldr == tldr)&&(identical(other.oneLiner, oneLiner) || other.oneLiner == oneLiner)&&const DeepCollectionEquality().equals(other._sections, _sections)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&const DeepCollectionEquality().equals(other._provenance, _provenance)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.threadId, threadId) || other.threadId == threadId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentReportEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.content, content) || other.content == content)&&(identical(other.tldr, tldr) || other.tldr == tldr)&&(identical(other.oneLiner, oneLiner) || other.oneLiner == oneLiner)&&const DeepCollectionEquality().equals(other.sections, _sections)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&const DeepCollectionEquality().equals(other.provenance, _provenance)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.threadId, threadId) || other.threadId == threadId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,scope,createdAt,vectorClock,content,tldr,oneLiner,const DeepCollectionEquality().hash(_sections),confidence,const DeepCollectionEquality().hash(_provenance),deletedAt,threadId);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,scope,createdAt,vectorClock,content,tldr,oneLiner,const DeepCollectionEquality().hash(_sections),confidence,const DeepCollectionEquality().hash(_provenance),deletedAt,threadId);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agentReport(id: $id, agentId: $agentId, scope: $scope, createdAt: $createdAt, vectorClock: $vectorClock, content: $content, tldr: $tldr, oneLiner: $oneLiner, sections: $sections, confidence: $confidence, provenance: $provenance, deletedAt: $deletedAt, threadId: $threadId)';
+    return 'AgentDomainEntity.agentReport(id: $id, agentId: $agentId, scope: $scope, createdAt: $createdAt, vectorClock: $vectorClock, content: $content, tldr: $tldr, oneLiner: $oneLiner, sections: $sections, confidence: $confidence, provenance: $provenance, deletedAt: $deletedAt, threadId: $threadId)';
 }
 
 
@@ -1331,7 +1349,7 @@ as String?,
 @JsonSerializable()
 
 class AgentReportHeadEntity implements AgentDomainEntity {
-  const AgentReportHeadEntity({required this.id, required this.agentId, required this.scope, required this.reportId, required this.updatedAt, required this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'agentReportHead';
+  const AgentReportHeadEntity({required this.id, required this.agentId, required this.scope, required this.reportId, required this.updatedAt, required this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'agentReportHead';
   factory AgentReportHeadEntity.fromJson(Map<String, dynamic> json) => _$AgentReportHeadEntityFromJson(json);
 
 @override final  String id;
@@ -1359,16 +1377,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentReportHeadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.reportId, reportId) || other.reportId == reportId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentReportHeadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.reportId, reportId) || other.reportId == reportId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,scope,reportId,updatedAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,scope,reportId,updatedAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agentReportHead(id: $id, agentId: $agentId, scope: $scope, reportId: $reportId, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.agentReportHead(id: $id, agentId: $agentId, scope: $scope, reportId: $reportId, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -1416,7 +1436,7 @@ as DateTime?,
 @JsonSerializable()
 
 class ScheduledWakeEntity implements AgentDomainEntity {
-  const ScheduledWakeEntity({required this.id, required this.agentId, required this.scheduledAt, required this.status, required this.reason, required this.updatedAt, required this.vectorClock, final  List<String> triggerTokens = const <String>[], this.workspaceKey, this.consumedAt, this.leaseHostId, this.leaseUntil, this.deletedAt, final  String? $type}): _triggerTokens = triggerTokens,$type = $type ?? 'scheduledWake';
+  const ScheduledWakeEntity({required this.id, required this.agentId, required this.scheduledAt, required this.status, required this.reason, required this.updatedAt, required this.vectorClock,  List<String> triggerTokens = const <String>[], this.workspaceKey, this.consumedAt, this.leaseHostId, this.leaseUntil, this.deletedAt,  String? $type}): _triggerTokens = triggerTokens,$type = $type ?? 'scheduledWake';
   factory ScheduledWakeEntity.fromJson(Map<String, dynamic> json) => _$ScheduledWakeEntityFromJson(json);
 
 @override final  String id;
@@ -1468,16 +1488,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduledWakeEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.scheduledAt, scheduledAt) || other.scheduledAt == scheduledAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other._triggerTokens, _triggerTokens)&&(identical(other.workspaceKey, workspaceKey) || other.workspaceKey == workspaceKey)&&(identical(other.consumedAt, consumedAt) || other.consumedAt == consumedAt)&&(identical(other.leaseHostId, leaseHostId) || other.leaseHostId == leaseHostId)&&(identical(other.leaseUntil, leaseUntil) || other.leaseUntil == leaseUntil)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduledWakeEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.scheduledAt, scheduledAt) || other.scheduledAt == scheduledAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other.triggerTokens, _triggerTokens)&&(identical(other.workspaceKey, workspaceKey) || other.workspaceKey == workspaceKey)&&(identical(other.consumedAt, consumedAt) || other.consumedAt == consumedAt)&&(identical(other.leaseHostId, leaseHostId) || other.leaseHostId == leaseHostId)&&(identical(other.leaseUntil, leaseUntil) || other.leaseUntil == leaseUntil)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,scheduledAt,status,reason,updatedAt,vectorClock,const DeepCollectionEquality().hash(_triggerTokens),workspaceKey,consumedAt,leaseHostId,leaseUntil,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,scheduledAt,status,reason,updatedAt,vectorClock,const DeepCollectionEquality().hash(_triggerTokens),workspaceKey,consumedAt,leaseHostId,leaseUntil,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.scheduledWake(id: $id, agentId: $agentId, scheduledAt: $scheduledAt, status: $status, reason: $reason, updatedAt: $updatedAt, vectorClock: $vectorClock, triggerTokens: $triggerTokens, workspaceKey: $workspaceKey, consumedAt: $consumedAt, leaseHostId: $leaseHostId, leaseUntil: $leaseUntil, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.scheduledWake(id: $id, agentId: $agentId, scheduledAt: $scheduledAt, status: $status, reason: $reason, updatedAt: $updatedAt, vectorClock: $vectorClock, triggerTokens: $triggerTokens, workspaceKey: $workspaceKey, consumedAt: $consumedAt, leaseHostId: $leaseHostId, leaseUntil: $leaseUntil, deletedAt: $deletedAt)';
 }
 
 
@@ -1531,7 +1553,7 @@ as DateTime?,
 @JsonSerializable()
 
 class CaptureEntity implements AgentDomainEntity {
-  const CaptureEntity({required this.id, required this.agentId, required this.transcript, required this.capturedAt, required this.createdAt, required this.vectorClock, this.dayId = '', this.audioRef, this.parseCompletedAt, this.deletedAt, final  String? $type}): $type = $type ?? 'capture';
+  const CaptureEntity({required this.id, required this.agentId, required this.transcript, required this.capturedAt, required this.createdAt, required this.vectorClock, this.dayId = '', this.audioRef, this.parseCompletedAt, this.deletedAt,  String? $type}): $type = $type ?? 'capture';
   factory CaptureEntity.fromJson(Map<String, dynamic> json) => _$CaptureEntityFromJson(json);
 
 @override final  String id;
@@ -1562,16 +1584,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.transcript, transcript) || other.transcript == transcript)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.audioRef, audioRef) || other.audioRef == audioRef)&&(identical(other.parseCompletedAt, parseCompletedAt) || other.parseCompletedAt == parseCompletedAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.transcript, transcript) || other.transcript == transcript)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.audioRef, audioRef) || other.audioRef == audioRef)&&(identical(other.parseCompletedAt, parseCompletedAt) || other.parseCompletedAt == parseCompletedAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,transcript,capturedAt,createdAt,vectorClock,dayId,audioRef,parseCompletedAt,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,transcript,capturedAt,createdAt,vectorClock,dayId,audioRef,parseCompletedAt,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.capture(id: $id, agentId: $agentId, transcript: $transcript, capturedAt: $capturedAt, createdAt: $createdAt, vectorClock: $vectorClock, dayId: $dayId, audioRef: $audioRef, parseCompletedAt: $parseCompletedAt, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.capture(id: $id, agentId: $agentId, transcript: $transcript, capturedAt: $capturedAt, createdAt: $createdAt, vectorClock: $vectorClock, dayId: $dayId, audioRef: $audioRef, parseCompletedAt: $parseCompletedAt, deletedAt: $deletedAt)';
 }
 
 
@@ -1622,7 +1646,7 @@ as DateTime?,
 @JsonSerializable()
 
 class PlannerKnowledgeEntity implements AgentDomainEntity {
-  const PlannerKnowledgeEntity({required this.id, required this.agentId, required this.key, required this.hook, required this.statementText, required this.source, required this.status, required this.createdAt, required this.updatedAt, required this.vectorClock, this.value = '', this.scope = 'global', final  List<String> tags = const <String>[], this.supersedesId, this.confirmedAt, this.retractedAt, this.reviewAfter, this.deletedAt, final  String? $type}): _tags = tags,$type = $type ?? 'plannerKnowledge';
+  const PlannerKnowledgeEntity({required this.id, required this.agentId, required this.key, required this.hook, required this.statementText, required this.source, required this.status, required this.createdAt, required this.updatedAt, required this.vectorClock, this.value = '', this.scope = 'global',  List<String> tags = const <String>[], this.supersedesId, this.confirmedAt, this.retractedAt, this.reviewAfter, this.deletedAt,  String? $type}): _tags = tags,$type = $type ?? 'plannerKnowledge';
   factory PlannerKnowledgeEntity.fromJson(Map<String, dynamic> json) => _$PlannerKnowledgeEntityFromJson(json);
 
 @override final  String id;
@@ -1677,16 +1701,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlannerKnowledgeEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.key, key) || other.key == key)&&(identical(other.hook, hook) || other.hook == hook)&&(identical(other.statementText, statementText) || other.statementText == statementText)&&(identical(other.source, source) || other.source == source)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.value, value) || other.value == value)&&(identical(other.scope, scope) || other.scope == scope)&&const DeepCollectionEquality().equals(other._tags, _tags)&&(identical(other.supersedesId, supersedesId) || other.supersedesId == supersedesId)&&(identical(other.confirmedAt, confirmedAt) || other.confirmedAt == confirmedAt)&&(identical(other.retractedAt, retractedAt) || other.retractedAt == retractedAt)&&(identical(other.reviewAfter, reviewAfter) || other.reviewAfter == reviewAfter)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PlannerKnowledgeEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.key, key) || other.key == key)&&(identical(other.hook, hook) || other.hook == hook)&&(identical(other.statementText, statementText) || other.statementText == statementText)&&(identical(other.source, source) || other.source == source)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.value, value) || other.value == value)&&(identical(other.scope, scope) || other.scope == scope)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.supersedesId, supersedesId) || other.supersedesId == supersedesId)&&(identical(other.confirmedAt, confirmedAt) || other.confirmedAt == confirmedAt)&&(identical(other.retractedAt, retractedAt) || other.retractedAt == retractedAt)&&(identical(other.reviewAfter, reviewAfter) || other.reviewAfter == reviewAfter)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,key,hook,statementText,source,status,createdAt,updatedAt,vectorClock,value,scope,const DeepCollectionEquality().hash(_tags),supersedesId,confirmedAt,retractedAt,reviewAfter,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,key,hook,statementText,source,status,createdAt,updatedAt,vectorClock,value,scope,const DeepCollectionEquality().hash(_tags),supersedesId,confirmedAt,retractedAt,reviewAfter,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.plannerKnowledge(id: $id, agentId: $agentId, key: $key, hook: $hook, statementText: $statementText, source: $source, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, value: $value, scope: $scope, tags: $tags, supersedesId: $supersedesId, confirmedAt: $confirmedAt, retractedAt: $retractedAt, reviewAfter: $reviewAfter, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.plannerKnowledge(id: $id, agentId: $agentId, key: $key, hook: $hook, statementText: $statementText, source: $source, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, value: $value, scope: $scope, tags: $tags, supersedesId: $supersedesId, confirmedAt: $confirmedAt, retractedAt: $retractedAt, reviewAfter: $reviewAfter, deletedAt: $deletedAt)';
 }
 
 
@@ -1745,7 +1771,7 @@ as DateTime?,
 @JsonSerializable()
 
 class ParsedItemEntity implements AgentDomainEntity {
-  const ParsedItemEntity({required this.id, required this.agentId, required this.captureId, required this.kind, required this.title, required this.categoryId, required this.confidence, required this.confidenceScore, required this.createdAt, required this.vectorClock, this.lowConfidence = false, this.spokenPhrase, this.matchedTaskId, this.estimateMinutes, this.timeAnchor, this.proposedUpdate, this.deletedAt, final  String? $type}): $type = $type ?? 'parsedItem';
+  const ParsedItemEntity({required this.id, required this.agentId, required this.captureId, required this.kind, required this.title, required this.categoryId, required this.confidence, required this.confidenceScore, required this.createdAt, required this.vectorClock, this.lowConfidence = false, this.spokenPhrase, this.matchedTaskId, this.estimateMinutes, this.timeAnchor, this.proposedUpdate, this.deletedAt,  String? $type}): $type = $type ?? 'parsedItem';
   factory ParsedItemEntity.fromJson(Map<String, dynamic> json) => _$ParsedItemEntityFromJson(json);
 
 @override final  String id;
@@ -1783,16 +1809,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParsedItemEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.captureId, captureId) || other.captureId == captureId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&(identical(other.confidenceScore, confidenceScore) || other.confidenceScore == confidenceScore)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.lowConfidence, lowConfidence) || other.lowConfidence == lowConfidence)&&(identical(other.spokenPhrase, spokenPhrase) || other.spokenPhrase == spokenPhrase)&&(identical(other.matchedTaskId, matchedTaskId) || other.matchedTaskId == matchedTaskId)&&(identical(other.estimateMinutes, estimateMinutes) || other.estimateMinutes == estimateMinutes)&&(identical(other.timeAnchor, timeAnchor) || other.timeAnchor == timeAnchor)&&(identical(other.proposedUpdate, proposedUpdate) || other.proposedUpdate == proposedUpdate)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ParsedItemEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.captureId, captureId) || other.captureId == captureId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&(identical(other.confidenceScore, confidenceScore) || other.confidenceScore == confidenceScore)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.lowConfidence, lowConfidence) || other.lowConfidence == lowConfidence)&&(identical(other.spokenPhrase, spokenPhrase) || other.spokenPhrase == spokenPhrase)&&(identical(other.matchedTaskId, matchedTaskId) || other.matchedTaskId == matchedTaskId)&&(identical(other.estimateMinutes, estimateMinutes) || other.estimateMinutes == estimateMinutes)&&(identical(other.timeAnchor, timeAnchor) || other.timeAnchor == timeAnchor)&&(identical(other.proposedUpdate, proposedUpdate) || other.proposedUpdate == proposedUpdate)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,captureId,kind,title,categoryId,confidence,confidenceScore,createdAt,vectorClock,lowConfidence,spokenPhrase,matchedTaskId,estimateMinutes,timeAnchor,proposedUpdate,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,captureId,kind,title,categoryId,confidence,confidenceScore,createdAt,vectorClock,lowConfidence,spokenPhrase,matchedTaskId,estimateMinutes,timeAnchor,proposedUpdate,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.parsedItem(id: $id, agentId: $agentId, captureId: $captureId, kind: $kind, title: $title, categoryId: $categoryId, confidence: $confidence, confidenceScore: $confidenceScore, createdAt: $createdAt, vectorClock: $vectorClock, lowConfidence: $lowConfidence, spokenPhrase: $spokenPhrase, matchedTaskId: $matchedTaskId, estimateMinutes: $estimateMinutes, timeAnchor: $timeAnchor, proposedUpdate: $proposedUpdate, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.parsedItem(id: $id, agentId: $agentId, captureId: $captureId, kind: $kind, title: $title, categoryId: $categoryId, confidence: $confidence, confidenceScore: $confidenceScore, createdAt: $createdAt, vectorClock: $vectorClock, lowConfidence: $lowConfidence, spokenPhrase: $spokenPhrase, matchedTaskId: $matchedTaskId, estimateMinutes: $estimateMinutes, timeAnchor: $timeAnchor, proposedUpdate: $proposedUpdate, deletedAt: $deletedAt)';
 }
 
 
@@ -1850,7 +1878,7 @@ as DateTime?,
 @JsonSerializable()
 
 class DayPlanEntity implements AgentDomainEntity {
-  const DayPlanEntity({required this.id, required this.agentId, required this.dayId, required this.planDate, required this.data, required this.createdAt, required this.updatedAt, required this.vectorClock, this.captureId, this.runKey, final  List<DayAgentEnergyBand> energyBands = const [], this.capacityMinutes = 480, this.scheduledMinutes = 0, this.deletedAt, final  String? $type}): _energyBands = energyBands,$type = $type ?? 'dayPlan';
+  const DayPlanEntity({required this.id, required this.agentId, required this.dayId, required this.planDate, required this.data, required this.createdAt, required this.updatedAt, required this.vectorClock, this.captureId, this.runKey,  List<DayAgentEnergyBand> energyBands = const [], this.capacityMinutes = 480, this.scheduledMinutes = 0, this.deletedAt,  String? $type}): _energyBands = energyBands,$type = $type ?? 'dayPlan';
   factory DayPlanEntity.fromJson(Map<String, dynamic> json) => _$DayPlanEntityFromJson(json);
 
 @override final  String id;
@@ -1898,16 +1926,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.data, data) || other.data == data)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.captureId, captureId) || other.captureId == captureId)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&const DeepCollectionEquality().equals(other._energyBands, _energyBands)&&(identical(other.capacityMinutes, capacityMinutes) || other.capacityMinutes == capacityMinutes)&&(identical(other.scheduledMinutes, scheduledMinutes) || other.scheduledMinutes == scheduledMinutes)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.data, data) || other.data == data)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.captureId, captureId) || other.captureId == captureId)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&const DeepCollectionEquality().equals(other.energyBands, _energyBands)&&(identical(other.capacityMinutes, capacityMinutes) || other.capacityMinutes == capacityMinutes)&&(identical(other.scheduledMinutes, scheduledMinutes) || other.scheduledMinutes == scheduledMinutes)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,dayId,planDate,data,createdAt,updatedAt,vectorClock,captureId,runKey,const DeepCollectionEquality().hash(_energyBands),capacityMinutes,scheduledMinutes,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,dayId,planDate,data,createdAt,updatedAt,vectorClock,captureId,runKey,const DeepCollectionEquality().hash(_energyBands),capacityMinutes,scheduledMinutes,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.dayPlan(id: $id, agentId: $agentId, dayId: $dayId, planDate: $planDate, data: $data, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, captureId: $captureId, runKey: $runKey, energyBands: $energyBands, capacityMinutes: $capacityMinutes, scheduledMinutes: $scheduledMinutes, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.dayPlan(id: $id, agentId: $agentId, dayId: $dayId, planDate: $planDate, data: $data, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, captureId: $captureId, runKey: $runKey, energyBands: $energyBands, capacityMinutes: $capacityMinutes, scheduledMinutes: $scheduledMinutes, deletedAt: $deletedAt)';
 }
 
 
@@ -1971,7 +2001,7 @@ $DayPlanDataCopyWith<$Res> get data {
 @JsonSerializable()
 
 class DaySummaryEntity implements AgentDomainEntity {
-  const DaySummaryEntity({required this.id, required this.agentId, required this.dayId, required this.text, required this.createdAt, required this.updatedAt, required this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'daySummary';
+  const DaySummaryEntity({required this.id, required this.agentId, required this.dayId, required this.text, required this.createdAt, required this.updatedAt, required this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'daySummary';
   factory DaySummaryEntity.fromJson(Map<String, dynamic> json) => _$DaySummaryEntityFromJson(json);
 
 @override final  String id;
@@ -2000,16 +2030,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DaySummaryEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DaySummaryEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,dayId,text,createdAt,updatedAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,dayId,text,createdAt,updatedAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.daySummary(id: $id, agentId: $agentId, dayId: $dayId, text: $text, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.daySummary(id: $id, agentId: $agentId, dayId: $dayId, text: $text, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -2058,7 +2090,7 @@ as DateTime?,
 @JsonSerializable()
 
 class TomorrowNoteEntity implements AgentDomainEntity {
-  const TomorrowNoteEntity({required this.id, required this.agentId, required this.dayId, required this.text, required this.inputFingerprint, required this.createdAt, required this.updatedAt, required this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'tomorrowNote';
+  const TomorrowNoteEntity({required this.id, required this.agentId, required this.dayId, required this.text, required this.inputFingerprint, required this.createdAt, required this.updatedAt, required this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'tomorrowNote';
   factory TomorrowNoteEntity.fromJson(Map<String, dynamic> json) => _$TomorrowNoteEntityFromJson(json);
 
 @override final  String id;
@@ -2088,16 +2120,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TomorrowNoteEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.text, text) || other.text == text)&&(identical(other.inputFingerprint, inputFingerprint) || other.inputFingerprint == inputFingerprint)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TomorrowNoteEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.text, text) || other.text == text)&&(identical(other.inputFingerprint, inputFingerprint) || other.inputFingerprint == inputFingerprint)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,dayId,text,inputFingerprint,createdAt,updatedAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,dayId,text,inputFingerprint,createdAt,updatedAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.tomorrowNote(id: $id, agentId: $agentId, dayId: $dayId, text: $text, inputFingerprint: $inputFingerprint, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.tomorrowNote(id: $id, agentId: $agentId, dayId: $dayId, text: $text, inputFingerprint: $inputFingerprint, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -2147,7 +2181,7 @@ as DateTime?,
 @JsonSerializable()
 
 class DayDirectiveEntity implements AgentDomainEntity {
-  const DayDirectiveEntity({required this.id, required this.agentId, required this.dayId, required this.planDate, required this.directiveRevisionId, required this.issuedAt, required this.createdAt, required this.updatedAt, required this.vectorClock, final  List<DayDirectiveCommitment> commitments = const <DayDirectiveCommitment>[], this.capacityBudget, final  List<DayCarryOverItem> carryOver = const <DayCarryOverItem>[], final  List<String> constraints = const <String>[], final  List<String> attentionNotes = const <String>[], this.deletedAt, final  String? $type}): _commitments = commitments,_carryOver = carryOver,_constraints = constraints,_attentionNotes = attentionNotes,$type = $type ?? 'dayDirective';
+  const DayDirectiveEntity({required this.id, required this.agentId, required this.dayId, required this.planDate, required this.directiveRevisionId, required this.issuedAt, required this.createdAt, required this.updatedAt, required this.vectorClock,  List<DayDirectiveCommitment> commitments = const <DayDirectiveCommitment>[], this.capacityBudget,  List<DayCarryOverItem> carryOver = const <DayCarryOverItem>[],  List<String> constraints = const <String>[],  List<String> attentionNotes = const <String>[], this.deletedAt,  String? $type}): _commitments = commitments,_carryOver = carryOver,_constraints = constraints,_attentionNotes = attentionNotes,$type = $type ?? 'dayDirective';
   factory DayDirectiveEntity.fromJson(Map<String, dynamic> json) => _$DayDirectiveEntityFromJson(json);
 
 @override final  String id;
@@ -2207,16 +2241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayDirectiveEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.directiveRevisionId, directiveRevisionId) || other.directiveRevisionId == directiveRevisionId)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other._commitments, _commitments)&&(identical(other.capacityBudget, capacityBudget) || other.capacityBudget == capacityBudget)&&const DeepCollectionEquality().equals(other._carryOver, _carryOver)&&const DeepCollectionEquality().equals(other._constraints, _constraints)&&const DeepCollectionEquality().equals(other._attentionNotes, _attentionNotes)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayDirectiveEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.directiveRevisionId, directiveRevisionId) || other.directiveRevisionId == directiveRevisionId)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other.commitments, _commitments)&&(identical(other.capacityBudget, capacityBudget) || other.capacityBudget == capacityBudget)&&const DeepCollectionEquality().equals(other.carryOver, _carryOver)&&const DeepCollectionEquality().equals(other.constraints, _constraints)&&const DeepCollectionEquality().equals(other.attentionNotes, _attentionNotes)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,dayId,planDate,directiveRevisionId,issuedAt,createdAt,updatedAt,vectorClock,const DeepCollectionEquality().hash(_commitments),capacityBudget,const DeepCollectionEquality().hash(_carryOver),const DeepCollectionEquality().hash(_constraints),const DeepCollectionEquality().hash(_attentionNotes),deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,dayId,planDate,directiveRevisionId,issuedAt,createdAt,updatedAt,vectorClock,const DeepCollectionEquality().hash(_commitments),capacityBudget,const DeepCollectionEquality().hash(_carryOver),const DeepCollectionEquality().hash(_constraints),const DeepCollectionEquality().hash(_attentionNotes),deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.dayDirective(id: $id, agentId: $agentId, dayId: $dayId, planDate: $planDate, directiveRevisionId: $directiveRevisionId, issuedAt: $issuedAt, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, commitments: $commitments, capacityBudget: $capacityBudget, carryOver: $carryOver, constraints: $constraints, attentionNotes: $attentionNotes, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.dayDirective(id: $id, agentId: $agentId, dayId: $dayId, planDate: $planDate, directiveRevisionId: $directiveRevisionId, issuedAt: $issuedAt, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, commitments: $commitments, capacityBudget: $capacityBudget, carryOver: $carryOver, constraints: $constraints, attentionNotes: $attentionNotes, deletedAt: $deletedAt)';
 }
 
 
@@ -2272,7 +2308,7 @@ as DateTime?,
 @JsonSerializable()
 
 class DayStatusEventEntity implements AgentDomainEntity {
-  const DayStatusEventEntity({required this.id, required this.agentId, required this.dayId, required this.status, required this.raisedAt, required this.createdAt, required this.vectorClock, final  List<DayStatusReason> reasons = const <DayStatusReason>[], this.note = '', this.deletedAt, final  String? $type}): _reasons = reasons,$type = $type ?? 'dayStatusEvent';
+  const DayStatusEventEntity({required this.id, required this.agentId, required this.dayId, required this.status, required this.raisedAt, required this.createdAt, required this.vectorClock,  List<DayStatusReason> reasons = const <DayStatusReason>[], this.note = '', this.deletedAt,  String? $type}): _reasons = reasons,$type = $type ?? 'dayStatusEvent';
   factory DayStatusEventEntity.fromJson(Map<String, dynamic> json) => _$DayStatusEventEntityFromJson(json);
 
 @override final  String id;
@@ -2309,16 +2345,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayStatusEventEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.status, status) || other.status == status)&&(identical(other.raisedAt, raisedAt) || other.raisedAt == raisedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other._reasons, _reasons)&&(identical(other.note, note) || other.note == note)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayStatusEventEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.status, status) || other.status == status)&&(identical(other.raisedAt, raisedAt) || other.raisedAt == raisedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other.reasons, _reasons)&&(identical(other.note, note) || other.note == note)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,dayId,status,raisedAt,createdAt,vectorClock,const DeepCollectionEquality().hash(_reasons),note,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,dayId,status,raisedAt,createdAt,vectorClock,const DeepCollectionEquality().hash(_reasons),note,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.dayStatusEvent(id: $id, agentId: $agentId, dayId: $dayId, status: $status, raisedAt: $raisedAt, createdAt: $createdAt, vectorClock: $vectorClock, reasons: $reasons, note: $note, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.dayStatusEvent(id: $id, agentId: $agentId, dayId: $dayId, status: $status, raisedAt: $raisedAt, createdAt: $createdAt, vectorClock: $vectorClock, reasons: $reasons, note: $note, deletedAt: $deletedAt)';
 }
 
 
@@ -2369,7 +2407,7 @@ as DateTime?,
 @JsonSerializable()
 
 class WeekRollupEntity implements AgentDomainEntity {
-  const WeekRollupEntity({required this.id, required this.agentId, required this.weekStart, required this.createdAt, required this.updatedAt, required this.vectorClock, final  Map<String, int> plannedMinutesByCategory = const <String, int>{}, final  Map<String, int> recordedMinutesByCategory = const <String, int>{}, this.daysWithPlans = 0, this.bucketingRule, this.deletedAt, final  String? $type}): _plannedMinutesByCategory = plannedMinutesByCategory,_recordedMinutesByCategory = recordedMinutesByCategory,$type = $type ?? 'weekRollup';
+  const WeekRollupEntity({required this.id, required this.agentId, required this.weekStart, required this.createdAt, required this.updatedAt, required this.vectorClock,  Map<String, int> plannedMinutesByCategory = const <String, int>{},  Map<String, int> recordedMinutesByCategory = const <String, int>{}, this.daysWithPlans = 0, this.bucketingRule, this.deletedAt,  String? $type}): _plannedMinutesByCategory = plannedMinutesByCategory,_recordedMinutesByCategory = recordedMinutesByCategory,$type = $type ?? 'weekRollup';
   factory WeekRollupEntity.fromJson(Map<String, dynamic> json) => _$WeekRollupEntityFromJson(json);
 
 @override final  String id;
@@ -2422,16 +2460,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WeekRollupEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.weekStart, weekStart) || other.weekStart == weekStart)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other._plannedMinutesByCategory, _plannedMinutesByCategory)&&const DeepCollectionEquality().equals(other._recordedMinutesByCategory, _recordedMinutesByCategory)&&(identical(other.daysWithPlans, daysWithPlans) || other.daysWithPlans == daysWithPlans)&&(identical(other.bucketingRule, bucketingRule) || other.bucketingRule == bucketingRule)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WeekRollupEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.weekStart, weekStart) || other.weekStart == weekStart)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other.plannedMinutesByCategory, _plannedMinutesByCategory)&&const DeepCollectionEquality().equals(other.recordedMinutesByCategory, _recordedMinutesByCategory)&&(identical(other.daysWithPlans, daysWithPlans) || other.daysWithPlans == daysWithPlans)&&(identical(other.bucketingRule, bucketingRule) || other.bucketingRule == bucketingRule)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,weekStart,createdAt,updatedAt,vectorClock,const DeepCollectionEquality().hash(_plannedMinutesByCategory),const DeepCollectionEquality().hash(_recordedMinutesByCategory),daysWithPlans,bucketingRule,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,weekStart,createdAt,updatedAt,vectorClock,const DeepCollectionEquality().hash(_plannedMinutesByCategory),const DeepCollectionEquality().hash(_recordedMinutesByCategory),daysWithPlans,bucketingRule,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.weekRollup(id: $id, agentId: $agentId, weekStart: $weekStart, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, plannedMinutesByCategory: $plannedMinutesByCategory, recordedMinutesByCategory: $recordedMinutesByCategory, daysWithPlans: $daysWithPlans, bucketingRule: $bucketingRule, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.weekRollup(id: $id, agentId: $agentId, weekStart: $weekStart, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, plannedMinutesByCategory: $plannedMinutesByCategory, recordedMinutesByCategory: $recordedMinutesByCategory, daysWithPlans: $daysWithPlans, bucketingRule: $bucketingRule, deletedAt: $deletedAt)';
 }
 
 
@@ -2483,7 +2523,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AttentionRequestEntity implements AgentDomainEntity {
-  const AttentionRequestEntity({required this.id, required this.agentId, required this.kind, required this.title, required this.categoryId, required this.requestedMinutes, required this.impact, required this.urgency, required this.energyFit, required final  List<AttentionEvidenceRef> evidenceRefs, required this.createdAt, required this.vectorClock, this.scopeKind = AttentionClaimScopeKind.day, this.status = AttentionRequestStatus.pending, this.rangeStart, this.rangeEnd, this.earliestStart, this.latestEnd, this.deadline, this.nextReviewAt, this.targetId, this.targetKind, this.cadence, this.rationale, this.deletedAt, final  String? $type}): _evidenceRefs = evidenceRefs,$type = $type ?? 'attentionRequest';
+  const AttentionRequestEntity({required this.id, required this.agentId, required this.kind, required this.title, required this.categoryId, required this.requestedMinutes, required this.impact, required this.urgency, required this.energyFit, required  List<AttentionEvidenceRef> evidenceRefs, required this.createdAt, required this.vectorClock, this.scopeKind = AttentionClaimScopeKind.day, this.status = AttentionRequestStatus.pending, this.rangeStart, this.rangeEnd, this.earliestStart, this.latestEnd, this.deadline, this.nextReviewAt, this.targetId, this.targetKind, this.cadence, this.rationale, this.deletedAt,  String? $type}): _evidenceRefs = evidenceRefs,$type = $type ?? 'attentionRequest';
   factory AttentionRequestEntity.fromJson(Map<String, dynamic> json) => _$AttentionRequestEntityFromJson(json);
 
 @override final  String id;
@@ -2535,16 +2575,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttentionRequestEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.requestedMinutes, requestedMinutes) || other.requestedMinutes == requestedMinutes)&&(identical(other.impact, impact) || other.impact == impact)&&(identical(other.urgency, urgency) || other.urgency == urgency)&&(identical(other.energyFit, energyFit) || other.energyFit == energyFit)&&const DeepCollectionEquality().equals(other._evidenceRefs, _evidenceRefs)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.scopeKind, scopeKind) || other.scopeKind == scopeKind)&&(identical(other.status, status) || other.status == status)&&(identical(other.rangeStart, rangeStart) || other.rangeStart == rangeStart)&&(identical(other.rangeEnd, rangeEnd) || other.rangeEnd == rangeEnd)&&(identical(other.earliestStart, earliestStart) || other.earliestStart == earliestStart)&&(identical(other.latestEnd, latestEnd) || other.latestEnd == latestEnd)&&(identical(other.deadline, deadline) || other.deadline == deadline)&&(identical(other.nextReviewAt, nextReviewAt) || other.nextReviewAt == nextReviewAt)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.targetKind, targetKind) || other.targetKind == targetKind)&&(identical(other.cadence, cadence) || other.cadence == cadence)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AttentionRequestEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.requestedMinutes, requestedMinutes) || other.requestedMinutes == requestedMinutes)&&(identical(other.impact, impact) || other.impact == impact)&&(identical(other.urgency, urgency) || other.urgency == urgency)&&(identical(other.energyFit, energyFit) || other.energyFit == energyFit)&&const DeepCollectionEquality().equals(other.evidenceRefs, _evidenceRefs)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.scopeKind, scopeKind) || other.scopeKind == scopeKind)&&(identical(other.status, status) || other.status == status)&&(identical(other.rangeStart, rangeStart) || other.rangeStart == rangeStart)&&(identical(other.rangeEnd, rangeEnd) || other.rangeEnd == rangeEnd)&&(identical(other.earliestStart, earliestStart) || other.earliestStart == earliestStart)&&(identical(other.latestEnd, latestEnd) || other.latestEnd == latestEnd)&&(identical(other.deadline, deadline) || other.deadline == deadline)&&(identical(other.nextReviewAt, nextReviewAt) || other.nextReviewAt == nextReviewAt)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.targetKind, targetKind) || other.targetKind == targetKind)&&(identical(other.cadence, cadence) || other.cadence == cadence)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,agentId,kind,title,categoryId,requestedMinutes,impact,urgency,energyFit,const DeepCollectionEquality().hash(_evidenceRefs),createdAt,vectorClock,scopeKind,status,rangeStart,rangeEnd,earliestStart,latestEnd,deadline,nextReviewAt,targetId,targetKind,cadence,rationale,deletedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,agentId,kind,title,categoryId,requestedMinutes,impact,urgency,energyFit,const DeepCollectionEquality().hash(_evidenceRefs),createdAt,vectorClock,scopeKind,status,rangeStart,rangeEnd,earliestStart,latestEnd,deadline,nextReviewAt,targetId,targetKind,cadence,rationale,deletedAt]);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.attentionRequest(id: $id, agentId: $agentId, kind: $kind, title: $title, categoryId: $categoryId, requestedMinutes: $requestedMinutes, impact: $impact, urgency: $urgency, energyFit: $energyFit, evidenceRefs: $evidenceRefs, createdAt: $createdAt, vectorClock: $vectorClock, scopeKind: $scopeKind, status: $status, rangeStart: $rangeStart, rangeEnd: $rangeEnd, earliestStart: $earliestStart, latestEnd: $latestEnd, deadline: $deadline, nextReviewAt: $nextReviewAt, targetId: $targetId, targetKind: $targetKind, cadence: $cadence, rationale: $rationale, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.attentionRequest(id: $id, agentId: $agentId, kind: $kind, title: $title, categoryId: $categoryId, requestedMinutes: $requestedMinutes, impact: $impact, urgency: $urgency, energyFit: $energyFit, evidenceRefs: $evidenceRefs, createdAt: $createdAt, vectorClock: $vectorClock, scopeKind: $scopeKind, status: $status, rangeStart: $rangeStart, rangeEnd: $rangeEnd, earliestStart: $earliestStart, latestEnd: $latestEnd, deadline: $deadline, nextReviewAt: $nextReviewAt, targetId: $targetId, targetKind: $targetKind, cadence: $cadence, rationale: $rationale, deletedAt: $deletedAt)';
 }
 
 
@@ -2610,7 +2652,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AttentionClaimDispositionEntity implements AgentDomainEntity {
-  const AttentionClaimDispositionEntity({required this.id, required this.agentId, required this.requestId, required this.status, required this.createdAt, required this.vectorClock, this.awardId, this.planId, this.changeSetId, this.reason, this.nextReviewAt, this.deletedAt, final  String? $type}): $type = $type ?? 'attentionClaimDisposition';
+  const AttentionClaimDispositionEntity({required this.id, required this.agentId, required this.requestId, required this.status, required this.createdAt, required this.vectorClock, this.awardId, this.planId, this.changeSetId, this.reason, this.nextReviewAt, this.deletedAt,  String? $type}): $type = $type ?? 'attentionClaimDisposition';
   factory AttentionClaimDispositionEntity.fromJson(Map<String, dynamic> json) => _$AttentionClaimDispositionEntityFromJson(json);
 
 @override final  String id;
@@ -2643,16 +2685,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttentionClaimDispositionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.awardId, awardId) || other.awardId == awardId)&&(identical(other.planId, planId) || other.planId == planId)&&(identical(other.changeSetId, changeSetId) || other.changeSetId == changeSetId)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.nextReviewAt, nextReviewAt) || other.nextReviewAt == nextReviewAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AttentionClaimDispositionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.awardId, awardId) || other.awardId == awardId)&&(identical(other.planId, planId) || other.planId == planId)&&(identical(other.changeSetId, changeSetId) || other.changeSetId == changeSetId)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.nextReviewAt, nextReviewAt) || other.nextReviewAt == nextReviewAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,requestId,status,createdAt,vectorClock,awardId,planId,changeSetId,reason,nextReviewAt,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,requestId,status,createdAt,vectorClock,awardId,planId,changeSetId,reason,nextReviewAt,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.attentionClaimDisposition(id: $id, agentId: $agentId, requestId: $requestId, status: $status, createdAt: $createdAt, vectorClock: $vectorClock, awardId: $awardId, planId: $planId, changeSetId: $changeSetId, reason: $reason, nextReviewAt: $nextReviewAt, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.attentionClaimDisposition(id: $id, agentId: $agentId, requestId: $requestId, status: $status, createdAt: $createdAt, vectorClock: $vectorClock, awardId: $awardId, planId: $planId, changeSetId: $changeSetId, reason: $reason, nextReviewAt: $nextReviewAt, deletedAt: $deletedAt)';
 }
 
 
@@ -2705,7 +2749,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AttentionAwardEntity implements AgentDomainEntity {
-  const AttentionAwardEntity({required this.id, required this.agentId, required this.requestId, required this.dayId, required this.planId, required this.blockId, required this.categoryId, required this.title, required this.startTime, required this.endTime, required this.rank, required this.utilityScore, required this.createdAt, required this.vectorClock, this.status = AttentionAwardStatus.proposed, this.taskId, this.rationale, this.deletedAt, final  String? $type}): $type = $type ?? 'attentionAward';
+  const AttentionAwardEntity({required this.id, required this.agentId, required this.requestId, required this.dayId, required this.planId, required this.blockId, required this.categoryId, required this.title, required this.startTime, required this.endTime, required this.rank, required this.utilityScore, required this.createdAt, required this.vectorClock, this.status = AttentionAwardStatus.proposed, this.taskId, this.rationale, this.deletedAt,  String? $type}): $type = $type ?? 'attentionAward';
   factory AttentionAwardEntity.fromJson(Map<String, dynamic> json) => _$AttentionAwardEntityFromJson(json);
 
 @override final  String id;
@@ -2744,16 +2788,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttentionAwardEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planId, planId) || other.planId == planId)&&(identical(other.blockId, blockId) || other.blockId == blockId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.title, title) || other.title == title)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.endTime, endTime) || other.endTime == endTime)&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.utilityScore, utilityScore) || other.utilityScore == utilityScore)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.status, status) || other.status == status)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AttentionAwardEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planId, planId) || other.planId == planId)&&(identical(other.blockId, blockId) || other.blockId == blockId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.title, title) || other.title == title)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.endTime, endTime) || other.endTime == endTime)&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.utilityScore, utilityScore) || other.utilityScore == utilityScore)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.status, status) || other.status == status)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,requestId,dayId,planId,blockId,categoryId,title,startTime,endTime,rank,utilityScore,createdAt,vectorClock,status,taskId,rationale,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,requestId,dayId,planId,blockId,categoryId,title,startTime,endTime,rank,utilityScore,createdAt,vectorClock,status,taskId,rationale,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.attentionAward(id: $id, agentId: $agentId, requestId: $requestId, dayId: $dayId, planId: $planId, blockId: $blockId, categoryId: $categoryId, title: $title, startTime: $startTime, endTime: $endTime, rank: $rank, utilityScore: $utilityScore, createdAt: $createdAt, vectorClock: $vectorClock, status: $status, taskId: $taskId, rationale: $rationale, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.attentionAward(id: $id, agentId: $agentId, requestId: $requestId, dayId: $dayId, planId: $planId, blockId: $blockId, categoryId: $categoryId, title: $title, startTime: $startTime, endTime: $endTime, rank: $rank, utilityScore: $utilityScore, createdAt: $createdAt, vectorClock: $vectorClock, status: $status, taskId: $taskId, rationale: $rationale, deletedAt: $deletedAt)';
 }
 
 
@@ -2812,7 +2858,7 @@ as DateTime?,
 @JsonSerializable()
 
 class StandingAgreementEntity implements AgentDomainEntity {
-  const StandingAgreementEntity({required this.id, required this.agentId, required this.title, required this.scope, required this.cadence, required this.createdAt, required this.updatedAt, required this.vectorClock, this.status = StandingAgreementStatus.active, this.enforcement = StandingAgreementEnforcement.target, this.approvalMode = StandingAgreementApprovalMode.ask, this.categoryId, this.targetId, this.targetKind, this.customScope, this.customCadence, this.minCount, this.maxCount, this.minMinutes, this.maxMinutes, this.preferredSessionMinutes, this.canPreempt = false, this.priority = 0, final  List<String> preemptibleCategoryIds = const [], final  List<String> protectedCategoryIds = const [], final  List<AttentionEvidenceRef> evidenceRefs = const [], this.activeFrom, this.activeUntil, this.rationale, this.deletedAt, final  String? $type}): _preemptibleCategoryIds = preemptibleCategoryIds,_protectedCategoryIds = protectedCategoryIds,_evidenceRefs = evidenceRefs,$type = $type ?? 'standingAgreement';
+  const StandingAgreementEntity({required this.id, required this.agentId, required this.title, required this.scope, required this.cadence, required this.createdAt, required this.updatedAt, required this.vectorClock, this.status = StandingAgreementStatus.active, this.enforcement = StandingAgreementEnforcement.target, this.approvalMode = StandingAgreementApprovalMode.ask, this.categoryId, this.targetId, this.targetKind, this.customScope, this.customCadence, this.minCount, this.maxCount, this.minMinutes, this.maxMinutes, this.preferredSessionMinutes, this.canPreempt = false, this.priority = 0,  List<String> preemptibleCategoryIds = const [],  List<String> protectedCategoryIds = const [],  List<AttentionEvidenceRef> evidenceRefs = const [], this.activeFrom, this.activeUntil, this.rationale, this.deletedAt,  String? $type}): _preemptibleCategoryIds = preemptibleCategoryIds,_protectedCategoryIds = protectedCategoryIds,_evidenceRefs = evidenceRefs,$type = $type ?? 'standingAgreement';
   factory StandingAgreementEntity.fromJson(Map<String, dynamic> json) => _$StandingAgreementEntityFromJson(json);
 
 @override final  String id;
@@ -2881,16 +2927,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StandingAgreementEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.title, title) || other.title == title)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.cadence, cadence) || other.cadence == cadence)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.status, status) || other.status == status)&&(identical(other.enforcement, enforcement) || other.enforcement == enforcement)&&(identical(other.approvalMode, approvalMode) || other.approvalMode == approvalMode)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.targetKind, targetKind) || other.targetKind == targetKind)&&(identical(other.customScope, customScope) || other.customScope == customScope)&&(identical(other.customCadence, customCadence) || other.customCadence == customCadence)&&(identical(other.minCount, minCount) || other.minCount == minCount)&&(identical(other.maxCount, maxCount) || other.maxCount == maxCount)&&(identical(other.minMinutes, minMinutes) || other.minMinutes == minMinutes)&&(identical(other.maxMinutes, maxMinutes) || other.maxMinutes == maxMinutes)&&(identical(other.preferredSessionMinutes, preferredSessionMinutes) || other.preferredSessionMinutes == preferredSessionMinutes)&&(identical(other.canPreempt, canPreempt) || other.canPreempt == canPreempt)&&(identical(other.priority, priority) || other.priority == priority)&&const DeepCollectionEquality().equals(other._preemptibleCategoryIds, _preemptibleCategoryIds)&&const DeepCollectionEquality().equals(other._protectedCategoryIds, _protectedCategoryIds)&&const DeepCollectionEquality().equals(other._evidenceRefs, _evidenceRefs)&&(identical(other.activeFrom, activeFrom) || other.activeFrom == activeFrom)&&(identical(other.activeUntil, activeUntil) || other.activeUntil == activeUntil)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is StandingAgreementEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.title, title) || other.title == title)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.cadence, cadence) || other.cadence == cadence)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.status, status) || other.status == status)&&(identical(other.enforcement, enforcement) || other.enforcement == enforcement)&&(identical(other.approvalMode, approvalMode) || other.approvalMode == approvalMode)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.targetKind, targetKind) || other.targetKind == targetKind)&&(identical(other.customScope, customScope) || other.customScope == customScope)&&(identical(other.customCadence, customCadence) || other.customCadence == customCadence)&&(identical(other.minCount, minCount) || other.minCount == minCount)&&(identical(other.maxCount, maxCount) || other.maxCount == maxCount)&&(identical(other.minMinutes, minMinutes) || other.minMinutes == minMinutes)&&(identical(other.maxMinutes, maxMinutes) || other.maxMinutes == maxMinutes)&&(identical(other.preferredSessionMinutes, preferredSessionMinutes) || other.preferredSessionMinutes == preferredSessionMinutes)&&(identical(other.canPreempt, canPreempt) || other.canPreempt == canPreempt)&&(identical(other.priority, priority) || other.priority == priority)&&const DeepCollectionEquality().equals(other.preemptibleCategoryIds, _preemptibleCategoryIds)&&const DeepCollectionEquality().equals(other.protectedCategoryIds, _protectedCategoryIds)&&const DeepCollectionEquality().equals(other.evidenceRefs, _evidenceRefs)&&(identical(other.activeFrom, activeFrom) || other.activeFrom == activeFrom)&&(identical(other.activeUntil, activeUntil) || other.activeUntil == activeUntil)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,agentId,title,scope,cadence,createdAt,updatedAt,vectorClock,status,enforcement,approvalMode,categoryId,targetId,targetKind,customScope,customCadence,minCount,maxCount,minMinutes,maxMinutes,preferredSessionMinutes,canPreempt,priority,const DeepCollectionEquality().hash(_preemptibleCategoryIds),const DeepCollectionEquality().hash(_protectedCategoryIds),const DeepCollectionEquality().hash(_evidenceRefs),activeFrom,activeUntil,rationale,deletedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,agentId,title,scope,cadence,createdAt,updatedAt,vectorClock,status,enforcement,approvalMode,categoryId,targetId,targetKind,customScope,customCadence,minCount,maxCount,minMinutes,maxMinutes,preferredSessionMinutes,canPreempt,priority,const DeepCollectionEquality().hash(_preemptibleCategoryIds),const DeepCollectionEquality().hash(_protectedCategoryIds),const DeepCollectionEquality().hash(_evidenceRefs),activeFrom,activeUntil,rationale,deletedAt]);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.standingAgreement(id: $id, agentId: $agentId, title: $title, scope: $scope, cadence: $cadence, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, status: $status, enforcement: $enforcement, approvalMode: $approvalMode, categoryId: $categoryId, targetId: $targetId, targetKind: $targetKind, customScope: $customScope, customCadence: $customCadence, minCount: $minCount, maxCount: $maxCount, minMinutes: $minMinutes, maxMinutes: $maxMinutes, preferredSessionMinutes: $preferredSessionMinutes, canPreempt: $canPreempt, priority: $priority, preemptibleCategoryIds: $preemptibleCategoryIds, protectedCategoryIds: $protectedCategoryIds, evidenceRefs: $evidenceRefs, activeFrom: $activeFrom, activeUntil: $activeUntil, rationale: $rationale, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.standingAgreement(id: $id, agentId: $agentId, title: $title, scope: $scope, cadence: $cadence, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, status: $status, enforcement: $enforcement, approvalMode: $approvalMode, categoryId: $categoryId, targetId: $targetId, targetKind: $targetKind, customScope: $customScope, customCadence: $customCadence, minCount: $minCount, maxCount: $maxCount, minMinutes: $minMinutes, maxMinutes: $maxMinutes, preferredSessionMinutes: $preferredSessionMinutes, canPreempt: $canPreempt, priority: $priority, preemptibleCategoryIds: $preemptibleCategoryIds, protectedCategoryIds: $protectedCategoryIds, evidenceRefs: $evidenceRefs, activeFrom: $activeFrom, activeUntil: $activeUntil, rationale: $rationale, deletedAt: $deletedAt)';
 }
 
 
@@ -2961,7 +3009,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AgentTemplateEntity implements AgentDomainEntity {
-  const AgentTemplateEntity({required this.id, required this.agentId, required this.displayName, required this.kind, required this.modelId, required final  Set<String> categoryIds, required this.createdAt, required this.updatedAt, required this.vectorClock, this.profileId, this.deletedAt, final  String? $type}): _categoryIds = categoryIds,$type = $type ?? 'agentTemplate';
+  const AgentTemplateEntity({required this.id, required this.agentId, required this.displayName, required this.kind, required this.modelId, required  Set<String> categoryIds, required this.createdAt, required this.updatedAt, required this.vectorClock, this.profileId, this.deletedAt,  String? $type}): _categoryIds = categoryIds,$type = $type ?? 'agentTemplate';
   factory AgentTemplateEntity.fromJson(Map<String, dynamic> json) => _$AgentTemplateEntityFromJson(json);
 
 @override final  String id;
@@ -2999,16 +3047,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentTemplateEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&const DeepCollectionEquality().equals(other._categoryIds, _categoryIds)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentTemplateEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&const DeepCollectionEquality().equals(other.categoryIds, _categoryIds)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,displayName,kind,modelId,const DeepCollectionEquality().hash(_categoryIds),createdAt,updatedAt,vectorClock,profileId,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,displayName,kind,modelId,const DeepCollectionEquality().hash(_categoryIds),createdAt,updatedAt,vectorClock,profileId,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agentTemplate(id: $id, agentId: $agentId, displayName: $displayName, kind: $kind, modelId: $modelId, categoryIds: $categoryIds, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, profileId: $profileId, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.agentTemplate(id: $id, agentId: $agentId, displayName: $displayName, kind: $kind, modelId: $modelId, categoryIds: $categoryIds, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, profileId: $profileId, deletedAt: $deletedAt)';
 }
 
 
@@ -3060,7 +3110,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AgentTemplateVersionEntity implements AgentDomainEntity {
-  const AgentTemplateVersionEntity({required this.id, required this.agentId, required this.version, required this.status, required this.directives, required this.authoredBy, required this.createdAt, required this.vectorClock, this.generalDirective = '', this.reportDirective = '', this.modelId, this.profileId, this.deletedAt, final  String? $type}): $type = $type ?? 'agentTemplateVersion';
+  const AgentTemplateVersionEntity({required this.id, required this.agentId, required this.version, required this.status, required this.directives, required this.authoredBy, required this.createdAt, required this.vectorClock, this.generalDirective = '', this.reportDirective = '', this.modelId, this.profileId, this.deletedAt,  String? $type}): $type = $type ?? 'agentTemplateVersion';
   factory AgentTemplateVersionEntity.fromJson(Map<String, dynamic> json) => _$AgentTemplateVersionEntityFromJson(json);
 
 @override final  String id;
@@ -3098,16 +3148,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentTemplateVersionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.version, version) || other.version == version)&&(identical(other.status, status) || other.status == status)&&(identical(other.directives, directives) || other.directives == directives)&&(identical(other.authoredBy, authoredBy) || other.authoredBy == authoredBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.generalDirective, generalDirective) || other.generalDirective == generalDirective)&&(identical(other.reportDirective, reportDirective) || other.reportDirective == reportDirective)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentTemplateVersionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.version, version) || other.version == version)&&(identical(other.status, status) || other.status == status)&&(identical(other.directives, directives) || other.directives == directives)&&(identical(other.authoredBy, authoredBy) || other.authoredBy == authoredBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.generalDirective, generalDirective) || other.generalDirective == generalDirective)&&(identical(other.reportDirective, reportDirective) || other.reportDirective == reportDirective)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,version,status,directives,authoredBy,createdAt,vectorClock,generalDirective,reportDirective,modelId,profileId,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,version,status,directives,authoredBy,createdAt,vectorClock,generalDirective,reportDirective,modelId,profileId,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agentTemplateVersion(id: $id, agentId: $agentId, version: $version, status: $status, directives: $directives, authoredBy: $authoredBy, createdAt: $createdAt, vectorClock: $vectorClock, generalDirective: $generalDirective, reportDirective: $reportDirective, modelId: $modelId, profileId: $profileId, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.agentTemplateVersion(id: $id, agentId: $agentId, version: $version, status: $status, directives: $directives, authoredBy: $authoredBy, createdAt: $createdAt, vectorClock: $vectorClock, generalDirective: $generalDirective, reportDirective: $reportDirective, modelId: $modelId, profileId: $profileId, deletedAt: $deletedAt)';
 }
 
 
@@ -3161,7 +3213,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AgentTemplateHeadEntity implements AgentDomainEntity {
-  const AgentTemplateHeadEntity({required this.id, required this.agentId, required this.versionId, required this.updatedAt, required this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'agentTemplateHead';
+  const AgentTemplateHeadEntity({required this.id, required this.agentId, required this.versionId, required this.updatedAt, required this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'agentTemplateHead';
   factory AgentTemplateHeadEntity.fromJson(Map<String, dynamic> json) => _$AgentTemplateHeadEntityFromJson(json);
 
 @override final  String id;
@@ -3188,16 +3240,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentTemplateHeadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentTemplateHeadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,versionId,updatedAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,versionId,updatedAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.agentTemplateHead(id: $id, agentId: $agentId, versionId: $versionId, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.agentTemplateHead(id: $id, agentId: $agentId, versionId: $versionId, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -3244,7 +3298,7 @@ as DateTime?,
 @JsonSerializable()
 
 class EvolutionSessionEntity implements AgentDomainEntity {
-  const EvolutionSessionEntity({required this.id, required this.agentId, required this.templateId, required this.sessionNumber, required this.status, required this.createdAt, required this.updatedAt, required this.vectorClock, this.proposedVersionId, this.proposedSoulVersionId, this.feedbackSummary, this.userRating, this.completedAt, this.deletedAt, final  String? $type}): $type = $type ?? 'evolutionSession';
+  const EvolutionSessionEntity({required this.id, required this.agentId, required this.templateId, required this.sessionNumber, required this.status, required this.createdAt, required this.updatedAt, required this.vectorClock, this.proposedVersionId, this.proposedSoulVersionId, this.feedbackSummary, this.userRating, this.completedAt, this.deletedAt,  String? $type}): $type = $type ?? 'evolutionSession';
   factory EvolutionSessionEntity.fromJson(Map<String, dynamic> json) => _$EvolutionSessionEntityFromJson(json);
 
 @override final  String id;
@@ -3279,16 +3333,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionSessionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.sessionNumber, sessionNumber) || other.sessionNumber == sessionNumber)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.proposedVersionId, proposedVersionId) || other.proposedVersionId == proposedVersionId)&&(identical(other.proposedSoulVersionId, proposedSoulVersionId) || other.proposedSoulVersionId == proposedSoulVersionId)&&(identical(other.feedbackSummary, feedbackSummary) || other.feedbackSummary == feedbackSummary)&&(identical(other.userRating, userRating) || other.userRating == userRating)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionSessionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.sessionNumber, sessionNumber) || other.sessionNumber == sessionNumber)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.proposedVersionId, proposedVersionId) || other.proposedVersionId == proposedVersionId)&&(identical(other.proposedSoulVersionId, proposedSoulVersionId) || other.proposedSoulVersionId == proposedSoulVersionId)&&(identical(other.feedbackSummary, feedbackSummary) || other.feedbackSummary == feedbackSummary)&&(identical(other.userRating, userRating) || other.userRating == userRating)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,templateId,sessionNumber,status,createdAt,updatedAt,vectorClock,proposedVersionId,proposedSoulVersionId,feedbackSummary,userRating,completedAt,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,templateId,sessionNumber,status,createdAt,updatedAt,vectorClock,proposedVersionId,proposedSoulVersionId,feedbackSummary,userRating,completedAt,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.evolutionSession(id: $id, agentId: $agentId, templateId: $templateId, sessionNumber: $sessionNumber, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, proposedVersionId: $proposedVersionId, proposedSoulVersionId: $proposedSoulVersionId, feedbackSummary: $feedbackSummary, userRating: $userRating, completedAt: $completedAt, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.evolutionSession(id: $id, agentId: $agentId, templateId: $templateId, sessionNumber: $sessionNumber, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, proposedVersionId: $proposedVersionId, proposedSoulVersionId: $proposedSoulVersionId, feedbackSummary: $feedbackSummary, userRating: $userRating, completedAt: $completedAt, deletedAt: $deletedAt)';
 }
 
 
@@ -3343,7 +3399,7 @@ as DateTime?,
 @JsonSerializable()
 
 class EvolutionSessionRecapEntity implements AgentDomainEntity {
-  const EvolutionSessionRecapEntity({required this.id, required this.agentId, required this.sessionId, required this.createdAt, required this.vectorClock, required this.tldr, required this.recapMarkdown, final  Map<String, int> categoryRatings = const {}, final  List<Map<String, String>> transcript = const <Map<String, String>>[], this.approvedChangeSummary, this.deletedAt, final  String? $type}): _categoryRatings = categoryRatings,_transcript = transcript,$type = $type ?? 'evolutionSessionRecap';
+  const EvolutionSessionRecapEntity({required this.id, required this.agentId, required this.sessionId, required this.createdAt, required this.vectorClock, required this.tldr, required this.recapMarkdown,  Map<String, int> categoryRatings = const {},  List<Map<String, String>> transcript = const <Map<String, String>>[], this.approvedChangeSummary, this.deletedAt,  String? $type}): _categoryRatings = categoryRatings,_transcript = transcript,$type = $type ?? 'evolutionSessionRecap';
   factory EvolutionSessionRecapEntity.fromJson(Map<String, dynamic> json) => _$EvolutionSessionRecapEntityFromJson(json);
 
 @override final  String id;
@@ -3387,16 +3443,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionSessionRecapEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.tldr, tldr) || other.tldr == tldr)&&(identical(other.recapMarkdown, recapMarkdown) || other.recapMarkdown == recapMarkdown)&&const DeepCollectionEquality().equals(other._categoryRatings, _categoryRatings)&&const DeepCollectionEquality().equals(other._transcript, _transcript)&&(identical(other.approvedChangeSummary, approvedChangeSummary) || other.approvedChangeSummary == approvedChangeSummary)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionSessionRecapEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.tldr, tldr) || other.tldr == tldr)&&(identical(other.recapMarkdown, recapMarkdown) || other.recapMarkdown == recapMarkdown)&&const DeepCollectionEquality().equals(other.categoryRatings, _categoryRatings)&&const DeepCollectionEquality().equals(other.transcript, _transcript)&&(identical(other.approvedChangeSummary, approvedChangeSummary) || other.approvedChangeSummary == approvedChangeSummary)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,sessionId,createdAt,vectorClock,tldr,recapMarkdown,const DeepCollectionEquality().hash(_categoryRatings),const DeepCollectionEquality().hash(_transcript),approvedChangeSummary,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,sessionId,createdAt,vectorClock,tldr,recapMarkdown,const DeepCollectionEquality().hash(_categoryRatings),const DeepCollectionEquality().hash(_transcript),approvedChangeSummary,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.evolutionSessionRecap(id: $id, agentId: $agentId, sessionId: $sessionId, createdAt: $createdAt, vectorClock: $vectorClock, tldr: $tldr, recapMarkdown: $recapMarkdown, categoryRatings: $categoryRatings, transcript: $transcript, approvedChangeSummary: $approvedChangeSummary, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.evolutionSessionRecap(id: $id, agentId: $agentId, sessionId: $sessionId, createdAt: $createdAt, vectorClock: $vectorClock, tldr: $tldr, recapMarkdown: $recapMarkdown, categoryRatings: $categoryRatings, transcript: $transcript, approvedChangeSummary: $approvedChangeSummary, deletedAt: $deletedAt)';
 }
 
 
@@ -3448,7 +3506,7 @@ as DateTime?,
 @JsonSerializable()
 
 class EvolutionNoteEntity implements AgentDomainEntity {
-  const EvolutionNoteEntity({required this.id, required this.agentId, required this.sessionId, required this.kind, required this.createdAt, required this.vectorClock, required this.content, this.deletedAt, final  String? $type}): $type = $type ?? 'evolutionNote';
+  const EvolutionNoteEntity({required this.id, required this.agentId, required this.sessionId, required this.kind, required this.createdAt, required this.vectorClock, required this.content, this.deletedAt,  String? $type}): $type = $type ?? 'evolutionNote';
   factory EvolutionNoteEntity.fromJson(Map<String, dynamic> json) => _$EvolutionNoteEntityFromJson(json);
 
 @override final  String id;
@@ -3477,16 +3535,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionNoteEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.content, content) || other.content == content)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvolutionNoteEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.content, content) || other.content == content)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,sessionId,kind,createdAt,vectorClock,content,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,sessionId,kind,createdAt,vectorClock,content,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.evolutionNote(id: $id, agentId: $agentId, sessionId: $sessionId, kind: $kind, createdAt: $createdAt, vectorClock: $vectorClock, content: $content, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.evolutionNote(id: $id, agentId: $agentId, sessionId: $sessionId, kind: $kind, createdAt: $createdAt, vectorClock: $vectorClock, content: $content, deletedAt: $deletedAt)';
 }
 
 
@@ -3535,7 +3595,7 @@ as DateTime?,
 @JsonSerializable()
 
 class ChangeSetEntity implements AgentDomainEntity {
-  const ChangeSetEntity({required this.id, required this.agentId, required this.taskId, required this.threadId, required this.runKey, required this.status, required final  List<ChangeItem> items, required this.createdAt, required this.vectorClock, this.resolvedAt, this.deletedAt, final  String? $type}): _items = items,$type = $type ?? 'changeSet';
+  const ChangeSetEntity({required this.id, required this.agentId, required this.taskId, required this.threadId, required this.runKey, required this.status, required  List<ChangeItem> items, required this.createdAt, required this.vectorClock, this.resolvedAt, this.deletedAt,  String? $type}): _items = items,$type = $type ?? 'changeSet';
   factory ChangeSetEntity.fromJson(Map<String, dynamic> json) => _$ChangeSetEntityFromJson(json);
 
 @override final  String id;
@@ -3573,16 +3633,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeSetEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeSetEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,taskId,threadId,runKey,status,const DeepCollectionEquality().hash(_items),createdAt,vectorClock,resolvedAt,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,taskId,threadId,runKey,status,const DeepCollectionEquality().hash(_items),createdAt,vectorClock,resolvedAt,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.changeSet(id: $id, agentId: $agentId, taskId: $taskId, threadId: $threadId, runKey: $runKey, status: $status, items: $items, createdAt: $createdAt, vectorClock: $vectorClock, resolvedAt: $resolvedAt, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.changeSet(id: $id, agentId: $agentId, taskId: $taskId, threadId: $threadId, runKey: $runKey, status: $status, items: $items, createdAt: $createdAt, vectorClock: $vectorClock, resolvedAt: $resolvedAt, deletedAt: $deletedAt)';
 }
 
 
@@ -3634,7 +3696,7 @@ as DateTime?,
 @JsonSerializable()
 
 class ChangeDecisionEntity implements AgentDomainEntity {
-  const ChangeDecisionEntity({required this.id, required this.agentId, required this.changeSetId, required this.itemIndex, required this.toolName, required this.verdict, required this.createdAt, required this.vectorClock, this.actor = DecisionActor.user, this.taskId, this.rejectionReason, this.retractionReason, this.humanSummary, final  Map<String, dynamic>? args, this.deletedAt, final  String? $type}): _args = args,$type = $type ?? 'changeDecision';
+  const ChangeDecisionEntity({required this.id, required this.agentId, required this.changeSetId, required this.itemIndex, required this.toolName, required this.verdict, required this.createdAt, required this.vectorClock, this.actor = DecisionActor.user, this.taskId, this.rejectionReason, this.retractionReason, this.humanSummary,  Map<String, dynamic>? args, this.deletedAt,  String? $type}): _args = args,$type = $type ?? 'changeDecision';
   factory ChangeDecisionEntity.fromJson(Map<String, dynamic> json) => _$ChangeDecisionEntityFromJson(json);
 
 @override final  String id;
@@ -3698,16 +3760,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeDecisionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.changeSetId, changeSetId) || other.changeSetId == changeSetId)&&(identical(other.itemIndex, itemIndex) || other.itemIndex == itemIndex)&&(identical(other.toolName, toolName) || other.toolName == toolName)&&(identical(other.verdict, verdict) || other.verdict == verdict)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.rejectionReason, rejectionReason) || other.rejectionReason == rejectionReason)&&(identical(other.retractionReason, retractionReason) || other.retractionReason == retractionReason)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&const DeepCollectionEquality().equals(other._args, _args)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeDecisionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.changeSetId, changeSetId) || other.changeSetId == changeSetId)&&(identical(other.itemIndex, itemIndex) || other.itemIndex == itemIndex)&&(identical(other.toolName, toolName) || other.toolName == toolName)&&(identical(other.verdict, verdict) || other.verdict == verdict)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.rejectionReason, rejectionReason) || other.rejectionReason == rejectionReason)&&(identical(other.retractionReason, retractionReason) || other.retractionReason == retractionReason)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&const DeepCollectionEquality().equals(other.args, _args)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,changeSetId,itemIndex,toolName,verdict,createdAt,vectorClock,actor,taskId,rejectionReason,retractionReason,humanSummary,const DeepCollectionEquality().hash(_args),deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,changeSetId,itemIndex,toolName,verdict,createdAt,vectorClock,actor,taskId,rejectionReason,retractionReason,humanSummary,const DeepCollectionEquality().hash(_args),deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.changeDecision(id: $id, agentId: $agentId, changeSetId: $changeSetId, itemIndex: $itemIndex, toolName: $toolName, verdict: $verdict, createdAt: $createdAt, vectorClock: $vectorClock, actor: $actor, taskId: $taskId, rejectionReason: $rejectionReason, retractionReason: $retractionReason, humanSummary: $humanSummary, args: $args, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.changeDecision(id: $id, agentId: $agentId, changeSetId: $changeSetId, itemIndex: $itemIndex, toolName: $toolName, verdict: $verdict, createdAt: $createdAt, vectorClock: $vectorClock, actor: $actor, taskId: $taskId, rejectionReason: $rejectionReason, retractionReason: $retractionReason, humanSummary: $humanSummary, args: $args, deletedAt: $deletedAt)';
 }
 
 
@@ -3763,7 +3827,7 @@ as DateTime?,
 @JsonSerializable()
 
 class ProjectRecommendationRunEntity implements AgentDomainEntity {
-  const ProjectRecommendationRunEntity({required this.id, required this.agentId, required this.projectId, required final  List<String> recommendationIds, required this.createdAt, required this.vectorClock, this.deletedAt, final  String? $type}): _recommendationIds = recommendationIds,$type = $type ?? 'projectRecommendationRun';
+  const ProjectRecommendationRunEntity({required this.id, required this.agentId, required this.projectId, required  List<String> recommendationIds, required this.createdAt, required this.vectorClock, this.deletedAt,  String? $type}): _recommendationIds = recommendationIds,$type = $type ?? 'projectRecommendationRun';
   factory ProjectRecommendationRunEntity.fromJson(Map<String, dynamic> json) => _$ProjectRecommendationRunEntityFromJson(json);
 
 @override final  String id;
@@ -3797,16 +3861,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectRecommendationRunEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&const DeepCollectionEquality().equals(other._recommendationIds, _recommendationIds)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectRecommendationRunEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&const DeepCollectionEquality().equals(other.recommendationIds, _recommendationIds)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,projectId,const DeepCollectionEquality().hash(_recommendationIds),createdAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,projectId,const DeepCollectionEquality().hash(_recommendationIds),createdAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.projectRecommendationRun(id: $id, agentId: $agentId, projectId: $projectId, recommendationIds: $recommendationIds, createdAt: $createdAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.projectRecommendationRun(id: $id, agentId: $agentId, projectId: $projectId, recommendationIds: $recommendationIds, createdAt: $createdAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -3854,7 +3920,7 @@ as DateTime?,
 @JsonSerializable()
 
 class ProjectRecommendationEntity implements AgentDomainEntity {
-  const ProjectRecommendationEntity({required this.id, required this.agentId, required this.projectId, required this.title, required this.position, required this.status, required this.createdAt, required this.updatedAt, required this.vectorClock, this.sourceRunId, this.sourceChangeSetId, this.sourceDecisionId, this.rationale, this.priority, this.createdTaskId, this.resolvedAt, this.dismissedAt, this.supersededAt, this.deletedAt, final  String? $type}): $type = $type ?? 'projectRecommendation';
+  const ProjectRecommendationEntity({required this.id, required this.agentId, required this.projectId, required this.title, required this.position, required this.status, required this.createdAt, required this.updatedAt, required this.vectorClock, this.sourceRunId, this.sourceChangeSetId, this.sourceDecisionId, this.rationale, this.priority, this.createdTaskId, this.resolvedAt, this.dismissedAt, this.supersededAt, this.deletedAt,  String? $type}): $type = $type ?? 'projectRecommendation';
   factory ProjectRecommendationEntity.fromJson(Map<String, dynamic> json) => _$ProjectRecommendationEntityFromJson(json);
 
 @override final  String id;
@@ -3897,16 +3963,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectRecommendationEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.title, title) || other.title == title)&&(identical(other.position, position) || other.position == position)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.sourceRunId, sourceRunId) || other.sourceRunId == sourceRunId)&&(identical(other.sourceChangeSetId, sourceChangeSetId) || other.sourceChangeSetId == sourceChangeSetId)&&(identical(other.sourceDecisionId, sourceDecisionId) || other.sourceDecisionId == sourceDecisionId)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.createdTaskId, createdTaskId) || other.createdTaskId == createdTaskId)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.supersededAt, supersededAt) || other.supersededAt == supersededAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectRecommendationEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.title, title) || other.title == title)&&(identical(other.position, position) || other.position == position)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.sourceRunId, sourceRunId) || other.sourceRunId == sourceRunId)&&(identical(other.sourceChangeSetId, sourceChangeSetId) || other.sourceChangeSetId == sourceChangeSetId)&&(identical(other.sourceDecisionId, sourceDecisionId) || other.sourceDecisionId == sourceDecisionId)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.createdTaskId, createdTaskId) || other.createdTaskId == createdTaskId)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.supersededAt, supersededAt) || other.supersededAt == supersededAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,agentId,projectId,title,position,status,createdAt,updatedAt,vectorClock,sourceRunId,sourceChangeSetId,sourceDecisionId,rationale,priority,createdTaskId,resolvedAt,dismissedAt,supersededAt,deletedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,agentId,projectId,title,position,status,createdAt,updatedAt,vectorClock,sourceRunId,sourceChangeSetId,sourceDecisionId,rationale,priority,createdTaskId,resolvedAt,dismissedAt,supersededAt,deletedAt]);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.projectRecommendation(id: $id, agentId: $agentId, projectId: $projectId, title: $title, position: $position, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, sourceRunId: $sourceRunId, sourceChangeSetId: $sourceChangeSetId, sourceDecisionId: $sourceDecisionId, rationale: $rationale, priority: $priority, createdTaskId: $createdTaskId, resolvedAt: $resolvedAt, dismissedAt: $dismissedAt, supersededAt: $supersededAt, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.projectRecommendation(id: $id, agentId: $agentId, projectId: $projectId, title: $title, position: $position, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, sourceRunId: $sourceRunId, sourceChangeSetId: $sourceChangeSetId, sourceDecisionId: $sourceDecisionId, rationale: $rationale, priority: $priority, createdTaskId: $createdTaskId, resolvedAt: $resolvedAt, dismissedAt: $dismissedAt, supersededAt: $supersededAt, deletedAt: $deletedAt)';
 }
 
 
@@ -3966,7 +4034,7 @@ as DateTime?,
 @JsonSerializable()
 
 class WakeTokenUsageEntity implements AgentDomainEntity {
-  const WakeTokenUsageEntity({required this.id, required this.agentId, required this.runKey, required this.threadId, required this.modelId, required this.createdAt, required this.vectorClock, this.templateId, this.templateVersionId, this.soulDocumentId, this.soulDocumentVersionId, this.inputTokens, this.outputTokens, this.thoughtsTokens, this.cachedInputTokens, this.deletedAt, final  String? $type}): $type = $type ?? 'wakeTokenUsage';
+  const WakeTokenUsageEntity({required this.id, required this.agentId, required this.runKey, required this.threadId, required this.modelId, required this.createdAt, required this.vectorClock, this.templateId, this.templateVersionId, this.soulDocumentId, this.soulDocumentVersionId, this.inputTokens, this.outputTokens, this.thoughtsTokens, this.cachedInputTokens, this.deletedAt,  String? $type}): $type = $type ?? 'wakeTokenUsage';
   factory WakeTokenUsageEntity.fromJson(Map<String, dynamic> json) => _$WakeTokenUsageEntityFromJson(json);
 
 @override final  String id;
@@ -4003,16 +4071,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WakeTokenUsageEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateVersionId, templateVersionId) || other.templateVersionId == templateVersionId)&&(identical(other.soulDocumentId, soulDocumentId) || other.soulDocumentId == soulDocumentId)&&(identical(other.soulDocumentVersionId, soulDocumentVersionId) || other.soulDocumentVersionId == soulDocumentVersionId)&&(identical(other.inputTokens, inputTokens) || other.inputTokens == inputTokens)&&(identical(other.outputTokens, outputTokens) || other.outputTokens == outputTokens)&&(identical(other.thoughtsTokens, thoughtsTokens) || other.thoughtsTokens == thoughtsTokens)&&(identical(other.cachedInputTokens, cachedInputTokens) || other.cachedInputTokens == cachedInputTokens)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WakeTokenUsageEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateVersionId, templateVersionId) || other.templateVersionId == templateVersionId)&&(identical(other.soulDocumentId, soulDocumentId) || other.soulDocumentId == soulDocumentId)&&(identical(other.soulDocumentVersionId, soulDocumentVersionId) || other.soulDocumentVersionId == soulDocumentVersionId)&&(identical(other.inputTokens, inputTokens) || other.inputTokens == inputTokens)&&(identical(other.outputTokens, outputTokens) || other.outputTokens == outputTokens)&&(identical(other.thoughtsTokens, thoughtsTokens) || other.thoughtsTokens == thoughtsTokens)&&(identical(other.cachedInputTokens, cachedInputTokens) || other.cachedInputTokens == cachedInputTokens)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,runKey,threadId,modelId,createdAt,vectorClock,templateId,templateVersionId,soulDocumentId,soulDocumentVersionId,inputTokens,outputTokens,thoughtsTokens,cachedInputTokens,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,runKey,threadId,modelId,createdAt,vectorClock,templateId,templateVersionId,soulDocumentId,soulDocumentVersionId,inputTokens,outputTokens,thoughtsTokens,cachedInputTokens,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.wakeTokenUsage(id: $id, agentId: $agentId, runKey: $runKey, threadId: $threadId, modelId: $modelId, createdAt: $createdAt, vectorClock: $vectorClock, templateId: $templateId, templateVersionId: $templateVersionId, soulDocumentId: $soulDocumentId, soulDocumentVersionId: $soulDocumentVersionId, inputTokens: $inputTokens, outputTokens: $outputTokens, thoughtsTokens: $thoughtsTokens, cachedInputTokens: $cachedInputTokens, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.wakeTokenUsage(id: $id, agentId: $agentId, runKey: $runKey, threadId: $threadId, modelId: $modelId, createdAt: $createdAt, vectorClock: $vectorClock, templateId: $templateId, templateVersionId: $templateVersionId, soulDocumentId: $soulDocumentId, soulDocumentVersionId: $soulDocumentVersionId, inputTokens: $inputTokens, outputTokens: $outputTokens, thoughtsTokens: $thoughtsTokens, cachedInputTokens: $cachedInputTokens, deletedAt: $deletedAt)';
 }
 
 
@@ -4069,7 +4139,7 @@ as DateTime?,
 @JsonSerializable()
 
 class SoulDocumentEntity implements AgentDomainEntity {
-  const SoulDocumentEntity({required this.id, required this.agentId, required this.displayName, required this.createdAt, required this.updatedAt, required this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'soulDocument';
+  const SoulDocumentEntity({required this.id, required this.agentId, required this.displayName, required this.createdAt, required this.updatedAt, required this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'soulDocument';
   factory SoulDocumentEntity.fromJson(Map<String, dynamic> json) => _$SoulDocumentEntityFromJson(json);
 
 @override final  String id;
@@ -4097,16 +4167,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SoulDocumentEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SoulDocumentEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,displayName,createdAt,updatedAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,displayName,createdAt,updatedAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.soulDocument(id: $id, agentId: $agentId, displayName: $displayName, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.soulDocument(id: $id, agentId: $agentId, displayName: $displayName, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -4154,7 +4226,7 @@ as DateTime?,
 @JsonSerializable()
 
 class SoulDocumentVersionEntity implements AgentDomainEntity {
-  const SoulDocumentVersionEntity({required this.id, required this.agentId, required this.version, required this.status, required this.authoredBy, required this.createdAt, required this.vectorClock, required this.voiceDirective, this.toneBounds = '', this.coachingStyle = '', this.antiSycophancyPolicy = '', this.sourceSessionId, this.diffFromVersionId, this.deletedAt, final  String? $type}): $type = $type ?? 'soulDocumentVersion';
+  const SoulDocumentVersionEntity({required this.id, required this.agentId, required this.version, required this.status, required this.authoredBy, required this.createdAt, required this.vectorClock, required this.voiceDirective, this.toneBounds = '', this.coachingStyle = '', this.antiSycophancyPolicy = '', this.sourceSessionId, this.diffFromVersionId, this.deletedAt,  String? $type}): $type = $type ?? 'soulDocumentVersion';
   factory SoulDocumentVersionEntity.fromJson(Map<String, dynamic> json) => _$SoulDocumentVersionEntityFromJson(json);
 
 @override final  String id;
@@ -4195,16 +4267,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SoulDocumentVersionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.version, version) || other.version == version)&&(identical(other.status, status) || other.status == status)&&(identical(other.authoredBy, authoredBy) || other.authoredBy == authoredBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.voiceDirective, voiceDirective) || other.voiceDirective == voiceDirective)&&(identical(other.toneBounds, toneBounds) || other.toneBounds == toneBounds)&&(identical(other.coachingStyle, coachingStyle) || other.coachingStyle == coachingStyle)&&(identical(other.antiSycophancyPolicy, antiSycophancyPolicy) || other.antiSycophancyPolicy == antiSycophancyPolicy)&&(identical(other.sourceSessionId, sourceSessionId) || other.sourceSessionId == sourceSessionId)&&(identical(other.diffFromVersionId, diffFromVersionId) || other.diffFromVersionId == diffFromVersionId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SoulDocumentVersionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.version, version) || other.version == version)&&(identical(other.status, status) || other.status == status)&&(identical(other.authoredBy, authoredBy) || other.authoredBy == authoredBy)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.voiceDirective, voiceDirective) || other.voiceDirective == voiceDirective)&&(identical(other.toneBounds, toneBounds) || other.toneBounds == toneBounds)&&(identical(other.coachingStyle, coachingStyle) || other.coachingStyle == coachingStyle)&&(identical(other.antiSycophancyPolicy, antiSycophancyPolicy) || other.antiSycophancyPolicy == antiSycophancyPolicy)&&(identical(other.sourceSessionId, sourceSessionId) || other.sourceSessionId == sourceSessionId)&&(identical(other.diffFromVersionId, diffFromVersionId) || other.diffFromVersionId == diffFromVersionId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,version,status,authoredBy,createdAt,vectorClock,voiceDirective,toneBounds,coachingStyle,antiSycophancyPolicy,sourceSessionId,diffFromVersionId,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,version,status,authoredBy,createdAt,vectorClock,voiceDirective,toneBounds,coachingStyle,antiSycophancyPolicy,sourceSessionId,diffFromVersionId,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.soulDocumentVersion(id: $id, agentId: $agentId, version: $version, status: $status, authoredBy: $authoredBy, createdAt: $createdAt, vectorClock: $vectorClock, voiceDirective: $voiceDirective, toneBounds: $toneBounds, coachingStyle: $coachingStyle, antiSycophancyPolicy: $antiSycophancyPolicy, sourceSessionId: $sourceSessionId, diffFromVersionId: $diffFromVersionId, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.soulDocumentVersion(id: $id, agentId: $agentId, version: $version, status: $status, authoredBy: $authoredBy, createdAt: $createdAt, vectorClock: $vectorClock, voiceDirective: $voiceDirective, toneBounds: $toneBounds, coachingStyle: $coachingStyle, antiSycophancyPolicy: $antiSycophancyPolicy, sourceSessionId: $sourceSessionId, diffFromVersionId: $diffFromVersionId, deletedAt: $deletedAt)';
 }
 
 
@@ -4259,7 +4333,7 @@ as DateTime?,
 @JsonSerializable()
 
 class SoulDocumentHeadEntity implements AgentDomainEntity {
-  const SoulDocumentHeadEntity({required this.id, required this.agentId, required this.versionId, required this.updatedAt, required this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'soulDocumentHead';
+  const SoulDocumentHeadEntity({required this.id, required this.agentId, required this.versionId, required this.updatedAt, required this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'soulDocumentHead';
   factory SoulDocumentHeadEntity.fromJson(Map<String, dynamic> json) => _$SoulDocumentHeadEntityFromJson(json);
 
 @override final  String id;
@@ -4286,16 +4360,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SoulDocumentHeadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SoulDocumentHeadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,versionId,updatedAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,versionId,updatedAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.soulDocumentHead(id: $id, agentId: $agentId, versionId: $versionId, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.soulDocumentHead(id: $id, agentId: $agentId, versionId: $versionId, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -4342,7 +4418,7 @@ as DateTime?,
 @JsonSerializable()
 
 class GoalSpecVersionEntity implements AgentDomainEntity {
-  const GoalSpecVersionEntity({required this.id, required this.agentId, required this.version, required this.status, required this.authoredBy, required this.title, required this.statement, required this.criteria, required this.createdAt, required this.vectorClock, this.sourceSessionId, this.diffFromVersionId, this.startDate, this.targetDate, this.rationale, this.checkInsAreSubstance, this.deletedAt, final  String? $type}): $type = $type ?? 'goalSpecVersion';
+  const GoalSpecVersionEntity({required this.id, required this.agentId, required this.version, required this.status, required this.authoredBy, required this.title, required this.statement, required this.criteria, required this.createdAt, required this.vectorClock, this.sourceSessionId, this.diffFromVersionId, this.startDate, this.targetDate, this.rationale, this.checkInsAreSubstance, this.deletedAt,  String? $type}): $type = $type ?? 'goalSpecVersion';
   factory GoalSpecVersionEntity.fromJson(Map<String, dynamic> json) => _$GoalSpecVersionEntityFromJson(json);
 
 @override final  String id;
@@ -4384,16 +4460,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalSpecVersionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.version, version) || other.version == version)&&(identical(other.status, status) || other.status == status)&&(identical(other.authoredBy, authoredBy) || other.authoredBy == authoredBy)&&(identical(other.title, title) || other.title == title)&&(identical(other.statement, statement) || other.statement == statement)&&(identical(other.criteria, criteria) || other.criteria == criteria)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.sourceSessionId, sourceSessionId) || other.sourceSessionId == sourceSessionId)&&(identical(other.diffFromVersionId, diffFromVersionId) || other.diffFromVersionId == diffFromVersionId)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.checkInsAreSubstance, checkInsAreSubstance) || other.checkInsAreSubstance == checkInsAreSubstance)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalSpecVersionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.version, version) || other.version == version)&&(identical(other.status, status) || other.status == status)&&(identical(other.authoredBy, authoredBy) || other.authoredBy == authoredBy)&&(identical(other.title, title) || other.title == title)&&(identical(other.statement, statement) || other.statement == statement)&&(identical(other.criteria, criteria) || other.criteria == criteria)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.sourceSessionId, sourceSessionId) || other.sourceSessionId == sourceSessionId)&&(identical(other.diffFromVersionId, diffFromVersionId) || other.diffFromVersionId == diffFromVersionId)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.checkInsAreSubstance, checkInsAreSubstance) || other.checkInsAreSubstance == checkInsAreSubstance)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,version,status,authoredBy,title,statement,criteria,createdAt,vectorClock,sourceSessionId,diffFromVersionId,startDate,targetDate,rationale,checkInsAreSubstance,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,version,status,authoredBy,title,statement,criteria,createdAt,vectorClock,sourceSessionId,diffFromVersionId,startDate,targetDate,rationale,checkInsAreSubstance,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.goalSpecVersion(id: $id, agentId: $agentId, version: $version, status: $status, authoredBy: $authoredBy, title: $title, statement: $statement, criteria: $criteria, createdAt: $createdAt, vectorClock: $vectorClock, sourceSessionId: $sourceSessionId, diffFromVersionId: $diffFromVersionId, startDate: $startDate, targetDate: $targetDate, rationale: $rationale, checkInsAreSubstance: $checkInsAreSubstance, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.goalSpecVersion(id: $id, agentId: $agentId, version: $version, status: $status, authoredBy: $authoredBy, title: $title, statement: $statement, criteria: $criteria, createdAt: $createdAt, vectorClock: $vectorClock, sourceSessionId: $sourceSessionId, diffFromVersionId: $diffFromVersionId, startDate: $startDate, targetDate: $targetDate, rationale: $rationale, checkInsAreSubstance: $checkInsAreSubstance, deletedAt: $deletedAt)';
 }
 
 
@@ -4460,7 +4538,7 @@ $GoalCriterionCopyWith<$Res> get criteria {
 @JsonSerializable()
 
 class GoalSpecHeadEntity implements AgentDomainEntity {
-  const GoalSpecHeadEntity({required this.id, required this.agentId, required this.versionId, required this.updatedAt, required this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'goalSpecHead';
+  const GoalSpecHeadEntity({required this.id, required this.agentId, required this.versionId, required this.updatedAt, required this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'goalSpecHead';
   factory GoalSpecHeadEntity.fromJson(Map<String, dynamic> json) => _$GoalSpecHeadEntityFromJson(json);
 
 @override final  String id;
@@ -4487,16 +4565,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalSpecHeadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalSpecHeadEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,versionId,updatedAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,versionId,updatedAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.goalSpecHead(id: $id, agentId: $agentId, versionId: $versionId, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.goalSpecHead(id: $id, agentId: $agentId, versionId: $versionId, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 
@@ -4543,7 +4623,7 @@ as DateTime?,
 @JsonSerializable()
 
 class GoalProgressEntity implements AgentDomainEntity {
-  const GoalProgressEntity({required this.id, required this.agentId, required this.periodKey, required this.trackStatus, required this.attainment, required this.dataCoverage, required this.satisfied, required this.specVersionId, required this.createdAt, required this.updatedAt, required this.vectorClock, final  List<GoalCriterionProgress> criterionResults = const <GoalCriterionProgress>[], this.paceFeasible, this.shortTermAttainment, this.deficit, this.buffer, this.deletedAt, final  String? $type}): _criterionResults = criterionResults,$type = $type ?? 'goalProgress';
+  const GoalProgressEntity({required this.id, required this.agentId, required this.periodKey, required this.trackStatus, required this.attainment, required this.dataCoverage, required this.satisfied, required this.specVersionId, required this.createdAt, required this.updatedAt, required this.vectorClock,  List<GoalCriterionProgress> criterionResults = const <GoalCriterionProgress>[], this.paceFeasible, this.shortTermAttainment, this.deficit, this.buffer, this.deletedAt,  String? $type}): _criterionResults = criterionResults,$type = $type ?? 'goalProgress';
   factory GoalProgressEntity.fromJson(Map<String, dynamic> json) => _$GoalProgressEntityFromJson(json);
 
 @override final  String id;
@@ -4566,9 +4646,6 @@ class GoalProgressEntity implements AgentDomainEntity {
 
  final  bool? paceFeasible;
  final  double? shortTermAttainment;
-// Rolling-window habit goals: days-to-recovery and, at rate, the buffer
-// before the oldest success ages out (see GoalEvaluation.deficit/buffer).
-// Null for calendar windows, metric goals and composites.
  final  int? deficit;
  final  int? buffer;
 @override final  DateTime? deletedAt;
@@ -4590,16 +4667,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalProgressEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.periodKey, periodKey) || other.periodKey == periodKey)&&(identical(other.trackStatus, trackStatus) || other.trackStatus == trackStatus)&&(identical(other.attainment, attainment) || other.attainment == attainment)&&(identical(other.dataCoverage, dataCoverage) || other.dataCoverage == dataCoverage)&&(identical(other.satisfied, satisfied) || other.satisfied == satisfied)&&(identical(other.specVersionId, specVersionId) || other.specVersionId == specVersionId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other._criterionResults, _criterionResults)&&(identical(other.paceFeasible, paceFeasible) || other.paceFeasible == paceFeasible)&&(identical(other.shortTermAttainment, shortTermAttainment) || other.shortTermAttainment == shortTermAttainment)&&(identical(other.deficit, deficit) || other.deficit == deficit)&&(identical(other.buffer, buffer) || other.buffer == buffer)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalProgressEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.periodKey, periodKey) || other.periodKey == periodKey)&&(identical(other.trackStatus, trackStatus) || other.trackStatus == trackStatus)&&(identical(other.attainment, attainment) || other.attainment == attainment)&&(identical(other.dataCoverage, dataCoverage) || other.dataCoverage == dataCoverage)&&(identical(other.satisfied, satisfied) || other.satisfied == satisfied)&&(identical(other.specVersionId, specVersionId) || other.specVersionId == specVersionId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other.criterionResults, _criterionResults)&&(identical(other.paceFeasible, paceFeasible) || other.paceFeasible == paceFeasible)&&(identical(other.shortTermAttainment, shortTermAttainment) || other.shortTermAttainment == shortTermAttainment)&&(identical(other.deficit, deficit) || other.deficit == deficit)&&(identical(other.buffer, buffer) || other.buffer == buffer)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,periodKey,trackStatus,attainment,dataCoverage,satisfied,specVersionId,createdAt,updatedAt,vectorClock,const DeepCollectionEquality().hash(_criterionResults),paceFeasible,shortTermAttainment,deficit,buffer,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,periodKey,trackStatus,attainment,dataCoverage,satisfied,specVersionId,createdAt,updatedAt,vectorClock,const DeepCollectionEquality().hash(_criterionResults),paceFeasible,shortTermAttainment,deficit,buffer,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.goalProgress(id: $id, agentId: $agentId, periodKey: $periodKey, trackStatus: $trackStatus, attainment: $attainment, dataCoverage: $dataCoverage, satisfied: $satisfied, specVersionId: $specVersionId, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, criterionResults: $criterionResults, paceFeasible: $paceFeasible, shortTermAttainment: $shortTermAttainment, deficit: $deficit, buffer: $buffer, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.goalProgress(id: $id, agentId: $agentId, periodKey: $periodKey, trackStatus: $trackStatus, attainment: $attainment, dataCoverage: $dataCoverage, satisfied: $satisfied, specVersionId: $specVersionId, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, criterionResults: $criterionResults, paceFeasible: $paceFeasible, shortTermAttainment: $shortTermAttainment, deficit: $deficit, buffer: $buffer, deletedAt: $deletedAt)';
 }
 
 
@@ -4657,7 +4736,7 @@ as DateTime?,
 @JsonSerializable()
 
 class GoalNudgeEntity implements AgentDomainEntity {
-  const GoalNudgeEntity({required this.id, required this.agentId, required this.status, required this.brief, required this.briefDigest, required this.createdAt, required this.updatedAt, required this.vectorClock, this.runKey, this.threadId, this.triggerProgressId, this.reasonSummary, this.staleAt, this.activatedAt, this.dismissedAt, this.retiredAt, this.expiredAt, this.supersededAt, this.snoozedUntil, this.lastSnoozeDuration, final  List<NudgeSnooze> snoozeHistory = const <NudgeSnooze>[], this.dismissedForDayAt, final  List<NudgeDayDismissal> dismissalHistory = const <NudgeDayDismissal>[], this.activationCount = 1, final  List<NudgeRating> ratings = const <NudgeRating>[], @JsonKey(name: 'totalVisibleMsByHost') this.totalVisibleMs = const GCounter.empty(), @JsonKey(name: 'impressionCountByHost') this.impressionCount = const GCounter.empty(), this.firstShownAt, this.lastShownAt, final  Map<String, String> provenance = const <String, String>{}, this.deletedAt, final  String? $type}): _snoozeHistory = snoozeHistory,_dismissalHistory = dismissalHistory,_ratings = ratings,_provenance = provenance,$type = $type ?? 'goalNudge';
+  const GoalNudgeEntity({required this.id, required this.agentId, required this.status, required this.brief, required this.briefDigest, required this.createdAt, required this.updatedAt, required this.vectorClock, this.runKey, this.threadId, this.triggerProgressId, this.reasonSummary, this.staleAt, this.activatedAt, this.dismissedAt, this.retiredAt, this.expiredAt, this.supersededAt, this.snoozedUntil, this.lastSnoozeDuration,  List<NudgeSnooze> snoozeHistory = const <NudgeSnooze>[], this.dismissedForDayAt,  List<NudgeDayDismissal> dismissalHistory = const <NudgeDayDismissal>[], this.activationCount = 1,  List<NudgeRating> ratings = const <NudgeRating>[], @JsonKey(name: 'totalVisibleMsByHost') this.totalVisibleMs = const GCounter.empty(), @JsonKey(name: 'impressionCountByHost') this.impressionCount = const GCounter.empty(), this.firstShownAt, this.lastShownAt,  Map<String, String> provenance = const <String, String>{}, this.deletedAt,  String? $type}): _snoozeHistory = snoozeHistory,_dismissalHistory = dismissalHistory,_ratings = ratings,_provenance = provenance,$type = $type ?? 'goalNudge';
   factory GoalNudgeEntity.fromJson(Map<String, dynamic> json) => _$GoalNudgeEntityFromJson(json);
 
 @override final  String id;
@@ -4761,16 +4840,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalNudgeEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.status, status) || other.status == status)&&(identical(other.brief, brief) || other.brief == brief)&&(identical(other.briefDigest, briefDigest) || other.briefDigest == briefDigest)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.triggerProgressId, triggerProgressId) || other.triggerProgressId == triggerProgressId)&&(identical(other.reasonSummary, reasonSummary) || other.reasonSummary == reasonSummary)&&(identical(other.staleAt, staleAt) || other.staleAt == staleAt)&&(identical(other.activatedAt, activatedAt) || other.activatedAt == activatedAt)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.retiredAt, retiredAt) || other.retiredAt == retiredAt)&&(identical(other.expiredAt, expiredAt) || other.expiredAt == expiredAt)&&(identical(other.supersededAt, supersededAt) || other.supersededAt == supersededAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.lastSnoozeDuration, lastSnoozeDuration) || other.lastSnoozeDuration == lastSnoozeDuration)&&const DeepCollectionEquality().equals(other._snoozeHistory, _snoozeHistory)&&(identical(other.dismissedForDayAt, dismissedForDayAt) || other.dismissedForDayAt == dismissedForDayAt)&&const DeepCollectionEquality().equals(other._dismissalHistory, _dismissalHistory)&&(identical(other.activationCount, activationCount) || other.activationCount == activationCount)&&const DeepCollectionEquality().equals(other._ratings, _ratings)&&(identical(other.totalVisibleMs, totalVisibleMs) || other.totalVisibleMs == totalVisibleMs)&&(identical(other.impressionCount, impressionCount) || other.impressionCount == impressionCount)&&(identical(other.firstShownAt, firstShownAt) || other.firstShownAt == firstShownAt)&&(identical(other.lastShownAt, lastShownAt) || other.lastShownAt == lastShownAt)&&const DeepCollectionEquality().equals(other._provenance, _provenance)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalNudgeEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.status, status) || other.status == status)&&(identical(other.brief, brief) || other.brief == brief)&&(identical(other.briefDigest, briefDigest) || other.briefDigest == briefDigest)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.triggerProgressId, triggerProgressId) || other.triggerProgressId == triggerProgressId)&&(identical(other.reasonSummary, reasonSummary) || other.reasonSummary == reasonSummary)&&(identical(other.staleAt, staleAt) || other.staleAt == staleAt)&&(identical(other.activatedAt, activatedAt) || other.activatedAt == activatedAt)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.retiredAt, retiredAt) || other.retiredAt == retiredAt)&&(identical(other.expiredAt, expiredAt) || other.expiredAt == expiredAt)&&(identical(other.supersededAt, supersededAt) || other.supersededAt == supersededAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.lastSnoozeDuration, lastSnoozeDuration) || other.lastSnoozeDuration == lastSnoozeDuration)&&const DeepCollectionEquality().equals(other.snoozeHistory, _snoozeHistory)&&(identical(other.dismissedForDayAt, dismissedForDayAt) || other.dismissedForDayAt == dismissedForDayAt)&&const DeepCollectionEquality().equals(other.dismissalHistory, _dismissalHistory)&&(identical(other.activationCount, activationCount) || other.activationCount == activationCount)&&const DeepCollectionEquality().equals(other.ratings, _ratings)&&(identical(other.totalVisibleMs, totalVisibleMs) || other.totalVisibleMs == totalVisibleMs)&&(identical(other.impressionCount, impressionCount) || other.impressionCount == impressionCount)&&(identical(other.firstShownAt, firstShownAt) || other.firstShownAt == firstShownAt)&&(identical(other.lastShownAt, lastShownAt) || other.lastShownAt == lastShownAt)&&const DeepCollectionEquality().equals(other.provenance, _provenance)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,agentId,status,brief,briefDigest,createdAt,updatedAt,vectorClock,runKey,threadId,triggerProgressId,reasonSummary,staleAt,activatedAt,dismissedAt,retiredAt,expiredAt,supersededAt,snoozedUntil,lastSnoozeDuration,const DeepCollectionEquality().hash(_snoozeHistory),dismissedForDayAt,const DeepCollectionEquality().hash(_dismissalHistory),activationCount,const DeepCollectionEquality().hash(_ratings),totalVisibleMs,impressionCount,firstShownAt,lastShownAt,const DeepCollectionEquality().hash(_provenance),deletedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,agentId,status,brief,briefDigest,createdAt,updatedAt,vectorClock,runKey,threadId,triggerProgressId,reasonSummary,staleAt,activatedAt,dismissedAt,retiredAt,expiredAt,supersededAt,snoozedUntil,lastSnoozeDuration,const DeepCollectionEquality().hash(_snoozeHistory),dismissedForDayAt,const DeepCollectionEquality().hash(_dismissalHistory),activationCount,const DeepCollectionEquality().hash(_ratings),totalVisibleMs,impressionCount,firstShownAt,lastShownAt,const DeepCollectionEquality().hash(_provenance),deletedAt]);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.goalNudge(id: $id, agentId: $agentId, status: $status, brief: $brief, briefDigest: $briefDigest, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, runKey: $runKey, threadId: $threadId, triggerProgressId: $triggerProgressId, reasonSummary: $reasonSummary, staleAt: $staleAt, activatedAt: $activatedAt, dismissedAt: $dismissedAt, retiredAt: $retiredAt, expiredAt: $expiredAt, supersededAt: $supersededAt, snoozedUntil: $snoozedUntil, lastSnoozeDuration: $lastSnoozeDuration, snoozeHistory: $snoozeHistory, dismissedForDayAt: $dismissedForDayAt, dismissalHistory: $dismissalHistory, activationCount: $activationCount, ratings: $ratings, totalVisibleMs: $totalVisibleMs, impressionCount: $impressionCount, firstShownAt: $firstShownAt, lastShownAt: $lastShownAt, provenance: $provenance, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.goalNudge(id: $id, agentId: $agentId, status: $status, brief: $brief, briefDigest: $briefDigest, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, runKey: $runKey, threadId: $threadId, triggerProgressId: $triggerProgressId, reasonSummary: $reasonSummary, staleAt: $staleAt, activatedAt: $activatedAt, dismissedAt: $dismissedAt, retiredAt: $retiredAt, expiredAt: $expiredAt, supersededAt: $supersededAt, snoozedUntil: $snoozedUntil, lastSnoozeDuration: $lastSnoozeDuration, snoozeHistory: $snoozeHistory, dismissedForDayAt: $dismissedForDayAt, dismissalHistory: $dismissalHistory, activationCount: $activationCount, ratings: $ratings, totalVisibleMs: $totalVisibleMs, impressionCount: $impressionCount, firstShownAt: $firstShownAt, lastShownAt: $lastShownAt, provenance: $provenance, deletedAt: $deletedAt)';
 }
 
 
@@ -4851,7 +4932,7 @@ $NudgeBriefCopyWith<$Res> get brief {
 @JsonSerializable()
 
 class RelationshipNudgeEntity implements AgentDomainEntity {
-  const RelationshipNudgeEntity({required this.id, required this.agentId, required this.status, required this.brief, required this.briefDigest, required this.createdAt, required this.updatedAt, required this.vectorClock, this.runKey, this.threadId, this.triggerRegisterId, this.reasonSummary, this.staleAt, this.activatedAt, this.dismissedAt, this.retiredAt, this.expiredAt, this.supersededAt, this.snoozedUntil, this.lastSnoozeDuration, final  List<NudgeSnooze> snoozeHistory = const <NudgeSnooze>[], this.dismissedForDayAt, final  List<NudgeDayDismissal> dismissalHistory = const <NudgeDayDismissal>[], this.activationCount = 1, final  List<NudgeRating> ratings = const <NudgeRating>[], @JsonKey(name: 'totalVisibleMsByHost') this.totalVisibleMs = const GCounter.empty(), @JsonKey(name: 'impressionCountByHost') this.impressionCount = const GCounter.empty(), this.firstShownAt, this.lastShownAt, final  Map<String, String> provenance = const <String, String>{}, this.deletedAt, final  String? $type}): _snoozeHistory = snoozeHistory,_dismissalHistory = dismissalHistory,_ratings = ratings,_provenance = provenance,$type = $type ?? 'relationshipNudge';
+  const RelationshipNudgeEntity({required this.id, required this.agentId, required this.status, required this.brief, required this.briefDigest, required this.createdAt, required this.updatedAt, required this.vectorClock, this.runKey, this.threadId, this.triggerRegisterId, this.reasonSummary, this.staleAt, this.activatedAt, this.dismissedAt, this.retiredAt, this.expiredAt, this.supersededAt, this.snoozedUntil, this.lastSnoozeDuration,  List<NudgeSnooze> snoozeHistory = const <NudgeSnooze>[], this.dismissedForDayAt,  List<NudgeDayDismissal> dismissalHistory = const <NudgeDayDismissal>[], this.activationCount = 1,  List<NudgeRating> ratings = const <NudgeRating>[], @JsonKey(name: 'totalVisibleMsByHost') this.totalVisibleMs = const GCounter.empty(), @JsonKey(name: 'impressionCountByHost') this.impressionCount = const GCounter.empty(), this.firstShownAt, this.lastShownAt,  Map<String, String> provenance = const <String, String>{}, this.deletedAt,  String? $type}): _snoozeHistory = snoozeHistory,_dismissalHistory = dismissalHistory,_ratings = ratings,_provenance = provenance,$type = $type ?? 'relationshipNudge';
   factory RelationshipNudgeEntity.fromJson(Map<String, dynamic> json) => _$RelationshipNudgeEntityFromJson(json);
 
 @override final  String id;
@@ -4954,16 +5035,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipNudgeEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.status, status) || other.status == status)&&(identical(other.brief, brief) || other.brief == brief)&&(identical(other.briefDigest, briefDigest) || other.briefDigest == briefDigest)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.triggerRegisterId, triggerRegisterId) || other.triggerRegisterId == triggerRegisterId)&&(identical(other.reasonSummary, reasonSummary) || other.reasonSummary == reasonSummary)&&(identical(other.staleAt, staleAt) || other.staleAt == staleAt)&&(identical(other.activatedAt, activatedAt) || other.activatedAt == activatedAt)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.retiredAt, retiredAt) || other.retiredAt == retiredAt)&&(identical(other.expiredAt, expiredAt) || other.expiredAt == expiredAt)&&(identical(other.supersededAt, supersededAt) || other.supersededAt == supersededAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.lastSnoozeDuration, lastSnoozeDuration) || other.lastSnoozeDuration == lastSnoozeDuration)&&const DeepCollectionEquality().equals(other._snoozeHistory, _snoozeHistory)&&(identical(other.dismissedForDayAt, dismissedForDayAt) || other.dismissedForDayAt == dismissedForDayAt)&&const DeepCollectionEquality().equals(other._dismissalHistory, _dismissalHistory)&&(identical(other.activationCount, activationCount) || other.activationCount == activationCount)&&const DeepCollectionEquality().equals(other._ratings, _ratings)&&(identical(other.totalVisibleMs, totalVisibleMs) || other.totalVisibleMs == totalVisibleMs)&&(identical(other.impressionCount, impressionCount) || other.impressionCount == impressionCount)&&(identical(other.firstShownAt, firstShownAt) || other.firstShownAt == firstShownAt)&&(identical(other.lastShownAt, lastShownAt) || other.lastShownAt == lastShownAt)&&const DeepCollectionEquality().equals(other._provenance, _provenance)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipNudgeEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.status, status) || other.status == status)&&(identical(other.brief, brief) || other.brief == brief)&&(identical(other.briefDigest, briefDigest) || other.briefDigest == briefDigest)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.threadId, threadId) || other.threadId == threadId)&&(identical(other.triggerRegisterId, triggerRegisterId) || other.triggerRegisterId == triggerRegisterId)&&(identical(other.reasonSummary, reasonSummary) || other.reasonSummary == reasonSummary)&&(identical(other.staleAt, staleAt) || other.staleAt == staleAt)&&(identical(other.activatedAt, activatedAt) || other.activatedAt == activatedAt)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.retiredAt, retiredAt) || other.retiredAt == retiredAt)&&(identical(other.expiredAt, expiredAt) || other.expiredAt == expiredAt)&&(identical(other.supersededAt, supersededAt) || other.supersededAt == supersededAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.lastSnoozeDuration, lastSnoozeDuration) || other.lastSnoozeDuration == lastSnoozeDuration)&&const DeepCollectionEquality().equals(other.snoozeHistory, _snoozeHistory)&&(identical(other.dismissedForDayAt, dismissedForDayAt) || other.dismissedForDayAt == dismissedForDayAt)&&const DeepCollectionEquality().equals(other.dismissalHistory, _dismissalHistory)&&(identical(other.activationCount, activationCount) || other.activationCount == activationCount)&&const DeepCollectionEquality().equals(other.ratings, _ratings)&&(identical(other.totalVisibleMs, totalVisibleMs) || other.totalVisibleMs == totalVisibleMs)&&(identical(other.impressionCount, impressionCount) || other.impressionCount == impressionCount)&&(identical(other.firstShownAt, firstShownAt) || other.firstShownAt == firstShownAt)&&(identical(other.lastShownAt, lastShownAt) || other.lastShownAt == lastShownAt)&&const DeepCollectionEquality().equals(other.provenance, _provenance)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,agentId,status,brief,briefDigest,createdAt,updatedAt,vectorClock,runKey,threadId,triggerRegisterId,reasonSummary,staleAt,activatedAt,dismissedAt,retiredAt,expiredAt,supersededAt,snoozedUntil,lastSnoozeDuration,const DeepCollectionEquality().hash(_snoozeHistory),dismissedForDayAt,const DeepCollectionEquality().hash(_dismissalHistory),activationCount,const DeepCollectionEquality().hash(_ratings),totalVisibleMs,impressionCount,firstShownAt,lastShownAt,const DeepCollectionEquality().hash(_provenance),deletedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,agentId,status,brief,briefDigest,createdAt,updatedAt,vectorClock,runKey,threadId,triggerRegisterId,reasonSummary,staleAt,activatedAt,dismissedAt,retiredAt,expiredAt,supersededAt,snoozedUntil,lastSnoozeDuration,const DeepCollectionEquality().hash(_snoozeHistory),dismissedForDayAt,const DeepCollectionEquality().hash(_dismissalHistory),activationCount,const DeepCollectionEquality().hash(_ratings),totalVisibleMs,impressionCount,firstShownAt,lastShownAt,const DeepCollectionEquality().hash(_provenance),deletedAt]);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.relationshipNudge(id: $id, agentId: $agentId, status: $status, brief: $brief, briefDigest: $briefDigest, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, runKey: $runKey, threadId: $threadId, triggerRegisterId: $triggerRegisterId, reasonSummary: $reasonSummary, staleAt: $staleAt, activatedAt: $activatedAt, dismissedAt: $dismissedAt, retiredAt: $retiredAt, expiredAt: $expiredAt, supersededAt: $supersededAt, snoozedUntil: $snoozedUntil, lastSnoozeDuration: $lastSnoozeDuration, snoozeHistory: $snoozeHistory, dismissedForDayAt: $dismissedForDayAt, dismissalHistory: $dismissalHistory, activationCount: $activationCount, ratings: $ratings, totalVisibleMs: $totalVisibleMs, impressionCount: $impressionCount, firstShownAt: $firstShownAt, lastShownAt: $lastShownAt, provenance: $provenance, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.relationshipNudge(id: $id, agentId: $agentId, status: $status, brief: $brief, briefDigest: $briefDigest, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, runKey: $runKey, threadId: $threadId, triggerRegisterId: $triggerRegisterId, reasonSummary: $reasonSummary, staleAt: $staleAt, activatedAt: $activatedAt, dismissedAt: $dismissedAt, retiredAt: $retiredAt, expiredAt: $expiredAt, supersededAt: $supersededAt, snoozedUntil: $snoozedUntil, lastSnoozeDuration: $lastSnoozeDuration, snoozeHistory: $snoozeHistory, dismissedForDayAt: $dismissedForDayAt, dismissalHistory: $dismissalHistory, activationCount: $activationCount, ratings: $ratings, totalVisibleMs: $totalVisibleMs, impressionCount: $impressionCount, firstShownAt: $firstShownAt, lastShownAt: $lastShownAt, provenance: $provenance, deletedAt: $deletedAt)';
 }
 
 
@@ -5044,7 +5127,7 @@ $NudgeBriefCopyWith<$Res> get brief {
 @JsonSerializable()
 
 class RelationshipHealthEntity implements AgentDomainEntity {
-  const RelationshipHealthEntity({required this.id, required this.agentId, required this.relationshipId, required this.status, required this.cadenceDays, required this.referenceAt, required this.dueAt, required this.createdAt, required this.updatedAt, required this.vectorClock, this.lastCheckInAt, this.deletedAt, final  String? $type}): $type = $type ?? 'relationshipHealth';
+  const RelationshipHealthEntity({required this.id, required this.agentId, required this.relationshipId, required this.status, required this.cadenceDays, required this.referenceAt, required this.dueAt, required this.createdAt, required this.updatedAt, required this.vectorClock, this.lastCheckInAt, this.deletedAt,  String? $type}): $type = $type ?? 'relationshipHealth';
   factory RelationshipHealthEntity.fromJson(Map<String, dynamic> json) => _$RelationshipHealthEntityFromJson(json);
 
 @override final  String id;
@@ -5088,16 +5171,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipHealthEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.relationshipId, relationshipId) || other.relationshipId == relationshipId)&&(identical(other.status, status) || other.status == status)&&(identical(other.cadenceDays, cadenceDays) || other.cadenceDays == cadenceDays)&&(identical(other.referenceAt, referenceAt) || other.referenceAt == referenceAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.lastCheckInAt, lastCheckInAt) || other.lastCheckInAt == lastCheckInAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipHealthEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.relationshipId, relationshipId) || other.relationshipId == relationshipId)&&(identical(other.status, status) || other.status == status)&&(identical(other.cadenceDays, cadenceDays) || other.cadenceDays == cadenceDays)&&(identical(other.referenceAt, referenceAt) || other.referenceAt == referenceAt)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.lastCheckInAt, lastCheckInAt) || other.lastCheckInAt == lastCheckInAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,relationshipId,status,cadenceDays,referenceAt,dueAt,createdAt,updatedAt,vectorClock,lastCheckInAt,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,relationshipId,status,cadenceDays,referenceAt,dueAt,createdAt,updatedAt,vectorClock,lastCheckInAt,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.relationshipHealth(id: $id, agentId: $agentId, relationshipId: $relationshipId, status: $status, cadenceDays: $cadenceDays, referenceAt: $referenceAt, dueAt: $dueAt, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, lastCheckInAt: $lastCheckInAt, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.relationshipHealth(id: $id, agentId: $agentId, relationshipId: $relationshipId, status: $status, cadenceDays: $cadenceDays, referenceAt: $referenceAt, dueAt: $dueAt, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, lastCheckInAt: $lastCheckInAt, deletedAt: $deletedAt)';
 }
 
 
@@ -5150,7 +5235,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AgentUnknownEntity implements AgentDomainEntity {
-  const AgentUnknownEntity({required this.id, required this.agentId, required this.createdAt, this.vectorClock, this.deletedAt, final  String? $type}): $type = $type ?? 'unknown';
+  const AgentUnknownEntity({required this.id, required this.agentId, required this.createdAt, this.vectorClock, this.deletedAt,  String? $type}): $type = $type ?? 'unknown';
   factory AgentUnknownEntity.fromJson(Map<String, dynamic> json) => _$AgentUnknownEntityFromJson(json);
 
 @override final  String id;
@@ -5176,16 +5261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentUnknownEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentUnknownEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,agentId,createdAt,vectorClock,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,agentId,createdAt,vectorClock,deletedAt);
+}
 
 @override
 String toString() {
-  return 'AgentDomainEntity.unknown(id: $id, agentId: $agentId, createdAt: $createdAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+    return 'AgentDomainEntity.unknown(id: $id, agentId: $agentId, createdAt: $createdAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
 }
 
 

@@ -2403,17 +2403,16 @@ void main() {
       void peer(AgentWakeCoordinationKind kind, {bool reportUpdated = true}) {
         coordinator.onMessage(
           SyncMessage.agentWakeCoordination(
-                agentId: 'agent-1',
-                kind: kind,
-                watermark: const {'this-device': 3},
-                readsPrivate: false,
-                definitionsDigest: 'sha256-v1:definitions',
-                runKey: 'peer-run',
-                hostId: 'peer-device',
-                sentAt: clock.now(),
-                reportUpdated: reportUpdated,
-              )
-              as SyncAgentWakeCoordination,
+            agentId: 'agent-1',
+            kind: kind,
+            watermark: const {'this-device': 3},
+            readsPrivate: false,
+            definitionsDigest: 'sha256-v1:definitions',
+            runKey: 'peer-run',
+            hostId: 'peer-device',
+            sentAt: clock.now(),
+            reportUpdated: reportUpdated,
+          ) as SyncAgentWakeCoordination,
         );
       }
 

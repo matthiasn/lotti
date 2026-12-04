@@ -53,7 +53,7 @@ void main(List<String> args) {
 /// wakes-per-day default only applies to artifacts written before the field
 /// existed, and matches each live driver's own default.
 class _EvalSubject {
-  const _EvalSubject({
+  const new({
     required this.title,
     required this.noun,
     required this.defaultWakesPerDay,
@@ -84,7 +84,7 @@ const _subjects = <String, _EvalSubject>{
 
 /// Thrown when the artifact list cannot be merged into one honest report.
 class AgentEvalMergeException implements Exception {
-  const AgentEvalMergeException(this.message);
+  const new(this.message);
   final String message;
   @override
   String toString() => message;

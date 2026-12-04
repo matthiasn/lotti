@@ -11,7 +11,7 @@ enum ProjectDueWindow { overdue, thisWeek, later, none }
 /// header and is stable across rebuilds, so a collapsed group stays
 /// collapsed while its tasks change underneath it.
 sealed class ProjectTaskGroupKey {
-  const ProjectTaskGroupKey();
+  const new();
 
   /// A string stable enough to remember collapse state by.
   String get id;
@@ -20,7 +20,7 @@ sealed class ProjectTaskGroupKey {
 /// One calendar month of task creation.
 @immutable
 final class ProjectTaskMonthKey extends ProjectTaskGroupKey {
-  const ProjectTaskMonthKey(this.year, this.month);
+  const new(this.year, this.month);
 
   final int year;
   final int month;
@@ -43,7 +43,7 @@ final class ProjectTaskMonthKey extends ProjectTaskGroupKey {
 /// Tasks sharing one status; [status] is a representative for labelling.
 @immutable
 final class ProjectTaskStatusKey extends ProjectTaskGroupKey {
-  const ProjectTaskStatusKey(this.status);
+  const new(this.status);
 
   final TaskStatus status;
 
@@ -61,7 +61,7 @@ final class ProjectTaskStatusKey extends ProjectTaskGroupKey {
 
 @immutable
 final class ProjectTaskPriorityKey extends ProjectTaskGroupKey {
-  const ProjectTaskPriorityKey(this.priority);
+  const new(this.priority);
 
   final TaskPriority priority;
 
@@ -78,7 +78,7 @@ final class ProjectTaskPriorityKey extends ProjectTaskGroupKey {
 
 @immutable
 final class ProjectTaskDueWindowKey extends ProjectTaskGroupKey {
-  const ProjectTaskDueWindowKey(this.window);
+  const new(this.window);
 
   final ProjectDueWindow window;
 
@@ -96,7 +96,7 @@ final class ProjectTaskDueWindowKey extends ProjectTaskGroupKey {
 /// The single, header-less group of an ungrouped list.
 @immutable
 final class ProjectTaskAllKey extends ProjectTaskGroupKey {
-  const ProjectTaskAllKey();
+  const new();
 
   @override
   String get id => 'all';
@@ -112,7 +112,7 @@ final class ProjectTaskAllKey extends ProjectTaskGroupKey {
 /// their own groups.
 @immutable
 final class ProjectTaskDoneKey extends ProjectTaskGroupKey {
-  const ProjectTaskDoneKey();
+  const new();
 
   @override
   String get id => 'done';
@@ -125,7 +125,7 @@ final class ProjectTaskDoneKey extends ProjectTaskGroupKey {
 }
 
 class ProjectTaskGroup {
-  const ProjectTaskGroup({required this.key, required this.tasks});
+  const new({required this.key, required this.tasks});
 
   final ProjectTaskGroupKey key;
   final List<TaskSummary> tasks;

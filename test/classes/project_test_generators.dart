@@ -19,7 +19,7 @@ enum GeneratedProjectStatusKind {
 }
 
 class GeneratedProjectEntry {
-  const GeneratedProjectEntry({
+  const new({
     required this.idSlot,
     required this.dateSlot,
     required this.categorySlot,
@@ -86,7 +86,7 @@ class GeneratedProjectEntry {
 }
 
 class GeneratedProjectLink {
-  const GeneratedProjectLink({
+  const new({
     required this.idSlot,
     required this.fromSlot,
     required this.toSlot,
@@ -104,18 +104,16 @@ class GeneratedProjectLink {
   final int hiddenSlot;
   final int collapsedSlot;
 
-  ProjectLink get link =>
-      EntryLink.project(
-            id: 'project-link-$idSlot',
-            fromId: 'project-$fromSlot',
-            toId: 'task-$toSlot',
-            createdAt: projectEntityDate(dateSlot),
-            updatedAt: projectEntityDate(dateSlot + 1),
-            vectorClock: vectorClockForSlot(vectorClockSlot),
-            hidden: optionalBoolForSlot(hiddenSlot),
-            collapsed: optionalBoolForSlot(collapsedSlot),
-          )
-          as ProjectLink;
+  ProjectLink get link => EntryLink.project(
+    id: 'project-link-$idSlot',
+    fromId: 'project-$fromSlot',
+    toId: 'task-$toSlot',
+    createdAt: projectEntityDate(dateSlot),
+    updatedAt: projectEntityDate(dateSlot + 1),
+    vectorClock: vectorClockForSlot(vectorClockSlot),
+    hidden: optionalBoolForSlot(hiddenSlot),
+    collapsed: optionalBoolForSlot(collapsedSlot),
+  ) as ProjectLink;
 
   @override
   String toString() {

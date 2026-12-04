@@ -23,7 +23,7 @@ import 'package:uuid/uuid.dart';
 /// updates the [WakeOrchestrator]'s subscription state so that wake triggers
 /// are registered or withdrawn immediately.
 class AgentService {
-  AgentService({
+  new({
     required this.repository,
     required this.orchestrator,
     required this.syncService,
@@ -75,32 +75,28 @@ class AgentService {
     final linkId = agentId != null ? '$agentId:state-link' : _uuid.v4();
     final now = clock.now();
 
-    final identity =
-        AgentDomainEntity.agent(
-              id: resolvedAgentId,
-              agentId: resolvedAgentId,
-              kind: kind,
-              displayName: displayName,
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: allowedCategoryIds,
-              currentStateId: stateId,
-              config: config,
-              createdAt: now,
-              updatedAt: now,
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+    final identity = AgentDomainEntity.agent(
+      id: resolvedAgentId,
+      agentId: resolvedAgentId,
+      kind: kind,
+      displayName: displayName,
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: allowedCategoryIds,
+      currentStateId: stateId,
+      config: config,
+      createdAt: now,
+      updatedAt: now,
+      vectorClock: null,
+    ) as AgentIdentityEntity;
 
-    final state =
-        AgentDomainEntity.agentState(
-              id: stateId,
-              agentId: resolvedAgentId,
-              slots: const AgentSlots(),
-              updatedAt: now,
-              vectorClock: null,
-            )
-            as AgentStateEntity;
+    final state = AgentDomainEntity.agentState(
+      id: stateId,
+      agentId: resolvedAgentId,
+      slots: const AgentSlots(),
+      updatedAt: now,
+      vectorClock: null,
+    ) as AgentStateEntity;
 
     final link = AgentLink.agentState(
       id: linkId,

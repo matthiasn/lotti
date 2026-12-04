@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// per million tokens (its efficiency). The value/share columns degrade on
 /// narrow panes instead of overflowing.
 class ImpactModelTable extends StatelessWidget {
-  const ImpactModelTable({
+  const new({
     required this.entries,
     required this.resolver,
     required this.metric,
@@ -266,7 +266,7 @@ Widget _isolatableRow({
 /// Fixed column layout shared by the header and data rows:
 /// model (flex) · [value] · [share].
 class _ModelTableRowLayout extends StatelessWidget {
-  const _ModelTableRowLayout({
+  const new({
     required this.model,
     required this.value,
     required this.share,

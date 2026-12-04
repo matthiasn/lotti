@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// Purely presentational: the host owns the visible [month], the
 /// [markedDays] set, and what tapping a day does.
 class SidebarMonthCalendar extends StatelessWidget {
-  const SidebarMonthCalendar({
+  const new({
     required this.month,
     required this.onPreviousMonth,
     required this.onNextMonth,
@@ -170,7 +170,7 @@ class SidebarMonthCalendar extends StatelessWidget {
 }
 
 class _MonthNavButton extends StatelessWidget {
-  const _MonthNavButton({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
@@ -206,7 +206,7 @@ class _MonthNavButton extends StatelessWidget {
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell({
+  const new({
     required this.day,
     required this.isToday,
     required this.isSelected,

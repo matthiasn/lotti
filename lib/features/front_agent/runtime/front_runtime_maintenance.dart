@@ -12,12 +12,12 @@ import 'package:lotti/services/domain_logging.dart';
 /// Contained, like every contributor: a failing repair is logged and never
 /// stops the scan or the other features' maintenance.
 class FrontRuntimeMaintenance implements AgentRuntimeMaintenance {
-  const FrontRuntimeMaintenance({
+  const new({
     required FrontChatService chatService,
     DomainLogger? domainLogger,
   }) : this._(chatService, domainLogger);
 
-  const FrontRuntimeMaintenance._(this._chatService, this._domainLogger);
+  const new _(this._chatService, this._domainLogger);
 
   final FrontChatService _chatService;
   final DomainLogger? _domainLogger;

@@ -132,7 +132,7 @@ Widget? dayMarkSquareContent(
 /// fill, so the silhouette holds without borrowing the empty-day encoding.
 /// A dated one carries its weekday like any unresolved square.
 class PlaceholderDayCell extends StatelessWidget {
-  const PlaceholderDayCell({this.day, super.key});
+  const new({this.day, super.key});
 
   final DateTime? day;
 
@@ -173,7 +173,7 @@ class PlaceholderDayCell extends StatelessWidget {
 /// hit slot around it clears the touch floor, and the cell announces itself
 /// as a button with [label].
 class DayMarkCell extends StatelessWidget {
-  const DayMarkCell({
+  const new({
     required this.mark,
     this.onTap,
     this.label,

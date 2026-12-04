@@ -12,7 +12,7 @@ part 'goal_progress_models.g.dart';
 /// the agent's wake facts can name the failing dimension.
 @freezed
 abstract class GoalCriterionProgress with _$GoalCriterionProgress {
-  const factory GoalCriterionProgress({
+  const factory({
     required String criterionId,
     required num actual,
     required num target,
@@ -22,6 +22,6 @@ abstract class GoalCriterionProgress with _$GoalCriterionProgress {
     bool? paceFeasible,
   }) = _GoalCriterionProgress;
 
-  factory GoalCriterionProgress.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$GoalCriterionProgressFromJson(json);
 }

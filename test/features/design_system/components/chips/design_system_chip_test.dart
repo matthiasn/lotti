@@ -623,7 +623,7 @@ RichText _findTextNode(WidgetTester tester, String label) {
 void _noop() {}
 
 class _ChipForcedStateHarness extends StatefulWidget {
-  const _ChipForcedStateHarness();
+  const new();
 
   @override
   State<_ChipForcedStateHarness> createState() =>

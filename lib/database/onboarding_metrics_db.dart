@@ -21,7 +21,7 @@ const onboardingMetricsDbFileName = 'onboarding_metrics.sqlite';
 /// dimensions. No transcript, audio, or thought text is ever written here.
 @DriftDatabase(include: {'onboarding_metrics_db.drift'})
 class OnboardingMetricsDb extends _$OnboardingMetricsDb {
-  OnboardingMetricsDb({
+  new({
     this.inMemoryDatabase = false,
     // Onboarding writes are infrequent and never on a latency-sensitive path,
     // so the default background isolate is fine.

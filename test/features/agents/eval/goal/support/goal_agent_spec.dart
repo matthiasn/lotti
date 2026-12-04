@@ -10,7 +10,7 @@ export 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 
 /// One row of the behavioural policy matrix.
 class GoalAgentPolicyRule {
-  const GoalAgentPolicyRule({
+  const new({
     required this.id,
     required this.given,
     required this.expected,

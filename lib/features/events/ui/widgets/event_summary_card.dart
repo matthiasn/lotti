@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// `● category · date · status-pill` meta line, an optional snippet, and a quiet
 /// `📷 N photos · ☑ N tasks` contents line. Tapping opens the event.
 class EventSummaryCard extends StatelessWidget {
-  const EventSummaryCard({required this.data, this.onTap, super.key});
+  const new({required this.data, this.onTap, super.key});
 
   final EventCardData data;
   final VoidCallback? onTap;
@@ -143,7 +143,7 @@ class EventSummaryCard extends StatelessWidget {
 /// The gold rating anchor (`★ 4.5`) shown right beside the title. Gold + bold so
 /// it reads as the event's one quality signal at a glance.
 class _Rating extends StatelessWidget {
-  const _Rating({required this.stars});
+  const new({required this.stars});
 
   final double stars;
 
@@ -175,7 +175,7 @@ class _Rating extends StatelessWidget {
 /// date ellipsize together; a non-completed status rides at the end as a small
 /// tinted pill so the state reads as a flag rather than blending into the line.
 class _MetaLine extends StatelessWidget {
-  const _MetaLine({required this.data});
+  const new({required this.data});
 
   final EventCardData data;
 
@@ -228,7 +228,7 @@ class _MetaLine extends StatelessWidget {
 
 /// A small tinted pill for a non-completed event status (e.g. `Planned`).
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.status});
+  const new({required this.status});
 
   final EventStatus status;
 
@@ -262,7 +262,7 @@ class _StatusPill extends StatelessWidget {
 /// out as a [Wrap] so a long count never overflows the row — it drops onto a
 /// second line instead. Renders nothing when the event has no photos or tasks.
 class _ContentsLine extends StatelessWidget {
-  const _ContentsLine({required this.data});
+  const new({required this.data});
 
   final EventCardData data;
 
@@ -317,7 +317,7 @@ class _ContentsLine extends StatelessWidget {
 }
 
 class _Count extends StatelessWidget {
-  const _Count({required this.icon, required this.label, required this.style});
+  const new({required this.icon, required this.label, required this.style});
 
   final IconData icon;
   final String label;

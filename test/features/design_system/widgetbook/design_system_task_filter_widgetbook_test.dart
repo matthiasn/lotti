@@ -181,7 +181,7 @@ void main() {
 }
 
 class _LocaleTestApp extends StatelessWidget {
-  const _LocaleTestApp({required this.locale, required this.child});
+  const new({required this.locale, required this.child});
   final Locale locale;
   final Widget child;
 

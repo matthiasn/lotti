@@ -11,7 +11,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
 /// depend on [DayAgentPlanReads] instead of on each other.
 class DayAgentPlanReads {
   /// Creates the shared reads collaborator.
-  DayAgentPlanReads({required this.agentRepository});
+  new({required this.agentRepository});
 
   /// Agent entity/link repository.
   final AgentRepository agentRepository;

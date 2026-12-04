@@ -9,7 +9,7 @@ import 'package:clock/clock.dart';
 /// the agent lock. This prevents a superseded wake from affecting a newer run
 /// for the same agent when its asynchronous cleanup resumes late.
 class WakeRunnerLease {
-  const WakeRunnerLease._({
+  const new _({
     required this.agentId,
     required this._id,
     required this.abortFuture,

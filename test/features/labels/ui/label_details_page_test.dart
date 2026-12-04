@@ -48,7 +48,7 @@ bool isPillEnabled(WidgetTester tester, String label) =>
     tester.widget<DsGlassPill>(pillFinder(label)).enabled;
 
 class _FakeLabelEditorController extends LabelEditorController {
-  _FakeLabelEditorController(
+  new(
     super.params, {
     required this._initialState,
     this.onSave,
@@ -70,7 +70,7 @@ class _FakeLabelEditorController extends LabelEditorController {
 }
 
 class _ColorSpyController extends _FakeLabelEditorController {
-  _ColorSpyController(
+  new(
     super.params, {
     required super.initialState,
     required this.onPick,
@@ -87,7 +87,7 @@ class _ColorSpyController extends _FakeLabelEditorController {
 /// edited set via [setCategoryIds] — while still mutating state, so a test can
 /// verify the forwarded ids and observe the resulting chips render.
 class _AddCategorySpyController extends _FakeLabelEditorController {
-  _AddCategorySpyController(
+  new(
     super.params, {
     required super.initialState,
   });

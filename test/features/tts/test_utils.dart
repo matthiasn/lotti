@@ -23,7 +23,7 @@ typedef SynthesisCall = ({
 /// In-memory [TtsEngine] for tests: configurable support flag, returns a fixed
 /// file, and records every request.
 class FakeTtsEngine implements TtsEngine {
-  FakeTtsEngine({
+  new({
     this.supported = true,
     this.throwOnSynthesize = false,
     this.pendingSynthesis,
@@ -70,7 +70,7 @@ class FakeTtsEngine implements TtsEngine {
 /// [TtsAudioPlayer] with manually-driven streams so tests control playback
 /// position and completion timing.
 class FakeTtsAudioPlayer implements TtsAudioPlayer {
-  FakeTtsAudioPlayer({this.stopError, this.playError});
+  new({this.stopError, this.playError});
 
   final Error? stopError;
 
@@ -165,7 +165,7 @@ class FakeTtsAudioPlayer implements TtsAudioPlayer {
 /// [TtsModelRepository] that reports a fixed install state and emits a fixed
 /// progress sequence from [ensureInstalled].
 class FakeTtsModelRepository implements TtsModelRepository {
-  FakeTtsModelRepository({
+  new({
     this.installed = true,
     this.directory = '/tmp/tts_model',
     this.progressSteps = const [0.5, 1],
@@ -212,7 +212,7 @@ typedef CloudSynthesisCall = ({
 /// [error] — a [StateError] when neither is given, so a test that only
 /// observes routing never reaches playback.
 class FakeCloudSpeechSynthesizer implements CloudSpeechSynthesizer {
-  FakeCloudSpeechSynthesizer({
+  new({
     this.output,
     this.error,
     this.catalogLoaded,
@@ -286,7 +286,7 @@ class FakeCloudSpeechSynthesizer implements CloudSpeechSynthesizer {
 /// so a test can order it against its own events, then runs [onStop] and
 /// throws [stopError] when given.
 class FixedTtsPlayback extends TtsPlaybackController {
-  FixedTtsPlayback(
+  new(
     this.initial, {
     List<String>? events,
     this.stopError,

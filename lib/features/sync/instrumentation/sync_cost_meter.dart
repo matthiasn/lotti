@@ -41,7 +41,7 @@ enum SyncCostSection {
   /// One sync recovery pass.
   recoveryPass('recovery');
 
-  const SyncCostSection(this.label);
+  new(this.label);
 
   /// Short name for the summary line.
   final String label;
@@ -75,7 +75,7 @@ abstract interface class SyncCostSpan {
 /// database and the network, it bounds it from above. The stall probe is
 /// what measures blocking itself.
 class SyncCostMeter {
-  SyncCostMeter({
+  new({
     required this._logger,
     this._reportEvery = const Duration(minutes: 1),
     this._probeEvery = const Duration(milliseconds: 100),
@@ -83,7 +83,7 @@ class SyncCostMeter {
 
   /// Timeline spans only — for the code paths a test builds without a
   /// meter of its own.
-  SyncCostMeter.inert()
+  new inert()
     : _logger = null,
       _reportEvery = Duration.zero,
       _probeEvery = Duration.zero;
@@ -243,7 +243,7 @@ class SyncCostMeter {
 }
 
 class _TimelineSpan implements SyncCostSpan {
-  _TimelineSpan(this._task);
+  new(this._task);
 
   final developer.TimelineTask _task;
 
@@ -252,7 +252,7 @@ class _TimelineSpan implements SyncCostSpan {
 }
 
 class _CountedSpan implements SyncCostSpan {
-  _CountedSpan(this._meter, this._section, this._task, this._startedAt);
+  new(this._meter, this._section, this._task, this._startedAt);
 
   final SyncCostMeter _meter;
   final SyncCostSection _section;

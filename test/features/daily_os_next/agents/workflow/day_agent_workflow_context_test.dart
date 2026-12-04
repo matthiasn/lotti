@@ -664,19 +664,18 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.plannerKnowledge(
-                  id: 'knowledge-crossed-boundary',
-                  agentId: dailyOsPlannerAgentId,
-                  key: 'late-day-check',
-                  hook: 're-check late-day assumptions',
-                  statementText: 'Confirm this still applies before planning.',
-                  source: KnowledgeSource.userStated,
-                  status: KnowledgeStatus.confirmed,
-                  createdAt: DateTime(2026, 5, 20),
-                  updatedAt: DateTime(2026, 5, 20),
-                  reviewAfter: DateTime(2026, 5, 25, 16, 55),
-                  vectorClock: null,
-                )
-                as PlannerKnowledgeEntity,
+              id: 'knowledge-crossed-boundary',
+              agentId: dailyOsPlannerAgentId,
+              key: 'late-day-check',
+              hook: 're-check late-day assumptions',
+              statementText: 'Confirm this still applies before planning.',
+              source: KnowledgeSource.userStated,
+              status: KnowledgeStatus.confirmed,
+              createdAt: DateTime(2026, 5, 20),
+              updatedAt: DateTime(2026, 5, 20),
+              reviewAfter: DateTime(2026, 5, 25, 16, 55),
+              vectorClock: null,
+            ) as PlannerKnowledgeEntity,
           ],
         );
         when(
@@ -1359,16 +1358,14 @@ void main() {
       () async {
         final planService = MockDayAgentPlanService();
         final captureService = MockDayAgentCaptureService();
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: agentId,
-                  transcript: 'prep demo + buy milk',
-                  capturedAt: DateTime(2026, 5, 25, 7, 45),
-                  createdAt: DateTime(2026, 5, 25, 7, 45),
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: agentId,
+          transcript: 'prep demo + buy milk',
+          capturedAt: DateTime(2026, 5, 25, 7, 45),
+          createdAt: DateTime(2026, 5, 25, 7, 45),
+          vectorClock: null,
+        ) as CaptureEntity;
         final parsedItem = makeTestParsedItem(
           id: 'parsed-1',
           agentId: agentId,

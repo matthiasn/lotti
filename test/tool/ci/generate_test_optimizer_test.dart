@@ -63,13 +63,11 @@ void main() {
       final secondContents = await output.readAsString();
 
       expect(secondContents, firstContents);
-      final targets =
-          jsonDecode(
-                await File(
-                  path.join(root.path, testTargetsRelativePath),
-                ).readAsString(),
-              )
-              as List<dynamic>;
+      final targets = jsonDecode(
+        await File(
+          path.join(root.path, testTargetsRelativePath),
+        ).readAsString(),
+      ) as List<dynamic>;
       expect(targets, [
         'test/.test_optimizer.dart',
         'test/onplatform_test.dart',
@@ -267,14 +265,11 @@ void main() {
           shardIndex: shard,
         );
         final bundle = output.readAsStringSync();
-        final targets =
-            (jsonDecode(
-                      File(
-                        path.join(root.path, testTargetsRelativePath),
-                      ).readAsStringSync(),
-                    )
-                    as List<dynamic>)
-                .cast<String>();
+        final targets = (jsonDecode(
+          File(
+            path.join(root.path, testTargetsRelativePath),
+          ).readAsStringSync(),
+        ) as List<dynamic>).cast<String>();
         final assigned = names
             .where(
               (name) =>
@@ -321,14 +316,11 @@ void main() {
         '@Timeout(Duration(minutes: 2))\nlibrary;\nvoid main() {}',
       );
 
-      List<String> targets() =>
-          (jsonDecode(
-                    File(
-                      path.join(root.path, testTargetsRelativePath),
-                    ).readAsStringSync(),
-                  )
-                  as List<dynamic>)
-              .cast<String>();
+      List<String> targets() => (jsonDecode(
+        File(
+          path.join(root.path, testTargetsRelativePath),
+        ).readAsStringSync(),
+      ) as List<dynamic>).cast<String>();
       List<String> imports(String target) =>
           RegExp("^import '(.+)' as", multiLine: true)
               .allMatches(

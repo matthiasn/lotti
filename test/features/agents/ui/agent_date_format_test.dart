@@ -80,7 +80,7 @@ void main() {
 }
 
 class _GeneratedAgentDateTime {
-  const _GeneratedAgentDateTime({
+  const new({
     required this.year,
     required this.month,
     required this.daySeed,

@@ -1299,22 +1299,20 @@ void main() {
           // trims each existing item title into a dedup set. Stub the task
           // to report one existing checklist item; the matching new
           // proposal must then be filtered out as redundant.
-          final existingItem =
-              JournalEntity.checklistItem(
-                    meta: Metadata(
-                      id: 'cl-existing',
-                      createdAt: DateTime(2024, 3, 15),
-                      dateFrom: DateTime(2024, 3, 15),
-                      dateTo: DateTime(2024, 3, 15),
-                      updatedAt: DateTime(2024, 3, 15),
-                    ),
-                    data: const ChecklistItemData(
-                      title: '  Buy Milk  ',
-                      isChecked: false,
-                      linkedChecklists: [],
-                    ),
-                  )
-                  as ChecklistItem;
+          final existingItem = JournalEntity.checklistItem(
+            meta: Metadata(
+              id: 'cl-existing',
+              createdAt: DateTime(2024, 3, 15),
+              dateFrom: DateTime(2024, 3, 15),
+              dateTo: DateTime(2024, 3, 15),
+              updatedAt: DateTime(2024, 3, 15),
+            ),
+            data: const ChecklistItemData(
+              title: '  Buy Milk  ',
+              isChecked: false,
+              linkedChecklists: [],
+            ),
+          ) as ChecklistItem;
 
           when(
             () => mockChecklistRepository.getChecklistItemsForTask(

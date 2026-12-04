@@ -8,16 +8,16 @@ import 'package:lotti/features/front_agent/workflow/front_pull_request_filter.da
 /// tasks inside the turn's scope, each with its task and summary: what
 /// `find_pull_requests` filters. With `largest`, those opened in it,
 /// largest first by lines changed.
-typedef FrontPullRequestFinder =
-    Future<FrontPullRequestCandidates> Function(
-      FrontPullRequestQuery query, {
-      bool largest,
-    });
+typedef FrontPullRequestFinder = Future<FrontPullRequestCandidates> Function(
+  FrontPullRequestQuery query, {
+  bool largest,
+});
 
 /// Pull requests as the device last stored them, in full, for
 /// `read_pull_requests`.
-typedef FrontPullRequestReader =
-    Future<String> Function(List<FrontFoundPullRequest> pullRequests);
+typedef FrontPullRequestReader = Future<String> Function(
+  List<FrontFoundPullRequest> pullRequests,
+);
 
 /// What one pull request tool call is answered: what she is told, whether
 /// the call was taken — a refused one is logged as an error — and the task
@@ -32,7 +32,7 @@ typedef FrontPullRequestAnswer = ({
 /// `read_pull_requests`, and what they found: the strategy hands them their
 /// calls and takes their answers.
 class FrontPullRequestLookups {
-  FrontPullRequestLookups({
+  new({
     required this.now,
     this.finder,
     this.filter,

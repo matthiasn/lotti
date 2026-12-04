@@ -8,14 +8,13 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 /// Closes the running profile, runs the work, and starts the profile again —
 /// [ProfileSwitcher.runWithGenerationClosed] in production.
-typedef ClosedGenerationRunner =
-    Future<T> Function<T>(
-      Future<T> Function(ClosedProfileGeneration closed) whileClosed,
-    );
+typedef ClosedGenerationRunner = Future<T> Function<T>(
+  Future<T> Function(ClosedProfileGeneration closed) whileClosed,
+);
 
 /// A backup is already running, or a profile switch is in progress.
 class ProfileBackupBusyException implements Exception {
-  const ProfileBackupBusyException();
+  const new();
 
   @override
   String toString() =>
@@ -24,7 +23,7 @@ class ProfileBackupBusyException implements Exception {
 
 /// The backup was cancelled. Nothing it produced was kept.
 class ProfileBackupCancelledException implements Exception {
-  const ProfileBackupCancelledException();
+  const new();
 
   @override
   String toString() => 'ProfileBackupCancelledException';
@@ -67,7 +66,7 @@ class ProfileBackupCancellation {
 /// The published snapshot is a plain staged copy. It is not a portable
 /// backup until it has been packaged and encrypted.
 class ProfileBackupCoordinator {
-  ProfileBackupCoordinator({
+  new({
     required this._runClosed,
     QuiescedProfileSnapshotService? snapshots,
     Future<String> Function()? appVersion,

@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// ones trail — the reorderable list only shows the active ones, and that
 /// invariant is what lets its indices address the full list directly.
 class MeasurableChoicesEditor extends StatefulWidget {
-  const MeasurableChoicesEditor({
+  const new({
     required this.choices,
     required this.onChanged,
     this.showErrors = false,
@@ -243,7 +243,7 @@ class _MeasurableChoicesEditorState extends State<MeasurableChoicesEditor> {
 
 /// A drag handle, the editable title, and the archive action.
 class _ActiveChoiceRow extends StatelessWidget {
-  const _ActiveChoiceRow({
+  const new({
     required this.index,
     required this.choice,
     required this.controller,
@@ -319,7 +319,7 @@ class _ActiveChoiceRow extends StatelessWidget {
 
 /// A retired choice: its title, dimmed, and a restore action.
 class _ArchivedChoiceRow extends StatelessWidget {
-  const _ArchivedChoiceRow({
+  const new({
     required this.choice,
     required this.onRestore,
     super.key,

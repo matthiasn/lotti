@@ -89,7 +89,7 @@ DayTrackMetrics dayTrackMetrics(BuildContext context) {
 /// offsets measure from the trailing edge, the same date stays vertically
 /// aligned across cards even where extents differ.
 class LinkedDayTrackScroller extends StatefulWidget {
-  const LinkedDayTrackScroller({required this.child, this.group, super.key});
+  const new({required this.child, this.group, super.key});
 
   final LinkedScrollGroup? group;
   final Widget child;
@@ -156,7 +156,7 @@ Widget fitOrScrollDayTrack({
 /// a slot exactly [pitch] wide, so tracks stacked on one page line up
 /// column-for-column regardless of what each slot draws.
 class DayTrack extends StatelessWidget {
-  const DayTrack({
+  const new({
     required this.height,
     required this.pitch,
     required this.children,

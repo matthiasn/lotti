@@ -337,8 +337,7 @@ If the image IS relevant:
             choices: [
               const ChatCompletionStreamResponseChoice(
                 delta: ChatCompletionStreamResponseDelta(
-                  content:
-                      'This appears to be a photo of ducks by a lake, which seems unrelated to your database migration task. Moving on...',
+                  content: 'This appears to be a photo of ducks by a lake, which seems unrelated to your database migration task. Moving on...',
                 ),
                 finishReason: ChatCompletionFinishReason.stop,
                 index: 0,
@@ -654,8 +653,7 @@ be consulted to ensure accuracy.''',
             choices: [
               const ChatCompletionStreamResponseChoice(
                 delta: ChatCompletionStreamResponseDelta(
-                  content:
-                      'John Smith: Thank you for having me. Let me tell you about our latest project.',
+                  content: 'John Smith: Thank you for having me. Let me tell you about our latest project.',
                 ),
                 finishReason: ChatCompletionFinishReason.stop,
                 index: 0,
@@ -1105,100 +1103,106 @@ Take into account the following task context:
     );
   });
 
-  group('_handlePostProcessing – image analysis updateJournalEntity failure', () {
-    test(
-      'logs error and continues when updateJournalEntity throws for image',
-      () async {
-        final tempDir = Directory.systemTemp.createTempSync(
-          'image_error_test_',
-        );
-        overrideTempDirs.add(tempDir);
-        when(() => mockDirectory.path).thenReturn(tempDir.path);
+  group(
+    '_handlePostProcessing – image analysis updateJournalEntity failure',
+    () {
+      test(
+        'logs error and continues when updateJournalEntity throws for image',
+        () async {
+          final tempDir = Directory.systemTemp.createTempSync(
+            'image_error_test_',
+          );
+          overrideTempDirs.add(tempDir);
+          when(() => mockDirectory.path).thenReturn(tempDir.path);
 
-        final imageEntity = JournalImage(
-          meta: createMetadata(),
-          data: ImageData(
-            capturedAt: DateTime(2024, 3, 15, 10, 30),
-            imageId: 'test-image',
-            imageFile: 'test.jpg',
-            imageDirectory: '/images/',
-          ),
-        );
+          final imageEntity = JournalImage(
+            meta: createMetadata(),
+            data: ImageData(
+              capturedAt: DateTime(2024, 3, 15, 10, 30),
+              imageId: 'test-image',
+              imageFile: 'test.jpg',
+              imageDirectory: '/images/',
+            ),
+          );
 
-        Directory('${tempDir.path}/images').createSync(recursive: true);
-        File(
-          '${tempDir.path}/images/test.jpg',
-        ).writeAsBytesSync(Uint8List.fromList([1, 2, 3, 4]));
+          Directory('${tempDir.path}/images').createSync(recursive: true);
+          File(
+            '${tempDir.path}/images/test.jpg',
+          ).writeAsBytesSync(Uint8List.fromList([1, 2, 3, 4]));
 
-        final promptConfig = createPrompt(
-          id: 'img-analysis',
-          name: 'Image Analysis',
-          requiredInputData: [InputDataType.images],
-          aiResponseType: AiResponseType.imageAnalysis,
-        );
+          final promptConfig = createPrompt(
+            id: 'img-analysis',
+            name: 'Image Analysis',
+            requiredInputData: [InputDataType.images],
+            aiResponseType: AiResponseType.imageAnalysis,
+          );
 
-        final model = createModel(
-          id: 'model-1',
-          inferenceProviderId: 'provider-1',
-          providerModelId: 'gpt-4-vision',
-        );
+          final model = createModel(
+            id: 'model-1',
+            inferenceProviderId: 'provider-1',
+            providerModelId: 'gpt-4-vision',
+          );
 
-        final provider = createProvider(
-          id: 'provider-1',
-          inferenceProviderType: InferenceProviderType.genericOpenAi,
-        );
+          final provider = createProvider(
+            id: 'provider-1',
+            inferenceProviderType: InferenceProviderType.genericOpenAi,
+          );
 
-        stubInferenceContext(
-          mockAiInputRepo: mockAiInputRepo,
-          mockAiConfigRepo: mockAiConfigRepo,
-          entity: imageEntity,
-          model: model,
-          provider: provider,
-          taskDetailsJson: '{"image":"test.jpg"}',
-        );
-        when(
-          () => mockJournalRepo.getLinkedToEntities(linkedTo: 'test-id'),
-        ).thenAnswer((_) async => []);
+          stubInferenceContext(
+            mockAiInputRepo: mockAiInputRepo,
+            mockAiConfigRepo: mockAiConfigRepo,
+            entity: imageEntity,
+            model: model,
+            provider: provider,
+            taskDetailsJson: '{"image":"test.jpg"}',
+          );
+          when(
+            () => mockJournalRepo.getLinkedToEntities(linkedTo: 'test-id'),
+          ).thenAnswer((_) async => []);
 
-        // Entity state helper re-fetches the image before update
-        when(
-          () => mockAiInputRepo.getEntity('test-id'),
-        ).thenAnswer((_) async => imageEntity);
+          // Entity state helper re-fetches the image before update
+          when(
+            () => mockAiInputRepo.getEntity('test-id'),
+          ).thenAnswer((_) async => imageEntity);
 
-        // Make updateJournalEntity throw to cover the error-catch at lines 760-761
-        when(
-          () => mockJournalRepo.updateJournalEntity(any()),
-        ).thenThrow(Exception('DB write error'));
+          // Make updateJournalEntity throw to cover the error-catch at lines 760-761
+          when(
+            () => mockJournalRepo.updateJournalEntity(any()),
+          ).thenThrow(Exception('DB write error'));
 
-        stubGenerateWithImages(
-          mockCloudInferenceRepo,
-          stream: createMockTextStream(['Analysis result']),
-        );
-        stubCreateAiResponseEntry(mockAiInputRepo);
+          stubGenerateWithImages(
+            mockCloudInferenceRepo,
+            stream: createMockTextStream(['Analysis result']),
+          );
+          stubCreateAiResponseEntry(mockAiInputRepo);
 
-        // Should complete without rethrowing
-        final statusChanges = <InferenceStatus>[];
-        await repository.runInference(
-          entityId: 'test-id',
-          promptConfig: promptConfig,
-          onProgress: (_) {},
-          onStatusChange: statusChanges.add,
-        );
+          // Should complete without rethrowing
+          final statusChanges = <InferenceStatus>[];
+          await repository.runInference(
+            entityId: 'test-id',
+            promptConfig: promptConfig,
+            onProgress: (_) {},
+            onStatusChange: statusChanges.add,
+          );
 
-        expect(statusChanges, [InferenceStatus.running, InferenceStatus.idle]);
-        verify(() => mockJournalRepo.updateJournalEntity(any())).called(1);
-        verify(
-          () => mockDomainLogger.error(
-            LogDomain.ai,
-            any(that: isA<Exception>()),
-            stackTrace: any(named: 'stackTrace'),
-            subDomain: 'UnifiedAiInferenceRepository',
-            message: 'Failed to update image analysis for image test-id',
-          ),
-        ).called(1);
-      },
-    );
-  });
+          expect(statusChanges, [
+            InferenceStatus.running,
+            InferenceStatus.idle,
+          ]);
+          verify(() => mockJournalRepo.updateJournalEntity(any())).called(1);
+          verify(
+            () => mockDomainLogger.error(
+              LogDomain.ai,
+              any(that: isA<Exception>()),
+              stackTrace: any(named: 'stackTrace'),
+              subDomain: 'UnifiedAiInferenceRepository',
+              message: 'Failed to update image analysis for image test-id',
+            ),
+          ).called(1);
+        },
+      );
+    },
+  );
 
   group(
     '_handlePostProcessing – audio transcription updateJournalEntity failure',

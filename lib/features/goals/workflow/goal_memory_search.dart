@@ -62,8 +62,9 @@ typedef GoalMemoryRecall = ({bool ok, String text});
 
 /// Runs one recall for a wake: the `search_goal_memory` tool call's
 /// arguments in, what the model reads back out.
-typedef GoalMemorySearcher =
-    Future<GoalMemoryRecall> Function(Map<String, dynamic> args);
+typedef GoalMemorySearcher = Future<GoalMemoryRecall> Function(
+  Map<String, dynamic> args,
+);
 
 /// The goal's history beyond its agent log, as the memory log's inline
 /// events: every check-in in the user's own words — never the compacted
@@ -126,7 +127,7 @@ List<InputEvent> goalMemoryEvents({
 /// that cannot be read costs the recall that source and is logged, never
 /// the wake.
 class GoalMemorySearch {
-  GoalMemorySearch({
+  new({
     required this._syncService,
     required this._chatHistory,
     required this._logger,

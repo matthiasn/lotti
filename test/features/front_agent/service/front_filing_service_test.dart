@@ -84,16 +84,15 @@ void main() {
   Task task(String id, String title, {String? categoryId}) {
     final status = TaskStatus.open(id: 's', createdAt: stamp, utcOffset: 0);
     return JournalEntity.task(
-          meta: meta(id, categoryId: categoryId),
-          data: TaskData(
-            status: status,
-            statusHistory: [status],
-            dateFrom: stamp,
-            dateTo: stamp,
-            title: title,
-          ),
-        )
-        as Task;
+      meta: meta(id, categoryId: categoryId),
+      data: TaskData(
+        status: status,
+        statusHistory: [status],
+        dateFrom: stamp,
+        dateTo: stamp,
+        title: title,
+      ),
+    ) as Task;
   }
 
   /// Seeds the door's payload with [outcome].

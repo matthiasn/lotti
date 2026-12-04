@@ -1,7 +1,7 @@
 part of 'event_detail_view.dart';
 
 class _HeroSliver extends StatelessWidget {
-  const _HeroSliver({
+  const new({
     required this.card,
     this.whenLabel,
     this.recapOneLiner,
@@ -85,7 +85,7 @@ class _HeroSliver extends StatelessWidget {
 }
 
 class _HeroContent extends StatelessWidget {
-  const _HeroContent({
+  const new({
     required this.card,
     this.whenLabel,
     this.recapOneLiner,
@@ -259,7 +259,7 @@ extension on _HeroContent {
 /// a word on a dark pill over the tinted gradient, shown while the event has
 /// no cover.
 class _CoverActionButton extends StatelessWidget {
-  const _CoverActionButton({
+  const new({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -305,7 +305,7 @@ class _CoverActionButton extends StatelessWidget {
 /// An additive "set X" placeholder chip for the hero (e.g. set a category),
 /// visually distinct from a populated [EventOverlayPill] via its `+` glyph.
 class _SetChip extends StatelessWidget {
-  const _SetChip({required this.label, this.onTap});
+  const new({required this.label, this.onTap});
 
   final String label;
   final VoidCallback? onTap;
@@ -351,7 +351,7 @@ class _SetChip extends StatelessWidget {
 /// Wraps a hero pill so it taps through to a picker when [onTap] is wired,
 /// staying inert (read-only) otherwise.
 class _TappablePill extends StatelessWidget {
-  const _TappablePill({required this.child, this.onTap});
+  const new({required this.child, this.onTap});
 
   final Widget child;
   final VoidCallback? onTap;
@@ -371,7 +371,7 @@ class _TappablePill extends StatelessWidget {
 /// null; otherwise a tap swaps in a borderless field that commits on submit or
 /// when focus leaves.
 class _EditableTitle extends StatefulWidget {
-  const _EditableTitle({
+  const new({
     required this.title,
     required this.style,
     this.onRename,
@@ -477,7 +477,7 @@ class _EditableTitleState extends State<_EditableTitle> {
 }
 
 class _ScrimIconButton extends StatelessWidget {
-  const _ScrimIconButton({required this.icon, this.onPressed});
+  const new({required this.icon, this.onPressed});
 
   final IconData icon;
   final VoidCallback? onPressed;
@@ -502,7 +502,7 @@ class _ScrimIconButton extends StatelessWidget {
 /// Overflow menu over the hero. Currently a single destructive action; more
 /// (share, change cover) slot in here as they land.
 class _HeroMenuButton extends StatelessWidget {
-  const _HeroMenuButton({this.onDelete, this.onChangeCover});
+  const new({this.onDelete, this.onChangeCover});
 
   final VoidCallback? onDelete;
   final VoidCallback? onChangeCover;
@@ -545,7 +545,7 @@ class _HeroMenuButton extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, required this.count});
+  const new({required this.title, required this.count});
 
   final String title;
   final int count;
@@ -585,7 +585,7 @@ class _SectionHeader extends StatelessWidget {
 /// a voice memo — so a fresh event reads as an invitation rather than a blank
 /// gap, without being a second add button competing with that bar.
 class _EmptyTimelineHint extends StatelessWidget {
-  const _EmptyTimelineHint({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -616,7 +616,7 @@ class _EmptyTimelineHint extends StatelessWidget {
 }
 
 class _TaskRow extends StatelessWidget {
-  const _TaskRow({required this.task, this.onOpen});
+  const new({required this.task, this.onOpen});
 
   final EventTaskRef task;
 

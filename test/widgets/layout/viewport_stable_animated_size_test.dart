@@ -1058,7 +1058,7 @@ const _markerKey = Key('stable-marker');
 const _reportedMarkerKey = Key('reported-stable-marker');
 
 class _StableSizeHarness extends StatefulWidget {
-  const _StableSizeHarness({
+  const new({
     this.initialHeight = 50,
     this.markerSpacer = 0,
     this.onMarkerPaint,
@@ -1150,7 +1150,7 @@ class _StableSizeHarnessState extends State<_StableSizeHarness> {
 }
 
 class _ReportedSizeHarness extends StatefulWidget {
-  const _ReportedSizeHarness({
+  const new({
     this.initialHeight = 50,
     this.onMarkerPaint,
     super.key,

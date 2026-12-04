@@ -1157,19 +1157,17 @@ void main() {
             planDate: DateTime(2026, 2, 10),
           );
           // A recent pending plan diff must follow its plan to the planner.
-          final recentDiff =
-              AgentDomainEntity.changeSet(
-                    id: 'cs-recent',
-                    agentId: 'legacy-day-1',
-                    taskId: 'day_agent_plan:$dayId',
-                    threadId: 'thread-1',
-                    runKey: 'run-1',
-                    status: ChangeSetStatus.pending,
-                    items: const [],
-                    createdAt: now.subtract(const Duration(days: 1)),
-                    vectorClock: null,
-                  )
-                  as ChangeSetEntity;
+          final recentDiff = AgentDomainEntity.changeSet(
+            id: 'cs-recent',
+            agentId: 'legacy-day-1',
+            taskId: 'day_agent_plan:$dayId',
+            threadId: 'thread-1',
+            runKey: 'run-1',
+            status: ChangeSetStatus.pending,
+            items: const [],
+            createdAt: now.subtract(const Duration(days: 1)),
+            vectorClock: null,
+          ) as ChangeSetEntity;
           final recentCapture = makeTestCapture(
             id: 'cap-recent',
             agentId: 'legacy-day-1',
@@ -1184,18 +1182,17 @@ void main() {
           );
           ParsedItemEntity parsedItem(String id, DateTime createdAt) =>
               AgentDomainEntity.parsedItem(
-                    id: id,
-                    agentId: 'legacy-day-1',
-                    captureId: 'cap-recent',
-                    kind: ParsedItemKind.newTask,
-                    title: 'parsed',
-                    categoryId: 'cat',
-                    confidence: ParsedItemConfidence.high,
-                    confidenceScore: 0.9,
-                    createdAt: createdAt,
-                    vectorClock: null,
-                  )
-                  as ParsedItemEntity;
+                id: id,
+                agentId: 'legacy-day-1',
+                captureId: 'cap-recent',
+                kind: ParsedItemKind.newTask,
+                title: 'parsed',
+                categoryId: 'cat',
+                confidence: ParsedItemConfidence.high,
+                confidenceScore: 0.9,
+                createdAt: createdAt,
+                vectorClock: null,
+              ) as ParsedItemEntity;
           final recentItem = parsedItem(
             'pi-recent',
             now.subtract(const Duration(days: 1)),
@@ -2019,39 +2016,35 @@ void main() {
     ScheduledWakeEntity plannerDayWake(
       String dayId, {
       String? owner,
-    }) =>
-        AgentDomainEntity.scheduledWake(
-              id: scheduledWakeRecordId(
-                owner ?? dailyOsPlannerAgentId,
-                workspaceKey: dayAgentWorkspaceKey(dayId),
-              ),
-              agentId: owner ?? dailyOsPlannerAgentId,
-              scheduledAt: DateTime(2026, 5, 25, 22, 30),
-              status: ScheduledWakeStatus.pending,
-              reason: WakeReason.scheduled.name,
-              updatedAt: now,
-              vectorClock: null,
-              triggerTokens: [dayAgentPlanningDayToken(dayId)],
-              workspaceKey: dayAgentWorkspaceKey(dayId),
-            )
-            as ScheduledWakeEntity;
+    }) => AgentDomainEntity.scheduledWake(
+      id: scheduledWakeRecordId(
+        owner ?? dailyOsPlannerAgentId,
+        workspaceKey: dayAgentWorkspaceKey(dayId),
+      ),
+      agentId: owner ?? dailyOsPlannerAgentId,
+      scheduledAt: DateTime(2026, 5, 25, 22, 30),
+      status: ScheduledWakeStatus.pending,
+      reason: WakeReason.scheduled.name,
+      updatedAt: now,
+      vectorClock: null,
+      triggerTokens: [dayAgentPlanningDayToken(dayId)],
+      workspaceKey: dayAgentWorkspaceKey(dayId),
+    ) as ScheduledWakeEntity;
 
-    ScheduledWakeEntity digestLaneWake() =>
-        AgentDomainEntity.scheduledWake(
-              id: scheduledWakeRecordId(
-                dailyOsPlannerAgentId,
-                workspaceKey: coordinatorDigestWorkspaceKey,
-              ),
-              agentId: dailyOsPlannerAgentId,
-              scheduledAt: DateTime(2026, 5, 20, 6),
-              status: ScheduledWakeStatus.pending,
-              reason: dayAgentDigestReason,
-              updatedAt: now,
-              vectorClock: null,
-              triggerTokens: [dayAgentDigestToken('dayplan-2026-05-20')],
-              workspaceKey: coordinatorDigestWorkspaceKey,
-            )
-            as ScheduledWakeEntity;
+    ScheduledWakeEntity digestLaneWake() => AgentDomainEntity.scheduledWake(
+      id: scheduledWakeRecordId(
+        dailyOsPlannerAgentId,
+        workspaceKey: coordinatorDigestWorkspaceKey,
+      ),
+      agentId: dailyOsPlannerAgentId,
+      scheduledAt: DateTime(2026, 5, 20, 6),
+      status: ScheduledWakeStatus.pending,
+      reason: dayAgentDigestReason,
+      updatedAt: now,
+      vectorClock: null,
+      triggerTokens: [dayAgentDigestToken('dayplan-2026-05-20')],
+      workspaceKey: coordinatorDigestWorkspaceKey,
+    ) as ScheduledWakeEntity;
 
     test(
       'consumes only the coordinator day records for finished days',

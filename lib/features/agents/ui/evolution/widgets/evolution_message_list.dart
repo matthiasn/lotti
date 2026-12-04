@@ -12,8 +12,10 @@ import 'package:material_ui/material_ui.dart';
 /// into localized text. The template and soul rituals emit overlapping but
 /// non-identical token sets, which is the only thing that differs between
 /// their two conversations.
-typedef EvolutionSystemTextResolver =
-    String Function(BuildContext context, String token);
+typedef EvolutionSystemTextResolver = String Function(
+  BuildContext context,
+  String token,
+);
 
 /// The scrolling transcript of an evolution conversation.
 ///
@@ -21,7 +23,7 @@ typedef EvolutionSystemTextResolver =
 /// byte-identical copies of this widget — including its scroll-anchoring
 /// logic — and so drifted apart every time only one of them was touched.
 class EvolutionMessageList extends StatefulWidget {
-  const EvolutionMessageList({
+  const new({
     required this.messages,
     required this.isWaiting,
     required this.resolveSystemText,

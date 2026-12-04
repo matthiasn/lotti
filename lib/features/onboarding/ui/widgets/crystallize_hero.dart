@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// [loop] to replay continuously. Under reduced motion the resolved card is
 /// shown statically with no ghosts and no motion.
 class CrystallizeHero extends StatefulWidget {
-  const CrystallizeHero({
+  const new({
     required this.accent,
     required this.cardColor,
     required this.onCardColor,
@@ -187,7 +187,7 @@ class _CrystallizeHeroState extends State<CrystallizeHero>
 }
 
 class _GhostPhrases extends StatelessWidget {
-  const _GhostPhrases({
+  const new({
     required this.lines,
     required this.color,
     required this.style,
@@ -222,7 +222,7 @@ class _GhostPhrases extends StatelessWidget {
 }
 
 class _TaskCard extends StatelessWidget {
-  const _TaskCard({
+  const new({
     required this.t,
     required this.reduceMotion,
     required this.tokens,
@@ -319,7 +319,7 @@ class _TaskCard extends StatelessWidget {
 }
 
 class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({
+  const new({
     required this.label,
     required this.tokens,
     required this.accent,
@@ -368,7 +368,7 @@ class _CategoryPill extends StatelessWidget {
 }
 
 class _ChecklistRow extends StatelessWidget {
-  const _ChecklistRow({
+  const new({
     required this.label,
     required this.tokens,
     required this.accent,

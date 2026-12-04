@@ -159,8 +159,7 @@ void main() {
             ),
           );
           label = 'Prepare audio excerpt';
-          expected =
-              'This quote could not be matched unambiguously to the recording. You can still open the full entry.';
+          expected = 'This quote could not be matched unambiguously to the recording. You can still open the full entry.';
         case 'unsupported':
           bench.profile = null;
           bench.audio = bench.audio.copyWith(
@@ -174,8 +173,7 @@ void main() {
             data: bench.audio.data.copyWith(transcriptTimings: {}),
           );
           label = 'Prepare audio excerpt';
-          expected =
-              'Preparing timestamps supports recordings up to 25 MB. Choose a smaller recording.';
+          expected = 'Preparing timestamps supports recordings up to 25 MB. Choose a smaller recording.';
         case 'native':
           when(bench.player.play).thenThrow(StateError('failed'));
           expected = 'Audio could not be prepared or played. Try again.';

@@ -57,7 +57,7 @@ const hGeneratedQueries = [
 ];
 
 class GeneratedTaskListScenario {
-  const GeneratedTaskListScenario({
+  const new({
     required this.statusMask,
     required this.categoryMask,
     required this.labelMask,
@@ -278,41 +278,37 @@ TaskRecord hRecord({
   DateTime? due,
   TaskPriority priority = TaskPriority.p2Medium,
 }) {
-  final task =
-      JournalEntity.task(
-            meta: Metadata(
-              id: id,
-              createdAt: createdAt,
-              updatedAt: createdAt,
-              dateFrom: createdAt,
-              dateTo: createdAt,
-              categoryId: 'work',
-            ),
-            data: TaskData(
-              status: status,
-              statusHistory: const [],
-              title: title,
-              dateFrom: createdAt,
-              dateTo: createdAt,
-              due: due,
-              priority: priority,
-            ),
-          )
-          as Task;
+  final task = JournalEntity.task(
+    meta: Metadata(
+      id: id,
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+      categoryId: 'work',
+    ),
+    data: TaskData(
+      status: status,
+      statusHistory: const [],
+      title: title,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+      due: due,
+      priority: priority,
+    ),
+  ) as Task;
 
   return TaskRecord(
     task: task,
-    category:
-        EntityDefinition.categoryDefinition(
-              id: 'work',
-              createdAt: createdAt,
-              updatedAt: createdAt,
-              name: 'Work',
-              vectorClock: null,
-              private: false,
-              active: true,
-            )
-            as CategoryDefinition,
+    category: EntityDefinition.categoryDefinition(
+      id: 'work',
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      name: 'Work',
+      vectorClock: null,
+      private: false,
+      active: true,
+    ) as CategoryDefinition,
     sectionTitle: 'Section ${sectionDate.toIso8601String()}',
     sectionDate: sectionDate,
     projectTitle: 'Project',

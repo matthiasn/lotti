@@ -27,7 +27,7 @@ import '../../../../widget_test_utils.dart';
 /// touching the network — the real probes hit the provider's `/models`
 /// endpoint, which we never want in a widget test.
 class _FakeProbe extends ConnectionProbe {
-  _FakeProbe(this.result);
+  new(this.result);
 
   final ConnectionCheckState result;
 
@@ -56,7 +56,7 @@ class _DeferredProbe extends ConnectionProbe {
 
 /// Answers every probe with [result], counting how often it was asked.
 class _CountingProbe extends ConnectionProbe {
-  _CountingProbe(this.result);
+  new(this.result);
 
   final ConnectionCheckState result;
   int calls = 0;

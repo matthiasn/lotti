@@ -581,21 +581,19 @@ PlannerKnowledgeEntity _knowledge(
   required KnowledgeStatus status,
   KnowledgeSource source = KnowledgeSource.agentInferred,
   List<String> tags = const [],
-}) =>
-    AgentDomainEntity.plannerKnowledge(
-          id: id,
-          agentId: 'planner-001',
-          key: key,
-          hook: hook,
-          statementText: statement,
-          source: source,
-          status: status,
-          createdAt: _now,
-          updatedAt: _now,
-          vectorClock: null,
-          tags: tags,
-        )
-        as PlannerKnowledgeEntity;
+}) => AgentDomainEntity.plannerKnowledge(
+  id: id,
+  agentId: 'planner-001',
+  key: key,
+  hook: hook,
+  statementText: statement,
+  source: source,
+  status: status,
+  createdAt: _now,
+  updatedAt: _now,
+  vectorClock: null,
+  tags: tags,
+) as PlannerKnowledgeEntity;
 
 AgentKnowledgeView _knowledgeView() => AgentKnowledgeView(
   proposed: [
@@ -662,7 +660,7 @@ CaptureController _stubCapture() {
 }
 
 class _ScreenshotPreferencesController extends DailyOsPreferencesController {
-  _ScreenshotPreferencesController();
+  new();
 
   @override
   DailyOsPreferences build() => DailyOsPreferences();
@@ -675,7 +673,7 @@ class _ScreenshotPreferencesController extends DailyOsPreferencesController {
 /// deterministic so every capture tells the same connected Project Waddle
 /// story.
 class _ManualDailyOsAgent extends MockDayAgent {
-  _ManualDailyOsAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

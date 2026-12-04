@@ -18,7 +18,7 @@ import 'package:lotti/l10n/app_localizations.dart';
 /// open row for the task is removed from the inbox through a monotonic
 /// lifecycle state.
 class ChangeSetNotificationService {
-  const ChangeSetNotificationService({
+  const new({
     required this._notificationRepository,
     required this._journalDb,
     required this._agentRepository,

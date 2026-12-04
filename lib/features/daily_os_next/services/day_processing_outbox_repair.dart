@@ -14,7 +14,7 @@ import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repo
 /// simply re-driven by the runtime's normal due-job drain; nothing here
 /// needs to reconstruct it.
 class DayProcessingOutboxRepair {
-  DayProcessingOutboxRepair({
+  new({
     required this.repository,
     required this.journalDb,
     required this.assetRoot,

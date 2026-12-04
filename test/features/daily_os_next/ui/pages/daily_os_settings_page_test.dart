@@ -50,7 +50,7 @@ AiConfigInferenceProfile _profile(String id, String name, String modelId) =>
     );
 
 class _PreferencesController extends DailyOsPreferencesController {
-  _PreferencesController(this.initial);
+  new(this.initial);
 
   final DailyOsPreferences initial;
 

@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// and each panel owns its own padding; anything added here would come out of
 /// the panel's usable width.
 class LeafPanel extends StatefulWidget {
-  const LeafPanel({
+  const new({
     required this.nodeId,
     this.table,
     this.listenable,

@@ -11,7 +11,7 @@
 /// `anchor + 3h` flips into tomorrow when the user opens the demo at 23:00,
 /// while [inDays] `(1, 9)` is tomorrow morning whatever time it is now.
 class DemoDates {
-  const DemoDates(this.now);
+  const new(this.now);
 
   /// The clock the whole world is expressed against — `DateTime.now()` in
   /// production, the fixed manual-screenshot clock in the fixture suites.

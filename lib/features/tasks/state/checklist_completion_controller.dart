@@ -37,7 +37,7 @@ final checklistCompletionControllerProvider = AsyncNotifierProvider.autoDispose
 /// the checklist it names ([isShownIn]).
 class ChecklistCompletionController
     extends AsyncNotifier<ChecklistCompletionState> {
-  ChecklistCompletionController(this.params);
+  new(this.params);
 
   final ChecklistCompletionParams params;
   ProviderSubscription<AsyncValue<Checklist?>>? _checklistSubscription;
@@ -139,7 +139,7 @@ final checklistCompletionRateControllerProvider = AsyncNotifierProvider
 /// `[0, 1]` (`completed / total`), used to drive the progress ring. An empty
 /// checklist reports `0.0`.
 class ChecklistCompletionRateController extends AsyncNotifier<double> {
-  ChecklistCompletionRateController(this.params);
+  new(this.params);
 
   final ChecklistCompletionParams params;
   ProviderSubscription<AsyncValue<ChecklistCompletionState>>? _subscription;

@@ -65,7 +65,7 @@ import 'penguin_wake_world_seed.dart';
 /// prompt-assembly path shows up in the next eval run instead of silently
 /// diverging from it.
 class TaskAgentWorkflowEvalHarness {
-  TaskAgentWorkflowEvalHarness._({
+  new _({
     required this.journalDb,
     required this.settingsDb,
     required this.agentDb,

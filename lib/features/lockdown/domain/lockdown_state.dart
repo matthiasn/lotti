@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 /// locked category and must not leak into a demo.
 @immutable
 class LockdownState {
-  const LockdownState({this.categoryIds = const {}});
+  const new({this.categoryIds = const {}});
 
   /// The inactive state — nothing is locked down.
   static const LockdownState inactive = LockdownState();

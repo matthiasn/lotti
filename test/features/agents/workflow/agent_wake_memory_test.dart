@@ -12,16 +12,14 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
-final _provider =
-    AiConfig.inferenceProvider(
-          id: 'provider-1',
-          baseUrl: 'https://example.com',
-          apiKey: 'key',
-          name: 'Test',
-          createdAt: DateTime(2024),
-          inferenceProviderType: InferenceProviderType.genericOpenAi,
-        )
-        as AiConfigInferenceProvider;
+final _provider = AiConfig.inferenceProvider(
+  id: 'provider-1',
+  baseUrl: 'https://example.com',
+  apiKey: 'key',
+  name: 'Test',
+  createdAt: DateTime(2024),
+  inferenceProviderType: InferenceProviderType.genericOpenAi,
+) as AiConfigInferenceProvider;
 
 /// A capture service that always fails, for the absorb-and-degrade path.
 class _ThrowingCaptureService implements AgentInputCaptureService {

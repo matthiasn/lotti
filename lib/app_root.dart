@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// key, so every provider — including the getIt bridge overrides — rebinds
 /// against the freshly registered service generation.
 class LottiAppRoot extends StatefulWidget {
-  const LottiAppRoot({
+  const new({
     required this.registry,
     required this.lifecycleHolder,
     super.key,
@@ -96,7 +96,7 @@ class LottiAppRootState extends State<LottiAppRoot> {
 /// `Directionality` can only paint the colour it is given, which is the one
 /// [ProfileSwitchChrome] carried across from the outgoing generation.
 class ProfileSwitchSplash extends StatelessWidget {
-  const ProfileSwitchSplash({this.chrome, super.key});
+  const new({this.chrome, super.key});
 
   /// Test seam; production reads the process-wide capture.
   final ProfileSwitchChrome? chrome;

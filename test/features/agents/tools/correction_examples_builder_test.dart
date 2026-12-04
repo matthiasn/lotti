@@ -37,7 +37,7 @@ DateTime? _generatedCorrectionDate(_GeneratedCorrectionDateSlot slot) {
 }
 
 class _GeneratedCorrectionExampleSpec {
-  const _GeneratedCorrectionExampleSpec({
+  const new({
     required this.beforeShape,
     required this.afterShape,
     required this.dateSlot,
@@ -78,7 +78,7 @@ class _GeneratedCorrectionExampleSpec {
 }
 
 class _GeneratedCorrectionExamplesScenario {
-  const _GeneratedCorrectionExamplesScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_GeneratedCorrectionExampleSpec> specs;
 
@@ -140,9 +140,10 @@ extension _AnyGeneratedCorrectionExamples on glados.Any {
       );
 
   glados.Generator<_GeneratedCorrectionExamplesScenario>
-  get correctionExamplesScenario => glados.ListAnys(this)
-      .listWithLengthInRange(0, 70, correctionExampleSpec)
-      .map((specs) => _GeneratedCorrectionExamplesScenario(specs: specs));
+  get correctionExamplesScenario =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 70, correctionExampleSpec)
+          .map((specs) => _GeneratedCorrectionExamplesScenario(specs: specs));
 }
 
 void main() {

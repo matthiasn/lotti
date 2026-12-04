@@ -289,15 +289,13 @@ void main() {
           // ranking by the columns ties the two edits and lets the later
           // creation win, while every other reader keeps the later edit.
           final day = DateTime(2024, 4, 16, 21);
-          final laterEdit =
-              buildHabitCompletionEntry(
-                    id: 'later-edit',
-                    habitId: 'second-habit',
-                    timestamp: day,
-                    writtenAt: DateTime(2024, 4, 16, 21, 5),
-                    completionType: HabitCompletionType.success,
-                  )
-                  as HabitCompletionEntry;
+          final laterEdit = buildHabitCompletionEntry(
+            id: 'later-edit',
+            habitId: 'second-habit',
+            timestamp: day,
+            writtenAt: DateTime(2024, 4, 16, 21, 5),
+            completionType: HabitCompletionType.success,
+          ) as HabitCompletionEntry;
           final edited = laterEdit.copyWith(
             meta: laterEdit.meta.copyWith(
               updatedAt: DateTime(2024, 4, 16, 23, 0, 0, 200),
@@ -366,14 +364,12 @@ void main() {
         'entry over a later automatic one, like the Dart collapse',
         () async {
           final day = DateTime(2024, 4, 16, 7);
-          final skip =
-              buildHabitCompletionEntry(
-                    id: 'phone-skip',
-                    habitId: 'race-habit',
-                    timestamp: day,
-                    completionType: HabitCompletionType.skip,
-                  )
-                  as HabitCompletionEntry;
+          final skip = buildHabitCompletionEntry(
+            id: 'phone-skip',
+            habitId: 'race-habit',
+            timestamp: day,
+            completionType: HabitCompletionType.skip,
+          ) as HabitCompletionEntry;
           final auto = skip.copyWith(
             meta: skip.meta.copyWith(
               id: 'desktop-auto',
@@ -408,15 +404,13 @@ void main() {
           () async {
             final day = DateTime(2024, 4, 16, 12);
             // Both automatic: the tie-breakers order rows of one source.
-            final earlier =
-                buildHabitCompletionEntry(
-                      id: tieBreaker == 'id' ? 'a' : 'z',
-                      habitId: 'tie-habit',
-                      timestamp: day,
-                      completionType: HabitCompletionType.success,
-                      source: HabitCompletionSource.auto,
-                    )
-                    as HabitCompletionEntry;
+            final earlier = buildHabitCompletionEntry(
+              id: tieBreaker == 'id' ? 'a' : 'z',
+              habitId: 'tie-habit',
+              timestamp: day,
+              completionType: HabitCompletionType.success,
+              source: HabitCompletionSource.auto,
+            ) as HabitCompletionEntry;
             final winner = earlier.copyWith(
               meta: earlier.meta.copyWith(
                 id: tieBreaker == 'id' ? 'z' : 'a',

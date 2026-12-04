@@ -81,7 +81,7 @@ String _generatedThinkingLevel(int budget, {String? modelId}) {
 }
 
 class _GeneratedGeminiThinkingScenario {
-  const _GeneratedGeminiThinkingScenario({
+  const new({
     required this.budgetKind,
     required this.modelKind,
     required this.includeThoughts,

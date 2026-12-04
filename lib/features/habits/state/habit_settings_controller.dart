@@ -17,13 +17,13 @@ part 'habit_settings_controller.freezed.dart';
 /// Immutable state for the habit settings form.
 @freezed
 abstract class HabitSettingsState with _$HabitSettingsState {
-  const factory HabitSettingsState({
+  const factory({
     required HabitDefinition habitDefinition,
     required bool dirty,
     required GlobalKey<FormBuilderState> formKey,
   }) = _HabitSettingsState;
 
-  factory HabitSettingsState.initial(String habitId) => HabitSettingsState(
+  factory initial(String habitId) => HabitSettingsState(
     habitDefinition: _createEmptyHabitDefinition(habitId),
     dirty: false,
     formKey: GlobalKey<FormBuilderState>(),
@@ -65,7 +65,7 @@ final habitSettingsControllerProvider = NotifierProvider.autoDispose
 /// Controller for managing habit settings form state.
 /// Uses habitId as family key - works for both create (new ID) and edit (existing ID).
 class HabitSettingsController extends Notifier<HabitSettingsState> {
-  HabitSettingsController(this._habitId);
+  new(this._habitId);
 
   final String _habitId;
   ProviderSubscription<AsyncValue<HabitDefinition?>>? _habitSubscription;

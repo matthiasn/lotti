@@ -7,7 +7,7 @@ import 'package:lotti/features/recent_searches/state/recent_searches_controller.
 /// or a timer. For widget tests of the surfaces that *show* or *feed*
 /// Recents; the real controller has its own test file.
 class FakeRecentSearchesController extends RecentSearchesController {
-  FakeRecentSearchesController([this._initial = const []]);
+  new([this._initial = const []]);
 
   final List<RecentSearch> _initial;
 

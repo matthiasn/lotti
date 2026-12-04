@@ -12,7 +12,7 @@ import 'package:lotti/features/design_system/components/celebration/celebration_
 /// adding a knob is a one-line edit here — no per-variant UI code.
 @immutable
 class CelebrationSliderSpec {
-  const CelebrationSliderSpec(
+  const new(
     this.id, {
     required this.min,
     required this.max,
@@ -168,12 +168,11 @@ final Map<CelebrationVariant, CelebrationParams> _defaults = {
 /// returning `null` so the caller can fall back to [CelebrationParams.defaultsFor].
 @immutable
 class CelebrationParams {
-  const CelebrationParams({required this.variant, required this.values});
+  const new({required this.variant, required this.values});
 
   /// The untouched parameters for [variant] — every knob at the value that
   /// reproduces the original hard-coded look. Doubles as "reset to default".
-  factory CelebrationParams.defaultsFor(CelebrationVariant variant) =>
-      _defaults[variant]!;
+  factory defaultsFor(CelebrationVariant variant) => _defaults[variant]!;
 
   final CelebrationVariant variant;
   final Map<String, double> values;

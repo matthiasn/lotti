@@ -2,7 +2,7 @@ part of 'goal_agent_workflow.dart';
 
 /// Durable outcomes from a goal wake's transactional output batch.
 class GoalOutputPersistenceResult {
-  const GoalOutputPersistenceResult({
+  const new({
     required this.attributionFinalized,
     required this.reportHeadAdvanced,
   });

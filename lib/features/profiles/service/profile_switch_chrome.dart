@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// design-system dark background — exactly what the loading frame already
 /// hard-coded before this existed, so first launch is unchanged.
 class ProfileSwitchChrome {
-  ProfileSwitchChrome._();
+  new _();
 
   static final ProfileSwitchChrome instance = ProfileSwitchChrome._();
 

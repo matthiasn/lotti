@@ -6,7 +6,7 @@ import 'package:meta/meta.dart';
 /// it to suggest a link.
 @immutable
 class OpenPullRequest {
-  const OpenPullRequest({
+  const new({
     required this.ref,
     required this.title,
     required this.createdAt,

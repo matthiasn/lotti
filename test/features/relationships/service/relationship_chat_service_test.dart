@@ -21,20 +21,19 @@ void main() {
 
   AgentIdentityEntity relationshipIdentity(AgentLifecycle lifecycle) =>
       AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.relationshipAgent,
-            displayName: 'Anna',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+        id: agentId,
+        agentId: agentId,
+        kind: AgentKinds.relationshipAgent,
+        displayName: 'Anna',
+        lifecycle: lifecycle,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: '$agentId:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity;
 
   late MockAgentSyncService syncService;
   late MockAgentRepository repository;
@@ -287,16 +286,15 @@ void main() {
       if (id == agentId) return relationshipIdentity(AgentLifecycle.active);
       final payload = upserts.whereType<AgentMessagePayloadEntity>().single;
       return AgentDomainEntity.agentMessage(
-            id: id,
-            agentId: agentId,
-            threadId: id,
-            kind: AgentMessageKind.user,
-            createdAt: DateTime(2026),
-            vectorClock: null,
-            contentEntryId: payload.id,
-            metadata: const AgentMessageMetadata(),
-          )
-          as AgentMessageEntity;
+        id: id,
+        agentId: agentId,
+        threadId: id,
+        kind: AgentMessageKind.user,
+        createdAt: DateTime(2026),
+        vectorClock: null,
+        contentEntryId: payload.id,
+        metadata: const AgentMessageMetadata(),
+      ) as AgentMessageEntity;
     });
     when(
       () => orchestrator.enqueueManualWake(

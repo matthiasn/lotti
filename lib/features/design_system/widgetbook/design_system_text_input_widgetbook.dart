@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemTextInputWidgetbookComponent() {
 }
 
 class _TextInputOverviewPage extends StatelessWidget {
-  const _TextInputOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class _TextInputOverviewPage extends StatelessWidget {
 }
 
 class _TextInputSection extends StatelessWidget {
-  const _TextInputSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -61,7 +61,7 @@ class _TextInputSection extends StatelessWidget {
 }
 
 class _TextInputVariants extends StatelessWidget {
-  const _TextInputVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {

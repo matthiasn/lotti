@@ -2,7 +2,7 @@ import 'package:lotti/classes/goal_enums.dart';
 
 /// Result of evaluating one criterion node for one period.
 class GoalCriterionResult {
-  const GoalCriterionResult({
+  const new({
     required this.criterionId,
     required this.actual,
     required this.target,
@@ -69,7 +69,7 @@ class GoalCriterionResult {
 
 /// Result of evaluating a whole criteria tree for one period.
 class GoalEvaluation {
-  const GoalEvaluation({
+  const new({
     required this.attainment,
     required this.satisfied,
     required this.dataCoverage,

@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// grandpa and the uncle, until the user picked a voice themselves
 /// ([TtsSettingsController.matchVoice]).
 class CompanionLookTab extends ConsumerWidget {
-  const CompanionLookTab({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,7 +165,7 @@ class CompanionLookTab extends ConsumerWidget {
 /// Without read-aloud switched on there is no voice to choose: only whether
 /// she answers aloud is asked.
 class CompanionVoiceTab extends ConsumerWidget {
-  const CompanionVoiceTab({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -220,7 +220,7 @@ class CompanionVoiceTab extends ConsumerWidget {
 /// How she takes things: how much sass she reads with. A pick shows on her
 /// at once ([onSass]).
 class CompanionPersonalityTab extends ConsumerWidget {
-  const CompanionPersonalityTab({required this.onSass, super.key});
+  const new({required this.onSass, super.key});
 
   final ValueChanged<CompanionSass> onSass;
 
@@ -251,7 +251,7 @@ class CompanionPersonalityTab extends ConsumerWidget {
 /// A choice inside a group, under its own quiet [label] — and a [hint]
 /// where the label alone does not say what is chosen.
 class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child, this.hint});
+  const new({required this.label, required this.child, this.hint});
 
   final String label;
   final String? hint;
@@ -286,7 +286,7 @@ class _Labelled extends StatelessWidget {
 
 /// One of [choices] picked from a wrap of chips, [selected] marked.
 class _ChipChoice<T> extends StatelessWidget {
-  const _ChipChoice({
+  const new({
     required this.selected,
     required this.onSelected,
     required this.choices,

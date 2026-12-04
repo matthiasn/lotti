@@ -44,7 +44,7 @@ import 'package:material_ui/material_ui.dart';
 /// the live selection for instant feedback — the Riverpod equivalent of
 /// `keepPreviousData: true`.
 class TimeAnalysisPage extends ConsumerStatefulWidget {
-  const TimeAnalysisPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<TimeAnalysisPage> createState() => _TimeAnalysisPageState();
@@ -175,7 +175,7 @@ class _TimeAnalysisPageState extends ConsumerState<TimeAnalysisPage> {
 /// keepPreviousData across year-boundary loads.
 @immutable
 class _DashboardData {
-  const _DashboardData({
+  const new({
     required this.selection,
     required this.buckets,
     required this.previousRange,
@@ -198,7 +198,7 @@ class _DashboardData {
 /// the project's "background refresh uses a subtle affordance, never a loading
 /// or error shell" rule. Aligned to the dashboard's content gutter (step6).
 class _StaleDataNotice extends StatelessWidget {
-  const _StaleDataNotice();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -236,7 +236,7 @@ class _StaleDataNotice extends StatelessWidget {
 }
 
 class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({
+  const new({
     required this.selection,
     required this.data,
     required this.resolver,
@@ -411,7 +411,7 @@ class _DashboardContent extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({
+  const new({
     required this.title,
     required this.body,
     required this.onAction,

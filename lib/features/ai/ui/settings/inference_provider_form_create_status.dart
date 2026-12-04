@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// - [ConnectionCheckFailedHttp] / [ConnectionCheckFailedNetwork]: a
 ///   warning-tinted card with the failure reason and a Retry button.
 class ConnectionStatusStrip extends ConsumerWidget {
-  const ConnectionStatusStrip({
+  const new({
     required this.providerType,
     required this.onRetest,
     super.key,
@@ -230,7 +230,7 @@ class ConnectionStatusStrip extends ConsumerWidget {
 }
 
 class _StripShell extends StatelessWidget {
-  const _StripShell({
+  const new({
     required this.background,
     required this.border,
     required this.child,

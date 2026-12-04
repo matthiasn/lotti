@@ -42,7 +42,7 @@ ChecklistItem _item(
 );
 
 class _FakeChecklist extends ChecklistController {
-  _FakeChecklist(this._checklist) : super(const (id: 'cl-1', taskId: null));
+  new(this._checklist) : super(const (id: 'cl-1', taskId: null));
   final Checklist? _checklist;
   @override
   Future<Checklist?> build() async => _checklist;
@@ -50,7 +50,7 @@ class _FakeChecklist extends ChecklistController {
 
 /// A checklist item still loading until [gate] completes.
 class _LoadingItem extends ChecklistItemController {
-  _LoadingItem(this.gate, this._item) : super(const (id: 'fake', taskId: null));
+  new(this.gate, this._item) : super(const (id: 'fake', taskId: null));
   final Completer<void> gate;
   final ChecklistItem _item;
   @override
@@ -61,7 +61,7 @@ class _LoadingItem extends ChecklistItemController {
 }
 
 class _FakeItem extends ChecklistItemController {
-  _FakeItem(this._item) : super(const (id: 'fake', taskId: null));
+  new(this._item) : super(const (id: 'fake', taskId: null));
   final ChecklistItem? _item;
   @override
   Future<ChecklistItem?> build() async => _item;

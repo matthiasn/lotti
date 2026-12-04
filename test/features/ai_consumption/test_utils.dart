@@ -13,7 +13,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../mocks/mocks.dart';
 
 class AiInteractionCaptureTestBench {
-  AiInteractionCaptureTestBench._(
+  new _(
     this._sessions,
     this._recorded, {
     required this.service,
@@ -21,7 +21,7 @@ class AiInteractionCaptureTestBench {
     required this.capture,
   });
 
-  factory AiInteractionCaptureTestBench.create() {
+  factory create() {
     final service = MockAiAttributionService();
     final identity = MockAiAttributionIdentityResolver();
     const human = AiActorSnapshot(

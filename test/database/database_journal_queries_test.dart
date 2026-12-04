@@ -27,7 +27,7 @@ import 'test_utils.dart';
 /// Forces the bulk fetch inside the `journalEntityById` coalescer to fail so
 /// the wave's error path (`completer.completeError`) is exercised.
 class _EntitiesByIdsFetchThrowsJournalDb extends JournalDb {
-  _EntitiesByIdsFetchThrowsJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   @override
   Future<List<JournalDbEntity>> runEntitiesByIdsFetch(Set<String> ids) async {
@@ -36,9 +36,7 @@ class _EntitiesByIdsFetchThrowsJournalDb extends JournalDb {
 }
 
 class _DetectConflictThrowsJournalDb extends JournalDb {
-  _DetectConflictThrowsJournalDb()
-    : shouldThrowOnDetectConflict = false,
-      super(inMemoryDatabase: true);
+  new() : shouldThrowOnDetectConflict = false, super(inMemoryDatabase: true);
 
   bool shouldThrowOnDetectConflict;
 

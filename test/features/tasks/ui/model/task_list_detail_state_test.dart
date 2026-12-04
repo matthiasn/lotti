@@ -4,6 +4,7 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet.dart';
 import 'package:lotti/features/tasks/ui/model/task_list_detail_state.dart';
 import 'package:lotti/features/tasks/widgetbook/task_list_detail_mock_data.dart';
+
 import 'task_list_detail_state_test_helpers.dart';
 
 void main() {
@@ -96,8 +97,7 @@ void main() {
         // `createdCompare != 0` guard to decide the order (newest first).
         final older = hRecord(
           id: 'older',
-          title:
-              'Zeta', // alphabetically last, to prove title is not the tie-breaker
+          title: 'Zeta', // alphabetically last, to prove title is not the tie-breaker
           sectionDate: DateTime(2026, 4),
           createdAt: DateTime(2026, 4, 1, 8),
           status: hOpen(DateTime(2026, 4, 1, 8)),

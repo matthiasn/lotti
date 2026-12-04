@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// One stretch of the [DayCapacityBar]: a share of the day in [color].
 @immutable
 class DayCapacitySegment {
-  const DayCapacitySegment({
+  const new({
     required this.color,
     required this.minutes,
     required this.label,
@@ -30,7 +30,7 @@ class DayCapacitySegment {
 /// A `step2`-tall line at `radii.xs`. Each segment carries its [DayCapacitySegment.label] as a
 /// tooltip; the bar as a whole is one semantics node, [semanticsLabel].
 class DayCapacityBar extends StatelessWidget {
-  const DayCapacityBar({
+  const new({
     required this.segments,
     required this.capacityMinutes,
     this.semanticsLabel,

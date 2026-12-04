@@ -15,7 +15,7 @@ import 'package:lotti/database/agents/agent_repository.dart'
 /// `_AgentProposalLedger` mixin; the repository keeps a thin delegator so mocks
 /// keep intercepting the public method.
 class AgentProposalLedger {
-  AgentProposalLedger(this._db);
+  new(this._db);
 
   final AgentDatabase _db;
 

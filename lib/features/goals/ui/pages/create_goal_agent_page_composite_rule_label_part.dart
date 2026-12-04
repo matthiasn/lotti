@@ -11,7 +11,7 @@ part of 'create_goal_agent_page.dart';
 /// for creation; saving mints a new immutable spec version rather than
 /// changing history in place.
 class CreateGoalAgentPage extends ConsumerStatefulWidget {
-  const CreateGoalAgentPage({this.agentId, this.initialIntention, super.key});
+  const new({this.agentId, this.initialIntention, super.key});
 
   final String? agentId;
 

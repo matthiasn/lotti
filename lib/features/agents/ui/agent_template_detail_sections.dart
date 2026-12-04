@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// Derives the "active" badge from the head pointer rather than from
 /// each version's persisted status field, which can become stale.
 class _VersionHistorySection extends ConsumerWidget {
-  const _VersionHistorySection({required this.templateId});
+  const new({required this.templateId});
 
   final String templateId;
 
@@ -79,7 +79,7 @@ class _VersionHistorySection extends ConsumerWidget {
 }
 
 class _VersionTile extends ConsumerWidget {
-  const _VersionTile({
+  const new({
     required this.version,
     required this.templateId,
     required this.isActive,
@@ -178,7 +178,7 @@ class _VersionTile extends ConsumerWidget {
 
 /// Settings tab content — form fields.
 class SettingsTabContent extends StatelessWidget {
-  const SettingsTabContent({
+  const new({
     required this.formFields,
     required this.onDelete,
     super.key,
@@ -224,7 +224,7 @@ class SettingsTabContent extends StatelessWidget {
 /// uncapped instance list, which made rollback effectively unreachable on any
 /// template with a real number of instances.
 class EvolutionTabContent extends StatelessWidget {
-  const EvolutionTabContent({required this.templateId, super.key});
+  const new({required this.templateId, super.key});
 
   final String templateId;
 
@@ -248,7 +248,7 @@ class EvolutionTabContent extends StatelessWidget {
 /// list can build lazily: a template collects an instance per task, and the
 /// previous `Column` materialised every one of them on every open.
 class StatsTabContent extends StatelessWidget {
-  const StatsTabContent({
+  const new({
     required this.templateId,
     super.key,
   });
@@ -288,7 +288,7 @@ class StatsTabContent extends StatelessWidget {
 
 /// Reports tab content — recent reports from all instances.
 class ReportsTabContent extends ConsumerWidget {
-  const ReportsTabContent({required this.templateId, super.key});
+  const new({required this.templateId, super.key});
 
   final String templateId;
 

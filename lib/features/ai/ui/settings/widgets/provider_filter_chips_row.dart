@@ -39,7 +39,7 @@ import 'package:material_ui/material_ui.dart';
 /// )
 /// ```
 class ProviderFilterChipsRow extends ConsumerWidget {
-  const ProviderFilterChipsRow({
+  const new({
     required this.selectedProviderIds,
     required this.onChanged,
     this.allowMultiSelect = true,

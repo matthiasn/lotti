@@ -47,11 +47,12 @@ CelebrationParams _params(
   CelebrationVariant variant, {
   double sizeScale = 1.0,
   int count = 40,
-}) => CelebrationParams.defaultsFor(variant)
-    .withValue('count', count.toDouble())
-    .withValue('size', sizeScale)
-    .withValue('clearCenter', 0.2)
-    .withValue('reach', 2.1);
+}) =>
+    CelebrationParams.defaultsFor(variant)
+        .withValue('count', count.toDouble())
+        .withValue('size', sizeScale)
+        .withValue('clearCenter', 0.2)
+        .withValue('reach', 2.1);
 
 CelebrationBurstPainter painterFor(
   CelebrationVariant variant, {

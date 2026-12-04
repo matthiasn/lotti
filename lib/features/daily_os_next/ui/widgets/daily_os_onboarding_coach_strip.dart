@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// reduced-motion branch and never competes with the real modal content for
 /// attention.
 class DailyOsOnboardingCoachStrip extends StatelessWidget {
-  const DailyOsOnboardingCoachStrip({
+  const new({
     required this.message,
     super.key,
   });

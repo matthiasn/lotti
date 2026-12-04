@@ -208,7 +208,7 @@ PersistenceLogic buildPersistenceLogic() =>
 /// [LiveWorldServices] over getIt, which always holds the generation that is
 /// live right now — so each read follows a profile switch.
 final class GetItLiveWorldServices implements LiveWorldServices {
-  const GetItLiveWorldServices();
+  const new();
 
   @override
   ProfileContext? get profileContext =>

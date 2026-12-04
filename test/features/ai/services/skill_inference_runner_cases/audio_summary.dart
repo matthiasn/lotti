@@ -3,18 +3,16 @@ part of '../skill_inference_runner_test.dart';
 extension _AudioSummaryCases on _SkillInferenceTestSetup {
   void registerAudioSummary() {
     group('runAudioSummary', () {
-      final testAudioSummarySkill =
-          AiConfig.skill(
-                id: 'skill-audio-summary',
-                name: 'Summarize Recording',
-                skillType: SkillType.audioSummary,
-                requiredInputModalities: const [Modality.audio],
-                contextPolicy: ContextPolicy.fullTask,
-                systemInstructions: 'You summarize recordings.',
-                userInstructions: 'Summarize the recording.',
-                createdAt: DateTime(2024),
-              )
-              as AiConfigSkill;
+      final testAudioSummarySkill = AiConfig.skill(
+        id: 'skill-audio-summary',
+        name: 'Summarize Recording',
+        skillType: SkillType.audioSummary,
+        requiredInputModalities: const [Modality.audio],
+        contextPolicy: ContextPolicy.fullTask,
+        systemInstructions: 'You summarize recordings.',
+        userInstructions: 'Summarize the recording.',
+        createdAt: DateTime(2024),
+      ) as AiConfigSkill;
 
       AutomationResult makeAudioSummaryResult({AiConfigModel? thinkingModel}) =>
           AutomationResult(
@@ -254,19 +252,17 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
           await runner.runAudioSummary(
             audioEntryId: 'audio-fragments',
             automationResult: makeAudioSummaryResult(
-              thinkingModel:
-                  AiConfig.model(
-                        id: 'model-deepseek',
-                        name: 'DeepSeek V4 Flash',
-                        providerModelId: deepSeekModelId,
-                        inferenceProviderId: 'p-flash',
-                        createdAt: DateTime(2024),
-                        inputModalities: const [Modality.text],
-                        outputModalities: const [Modality.text],
-                        isReasoningModel: true,
-                        supportsFunctionCalling: true,
-                      )
-                      as AiConfigModel,
+              thinkingModel: AiConfig.model(
+                id: 'model-deepseek',
+                name: 'DeepSeek V4 Flash',
+                providerModelId: deepSeekModelId,
+                inferenceProviderId: 'p-flash',
+                createdAt: DateTime(2024),
+                inputModalities: const [Modality.text],
+                outputModalities: const [Modality.text],
+                isReasoningModel: true,
+                supportsFunctionCalling: true,
+              ) as AiConfigModel,
             ),
             linkedTaskId: 'task-1',
           );
@@ -593,18 +589,16 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
         'skips when the resolved thinking model cannot call tools — a pinned '
         'tool call at such a model can never return a summary',
         () async {
-          final toollessModel =
-              AiConfig.model(
-                    id: 'toolless',
-                    name: 'Toolless model',
-                    providerModelId: 'models/toolless',
-                    inferenceProviderId: 'p-flash',
-                    createdAt: DateTime(2024),
-                    inputModalities: const [Modality.text],
-                    outputModalities: const [Modality.text],
-                    isReasoningModel: false,
-                  )
-                  as AiConfigModel;
+          final toollessModel = AiConfig.model(
+            id: 'toolless',
+            name: 'Toolless model',
+            providerModelId: 'models/toolless',
+            inferenceProviderId: 'p-flash',
+            createdAt: DateTime(2024),
+            inputModalities: const [Modality.text],
+            outputModalities: const [Modality.text],
+            isReasoningModel: false,
+          ) as AiConfigModel;
           stubLoggingEvent();
 
           await runner.runAudioSummary(

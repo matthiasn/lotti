@@ -85,7 +85,7 @@ Set<String> frontNarrowedCategories(Set<String> allowed, Set<String> chosen) {
 /// Its title is the user's own first question until they rename it.
 @immutable
 class FrontConversation {
-  const FrontConversation({
+  const new({
     required this.id,
     required this.title,
     required this.lastActivity,
@@ -115,7 +115,7 @@ class FrontConversation {
 /// and the ids of those deleted, whose turns stay out of every view.
 @immutable
 class FrontConversationIndex {
-  const FrontConversationIndex({
+  const new({
     required this.conversations,
     this.deletedIds = const {},
   });

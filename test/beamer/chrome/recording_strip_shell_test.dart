@@ -13,7 +13,7 @@ import '../../widget_test_utils.dart';
 /// Records what bottom inset it was built with, and how many times it was
 /// created — a page under the shell.
 class _Page extends StatefulWidget {
-  const _Page();
+  const new();
 
   static int created = 0;
   static EdgeInsets? padding;

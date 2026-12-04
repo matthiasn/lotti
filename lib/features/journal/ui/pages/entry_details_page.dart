@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai_response_type.dart';
@@ -52,7 +51,7 @@ import 'package:material_ui/material_ui.dart';
 /// each linked entry's [GlobalKey] through `_getEntryKey`. Scroll offset is
 /// also forwarded to the task app bar controller and the user-activity service.
 class EntryDetailsPage extends ConsumerStatefulWidget {
-  const EntryDetailsPage({
+  const new({
     required this.itemId,
     this.showBackButton = true,
     this.linkedFromId,

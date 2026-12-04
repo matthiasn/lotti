@@ -29,16 +29,14 @@ void main() {
   late DayAgentWakeTrace trace;
   late MockInferenceRepositoryInterface delegate;
   late DayAgentTracingInferenceRepository repo;
-  final provider =
-      AiConfig.inferenceProvider(
-            id: 'p',
-            baseUrl: 'https://example.invalid',
-            apiKey: 'k',
-            name: 'p',
-            createdAt: DateTime(2026, 11, 3),
-            inferenceProviderType: InferenceProviderType.mistral,
-          )
-          as AiConfigInferenceProvider;
+  final provider = AiConfig.inferenceProvider(
+    id: 'p',
+    baseUrl: 'https://example.invalid',
+    apiKey: 'k',
+    name: 'p',
+    createdAt: DateTime(2026, 11, 3),
+    inferenceProviderType: InferenceProviderType.mistral,
+  ) as AiConfigInferenceProvider;
 
   setUp(() {
     bus = DayAgentWakeProgressBus();

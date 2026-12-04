@@ -11,7 +11,7 @@ enum AgentChatRole { user, agent }
 
 @immutable
 class AgentChatMessage {
-  const AgentChatMessage({
+  const new({
     required this.id,
     required this.role,
     required this.text,

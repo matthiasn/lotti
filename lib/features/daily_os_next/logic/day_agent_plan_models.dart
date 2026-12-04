@@ -12,7 +12,7 @@ enum DayState { drafted, committed }
 /// for the capacity meter + summary strip.
 @immutable
 class DraftPlan {
-  const DraftPlan({
+  const new({
     required this.dayDate,
     required this.blocks,
     required this.bands,
@@ -26,7 +26,7 @@ class DraftPlan {
   /// Empty aggregate for a day with no drafted plan — lets the Day
   /// surface render tracked time without a plan (handoff v2 item 2).
   /// Capacity mirrors the day-agent config's 480-minute default.
-  factory DraftPlan.emptyForDay(
+  factory emptyForDay(
     DateTime dayDate, {
     int capacityMinutes = 480,
   }) {
@@ -86,7 +86,7 @@ class DraftPlan {
 /// task is split across the day; [linkedBlockIds] tracks those.
 @immutable
 class AgendaItem {
-  const AgendaItem({
+  const new({
     required this.id,
     required this.title,
     required this.category,

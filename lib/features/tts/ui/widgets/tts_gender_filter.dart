@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A view filter only: switching it never changes a selection.
 class TtsGenderFilter<T> extends StatelessWidget {
-  const TtsGenderFilter({
+  const new({
     required this.selected,
     required this.female,
     required this.male,

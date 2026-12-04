@@ -44,7 +44,7 @@ SliverWoltModalSheetPage manualCredentialsPage({
 /// `ProvisioningController.configureFromCredentials` and moves the sheet to
 /// the connect step, which narrates the rest.
 class ManualCredentialsWidget extends ConsumerStatefulWidget {
-  const ManualCredentialsWidget({required this.pageIndexNotifier, super.key});
+  const new({required this.pageIndexNotifier, super.key});
 
   final ValueNotifier<int> pageIndexNotifier;
 

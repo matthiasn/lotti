@@ -23,7 +23,7 @@ export 'package:lotti/features/ai/repository/ollama_api_client.dart'
 /// - Image analysis
 /// - Model management (installation, checking, warm-up)
 class OllamaInferenceRepository implements InferenceRepositoryInterface {
-  OllamaInferenceRepository({
+  new({
     required this._domainLogger,
     http.Client? httpClient,
   }) : _httpClient = httpClient ?? http.Client();

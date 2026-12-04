@@ -36,7 +36,7 @@ enum SpeechDictionaryEditorError { emptyTerm, termTooLong, duplicate }
 
 /// The form state of the dictionary entry editor.
 class SpeechDictionaryEditorState {
-  const SpeechDictionaryEditorState({
+  const new({
     required this.term,
     required this.categoryIds,
     required this.misheardAs,
@@ -45,7 +45,7 @@ class SpeechDictionaryEditorState {
     this.error,
   });
 
-  factory SpeechDictionaryEditorState.initial(SpeechDictionaryEditorArgs args) {
+  factory initial(SpeechDictionaryEditorArgs args) {
     final entry = args.entry;
     return SpeechDictionaryEditorState(
       term: entry?.term ?? args.initialTerm?.trim() ?? '',
@@ -88,7 +88,7 @@ class SpeechDictionaryEditorState {
 /// [initialTerm]).
 @immutable
 class SpeechDictionaryEditorArgs {
-  const SpeechDictionaryEditorArgs({this.entry, this.initialTerm});
+  const new({this.entry, this.initialTerm});
 
   final SpeechDictionaryEntry? entry;
   final String? initialTerm;
@@ -120,7 +120,7 @@ speechDictionaryEditorControllerProvider = NotifierProvider.autoDispose
 /// tracking against what the form opened with.
 class SpeechDictionaryEditorController
     extends Notifier<SpeechDictionaryEditorState> {
-  SpeechDictionaryEditorController(this.args);
+  new(this.args);
 
   final SpeechDictionaryEditorArgs args;
   late SpeechDictionaryEditorState _baseline;

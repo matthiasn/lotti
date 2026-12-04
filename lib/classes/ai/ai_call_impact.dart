@@ -13,7 +13,7 @@ import 'package:meta/meta.dart';
 /// kWh, carbon in grams CO₂, water in litres, and cost in Melious credits.
 @immutable
 class MeliousCallImpact {
-  const MeliousCallImpact({
+  const new({
     this.energyKwh,
     this.carbonGCo2,
     this.waterLiters,
@@ -27,7 +27,7 @@ class MeliousCallImpact {
 
   /// Parses the impact from a decoded non-streaming response body. Tolerant of
   /// missing/oddly-typed fields — anything unparseable becomes null.
-  factory MeliousCallImpact.fromResponseJson(
+  factory fromResponseJson(
     Map<String, dynamic> top, {
     String? costCreditsDecimal,
   }) {

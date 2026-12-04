@@ -37,7 +37,7 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
 /// [getCategoryById] reads from the in-memory [EntitiesCacheService] for
 /// synchronous, allocation-free lookups in hot UI paths.
 class CategoryRepository {
-  CategoryRepository(
+  new(
     this._persistenceLogic,
     this._journalDb,
     this._entitiesCacheService,

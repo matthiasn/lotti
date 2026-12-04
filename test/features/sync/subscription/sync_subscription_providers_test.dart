@@ -12,7 +12,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 class _MemoryStore extends SyncSubscriptionStore {
-  _MemoryStore(this.record) : super(MockSecureStorage());
+  new(this.record) : super(MockSecureStorage());
 
   final SyncSubscriptionRecord? record;
 

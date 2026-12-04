@@ -10,12 +10,11 @@ import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
 /// Kept as a plain function type so the analyzer can be tested with a stub,
 /// and so a future scheduler can wire a different writer without touching
 /// the analysis.
-typedef SystemHealthFindingsWriter =
-    Future<String> Function({
-      required String systemMessage,
-      required String prompt,
-      required AiConfigModel model,
-    });
+typedef SystemHealthFindingsWriter = Future<String> Function({
+  required String systemMessage,
+  required String prompt,
+  required AiConfigModel model,
+});
 
 /// Runs one text-generation call against the model the user picked.
 ///
@@ -24,7 +23,7 @@ typedef SystemHealthFindingsWriter =
 /// attribution as a manual text generation), and returns the accumulated
 /// text. Throws [StateError] when the provider is missing or has no key.
 class SystemHealthFindingsInference {
-  const SystemHealthFindingsInference({
+  const new({
     required this.inferenceRepository,
     required this.aiConfigRepository,
   });

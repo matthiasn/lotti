@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// device may start tracking pull requests (`gitHubTrackingAvailableProvider`)
 /// — once the section is there, the section itself is the way in.
 class TrackPullRequestsItem extends ConsumerWidget {
-  const TrackPullRequestsItem(this.taskId, {super.key});
+  const new(this.taskId, {super.key});
 
   final String taskId;
 

@@ -15,9 +15,11 @@ class ContentExtractionHelper {
     ChatCompletionUserMessageContentString(:final value) => value,
     ChatCompletionMessageContentParts(:final value) => [
       for (final part in value)
-        if (part case ChatCompletionMessageContentPartText(
-          :final text,
-        ) when text.trim().isNotEmpty)
+        if (part
+            case ChatCompletionMessageContentPartText(
+              :final text,
+            )
+            when text.trim().isNotEmpty)
           text,
     ].join(),
   };

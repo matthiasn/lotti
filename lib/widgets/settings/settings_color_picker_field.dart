@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// applies every change live through [onColorChanged], so the hosting
 /// form's dirty tracking works exactly as with an inline picker.
 class SettingsColorPickerField extends StatelessWidget {
-  const SettingsColorPickerField({
+  const new({
     required this.onColorChanged,
     this.color,
     this.label,

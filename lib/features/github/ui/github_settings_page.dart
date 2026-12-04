@@ -30,7 +30,7 @@ enum _SyncNote {
 
 /// Mobile / Beamer wrapper for the GitHub setting.
 class GitHubSettingsPage extends StatelessWidget {
-  const GitHubSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) => SliverBoxAdapterPage(
@@ -47,7 +47,7 @@ class GitHubSettingsPage extends StatelessWidget {
 /// other devices; a small action sends it to them again, or — on a device
 /// without one — asks sync to catch up, rather than syncing on every visit.
 class GitHubSettingsBody extends ConsumerStatefulWidget {
-  const GitHubSettingsBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<GitHubSettingsBody> createState() => _GitHubSettingsBodyState();

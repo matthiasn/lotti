@@ -124,7 +124,7 @@ class _InMemoryOnboardingCadence extends DailyOsOnboardingCadence {
 
 /// Counts completions so a test can see the walkthrough retire its cadence.
 class _CountingOnboardingCadence extends _InMemoryOnboardingCadence {
-  _CountingOnboardingCadence(this.onCompleted);
+  new(this.onCompleted);
 
   final void Function() onCompleted;
 
@@ -145,7 +145,7 @@ class _CapturedCaptureController extends CaptureController {
 
 /// Agent whose submitted check-ins are recorded, answering at once.
 class _RecordingSubmitAgent extends MockDayAgent {
-  _RecordingSubmitAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

@@ -34,7 +34,7 @@ import '../../agents/test_utils.dart';
 /// Wraps the whole call so no test ever waits on a real timer: [settle]
 /// advances the clock, and [result]/[isDone] report where the wait got to.
 class _Run {
-  _Run(this._async, this._updates, this._wait) {
+  new(this._async, this._updates, this._wait) {
     _wait.result.then((value) {
       _isDone = true;
       _result = value;

@@ -8,7 +8,7 @@ import 'package:lotti/features/agents/model/pull_request_link_source.dart';
 
 /// One unlinked pull request ranked against the task.
 class TaskPullRequestCandidate {
-  const TaskPullRequestCandidate({
+  const new({
     required this.pullRequest,
     required this.score,
     required this.sharedTerms,
@@ -46,12 +46,12 @@ class TaskPullRequestCandidate {
 /// What `get_unlinked_pull_requests` read for one wake: the ranked
 /// candidates of [repository], or why there are none to read.
 class TaskPullRequestListing {
-  const TaskPullRequestListing({
+  const new({
     required String this.repository,
     required this.candidates,
   }) : unavailableReason = null;
 
-  const TaskPullRequestListing.unavailable(String this.unavailableReason)
+  const new unavailable(String this.unavailableReason)
     : repository = null,
       candidates = const [];
 

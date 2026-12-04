@@ -23,7 +23,7 @@ import '../../../../widget_test_utils.dart';
 /// context inside the test ProviderScope — the same way the logbook header's
 /// filter icon calls it in production.
 class _ModalLauncher extends StatelessWidget {
-  const _ModalLauncher();
+  const new();
 
   @override
   Widget build(BuildContext context) {

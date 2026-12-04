@@ -37,7 +37,7 @@ enum DayProcessingFailureClass {
 /// still executes correctly after it.
 @immutable
 sealed class DayProcessingPayload {
-  const DayProcessingPayload();
+  const new();
 
   static DayProcessingPayload fromJson(
     DayProcessingJobKind kind,
@@ -75,7 +75,7 @@ sealed class DayProcessingPayload {
 
 /// Intent to derive text from a saved day recording.
 final class TranscribeAudioPayload extends DayProcessingPayload {
-  const TranscribeAudioPayload({
+  const new({
     required this.activityEntryId,
     required this.recordingSessionId,
     required this.audioId,
@@ -113,7 +113,7 @@ final class TranscribeAudioPayload extends DayProcessingPayload {
 
 /// Intent to parse one submitted capture into items via an agent wake.
 final class ParseCapturePayload extends DayProcessingPayload {
-  const ParseCapturePayload({required this.captureId});
+  const new({required this.captureId});
 
   final String captureId;
 
@@ -137,7 +137,7 @@ final class ParseCapturePayload extends DayProcessingPayload {
 /// repeated "draft my day" for the same day coalesces onto the same job and
 /// replaces this payload with the newest decided selections.
 final class DraftPlanPayload extends DayProcessingPayload {
-  const DraftPlanPayload({
+  const new({
     this.captureId,
     this.decidedTaskIds = const [],
     this.decidedCaptureItemIds = const [],
@@ -184,7 +184,7 @@ final class DraftPlanPayload extends DayProcessingPayload {
 /// time and referenced here, so a re-run after a crash reuses the same
 /// capture instead of writing duplicates.
 final class RefinePlanPayload extends DayProcessingPayload {
-  const RefinePlanPayload({this.transcriptCaptureId});
+  const new({this.transcriptCaptureId});
 
   final String? transcriptCaptureId;
 
@@ -211,7 +211,7 @@ final class RefinePlanPayload extends DayProcessingPayload {
 /// processor executes (transcription or an agent wake, ADR 0031/0032).
 @immutable
 class DayProcessingJob {
-  const DayProcessingJob({
+  const new({
     required this.id,
     required this.status,
     required this.dayId,
@@ -233,7 +233,7 @@ class DayProcessingJob {
     this.completedAt,
   });
 
-  factory DayProcessingJob.fromJson(Map<String, Object?> json) {
+  factory fromJson(Map<String, Object?> json) {
     final kind = DayProcessingJobKind.values.byName(json['kind']! as String);
     // v1 files predate the payload envelope and are always transcription
     // jobs with the payload fields at the top level; synthesize the payload

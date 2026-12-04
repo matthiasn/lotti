@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// The stepper moves through [ProjectUpdateSlots.choices]: decrement means
 /// more often, increment less often.
 class AgentUpdateIntervalRow extends StatelessWidget {
-  const AgentUpdateIntervalRow({
+  const new({
     required this.intervalMinutes,
     required this.onChanged,
     super.key,

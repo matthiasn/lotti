@@ -47,7 +47,7 @@ import 'package:material_ui/material_ui.dart';
 /// Slivers paint back to front, so the header — earlier in the list — still
 /// paints the avatar over the content scrolling under it.
 class PersonHeroAppBar extends StatelessWidget {
-  const PersonHeroAppBar({
+  const new({
     required this.relationship,
     required this.onBack,
     required this.onTalkToAgent,
@@ -259,7 +259,7 @@ class PersonHeroAppBar extends StatelessWidget {
 /// band has folded, and the avatar hanging over the lower edge while the
 /// band is open.
 class _PersonHeroDelegate extends SliverPersistentHeaderDelegate {
-  const _PersonHeroDelegate({
+  const new({
     required this.title,
     required this.titleStyle,
     required this.wash,
@@ -508,7 +508,7 @@ enum PersonMenuAction {
 
 /// The hero's overflow menu.
 class PersonMenuButton extends ConsumerWidget {
-  const PersonMenuButton({
+  const new({
     required this.relationship,
     required this.onDelete,
     this.hasAgent = false,
@@ -659,7 +659,7 @@ class PersonMenuButton extends ConsumerWidget {
 /// The health band is deliberately *not* here: the briefing card carries it
 /// with the age that makes it true.
 class PersonHeaderBlock extends StatelessWidget {
-  const PersonHeaderBlock({
+  const new({
     required this.item,
     this.actions,
     super.key,

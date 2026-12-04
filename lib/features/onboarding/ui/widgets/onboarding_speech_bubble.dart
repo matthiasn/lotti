@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// height, its words starting at the top, so that it is one size from step
 /// to step and the headline is at one height whatever follows it.
 class OnboardingSpeechBubble extends StatelessWidget {
-  const OnboardingSpeechBubble({
+  const new({
     this.text,
     this.title,
     this.minHeight,
@@ -108,7 +108,7 @@ class OnboardingSpeechBubble extends StatelessWidget {
 /// her, its two rising edges drawn in the bubble's [outline].
 @visibleForTesting
 class OnboardingBubbleTailPainter extends CustomPainter {
-  const OnboardingBubbleTailPainter({
+  const new({
     required this.color,
     required this.outline,
   });

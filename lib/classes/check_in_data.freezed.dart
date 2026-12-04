@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'check_in_data.dart';
@@ -9,6 +9,7 @@ part of 'check_in_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -33,16 +34,21 @@ $CheckInDataCopyWith<CheckInData> get copyWith => _$CheckInDataCopyWithImpl<Chec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckInData&&(identical(other.relationshipId, relationshipId) || other.relationshipId == relationshipId)&&(identical(other.interactionType, interactionType) || other.interactionType == interactionType)&&(identical(other.sentiment, sentiment) || other.sentiment == sentiment)&&const DeepCollectionEquality().equals(other.topics, topics)&&(identical(other.payAttentionTo, payAttentionTo) || other.payAttentionTo == payAttentionTo)&&(identical(other.avoid, avoid) || other.avoid == avoid));
+  final _this = this as CheckInData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckInData&&(identical(other.relationshipId, _this.relationshipId) || other.relationshipId == _this.relationshipId)&&(identical(other.interactionType, _this.interactionType) || other.interactionType == _this.interactionType)&&(identical(other.sentiment, _this.sentiment) || other.sentiment == _this.sentiment)&&const DeepCollectionEquality().equals(other.topics, _this.topics)&&(identical(other.payAttentionTo, _this.payAttentionTo) || other.payAttentionTo == _this.payAttentionTo)&&(identical(other.avoid, _this.avoid) || other.avoid == _this.avoid));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,relationshipId,interactionType,sentiment,const DeepCollectionEquality().hash(topics),payAttentionTo,avoid);
+int get hashCode {
+  final _this = this as CheckInData;
+  return Object.hash(runtimeType,_this.relationshipId,_this.interactionType,_this.sentiment,const DeepCollectionEquality().hash(_this.topics),_this.payAttentionTo,_this.avoid);
+}
 
 @override
 String toString() {
-  return 'CheckInData(relationshipId: $relationshipId, interactionType: $interactionType, sentiment: $sentiment, topics: $topics, payAttentionTo: $payAttentionTo, avoid: $avoid)';
+  final _this = this as CheckInData;
+  return 'CheckInData(relationshipId: ${_this.relationshipId}, interactionType: ${_this.interactionType}, sentiment: ${_this.sentiment}, topics: ${_this.topics}, payAttentionTo: ${_this.payAttentionTo}, avoid: ${_this.avoid})';
 }
 
 
@@ -71,7 +77,7 @@ class _$CheckInDataCopyWithImpl<$Res>
 /// Create a copy of CheckInData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? relationshipId = null,Object? interactionType = null,Object? sentiment = freezed,Object? topics = null,Object? payAttentionTo = freezed,Object? avoid = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CheckInData(
 relationshipId: null == relationshipId ? _self.relationshipId : relationshipId // ignore: cast_nullable_to_non_nullable
 as String,interactionType: null == interactionType ? _self.interactionType : interactionType // ignore: cast_nullable_to_non_nullable
 as CheckInInteractionType,sentiment: freezed == sentiment ? _self.sentiment : sentiment // ignore: cast_nullable_to_non_nullable
@@ -219,7 +225,7 @@ return $default(_that.relationshipId,_that.interactionType,_that.sentiment,_that
 @JsonSerializable()
 
 class _CheckInData implements CheckInData {
-  const _CheckInData({required this.relationshipId, required this.interactionType, this.sentiment, final  List<String> topics = const [], this.payAttentionTo, this.avoid}): _topics = topics;
+  const _CheckInData({required this.relationshipId, required this.interactionType, this.sentiment,  List<String> topics = const [], this.payAttentionTo, this.avoid}): _topics = topics;
   factory _CheckInData.fromJson(Map<String, dynamic> json) => _$CheckInDataFromJson(json);
 
 /// The relationship this check-in belongs to, denormalized alongside the
@@ -254,16 +260,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckInData&&(identical(other.relationshipId, relationshipId) || other.relationshipId == relationshipId)&&(identical(other.interactionType, interactionType) || other.interactionType == interactionType)&&(identical(other.sentiment, sentiment) || other.sentiment == sentiment)&&const DeepCollectionEquality().equals(other._topics, _topics)&&(identical(other.payAttentionTo, payAttentionTo) || other.payAttentionTo == payAttentionTo)&&(identical(other.avoid, avoid) || other.avoid == avoid));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckInData&&(identical(other.relationshipId, relationshipId) || other.relationshipId == relationshipId)&&(identical(other.interactionType, interactionType) || other.interactionType == interactionType)&&(identical(other.sentiment, sentiment) || other.sentiment == sentiment)&&const DeepCollectionEquality().equals(other.topics, _topics)&&(identical(other.payAttentionTo, payAttentionTo) || other.payAttentionTo == payAttentionTo)&&(identical(other.avoid, avoid) || other.avoid == avoid));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,relationshipId,interactionType,sentiment,const DeepCollectionEquality().hash(_topics),payAttentionTo,avoid);
+int get hashCode {
+    return Object.hash(runtimeType,relationshipId,interactionType,sentiment,const DeepCollectionEquality().hash(_topics),payAttentionTo,avoid);
+}
 
 @override
 String toString() {
-  return 'CheckInData(relationshipId: $relationshipId, interactionType: $interactionType, sentiment: $sentiment, topics: $topics, payAttentionTo: $payAttentionTo, avoid: $avoid)';
+    return 'CheckInData(relationshipId: $relationshipId, interactionType: $interactionType, sentiment: $sentiment, topics: $topics, payAttentionTo: $payAttentionTo, avoid: $avoid)';
 }
 
 

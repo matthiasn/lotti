@@ -67,14 +67,14 @@ enum AiArtifactType {
 /// Immutable creator identity snapshot retained with the attribution.
 @freezed
 abstract class AiActorSnapshot with _$AiActorSnapshot {
-  const factory AiActorSnapshot({
+  const factory({
     required AiActorType type,
     required String id,
     required String displayName,
     String? humanPrincipalId,
   }) = _AiActorSnapshot;
 
-  factory AiActorSnapshot.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AiActorSnapshotFromJson(json);
 }
 
@@ -85,7 +85,7 @@ abstract class AiActorSnapshot with _$AiActorSnapshot {
 /// renamed or deleted. Their ids are what a reader navigates by.
 @freezed
 abstract class AiTriggerSnapshot with _$AiTriggerSnapshot {
-  const factory AiTriggerSnapshot({
+  const factory({
     required AiTriggerType type,
     String? skillId,
     String? promptId,
@@ -98,20 +98,20 @@ abstract class AiTriggerSnapshot with _$AiTriggerSnapshot {
     String? agentName,
   }) = _AiTriggerSnapshot;
 
-  factory AiTriggerSnapshot.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AiTriggerSnapshotFromJson(json);
 }
 
 /// Stable typed reference to the output that carries an attribution.
 @freezed
 abstract class AiArtifactReference with _$AiArtifactReference {
-  const factory AiArtifactReference({
+  const factory({
     required AiArtifactType type,
     required String id,
     String? subId,
   }) = _AiArtifactReference;
 
-  factory AiArtifactReference.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AiArtifactReferenceFromJson(json);
 }
 
@@ -122,7 +122,7 @@ abstract class AiArtifactReference with _$AiArtifactReference {
 /// consumption database keeps a queryable projection.
 @freezed
 abstract class AiWorkAttribution with _$AiWorkAttribution {
-  const factory AiWorkAttribution({
+  const factory({
     required String id,
     required AiWorkType workType,
     required AiWorkStatus status,
@@ -140,7 +140,7 @@ abstract class AiWorkAttribution with _$AiWorkAttribution {
     @Default(1) int schemaVersion,
   }) = _AiWorkAttribution;
 
-  factory AiWorkAttribution.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AiWorkAttributionFromJson(json);
 }
 
@@ -150,7 +150,7 @@ abstract class AiWorkAttribution with _$AiWorkAttribution {
 /// remain independently durable, so no recovery state machine is required.
 @freezed
 abstract class AiAttributionSession with _$AiAttributionSession {
-  const factory AiAttributionSession({
+  const factory({
     required String id,
     required AiWorkType workType,
     required AiActorSnapshot initiator,

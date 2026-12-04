@@ -225,9 +225,8 @@ void main() {
           when(
             () => replacement.desktopSelectedEntryLinkedFromId,
           ).thenReturn(replacementLinkedFromNotifier);
-          getIt
-            ..unregister<NavService>()
-            ..registerSingleton<NavService>(replacement);
+          await getIt.unregister<NavService>();
+          getIt.registerSingleton<NavService>(replacement);
 
           await Future<void>.microtask(() {});
           expect(replacementNotifier.value, isNull);

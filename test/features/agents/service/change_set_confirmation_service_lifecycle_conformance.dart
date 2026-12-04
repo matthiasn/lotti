@@ -21,9 +21,9 @@ enum _LifecycleOp {
 }
 
 class _LifecycleStep {
-  const _LifecycleStep(this.op, this.arg);
+  const new(this.op, this.arg);
 
-  factory _LifecycleStep.decode(int code) => _LifecycleStep(
+  factory decode(int code) => _LifecycleStep(
     _LifecycleOp.values[code % _LifecycleOp.values.length],
     code ~/ _LifecycleOp.values.length,
   );
@@ -54,14 +54,14 @@ const _placeholder = 'placeholder-task';
 const _createdTask = 'created-task';
 
 class _PendingRead {
-  _PendingRead(this.snapshot);
+  new(this.snapshot);
 
   final ChangeSetEntity snapshot;
   final Completer<ChangeSetEntity> completer = Completer<ChangeSetEntity>();
 }
 
 class _Dispatch {
-  _Dispatch(this.toolName, this.args);
+  new(this.toolName, this.args);
 
   final String toolName;
   final Map<String, dynamic> args;
@@ -70,7 +70,7 @@ class _Dispatch {
 }
 
 class _LifecycleBench {
-  _LifecycleBench() {
+  new() {
     when(() => repository.getEntity(any())).thenAnswer((_) {
       // Inside a transaction nothing else can write, so the read is
       // immediate; outside one, the trace decides when it returns.

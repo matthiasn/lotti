@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// "Show more"/"Show less" toggle when [collapsed] is non-null, and always the
 /// attribution caption naming the model that wrote the response.
 class AiResponseCard extends StatelessWidget {
-  const AiResponseCard({
+  const new({
     required this.aiResponse,
     this.header,
     this.headerActions,
@@ -154,7 +154,7 @@ class AiResponseCard extends StatelessWidget {
 }
 
 class _CollapseToggle extends StatelessWidget {
-  const _CollapseToggle({required this.collapsed, required this.onTap});
+  const new({required this.collapsed, required this.onTap});
 
   final bool collapsed;
   final VoidCallback onTap;

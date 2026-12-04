@@ -32,12 +32,12 @@ import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
 /// What the day-planning modal opens to.
 sealed class DayPlanningIntent {
-  const DayPlanningIntent();
+  const new();
 }
 
 /// Start a brand-new plan: Capture → Reconcile → Drafting.
 class DayPlanningCreate extends DayPlanningIntent {
-  const DayPlanningCreate({this.initialTranscript});
+  const new({this.initialTranscript});
 
   /// Optional words the capture opens with, typed in and ready to send —
   /// what the user already said elsewhere, such as to the companion.
@@ -48,14 +48,14 @@ class DayPlanningCreate extends DayPlanningIntent {
 /// Reconcile → Drafting, with no Capture step — the composer was the
 /// capture. Backing out of Reconcile closes the sheet, back to the composer.
 class DayPlanningReconcile extends DayPlanningIntent {
-  const DayPlanningReconcile(this.captureId);
+  const new(this.captureId);
 
   final CaptureId captureId;
 }
 
 /// Adapt an existing plan via the voice-driven Refine step.
 class DayPlanningAdapt extends DayPlanningIntent {
-  const DayPlanningAdapt(this.draft, {this.initialTranscript});
+  const new(this.draft, {this.initialTranscript});
 
   final DraftPlan draft;
 
@@ -252,7 +252,7 @@ SliverWoltModalSheetPage _captureStepPage(
 /// matching the standalone capture surface. A loading/error projection falls
 /// through as "no tracked time" rather than blocking the ritual.
 class _CaptureStepBody extends ConsumerStatefulWidget {
-  const _CaptureStepBody({required this.day, this.initialTranscript});
+  const new({required this.day, this.initialTranscript});
 
   final DateTime day;
 
@@ -299,7 +299,7 @@ class _CaptureStepBodyState extends ConsumerState<_CaptureStepBody> {
 }
 
 class _CaptureStepBar extends ConsumerStatefulWidget {
-  const _CaptureStepBar({required this.day});
+  const new({required this.day});
 
   final DateTime day;
 
@@ -451,7 +451,7 @@ SliverWoltModalSheetPage _reconcileStepPage(
 }
 
 class _ReconcileStepContent extends ConsumerWidget {
-  const _ReconcileStepContent({required this.params});
+  const new({required this.params});
 
   final ReconcileParams params;
 
@@ -490,7 +490,7 @@ class _ReconcileStepContent extends ConsumerWidget {
 }
 
 class _ReconcileStepBar extends ConsumerStatefulWidget {
-  const _ReconcileStepBar({
+  const new({
     required this.params,
     required this.day,
     required this.onReRecord,
@@ -603,7 +603,7 @@ SliverWoltModalSheetPage _draftingStepPage(
 }
 
 class _DraftingStepContent extends ConsumerStatefulWidget {
-  const _DraftingStepContent({
+  const new({
     required this.params,
     required this.day,
     required this.onBack,
@@ -734,7 +734,7 @@ SliverWoltModalSheetPage _refineStepPage(
 }
 
 class _RefineStepBar extends ConsumerWidget {
-  const _RefineStepBar({required this.draft});
+  const new({required this.draft});
 
   final DraftPlan draft;
 

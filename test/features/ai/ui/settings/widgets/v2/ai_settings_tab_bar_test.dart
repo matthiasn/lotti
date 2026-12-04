@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../../widget_test_utils.dart';
 
 class _Host extends StatefulWidget {
-  const _Host({required this.onTabChanged});
+  const new({required this.onTabChanged});
 
   final ValueChanged<AiSettingsTab> onTabChanged;
 

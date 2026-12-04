@@ -23,7 +23,7 @@ import '../test_utils.dart';
 /// testing code that calls ref.read(provider.future) inside an async method
 /// driven by widget interaction (e.g. _installModel).
 class _ImmediateAiConfigByTypeController extends AiConfigByTypeController {
-  _ImmediateAiConfigByTypeController(this._configs);
+  new(this._configs);
   final List<AiConfig> _configs;
 
   @override
@@ -39,16 +39,14 @@ void main() {
   setUp(() {
     mockCloudRepository = MockCloudInferenceRepository();
 
-    testOllamaProvider =
-        AiConfig.inferenceProvider(
-              id: 'test-ollama-provider',
-              name: 'Test Ollama',
-              baseUrl: 'http://localhost:11434',
-              apiKey: '',
-              createdAt: DateTime(2024, 3, 15, 10, 30),
-              inferenceProviderType: InferenceProviderType.ollama,
-            )
-            as AiConfigInferenceProvider;
+    testOllamaProvider = AiConfig.inferenceProvider(
+      id: 'test-ollama-provider',
+      name: 'Test Ollama',
+      baseUrl: 'http://localhost:11434',
+      apiKey: '',
+      createdAt: DateTime(2024, 3, 15, 10, 30),
+      inferenceProviderType: InferenceProviderType.ollama,
+    ) as AiConfigInferenceProvider;
   });
 
   /// Thin wrapper over the central [makeTestableWidgetNoScroll] (DS theme,

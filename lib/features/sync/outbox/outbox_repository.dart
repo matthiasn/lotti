@@ -154,7 +154,7 @@ abstract class OutboxRepository {
 /// the `retries`/`maxRetries` threshold to the `pending` vs `error` status on
 /// every retry.
 class DatabaseOutboxRepository implements OutboxRepository {
-  DatabaseOutboxRepository(this._database, {this.maxRetries = 10});
+  new(this._database, {this.maxRetries = 10});
 
   final SyncDatabase _database;
   final int maxRetries;

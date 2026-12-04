@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'day_plan.dart';
@@ -9,6 +9,7 @@ part of 'day_plan.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 DayPlanStatus _$DayPlanStatusFromJson(
@@ -54,7 +55,7 @@ mixin _$DayPlanStatus {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatus);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatus);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -63,7 +64,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'DayPlanStatus()';
+    return 'DayPlanStatus()';
 }
 
 
@@ -221,7 +222,7 @@ return committed(_that.committedAt);case _:
 @JsonSerializable()
 
 class DayPlanStatusDraft implements DayPlanStatus {
-  const DayPlanStatusDraft({final  String? $type}): $type = $type ?? 'draft';
+  const DayPlanStatusDraft({ String? $type}): $type = $type ?? 'draft';
   factory DayPlanStatusDraft.fromJson(Map<String, dynamic> json) => _$DayPlanStatusDraftFromJson(json);
 
 
@@ -238,7 +239,7 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatusDraft);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatusDraft);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -247,7 +248,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'DayPlanStatus.draft()';
+    return 'DayPlanStatus.draft()';
 }
 
 
@@ -260,7 +261,7 @@ String toString() {
 @JsonSerializable()
 
 class DayPlanStatusAgreed implements DayPlanStatus {
-  const DayPlanStatusAgreed({required this.agreedAt, final  String? $type}): $type = $type ?? 'agreed';
+  const DayPlanStatusAgreed({required this.agreedAt,  String? $type}): $type = $type ?? 'agreed';
   factory DayPlanStatusAgreed.fromJson(Map<String, dynamic> json) => _$DayPlanStatusAgreedFromJson(json);
 
  final  DateTime agreedAt;
@@ -282,16 +283,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatusAgreed&&(identical(other.agreedAt, agreedAt) || other.agreedAt == agreedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatusAgreed&&(identical(other.agreedAt, agreedAt) || other.agreedAt == agreedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,agreedAt);
+int get hashCode {
+    return Object.hash(runtimeType,agreedAt);
+}
 
 @override
 String toString() {
-  return 'DayPlanStatus.agreed(agreedAt: $agreedAt)';
+    return 'DayPlanStatus.agreed(agreedAt: $agreedAt)';
 }
 
 
@@ -333,7 +336,7 @@ as DateTime,
 @JsonSerializable()
 
 class DayPlanStatusNeedsReview implements DayPlanStatus {
-  const DayPlanStatusNeedsReview({required this.triggeredAt, required this.reason, this.previouslyAgreedAt, final  String? $type}): $type = $type ?? 'needsReview';
+  const DayPlanStatusNeedsReview({required this.triggeredAt, required this.reason, this.previouslyAgreedAt,  String? $type}): $type = $type ?? 'needsReview';
   factory DayPlanStatusNeedsReview.fromJson(Map<String, dynamic> json) => _$DayPlanStatusNeedsReviewFromJson(json);
 
  final  DateTime triggeredAt;
@@ -358,16 +361,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatusNeedsReview&&(identical(other.triggeredAt, triggeredAt) || other.triggeredAt == triggeredAt)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.previouslyAgreedAt, previouslyAgreedAt) || other.previouslyAgreedAt == previouslyAgreedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatusNeedsReview&&(identical(other.triggeredAt, triggeredAt) || other.triggeredAt == triggeredAt)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.previouslyAgreedAt, previouslyAgreedAt) || other.previouslyAgreedAt == previouslyAgreedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,triggeredAt,reason,previouslyAgreedAt);
+int get hashCode {
+    return Object.hash(runtimeType,triggeredAt,reason,previouslyAgreedAt);
+}
 
 @override
 String toString() {
-  return 'DayPlanStatus.needsReview(triggeredAt: $triggeredAt, reason: $reason, previouslyAgreedAt: $previouslyAgreedAt)';
+    return 'DayPlanStatus.needsReview(triggeredAt: $triggeredAt, reason: $reason, previouslyAgreedAt: $previouslyAgreedAt)';
 }
 
 
@@ -411,7 +416,7 @@ as DateTime?,
 @JsonSerializable()
 
 class DayPlanStatusCommitted implements DayPlanStatus {
-  const DayPlanStatusCommitted({required this.committedAt, final  String? $type}): $type = $type ?? 'committed';
+  const DayPlanStatusCommitted({required this.committedAt,  String? $type}): $type = $type ?? 'committed';
   factory DayPlanStatusCommitted.fromJson(Map<String, dynamic> json) => _$DayPlanStatusCommittedFromJson(json);
 
  final  DateTime committedAt;
@@ -433,16 +438,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatusCommitted&&(identical(other.committedAt, committedAt) || other.committedAt == committedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanStatusCommitted&&(identical(other.committedAt, committedAt) || other.committedAt == committedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,committedAt);
+int get hashCode {
+    return Object.hash(runtimeType,committedAt);
+}
 
 @override
 String toString() {
-  return 'DayPlanStatus.committed(committedAt: $committedAt)';
+    return 'DayPlanStatus.committed(committedAt: $committedAt)';
 }
 
 
@@ -518,16 +525,21 @@ $PlannedBlockCopyWith<PlannedBlock> get copyWith => _$PlannedBlockCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlannedBlock&&(identical(other.id, id) || other.id == id)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.endTime, endTime) || other.endTime == endTime)&&(identical(other.note, note) || other.note == note)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.title, title) || other.title == title)&&(identical(other.type, type) || other.type == type)&&(identical(other.state, state) || other.state == state)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.remainingMinutes, remainingMinutes) || other.remainingMinutes == remainingMinutes));
+  final _this = this as PlannedBlock;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlannedBlock&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.startTime, _this.startTime) || other.startTime == _this.startTime)&&(identical(other.endTime, _this.endTime) || other.endTime == _this.endTime)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.remainingMinutes, _this.remainingMinutes) || other.remainingMinutes == _this.remainingMinutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,categoryId,startTime,endTime,note,taskId,title,type,state,reason,remainingMinutes);
+int get hashCode {
+  final _this = this as PlannedBlock;
+  return Object.hash(runtimeType,_this.id,_this.categoryId,_this.startTime,_this.endTime,_this.note,_this.taskId,_this.title,_this.type,_this.state,_this.reason,_this.remainingMinutes);
+}
 
 @override
 String toString() {
-  return 'PlannedBlock(id: $id, categoryId: $categoryId, startTime: $startTime, endTime: $endTime, note: $note, taskId: $taskId, title: $title, type: $type, state: $state, reason: $reason, remainingMinutes: $remainingMinutes)';
+  final _this = this as PlannedBlock;
+  return 'PlannedBlock(id: ${_this.id}, categoryId: ${_this.categoryId}, startTime: ${_this.startTime}, endTime: ${_this.endTime}, note: ${_this.note}, taskId: ${_this.taskId}, title: ${_this.title}, type: ${_this.type}, state: ${_this.state}, reason: ${_this.reason}, remainingMinutes: ${_this.remainingMinutes})';
 }
 
 
@@ -556,7 +568,7 @@ class _$PlannedBlockCopyWithImpl<$Res>
 /// Create a copy of PlannedBlock
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? categoryId = null,Object? startTime = null,Object? endTime = null,Object? note = freezed,Object? taskId = freezed,Object? title = freezed,Object? type = null,Object? state = null,Object? reason = freezed,Object? remainingMinutes = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PlannedBlock(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String,startTime: null == startTime ? _self.startTime : startTime // ignore: cast_nullable_to_non_nullable
@@ -758,16 +770,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlannedBlock&&(identical(other.id, id) || other.id == id)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.endTime, endTime) || other.endTime == endTime)&&(identical(other.note, note) || other.note == note)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.title, title) || other.title == title)&&(identical(other.type, type) || other.type == type)&&(identical(other.state, state) || other.state == state)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.remainingMinutes, remainingMinutes) || other.remainingMinutes == remainingMinutes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlannedBlock&&(identical(other.id, id) || other.id == id)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.endTime, endTime) || other.endTime == endTime)&&(identical(other.note, note) || other.note == note)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.title, title) || other.title == title)&&(identical(other.type, type) || other.type == type)&&(identical(other.state, state) || other.state == state)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.remainingMinutes, remainingMinutes) || other.remainingMinutes == remainingMinutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,categoryId,startTime,endTime,note,taskId,title,type,state,reason,remainingMinutes);
+int get hashCode {
+    return Object.hash(runtimeType,id,categoryId,startTime,endTime,note,taskId,title,type,state,reason,remainingMinutes);
+}
 
 @override
 String toString() {
-  return 'PlannedBlock(id: $id, categoryId: $categoryId, startTime: $startTime, endTime: $endTime, note: $note, taskId: $taskId, title: $title, type: $type, state: $state, reason: $reason, remainingMinutes: $remainingMinutes)';
+    return 'PlannedBlock(id: $id, categoryId: $categoryId, startTime: $startTime, endTime: $endTime, note: $note, taskId: $taskId, title: $title, type: $type, state: $state, reason: $reason, remainingMinutes: $remainingMinutes)';
 }
 
 
@@ -835,16 +849,21 @@ $PinnedTaskRefCopyWith<PinnedTaskRef> get copyWith => _$PinnedTaskRefCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PinnedTaskRef&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder));
+  final _this = this as PinnedTaskRef;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PinnedTaskRef&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,taskId,categoryId,sortOrder);
+int get hashCode {
+  final _this = this as PinnedTaskRef;
+  return Object.hash(runtimeType,_this.taskId,_this.categoryId,_this.sortOrder);
+}
 
 @override
 String toString() {
-  return 'PinnedTaskRef(taskId: $taskId, categoryId: $categoryId, sortOrder: $sortOrder)';
+  final _this = this as PinnedTaskRef;
+  return 'PinnedTaskRef(taskId: ${_this.taskId}, categoryId: ${_this.categoryId}, sortOrder: ${_this.sortOrder})';
 }
 
 
@@ -873,7 +892,7 @@ class _$PinnedTaskRefCopyWithImpl<$Res>
 /// Create a copy of PinnedTaskRef
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? taskId = null,Object? categoryId = null,Object? sortOrder = null,}) {
-  return _then(_self.copyWith(
+  return _then(PinnedTaskRef(
 taskId: null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
 as String,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
@@ -1041,16 +1060,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PinnedTaskRef&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PinnedTaskRef&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,taskId,categoryId,sortOrder);
+int get hashCode {
+    return Object.hash(runtimeType,taskId,categoryId,sortOrder);
+}
 
 @override
 String toString() {
-  return 'PinnedTaskRef(taskId: $taskId, categoryId: $categoryId, sortOrder: $sortOrder)';
+    return 'PinnedTaskRef(taskId: $taskId, categoryId: $categoryId, sortOrder: $sortOrder)';
 }
 
 
@@ -1114,16 +1135,21 @@ $DayPlanDataCopyWith<DayPlanData> get copyWith => _$DayPlanDataCopyWithImpl<DayP
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanData&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.status, status) || other.status == status)&&(identical(other.dayLabel, dayLabel) || other.dayLabel == dayLabel)&&(identical(other.agreedAt, agreedAt) || other.agreedAt == agreedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other.plannedBlocks, plannedBlocks)&&const DeepCollectionEquality().equals(other.pinnedTasks, pinnedTasks));
+  final _this = this as DayPlanData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanData&&(identical(other.planDate, _this.planDate) || other.planDate == _this.planDate)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.dayLabel, _this.dayLabel) || other.dayLabel == _this.dayLabel)&&(identical(other.agreedAt, _this.agreedAt) || other.agreedAt == _this.agreedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&const DeepCollectionEquality().equals(other.plannedBlocks, _this.plannedBlocks)&&const DeepCollectionEquality().equals(other.pinnedTasks, _this.pinnedTasks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,planDate,status,dayLabel,agreedAt,completedAt,const DeepCollectionEquality().hash(plannedBlocks),const DeepCollectionEquality().hash(pinnedTasks));
+int get hashCode {
+  final _this = this as DayPlanData;
+  return Object.hash(runtimeType,_this.planDate,_this.status,_this.dayLabel,_this.agreedAt,_this.completedAt,const DeepCollectionEquality().hash(_this.plannedBlocks),const DeepCollectionEquality().hash(_this.pinnedTasks));
+}
 
 @override
 String toString() {
-  return 'DayPlanData(planDate: $planDate, status: $status, dayLabel: $dayLabel, agreedAt: $agreedAt, completedAt: $completedAt, plannedBlocks: $plannedBlocks, pinnedTasks: $pinnedTasks)';
+  final _this = this as DayPlanData;
+  return 'DayPlanData(planDate: ${_this.planDate}, status: ${_this.status}, dayLabel: ${_this.dayLabel}, agreedAt: ${_this.agreedAt}, completedAt: ${_this.completedAt}, plannedBlocks: ${_this.plannedBlocks}, pinnedTasks: ${_this.pinnedTasks})';
 }
 
 
@@ -1152,7 +1178,7 @@ class _$DayPlanDataCopyWithImpl<$Res>
 /// Create a copy of DayPlanData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? planDate = null,Object? status = null,Object? dayLabel = freezed,Object? agreedAt = freezed,Object? completedAt = freezed,Object? plannedBlocks = null,Object? pinnedTasks = null,}) {
-  return _then(_self.copyWith(
+  return _then(DayPlanData(
 planDate: null == planDate ? _self.planDate : planDate // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as DayPlanStatus,dayLabel: freezed == dayLabel ? _self.dayLabel : dayLabel // ignore: cast_nullable_to_non_nullable
@@ -1310,7 +1336,7 @@ return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.
 @JsonSerializable()
 
 class _DayPlanData implements DayPlanData {
-  const _DayPlanData({required this.planDate, required this.status, this.dayLabel, this.agreedAt, this.completedAt, final  List<PlannedBlock> plannedBlocks = const [], final  List<PinnedTaskRef> pinnedTasks = const []}): _plannedBlocks = plannedBlocks,_pinnedTasks = pinnedTasks;
+  const _DayPlanData({required this.planDate, required this.status, this.dayLabel, this.agreedAt, this.completedAt,  List<PlannedBlock> plannedBlocks = const [],  List<PinnedTaskRef> pinnedTasks = const []}): _plannedBlocks = plannedBlocks,_pinnedTasks = pinnedTasks;
   factory _DayPlanData.fromJson(Map<String, dynamic> json) => _$DayPlanDataFromJson(json);
 
 /// The day this plan is for (at midnight local time)
@@ -1355,16 +1381,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayPlanData&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.status, status) || other.status == status)&&(identical(other.dayLabel, dayLabel) || other.dayLabel == dayLabel)&&(identical(other.agreedAt, agreedAt) || other.agreedAt == agreedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other._plannedBlocks, _plannedBlocks)&&const DeepCollectionEquality().equals(other._pinnedTasks, _pinnedTasks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayPlanData&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.status, status) || other.status == status)&&(identical(other.dayLabel, dayLabel) || other.dayLabel == dayLabel)&&(identical(other.agreedAt, agreedAt) || other.agreedAt == agreedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other.plannedBlocks, _plannedBlocks)&&const DeepCollectionEquality().equals(other.pinnedTasks, _pinnedTasks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,planDate,status,dayLabel,agreedAt,completedAt,const DeepCollectionEquality().hash(_plannedBlocks),const DeepCollectionEquality().hash(_pinnedTasks));
+int get hashCode {
+    return Object.hash(runtimeType,planDate,status,dayLabel,agreedAt,completedAt,const DeepCollectionEquality().hash(_plannedBlocks),const DeepCollectionEquality().hash(_pinnedTasks));
+}
 
 @override
 String toString() {
-  return 'DayPlanData(planDate: $planDate, status: $status, dayLabel: $dayLabel, agreedAt: $agreedAt, completedAt: $completedAt, plannedBlocks: $plannedBlocks, pinnedTasks: $pinnedTasks)';
+    return 'DayPlanData(planDate: $planDate, status: $status, dayLabel: $dayLabel, agreedAt: $agreedAt, completedAt: $completedAt, plannedBlocks: $plannedBlocks, pinnedTasks: $pinnedTasks)';
 }
 
 

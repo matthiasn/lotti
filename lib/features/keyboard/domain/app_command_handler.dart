@@ -3,15 +3,14 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 
-typedef AppCommandCallback =
-    FutureOr<void> Function(
-      AppCommandInvocation invocation,
-    );
+typedef AppCommandCallback = FutureOr<void> Function(
+  AppCommandInvocation invocation,
+);
 
 /// Runtime context supplied to an executing command handler.
 @immutable
 class AppCommandInvocation {
-  const AppCommandInvocation({
+  const new({
     required this.context,
     required this.snapshot,
   });
@@ -23,7 +22,7 @@ class AppCommandInvocation {
 /// A lifecycle-owned command callback and its current enabled state.
 @immutable
 class AppCommandHandler {
-  const AppCommandHandler({
+  const new({
     required this.invoke,
     this.isEnabled,
   });

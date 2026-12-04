@@ -43,7 +43,7 @@ inferenceProviderFormControllerProvider({
 
 class InferenceProviderFormController
     extends AsyncNotifier<InferenceProviderFormState?> {
-  InferenceProviderFormController(this._providerArgs);
+  new(this._providerArgs);
 
   final ({String? configId, InferenceProviderType? preselectedType})
   _providerArgs;

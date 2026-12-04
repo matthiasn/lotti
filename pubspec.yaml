@@ -15,8 +15,8 @@ msix_config:
   logo_path: .\assets\icon\app_icon_1024.png
 
 environment:
-  sdk: '>=3.12.0 <4.0.0'
-  flutter: '>=3.47.0'
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
 
 dependencies:
   a2ui_agent: ^0.3.0
@@ -151,9 +151,6 @@ dependencies:
   zxing2: ^0.2.4
 
 dependency_overrides:
-  # json_serializable >=6.13.2 requires analyzer >=10, while
-  # objectbox_generator 5.x currently caps analyzer below 11.
-  analyzer_plugin: '>=0.14.0 <0.14.5'
   # share_plus 13, package_info_plus 10 and flutter_secure_storage 11 need
   # win32 6, and device_info_plus 12 still pins win32 5, so device_info_plus
   # moves to 13 (win32 6). health 13.3.1 declares ^12.1.0 but only uses the
@@ -202,7 +199,7 @@ dev_dependencies:
   # them resolves (and pubspec.lock pins); a bound here would only force a
   # second edit on every plugin major bump.
   # Parses Dart directives in test/architecture/feature_import_direction_test.dart.
-  analyzer: ^10.2.0
+  analyzer: ^13.0.0
   arb_utils: ^0.11.1
   archive: ^4.7.1
   build_runner: ^2.15.1
@@ -222,7 +219,7 @@ dev_dependencies:
   flutter_native_splash: ^2.4.8
   flutter_test:
     sdk: flutter
-  freezed: ^3.2.5
+  freezed: ^4.0.1
   glados: ^1.1.7
   integration_test:
     sdk: flutter
@@ -230,7 +227,6 @@ dev_dependencies:
   json_serializable: ^6.15.2
   mocktail: ^1.0.5
   msix: ^3.18.0
-  objectbox_generator: ^5.3.2
   path_provider_platform_interface: any
   permission_handler_platform_interface: any
   plugin_platform_interface: any

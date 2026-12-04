@@ -40,7 +40,7 @@ import 'package:meta/meta.dart';
 /// succeeded — it stops asking because the file now exists, so the loader
 /// stops reporting it missing.
 class MediaRepairService {
-  MediaRepairService({
+  new({
     required OutboxService outboxService,
     required VectorClockService vectorClockService,
     required DomainLogger loggingService,

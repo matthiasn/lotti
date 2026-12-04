@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// alignment and the navigable-row chevron — consistent across the many
 /// settings lists that compose `DesignSystemListItem` themselves.
 class SettingsIcon extends StatelessWidget {
-  const SettingsIcon({required this.icon, super.key});
+  const new({required this.icon, super.key});
 
   /// Outer side length of the tinted icon tile.
   static const containerSize = 36.0;

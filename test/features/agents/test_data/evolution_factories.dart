@@ -32,20 +32,19 @@ EvolutionSessionEntity makeTestEvolutionSession({
   DateTime? completedAt,
 }) {
   return AgentDomainEntity.evolutionSession(
-        id: id,
-        agentId: agentId,
-        templateId: templateId,
-        sessionNumber: sessionNumber,
-        status: status,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        proposedVersionId: proposedVersionId,
-        feedbackSummary: feedbackSummary,
-        userRating: userRating,
-        completedAt: completedAt,
-      )
-      as EvolutionSessionEntity;
+    id: id,
+    agentId: agentId,
+    templateId: templateId,
+    sessionNumber: sessionNumber,
+    status: status,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    proposedVersionId: proposedVersionId,
+    feedbackSummary: feedbackSummary,
+    userRating: userRating,
+    completedAt: completedAt,
+  ) as EvolutionSessionEntity;
 }
 
 EvolutionNoteEntity makeTestEvolutionNote({
@@ -58,15 +57,14 @@ EvolutionNoteEntity makeTestEvolutionNote({
   String content = 'Test evolution note.',
 }) {
   return AgentDomainEntity.evolutionNote(
-        id: id,
-        agentId: agentId,
-        sessionId: sessionId,
-        kind: kind,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        content: content,
-      )
-      as EvolutionNoteEntity;
+    id: id,
+    agentId: agentId,
+    sessionId: sessionId,
+    kind: kind,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    content: content,
+  ) as EvolutionNoteEntity;
 }
 
 EvolutionSessionRecapEntity makeTestEvolutionSessionRecap({
@@ -89,18 +87,17 @@ EvolutionSessionRecapEntity makeTestEvolutionSessionRecap({
   String? approvedChangeSummary = '- Rewrote the opening prompt',
 }) {
   return AgentDomainEntity.evolutionSessionRecap(
-        id: id,
-        agentId: agentId,
-        sessionId: sessionId,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        tldr: tldr,
-        recapMarkdown: recapMarkdown,
-        categoryRatings: categoryRatings,
-        transcript: transcript,
-        approvedChangeSummary: approvedChangeSummary,
-      )
-      as EvolutionSessionRecapEntity;
+    id: id,
+    agentId: agentId,
+    sessionId: sessionId,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    tldr: tldr,
+    recapMarkdown: recapMarkdown,
+    categoryRatings: categoryRatings,
+    transcript: transcript,
+    approvedChangeSummary: approvedChangeSummary,
+  ) as EvolutionSessionRecapEntity;
 }
 
 // ── Evolution data bundle factory ───────────────────────────────────────────

@@ -28,7 +28,7 @@ export 'package:lotti/features/ai/ui/settings/widgets/ftue/ai_provider_setup_pre
 /// out already-configured models, and short-circuits (returning a confirmed
 /// empty result) when there is nothing left to review.
 class AiProviderSetupPreviewModal extends StatefulWidget {
-  const AiProviderSetupPreviewModal({
+  const new({
     required this.providerType,
     required this.preset,
     required this.existingModels,
@@ -270,7 +270,7 @@ List<AiConfigModel> _filterExistingPresetModels(
 // --------------------------------------------------------------------------
 
 class _ConnectedBanner extends StatelessWidget {
-  const _ConnectedBanner({required this.providerName, required this.accent});
+  const new({required this.providerName, required this.accent});
 
   final String providerName;
   final Color accent;
@@ -316,7 +316,7 @@ class _ConnectedBanner extends StatelessWidget {
 }
 
 class _ProfilePreviewCard extends StatelessWidget {
-  const _ProfilePreviewCard({
+  const new({
     required this.profileName,
     required this.accent,
   });
@@ -378,7 +378,7 @@ class _ProfilePreviewCard extends StatelessWidget {
 }
 
 class _CategoryFooter extends StatelessWidget {
-  const _CategoryFooter({required this.categoryName});
+  const new({required this.categoryName});
 
   final String categoryName;
 
@@ -408,7 +408,7 @@ class _CategoryFooter extends StatelessWidget {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.onCustomize, required this.onAccept});
+  const new({required this.onCustomize, required this.onAccept});
 
   final VoidCallback onCustomize;
   final VoidCallback onAccept;

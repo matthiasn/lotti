@@ -8,7 +8,7 @@ part 'day_audio_context.g.dart';
 /// context assembly.
 @freezed
 abstract class DayAudioContext with _$DayAudioContext {
-  const factory DayAudioContext({
+  const factory({
     required String dayId,
     required DateTime planDate,
     required String recordingSessionId,
@@ -22,6 +22,6 @@ abstract class DayAudioContext with _$DayAudioContext {
     String? baselineRevisionId,
   }) = _DayAudioContext;
 
-  factory DayAudioContext.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$DayAudioContextFromJson(json);
 }

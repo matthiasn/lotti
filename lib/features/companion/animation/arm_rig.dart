@@ -13,7 +13,7 @@ import 'package:lotti/features/companion/rig/rig_math.dart';
 /// picks is chased by a stiff spring, so a change of solution travels instead
 /// of jumping.
 class ArmRig {
-  ArmRig(GestureArm start, this.side) {
+  new(GestureArm start, this.side) {
     final (r, th) = _polar(start);
     _r = Spring(r, freq: 1.6, zeta: 0.68);
     _th = Spring(th, freq: 1.6, zeta: 0.68);

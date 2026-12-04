@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// The stepper moves through [WakeBudget.choices]; a stored value between two
 /// choices (another build's) steps to the nearest one on either side.
 class AgentWakeBudgetRow extends StatelessWidget {
-  const AgentWakeBudgetRow({
+  const new({
     required this.used,
     required this.maxPerDay,
     required this.onChanged,

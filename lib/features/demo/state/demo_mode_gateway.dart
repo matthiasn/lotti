@@ -27,8 +27,10 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// Seeds a freshly created demo world. Injectable so gateway tests can
 /// exercise the enter/reset decision logic without running the full seeder.
-typedef DemoSeedRunner =
-    Future<void> Function(WorldHandle world, Locale locale);
+typedef DemoSeedRunner = Future<void> Function(
+  WorldHandle world,
+  Locale locale,
+);
 
 /// The UI-facing entry/exit surface for demo mode.
 ///
@@ -38,7 +40,7 @@ typedef DemoSeedRunner =
 /// [demoModeGatewayOf] — because the `ProfileSwitcher` lives above the
 /// ProviderScope and survives generation rebuilds.
 class DemoModeGateway {
-  DemoModeGateway({
+  new({
     required this.registry,
     required this.activate,
     required this.world,
@@ -504,7 +506,7 @@ class DemoModeGateway {
 /// (`DemoModeScaffold`) subscribes and toasts the failure — draining a
 /// report that landed before it mounted via [consume].
 class DemoCopyFailureNotices extends ChangeNotifier {
-  DemoCopyFailureNotices._();
+  new _();
 
   static final DemoCopyFailureNotices instance = DemoCopyFailureNotices._();
 

@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// Watches the agent's identity, state, and latest report, and renders them
 /// in a scrollable layout with controls for lifecycle management.
 class AgentDetailPage extends ConsumerWidget {
-  const AgentDetailPage({
+  const new({
     required this.agentId,
     super.key,
   });

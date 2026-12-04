@@ -48,8 +48,7 @@ final String _validFrontmatter = _concept();
 Map<String, String> _bundle(
   String conceptBody, {
   String path = 'features/speech.md',
-  String? index =
-      '---\nokf_version: "0.2"\n---\n\n# Root\n\n* [Speech](features/speech.md) - x\n',
+  String? index = '---\nokf_version: "0.2"\n---\n\n# Root\n\n* [Speech](features/speech.md) - x\n',
   Map<String, String> extra = const {},
 }) {
   return {

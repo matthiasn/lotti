@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// the animation hid the very thing it named. Nothing is drawn, and no
 /// height is taken, while none of [responseTypes] is running.
 class AiRunningLabel extends ConsumerWidget {
-  const AiRunningLabel({
+  const new({
     required this.entryId,
     required this.responseTypes,
     super.key,

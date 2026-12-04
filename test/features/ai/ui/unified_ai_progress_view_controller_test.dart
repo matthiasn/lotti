@@ -29,22 +29,20 @@ void main() {
 
   setUp(() async {
     final now = DateTime(2024, 3, 15, 10);
-    testPromptConfig =
-        AiConfig.prompt(
-              id: 'test-prompt-1',
-              name: 'Test Prompt',
-              systemMessage: 'You are a helpful assistant',
-              userMessage: 'Please help with this task',
-              defaultModelId: 'model-1',
-              modelIds: ['model-1'],
-              createdAt: now,
-              useReasoning: false,
-              requiredInputData: [InputDataType.task],
-              // ignore: deprecated_member_use_from_same_package
-              aiResponseType: AiResponseType.taskSummary,
-              description: 'A test prompt for testing purposes',
-            )
-            as AiConfigPrompt;
+    testPromptConfig = AiConfig.prompt(
+      id: 'test-prompt-1',
+      name: 'Test Prompt',
+      systemMessage: 'You are a helpful assistant',
+      userMessage: 'Please help with this task',
+      defaultModelId: 'model-1',
+      modelIds: ['model-1'],
+      createdAt: now,
+      useReasoning: false,
+      requiredInputData: [InputDataType.task],
+      // ignore: deprecated_member_use_from_same_package
+      aiResponseType: AiResponseType.taskSummary,
+      description: 'A test prompt for testing purposes',
+    ) as AiConfigPrompt;
 
     mockRepository = MockUnifiedAiInferenceRepository();
     mockCloudRepository = MockCloudInferenceRepository();

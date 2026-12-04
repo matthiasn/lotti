@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Save button to confirm selection
 /// - Proper accessibility support
 class ModalitySelectionModal extends StatefulWidget {
-  const ModalitySelectionModal({
+  const new({
     required this.selectedModalities,
     required this.onSave,
     super.key,

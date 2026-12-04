@@ -21,7 +21,7 @@ enum MarkdownBlockChange {
 /// One row of the review: a current block, a proposed one, or both.
 @immutable
 class MarkdownBlockPair {
-  const MarkdownBlockPair({
+  const new({
     required this.kind,
     this.base,
     this.proposed,
@@ -57,13 +57,13 @@ class MarkdownBlockPair {
 /// How many rows of each kind of change a review holds, for its summary.
 @immutable
 class MarkdownBlockDiffStats {
-  const MarkdownBlockDiffStats({
+  const new({
     required this.added,
     required this.removed,
     required this.rewritten,
   });
 
-  factory MarkdownBlockDiffStats.of(Iterable<MarkdownBlockPair> pairs) {
+  factory of(Iterable<MarkdownBlockPair> pairs) {
     var added = 0;
     var removed = 0;
     var rewritten = 0;

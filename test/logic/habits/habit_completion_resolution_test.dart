@@ -42,7 +42,7 @@ HabitCompletionEntry _completion({
 }
 
 class _GeneratedHabitCompletionScenario {
-  const _GeneratedHabitCompletionScenario({
+  const new({
     required this.habitCountSeed,
     required this.dayCountSeed,
     required this.writeCountSeed,
@@ -526,7 +526,7 @@ int _sign(int x) {
 }
 
 class _GeneratedComparePair {
-  const _GeneratedComparePair({
+  const new({
     required this.updatedA,
     required this.updatedB,
     required this.createdA,
@@ -576,7 +576,7 @@ class _GeneratedComparePair {
 }
 
 class _GeneratedCompareTriple {
-  const _GeneratedCompareTriple({
+  const new({
     required this.pairAb,
     required this.pairBc,
   });

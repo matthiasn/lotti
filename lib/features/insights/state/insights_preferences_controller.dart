@@ -16,7 +16,7 @@ const insightsFocusCategoryIdsSettingsKey = 'INSIGHTS_FOCUS_CATEGORY_IDS';
 /// sync) — matching the Daily OS excluded-categories precedent.
 @immutable
 class InsightsPreferences {
-  InsightsPreferences({Set<String> focusCategoryIds = const <String>{}})
+  new({Set<String> focusCategoryIds = const <String>{}})
     : focusCategoryIds = Set<String>.unmodifiable(focusCategoryIds);
 
   /// Categories the user counts as "focus" work. Empty = unconfigured,

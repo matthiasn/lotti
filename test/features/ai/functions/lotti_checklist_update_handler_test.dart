@@ -156,8 +156,7 @@ void main() {
       test('should process valid update with both isChecked and title', () {
         final toolCall = ChecklistTestDataFactory.createToolCall(
           functionName: 'update_checklist_items',
-          arguments:
-              '{"items": [{"id": "item-1", "isChecked": true, "title": "macOS settings"}]}',
+          arguments: '{"items": [{"id": "item-1", "isChecked": true, "title": "macOS settings"}]}',
         );
 
         final result = handler.processFunctionCall(toolCall);

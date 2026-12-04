@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// Wrapper widget that listens to the active timer and rebuilds only
 /// LinkedEntriesWidget instead of the entire page.
 class LinkedEntriesWithTimer extends ConsumerWidget {
-  const LinkedEntriesWithTimer({
+  const new({
     required this.item,
     required this.highlightedEntryId,
     this.entryKeyBuilder,

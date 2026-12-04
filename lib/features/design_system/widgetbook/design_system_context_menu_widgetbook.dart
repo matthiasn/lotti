@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemContextMenuWidgetbookComponent() {
 }
 
 class _ContextMenuOverviewPage extends StatelessWidget {
-  const _ContextMenuOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class _ContextMenuOverviewPage extends StatelessWidget {
 }
 
 class _ContextMenuSection extends StatelessWidget {
-  const _ContextMenuSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -61,7 +61,7 @@ class _ContextMenuSection extends StatelessWidget {
 }
 
 class _ContextMenuVariants extends StatelessWidget {
-  const _ContextMenuVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {

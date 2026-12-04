@@ -28,7 +28,7 @@ const _uuid = Uuid();
 /// title.
 @immutable
 class OnboardingCaptureResult {
-  const OnboardingCaptureResult({
+  const new({
     required this.task,
     required this.title,
   });
@@ -41,7 +41,7 @@ class OnboardingCaptureResult {
 /// checklist}` and materialise it as a real task, recording the funnel events
 /// and soft-landing on a title-only task when structuring fails.
 class OnboardingCaptureToTaskService {
-  OnboardingCaptureToTaskService({
+  new({
     required this._structuringService,
     required this._metricsRepository,
     required this._categoryRepository,

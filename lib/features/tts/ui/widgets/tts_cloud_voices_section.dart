@@ -31,7 +31,7 @@ import 'package:material_ui/material_ui.dart';
 /// Without any such profile it says where a cloud voice comes from instead,
 /// so nobody looks for a missing read-aloud control.
 class TtsCloudVoicesSection extends ConsumerWidget {
-  const TtsCloudVoicesSection({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,7 +97,7 @@ String cloudVoiceLanguageName(BuildContext context, String language) =>
     language.toUpperCase();
 
 class _ServiceVoices extends ConsumerWidget {
-  const _ServiceVoices({
+  const new({
     required this.service,
     required this.name,
   });
@@ -164,7 +164,7 @@ class _ServiceVoices extends ConsumerWidget {
 }
 
 class _LanguageList extends ConsumerStatefulWidget {
-  const _LanguageList({required this.service, required this.catalog});
+  const new({required this.service, required this.catalog});
 
   final CloudVoiceService service;
   final CloudVoiceCatalog catalog;
@@ -344,7 +344,7 @@ class _LanguageListState extends ConsumerState<_LanguageList> {
 }
 
 class _LanguageRow extends ConsumerWidget {
-  const _LanguageRow({
+  const new({
     required this.service,
     required this.catalog,
     required this.language,

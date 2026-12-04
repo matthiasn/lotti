@@ -27,7 +27,7 @@ enum _GeneratedLabelScope {
 }
 
 class _GeneratedLabelSpec {
-  const _GeneratedLabelSpec({
+  const new({
     required this.seed,
     required this.scope,
     required this.isPrivate,
@@ -80,7 +80,7 @@ class _GeneratedLabelSpec {
 }
 
 class _GeneratedEntitiesCacheScenario {
-  const _GeneratedEntitiesCacheScenario({
+  const new({
     required this.labelSpecs,
     required this.privateFlag,
     required this.categorySlot,

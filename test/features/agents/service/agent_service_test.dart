@@ -34,7 +34,7 @@ enum _GeneratedAgentLookupSlot {
 enum _GeneratedAgentLifecycleOperation { pause, resume, destroy, delete }
 
 class _GeneratedAgentCreateScenario {
-  const _GeneratedAgentCreateScenario({
+  const new({
     required this.kindSlot,
     required this.configSlot,
     required this.categoriesSlot,
@@ -90,7 +90,7 @@ class _GeneratedAgentCreateScenario {
 }
 
 class _GeneratedAgentLifecycleScenario {
-  const _GeneratedAgentLifecycleScenario({
+  const new({
     required this.lookupSlot,
     required this.operation,
   });
@@ -546,16 +546,14 @@ void main() {
 
     group('getAgentReport', () {
       test('delegates to repository with default scope', () async {
-        final report =
-            AgentDomainEntity.agentReport(
-                  id: 'report-1',
-                  agentId: 'agent-1',
-                  scope: 'current',
-                  createdAt: DateTime(2024, 3, 15),
-                  vectorClock: null,
-                  content: 'All good',
-                )
-                as AgentReportEntity;
+        final report = AgentDomainEntity.agentReport(
+          id: 'report-1',
+          agentId: 'agent-1',
+          scope: 'current',
+          createdAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+          content: 'All good',
+        ) as AgentReportEntity;
 
         when(
           () => mockRepository.getLatestReport('agent-1', 'current'),
@@ -815,19 +813,17 @@ void main() {
     group('dismissScheduledWakeRecord', () {
       ScheduledWakeEntity pendingRecord({
         ScheduledWakeStatus status = ScheduledWakeStatus.pending,
-      }) =>
-          AgentDomainEntity.scheduledWake(
-                id: 'wake-rec-1',
-                agentId: 'daily_os_planner',
-                scheduledAt: kAgentTestDate.add(const Duration(hours: 1)),
-                status: status,
-                reason: 'scheduled',
-                updatedAt: kAgentTestDate,
-                vectorClock: null,
-                triggerTokens: const ['planning_day:dayplan-2026-07-14'],
-                workspaceKey: 'day:dayplan-2026-07-14',
-              )
-              as ScheduledWakeEntity;
+      }) => AgentDomainEntity.scheduledWake(
+        id: 'wake-rec-1',
+        agentId: 'daily_os_planner',
+        scheduledAt: kAgentTestDate.add(const Duration(hours: 1)),
+        status: status,
+        reason: 'scheduled',
+        updatedAt: kAgentTestDate,
+        vectorClock: null,
+        triggerTokens: const ['planning_day:dayplan-2026-07-14'],
+        workspaceKey: 'day:dayplan-2026-07-14',
+      ) as ScheduledWakeEntity;
 
       test('consumes the record and drops its queued job', () async {
         when(

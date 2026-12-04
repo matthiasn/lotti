@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ai_settings_filter_state.dart';
@@ -9,6 +9,7 @@ part of 'ai_settings_filter_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -30,16 +31,21 @@ $AiSettingsFilterStateCopyWith<AiSettingsFilterState> get copyWith => _$AiSettin
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiSettingsFilterState&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&const DeepCollectionEquality().equals(other.selectedProviders, selectedProviders)&&const DeepCollectionEquality().equals(other.selectedCapabilities, selectedCapabilities)&&(identical(other.reasoningFilter, reasoningFilter) || other.reasoningFilter == reasoningFilter)&&(identical(other.activeTab, activeTab) || other.activeTab == activeTab));
+  final _this = this as AiSettingsFilterState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiSettingsFilterState&&(identical(other.searchQuery, _this.searchQuery) || other.searchQuery == _this.searchQuery)&&const DeepCollectionEquality().equals(other.selectedProviders, _this.selectedProviders)&&const DeepCollectionEquality().equals(other.selectedCapabilities, _this.selectedCapabilities)&&(identical(other.reasoningFilter, _this.reasoningFilter) || other.reasoningFilter == _this.reasoningFilter)&&(identical(other.activeTab, _this.activeTab) || other.activeTab == _this.activeTab));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,searchQuery,const DeepCollectionEquality().hash(selectedProviders),const DeepCollectionEquality().hash(selectedCapabilities),reasoningFilter,activeTab);
+int get hashCode {
+  final _this = this as AiSettingsFilterState;
+  return Object.hash(runtimeType,_this.searchQuery,const DeepCollectionEquality().hash(_this.selectedProviders),const DeepCollectionEquality().hash(_this.selectedCapabilities),_this.reasoningFilter,_this.activeTab);
+}
 
 @override
 String toString() {
-  return 'AiSettingsFilterState(searchQuery: $searchQuery, selectedProviders: $selectedProviders, selectedCapabilities: $selectedCapabilities, reasoningFilter: $reasoningFilter, activeTab: $activeTab)';
+  final _this = this as AiSettingsFilterState;
+  return 'AiSettingsFilterState(searchQuery: ${_this.searchQuery}, selectedProviders: ${_this.selectedProviders}, selectedCapabilities: ${_this.selectedCapabilities}, reasoningFilter: ${_this.reasoningFilter}, activeTab: ${_this.activeTab})';
 }
 
 
@@ -68,7 +74,7 @@ class _$AiSettingsFilterStateCopyWithImpl<$Res>
 /// Create a copy of AiSettingsFilterState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? searchQuery = null,Object? selectedProviders = null,Object? selectedCapabilities = null,Object? reasoningFilter = null,Object? activeTab = null,}) {
-  return _then(_self.copyWith(
+  return _then(AiSettingsFilterState(
 searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
 as String,selectedProviders: null == selectedProviders ? _self.selectedProviders : selectedProviders // ignore: cast_nullable_to_non_nullable
 as Set<String>,selectedCapabilities: null == selectedCapabilities ? _self.selectedCapabilities : selectedCapabilities // ignore: cast_nullable_to_non_nullable
@@ -215,7 +221,7 @@ return $default(_that.searchQuery,_that.selectedProviders,_that.selectedCapabili
 
 
 class _AiSettingsFilterState implements AiSettingsFilterState {
-  const _AiSettingsFilterState({this.searchQuery = '', final  Set<String> selectedProviders = const {}, final  Set<Modality> selectedCapabilities = const {}, this.reasoningFilter = false, this.activeTab = AiSettingsTab.providers}): _selectedProviders = selectedProviders,_selectedCapabilities = selectedCapabilities;
+  const _AiSettingsFilterState({this.searchQuery = '',  Set<String> selectedProviders = const {},  Set<Modality> selectedCapabilities = const {}, this.reasoningFilter = false, this.activeTab = AiSettingsTab.providers}): _selectedProviders = selectedProviders,_selectedCapabilities = selectedCapabilities;
   
 
 /// Text query for searching across all AI configuration names and descriptions
@@ -253,16 +259,18 @@ _$AiSettingsFilterStateCopyWith<_AiSettingsFilterState> get copyWith => __$AiSet
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiSettingsFilterState&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&const DeepCollectionEquality().equals(other._selectedProviders, _selectedProviders)&&const DeepCollectionEquality().equals(other._selectedCapabilities, _selectedCapabilities)&&(identical(other.reasoningFilter, reasoningFilter) || other.reasoningFilter == reasoningFilter)&&(identical(other.activeTab, activeTab) || other.activeTab == activeTab));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiSettingsFilterState&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&const DeepCollectionEquality().equals(other.selectedProviders, _selectedProviders)&&const DeepCollectionEquality().equals(other.selectedCapabilities, _selectedCapabilities)&&(identical(other.reasoningFilter, reasoningFilter) || other.reasoningFilter == reasoningFilter)&&(identical(other.activeTab, activeTab) || other.activeTab == activeTab));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,searchQuery,const DeepCollectionEquality().hash(_selectedProviders),const DeepCollectionEquality().hash(_selectedCapabilities),reasoningFilter,activeTab);
+int get hashCode {
+    return Object.hash(runtimeType,searchQuery,const DeepCollectionEquality().hash(_selectedProviders),const DeepCollectionEquality().hash(_selectedCapabilities),reasoningFilter,activeTab);
+}
 
 @override
 String toString() {
-  return 'AiSettingsFilterState(searchQuery: $searchQuery, selectedProviders: $selectedProviders, selectedCapabilities: $selectedCapabilities, reasoningFilter: $reasoningFilter, activeTab: $activeTab)';
+    return 'AiSettingsFilterState(searchQuery: $searchQuery, selectedProviders: $selectedProviders, selectedCapabilities: $selectedCapabilities, reasoningFilter: $reasoningFilter, activeTab: $activeTab)';
 }
 
 

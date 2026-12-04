@@ -35,9 +35,9 @@ enum _TimerOp {
 }
 
 class _TimerStep {
-  const _TimerStep(this.op, this.arg);
+  const new(this.op, this.arg);
 
-  factory _TimerStep.decode(int code) => _TimerStep(
+  factory decode(int code) => _TimerStep(
     _TimerOp.values[code % _TimerOp.values.length],
     code ~/ _TimerOp.values.length,
   );
@@ -52,19 +52,20 @@ class _TimerStep {
 }
 
 extension _AnyTimerTrace on glados.Any {
-  glados.Generator<List<_TimerStep>> get timerTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        12,
-        glados.IntAnys(this).intInRange(0, _TimerOp.values.length * 8),
-      )
-      .map((codes) => [for (final code in codes) _TimerStep.decode(code)]);
+  glados.Generator<List<_TimerStep>> get timerTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            12,
+            glados.IntAnys(this).intInRange(0, _TimerOp.values.length * 8),
+          )
+          .map((codes) => [for (final code in codes) _TimerStep.decode(code)]);
 }
 
 /// A [JournalDb] that runs an action right after the next read of one row —
 /// the agent's tool reading the task, between its check and its start.
 class _RacingJournalDb extends JournalDb {
-  _RacingJournalDb() : super(inMemoryDatabase: true, background: false);
+  new() : super(inMemoryDatabase: true, background: false);
 
   ({String id, Future<void> Function() action})? _armed;
 
@@ -89,7 +90,7 @@ class _RacingJournalDb extends JournalDb {
 }
 
 class _TimerBench {
-  _TimerBench(this.async, this.db);
+  new(this.async, this.db);
 
   final FakeAsync async;
   final _RacingJournalDb db;

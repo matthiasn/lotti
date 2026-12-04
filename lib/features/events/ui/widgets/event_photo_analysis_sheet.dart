@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// What one of the event's photos was seen as: the newest analysis of it, in
 /// the words the caption under the timeline band was cut from.
 class EventPhotoAnalysis {
-  const EventPhotoAnalysis({
+  const new({
     required this.photo,
     required this.analysis,
     this.oneLiner,
@@ -52,7 +52,7 @@ Future<void> showEventPhotoAnalysis({
 /// The sheet's body: the photo as its timeline band, the caption, the whole
 /// analysis, and the way through to the photo's entry.
 class EventPhotoAnalysisView extends StatelessWidget {
-  const EventPhotoAnalysisView({
+  const new({
     required this.analysis,
     this.onOpenEntry,
     super.key,

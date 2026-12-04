@@ -57,7 +57,7 @@ Future<void> showProjectTaskListOptionsSheet({
 /// The sheet body: a group-by section, a sort-by section and the done-tasks
 /// toggle, each choice a single-select row that applies on tap.
 class ProjectTaskListOptionsSheetContent extends StatefulWidget {
-  const ProjectTaskListOptionsSheetContent({
+  const new({
     required this.options,
     required this.onChanged,
     super.key,
@@ -132,7 +132,7 @@ class _ProjectTaskListOptionsSheetContentState
 }
 
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
+  const new(this.text);
 
   final String text;
 

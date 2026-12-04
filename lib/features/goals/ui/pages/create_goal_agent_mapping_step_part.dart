@@ -1,7 +1,7 @@
 part of 'create_goal_agent_page.dart';
 
 class _MappingStep extends StatelessWidget {
-  const _MappingStep({
+  const new({
     required this.title,
     required this.habits,
     required this.habitsFailed,

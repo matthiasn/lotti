@@ -43,7 +43,7 @@ import 'package:material_ui/material_ui.dart';
 /// The host page must use `Scaffold.extendBody: true` so the content paints
 /// behind the strip, and keep its last content clear of it.
 class RelationshipActionBar extends ConsumerStatefulWidget {
-  const RelationshipActionBar({
+  const new({
     required this.person,
     required this.onAdd,
     super.key,

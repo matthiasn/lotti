@@ -4,7 +4,7 @@ part of '../queue_pipeline_coordinator_test.dart';
 /// call and optionally throws, without needing mocktail fallbacks for
 /// every named-argument type (Function, DomainLogger, nullable refs).
 class _FakeAttachmentIngestor implements AttachmentIngestor {
-  _FakeAttachmentIngestor({
+  new({
     this.shouldThrow = false,
     this.firstProcessed,
     this.processGate,
@@ -48,7 +48,7 @@ class _FakeAttachmentIngestor implements AttachmentIngestor {
 /// exercise the subscription's `onError` handler — the real index never
 /// adds errors to its controller, so a subclass is the only way in.
 class _ErroringAttachmentIndex extends AttachmentIndex {
-  _ErroringAttachmentIndex() : super(logging: null);
+  new() : super(logging: null);
 
   final StreamController<String> errorCtl =
       StreamController<String>.broadcast();
@@ -69,7 +69,7 @@ class _ErroringAttachmentIndex extends AttachmentIndex {
 /// path in the coordinator's pending-resurrection set at an exact point
 /// in the start() sequence (the real index delivers asynchronously).
 class _SyncPathAttachmentIndex extends AttachmentIndex {
-  _SyncPathAttachmentIndex() : super(logging: null);
+  new() : super(logging: null);
 
   final StreamController<String> ctl = StreamController<String>.broadcast(
     sync: true,

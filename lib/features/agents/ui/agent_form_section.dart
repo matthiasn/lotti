@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// between a heading and its first field. Sections are stacked with
 /// `spacing.sectionGap` by the host.
 class AgentFormSection extends StatelessWidget {
-  const AgentFormSection({
+  const new({
     required this.title,
     required this.child,
     this.intro,

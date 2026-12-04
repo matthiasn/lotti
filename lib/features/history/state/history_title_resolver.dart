@@ -14,7 +14,7 @@ HistoryEntityKey historyEntityKeyOf(HistoryTarget target) =>
 /// its new name, and one titled only after it was first opened shows that
 /// title rather than nothing.
 class HistoryTitleResolver {
-  HistoryTitleResolver(this._journalDb);
+  new(this._journalDb);
 
   final JournalDb _journalDb;
 

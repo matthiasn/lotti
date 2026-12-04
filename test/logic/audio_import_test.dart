@@ -38,7 +38,7 @@ void main() {
     tempDir = await Directory.systemTemp.createTemp('audio_import_test_');
 
     if (getIt.isRegistered<Directory>()) {
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
     }
     reader = (_) async => Duration.zero;
 
@@ -87,7 +87,7 @@ void main() {
     } catch (_) {}
 
     if (getIt.isRegistered<Directory>()) {
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
     }
   });
 
@@ -639,7 +639,7 @@ void main() {
 /// A source whose size can be read but whose bytes can no longer be copied,
 /// as when a dropped file vanishes or loses permissions mid-import.
 class _UncopyableFile extends Fake implements File {
-  _UncopyableFile(this._real, this._beforeFailing);
+  new(this._real, this._beforeFailing);
 
   final File _real;
   final Future<void> Function(String targetPath)? _beforeFailing;

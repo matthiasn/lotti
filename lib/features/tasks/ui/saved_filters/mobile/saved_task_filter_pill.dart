@@ -52,7 +52,7 @@ String? savedFilterCategoryName(SavedTaskFilter filter) {
 /// tech as a single selectable button via [semanticsLabel]. The 28dp
 /// [DsPill.height] is never mutated — the target comes from the padded wrapper.
 class SavedTaskFilterPill extends StatelessWidget {
-  const SavedTaskFilterPill({
+  const new({
     required this.label,
     required this.onTap,
     required this.semanticsLabel,
@@ -220,7 +220,7 @@ class SavedTaskFilterPill extends StatelessWidget {
 /// free to GROW, so at large text the name ellipsizes while the full count
 /// (e.g. `214`) is NEVER width-clipped.
 class SavedFilterCountText extends StatelessWidget {
-  const SavedFilterCountText({
+  const new({
     required this.count,
     this.selected = false,
     this.minWidth,
@@ -302,7 +302,7 @@ class SavedFilterCountText extends StatelessWidget {
 /// falls back to an ordinary trailing ellipsis. Styling mirrors `DsPill`'s
 /// canonical filled label (caption, high-emphasis, bold when [selected]).
 class _PillLabel extends StatelessWidget {
-  const _PillLabel({
+  const new({
     required this.label,
     required this.selected,
     required this.tokens,

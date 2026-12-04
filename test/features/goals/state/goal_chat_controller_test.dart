@@ -15,7 +15,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 
-class _MockGoalChatService extends Mock implements GoalChatService {}
+class _MockGoalChatService extends Mock implements GoalChatService;
 
 void main() {
   test('composer copyWith can retain an explicit failure', () {
@@ -341,20 +341,18 @@ void main() {
 GoalNudgeEntity _nudge({
   required String id,
   Map<String, String> provenance = const {},
-}) =>
-    AgentDomainEntity.goalNudge(
-          id: id,
-          agentId: 'goal-1',
-          status: NudgeStatus.active,
-          brief: const NudgeBrief(
-            headline: 'Keep walking',
-            tone: NudgeTone.nudge,
-            animation: NudgeBannerAnimation.steady,
-          ),
-          briefDigest: id,
-          createdAt: DateTime(2026, 8, 11),
-          updatedAt: DateTime(2026, 8, 11),
-          vectorClock: null,
-          provenance: provenance,
-        )
-        as GoalNudgeEntity;
+}) => AgentDomainEntity.goalNudge(
+  id: id,
+  agentId: 'goal-1',
+  status: NudgeStatus.active,
+  brief: const NudgeBrief(
+    headline: 'Keep walking',
+    tone: NudgeTone.nudge,
+    animation: NudgeBannerAnimation.steady,
+  ),
+  briefDigest: id,
+  createdAt: DateTime(2026, 8, 11),
+  updatedAt: DateTime(2026, 8, 11),
+  vectorClock: null,
+  provenance: provenance,
+) as GoalNudgeEntity;

@@ -35,7 +35,7 @@ import 'package:meta/meta.dart';
 /// offline holder cannot stall the request, and a short copy answered by an
 /// old build is still replaced by a complete one (ADR 0137).
 class MediaRequestHandler {
-  MediaRequestHandler({
+  new({
     required JournalDb journalDb,
     required OutboxService outboxService,
     required VectorClockService vectorClockService,
@@ -227,7 +227,7 @@ class MediaRequestHandler {
 }
 
 class _DeferredAnswer {
-  _DeferredAnswer({
+  new({
     required this.entryId,
     required this.length,
     required this.timer,

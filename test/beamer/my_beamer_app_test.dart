@@ -659,9 +659,8 @@ void main() {
       tester,
     ) async {
       final logger = MockDomainLogger();
-      getIt
-        ..unregister<DomainLogger>()
-        ..registerSingleton<DomainLogger>(logger);
+      await getIt.unregister<DomainLogger>();
+      getIt.registerSingleton<DomainLogger>(logger);
 
       await tester.pumpWidget(
         ProviderScope(

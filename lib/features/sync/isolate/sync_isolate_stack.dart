@@ -37,7 +37,7 @@ import 'package:meta/meta.dart';
 /// [compose] builds the production stack; the constructor takes the pieces,
 /// so a test drives the command handling against doubles without a client.
 class SyncIsolateStack {
-  SyncIsolateStack({
+  new({
     required MatrixService service,
     required AttachmentIndex attachmentIndex,
     required SyncDescriptorRecovery descriptorRecovery,
@@ -55,7 +55,7 @@ class SyncIsolateStack {
          disposeExtras,
        );
 
-  SyncIsolateStack._(
+  new _(
     this.service,
     this.attachmentIndex,
     this._descriptorRecovery,

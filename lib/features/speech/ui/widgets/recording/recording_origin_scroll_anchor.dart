@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// that stayed mounted in its tab. The page's own scrolling is untouched
 /// otherwise. A page without it lands at its top.
 class RecordingOriginScrollAnchor extends ConsumerStatefulWidget {
-  const RecordingOriginScrollAnchor({
+  const new({
     required this.route,
     required this.controller,
     required this.child,

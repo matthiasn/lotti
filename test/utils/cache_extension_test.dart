@@ -132,7 +132,7 @@ void main() {
 }
 
 class _GeneratedCacheDuration {
-  const _GeneratedCacheDuration(this.milliseconds);
+  const new(this.milliseconds);
 
   final int milliseconds;
 

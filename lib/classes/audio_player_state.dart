@@ -22,7 +22,7 @@ const Object _undefined = Object();
 /// Immutable state representing audio playback configuration.
 @immutable
 class AudioPlayerState {
-  const AudioPlayerState({
+  const new({
     this.status = AudioPlayerStatus.initializing,
     this.totalDuration = Duration.zero,
     this.progress = Duration.zero,

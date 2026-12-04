@@ -692,27 +692,25 @@ extension _ImageAnalysisPersistenceCases on _SkillInferenceTestSetup {
     );
 
     test('appends analysis to existing entryText', () async {
-      final imageEntity =
-          JournalEntity.journalImage(
-                meta: Metadata(
-                  id: 'img-1',
-                  createdAt: DateTime(2024),
-                  updatedAt: DateTime(2024),
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                ),
-                data: ImageData(
-                  imageId: 'img-1',
-                  imageFile: 'test.jpg',
-                  imageDirectory: '/images/',
-                  capturedAt: DateTime(2024),
-                ),
-                entryText: const EntryText(
-                  plainText: 'Previous text',
-                  markdown: 'Previous text',
-                ),
-              )
-              as JournalImage;
+      final imageEntity = JournalEntity.journalImage(
+        meta: Metadata(
+          id: 'img-1',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+        ),
+        data: ImageData(
+          imageId: 'img-1',
+          imageFile: 'test.jpg',
+          imageDirectory: '/images/',
+          capturedAt: DateTime(2024),
+        ),
+        entryText: const EntryText(
+          plainText: 'Previous text',
+          markdown: 'Previous text',
+        ),
+      ) as JournalImage;
 
       await createStubImageFile();
 

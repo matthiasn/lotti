@@ -8,12 +8,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Builds the one-tap row above the wheel for [current], with [onQuickPick]
 /// committing and closing.
-typedef DurationQuickPicksBuilder =
-    Widget Function(
-      BuildContext context,
-      Duration current,
-      ValueChanged<Duration> onQuickPick,
-    );
+typedef DurationQuickPicksBuilder = Widget Function(
+  BuildContext context,
+  Duration current,
+  ValueChanged<Duration> onQuickPick,
+);
 
 /// A duration picker modal: a host-supplied row of quick picks over the
 /// design-system duration wheel, with *Done* committing the wheel and
@@ -75,7 +74,7 @@ Future<void> showDurationPicker({
 /// the fallback, and a bordered card around it made the escape hatch the
 /// largest object in the modal.
 class _DurationPickerBody extends StatefulWidget {
-  const _DurationPickerBody({
+  const new({
     required this.initialDuration,
     required this.quickPicks,
     required this.semanticsLabelOf,
@@ -124,7 +123,7 @@ class _DurationPickerBodyState extends State<_DurationPickerBody> {
 }
 
 class _DurationPickerActionBar extends StatelessWidget {
-  const _DurationPickerActionBar({
+  const new({
     required this.title,
     required this.onClear,
     required this.onDone,

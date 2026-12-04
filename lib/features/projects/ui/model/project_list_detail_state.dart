@@ -7,7 +7,7 @@ import 'package:lotti/features/projects/ui/model/project_list_detail_models.dart
 /// project ID. Computed getters derive the visible projects and groups from
 /// these values.
 class ProjectListDetailState {
-  ProjectListDetailState({
+  new({
     required this.data,
     required this.filter,
     required this.selectedProjectId,

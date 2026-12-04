@@ -4,7 +4,7 @@ part of 'goal_progress_card.dart';
 /// pitch and item extent — and the same horizontal scroller — as the squares
 /// below it, so labels and cells can never drift out of alignment.
 class _WeekdayTrack extends StatelessWidget {
-  const _WeekdayTrack({
+  const new({
     required this.days,
     required this.trackId,
     required this.metrics,
@@ -90,7 +90,7 @@ int _windowStartIndex(
 }
 
 class _HabitProgressRow extends StatefulWidget {
-  const _HabitProgressRow({
+  const new({
     required this.habit,
     required this.today,
     required this.onOutcomeSelected,
@@ -360,7 +360,7 @@ String goalWindowLabel(BuildContext context, GoalWindow window) =>
     };
 
 class _ProgressDayCell extends StatelessWidget {
-  const _ProgressDayCell({
+  const new({
     required this.day,
     required this.habitId,
     required this.agingOut,
@@ -526,7 +526,7 @@ class _ProgressDayCell extends StatelessWidget {
 /// last hover band above the rounded bottom edge; the design-system menu uses
 /// one clipped, edge-to-edge surface so the highlight follows both corners.
 class _HabitDayOutcomeMenu extends StatefulWidget {
-  const _HabitDayOutcomeMenu({
+  const new({
     required this.enabled,
     required this.currentOutcome,
     required this.headerKey,
@@ -652,7 +652,7 @@ class _HabitDayOutcomeMenuState extends State<_HabitDayOutcomeMenu> {
 }
 
 class _Reliability extends StatelessWidget {
-  const _Reliability({required this.successfulWeeks});
+  const new({required this.successfulWeeks});
 
   /// Weeks the tail draws. Public so the window line can reserve the tail's
   /// width from the same number the tail is built from.

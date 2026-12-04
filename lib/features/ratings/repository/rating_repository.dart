@@ -43,7 +43,7 @@ RatingRepository ratingRepository(Ref ref) {
 /// compensating soft-delete of the orphaned rating. Sync enqueue and sequence
 /// logging are best-effort and never roll back an already-persisted local row.
 class RatingRepository {
-  RatingRepository({
+  new({
     required this._journalDb,
     required this._persistenceLogic,
     required this._vectorClockService,

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// This widget provides a consistent section header with optional icon
 /// and description for grouping related form fields.
 class LottiFormSection extends StatelessWidget {
-  const LottiFormSection({
+  const new({
     required this.title,
     required this.children,
     this.icon,

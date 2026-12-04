@@ -27,7 +27,7 @@ enum TitleDiffKind {
 /// instead of one per word.
 @immutable
 class TitleDiffSegment {
-  const TitleDiffSegment({required this.text, required this.kind});
+  const new({required this.text, required this.kind});
 
   final String text;
   final TitleDiffKind kind;
@@ -48,7 +48,7 @@ class TitleDiffSegment {
 /// segments — a `common` segment in `local` corresponds to the matching
 /// `common` segment in `remote` at the same logical position.
 class TitleDiff {
-  const TitleDiff({required this.local, required this.remote});
+  const new({required this.local, required this.remote});
 
   final List<TitleDiffSegment> local;
   final List<TitleDiffSegment> remote;

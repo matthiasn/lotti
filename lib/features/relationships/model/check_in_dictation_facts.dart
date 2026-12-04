@@ -12,7 +12,7 @@ export 'package:lotti/features/relationships/model/check_in_dictation_lexicon.da
 /// say it more than one way, so the composer never picks between them.
 @immutable
 class CheckInDictationFacts {
-  const CheckInDictationFacts({
+  const new({
     this.startedAt,
     this.duration,
     this.interactionType,
@@ -151,19 +151,19 @@ String normalizeCheckInDictation(String transcript) => transcript
     .trim();
 
 sealed class _Outcome<T> {
-  const _Outcome();
+  const new();
 }
 
 class _Undecided<T> extends _Outcome<T> {
-  const _Undecided();
+  const new();
 }
 
 class _Conflict<T> extends _Outcome<T> {
-  const _Conflict();
+  const new();
 }
 
 class _Decided<T> extends _Outcome<T> {
-  const _Decided(this.value);
+  const new(this.value);
   final T value;
 }
 

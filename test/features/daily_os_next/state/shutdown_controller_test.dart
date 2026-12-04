@@ -11,7 +11,7 @@ final _nextDay = DateTime(2026, 5, 26);
 
 /// Scripted agent that records every Shutdown write it receives.
 class _RecordingAgent extends MockDayAgent {
-  _RecordingAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

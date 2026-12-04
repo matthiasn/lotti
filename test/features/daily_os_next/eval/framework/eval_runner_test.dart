@@ -975,15 +975,13 @@ void main() {
     AgentMessagePayloadEntity payload(
       String id,
       Map<String, dynamic> content,
-    ) =>
-        AgentDomainEntity.agentMessagePayload(
-              id: id,
-              agentId: 'agent-1',
-              createdAt: today,
-              vectorClock: null,
-              content: content,
-            )
-            as AgentMessagePayloadEntity;
+    ) => AgentDomainEntity.agentMessagePayload(
+      id: id,
+      agentId: 'agent-1',
+      createdAt: today,
+      vectorClock: null,
+      content: content,
+    ) as AgentMessagePayloadEntity;
 
     AgentMessageEntity message({
       required String id,
@@ -991,22 +989,20 @@ void main() {
       String? toolName,
       String? errorMessage,
       String? contentEntryId,
-    }) =>
-        AgentDomainEntity.agentMessage(
-              id: id,
-              agentId: 'agent-1',
-              threadId: 'thread-1',
-              kind: kind,
-              createdAt: today,
-              vectorClock: null,
-              contentEntryId: contentEntryId,
-              metadata: AgentMessageMetadata(
-                runKey: 'run-1',
-                toolName: toolName,
-                errorMessage: errorMessage,
-              ),
-            )
-            as AgentMessageEntity;
+    }) => AgentDomainEntity.agentMessage(
+      id: id,
+      agentId: 'agent-1',
+      threadId: 'thread-1',
+      kind: kind,
+      createdAt: today,
+      vectorClock: null,
+      contentEntryId: contentEntryId,
+      metadata: AgentMessageMetadata(
+        runKey: 'run-1',
+        toolName: toolName,
+        errorMessage: errorMessage,
+      ),
+    ) as AgentMessageEntity;
 
     test('pairs each action with its result and keeps the arguments', () {
       final calls = evalToolCallsFrom([

@@ -28,7 +28,7 @@ enum _TestFilter {
 }
 
 class _TestItem {
-  const _TestItem({
+  const new({
     required this.label,
     required this.hasError,
   });

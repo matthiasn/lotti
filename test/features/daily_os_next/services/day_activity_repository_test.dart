@@ -104,18 +104,16 @@ void main() {
         audioPath: '${root.path}/audio-1.wav',
         capturedAt: capturedAt,
       );
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'capture-1',
-                agentId: 'planner',
-                transcript: 'Gym check-in',
-                capturedAt: capturedAt,
-                createdAt: capturedAt,
-                vectorClock: null,
-                dayId: dayId,
-                audioRef: 'audio-1',
-              )
-              as CaptureEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'capture-1',
+        agentId: 'planner',
+        transcript: 'Gym check-in',
+        capturedAt: capturedAt,
+        createdAt: capturedAt,
+        vectorClock: null,
+        dayId: dayId,
+        audioRef: 'audio-1',
+      ) as CaptureEntity;
 
       final entries = await repository.load(dayId: dayId, captures: [capture]);
 
@@ -134,29 +132,25 @@ void main() {
       when(
         () => journalDb.getDayAudioEntries(dayId),
       ).thenAnswer((_) async => []);
-      final typed =
-          AgentDomainEntity.capture(
-                id: 'capture-typed',
-                agentId: 'planner',
-                transcript: 'Typed at the gym',
-                capturedAt: capturedAt,
-                createdAt: capturedAt,
-                vectorClock: null,
-                dayId: dayId,
-              )
-              as CaptureEntity;
-      final unresolvedAudio =
-          AgentDomainEntity.capture(
-                id: 'capture-audio',
-                agentId: 'planner',
-                transcript: 'Audio submitted elsewhere',
-                capturedAt: capturedAt.add(const Duration(minutes: 2)),
-                createdAt: capturedAt.add(const Duration(minutes: 2)),
-                vectorClock: null,
-                dayId: dayId,
-                audioRef: 'missing-audio',
-              )
-              as CaptureEntity;
+      final typed = AgentDomainEntity.capture(
+        id: 'capture-typed',
+        agentId: 'planner',
+        transcript: 'Typed at the gym',
+        capturedAt: capturedAt,
+        createdAt: capturedAt,
+        vectorClock: null,
+        dayId: dayId,
+      ) as CaptureEntity;
+      final unresolvedAudio = AgentDomainEntity.capture(
+        id: 'capture-audio',
+        agentId: 'planner',
+        transcript: 'Audio submitted elsewhere',
+        capturedAt: capturedAt.add(const Duration(minutes: 2)),
+        createdAt: capturedAt.add(const Duration(minutes: 2)),
+        vectorClock: null,
+        dayId: dayId,
+        audioRef: 'missing-audio',
+      ) as CaptureEntity;
 
       final entries = await repository.load(
         dayId: dayId,
@@ -196,17 +190,15 @@ void main() {
     when(
       () => journalDb.getDayAudioEntries(dayId),
     ).thenAnswer((_) async => []);
-    final summary =
-        AgentDomainEntity.daySummary(
-              id: 'summary-1',
-              agentId: 'planner',
-              dayId: dayId,
-              text: 'You protected the focus block and moved training later.',
-              createdAt: capturedAt,
-              updatedAt: capturedAt,
-              vectorClock: null,
-            )
-            as DaySummaryEntity;
+    final summary = AgentDomainEntity.daySummary(
+      id: 'summary-1',
+      agentId: 'planner',
+      dayId: dayId,
+      text: 'You protected the focus block and moved training later.',
+      createdAt: capturedAt,
+      updatedAt: capturedAt,
+      vectorClock: null,
+    ) as DaySummaryEntity;
 
     final entries = await repository.load(dayId: dayId, summaries: [summary]);
 
@@ -457,18 +449,16 @@ void main() {
         failureClass: DayProcessingFailureClass.deterministic,
         error: 'could not read it',
       );
-      final deleted =
-          AgentDomainEntity.capture(
-                id: 'capture-1',
-                agentId: 'planner',
-                transcript: 'gone',
-                capturedAt: capturedAt,
-                createdAt: capturedAt,
-                vectorClock: null,
-                dayId: dayId,
-                deletedAt: capturedAt,
-              )
-              as CaptureEntity;
+      final deleted = AgentDomainEntity.capture(
+        id: 'capture-1',
+        agentId: 'planner',
+        transcript: 'gone',
+        capturedAt: capturedAt,
+        createdAt: capturedAt,
+        vectorClock: null,
+        dayId: dayId,
+        deletedAt: capturedAt,
+      ) as CaptureEntity;
 
       expect(
         await repository.load(dayId: dayId, captures: [deleted]),
@@ -492,18 +482,16 @@ void main() {
         );
         // A peer parsed it and synced the result; the local job row stays
         // `failed` forever because nothing reschedules a failed job.
-        final parsed =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: 'planner',
-                  transcript: 'read elsewhere',
-                  capturedAt: capturedAt,
-                  createdAt: capturedAt,
-                  vectorClock: null,
-                  dayId: dayId,
-                  parseCompletedAt: capturedAt,
-                )
-                as CaptureEntity;
+        final parsed = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: 'planner',
+          transcript: 'read elsewhere',
+          capturedAt: capturedAt,
+          createdAt: capturedAt,
+          vectorClock: null,
+          dayId: dayId,
+          parseCompletedAt: capturedAt,
+        ) as CaptureEntity;
 
         final entries = await repository.load(
           dayId: dayId,

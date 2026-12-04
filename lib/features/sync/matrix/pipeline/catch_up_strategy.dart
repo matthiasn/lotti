@@ -88,7 +88,7 @@ abstract class BootstrapSink {
 /// [totalEventsSoFar], the [oldestTimestampSoFar] reached, whether the server
 /// still has older pages ([serverHasMore]), and wall-clock [elapsed].
 class BootstrapPageInfo {
-  const BootstrapPageInfo({
+  const new({
     required this.pageIndex,
     required this.totalEventsSoFar,
     required this.oldestTimestampSoFar,
@@ -106,7 +106,7 @@ class BootstrapPageInfo {
 /// Summary of a completed bootstrap history walk: how many [totalPages] and
 /// [totalEvents] were paged, and the [BootstrapStopReason] that ended paging.
 class BootstrapResult {
-  const BootstrapResult({
+  const new({
     required this.totalPages,
     required this.totalEvents,
     required this.stopReason,

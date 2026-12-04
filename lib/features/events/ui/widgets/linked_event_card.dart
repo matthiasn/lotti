@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// `clock.now()` — and taps through to the dedicated event page, or to
 /// [onTap] when the host needs to leave first.
 class LinkedEventCard extends ConsumerWidget {
-  const LinkedEventCard({required this.event, this.onTap, super.key});
+  const new({required this.event, this.onTap, super.key});
 
   final JournalEvent event;
 

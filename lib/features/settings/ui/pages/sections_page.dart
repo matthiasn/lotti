@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// short fixed list with no pinned header above a scroll region, so the
 /// default `SliverToBoxAdapter` host is the right one.
 class SectionsPage extends StatelessWidget {
-  const SectionsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class SectionsPage extends StatelessWidget {
 /// switches on (see [ConfigFlagLabels.sectionResolverFor]), so the list reads
 /// the way the sidebar it builds does.
 class SectionsBody extends ConsumerWidget {
-  const SectionsBody({super.key, this.displayedItems = sectionFlags});
+  const new({super.key, this.displayedItems = sectionFlags});
 
   /// Flag names to render, in display order.
   @visibleForTesting

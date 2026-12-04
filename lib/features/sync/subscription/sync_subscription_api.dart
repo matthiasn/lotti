@@ -37,7 +37,7 @@ enum SyncSubscriptionFailureKind {
 }
 
 class SyncSubscriptionException implements Exception {
-  const SyncSubscriptionException(this.kind, {this.retryAfter});
+  const new(this.kind, {this.retryAfter});
 
   final SyncSubscriptionFailureKind kind;
   final Duration? retryAfter;
@@ -49,7 +49,7 @@ class SyncSubscriptionException implements Exception {
 /// The anonymous identity a subscription is attributed to. Created once per
 /// install and kept in the keystore; there is no account, no email.
 class SyncEntitlement {
-  const SyncEntitlement({required this.id, required this.authSecret});
+  const new({required this.id, required this.authSecret});
 
   final String id;
   final String authSecret;
@@ -59,7 +59,7 @@ class SyncEntitlement {
 enum SyncSubscriptionPlan { monthly, annual }
 
 class SyncCheckoutSession {
-  const SyncCheckoutSession({required this.id, required this.checkoutUrl});
+  const new({required this.id, required this.checkoutUrl});
 
   final String id;
   final Uri checkoutUrl;
@@ -70,7 +70,7 @@ enum SyncCheckoutState { pending, paid, expired }
 /// A delivered paid bundle. [bundle] and [rotationChallenge] are null when
 /// the account was already set up and its bootstrap credential destroyed.
 class SyncPaidBundle {
-  const SyncPaidBundle({
+  const new({
     required this.bundleId,
     required this.bundle,
     required this.rotationChallenge,
@@ -86,7 +86,7 @@ class SyncPaidBundle {
 /// Talks to one configured base URL and follows no redirects, so neither the
 /// entitlement secret nor the claim secret can be sent anywhere else.
 class SyncSubscriptionApi {
-  SyncSubscriptionApi({required this.baseUrl, http.Client? httpClient})
+  new({required this.baseUrl, http.Client? httpClient})
     : _http = httpClient ?? http.Client();
 
   static const timeout = Duration(seconds: 15);

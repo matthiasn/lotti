@@ -831,22 +831,18 @@ void main() {
       );
 
       // The directive is durably persisted under its deterministic id...
-      final directive =
-          await harness.agentRepository.getEntity(
-                dayDirectiveEntityId(dayId),
-              )
-              as DayDirectiveEntity?;
+      final directive = await harness.agentRepository.getEntity(
+        dayDirectiveEntityId(dayId),
+      ) as DayDirectiveEntity?;
       expect(directive, isNotNull);
       expect(directive!.commitments.single.title, 'Gym session');
       // ...and the digest completion re-armed the next digest record.
-      final nextDigest =
-          await harness.agentRepository.getEntity(
-                scheduledWakeRecordId(
-                  coordinator.agentId,
-                  workspaceKey: coordinatorDigestWorkspaceKey,
-                ),
-              )
-              as ScheduledWakeEntity?;
+      final nextDigest = await harness.agentRepository.getEntity(
+        scheduledWakeRecordId(
+          coordinator.agentId,
+          workspaceKey: coordinatorDigestWorkspaceKey,
+        ),
+      ) as ScheduledWakeEntity?;
       expect(nextDigest, isNotNull);
       expect(nextDigest!.status, ScheduledWakeStatus.pending);
 

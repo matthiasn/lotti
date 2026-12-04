@@ -44,7 +44,7 @@ CheckInDictationFill _fill(
 /// A composer's life: takes made in order, their words arriving in
 /// [arrival] order, and the user picking fields in between.
 class _Scenario {
-  _Scenario(this.takes, List<int> arrivalKeys, List<int> picks)
+  new(this.takes, List<int> arrivalKeys, List<int> picks)
     : arrival = [for (var i = 0; i < takes.length; i++) i]
         ..sort(
           (a, b) => arrivalKeys[a % arrivalKeys.length].compareTo(

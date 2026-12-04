@@ -152,22 +152,20 @@ void main() {
   });
   tearDown(tearDownTestGetIt);
 
-  AgentIdentityEntity goalIdentity(String id) =>
-      AgentDomainEntity.agent(
-            id: id,
-            agentId: id,
-            kind: AgentKinds.goalAgent,
-            displayName: id,
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$id:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  AgentIdentityEntity goalIdentity(String id) => AgentDomainEntity.agent(
+    id: id,
+    agentId: id,
+    kind: AgentKinds.goalAgent,
+    displayName: id,
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$id:state',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   test('every goal provider constructs against the shared agent runtime', () {
     expect(container.read(goalSignalReaderProvider), isA<GoalSignalReader>());
@@ -213,22 +211,20 @@ void main() {
     // Invoking the closure exercises the wiring end to end: a goal agent
     // without a spec head is Phase A's clean no-op.
     final result = await runners[AgentKinds.goalAgent]!(
-      agentIdentity:
-          AgentDomainEntity.agent(
-                id: 'goal-x',
-                agentId: 'goal-x',
-                kind: AgentKinds.goalAgent,
-                displayName: 'x',
-                lifecycle: AgentLifecycle.active,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: 'goal-x:state',
-                config: const AgentConfig(),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity,
+      agentIdentity: AgentDomainEntity.agent(
+        id: 'goal-x',
+        agentId: 'goal-x',
+        kind: AgentKinds.goalAgent,
+        displayName: 'x',
+        lifecycle: AgentLifecycle.active,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: 'goal-x:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity,
       runKey: 'run-1',
       triggerTokens: const {},
       threadId: 'thread-1',
@@ -239,18 +235,16 @@ void main() {
   test(
     'a chat-message trigger routes to the durable user-message workflow',
     () async {
-      final source =
-          AgentDomainEntity.agentMessage(
-                id: 'message-1',
-                agentId: 'goal-chat',
-                threadId: 'message-1',
-                kind: AgentMessageKind.user,
-                createdAt: DateTime(2026),
-                vectorClock: null,
-                contentEntryId: 'message-1:payload',
-                metadata: const AgentMessageMetadata(),
-              )
-              as AgentMessageEntity;
+      final source = AgentDomainEntity.agentMessage(
+        id: 'message-1',
+        agentId: 'goal-chat',
+        threadId: 'message-1',
+        kind: AgentMessageKind.user,
+        createdAt: DateTime(2026),
+        vectorClock: null,
+        contentEntryId: 'message-1:payload',
+        metadata: const AgentMessageMetadata(),
+      ) as AgentMessageEntity;
       final payload = AgentDomainEntity.agentMessagePayload(
         id: 'message-1:payload',
         agentId: 'goal-chat',
@@ -296,33 +290,29 @@ void main() {
 
   test('an explicit chat wake skips a source already answered by an earlier '
       'queued wake', () async {
-    final source =
-        AgentDomainEntity.agentMessage(
-              id: 'message-answered',
-              agentId: 'goal-chat',
-              threadId: 'message-answered',
-              kind: AgentMessageKind.user,
-              createdAt: DateTime(2026),
-              vectorClock: null,
-              contentEntryId: 'message-answered:payload',
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
-    final reply =
-        AgentDomainEntity.agentMessage(
-              id: 'reply-answered',
-              agentId: 'goal-chat',
-              threadId: 'reply-answered',
-              kind: AgentMessageKind.action,
-              createdAt: DateTime(2026, 1, 1, 0, 1),
-              vectorClock: null,
-              contentEntryId: 'reply-answered:payload',
-              metadata: const AgentMessageMetadata(
-                toolName: AgentConversationToolNames.replyToUser,
-                operationId: 'message-answered',
-              ),
-            )
-            as AgentMessageEntity;
+    final source = AgentDomainEntity.agentMessage(
+      id: 'message-answered',
+      agentId: 'goal-chat',
+      threadId: 'message-answered',
+      kind: AgentMessageKind.user,
+      createdAt: DateTime(2026),
+      vectorClock: null,
+      contentEntryId: 'message-answered:payload',
+      metadata: const AgentMessageMetadata(),
+    ) as AgentMessageEntity;
+    final reply = AgentDomainEntity.agentMessage(
+      id: 'reply-answered',
+      agentId: 'goal-chat',
+      threadId: 'reply-answered',
+      kind: AgentMessageKind.action,
+      createdAt: DateTime(2026, 1, 1, 0, 1),
+      vectorClock: null,
+      contentEntryId: 'reply-answered:payload',
+      metadata: const AgentMessageMetadata(
+        toolName: AgentConversationToolNames.replyToUser,
+        operationId: 'message-answered',
+      ),
+    ) as AgentMessageEntity;
     when(
       () => repository.getMessagesByKind(
         'goal-chat',
@@ -358,18 +348,16 @@ void main() {
   // message while the author's own wake was still answering it.
   test('a goal wake that is not for a message leaves a pending message '
       'alone', () async {
-    final pending =
-        AgentDomainEntity.agentMessage(
-              id: 'message-pending',
-              agentId: 'goal-chat',
-              threadId: 'message-pending',
-              kind: AgentMessageKind.user,
-              createdAt: DateTime(2026),
-              vectorClock: null,
-              contentEntryId: 'message-pending:payload',
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
+    final pending = AgentDomainEntity.agentMessage(
+      id: 'message-pending',
+      agentId: 'goal-chat',
+      threadId: 'message-pending',
+      kind: AgentMessageKind.user,
+      createdAt: DateTime(2026),
+      vectorClock: null,
+      contentEntryId: 'message-pending:payload',
+      metadata: const AgentMessageMetadata(),
+    ) as AgentMessageEntity;
     when(
       () => repository.getMessagesByKind(
         'goal-chat',
@@ -624,22 +612,20 @@ void main() {
       goalAgentWakeRunnersProvider,
     )[AgentKinds.goalAgent]!;
     final result = await runner(
-      agentIdentity:
-          AgentDomainEntity.agent(
-                id: agentId,
-                agentId: agentId,
-                kind: AgentKinds.goalAgent,
-                displayName: 'Gym',
-                lifecycle: AgentLifecycle.active,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: '$agentId:state',
-                config: const AgentConfig(),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity,
+      agentIdentity: AgentDomainEntity.agent(
+        id: agentId,
+        agentId: agentId,
+        kind: AgentKinds.goalAgent,
+        displayName: 'Gym',
+        lifecycle: AgentLifecycle.active,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: '$agentId:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity,
       runKey: 'run-esc',
       triggerTokens: const {'gym-habit'},
       threadId: 'thread-esc',
@@ -749,28 +735,26 @@ void main() {
     when(
       () => repository.getEntity(agentId),
     ).thenAnswer((_) async => goalIdentity(agentId));
-    final changeSet =
-        AgentDomainEntity.changeSet(
-              id: 'cs-1',
-              agentId: agentId,
-              taskId: agentId,
-              threadId: 'thread-1',
-              runKey: 'run-1',
-              status: ChangeSetStatus.pending,
-              items: const [
-                ChangeItem(
-                  toolName: GoalAgentToolNames.proposeGoalRevision,
-                  args: {
-                    'changes': {'targetValue': 8000},
-                    'rationale': 'ease off',
-                  },
-                  humanSummary: 'Lower the target to 8000',
-                ),
-              ],
-              createdAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as ChangeSetEntity;
+    final changeSet = AgentDomainEntity.changeSet(
+      id: 'cs-1',
+      agentId: agentId,
+      taskId: agentId,
+      threadId: 'thread-1',
+      runKey: 'run-1',
+      status: ChangeSetStatus.pending,
+      items: const [
+        ChangeItem(
+          toolName: GoalAgentToolNames.proposeGoalRevision,
+          args: {
+            'changes': {'targetValue': 8000},
+            'rationale': 'ease off',
+          },
+          humanSummary: 'Lower the target to 8000',
+        ),
+      ],
+      createdAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as ChangeSetEntity;
 
     final upserted = <AgentDomainEntity>[];
     when(() => syncService.upsertEntity(any())).thenAnswer((invocation) async {
@@ -787,15 +771,13 @@ void main() {
       ),
     ).thenReturn('run-revision');
 
-    final headV1 =
-        AgentDomainEntity.goalSpecHead(
-              id: goalSpecHeadId(agentId),
-              agentId: agentId,
-              versionId: '$agentId:spec-v1',
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecHeadEntity;
+    final headV1 = AgentDomainEntity.goalSpecHead(
+      id: goalSpecHeadId(agentId),
+      agentId: agentId,
+      versionId: '$agentId:spec-v1',
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecHeadEntity;
     when(() => repository.getEntity(goalSpecHeadId(agentId))).thenAnswer(
       // The confirmation hook re-reads the head AFTER the mint: serve the
       // freshest head that has been written, v1 before.
@@ -940,29 +922,27 @@ void main() {
       ),
     );
 
-    final changeSet =
-        AgentDomainEntity.changeSet(
-              id: 'cs-2',
-              agentId: agentId,
-              taskId: agentId,
-              threadId: 'thread-1',
-              runKey: 'run-1',
-              status: ChangeSetStatus.pending,
-              items: const [
-                ChangeItem(
-                  toolName: GoalAgentToolNames.proposeGoalRevision,
-                  args: {
-                    'baseVersionId': '$agentId:spec-v1',
-                    'changes': {'cadence': 4},
-                    'rationale': 'step it up',
-                  },
-                  humanSummary: 'Raise the cadence to 4',
-                ),
-              ],
-              createdAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as ChangeSetEntity;
+    final changeSet = AgentDomainEntity.changeSet(
+      id: 'cs-2',
+      agentId: agentId,
+      taskId: agentId,
+      threadId: 'thread-1',
+      runKey: 'run-1',
+      status: ChangeSetStatus.pending,
+      items: const [
+        ChangeItem(
+          toolName: GoalAgentToolNames.proposeGoalRevision,
+          args: {
+            'baseVersionId': '$agentId:spec-v1',
+            'changes': {'cadence': 4},
+            'rationale': 'step it up',
+          },
+          humanSummary: 'Raise the cadence to 4',
+        ),
+      ],
+      createdAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as ChangeSetEntity;
     when(() => repository.getEntity('cs-2')).thenAnswer((_) async => changeSet);
 
     final orchestrator =
@@ -993,23 +973,21 @@ void main() {
       String id,
       NudgeStatus status,
       DateTime activatedAt,
-    ) =>
-        AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: 'goal-a',
-              status: status,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-              activatedAt: activatedAt,
-            )
-            as GoalNudgeEntity;
+    ) => AgentDomainEntity.goalNudge(
+      id: id,
+      agentId: 'goal-a',
+      status: status,
+      brief: const NudgeBrief(
+        headline: 'h',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-$id',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+      activatedAt: activatedAt,
+    ) as GoalNudgeEntity;
 
     when(
       () => agentService.listAgents(lifecycle: AgentLifecycle.active),
@@ -1017,20 +995,19 @@ void main() {
       (_) async => [
         goalIdentity('goal-a'),
         AgentDomainEntity.agent(
-              id: 'task-1',
-              agentId: 'task-1',
-              kind: AgentKinds.taskAgent,
-              displayName: 'task',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: 'task-1:state',
-              config: const AgentConfig(),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity,
+          id: 'task-1',
+          agentId: 'task-1',
+          kind: AgentKinds.taskAgent,
+          displayName: 'task',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: 'task-1:state',
+          config: const AgentConfig(),
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+          vectorClock: null,
+        ) as AgentIdentityEntity,
       ],
     );
     when(
@@ -1169,25 +1146,23 @@ void main() {
       double attainment, {
       int? deficit,
       int? buffer,
-    }) =>
-        AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, period),
-              agentId: agentId,
-              periodKey: period,
-              trackStatus: attainment >= 0.8
-                  ? GoalTrackStatus.onTrack
-                  : GoalTrackStatus.atRisk,
-              attainment: attainment,
-              dataCoverage: 1,
-              satisfied: attainment >= 1,
-              specVersionId: '$agentId:spec-v1',
-              createdAt: DateTime(2026, 8, 9),
-              updatedAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-              deficit: deficit,
-              buffer: buffer,
-            )
-            as GoalProgressEntity;
+    }) => AgentDomainEntity.goalProgress(
+      id: goalProgressId(agentId, period),
+      agentId: agentId,
+      periodKey: period,
+      trackStatus: attainment >= 0.8
+          ? GoalTrackStatus.onTrack
+          : GoalTrackStatus.atRisk,
+      attainment: attainment,
+      dataCoverage: 1,
+      satisfied: attainment >= 1,
+      specVersionId: '$agentId:spec-v1',
+      createdAt: DateTime(2026, 8, 9),
+      updatedAt: DateTime(2026, 8, 9),
+      vectorClock: null,
+      deficit: deficit,
+      buffer: buffer,
+    ) as GoalProgressEntity;
     when(
       () => repository.getEntitiesByAgentId(agentId, type: 'goalProgress'),
     ).thenAnswer(
@@ -1198,34 +1173,31 @@ void main() {
       ],
     );
     when(() => repository.getLatestReport(agentId, 'current')).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentReport(
-                id: 'r1',
-                agentId: agentId,
-                scope: 'current',
-                createdAt: DateTime(2026, 8, 9),
-                vectorClock: null,
-                content: 'body',
-                oneLiner: 'Averaging 6.4k of 10k.',
-              )
-              as AgentReportEntity,
+      (_) async => AgentDomainEntity.agentReport(
+        id: 'r1',
+        agentId: agentId,
+        scope: 'current',
+        createdAt: DateTime(2026, 8, 9),
+        vectorClock: null,
+        content: 'body',
+        oneLiner: 'Averaging 6.4k of 10k.',
+      ) as AgentReportEntity,
     );
     when(
       () => repository.getPendingChangeSets(agentId, taskId: agentId),
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.changeSet(
-              id: 'cs',
-              agentId: agentId,
-              taskId: agentId,
-              threadId: 't',
-              runKey: 'r',
-              status: ChangeSetStatus.pending,
-              items: const [],
-              createdAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-            )
-            as ChangeSetEntity,
+          id: 'cs',
+          agentId: agentId,
+          taskId: agentId,
+          threadId: 't',
+          runKey: 'r',
+          status: ChangeSetStatus.pending,
+          items: const [],
+          createdAt: DateTime(2026, 8, 9),
+          vectorClock: null,
+        ) as ChangeSetEntity,
       ],
     );
 
@@ -1282,19 +1254,18 @@ void main() {
     );
     GoalProgressEntity register(String period, double attainment) =>
         AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, period),
-              agentId: agentId,
-              periodKey: period,
-              trackStatus: GoalTrackStatus.onTrack,
-              attainment: attainment,
-              dataCoverage: 1,
-              satisfied: true,
-              specVersionId: '$agentId:spec-v1',
-              createdAt: DateTime(2026, 8, 9),
-              updatedAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-            )
-            as GoalProgressEntity;
+          id: goalProgressId(agentId, period),
+          agentId: agentId,
+          periodKey: period,
+          trackStatus: GoalTrackStatus.onTrack,
+          attainment: attainment,
+          dataCoverage: 1,
+          satisfied: true,
+          specVersionId: '$agentId:spec-v1',
+          createdAt: DateTime(2026, 8, 9),
+          updatedAt: DateTime(2026, 8, 9),
+          vectorClock: null,
+        ) as GoalProgressEntity;
     when(
       () => repository.getLatestReport(agentId, 'current'),
     ).thenAnswer((_) async => null);
@@ -1358,23 +1329,19 @@ void main() {
         String period,
         double attainment,
         GoalTrackStatus status,
-      ) =>
-          AgentDomainEntity.goalProgress(
-                id: goalProgressId(agentId, period),
-                agentId: agentId,
-                periodKey: period,
-                trackStatus: status,
-                attainment: attainment,
-                dataCoverage: status == GoalTrackStatus.insufficientData
-                    ? 0.1
-                    : 1,
-                satisfied: false,
-                specVersionId: '$agentId:spec-v1',
-                createdAt: DateTime(2026, 8, 9),
-                updatedAt: DateTime(2026, 8, 9),
-                vectorClock: null,
-              )
-              as GoalProgressEntity;
+      ) => AgentDomainEntity.goalProgress(
+        id: goalProgressId(agentId, period),
+        agentId: agentId,
+        periodKey: period,
+        trackStatus: status,
+        attainment: attainment,
+        dataCoverage: status == GoalTrackStatus.insufficientData ? 0.1 : 1,
+        satisfied: false,
+        specVersionId: '$agentId:spec-v1',
+        createdAt: DateTime(2026, 8, 9),
+        updatedAt: DateTime(2026, 8, 9),
+        vectorClock: null,
+      ) as GoalProgressEntity;
       when(
         () => repository.getLatestReport(agentId, 'current'),
       ).thenAnswer((_) async => null);
@@ -1435,19 +1402,18 @@ void main() {
     );
     GoalProgressEntity register(String period, double attainment) =>
         AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, period),
-              agentId: agentId,
-              periodKey: period,
-              trackStatus: GoalTrackStatus.onTrack,
-              attainment: attainment,
-              dataCoverage: 1,
-              satisfied: attainment >= 1,
-              specVersionId: '$agentId:spec-v1',
-              createdAt: DateTime(2026, 8, 9),
-              updatedAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-            )
-            as GoalProgressEntity;
+          id: goalProgressId(agentId, period),
+          agentId: agentId,
+          periodKey: period,
+          trackStatus: GoalTrackStatus.onTrack,
+          attainment: attainment,
+          dataCoverage: 1,
+          satisfied: attainment >= 1,
+          specVersionId: '$agentId:spec-v1',
+          createdAt: DateTime(2026, 8, 9),
+          updatedAt: DateTime(2026, 8, 9),
+          vectorClock: null,
+        ) as GoalProgressEntity;
     when(
       () => repository.getLatestReport(agentId, 'current'),
     ).thenAnswer((_) async => null);
@@ -1482,19 +1448,18 @@ void main() {
     );
     GoalProgressEntity register(String period, double attainment) =>
         AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, period),
-              agentId: agentId,
-              periodKey: period,
-              trackStatus: GoalTrackStatus.onTrack,
-              attainment: attainment,
-              dataCoverage: 1,
-              satisfied: true,
-              specVersionId: '$agentId:spec-v1',
-              createdAt: DateTime(2026, 8, 9),
-              updatedAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-            )
-            as GoalProgressEntity;
+          id: goalProgressId(agentId, period),
+          agentId: agentId,
+          periodKey: period,
+          trackStatus: GoalTrackStatus.onTrack,
+          attainment: attainment,
+          dataCoverage: 1,
+          satisfied: true,
+          specVersionId: '$agentId:spec-v1',
+          createdAt: DateTime(2026, 8, 9),
+          updatedAt: DateTime(2026, 8, 9),
+          vectorClock: null,
+        ) as GoalProgressEntity;
     when(
       () => repository.getLatestReport(agentId, 'current'),
     ).thenAnswer((_) async => null);
@@ -1684,17 +1649,15 @@ void main() {
       ),
     );
     when(() => repository.getLatestReport(agentId, 'current')).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentReport(
-                id: 'r-old',
-                agentId: agentId,
-                scope: 'current',
-                createdAt: DateTime(2026, 8, 9),
-                vectorClock: null,
-                content: 'body',
-                oneLiner: 'Chasing 10k — two days behind.',
-              )
-              as AgentReportEntity,
+      (_) async => AgentDomainEntity.agentReport(
+        id: 'r-old',
+        agentId: agentId,
+        scope: 'current',
+        createdAt: DateTime(2026, 8, 9),
+        vectorClock: null,
+        content: 'body',
+        oneLiner: 'Chasing 10k — two days behind.',
+      ) as AgentReportEntity,
     );
     when(
       () => repository.getPendingChangeSets(agentId, taskId: agentId),
@@ -1712,18 +1675,16 @@ void main() {
     // Spec-version provenance outranks the timestamp: a v2 report with a
     // skewed EARLIER clock still shows.
     when(() => repository.getLatestReport(agentId, 'current')).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentReport(
-                id: 'r-v2-skewed',
-                agentId: agentId,
-                scope: 'current',
-                createdAt: DateTime(2026, 8, 8),
-                vectorClock: null,
-                content: 'body',
-                oneLiner: 'Fresh verdict, slow clock.',
-                provenance: const {'specVersionId': '$agentId:spec-v2'},
-              )
-              as AgentReportEntity,
+      (_) async => AgentDomainEntity.agentReport(
+        id: 'r-v2-skewed',
+        agentId: agentId,
+        scope: 'current',
+        createdAt: DateTime(2026, 8, 8),
+        vectorClock: null,
+        content: 'body',
+        oneLiner: 'Fresh verdict, slow clock.',
+        provenance: const {'specVersionId': '$agentId:spec-v2'},
+      ) as AgentReportEntity,
     );
     container.invalidate(goalAgentHealthProvider(agentId));
     final skewed = await container.read(
@@ -1769,21 +1730,19 @@ void main() {
       required String specVersionId,
       required double attainment,
       required GoalTrackStatus trackStatus,
-    }) =>
-        AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, period),
-              agentId: agentId,
-              periodKey: period,
-              trackStatus: trackStatus,
-              attainment: attainment,
-              dataCoverage: 1,
-              satisfied: false,
-              specVersionId: specVersionId,
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalProgressEntity;
+    }) => AgentDomainEntity.goalProgress(
+      id: goalProgressId(agentId, period),
+      agentId: agentId,
+      periodKey: period,
+      trackStatus: trackStatus,
+      attainment: attainment,
+      dataCoverage: 1,
+      satisfied: false,
+      specVersionId: specVersionId,
+      createdAt: DateTime(2026, 8, 10),
+      updatedAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as GoalProgressEntity;
     when(
       () => repository.getEntitiesByAgentId(agentId, type: 'goalProgress'),
     ).thenAnswer(
@@ -2028,21 +1987,20 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.goalNudge(
-                  id: 'ad-deadline',
-                  agentId: 'goal-a',
-                  status: NudgeStatus.active,
-                  brief: const NudgeBrief(
-                    headline: 'h',
-                    tone: NudgeTone.nudge,
-                    animation: NudgeBannerAnimation.steady,
-                  ),
-                  briefDigest: 'd',
-                  createdAt: start,
-                  updatedAt: start,
-                  vectorClock: null,
-                  staleAt: start.add(const Duration(hours: 1)),
-                )
-                as GoalNudgeEntity,
+              id: 'ad-deadline',
+              agentId: 'goal-a',
+              status: NudgeStatus.active,
+              brief: const NudgeBrief(
+                headline: 'h',
+                tone: NudgeTone.nudge,
+                animation: NudgeBannerAnimation.steady,
+              ),
+              briefDigest: 'd',
+              createdAt: start,
+              updatedAt: start,
+              vectorClock: null,
+              staleAt: start.add(const Duration(hours: 1)),
+            ) as GoalNudgeEntity,
           ],
         );
 
@@ -2139,26 +2097,25 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.goalNudge(
-                  id: 'ad-snoozed',
-                  agentId: 'goal-a',
-                  status: NudgeStatus.active,
-                  brief: const NudgeBrief(
-                    headline: 'h',
-                    tone: NudgeTone.nudge,
-                    animation: NudgeBannerAnimation.steady,
-                  ),
-                  briefDigest: 'd',
-                  createdAt: start,
-                  updatedAt: start,
-                  vectorClock: null,
-                  staleAt: start.add(const Duration(days: 1)),
-                  provenance: {
-                    'snoozedUntil': start
-                        .add(const Duration(hours: 1))
-                        .toIso8601String(),
-                  },
-                )
-                as GoalNudgeEntity,
+              id: 'ad-snoozed',
+              agentId: 'goal-a',
+              status: NudgeStatus.active,
+              brief: const NudgeBrief(
+                headline: 'h',
+                tone: NudgeTone.nudge,
+                animation: NudgeBannerAnimation.steady,
+              ),
+              briefDigest: 'd',
+              createdAt: start,
+              updatedAt: start,
+              vectorClock: null,
+              staleAt: start.add(const Duration(days: 1)),
+              provenance: {
+                'snoozedUntil': start
+                    .add(const Duration(hours: 1))
+                    .toIso8601String(),
+              },
+            ) as GoalNudgeEntity,
           ],
         );
 
@@ -2218,22 +2175,21 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.goalNudge(
-                  id: 'ad-dismissed-today',
-                  agentId: 'goal-a',
-                  status: NudgeStatus.active,
-                  brief: const NudgeBrief(
-                    headline: 'h',
-                    tone: NudgeTone.nudge,
-                    animation: NudgeBannerAnimation.steady,
-                  ),
-                  briefDigest: 'd',
-                  createdAt: start,
-                  updatedAt: start,
-                  vectorClock: null,
-                  staleAt: start.add(const Duration(days: 1)),
-                  dismissedForDayAt: start.toUtc(),
-                )
-                as GoalNudgeEntity,
+              id: 'ad-dismissed-today',
+              agentId: 'goal-a',
+              status: NudgeStatus.active,
+              brief: const NudgeBrief(
+                headline: 'h',
+                tone: NudgeTone.nudge,
+                animation: NudgeBannerAnimation.steady,
+              ),
+              briefDigest: 'd',
+              createdAt: start,
+              updatedAt: start,
+              vectorClock: null,
+              staleAt: start.add(const Duration(days: 1)),
+              dismissedForDayAt: start.toUtc(),
+            ) as GoalNudgeEntity,
           ],
         );
 
@@ -2315,21 +2271,20 @@ void main() {
     );
     GoalNudgeEntity row(String id, Map<String, String> provenance) =>
         AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: 'goal-a',
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8, 9),
-              updatedAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-              provenance: provenance,
-            )
-            as GoalNudgeEntity;
+          id: id,
+          agentId: 'goal-a',
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'h',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-$id',
+          createdAt: DateTime(2026, 8, 9),
+          updatedAt: DateTime(2026, 8, 9),
+          vectorClock: null,
+          provenance: provenance,
+        ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId('goal-a', type: 'goalNudge'),
     ).thenAnswer(
@@ -2369,20 +2324,19 @@ void main() {
       'first — pipeline rows and failures stay internal', () async {
     GoalNudgeEntity row(String id, NudgeStatus status, int day) =>
         AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: 'goal-h',
-              status: status,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8, day),
-              updatedAt: DateTime(2026, 8, day),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+          id: id,
+          agentId: 'goal-h',
+          status: status,
+          brief: const NudgeBrief(
+            headline: 'h',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-$id',
+          createdAt: DateTime(2026, 8, day),
+          updatedAt: DateTime(2026, 8, day),
+          vectorClock: null,
+        ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId('goal-h', type: 'goalNudge'),
     ).thenAnswer(
@@ -2409,24 +2363,22 @@ void main() {
       required DateTime updatedAt,
       DateTime? expiredAt,
       DateTime? supersededAt,
-    }) =>
-        AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: 'goal-h2',
-              status: status,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8),
-              updatedAt: updatedAt,
-              vectorClock: null,
-              expiredAt: expiredAt,
-              supersededAt: supersededAt,
-            )
-            as GoalNudgeEntity;
+    }) => AgentDomainEntity.goalNudge(
+      id: id,
+      agentId: 'goal-h2',
+      status: status,
+      brief: const NudgeBrief(
+        headline: 'h',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-$id',
+      createdAt: DateTime(2026, 8),
+      updatedAt: updatedAt,
+      vectorClock: null,
+      expiredAt: expiredAt,
+      supersededAt: supersededAt,
+    ) as GoalNudgeEntity;
 
     when(
       () => repository.getEntitiesByAgentId('goal-h2', type: 'goalNudge'),
@@ -2490,20 +2442,19 @@ void main() {
       (_) async => [
         goalIdentity('goal-a'),
         AgentDomainEntity.agent(
-              id: 'task-1',
-              agentId: 'task-1',
-              kind: AgentKinds.taskAgent,
-              displayName: 'task',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: 'task-1:state',
-              config: const AgentConfig(),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity,
+          id: 'task-1',
+          agentId: 'task-1',
+          kind: AgentKinds.taskAgent,
+          displayName: 'task',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: 'task-1:state',
+          config: const AgentConfig(),
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+          vectorClock: null,
+        ) as AgentIdentityEntity,
       ],
     );
     final agents = await container.read(activeGoalAgentsProvider.future);
@@ -2521,20 +2472,19 @@ void main() {
             lifecycle: AgentLifecycle.dormant,
           ),
           AgentDomainEntity.agent(
-                id: 'task-archived',
-                agentId: 'task-archived',
-                kind: AgentKinds.taskAgent,
-                displayName: 'task',
-                lifecycle: AgentLifecycle.dormant,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: 'task-archived:state',
-                config: const AgentConfig(),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity,
+            id: 'task-archived',
+            agentId: 'task-archived',
+            kind: AgentKinds.taskAgent,
+            displayName: 'task',
+            lifecycle: AgentLifecycle.dormant,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: 'task-archived:state',
+            config: const AgentConfig(),
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            vectorClock: null,
+          ) as AgentIdentityEntity,
         ],
       );
 

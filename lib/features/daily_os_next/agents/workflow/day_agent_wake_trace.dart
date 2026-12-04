@@ -11,7 +11,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// duration, turn timing, token count and tool call — names, numbers and
 /// durations only, never prompt or response content.
 class DayAgentWakeTrace {
-  DayAgentWakeTrace({
+  new({
     required String dayId,
     required String runKey,
     this.bus,
@@ -290,7 +290,7 @@ class DayAgentWakeTrace {
 /// Holds the trace of one wake from the moment its day is resolved, so the
 /// caller that owns the wake's every exit can finish it.
 class DayAgentWakeTraceSlot {
-  DayAgentWakeTraceSlot({this.bus, this.domainLogger});
+  new({this.bus, this.domainLogger});
 
   final DayAgentWakeProgressBus? bus;
   final DomainLogger? domainLogger;

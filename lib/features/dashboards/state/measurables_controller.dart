@@ -55,7 +55,7 @@ final measurableDataTypeControllerProvider = AsyncNotifierProvider.autoDispose
 /// Loads one measurable's definition (cache-first, DB fallback). See
 /// [measurableDataTypeControllerProvider].
 class MeasurableDataTypeController extends AsyncNotifier<MeasurableDataType?> {
-  MeasurableDataTypeController(this._id);
+  new(this._id);
 
   final String _id;
   JournalDb get _journalDb => ref.read(journalDbProvider);
@@ -85,7 +85,7 @@ final aggregationTypeControllerProvider = AsyncNotifierProvider.autoDispose
 /// the dashboard's explicit override → the measurable type's own default →
 /// `AggregationType.dailySum`. Rebuilds if the measurable definition changes.
 class AggregationTypeController extends AsyncNotifier<AggregationType> {
-  AggregationTypeController(this._params);
+  new(this._params);
 
   final AggregationTypeParams _params;
 
@@ -124,7 +124,7 @@ final measurableChartDataControllerProvider = AsyncNotifierProvider.autoDispose
 /// [UpdateNotifications] event names this measurable id (only pushing new state
 /// when still mounted and the rows actually changed).
 class MeasurableChartDataController extends AsyncNotifier<List<JournalEntity>> {
-  MeasurableChartDataController(this._params);
+  new(this._params);
 
   final MeasurableChartDataParams _params;
   JournalDb get _journalDb => ref.read(journalDbProvider);
@@ -195,7 +195,7 @@ final measurableObservationsControllerProvider = AsyncNotifierProvider
 /// renders as bars.
 class MeasurableObservationsController
     extends AsyncNotifier<List<Observation>> {
-  MeasurableObservationsController(this._params);
+  new(this._params);
 
   final MeasurableObservationsParams _params;
 
@@ -270,7 +270,7 @@ final measurableSuggestionsControllerProvider = AsyncNotifierProvider
 /// and returns up to five, powering the quick-add chips in the measurement
 /// capture flow.
 class MeasurableSuggestionsController extends AsyncNotifier<List<num>?> {
-  MeasurableSuggestionsController(this._measurableDataTypeId);
+  new(this._measurableDataTypeId);
 
   final String _measurableDataTypeId;
 

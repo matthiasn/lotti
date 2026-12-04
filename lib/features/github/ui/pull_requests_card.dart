@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// companion's reply — so both read as one thing: [children] top to
 /// bottom, a header over the rows.
 class PullRequestsCard extends StatelessWidget {
-  const PullRequestsCard({required this.children, super.key});
+  const new({required this.children, super.key});
 
   final List<Widget> children;
 
@@ -37,7 +37,7 @@ class PullRequestsCard extends StatelessWidget {
 /// them, as the linked-tasks card lays out its rows: a row's hover fill runs
 /// the card's full width, square, and covers the hairline beside it.
 class PullRequestRowList extends StatelessWidget {
-  const PullRequestRowList({required this.rows, super.key});
+  const new({required this.rows, super.key});
 
   final List<Widget> rows;
 

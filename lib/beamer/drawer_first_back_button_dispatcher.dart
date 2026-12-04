@@ -13,7 +13,7 @@ import 'package:lotti/widgets/nav_bar/mobile_navigation_drawer.dart';
 /// page under a drawer that stays open. Checking here, ahead of the children,
 /// is the one place that always hears the press first.
 class DrawerFirstBackButtonDispatcher extends BeamerBackButtonDispatcher {
-  DrawerFirstBackButtonDispatcher({
+  new({
     required super.delegate,
     required this.drawer,
   });

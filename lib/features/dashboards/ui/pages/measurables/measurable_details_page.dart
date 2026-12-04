@@ -40,7 +40,7 @@ import 'package:material_ui/material_ui.dart';
 /// Navigator route to pop); on mobile the URL change still pops the page
 /// off the Beamer stack.
 class MeasurableDetailsPage extends StatefulWidget {
-  const MeasurableDetailsPage({
+  const new({
     required this.dataType,
     this.isCreateMode = false,
     super.key,
@@ -346,7 +346,7 @@ class _MeasurableDetailsPageState extends State<MeasurableDetailsPage> {
 /// "Recorded as": the number / choice switch with its helper line, styled
 /// like the kit's labelled fields so it sits naturally between them.
 class _ValueKindField extends StatelessWidget {
-  const _ValueKindField({required this.valueKind, required this.onChanged});
+  const new({required this.valueKind, required this.onChanged});
 
   final MeasurableValueKind valueKind;
   final ValueChanged<MeasurableValueKind> onChanged;
@@ -394,7 +394,7 @@ class _ValueKindField extends StatelessWidget {
 }
 
 class EditMeasurablePage extends StatelessWidget {
-  EditMeasurablePage({
+  new({
     required this.measurableId,
     super.key,
   });

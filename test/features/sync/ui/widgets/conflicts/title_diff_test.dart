@@ -20,7 +20,7 @@ String _generatedTitleToken(_GeneratedTitleTokenSlot slot) {
 }
 
 class _GeneratedTitleDiffScenario {
-  const _GeneratedTitleDiffScenario({
+  const new({
     required this.localSlots,
     required this.remoteSlots,
     required this.localWhitespaceShape,

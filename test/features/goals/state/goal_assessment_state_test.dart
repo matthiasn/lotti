@@ -24,20 +24,18 @@ void main() {
     () async {
       final repository = MockAgentRepository();
       final createdAt = DateTime(2026, 8, 12, 9);
-      AgentMessageEntity action(String id) =>
-          AgentDomainEntity.agentMessage(
-                id: 'action-$id',
-                agentId: 'goal-1',
-                threadId: id,
-                kind: AgentMessageKind.action,
-                createdAt: createdAt,
-                vectorClock: null,
-                contentEntryId: 'payload-$id',
-                metadata: const AgentMessageMetadata(
-                  toolName: GoalAssessmentToolNames.record,
-                ),
-              )
-              as AgentMessageEntity;
+      AgentMessageEntity action(String id) => AgentDomainEntity.agentMessage(
+        id: 'action-$id',
+        agentId: 'goal-1',
+        threadId: id,
+        kind: AgentMessageKind.action,
+        createdAt: createdAt,
+        vectorClock: null,
+        contentEntryId: 'payload-$id',
+        metadata: const AgentMessageMetadata(
+          toolName: GoalAssessmentToolNames.record,
+        ),
+      ) as AgentMessageEntity;
       when(
         () => repository.getEntitiesByAgentIdAndSubtype(
           'goal-1',
@@ -108,18 +106,17 @@ void main() {
       ).thenAnswer(
         (_) async => [
           AgentDomainEntity.agentMessage(
-                id: 'action-future',
-                agentId: 'goal-1',
-                threadId: 'future',
-                kind: AgentMessageKind.action,
-                createdAt: DateTime(2026, 8, 12, 9),
-                vectorClock: null,
-                contentEntryId: 'payload-future',
-                metadata: const AgentMessageMetadata(
-                  toolName: GoalAssessmentToolNames.record,
-                ),
-              )
-              as AgentMessageEntity,
+            id: 'action-future',
+            agentId: 'goal-1',
+            threadId: 'future',
+            kind: AgentMessageKind.action,
+            createdAt: DateTime(2026, 8, 12, 9),
+            vectorClock: null,
+            contentEntryId: 'payload-future',
+            metadata: const AgentMessageMetadata(
+              toolName: GoalAssessmentToolNames.record,
+            ),
+          ) as AgentMessageEntity,
         ],
       );
       when(() => repository.getEntitiesByIds(any())).thenAnswer(

@@ -52,31 +52,28 @@ enum HealthImportStatus {
 /// something concrete to render per category — a count, a permission prompt, or
 /// an error — rather than the fire-and-forget silence it used to get.
 class HealthImportResult {
-  const HealthImportResult._(this.status, {this.sampleCount = 0, this.error});
+  const new _(this.status, {this.sampleCount = 0, this.error});
 
   /// [sampleCount] samples were read and persisted.
-  const HealthImportResult.imported(int sampleCount)
+  const new imported(int sampleCount)
     : this._(HealthImportStatus.imported, sampleCount: sampleCount);
 
   /// There is no health store on this platform.
-  const HealthImportResult.unsupportedPlatform()
+  const new unsupportedPlatform()
     : this._(HealthImportStatus.unsupportedPlatform);
 
   /// Read access was refused.
-  const HealthImportResult.permissionDenied()
-    : this._(HealthImportStatus.permissionDenied);
+  const new permissionDenied() : this._(HealthImportStatus.permissionDenied);
 
   /// The read completed but found nothing, and nothing was ever stored for this
   /// category either.
-  const HealthImportResult.noDataOrAccess()
-    : this._(HealthImportStatus.noDataOrAccess);
+  const new noDataOrAccess() : this._(HealthImportStatus.noDataOrAccess);
 
   /// No requested type resolved to a known health data type.
-  const HealthImportResult.noMatchingTypes()
-    : this._(HealthImportStatus.noMatchingTypes);
+  const new noMatchingTypes() : this._(HealthImportStatus.noMatchingTypes);
 
   /// The health store threw [error].
-  const HealthImportResult.failed(Object error)
+  const new failed(Object error)
     : this._(HealthImportStatus.failed, error: error);
 
   /// Sums a batch of per-category results into one.
@@ -86,7 +83,7 @@ class HealthImportResult {
   /// part did, and otherwise reports the *first* non-success — which is the one
   /// that explains the rest, since a denied authorization or an unsupported
   /// platform makes every later part fail the same way.
-  factory HealthImportResult.combined(Iterable<HealthImportResult> results) {
+  factory combined(Iterable<HealthImportResult> results) {
     final failure = results.firstWhereOrNull((result) => !result.isSuccess);
     if (failure != null) {
       return failure;

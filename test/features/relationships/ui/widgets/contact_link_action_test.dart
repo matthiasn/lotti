@@ -11,7 +11,7 @@ import '../../../../widget_test_utils.dart';
 /// Records which controller method was invoked, and answers with a scripted
 /// outcome so every toast branch is reachable.
 class _FakeContactLinkController implements ContactLinkController {
-  _FakeContactLinkController(this.outcome);
+  new(this.outcome);
 
   final ContactLinkOutcome outcome;
   final List<String> calls = [];

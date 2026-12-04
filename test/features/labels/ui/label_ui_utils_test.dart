@@ -214,7 +214,7 @@ void main() {
 }
 
 class _GeneratedLabelSpec {
-  const _GeneratedLabelSpec({required this.name, this.description});
+  const new({required this.name, this.description});
 
   final String name;
   final String? description;

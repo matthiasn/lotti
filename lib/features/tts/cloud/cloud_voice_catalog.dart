@@ -16,7 +16,7 @@ enum CloudVoiceType { preset, custom, unknown }
 /// stays on the server.
 @immutable
 class CloudVoice {
-  const CloudVoice({
+  const new({
     required this.id,
     required this.name,
     required this.languages,
@@ -31,7 +31,7 @@ class CloudVoice {
   /// [toJson] caches every provider's voices in. Throws [FormatException]
   /// when `id` or `name` is missing, because a voice without either can be
   /// neither sent nor shown.
-  factory CloudVoice.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     final name = json['name'];
     if (id is! String || id.isEmpty || name is! String) {
@@ -172,11 +172,11 @@ String primaryLanguageSubtag(String languageCode) =>
 /// [isStale] tells a caller when to refresh it in the background.
 @immutable
 class CloudVoiceCatalog {
-  const CloudVoiceCatalog({required this.voices, required this.fetchedAt});
+  const new({required this.voices, required this.fetchedAt});
 
   /// Restores a catalog written by [toJson]. Malformed entries are skipped
   /// rather than discarding the whole cache.
-  factory CloudVoiceCatalog.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final items = json['voices'];
     return CloudVoiceCatalog(
       fetchedAt: DateTime.parse(json['fetchedAt'] as String),

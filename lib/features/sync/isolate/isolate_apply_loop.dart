@@ -21,7 +21,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// changed so rows abandoned for a missing base are re-armed. The
 /// coordinator runs in the worker without an apply loop.
 class IsolateApplyLoop {
-  IsolateApplyLoop({
+  new({
     required SyncIsolateHost host,
     required InboundQueue queue,
     required SyncEventProcessor processor,

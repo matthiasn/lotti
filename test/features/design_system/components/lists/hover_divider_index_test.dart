@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// mixin's fade logic and hover bookkeeping can be exercised in isolation,
 /// independent of any list widget that consumes it.
 class _Host extends StatefulWidget {
-  const _Host({super.key});
+  const new({super.key});
 
   @override
   State<_Host> createState() => _HostState();

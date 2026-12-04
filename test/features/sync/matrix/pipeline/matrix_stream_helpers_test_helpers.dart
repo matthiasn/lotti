@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks/mocks.dart';
 
 class GeneratedStreamEvent {
-  const GeneratedStreamEvent({
+  const new({
     required this.eventSlot,
     required this.timestampBucket,
     required this.payload,
@@ -35,7 +35,7 @@ class GeneratedStreamEvent {
 }
 
 class GeneratedLiveScanSliceScenario {
-  const GeneratedLiveScanSliceScenario({
+  const new({
     required this.events,
     required this.useLastEventId,
     required this.lastEventSlot,
@@ -110,7 +110,7 @@ class GeneratedLiveScanSliceScenario {
 }
 
 class GeneratedMonotonicFilterScenario {
-  const GeneratedMonotonicFilterScenario({
+  const new({
     required this.events,
     required this.dropOldSyncPayloads,
     required this.hasMarker,

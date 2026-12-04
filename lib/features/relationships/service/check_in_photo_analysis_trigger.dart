@@ -16,7 +16,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// evidence the agent reads (ADR 0062 Decision 2), so the check-in is saved
 /// again once one lands, exactly as a late transcript does it (Decision 3).
 class CheckInPhotoAnalysisTrigger extends AutomaticImageAnalysisTrigger {
-  CheckInPhotoAnalysisTrigger({
+  new({
     required super.ref,
     required super.loggingService,
     required this._relationships,

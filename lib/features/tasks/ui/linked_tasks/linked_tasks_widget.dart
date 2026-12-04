@@ -41,7 +41,7 @@ import 'package:material_ui/material_ui.dart';
 /// reachable. The card as a whole renders nothing while the task has no links
 /// *and* no other task exists to link to (see [linkableTasksExistProvider]).
 class LinkedTasksWidget extends ConsumerStatefulWidget {
-  const LinkedTasksWidget({
+  const new({
     required this.taskId,
     super.key,
   });
@@ -214,7 +214,7 @@ class _LinkedTasksWidgetState extends ConsumerState<LinkedTasksWidget> {
 /// with a one-line explanation. An icon-only affordance in an otherwise empty
 /// bordered box read as a card that had failed to load.
 class _LinkedTasksEmptyAction extends StatelessWidget {
-  const _LinkedTasksEmptyAction({
+  const new({
     required this.onTap,
     this.icon = LottiIcons.link,
     this.label,
@@ -275,7 +275,7 @@ class _LinkedTasksEmptyAction extends StatelessWidget {
 }
 
 class _LinkedTasksHeader extends ConsumerWidget {
-  const _LinkedTasksHeader({
+  const new({
     required this.taskId,
     required this.count,
     required this.expanded,
@@ -633,7 +633,7 @@ Future<DirectedRelation?> _pickRelationshipType(BuildContext context) async {
 }
 
 class _RelationshipPickerBody extends StatelessWidget {
-  const _RelationshipPickerBody({required this.relation});
+  const new({required this.relation});
 
   final ValueNotifier<DirectedRelation> relation;
 
@@ -677,7 +677,7 @@ double _measureText(BuildContext context, String text, TextStyle style) {
 }
 
 class _CountBadge extends StatelessWidget {
-  const _CountBadge({required this.count});
+  const new({required this.count});
 
   final int count;
 

@@ -13,7 +13,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks/mocks.dart';
 
 class _MockGateway extends Mock implements MatrixSyncGateway {
-  _MockGateway(this._client);
+  new(this._client);
   final Client _client;
 
   @override
@@ -22,7 +22,7 @@ class _MockGateway extends Mock implements MatrixSyncGateway {
 
 class _GeneratedMatrixException extends Fake
     implements MatrixException, Exception {
-  _GeneratedMatrixException(this.errcode);
+  new(this.errcode);
 
   @override
   final String errcode;
@@ -39,7 +39,7 @@ enum _GeneratedSessionRoomKind { none, cached, missingFromClient }
 enum _GeneratedSessionJoinKind { succeeds, forbidden, notFound, genericError }
 
 class _GeneratedSessionScenario {
-  const _GeneratedSessionScenario({
+  const new({
     required this.configKind,
     required this.connectKind,
     required this.loginKind,

@@ -35,12 +35,12 @@ import 'package:material_ui/material_ui.dart';
 /// agent, the same way a task can.
 class AssignAgentCta extends ConsumerWidget {
   /// The offer on a task's page: creates a task agent for [subjectId].
-  const AssignAgentCta({required String taskId, super.key})
+  const new({required String taskId, super.key})
     : subjectId = taskId,
       kind = AgentTemplateKind.taskAgent;
 
   /// The offer on an event's page: creates an event agent for [subjectId].
-  const AssignAgentCta.event({required String eventId, super.key})
+  const new event({required String eventId, super.key})
     : subjectId = eventId,
       kind = AgentTemplateKind.eventAgent;
 

@@ -1,9 +1,9 @@
 import 'package:share_plus/share_plus.dart';
 
 class ShareService {
-  ShareService({SharePlus? sharePlus}) : this._(sharePlus);
+  new({SharePlus? sharePlus}) : this._(sharePlus);
 
-  ShareService._(this._sharePlus);
+  new _(this._sharePlus);
 
   /// Injectable for tests: `SharePlus.instance` is a lazy `static final`
   /// that captures `SharePlatform.instance` at first access, so platform

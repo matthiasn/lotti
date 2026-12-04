@@ -21,7 +21,7 @@ typedef MeasurableQuickValue = ({num value, String? choiceId});
 /// order: the set is the vocabulary, not a suggestion. The chip whose value
 /// was just recorded reads as selected.
 class MeasurableQuickRecordChips extends ConsumerWidget {
-  const MeasurableQuickRecordChips({
+  const new({
     required this.dataType,
     required this.onRecord,
     required this.onMore,

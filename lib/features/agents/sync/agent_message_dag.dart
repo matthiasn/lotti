@@ -12,7 +12,7 @@ import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 /// forward from a head, so they visit only what is newer than it: nothing
 /// for a head that is still a tip, which is the common case.
 class AgentMessageDag {
-  const AgentMessageDag(this._repository);
+  const new(this._repository);
 
   final AgentRepository _repository;
 

@@ -13,7 +13,7 @@ import 'package:lotti/logic/signals/signal_window.dart';
 /// so both features bucket the same rows the same way; this class itself
 /// knows nothing about goals or habits.
 class SignalReader {
-  const SignalReader({required this.journalDb});
+  const new({required this.journalDb});
 
   final JournalDb journalDb;
 

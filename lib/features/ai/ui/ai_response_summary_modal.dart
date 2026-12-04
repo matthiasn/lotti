@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 
 class AiResponseSummaryModalContent extends StatelessWidget {
-  const AiResponseSummaryModalContent(
+  const new(
     this.aiResponse, {
     super.key,
   });

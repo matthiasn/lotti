@@ -1243,7 +1243,7 @@ void main() {
 
 /// Lightweight [UpdateNotifications] backed by an external [StreamController].
 class _TestNotifications implements UpdateNotifications {
-  _TestNotifications(this._controller);
+  new(this._controller);
   final StreamController<Set<String>> _controller;
 
   @override

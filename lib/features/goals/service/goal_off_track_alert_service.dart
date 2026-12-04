@@ -28,7 +28,7 @@ const goalOffTrackAlertHour = 9;
 class GoalOffTrackAlertService
     extends
         NotificationEpisodeProducer<GoalOffTrackSubject, GoalWakeDerivation> {
-  GoalOffTrackAlertService({
+  new({
     required super.notificationRepository,
     required super.domainLogger,
     AppLocalizations Function()? messages,

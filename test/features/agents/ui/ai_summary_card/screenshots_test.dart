@@ -108,19 +108,17 @@ enum _Mode { manual, scheduled, running, proposals }
 /// Which element the mouse rests on, if any.
 enum _Hover { none, header }
 
-AgentTemplateEntity _template() =>
-    AgentDomainEntity.agentTemplate(
-          id: 'template-laura',
-          agentId: 'template-laura',
-          displayName: 'Task Laura',
-          kind: AgentTemplateKind.taskAgent,
-          modelId: 'qwen-3.5-397b-a17b',
-          categoryIds: const {},
-          createdAt: _now,
-          updatedAt: _now,
-          vectorClock: null,
-        )
-        as AgentTemplateEntity;
+AgentTemplateEntity _template() => AgentDomainEntity.agentTemplate(
+  id: 'template-laura',
+  agentId: 'template-laura',
+  displayName: 'Task Laura',
+  kind: AgentTemplateKind.taskAgent,
+  modelId: 'qwen-3.5-397b-a17b',
+  categoryIds: const {},
+  createdAt: _now,
+  updatedAt: _now,
+  vectorClock: null,
+) as AgentTemplateEntity;
 
 AgentReportEntity _report({String summary = _summary}) => makeTestReport(
   createdAt: _now.subtract(const Duration(minutes: 4)),

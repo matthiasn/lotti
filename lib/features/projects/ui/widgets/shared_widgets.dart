@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 export 'package:lotti/features/projects/ui/widgets/shared_tag_widgets.dart';
 
 class NoResultsPane extends StatelessWidget {
-  const NoResultsPane({
+  const new({
     this.title,
     this.body,
     this.actionLabel,

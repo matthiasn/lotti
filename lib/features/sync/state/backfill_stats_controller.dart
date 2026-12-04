@@ -9,7 +9,7 @@ import 'package:lotti/get_it.dart';
 
 /// State for backfill stats and manual operations.
 class BackfillStatsState {
-  const BackfillStatsState({
+  const new({
     this.stats,
     this.isLoading = false,
     this.isProcessing = false,

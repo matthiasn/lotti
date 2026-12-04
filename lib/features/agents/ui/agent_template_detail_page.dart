@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// - **Edit mode** (`templateId != null`): populated form, save creates new
 ///   version. Shows version history and active instances.
 class AgentTemplateDetailPage extends ConsumerStatefulWidget {
-  const AgentTemplateDetailPage({
+  const new({
     this.templateId,
     super.key,
   });

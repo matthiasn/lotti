@@ -125,7 +125,7 @@ String personCaptureSortPrompt({
 /// bounded by [timeout]; a sort that does not come back in time is a failed
 /// one, and the capture stays the voice note it already is.
 class PersonCaptureSorter {
-  PersonCaptureSorter({
+  new({
     required this._modelFor,
     required this._generate,
     this._logger,

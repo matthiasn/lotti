@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Uses brightness-aware colors that adapt to light/dark theme,
 /// following the same pattern as `TaskStatus.colorForBrightness`.
 class ProjectStatusChip extends StatelessWidget {
-  const ProjectStatusChip({
+  const new({
     required this.status,
     super.key,
   });

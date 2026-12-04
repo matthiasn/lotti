@@ -39,7 +39,7 @@ import '../../../widget_test_utils.dart';
 import '../../agents/test_utils.dart';
 
 class _TestEntryController extends EntryController {
-  _TestEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity _entry;
 

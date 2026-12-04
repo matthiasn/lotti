@@ -3181,7 +3181,7 @@ void main() {
       test(
         'replaces with empty string when the database is not registered',
         () async {
-          getIt.unregister<JournalDb>();
+          await getIt.unregister<JournalDb>();
 
           final config = _makePromptConfig(
             name: 'Audio Transcription',

@@ -11,7 +11,7 @@ import 'package:lotti/logic/repositories/checklist_repository.dart';
 /// currently in the journal; [remote] is the incoming version deserialized
 /// from the conflict row's payload.
 class ConflictPair {
-  const ConflictPair({
+  const new({
     required this.local,
     required this.remote,
   });
@@ -41,7 +41,7 @@ class ConflictPair {
 /// (`specs/tla/TaskFieldWrites.tla`, ResolveOnStored). Refused, the
 /// resolution answers false, and the screen reads the local side again.
 class ConflictResolutionService {
-  ConflictResolutionService({
+  new({
     required this._journalDb,
     required ChecklistRepository Function() checklistRepository,
     PersistenceLogic? persistenceLogic,

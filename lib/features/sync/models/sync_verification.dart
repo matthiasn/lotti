@@ -36,7 +36,7 @@ enum KeyVerificationOutcome {
 
 /// One of the emoji both devices compare.
 final class SyncVerificationEmoji {
-  const SyncVerificationEmoji({required this.emoji, required this.name});
+  const new({required this.emoji, required this.name});
 
   final String emoji;
 
@@ -47,7 +47,7 @@ final class SyncVerificationEmoji {
 /// A snapshot of one ceremony. A new snapshot is published on every change;
 /// two snapshots with the same [id] describe the same ceremony.
 final class SyncVerificationState {
-  const SyncVerificationState({
+  const new({
     required this.id,
     required this.direction,
     required this.lastStep,

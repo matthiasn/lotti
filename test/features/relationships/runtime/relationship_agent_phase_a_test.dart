@@ -59,22 +59,20 @@ void main() {
   late List<String> events;
   late RelationshipAgentPhaseA phaseA;
 
-  AgentIdentityEntity identity() =>
-      AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.relationshipAgent,
-            displayName: 'Anna',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: testDate,
-            updatedAt: testDate,
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  AgentIdentityEntity identity() => AgentDomainEntity.agent(
+    id: agentId,
+    agentId: agentId,
+    kind: AgentKinds.relationshipAgent,
+    displayName: 'Anna',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$agentId:state',
+    config: const AgentConfig(),
+    createdAt: testDate,
+    updatedAt: testDate,
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   Metadata meta(
     String id, {
@@ -217,15 +215,14 @@ void main() {
 
   AgentReportEntity freshReport(DateTime createdAt) =>
       AgentDomainEntity.agentReport(
-            id: 'report-1',
-            agentId: agentId,
-            scope: AgentReportScopes.current,
-            createdAt: createdAt,
-            vectorClock: null,
-            content: 'briefing',
-            tldr: 'briefing',
-          )
-          as AgentReportEntity;
+        id: 'report-1',
+        agentId: agentId,
+        scope: AgentReportScopes.current,
+        createdAt: createdAt,
+        vectorClock: null,
+        content: 'briefing',
+        tldr: 'briefing',
+      ) as AgentReportEntity;
 
   RelationshipHealthEntity? writtenRegister() =>
       upserts.whereType<RelationshipHealthEntity>().singleOrNull;
@@ -628,12 +625,9 @@ void main() {
       expect(register.lastCheckInAt!.isUtc, isTrue);
       expect(register.dueAt.isUtc, isTrue);
 
-      final decoded =
-          AgentDomainEntity.fromJson(
-                jsonDecode(jsonEncode(register.toJson()))
-                    as Map<String, dynamic>,
-              )
-              as RelationshipHealthEntity;
+      final decoded = AgentDomainEntity.fromJson(
+        jsonDecode(jsonEncode(register.toJson())) as Map<String, dynamic>,
+      ) as RelationshipHealthEntity;
       expect(decoded.referenceAt, register.referenceAt);
       expect(decoded.referenceAt.isUtc, isTrue);
       expect(decoded.lastCheckInAt, register.lastCheckInAt);
@@ -949,20 +943,18 @@ void main() {
     // reach, because Phase A's own register write hides the pre-transition
     // status from any later re-derivation.
     when(() => repository.getEntity(relationshipHealthId(agentId))).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.relationshipHealth(
-                id: relationshipHealthId(agentId),
-                agentId: agentId,
-                relationshipId: relationshipId,
-                status: RelationshipCadenceStatus.due,
-                cadenceDays: 7,
-                referenceAt: testDate,
-                dueAt: DateTime.utc(2026, 8, 8),
-                createdAt: testDate,
-                updatedAt: testDate,
-                vectorClock: null,
-              )
-              as RelationshipHealthEntity,
+      (_) async => AgentDomainEntity.relationshipHealth(
+        id: relationshipHealthId(agentId),
+        agentId: agentId,
+        relationshipId: relationshipId,
+        status: RelationshipCadenceStatus.due,
+        cadenceDays: 7,
+        referenceAt: testDate,
+        dueAt: DateTime.utc(2026, 8, 8),
+        createdAt: testDate,
+        updatedAt: testDate,
+        vectorClock: null,
+      ) as RelationshipHealthEntity,
     );
 
     await withClock(Clock.fixed(now), run);
@@ -1104,13 +1096,11 @@ void main() {
         isTrue,
       );
       // And the second's own wake waits for the window to pass.
-      final wake =
-          relationshipReportRefreshEscalationWake(
-                'agent-1',
-                second,
-                updatedAt: written,
-              )
-              as ScheduledWakeEntity;
+      final wake = relationshipReportRefreshEscalationWake(
+        'agent-1',
+        second,
+        updatedAt: written,
+      ) as ScheduledWakeEntity;
       expect(
         wake.scheduledAt,
         second.lastEvidenceAt!.add(relationshipEvidenceSettle),
@@ -1286,23 +1276,21 @@ void main() {
     RelationshipNudgeEntity nudge({
       required String id,
       DateTime? staleAt,
-    }) =>
-        AgentDomainEntity.relationshipNudge(
-              id: id,
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Check in with Anna.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: id,
-              createdAt: testDate,
-              updatedAt: testDate,
-              vectorClock: null,
-              staleAt: staleAt,
-            )
-            as RelationshipNudgeEntity;
+    }) => AgentDomainEntity.relationshipNudge(
+      id: id,
+      agentId: agentId,
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Check in with Anna.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: id,
+      createdAt: testDate,
+      updatedAt: testDate,
+      vectorClock: null,
+      staleAt: staleAt,
+    ) as RelationshipNudgeEntity;
 
     // `important` is the consent switch (ADR 0037/0039). Withdrawing it has
     // to reach the banner already on the dock: the render side filters on
@@ -1666,7 +1654,7 @@ void main() {
 /// ordering assertion against it passes whichever side the call is on. These
 /// markers are what give that assertion teeth.
 class _TransactionRecordingSyncService extends MockAgentSyncService {
-  _TransactionRecordingSyncService(this._events);
+  new(this._events);
 
   final List<String> _events;
 
@@ -1687,7 +1675,7 @@ class _TransactionRecordingSyncService extends MockAgentSyncService {
 /// *ordering* relative to the agent transaction, which a shared `events` list
 /// expresses directly.
 class _RecordingReminderSink implements RelationshipReminderSink {
-  _RecordingReminderSink(this._events);
+  new(this._events);
 
   final List<String> _events;
   final List<

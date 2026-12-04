@@ -9,6 +9,7 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_habit_watchers.dart';
+
 import '../../../helpers/service_overrides.dart';
 
 void main() {
@@ -33,37 +34,34 @@ void main() {
     aggregation: GoalAggregation.sum,
   );
 
-  AgentIdentityEntity identity(String id) =>
-      AgentDomainEntity.agent(
-            id: id,
-            agentId: id,
-            kind: AgentKinds.goalAgent,
-            displayName: id,
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$id:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  AgentIdentityEntity identity(String id) => AgentDomainEntity.agent(
+    id: id,
+    agentId: id,
+    kind: AgentKinds.goalAgent,
+    displayName: id,
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$id:state',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   GoalSpecVersionEntity spec(String agentId, GoalCriterion criteria) =>
       AgentDomainEntity.goalSpecVersion(
-            id: '$agentId:spec',
-            agentId: agentId,
-            version: 1,
-            status: GoalSpecVersionStatus.active,
-            authoredBy: 'user',
-            title: 'Goal $agentId',
-            statement: '',
-            criteria: criteria,
-            createdAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as GoalSpecVersionEntity;
+        id: '$agentId:spec',
+        agentId: agentId,
+        version: 1,
+        status: GoalSpecVersionStatus.active,
+        authoredBy: 'user',
+        title: 'Goal $agentId',
+        statement: '',
+        criteria: criteria,
+        createdAt: DateTime(2026),
+        vectorClock: null,
+      ) as GoalSpecVersionEntity;
 
   GoalAgentHealth health(GoalSpecVersionEntity? spec) => (
     trackStatus: null,

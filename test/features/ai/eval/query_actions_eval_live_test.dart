@@ -198,8 +198,7 @@ void main() {
           const JsonEncoder.withIndent('  ').convert({
             'model': model,
             'sourceHashes': sourceHashes,
-            'timingDefinition':
-                'Question-to-built-review; excludes publication and UI rendering',
+            'timingDefinition': 'Question-to-built-review; excludes publication and UI rendering',
             'fixture': 'penguin-action-overlay-v1',
             'fixtureHash': fixture.hash,
             'baseInventory': corpus.inventory,

@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// Until focus categories are configured only the Total tile renders,
 /// alongside an affordance to pick them; dead zero tiles never ship.
 class InsightsKpiRow extends StatelessWidget {
-  const InsightsKpiRow({
+  const new({
     required this.kpis,
     required this.categories,
     required this.focusCategoryIds,
@@ -195,7 +195,7 @@ class InsightsKpiRow extends StatelessWidget {
 }
 
 class _KpiTile extends StatelessWidget {
-  const _KpiTile({
+  const new({
     required this.label,
     required this.seconds,
     this.previousSeconds,
@@ -350,7 +350,7 @@ class _KpiTile extends StatelessWidget {
 }
 
 class _InlineIconButton extends StatelessWidget {
-  const _InlineIconButton({
+  const new({
     required this.icon,
     required this.onTap,
     required this.semanticsLabel,
@@ -383,7 +383,7 @@ class _InlineIconButton extends StatelessWidget {
 }
 
 class _FocusCategoriesDialog extends StatefulWidget {
-  const _FocusCategoriesDialog({
+  const new({
     required this.categories,
     required this.initialSelection,
     required this.onToggle,

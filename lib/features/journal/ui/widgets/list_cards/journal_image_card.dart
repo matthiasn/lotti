@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// file is missing, a framed image glyph stands in so the row never collapses
 /// to an empty box.
 class ModernJournalImageCard extends StatelessWidget {
-  const ModernJournalImageCard({
+  const new({
     required this.item,
     this.selected = false,
     super.key,
@@ -119,7 +119,7 @@ class ModernJournalImageCard extends StatelessWidget {
 /// Rounded-left thumbnail with a framed-image placeholder behind it, so a
 /// missing file degrades to an intentional glyph instead of an empty gap.
 class _ImageThumbnail extends StatelessWidget {
-  const _ImageThumbnail({required this.item, required this.size});
+  const new({required this.item, required this.size});
 
   final JournalImage item;
   final double size;
@@ -172,7 +172,7 @@ class _ImageThumbnail extends StatelessWidget {
 }
 
 class _StatusIndicators extends StatelessWidget {
-  const _StatusIndicators({required this.item});
+  const new({required this.item});
 
   final JournalImage item;
 

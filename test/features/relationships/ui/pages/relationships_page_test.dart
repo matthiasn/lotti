@@ -431,13 +431,12 @@ void main() {
             personCaptureSorterProvider.overrideWithValue(
               PersonCaptureSorter(
                 modelFor: (_) async => null,
-                generate:
-                    ({
-                      required prompt,
-                      required systemMessage,
-                      required model,
-                      required categoryId,
-                    }) async => const [],
+                generate: ({
+                  required prompt,
+                  required systemMessage,
+                  required model,
+                  required categoryId,
+                }) async => const [],
               ),
             ),
           ],

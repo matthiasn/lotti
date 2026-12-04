@@ -22,7 +22,7 @@ double tabHeaderTrailingBleed(DsTokens tokens) => tokens.spacing.step4;
 /// One component instead of per-surface copies, so the expanded header and the
 /// compact bar can never drift apart in how they announce an active filter.
 class TabHeaderIconButton extends StatelessWidget {
-  const TabHeaderIconButton({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
@@ -75,7 +75,7 @@ class TabHeaderIconButton extends StatelessWidget {
 const Key tabSectionHeaderFiltersKey = ValueKey('tab-section-header-filters');
 
 class TabSectionHeader extends StatelessWidget {
-  const TabSectionHeader({
+  const new({
     required this.title,
     required this.query,
     required this.searchHint,
@@ -175,7 +175,7 @@ class TabSectionHeader extends StatelessWidget {
 /// used to add 20 px here; with the title already centred in a 48 px row
 /// that left some 30 px of blank above the glyphs.
 class TabSectionTitleRow extends StatelessWidget {
-  const TabSectionTitleRow({
+  const new({
     required this.title,
     this.titleLeading,
     this.titleAction,

@@ -137,7 +137,7 @@ class JournalDb extends _$JournalDb
         _JournalDbDefinitions,
         _JournalDbEntityOps
     implements SyncPayloadSource {
-  JournalDb({
+  new({
     this.inMemoryDatabase = false,
     String? overriddenFilename,
     int readPool = 4,

@@ -30,7 +30,7 @@ import '../../categories/test_utils.dart';
 /// Counts how often the thread was re-projected: the controller's
 /// invalidation is what the surface relies on after an awaited turn.
 class _CountingBuilder extends FrontChatThreadBuilder {
-  _CountingBuilder() : super(repository: MockAgentRepository());
+  new() : super(repository: MockAgentRepository());
 
   int builds = 0;
 

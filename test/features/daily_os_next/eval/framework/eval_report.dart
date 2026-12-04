@@ -26,7 +26,7 @@ import 'eval_variant.dart';
 /// a model that never demonstrated anything about it.
 @immutable
 class EvalConstraintRate {
-  const EvalConstraintRate({
+  const new({
     required this.constraintId,
     required this.passed,
     required this.applicable,
@@ -70,7 +70,7 @@ EvalConstraintRate _rateFor(
 /// A model's headline standing.
 @immutable
 class EvalModelStanding {
-  const EvalModelStanding({
+  const new({
     required this.modelId,
     required this.runs,
     required this.failedRuns,
@@ -95,7 +95,7 @@ class EvalModelStanding {
 /// Cost and prompt size for one (model, scenario) pair.
 @immutable
 class EvalCostRow {
-  const EvalCostRow({
+  const new({
     required this.modelId,
     required this.scenarioId,
     required this.runs,
@@ -130,7 +130,7 @@ class EvalCostRow {
 /// One violation, with enough context to act on.
 @immutable
 class EvalFailureExcerpt {
-  const EvalFailureExcerpt({
+  const new({
     required this.cell,
     required this.constraintId,
     required this.detail,
@@ -151,7 +151,7 @@ class EvalFailureExcerpt {
 /// The report.
 @immutable
 class EvalReport {
-  const EvalReport({
+  const new({
     required this.results,
     required this.standings,
     required this.costRows,
@@ -168,7 +168,7 @@ class EvalReport {
   /// readable in one pass; the highest sample indices are kept, and whatever
   /// was dropped is counted and stated in the output rather than silently
   /// omitted.
-  factory EvalReport.fromResults(
+  factory fromResults(
     List<EvalRunResult> results, {
     required DateTime generatedAt,
     int bundleSamplesPerCell = 2,
@@ -877,7 +877,7 @@ class EvalReport {
 /// be diffed, and both paths are env-overridable for a CI or scratch run.
 @immutable
 class EvalReportPaths {
-  const EvalReportPaths({required this.jsonPath, required this.markdownPath});
+  const new({required this.jsonPath, required this.markdownPath});
 
   /// Resolves the paths for one run.
   ///
@@ -886,7 +886,7 @@ class EvalReportPaths {
   /// invocation silently overwrote the last, so there was never anything to
   /// diff against. An explicit env path still wins and stays fixed, which is
   /// what a caller wanting "the latest report" at a stable location needs.
-  factory EvalReportPaths.fromEnvironment({
+  factory fromEnvironment({
     required DateTime timestamp,
     Map<String, String>? environment,
     String defaultDirectory = 'tmp/day-planning-eval',

@@ -18,7 +18,7 @@ enum DayAgentEnergyLevel {
 @immutable
 class DayAgentEnergyBand {
   /// Creates an energy band.
-  const DayAgentEnergyBand({
+  const new({
     required this.start,
     required this.end,
     required this.level,
@@ -26,7 +26,7 @@ class DayAgentEnergyBand {
   });
 
   /// Creates an energy band from JSON.
-  factory DayAgentEnergyBand.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return DayAgentEnergyBand(
       start: DateTime.parse(json['start'] as String),
       end: DateTime.parse(json['end'] as String),
@@ -85,7 +85,7 @@ enum DayAgentLearningBulletTone {
 @immutable
 class DayAgentLearningBullet {
   /// Creates a bullet.
-  const DayAgentLearningBullet({
+  const new({
     required this.text,
     required this.tone,
   });
@@ -118,7 +118,7 @@ class DayAgentLearningBullet {
 @immutable
 class DayAgentLearningCard {
   /// Creates a learning card.
-  DayAgentLearningCard({
+  new({
     required this.id,
     required this.overline,
     required this.summary,

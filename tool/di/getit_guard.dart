@@ -89,7 +89,7 @@ typedef GetItDebt = ({int lookups, int isRegistered});
 
 /// A file that grew, phrased as something the reader can act on.
 class GetItViolation {
-  const GetItViolation(this.path, this.message);
+  const new(this.path, this.message);
 
   final String path;
   final String message;
@@ -100,7 +100,7 @@ class GetItViolation {
 
 /// The result of a scan: each file's debt, and the files that grew.
 class GuardResult {
-  const GuardResult(this.debt, this.violations);
+  const new(this.debt, this.violations);
 
   final Map<String, GetItDebt> debt;
   final List<GetItViolation> violations;

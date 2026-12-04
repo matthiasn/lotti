@@ -9,7 +9,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 /// journal read each, so the row widget looks it up lazily for the handful of
 /// rows actually on screen.
 class TemplateInstanceOverview {
-  const TemplateInstanceOverview({
+  const new({
     required this.agentId,
     required this.displayName,
     required this.lifecycle,

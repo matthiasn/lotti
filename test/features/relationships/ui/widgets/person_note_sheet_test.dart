@@ -38,12 +38,10 @@ void main() {
     ),
   );
 
-  final existing =
-      JournalEntity.journalEntry(
-            meta: meta('note-1', starred: true),
-            entryText: const EntryText(plainText: 'Met at the ice summit.'),
-          )
-          as JournalEntry;
+  final existing = JournalEntity.journalEntry(
+    meta: meta('note-1', starred: true),
+    entryText: const EntryText(plainText: 'Met at the ice summit.'),
+  ) as JournalEntry;
 
   setUpAll(registerAllFallbackValues);
 

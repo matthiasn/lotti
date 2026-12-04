@@ -222,15 +222,14 @@ void main() {
   group('captureDayId', () {
     CaptureEntity capture({String dayId = '', DateTime? capturedAt}) {
       return AgentDomainEntity.capture(
-            id: 'c1',
-            agentId: 'a1',
-            transcript: 't',
-            capturedAt: capturedAt ?? DateTime(2026, 5, 25, 8, 30),
-            createdAt: DateTime(2026, 5, 25, 8, 30),
-            vectorClock: null,
-            dayId: dayId,
-          )
-          as CaptureEntity;
+        id: 'c1',
+        agentId: 'a1',
+        transcript: 't',
+        capturedAt: capturedAt ?? DateTime(2026, 5, 25, 8, 30),
+        createdAt: DateTime(2026, 5, 25, 8, 30),
+        vectorClock: null,
+        dayId: dayId,
+      ) as CaptureEntity;
     }
 
     test('returns the explicit dayId when present', () {
@@ -260,7 +259,7 @@ void main() {
 }
 
 class _GeneratedDayDate {
-  const _GeneratedDayDate({
+  const new({
     required this.yearSlot,
     required this.monthSlot,
     required this.daySlot,

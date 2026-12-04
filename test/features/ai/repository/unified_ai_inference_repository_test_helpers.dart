@@ -46,10 +46,9 @@ import '../test_utils.dart';
 /// The field-level change handed to `ChecklistRepository.updateChecklistItem`.
 typedef ItemChange = ChecklistItemData Function(ChecklistItemData stored);
 
-class MockPromptCapabilityFilter extends Mock
-    implements PromptCapabilityFilter {}
+class MockPromptCapabilityFilter extends Mock implements PromptCapabilityFilter;
 
-class MockDirectory extends Mock implements Directory {}
+class MockDirectory extends Mock implements Directory;
 
 class TestChecklistCompletionService extends ChecklistCompletionService {
   List<ChecklistCompletionSuggestion> capturedSuggestions = [];
@@ -63,7 +62,7 @@ class TestChecklistCompletionService extends ChecklistCompletionService {
   }
 }
 
-class MockSelectableSimple<T> extends Mock implements Selectable<T> {}
+class MockSelectableSimple<T> extends Mock implements Selectable<T>;
 
 class UnifiedAiInferenceRepositoryTestHarness {
   late UnifiedAiInferenceRepository repository;
@@ -425,17 +424,16 @@ void stubCreateAiResponseEntry(MockAiInputRepository mock) {
   ).thenAnswer((invocation) async {
     final start = invocation.namedArguments[#start] as DateTime;
     return JournalEntity.aiResponse(
-          meta: Metadata(
-            id: invocation.namedArguments[#id] as String? ?? 'ai-response-1',
-            createdAt: start,
-            updatedAt: start,
-            dateFrom: start,
-            dateTo: start,
-            categoryId: invocation.namedArguments[#categoryId] as String?,
-          ),
-          data: invocation.namedArguments[#data] as AiResponseData,
-        )
-        as AiResponseEntry;
+      meta: Metadata(
+        id: invocation.namedArguments[#id] as String? ?? 'ai-response-1',
+        createdAt: start,
+        updatedAt: start,
+        dateFrom: start,
+        dateTo: start,
+        categoryId: invocation.namedArguments[#categoryId] as String?,
+      ),
+      data: invocation.namedArguments[#data] as AiResponseData,
+    ) as AiResponseEntry;
   });
 }
 

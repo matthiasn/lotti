@@ -20,7 +20,7 @@ imageGenerationErrorControllerProvider = NotifierProvider.autoDispose
     );
 
 class ImageGenerationErrorController extends Notifier<String?> {
-  ImageGenerationErrorController(String _);
+  new(String _);
 
   @override
   String? build() {

@@ -43,7 +43,7 @@ import 'package:lotti/widgets/charts/utils.dart';
 /// - Time spent and latest summaries are derived from this pre-fetched data
 /// - Labels are resolved via O(1) cache lookups from [EntitiesCacheService]
 class AiInputRepository {
-  AiInputRepository(
+  new(
     this.ref, {
     required this._taskSummaryResolver,
     required this._projectRepository,

@@ -4,19 +4,19 @@ import 'package:mocktail/mocktail.dart';
 /// Shared DBus test doubles for the portal service tests — previously
 /// duplicated inline in `portal_service_test.dart` and
 /// `screenshot_portal_service_test.dart`.
-class MockDBusClient extends Mock implements DBusClient {}
+class MockDBusClient extends Mock implements DBusClient;
 
-class MockDBusRemoteObject extends Mock implements DBusRemoteObject {}
+class MockDBusRemoteObject extends Mock implements DBusRemoteObject;
 
-class MockDBusIntrospectNode extends Mock implements DBusIntrospectNode {}
+class MockDBusIntrospectNode extends Mock implements DBusIntrospectNode;
 
 class MockDBusIntrospectInterface extends Mock
-    implements DBusIntrospectInterface {}
+    implements DBusIntrospectInterface;
 
-class MockDBusSignal extends Mock implements DBusSignal {}
+class MockDBusSignal extends Mock implements DBusSignal;
 
 class FakeDBusObjectPath extends Fake implements DBusObjectPath {
-  FakeDBusObjectPath(this.value);
+  new(this.value);
 
   @override
   final String value;
@@ -25,4 +25,4 @@ class FakeDBusObjectPath extends Fake implements DBusObjectPath {
   String toString() => value;
 }
 
-class FakeDBusSignature extends Fake implements DBusSignature {}
+class FakeDBusSignature extends Fake implements DBusSignature;

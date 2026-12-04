@@ -40,26 +40,25 @@ void main() {
     String? targetKind = 'task',
   }) {
     return AgentDomainEntity.attentionRequest(
-          id: id,
-          agentId: agentId,
-          kind: AttentionRequestKind.task,
-          title: 'Focus block',
-          categoryId: 'work',
-          requestedMinutes: 45,
-          impact: 4,
-          urgency: 3,
-          energyFit: AttentionEnergyFit.high,
-          evidenceRefs: const [],
-          scopeKind: AttentionClaimScopeKind.dateRange,
-          status: status,
-          rangeStart: rangeStart ?? DateTime(2026, 3, 15, 9),
-          rangeEnd: rangeEnd ?? DateTime(2026, 3, 15, 12),
-          targetId: targetId,
-          targetKind: targetKind,
-          createdAt: testDate,
-          vectorClock: const VectorClock({'node-1': 1}),
-        )
-        as AttentionRequestEntity;
+      id: id,
+      agentId: agentId,
+      kind: AttentionRequestKind.task,
+      title: 'Focus block',
+      categoryId: 'work',
+      requestedMinutes: 45,
+      impact: 4,
+      urgency: 3,
+      energyFit: AttentionEnergyFit.high,
+      evidenceRefs: const [],
+      scopeKind: AttentionClaimScopeKind.dateRange,
+      status: status,
+      rangeStart: rangeStart ?? DateTime(2026, 3, 15, 9),
+      rangeEnd: rangeEnd ?? DateTime(2026, 3, 15, 12),
+      targetId: targetId,
+      targetKind: targetKind,
+      createdAt: testDate,
+      vectorClock: const VectorClock({'node-1': 1}),
+    ) as AttentionRequestEntity;
   }
 
   StandingAgreementEntity makeAgreement({
@@ -70,20 +69,19 @@ void main() {
     bool openEnded = false,
   }) {
     return AgentDomainEntity.standingAgreement(
-          id: id,
-          agentId: 'fitness-1',
-          title: 'Exercise weekly',
-          scope: StandingAgreementScope.fitness,
-          cadence: StandingAgreementCadence.weekly,
-          status: status,
-          priority: 10,
-          activeFrom: activeFrom ?? DateTime(2026, 3),
-          activeUntil: openEnded ? null : activeUntil ?? DateTime(2026, 4),
-          createdAt: testDate,
-          updatedAt: testDate,
-          vectorClock: const VectorClock({'node-1': 2}),
-        )
-        as StandingAgreementEntity;
+      id: id,
+      agentId: 'fitness-1',
+      title: 'Exercise weekly',
+      scope: StandingAgreementScope.fitness,
+      cadence: StandingAgreementCadence.weekly,
+      status: status,
+      priority: 10,
+      activeFrom: activeFrom ?? DateTime(2026, 3),
+      activeUntil: openEnded ? null : activeUntil ?? DateTime(2026, 4),
+      createdAt: testDate,
+      updatedAt: testDate,
+      vectorClock: const VectorClock({'node-1': 2}),
+    ) as StandingAgreementEntity;
   }
 
   group('getAttentionClaimsForWindow', () {

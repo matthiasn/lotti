@@ -22,7 +22,7 @@ typedef SherpaModelFile = PinnedModelFile;
 
 /// A multilingual export supported by the embedded recognizer.
 class SherpaModel implements PinnedModel {
-  const SherpaModel({
+  const new({
     required this.id,
     required this.name,
     required this.revision,
@@ -389,8 +389,7 @@ const sherpaModels = [
     id: 'omnilingual-300m',
     name: 'Omnilingual 300M',
     revision: '6fc542a3b0661c8278cca1230c34deb989f31202',
-    repository:
-        'csukuangfj2/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12',
+    repository: 'csukuangfj2/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12',
     publisher: 'Meta',
     architecture: SherpaModelArchitecture.omnilingual,
     family: 'Omnilingual',
@@ -414,8 +413,7 @@ const sherpaModels = [
     id: 'omnilingual-1b',
     name: 'Omnilingual 1B',
     revision: 'c765c919b1e7dfb03f55f7318eb0649f47015cb4',
-    repository:
-        'csukuangfj2/sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-int8-2025-11-12',
+    repository: 'csukuangfj2/sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-int8-2025-11-12',
     publisher: 'Meta',
     architecture: SherpaModelArchitecture.omnilingual,
     family: 'Omnilingual',
@@ -439,8 +437,7 @@ const sherpaModels = [
     id: 'omnilingual-1b-v2',
     name: 'Omnilingual 1B v2',
     revision: '5243e02858d1428b8fbeeb5f7f1cc6fccf4d9433',
-    repository:
-        'csukuangfj2/sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05',
+    repository: 'csukuangfj2/sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05',
     publisher: 'Meta',
     architecture: SherpaModelArchitecture.omnilingual,
     family: 'Omnilingual',
@@ -571,8 +568,7 @@ const sherpaModels = [
     id: 'wenet-yue',
     name: 'WeNet Cantonese / Chinese / English',
     revision: 'c911764e8227cf372ee60adc75f7f407e5b8c905',
-    repository:
-        'csukuangfj/sherpa-onnx-wenetspeech-yue-u2pp-conformer-ctc-zh-en-cantonese-int8-2025-09-10',
+    repository: 'csukuangfj/sherpa-onnx-wenetspeech-yue-u2pp-conformer-ctc-zh-en-cantonese-int8-2025-09-10',
     publisher: 'WeNet',
     architecture: SherpaModelArchitecture.wenetCtc,
     family: 'WeNet',

@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// beat, toasts and refresh, as on a task. A row being resolved stays mounted
 /// until its exit ends, however soon the ledger drops it.
 class EventSuggestionsBand extends ConsumerStatefulWidget {
-  const EventSuggestionsBand({
+  const new({
     required this.eventId,
     this.showHistory = false,
     super.key,

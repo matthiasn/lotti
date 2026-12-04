@@ -25,7 +25,7 @@ const int kMaxCodingPromptImages = 10;
 
 /// Represents a processed reference image ready for API submission.
 class ProcessedReferenceImage {
-  const ProcessedReferenceImage({
+  const new({
     required this.base64Data,
     required this.mimeType,
   });

@@ -38,7 +38,7 @@ AgentConfig _chose(String profileId) => AgentConfig(
 /// Opens the choice for [identity] from a button, watching what her header
 /// watches and handing over the catalog and the default it has loaded.
 class _Host extends ConsumerWidget {
-  const _Host(this.identity);
+  const new(this.identity);
 
   final AgentIdentityEntity identity;
 

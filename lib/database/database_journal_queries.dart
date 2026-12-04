@@ -634,7 +634,7 @@ class _PendingEntityByIdWave {
 /// requested ranges; each caller then filters the result down to its own
 /// `[rangeStart, rangeEnd]` window client-side.
 class _PendingCalendarEntriesWave {
-  _PendingCalendarEntriesWave({
+  new({
     required this.rangeStart,
     required this.rangeEnd,
   });

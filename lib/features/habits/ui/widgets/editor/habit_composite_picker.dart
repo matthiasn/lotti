@@ -25,7 +25,7 @@ String habitCompositeLabel(
 /// Chooses how the habit's signals combine; stays open until Done. Every
 /// tap applies to the page at once but renders from local mirrors.
 class HabitCompositePicker extends StatefulWidget {
-  const HabitCompositePicker({
+  const new({
     required this.value,
     required this.requiredCount,
     required this.signalCount,

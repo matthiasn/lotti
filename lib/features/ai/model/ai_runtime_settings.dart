@@ -25,14 +25,14 @@ const maxAgentWakeConcurrency = 8;
 /// a particular provider, model, or profile.
 @immutable
 class AiRuntimeSettings {
-  const AiRuntimeSettings({
+  const new({
     this.agentWakeConcurrency = defaultAgentWakeConcurrency,
     this.defaultWakeCadence = defaultAgentWakeCadence,
   });
 
   /// Restores settings from the values persisted in `SettingsDb`. A missing or
   /// malformed value falls back to its default.
-  factory AiRuntimeSettings.fromStored({
+  factory fromStored({
     String? agentWakeConcurrency,
     String? defaultWakeCadence,
   }) {

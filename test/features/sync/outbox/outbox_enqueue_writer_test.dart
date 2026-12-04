@@ -41,7 +41,7 @@ part 'outbox_model_conformance.dart';
 /// central mocks: recorded `saveJson` writes and a faithful copy of the
 /// service's path-confinement check.
 class _WriterBench {
-  factory _WriterBench({
+  factory({
     String? Function(String relativePath)? safePayloadFullPath,
     Future<void> Function(String path, String json)? saveJson,
     bool withSequenceLog = true,
@@ -111,7 +111,7 @@ class _WriterBench {
     );
   }
 
-  _WriterBench._({
+  new _({
     required this.journalDb,
     required this.loggingService,
     required this.syncDatabase,
@@ -162,35 +162,31 @@ SyncEntryLink _entryLinkMessage({
   VectorClock? vectorClock,
   List<VectorClock>? coveredVectorClocks,
   String? originatingHostId,
-}) =>
-    SyncMessage.entryLink(
-          entryLink: EntryLink.basic(
-            id: id,
-            fromId: 'from-1',
-            toId: 'to-1',
-            createdAt: DateTime(2024, 3, 15),
-            updatedAt: DateTime(2024, 3, 15),
-            vectorClock: vectorClock,
-          ),
-          status: SyncEntryStatus.update,
-          coveredVectorClocks: coveredVectorClocks,
-          originatingHostId: originatingHostId,
-        )
-        as SyncEntryLink;
+}) => SyncMessage.entryLink(
+  entryLink: EntryLink.basic(
+    id: id,
+    fromId: 'from-1',
+    toId: 'to-1',
+    createdAt: DateTime(2024, 3, 15),
+    updatedAt: DateTime(2024, 3, 15),
+    vectorClock: vectorClock,
+  ),
+  status: SyncEntryStatus.update,
+  coveredVectorClocks: coveredVectorClocks,
+  originatingHostId: originatingHostId,
+) as SyncEntryLink;
 
 SyncConsumptionEvent _consumptionEventMessage({
   String id = 'evt-1',
   VectorClock? vectorClock,
   List<VectorClock>? coveredVectorClocks,
   String? originatingHostId,
-}) =>
-    SyncMessage.consumptionEvent(
-          event: makeConsumptionEvent(id: id, vectorClock: vectorClock),
-          status: SyncEntryStatus.update,
-          coveredVectorClocks: coveredVectorClocks,
-          originatingHostId: originatingHostId,
-        )
-        as SyncConsumptionEvent;
+}) => SyncMessage.consumptionEvent(
+  event: makeConsumptionEvent(id: id, vectorClock: vectorClock),
+  status: SyncEntryStatus.update,
+  coveredVectorClocks: coveredVectorClocks,
+  originatingHostId: originatingHostId,
+) as SyncConsumptionEvent;
 
 AgentDomainEntity _agentEntity({
   String id = 'agent-1',
@@ -278,12 +274,10 @@ void main() {
         'the outbox row + sequence log', () async {
       final bench = _WriterBench();
       const vc = VectorClock({'host-A': 10});
-      final msg =
-          SyncMessage.agentEntity(
-                agentEntity: _agentEntity(vectorClock: vc),
-                status: SyncEntryStatus.update,
-              )
-              as SyncAgentEntity;
+      final msg = SyncMessage.agentEntity(
+        agentEntity: _agentEntity(vectorClock: vc),
+        status: SyncEntryStatus.update,
+      ) as SyncAgentEntity;
 
       await bench.writer.enqueueAgentEntity(
         msg: msg,
@@ -317,9 +311,9 @@ void main() {
 
     test('skips a null agent entity without touching the outbox', () async {
       final bench = _WriterBench();
-      const msg =
-          SyncMessage.agentEntity(status: SyncEntryStatus.update)
-              as SyncAgentEntity;
+      const msg = SyncMessage.agentEntity(
+        status: SyncEntryStatus.update,
+      ) as SyncAgentEntity;
 
       await bench.writer.enqueueAgentEntity(
         msg: msg,
@@ -365,12 +359,10 @@ void main() {
         saveJson: (_, _) async => throw const FileSystemException('disk'),
       );
       const vc = VectorClock({'host-A': 10});
-      final msg =
-          SyncMessage.agentEntity(
-                agentEntity: _agentEntity(vectorClock: vc),
-                status: SyncEntryStatus.update,
-              )
-              as SyncAgentEntity;
+      final msg = SyncMessage.agentEntity(
+        agentEntity: _agentEntity(vectorClock: vc),
+        status: SyncEntryStatus.update,
+      ) as SyncAgentEntity;
       final commonFields = _commonFields(msg);
 
       await bench.writer.enqueueAgentEntity(
@@ -404,14 +396,12 @@ void main() {
 
   group('enqueueNotification', () {
     const vc = VectorClock({'host-A': 3});
-    const msg =
-        SyncMessage.notification(
-              id: 'notif-1',
-              jsonPath: '/notifications/notif-1.json',
-              vectorClock: vc,
-              originatingHostId: 'host-A',
-            )
-            as SyncNotification;
+    const msg = SyncMessage.notification(
+      id: 'notif-1',
+      jsonPath: '/notifications/notif-1.json',
+      vectorClock: vc,
+      originatingHostId: 'host-A',
+    ) as SyncNotification;
 
     test('writes the outbox row and records the sequence log', () async {
       final bench = _WriterBench();
@@ -463,14 +453,12 @@ void main() {
     test('adds the row and records the state-update payload type', () async {
       final bench = _WriterBench();
       const vc = VectorClock({'host-A': 4});
-      final msg =
-          SyncMessage.notificationStateUpdate(
-                id: 'notif-1',
-                vectorClock: vc,
-                originatingHostId: 'host-A',
-                seenAt: DateTime(2024, 3, 15),
-              )
-              as SyncNotificationStateUpdate;
+      final msg = SyncMessage.notificationStateUpdate(
+        id: 'notif-1',
+        vectorClock: vc,
+        originatingHostId: 'host-A',
+        seenAt: DateTime(2024, 3, 15),
+      ) as SyncNotificationStateUpdate;
 
       await bench.writer.enqueueNotificationStateUpdate(
         msg: msg,
@@ -553,13 +541,11 @@ void main() {
   });
 
   group('enqueueConfigFlag', () {
-    const msg =
-        SyncMessage.configFlag(
-              name: 'flag-a',
-              description: 'Flag A',
-              status: true,
-            )
-            as SyncConfigFlag;
+    const msg = SyncMessage.configFlag(
+      name: 'flag-a',
+      description: 'Flag A',
+      status: true,
+    ) as SyncConfigFlag;
 
     test('inserts a fresh row keyed by flag name', () async {
       final bench = _WriterBench();
@@ -675,20 +661,18 @@ void main() {
         final bench = _WriterBench();
         const vc = VectorClock({'host-A': 4});
         const priorCovered = VectorClock({'host-B': 1});
-        final msg =
-            SyncMessage.agentLink(
-                  agentLink: AgentLink.basic(
-                    id: 'agent-link-1',
-                    fromId: 'agent-1',
-                    toId: 'state-1',
-                    createdAt: DateTime(2024, 3, 15),
-                    updatedAt: DateTime(2024, 3, 15),
-                    vectorClock: vc,
-                  ),
-                  status: SyncEntryStatus.update,
-                  coveredVectorClocks: const [priorCovered],
-                )
-                as SyncAgentLink;
+        final msg = SyncMessage.agentLink(
+          agentLink: AgentLink.basic(
+            id: 'agent-link-1',
+            fromId: 'agent-1',
+            toId: 'state-1',
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: vc,
+          ),
+          status: SyncEntryStatus.update,
+          coveredVectorClocks: const [priorCovered],
+        ) as SyncAgentLink;
 
         final prepared =
             await bench.writer.prepareMessage(msg, 'host-A') as SyncAgentLink;
@@ -772,15 +756,13 @@ void main() {
     test('stamps this host on an AI config that names none', () async {
       final bench = _WriterBench();
 
-      final prepared =
-          await bench.writer.prepareMessage(
-                SyncMessage.aiConfig(
-                  aiConfig: AiTestDataFactory.createTestProvider(),
-                  status: SyncEntryStatus.update,
-                ),
-                'host-A',
-              )
-              as SyncAiConfig;
+      final prepared = await bench.writer.prepareMessage(
+        SyncMessage.aiConfig(
+          aiConfig: AiTestDataFactory.createTestProvider(),
+          status: SyncEntryStatus.update,
+        ),
+        'host-A',
+      ) as SyncAiConfig;
 
       expect(prepared.originatingHostId, 'host-A');
     });
@@ -805,12 +787,10 @@ void main() {
       () async {
         final bench = _WriterBench();
         const vc = VectorClock({'host-A': 10});
-        final msg =
-            SyncMessage.agentEntity(
-                  agentEntity: _agentEntity(vectorClock: vc),
-                  status: SyncEntryStatus.update,
-                )
-                as SyncAgentEntity;
+        final msg = SyncMessage.agentEntity(
+          agentEntity: _agentEntity(vectorClock: vc),
+          status: SyncEntryStatus.update,
+        ) as SyncAgentEntity;
 
         final prepared =
             await bench.writer.prepareMessage(msg, 'host-A') as SyncAgentEntity;
@@ -835,9 +815,10 @@ void main() {
           coveredVectorClocks: const [priorCovered],
         );
 
-        final prepared =
-            await bench.writer.prepareMessage(msg, 'host-A')
-                as SyncConsumptionEvent;
+        final prepared = await bench.writer.prepareMessage(
+          msg,
+          'host-A',
+        ) as SyncConsumptionEvent;
 
         expect(prepared.originatingHostId, 'host-A');
         expect(
@@ -857,9 +838,10 @@ void main() {
         final bench = _WriterBench();
         final msg = _consumptionEventMessage(originatingHostId: 'host-B');
 
-        final prepared =
-            await bench.writer.prepareMessage(msg, 'host-A')
-                as SyncConsumptionEvent;
+        final prepared = await bench.writer.prepareMessage(
+          msg,
+          'host-A',
+        ) as SyncConsumptionEvent;
 
         expect(prepared.originatingHostId, 'host-B');
         expect(prepared.coveredVectorClocks, isNull);
@@ -874,9 +856,10 @@ void main() {
         const vc = VectorClock({'host-A': 7});
         final msg = _consumptionEventMessage(vectorClock: vc);
 
-        final prepared =
-            await bench.writer.prepareMessage(msg, null)
-                as SyncConsumptionEvent;
+        final prepared = await bench.writer.prepareMessage(
+          msg,
+          null,
+        ) as SyncConsumptionEvent;
 
         expect(prepared.originatingHostId, isNull);
         expect(prepared.coveredVectorClocks!.single.vclock, {'host-A': 7});
@@ -940,11 +923,9 @@ void main() {
         await announce(4);
         final all = await db.select(db.outbox).get();
         expect(all, hasLength(2));
-        final latest =
-            SyncMessage.fromJson(
-                  jsonDecode(all.last.message) as Map<String, dynamic>,
-                )
-                as SyncBackfillRequest;
+        final latest = SyncMessage.fromJson(
+          jsonDecode(all.last.message) as Map<String, dynamic>,
+        ) as SyncBackfillRequest;
         expect(latest.requesterSequenceHead, 4);
       },
     );
@@ -995,11 +976,9 @@ void main() {
           expect(row.payloadSize, jsonBytes);
           expect(row.priority, 2);
           expect(row.status, OutboxStatus.pending.index);
-          final decoded =
-              SyncMessage.fromJson(
-                    jsonDecode(row.message) as Map<String, dynamic>,
-                  )
-                  as SyncBackfillRequest;
+          final decoded = SyncMessage.fromJson(
+            jsonDecode(row.message) as Map<String, dynamic>,
+          ) as SyncBackfillRequest;
           expect(decoded.requesterId, 'requester');
           expect(
             row.subject,
@@ -1034,14 +1013,12 @@ void main() {
     );
 
     Future<void> enqueueAgentAt(OutboxEnqueueWriter writer, int counter) {
-      final msg =
-          SyncMessage.agentEntity(
-                agentEntity: _agentEntity(
-                  vectorClock: VectorClock({'host-A': counter}),
-                ),
-                status: SyncEntryStatus.update,
-              )
-              as SyncAgentEntity;
+      final msg = SyncMessage.agentEntity(
+        agentEntity: _agentEntity(
+          vectorClock: VectorClock({'host-A': counter}),
+        ),
+        status: SyncEntryStatus.update,
+      ) as SyncAgentEntity;
       return writer.enqueueAgentEntity(
         msg: msg,
         commonFields: _commonFields(msg),
@@ -1087,13 +1064,11 @@ void main() {
     test('config flag enqueues append a row each, keyed by the flag', () async {
       final writer = realWriter();
       for (final status in [true, false]) {
-        final msg =
-            SyncMessage.configFlag(
-                  name: 'private',
-                  description: 'd',
-                  status: status,
-                )
-                as SyncConfigFlag;
+        final msg = SyncMessage.configFlag(
+          name: 'private',
+          description: 'd',
+          status: status,
+        ) as SyncConfigFlag;
         await writer.enqueueConfigFlag(
           msg: msg,
           commonFields: _commonFields(msg),
@@ -1268,12 +1243,10 @@ void main() {
         final writer = realWriter();
         const vc = VectorClock({'host-A': 1});
         final link = _entryLinkMessage(id: 'shared-id', vectorClock: vc);
-        final agent =
-            SyncMessage.agentEntity(
-                  agentEntity: _agentEntity(id: 'shared-id', vectorClock: vc),
-                  status: SyncEntryStatus.update,
-                )
-                as SyncAgentEntity;
+        final agent = SyncMessage.agentEntity(
+          agentEntity: _agentEntity(id: 'shared-id', vectorClock: vc),
+          status: SyncEntryStatus.update,
+        ) as SyncAgentEntity;
         final enqueues = [
           () => writer.enqueueEntryLink(
             msg: link,

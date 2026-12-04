@@ -15,15 +15,13 @@ enum DueDateUrgency {
 
 /// Result of evaluating a due date's status.
 class DueDateStatus {
-  const DueDateStatus({
+  const new({
     required this.urgency,
     required this.daysUntilDue,
   });
 
   /// Creates a status for when there's no due date.
-  const DueDateStatus.none()
-    : urgency = DueDateUrgency.normal,
-      daysUntilDue = null;
+  const new none() : urgency = DueDateUrgency.normal, daysUntilDue = null;
 
   final DueDateUrgency urgency;
 

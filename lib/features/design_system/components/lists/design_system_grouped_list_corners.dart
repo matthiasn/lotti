@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// wraps its first and last child in this scope so such decorations can
 /// round themselves to match the clip.
 class DesignSystemGroupedListCorners extends InheritedWidget {
-  const DesignSystemGroupedListCorners({
+  const new({
     required this.borderRadius,
     required super.child,
     super.key,

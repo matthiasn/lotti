@@ -158,41 +158,38 @@ String buildJournalFacts({
     shortTermAttainment: shortTerm,
     priorAttainments: const [1, 1, 1],
   );
-  final version =
-      AgentDomainEntity.goalSpecVersion(
-            id: '$_agentId:spec-v1',
-            agentId: _agentId,
-            version: 1,
-            status: GoalSpecVersionStatus.active,
-            authoredBy: 'user',
-            title: 'Journal about the colony move',
-            statement: 'Journal ten minutes a day about the colony move.',
-            criteria: journalEvalCriteria,
-            createdAt: DateTime(2026, 7, 30),
-            vectorClock: null,
-          )
-          as GoalSpecVersionEntity;
+  final version = AgentDomainEntity.goalSpecVersion(
+    id: '$_agentId:spec-v1',
+    agentId: _agentId,
+    version: 1,
+    status: GoalSpecVersionStatus.active,
+    authoredBy: 'user',
+    title: 'Journal about the colony move',
+    statement: 'Journal ten minutes a day about the colony move.',
+    criteria: journalEvalCriteria,
+    createdAt: DateTime(2026, 7, 30),
+    vectorClock: null,
+  ) as GoalSpecVersionEntity;
 
   final summaries = checkIns ?? journalEvalCheckIns;
   final userVoice = goalUserVoiceEntries(summaries);
   final standingReport = reflectedThroughDay == null
       ? null
       : AgentDomainEntity.agentReport(
-              id: 'report-standing',
-              agentId: _agentId,
-              scope: AgentReportScopes.current,
-              createdAt: DateTime(2026, 8, reflectedThroughDay, 22),
-              vectorClock: null,
-              content: 'Standing report.',
-              provenance: {
-                GoalReportProvenanceKeys.checkInsReflected: [
-                  for (final summary in summaries)
-                    if (summary.recordedAt.day <= reflectedThroughDay)
-                      goalCheckInReflectionKey(summary),
-                ],
-              },
-            )
-            as AgentReportEntity;
+          id: 'report-standing',
+          agentId: _agentId,
+          scope: AgentReportScopes.current,
+          createdAt: DateTime(2026, 8, reflectedThroughDay, 22),
+          vectorClock: null,
+          content: 'Standing report.',
+          provenance: {
+            GoalReportProvenanceKeys.checkInsReflected: [
+              for (final summary in summaries)
+                if (summary.recordedAt.day <= reflectedThroughDay)
+                  goalCheckInReflectionKey(summary),
+            ],
+          },
+        ) as AgentReportEntity;
   // No standing report at all means nothing to compare against: the eval
   // asks for marking only when a scenario says what was already reflected.
   final reflection = standingReport == null

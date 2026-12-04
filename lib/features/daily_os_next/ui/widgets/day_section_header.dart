@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// inset as its rows are; the summary ends where the rows' figures do, short
 /// of the chevron slot they keep.
 class DaySectionHeader extends StatelessWidget {
-  const DaySectionHeader({required this.label, this.summary, super.key});
+  const new({required this.label, this.summary, super.key});
 
   final String label;
   final String? summary;

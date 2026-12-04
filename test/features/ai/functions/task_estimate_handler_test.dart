@@ -26,7 +26,7 @@ enum _GeneratedEstimateRequestShape {
 }
 
 class _GeneratedEstimateToolCallScenario {
-  const _GeneratedEstimateToolCallScenario({
+  const new({
     required this.currentKind,
     required this.requestShape,
     required this.value,

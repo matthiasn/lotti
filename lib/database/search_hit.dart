@@ -10,7 +10,7 @@ const snippetMatchEnd = '';
 /// One entity a full-text search matched, best first in its list.
 @immutable
 class SearchHit {
-  const SearchHit({
+  const new({
     required this.entityId,
     required this.type,
     required this.snippet,

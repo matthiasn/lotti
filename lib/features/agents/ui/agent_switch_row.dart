@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// One labelled control, not a label sitting near a switch: a screen reader
 /// reads [title] with the switch's state, and the label itself toggles.
 class AgentSwitchRow extends StatelessWidget {
-  const AgentSwitchRow({
+  const new({
     required this.title,
     required this.value,
     required this.onChanged,

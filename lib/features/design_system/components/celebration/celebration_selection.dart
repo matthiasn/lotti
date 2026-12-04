@@ -6,7 +6,7 @@ import 'package:lotti/features/design_system/components/celebration/celebration_
 /// particle languages are layered.
 @immutable
 class ResolvedCelebration {
-  const ResolvedCelebration(this.primary, [this.secondary]);
+  const new(this.primary, [this.secondary]);
 
   final CelebrationVariant primary;
   final CelebrationVariant? secondary;
@@ -32,7 +32,7 @@ class ResolvedCelebration {
 /// and decode to a [FixedSelection].
 @immutable
 sealed class CelebrationSelection {
-  const CelebrationSelection();
+  const new();
 
   static const String randomToken = '__random__';
   static const String combineToken = '__combine__';
@@ -61,7 +61,7 @@ sealed class CelebrationSelection {
 
 /// One fixed variant, played every time.
 class FixedSelection extends CelebrationSelection {
-  const FixedSelection(this.variant);
+  const new(this.variant);
 
   final CelebrationVariant variant;
 
@@ -82,7 +82,7 @@ class FixedSelection extends CelebrationSelection {
 
 /// A fresh random variant on every completion.
 class RandomSelection extends CelebrationSelection {
-  const RandomSelection();
+  const new();
 
   @override
   ResolvedCelebration resolve({required int seed}) {
@@ -102,7 +102,7 @@ class RandomSelection extends CelebrationSelection {
 
 /// A fresh pair of distinct variants, layered, on every completion.
 class CombineSelection extends CelebrationSelection {
-  const CombineSelection();
+  const new();
 
   @override
   ResolvedCelebration resolve({required int seed}) {

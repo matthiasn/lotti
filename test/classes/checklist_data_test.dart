@@ -147,7 +147,7 @@ void main() {
 // ---------------------------------------------------------------------------
 
 class _GeneratedChecklistData {
-  const _GeneratedChecklistData({
+  const new({
     required this.titleSlot,
     required this.itemCountSlot,
     required this.taskCountSlot,

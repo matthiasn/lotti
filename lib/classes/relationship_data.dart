@@ -18,14 +18,13 @@ enum ContactChannelType {
 /// AI context (ADR 0041 §5).
 @freezed
 abstract class ContactChannel with _$ContactChannel {
-  const factory ContactChannel({
+  const factory({
     required ContactChannelType type,
     required String value,
     String? label,
   }) = _ContactChannel;
 
-  factory ContactChannel.fromJson(Map<String, dynamic> json) =>
-      _$ContactChannelFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$ContactChannelFromJson(json);
 }
 
 /// Which part of a source image a circular avatar shows.
@@ -53,16 +52,15 @@ abstract class ContactChannel with _$ContactChannel {
 /// framing cannot stop a person loading.
 @freezed
 abstract class AvatarCrop with _$AvatarCrop {
-  const factory AvatarCrop({
+  const factory({
     @Default(0.5) @JsonKey(fromJson: cropFractionFromJson) double x,
     @Default(0.5) @JsonKey(fromJson: cropFractionFromJson) double y,
     @Default(1) @JsonKey(fromJson: cropScaleFromJson) double scale,
   }) = _AvatarCrop;
 
-  const AvatarCrop._();
+  const new _();
 
-  factory AvatarCrop.fromJson(Map<String, dynamic> json) =>
-      _$AvatarCropFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AvatarCropFromJson(json);
 
   /// The framing this crop actually describes: centre inside the image and
   /// zoom inside [minAvatarCropScale] … [maxAvatarCropScale].
@@ -117,7 +115,7 @@ AvatarCrop? avatarCropFromJson(Object? raw) =>
 /// reminders and nudges), `archived` ones are closed.
 @freezed
 sealed class RelationshipStatus with _$RelationshipStatus {
-  const factory RelationshipStatus.active({
+  const factory active({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -125,7 +123,7 @@ sealed class RelationshipStatus with _$RelationshipStatus {
     Geolocation? geolocation,
   }) = RelationshipActive;
 
-  const factory RelationshipStatus.dormant({
+  const factory dormant({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -133,7 +131,7 @@ sealed class RelationshipStatus with _$RelationshipStatus {
     Geolocation? geolocation,
   }) = RelationshipDormant;
 
-  const factory RelationshipStatus.archived({
+  const factory archived({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -141,7 +139,7 @@ sealed class RelationshipStatus with _$RelationshipStatus {
     Geolocation? geolocation,
   }) = RelationshipArchived;
 
-  factory RelationshipStatus.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$RelationshipStatusFromJson(json);
 }
 
@@ -152,7 +150,7 @@ sealed class RelationshipStatus with _$RelationshipStatus {
 /// `meta.dateFrom` is when tracking started.
 @freezed
 abstract class RelationshipData with _$RelationshipData {
-  const factory RelationshipData({
+  const factory({
     /// The person's display name.
     required String title,
     required RelationshipStatus status,
@@ -216,7 +214,7 @@ abstract class RelationshipData with _$RelationshipData {
     @Default(<String, String>{}) Map<String, String> contactRefs,
   }) = _RelationshipData;
 
-  factory RelationshipData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$RelationshipDataFromJson(json);
 }
 

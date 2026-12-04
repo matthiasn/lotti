@@ -13,10 +13,10 @@ import 'package:lotti/features/companion/animation/wav_pcm.dart';
 /// frequency `f` — so it is cheap, runs the same on every platform, and reads
 /// alike at any sample rate.
 class SoundFeatures {
-  SoundFeatures(this.brightness, {this.fps = 60});
+  new(this.brightness, {this.fps = 60});
 
   /// Reads the windows of [pcm], the same windows as `SpeechEnvelope`.
-  factory SoundFeatures.fromPcm(Pcm pcm, {int fps = 60}) {
+  factory fromPcm(Pcm pcm, {int fps = 60}) {
     final samples = pcm.samples;
     final rate = pcm.sampleRate;
     final per = math.max(1, rate ~/ fps);

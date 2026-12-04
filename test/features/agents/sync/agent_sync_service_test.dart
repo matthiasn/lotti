@@ -77,11 +77,11 @@ enum _GeneratedSyncMessageKind { entity, link }
 enum _GeneratedPersistedWriteKind { entity, link }
 
 class _GeneratedSyncRollbackException implements Exception {
-  const _GeneratedSyncRollbackException();
+  const new();
 }
 
 class _ExpectedPersistedWrite {
-  const _ExpectedPersistedWrite({
+  const new({
     required this.kind,
     required this.fromSync,
   });
@@ -91,7 +91,7 @@ class _ExpectedPersistedWrite {
 }
 
 class _ObservedPersistedWrite {
-  const _ObservedPersistedWrite({
+  const new({
     required this.kind,
     required this.hasVectorClock,
   });
@@ -101,7 +101,7 @@ class _ObservedPersistedWrite {
 }
 
 class _GeneratedTransactionSnapshot {
-  const _GeneratedTransactionSnapshot({
+  const new({
     required this.expectedPersistedWriteCount,
     required this.observedPersistedWriteCount,
     required this.expectedOutboxKindCount,
@@ -113,7 +113,7 @@ class _GeneratedTransactionSnapshot {
 }
 
 class _GeneratedTransactionAwareAgentRepository extends MockAgentRepository {
-  _GeneratedTransactionAwareAgentRepository({
+  new({
     required this.snapshot,
     required this.rollbackTo,
   });
@@ -137,7 +137,7 @@ class _GeneratedTransactionAwareAgentRepository extends MockAgentRepository {
 /// the capture. A repository transaction serializes that completion after the
 /// rewrite; without one it lands between the read and write and is overwritten.
 class _InterleavingCaptureRepository extends MockAgentRepository {
-  _InterleavingCaptureRepository({
+  new({
     required CaptureEntity initial,
     required this.completedAt,
   }) : stored = initial;
@@ -181,7 +181,7 @@ class _InterleavingCaptureRepository extends MockAgentRepository {
 }
 
 class _GeneratedSyncTransactionOperation {
-  const _GeneratedSyncTransactionOperation({
+  const new({
     required this.kind,
     required this.firstWrite,
     required this.secondWrite,
@@ -199,7 +199,7 @@ class _GeneratedSyncTransactionOperation {
 }
 
 class _GeneratedSyncTransactionScenario {
-  const _GeneratedSyncTransactionScenario({
+  const new({
     required this.operations,
     required this.outboxFailureSlot,
   });
@@ -258,7 +258,7 @@ extension _GeneratedSyncWriteKindX on _GeneratedSyncWriteKind {
 /// caller's (possibly stale) head independently present or absent, plus a
 /// distinguishing `lastWakeAt` to prove the caller's other fields survive.
 class _GeneratedHeadPreservationScenario {
-  const _GeneratedHeadPreservationScenario({
+  const new({
     required this.persistedStateExists,
     required this.persistedHead,
     required this.callerHead,
@@ -285,7 +285,7 @@ class _GeneratedHeadPreservationScenario {
 /// One generated `appendMilestone` call: any milestone, with the thread id and
 /// run key independently present or absent, at any created-at offset.
 class _GeneratedMilestoneScenario {
-  const _GeneratedMilestoneScenario({
+  const new({
     required this.milestone,
     required this.threadId,
     required this.runKey,
@@ -785,17 +785,15 @@ void main() {
         'propagates a preserved capture completion marker in the sync envelope',
         () async {
           final completedAt = DateTime(2026, 3, 15, 10);
-          final completed =
-              AgentDomainEntity.capture(
-                    id: 'capture-1',
-                    agentId: 'agent-1',
-                    transcript: 'Original',
-                    capturedAt: testDate,
-                    createdAt: testDate,
-                    vectorClock: const VectorClock({'local': 1}),
-                    parseCompletedAt: completedAt,
-                  )
-                  as CaptureEntity;
+          final completed = AgentDomainEntity.capture(
+            id: 'capture-1',
+            agentId: 'agent-1',
+            transcript: 'Original',
+            capturedAt: testDate,
+            createdAt: testDate,
+            vectorClock: const VectorClock({'local': 1}),
+            parseCompletedAt: completedAt,
+          ) as CaptureEntity;
           final legacyRewrite = completed.copyWith(
             transcript: 'Legacy rewrite',
             vectorClock: const VectorClock({'legacy': 2}),
@@ -830,17 +828,15 @@ void main() {
       test(
         'propagates the stable capture day in the sync envelope',
         () async {
-          final existing =
-              AgentDomainEntity.capture(
-                    id: 'capture-stable-day',
-                    agentId: 'agent-1',
-                    transcript: 'Original',
-                    capturedAt: testDate,
-                    createdAt: testDate,
-                    dayId: 'dayplan-2024-03-14',
-                    vectorClock: const VectorClock({'local': 1}),
-                  )
-                  as CaptureEntity;
+          final existing = AgentDomainEntity.capture(
+            id: 'capture-stable-day',
+            agentId: 'agent-1',
+            transcript: 'Original',
+            capturedAt: testDate,
+            createdAt: testDate,
+            dayId: 'dayplan-2024-03-14',
+            vectorClock: const VectorClock({'local': 1}),
+          ) as CaptureEntity;
           final legacyRewrite = existing.copyWith(
             transcript: 'Legacy rewrite',
             dayId: '',
@@ -874,16 +870,14 @@ void main() {
         'serializes an interleaved capture completion after a legacy rewrite',
         () async {
           final completedAt = DateTime(2026, 3, 15, 10);
-          final legacyRewrite =
-              AgentDomainEntity.capture(
-                    id: 'capture-1',
-                    agentId: 'agent-1',
-                    transcript: 'Legacy rewrite',
-                    capturedAt: testDate,
-                    createdAt: testDate,
-                    vectorClock: const VectorClock({'legacy': 2}),
-                  )
-                  as CaptureEntity;
+          final legacyRewrite = AgentDomainEntity.capture(
+            id: 'capture-1',
+            agentId: 'agent-1',
+            transcript: 'Legacy rewrite',
+            capturedAt: testDate,
+            createdAt: testDate,
+            vectorClock: const VectorClock({'legacy': 2}),
+          ) as CaptureEntity;
           final repository = _InterleavingCaptureRepository(
             initial: legacyRewrite,
             completedAt: completedAt,
@@ -2317,9 +2311,8 @@ void main() {
       () async {
         // Capture the error log so we can assert the fall-back path logged it.
         final logger = MockDomainLogger();
-        getIt
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(logger);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(logger);
 
         final cache = makeTestState(
           agentId: 'agent-1',
@@ -2895,9 +2888,8 @@ void main() {
 
     test('a corrupt log starts the message as a root and logs', () async {
       final logger = MockDomainLogger();
-      getIt
-        ..unregister<DomainLogger>()
-        ..registerSingleton<DomainLogger>(logger);
+      await getIt.unregister<DomainLogger>();
+      getIt.registerSingleton<DomainLogger>(logger);
       final bench = makeForkBench();
       bench.repo.seed([
         makeTestState(agentId: 'agent-1'),

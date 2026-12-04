@@ -21,9 +21,9 @@ enum _TraceOp {
 }
 
 class _TraceStep {
-  const _TraceStep(this.op, this.arg);
+  const new(this.op, this.arg);
 
-  factory _TraceStep.decode(int code) => _TraceStep(
+  factory decode(int code) => _TraceStep(
     _TraceOp.values[code % _TraceOp.values.length],
     code ~/ _TraceOp.values.length,
   );
@@ -36,18 +36,19 @@ class _TraceStep {
 }
 
 extension _AnySyncTrace on glados.Any {
-  glados.Generator<List<_TraceStep>> get syncTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        18,
-        glados.IntAnys(this).intInRange(0, _TraceOp.values.length * 6),
-      )
-      .map((codes) => [for (final code in codes) _TraceStep.decode(code)]);
+  glados.Generator<List<_TraceStep>> get syncTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            18,
+            glados.IntAnys(this).intInRange(0, _TraceOp.values.length * 6),
+          )
+          .map((codes) => [for (final code in codes) _TraceStep.decode(code)]);
 }
 
 /// A live reservation in the current process.
 class _LiveWrite {
-  _LiveWrite(this.reservation, this.entity, this.counter);
+  new(this.reservation, this.entity, this.counter);
 
   final VcReservation reservation;
   final String entity;
@@ -58,7 +59,7 @@ class _LiveWrite {
 
 /// The "process": services that a crash replaces, over stores that survive.
 class _ConformanceBench {
-  _ConformanceBench._(this.settings, this.syncDb);
+  new _(this.settings, this.syncDb);
 
   final SettingsDb settings;
   final SyncDatabase syncDb;

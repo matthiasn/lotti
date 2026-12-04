@@ -251,7 +251,7 @@ void main() {
 
 /// Deterministic filter-state scenario derived from (seed, tab) ints.
 class _FilterStateScenario {
-  _FilterStateScenario(int seed, int tabIndex) {
+  new(int seed, int tabIndex) {
     final providers = <String>{
       for (var i = 0; i < seed % 4; i++) 'provider-${(seed + i) % 7}',
     };

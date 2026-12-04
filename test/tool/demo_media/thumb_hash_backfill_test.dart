@@ -43,7 +43,7 @@ DemoMediaAsset _asset(String name, Uint8List bytes) => DemoMediaAsset(
 /// A downloader that answers each URI from a scripted queue of outcomes —
 /// bytes to return or an exception to throw — and remembers every call.
 class _ScriptedDownloads {
-  _ScriptedDownloads(Map<String, List<Object>> script)
+  new(Map<String, List<Object>> script)
     : _script = {
         for (final entry in script.entries)
           entry.key: List<Object>.of(entry.value),

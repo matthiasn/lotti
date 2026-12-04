@@ -55,7 +55,7 @@ abstract final class CompanionFloatingCardKeys {
 ///
 /// While [speaking], the card's edge takes the interactive accent.
 class CompanionFloatingCard extends ConsumerStatefulWidget {
-  const CompanionFloatingCard({
+  const new({
     required this.form,
     required this.figure,
     required this.onCustomize,

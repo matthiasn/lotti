@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemInlineCalloutWidgetbookComponent() {
 }
 
 class _InlineCalloutOverviewPage extends StatelessWidget {
-  const _InlineCalloutOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {

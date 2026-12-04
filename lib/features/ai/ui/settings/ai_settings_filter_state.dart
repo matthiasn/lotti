@@ -9,7 +9,7 @@ part 'ai_settings_filter_state.freezed.dart';
 /// to AI configurations across providers and models.
 @freezed
 abstract class AiSettingsFilterState with _$AiSettingsFilterState {
-  const factory AiSettingsFilterState({
+  const factory({
     /// Text query for searching across all AI configuration names and descriptions
     @Default('') String searchQuery,
 
@@ -27,7 +27,7 @@ abstract class AiSettingsFilterState with _$AiSettingsFilterState {
   }) = _AiSettingsFilterState;
 
   /// Creates initial filter state
-  factory AiSettingsFilterState.initial() => const AiSettingsFilterState();
+  factory initial() => const AiSettingsFilterState();
 }
 
 /// Enum representing the available tabs in AI Settings

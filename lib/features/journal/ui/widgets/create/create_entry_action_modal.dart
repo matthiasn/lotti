@@ -58,7 +58,7 @@ class CreateEntryModal {
 
 /// Builds the list of create entry items.
 class _CreateEntryMenuList extends ConsumerWidget {
-  const _CreateEntryMenuList({
+  const new({
     required this.linkedFromId,
     required this.categoryId,
     this.imageAnalysisTrigger,

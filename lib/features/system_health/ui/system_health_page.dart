@@ -31,7 +31,7 @@ import 'package:material_ui/material_ui.dart';
 /// Mobile wrapper — `SliverBoxAdapterPage` chrome around [SystemHealthBody],
 /// which the desktop settings detail pane hosts on its own.
 class SystemHealthPage extends StatelessWidget {
-  const SystemHealthPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +49,7 @@ class SystemHealthPage extends StatelessWidget {
 /// [SystemHealthController.run]; the resulting report renders below with a
 /// one-tap copy of the full Markdown.
 class SystemHealthBody extends ConsumerStatefulWidget {
-  const SystemHealthBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<SystemHealthBody> createState() => _SystemHealthBodyState();
@@ -382,7 +382,7 @@ class _SystemHealthBodyState extends ConsumerState<SystemHealthBody> {
 /// The model the findings are written with: the default profile's thinking
 /// model until the user picks another one from the shared picker.
 class _ModelRow extends ConsumerWidget {
-  const _ModelRow({required this.state});
+  const new({required this.state});
 
   final SystemHealthState state;
 
@@ -447,7 +447,7 @@ class _ModelRow extends ConsumerWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.icon, required this.title, this.subtitle});
+  const new({required this.icon, required this.title, this.subtitle});
 
   final IconData icon;
   final String title;

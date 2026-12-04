@@ -1081,8 +1081,7 @@ void main() {
         final record = makeTestProjectRecord(
           project: makeTestProject(
             id: 'project-1',
-            title:
-                'A very long project title that should force the active selector onto a new line',
+            title: 'A very long project title that should force the active selector onto a new line',
             categoryId: 'cat-1',
             targetDate: DateTime(2026, 3, 26),
             status: ProjectStatus.active(

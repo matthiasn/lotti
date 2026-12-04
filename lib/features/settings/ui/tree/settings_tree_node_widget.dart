@@ -22,7 +22,7 @@ typedef _RowSelection = ({bool onActivePath, bool isExpanded});
 /// `.select` narrowed to this node's slot so siblings do not rebuild
 /// when selection moves elsewhere in the tree.
 class SettingsTreeNodeWidget extends ConsumerStatefulWidget {
-  const SettingsTreeNodeWidget({
+  const new({
     required this.node,
     required this.depth,
     this.parentFocusNode,
@@ -177,7 +177,7 @@ class _SettingsTreeNodeWidgetState
 }
 
 class _ChildrenContainer extends StatelessWidget {
-  const _ChildrenContainer({
+  const new({
     required this.children,
     required this.depth,
     required this.tokens,

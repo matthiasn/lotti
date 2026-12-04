@@ -12,7 +12,7 @@ enum GraphLabelAnchor {
 }
 
 class GraphLabelCandidate {
-  const GraphLabelCandidate({
+  const new({
     required this.id,
     required this.center,
     required this.nodeRadius,
@@ -30,7 +30,7 @@ class GraphLabelCandidate {
 }
 
 class GraphLabelPlacement {
-  const GraphLabelPlacement({
+  const new({
     required this.id,
     required this.rect,
     required this.anchor,

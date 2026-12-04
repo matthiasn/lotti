@@ -2326,9 +2326,9 @@ void main() {
               variables: [Variable.withString('capture-legacy-fallback')],
             )
             .getSingle();
-        final fallbackJson =
-            jsonDecode(fallbackRow.read<String>('serialized'))
-                as Map<String, dynamic>;
+        final fallbackJson = jsonDecode(
+          fallbackRow.read<String>('serialized'),
+        ) as Map<String, dynamic>;
         expect(fallbackRow.read<String>('subtype'), 'dayplan-2026-03-30');
         expect(fallbackJson['dayId'], 'dayplan-2026-03-30');
 
@@ -2341,9 +2341,9 @@ void main() {
               ],
             )
             .getSingle();
-        final malformedTimestampJson =
-            jsonDecode(malformedTimestampRow.read<String>('serialized'))
-                as Map<String, dynamic>;
+        final malformedTimestampJson = jsonDecode(
+          malformedTimestampRow.read<String>('serialized'),
+        ) as Map<String, dynamic>;
         expect(
           malformedTimestampRow.read<String>('subtype'),
           'capture-legacy-malformed-timestamp',

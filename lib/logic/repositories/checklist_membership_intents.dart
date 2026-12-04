@@ -22,7 +22,7 @@ import 'package:uuid/uuid.dart';
 /// the user kept when resolving a conflict, which repeating the write would
 /// undo (`specs/tla/ChecklistReplication.tla`, `ReplayGuard`).
 sealed class MembershipIntent {
-  const MembershipIntent();
+  const new();
 
   /// Reads an intent [toJson] wrote; `null` for one this build cannot read.
   static MembershipIntent? fromJson(Map<String, dynamic> json) =>
@@ -63,7 +63,7 @@ sealed class MembershipIntent {
 
 /// Items being created in a checklist: each one that exists is listed.
 final class ListItemsIntent extends MembershipIntent {
-  const ListItemsIntent({required this.checklistId, required this.itemIds});
+  const new({required this.checklistId, required this.itemIds});
 
   final String checklistId;
   final List<String> itemIds;
@@ -79,7 +79,7 @@ final class ListItemsIntent extends MembershipIntent {
 /// An item moving between checklists: its back-link, the target's list and
 /// the source's. [mark] is on the item.
 final class MoveItemIntent extends MembershipIntent {
-  const MoveItemIntent({
+  const new({
     required this.itemId,
     required this.fromId,
     required this.toId,
@@ -109,7 +109,7 @@ final class MoveItemIntent extends MembershipIntent {
 /// edit to the item inside the window must not read as the deletion having
 /// landed.
 final class DeleteItemIntent extends MembershipIntent {
-  const DeleteItemIntent({
+  const new({
     required this.itemId,
     required this.checklistId,
     this.mark,
@@ -133,7 +133,7 @@ final class DeleteItemIntent extends MembershipIntent {
 /// task in a new version even when it is listed already
 /// (`ChecklistRepository.resolveConflict`).
 final class ListChecklistIntent extends MembershipIntent {
-  const ListChecklistIntent({
+  const new({
     required this.checklistId,
     required this.taskId,
     this.restate = false,
@@ -155,7 +155,7 @@ final class ListChecklistIntent extends MembershipIntent {
 /// A deleted checklist whose items are being deleted with it — received
 /// from another device, or kept by a conflict's resolution.
 final class SweepChecklistIntent extends MembershipIntent {
-  const SweepChecklistIntent({required this.checklistId});
+  const new({required this.checklistId});
 
   final String checklistId;
 
@@ -169,7 +169,7 @@ final class SweepChecklistIntent extends MembershipIntent {
 /// A checklist being deleted: removed from its task's list, deleted, and
 /// its items deleted with it. [mark] is on the checklist.
 final class DeleteChecklistIntent extends MembershipIntent {
-  const DeleteChecklistIntent({
+  const new({
     required this.checklistId,
     required this.taskId,
     this.mark,
@@ -194,8 +194,7 @@ final class DeleteChecklistIntent extends MembershipIntent {
 /// per operation. Settings rows of this kind never sync: the log is this
 /// device's own.
 class ChecklistMembershipIntents {
-  ChecklistMembershipIntents({SettingsDb? settingsDb})
-    : _settingsDbOverride = settingsDb;
+  new({SettingsDb? settingsDb}) : _settingsDbOverride = settingsDb;
 
   final SettingsDb? _settingsDbOverride;
 

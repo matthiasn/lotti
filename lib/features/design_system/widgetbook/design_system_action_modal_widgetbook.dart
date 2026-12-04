@@ -40,7 +40,7 @@ enum _ActionModalVariant { entryActions, addSheet }
 /// Both sheets on one canvas, which is the only view that shows the thing the
 /// component exists for — that they are the same modal wearing two tones.
 class _ActionModalOverview extends StatelessWidget {
-  const _ActionModalOverview();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +73,7 @@ class _ActionModalOverview extends StatelessWidget {
 /// so the presentation layer ([DsActionModal.show]) is stood in for by the
 /// surface below.
 class _ActionModalPreview extends StatelessWidget {
-  const _ActionModalPreview({required this.title, required this.variant});
+  const new({required this.title, required this.variant});
 
   final String title;
   final _ActionModalVariant variant;
@@ -96,7 +96,7 @@ class _ActionModalPreview extends StatelessWidget {
 /// The sheet itself: the real [DsActionModalHeader] and body inset inside a
 /// stand-in for the modal's own surface.
 class _ActionModalSheet extends StatefulWidget {
-  const _ActionModalSheet({required this.title, required this.variant});
+  const new({required this.title, required this.variant});
 
   final String title;
   final _ActionModalVariant variant;

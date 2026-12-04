@@ -164,7 +164,7 @@ Future<bool> tombstoneRelationshipLinks({
 /// to it. Every entry written here inherits the person's category and
 /// privacy, like a check-in does.
 class PersonTimelineRepository {
-  PersonTimelineRepository({
+  new({
     required this._journalDb,
     required this._journalRepository,
     required this._persistenceLogic,

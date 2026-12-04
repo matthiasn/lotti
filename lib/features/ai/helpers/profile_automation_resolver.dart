@@ -8,8 +8,9 @@ import 'package:lotti/services/domain_logging.dart';
 const _logTag = 'ProfileAutomationResolver';
 
 /// The agent assigned to a subject (a task, a project, a person), or null.
-typedef AutomationSubjectAgentLookup =
-    Future<AgentIdentityEntity?> Function(String subjectId);
+typedef AutomationSubjectAgentLookup = Future<AgentIdentityEntity?> Function(
+  String subjectId,
+);
 
 /// The template lookups profile resolution needs. The agents feature's
 /// `AgentTemplateService` implements it, so this resolver reads templates
@@ -63,7 +64,7 @@ typedef SubjectCategoryLookup = Future<String?> Function(String subjectId);
 /// automated capabilities, which is what [resolveAutomationFallbacks] exists
 /// for.
 class ProfileAutomationResolver {
-  const ProfileAutomationResolver({
+  const new({
     required this._subjectAgentLookup,
     required this._templateService,
     required this._profileResolver,

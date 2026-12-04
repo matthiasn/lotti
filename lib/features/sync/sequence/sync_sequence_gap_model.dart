@@ -35,7 +35,7 @@ class GapAccumulator {
 }
 
 class _GapEntriesView extends ListBase<({String hostId, int counter})> {
-  _GapEntriesView(List<_GapRange> ranges)
+  new(List<_GapRange> ranges)
     : _ranges = List.unmodifiable(ranges),
       _rangeEnds = _buildRangeEnds(ranges),
       _length = _computeLength(ranges);

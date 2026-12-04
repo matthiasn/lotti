@@ -14,7 +14,7 @@ enum DesignSystemDividerOrientation {
 /// overrides the default extent along the rule's axis. [color] overrides the
 /// rule's ink.
 class DesignSystemDivider extends StatelessWidget {
-  const DesignSystemDivider({
+  const new({
     this.orientation = DesignSystemDividerOrientation.horizontal,
     this.label,
     this.length,
@@ -77,7 +77,7 @@ class DesignSystemDivider extends StatelessWidget {
 }
 
 class _HorizontalDivider extends StatelessWidget {
-  const _HorizontalDivider({
+  const new({
     required this.color,
     this.label,
     this.length,

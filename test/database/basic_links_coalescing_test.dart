@@ -10,8 +10,7 @@ import 'coalescing_test_utils.dart';
 /// coalescer delegates to. Counts how many real DB round-trips occur — the
 /// coalescer flushes one wave through exactly one call to this method.
 class _CountingJournalDb extends JournalDb {
-  _CountingJournalDb()
-    : super(inMemoryDatabase: true, background: false, readPool: 0);
+  new() : super(inMemoryDatabase: true, background: false, readPool: 0);
 
   int basicLinkQueryCount = 0;
   Set<String>? lastMergedIds;
@@ -185,8 +184,7 @@ void main() {
 /// Subclass whose `runBasicLinksQueryForIds` throws, so the coalescer's
 /// error-propagation branch can be covered deterministically.
 class _FailingLinksJournalDb extends JournalDb {
-  _FailingLinksJournalDb()
-    : super(inMemoryDatabase: true, background: false, readPool: 0);
+  new() : super(inMemoryDatabase: true, background: false, readPool: 0);
 
   Object failure = StateError('not set');
   int attempts = 0;

@@ -16,7 +16,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// on this device, and the sync receive path stamps one that beat a clocked
 /// copy, so its content wins everywhere without the migration running here.
 class DefinitionClockStamper {
-  DefinitionClockStamper({
+  new({
     required this._journalDb,
     required this._vectorClockService,
     required this._outboxService,

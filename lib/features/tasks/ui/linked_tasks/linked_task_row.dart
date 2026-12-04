@@ -60,7 +60,7 @@ Widget linkedRowTrailingRail(BuildContext context, {required Widget child}) {
 /// Deliberately just the task — direction and relationship kind are stated by
 /// the section header the row sits under, never repeated per row.
 class LinkedTaskRowData {
-  const LinkedTaskRowData({required this.task, this.oneLiner});
+  const new({required this.task, this.oneLiner});
 
   final Task task;
   final String? oneLiner;
@@ -72,7 +72,7 @@ class LinkedTaskRowData {
 /// supplied). Shared by the flat plain-link list and the typed relationship
 /// sections — one template for every row on the card.
 class LinkedTaskRow extends StatelessWidget {
-  const LinkedTaskRow({
+  const new({
     required this.data,
     required this.manageMode,
     this.onEdit,
@@ -256,7 +256,7 @@ class LinkedTaskRow extends StatelessWidget {
 /// landing on nothing. Do not take the width below `step9`: an earlier 40pt
 /// square was under the minimum on both axes at once.
 class _RowAction extends StatelessWidget {
-  const _RowAction({
+  const new({
     required this.tooltip,
     required this.onPressed,
     required this.icon,
@@ -301,7 +301,7 @@ class _RowAction extends StatelessWidget {
 /// Task-status icon + color glyph, shared by every linked-task row and the
 /// task search picker.
 class StatusGlyph extends StatelessWidget {
-  const StatusGlyph({required this.status, this.tooltip, super.key});
+  const new({required this.status, this.tooltip, super.key});
 
   final TaskStatus status;
   final String? tooltip;

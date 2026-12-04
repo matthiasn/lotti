@@ -343,7 +343,7 @@ mixin _JournalDbTaskQueries
 }
 
 class _FilteredTaskParams {
-  _FilteredTaskParams({
+  new({
     required this.privateStatuses,
     required this.taskStatuses,
     required this.filterByLabels,

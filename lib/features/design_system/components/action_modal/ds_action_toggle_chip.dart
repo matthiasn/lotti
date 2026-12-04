@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// run on [MotionDurations.short2] / [MotionCurves.standard], the same 100 ms
 /// state change as the rows beneath.
 class DsActionToggleChip extends StatelessWidget {
-  const DsActionToggleChip({
+  const new({
     required this.label,
     required this.icon,
     required this.selected,

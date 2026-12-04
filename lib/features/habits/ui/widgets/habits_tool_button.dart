@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// InkWell + [Semantics] so it is focusable, keyboard-activatable, and
 /// announced as a selected/unselected button.
 class HabitsToolButton extends StatelessWidget {
-  const HabitsToolButton({
+  const new({
     required this.icon,
     required this.active,
     required this.onPressed,

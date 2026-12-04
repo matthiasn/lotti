@@ -42,22 +42,20 @@ void main() {
   late MockRelationshipRepository relationshipRepository;
   late MockUpdateNotifications updateNotifications;
 
-  AgentIdentityEntity identity() =>
-      AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.relationshipAgent,
-            displayName: 'Anna',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: testDate,
-            updatedAt: testDate,
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  AgentIdentityEntity identity() => AgentDomainEntity.agent(
+    id: agentId,
+    agentId: agentId,
+    kind: AgentKinds.relationshipAgent,
+    displayName: 'Anna',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$agentId:state',
+    config: const AgentConfig(),
+    createdAt: testDate,
+    updatedAt: testDate,
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   RelationshipNudgeEntity nudge(
     String id, {
@@ -66,26 +64,24 @@ void main() {
     DateTime? staleAt,
     DateTime? snoozedUntil,
     DateTime? dismissedForDayAt,
-  }) =>
-      AgentDomainEntity.relationshipNudge(
-            id: id,
-            agentId: agentId,
-            status: status,
-            brief: const NudgeBrief(
-              headline: 'Check in with Anna.',
-              tone: NudgeTone.nudge,
-              animation: NudgeBannerAnimation.steady,
-            ),
-            briefDigest: 'd-$id',
-            createdAt: testDate,
-            updatedAt: testDate,
-            vectorClock: null,
-            activatedAt: activatedAt,
-            staleAt: staleAt,
-            snoozedUntil: snoozedUntil,
-            dismissedForDayAt: dismissedForDayAt,
-          )
-          as RelationshipNudgeEntity;
+  }) => AgentDomainEntity.relationshipNudge(
+    id: id,
+    agentId: agentId,
+    status: status,
+    brief: const NudgeBrief(
+      headline: 'Check in with Anna.',
+      tone: NudgeTone.nudge,
+      animation: NudgeBannerAnimation.steady,
+    ),
+    briefDigest: 'd-$id',
+    createdAt: testDate,
+    updatedAt: testDate,
+    vectorClock: null,
+    activatedAt: activatedAt,
+    staleAt: staleAt,
+    snoozedUntil: snoozedUntil,
+    dismissedForDayAt: dismissedForDayAt,
+  ) as RelationshipNudgeEntity;
 
   /// The person's cadence register, as Phase A writes it: due on [dueAt].
   AgentDomainEntity register({

@@ -16,7 +16,7 @@ import 'package:lotti/features/sync/queue/inbound_queue_settlement.dart';
 /// back, when it reports the queue tables written, and when the UI isolate
 /// itself enqueues.
 class IsolateInboundQueueGateway implements InboundQueueGateway {
-  IsolateInboundQueueGateway({
+  new({
     required this._host,
     required this._localQueue,
   }) {

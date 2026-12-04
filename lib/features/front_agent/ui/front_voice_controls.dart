@@ -30,7 +30,7 @@ abstract final class FrontVoiceControlKeys {
 /// to say it), or the thread or its journal answers' visibility is being
 /// read again — the answer then may be partial, or rest on what is hidden.
 class FrontVoiceButton extends ConsumerWidget {
-  const FrontVoiceButton({required this.conversationId, super.key});
+  const new({required this.conversationId, super.key});
 
   final String conversationId;
 

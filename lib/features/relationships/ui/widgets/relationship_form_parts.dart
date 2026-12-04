@@ -102,12 +102,12 @@ class RelationshipFormHandle extends ChangeNotifier {
 /// for value and optional label. Rows with an empty value are dropped on
 /// save, so an added-then-abandoned row never persists.
 class _ChannelDraft {
-  _ChannelDraft()
+  new()
     : type = ContactChannelType.mobile,
       valueController = TextEditingController(),
       labelController = TextEditingController();
 
-  _ChannelDraft.fromChannel(ContactChannel channel)
+  new fromChannel(ContactChannel channel)
     : type = channel.type,
       valueController = TextEditingController(text: channel.value),
       labelController = TextEditingController(text: channel.label ?? '');
@@ -157,7 +157,7 @@ _StatusKind _kindOf(RelationshipStatus status) => switch (status) {
 /// The form has no action row of its own: it publishes save, can-save and
 /// its way out to [handle], which the editor page's footer renders.
 class RelationshipForm extends ConsumerStatefulWidget {
-  const RelationshipForm({
+  const new({
     required this.handle,
     required this.onSaved,
     required this.onDismissed,
@@ -185,7 +185,7 @@ class RelationshipForm extends ConsumerStatefulWidget {
 /// *Add channel · or from contacts* — the manual row on every platform
 /// (ADR 0041 §2), and beside it the address book where there is one.
 class _AddChannelActions extends StatelessWidget {
-  const _AddChannelActions({required this.onAdd, this.onFromContacts});
+  const new({required this.onAdd, this.onFromContacts});
 
   final VoidCallback onAdd;
   final VoidCallback? onFromContacts;
@@ -239,7 +239,7 @@ String _statusKindLabel(BuildContext context, _StatusKind kind) =>
 /// One channel's editor: type dropdown with a remove action, then the value
 /// and optional label fields. The keyboard follows the picked type.
 class _ChannelEditorRow extends StatelessWidget {
-  const _ChannelEditorRow({
+  const new({
     required this.draft,
     required this.onTypeChanged,
     required this.onRemoved,
@@ -309,7 +309,7 @@ class _ChannelEditorRow extends StatelessWidget {
 /// date — or the offer to add one — which opens the app's calendar, where a
 /// known date can also be cleared.
 class _BirthdayRow extends StatelessWidget {
-  const _BirthdayRow({required this.birthday, required this.onChanged});
+  const new({required this.birthday, required this.onChanged});
 
   final DateTime? birthday;
   final ValueChanged<DateTime?> onChanged;

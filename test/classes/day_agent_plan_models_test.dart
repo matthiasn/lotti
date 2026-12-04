@@ -177,7 +177,7 @@ void main() {
 }
 
 class _GeneratedEnergyBand {
-  const _GeneratedEnergyBand({
+  const new({
     required this.startMinute,
     required this.durationMinute,
     required this.level,

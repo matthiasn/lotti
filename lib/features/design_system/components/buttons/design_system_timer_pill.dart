@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// the clock, leave [stopSemanticLabel] null and the circle is part of the
 /// one button rather than a second one.
 class DesignSystemTimerPill extends StatelessWidget {
-  const DesignSystemTimerPill({
+  const new({
     required this.running,
     required this.label,
     required this.semanticLabel,
@@ -217,7 +217,7 @@ double _singleLineWidth(BuildContext context, String text, TextStyle style) {
 /// The inset stop circle on the running pill's leading edge. Its own
 /// [InkWell] takes the tap, so it never reaches the body's.
 class _StopCircle extends StatelessWidget {
-  const _StopCircle({
+  const new({
     required this.ink,
     required this.onStop,
     required this.semanticLabel,

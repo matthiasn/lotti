@@ -15,9 +15,9 @@ part of 'fork_healer_test.dart';
 enum _LogOp { append, stateWrite, heal, deliver }
 
 class _LogStep {
-  const _LogStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _LogStep.decode(int code) => _LogStep(
+  factory decode(int code) => _LogStep(
     _LogOp.values[code % _LogOp.values.length],
     (code ~/ _LogOp.values.length) % 2,
     code ~/ (_LogOp.values.length * 2),
@@ -34,17 +34,18 @@ class _LogStep {
 }
 
 extension _AnyLogTrace on glados.Any {
-  glados.Generator<List<_LogStep>> get messageLogTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        24,
-        glados.IntAnys(this).intInRange(0, _LogOp.values.length * 2 * 6),
-      )
-      .map((codes) => [for (final code in codes) _LogStep.decode(code)]);
+  glados.Generator<List<_LogStep>> get messageLogTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            24,
+            glados.IntAnys(this).intInRange(0, _LogOp.values.length * 2 * 6),
+          )
+          .map((codes) => [for (final code in codes) _LogStep.decode(code)]);
 }
 
 class _Replica {
-  _Replica(this.host, {required this.skew}) {
+  new(this.host, {required this.skew}) {
     final vc = MockVectorClockService();
     var counter = 0;
     when(
@@ -85,7 +86,7 @@ class _Replica {
 }
 
 class _LogBench {
-  _LogBench() {
+  new() {
     // The agent was created on one device and its first state row synced.
     final state = makeTestState(
       agentId: _agentId,

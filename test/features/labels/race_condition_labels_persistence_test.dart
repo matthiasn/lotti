@@ -99,7 +99,7 @@ void main() {
       final persistence = _TestPersistenceLogic();
       // Ensure registration
       if (getIt.isRegistered<PersistenceLogic>()) {
-        getIt.unregister<PersistenceLogic>();
+        await getIt.unregister<PersistenceLogic>();
       }
       getIt.registerSingleton<PersistenceLogic>(persistence);
 
@@ -135,7 +135,7 @@ void main() {
 }
 
 class _TestPersistenceLogic extends PersistenceLogic {
-  _TestPersistenceLogic() : super(services: buildPersistenceServices());
+  new() : super(services: buildPersistenceServices());
 
   JournalEntity? _lastSaved;
   @override

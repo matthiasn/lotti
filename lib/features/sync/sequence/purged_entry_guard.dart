@@ -21,7 +21,7 @@ import 'package:path/path.dart' as p;
 /// restored, which `restoreDatabaseFromBackup` marks and whose corrupt copy it
 /// keeps beside the journal.
 class PurgedEntryGuard {
-  PurgedEntryGuard({
+  new({
     required this._syncDatabase,
     required this._documentsDirectory,
     this.journalFileName = 'db.sqlite',

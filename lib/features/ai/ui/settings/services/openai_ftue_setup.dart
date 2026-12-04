@@ -6,7 +6,7 @@ part of 'provider_prompt_setup_service.dart';
 
 /// Result of the OpenAI FTUE setup process.
 class OpenAiFtueResult extends AiFtueResult {
-  const OpenAiFtueResult({
+  const new({
     required super.modelsCreated,
     required super.modelsVerified,
     required super.categoryCreated,

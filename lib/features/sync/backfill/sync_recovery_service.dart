@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// Each pass must inspect durable state and tolerate repetition. Passes never
 /// overlap, and shutdown waits for the active pass before its stores close.
 class SyncRecoveryService {
-  SyncRecoveryService({
+  new({
     required this._recover,
     required this._logging,
     this._interval = SyncTuning.backfillRequestInterval,

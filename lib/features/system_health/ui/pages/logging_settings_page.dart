@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// [LoggingSettingsBody] so the same content widget can be hosted inside the
 /// desktop settings detail pane.
 class LoggingSettingsPage extends StatelessWidget {
-  const LoggingSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class LoggingSettingsPage extends StatelessWidget {
 /// are disabled while the global switch is off. Errors are always logged to
 /// the daily `error-*.log` regardless of these toggles.
 class LoggingSettingsBody extends ConsumerWidget {
-  const LoggingSettingsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

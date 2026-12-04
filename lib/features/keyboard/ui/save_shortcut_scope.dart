@@ -11,7 +11,7 @@ bool _alwaysEnabled() => true;
 /// Editors wrap their page in it, so shared page shells such as
 /// `SettingsDetailScaffold` stay free of the keyboard feature.
 class SaveShortcutScope extends StatelessWidget {
-  const SaveShortcutScope({
+  const new({
     required this.onSave,
     required this.child,
     this.isEnabled = _alwaysEnabled,

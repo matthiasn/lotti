@@ -13,7 +13,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
 class _FakeMatrixStatsController extends MatrixStatsController {
-  _FakeMatrixStatsController(this.stats);
+  new(this.stats);
 
   final MatrixStats stats;
 

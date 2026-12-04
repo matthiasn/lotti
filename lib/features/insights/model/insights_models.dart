@@ -19,7 +19,7 @@ const DeepCollectionEquality _deepEquality = DeepCollectionEquality();
 /// sub-200ms budget at 10k+ entries, not SQLite itself.
 @immutable
 class InsightsTimeRow {
-  const InsightsTimeRow({
+  const new({
     required this.dateFrom,
     required this.dateTo,
     required this.categoryId,
@@ -52,7 +52,7 @@ class InsightsTimeRow {
 /// (day, category) cell.
 @immutable
 class InsightsDayCell {
-  const InsightsDayCell({required this.seconds, required this.intervals});
+  const new({required this.seconds, required this.intervals});
 
   /// Union length of [intervals] in seconds. Overlapping entries within the
   /// same category are merged, so parallel timers do not double-count.
@@ -80,7 +80,7 @@ class InsightsDayCell {
 /// short-circuits provider rebuilds (no UI flash).
 @immutable
 class InsightsDayBuckets {
-  const InsightsDayBuckets({required this.windowStartDay, required this.days});
+  const new({required this.windowStartDay, required this.days});
 
   static const InsightsDayBuckets empty = InsightsDayBuckets(
     windowStartDay: 0,
@@ -112,7 +112,7 @@ enum InsightsPeriodUnit { day, week, month, quarter, year }
 /// A resolved, day-aligned analysis range `[startDay, endDayExclusive)`.
 @immutable
 class InsightsRange {
-  const InsightsRange({required this.startDay, required this.endDayExclusive})
+  const new({required this.startDay, required this.endDayExclusive})
     : assert(startDay < endDayExclusive, 'range must span at least one day');
 
   /// First epoch day of the range (inclusive).
@@ -141,7 +141,7 @@ class InsightsRange {
 /// shift by a whole period and the granularity control can re-derive it.
 @immutable
 class InsightsPeriodSelection {
-  const InsightsPeriodSelection({
+  const new({
     required this.unit,
     required this.range,
     this.compareEnabled = false,
@@ -189,7 +189,7 @@ enum InsightsGranularity { hour, day, week }
 /// (uncategorized). `values[seriesIndex][bucketIndex]` is seconds.
 @immutable
 class InsightsChartData {
-  const InsightsChartData({
+  const new({
     required this.granularity,
     required this.bucketStarts,
     required this.seriesKeys,
@@ -250,7 +250,7 @@ class InsightsChartData {
 /// One row of the per-category breakdown table.
 @immutable
 class InsightsTableRow {
-  const InsightsTableRow({
+  const new({
     required this.categoryId,
     required this.seconds,
     required this.share,
@@ -289,7 +289,7 @@ class InsightsTableRow {
 /// zeros.
 @immutable
 class InsightsKpis {
-  const InsightsKpis({
+  const new({
     required this.totalSeconds,
     required this.focusSeconds,
     required this.otherSeconds,

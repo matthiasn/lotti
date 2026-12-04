@@ -3,7 +3,7 @@ part of 'day_timeline.dart';
 enum _TimelineComparisonMode { paged, both }
 
 class _TimelineToolbar extends StatelessWidget {
-  const _TimelineToolbar({
+  const new({
     required this.mode,
     required this.arrangeMode,
     required this.onToggleMode,
@@ -198,7 +198,7 @@ class _TimelineToolbar extends StatelessWidget {
 }
 
 class _TimelinePane extends StatelessWidget {
-  const _TimelinePane({
+  const new({
     required this.label,
     required this.blocks,
     required this.bands,
@@ -356,7 +356,7 @@ class _TimelinePane extends StatelessWidget {
 }
 
 class _SharedHourRail extends StatelessWidget {
-  const _SharedHourRail({
+  const new({
     required this.foldingState,
     required this.pxPerMinute,
     required this.now,
@@ -510,7 +510,7 @@ class _SharedHourRail extends StatelessWidget {
 }
 
 class _GridLines extends StatelessWidget {
-  const _GridLines({
+  const new({
     required this.foldingState,
     required this.pxPerMinute,
   });
@@ -541,7 +541,7 @@ class _GridLines extends StatelessWidget {
 }
 
 class _EnergyBandBox extends StatelessWidget {
-  const _EnergyBandBox({
+  const new({
     required this.band,
     required this.windowStart,
     required this.foldingState,
@@ -608,7 +608,7 @@ class _EnergyBandBox extends StatelessWidget {
 /// narrow for words ([compact]), its glyph alone, with the words as its
 /// tooltip and semantics.
 class _ModeToggle extends StatelessWidget {
-  const _ModeToggle({
+  const new({
     required this.showingBoth,
     required this.onToggle,
     this.compact = false,
@@ -640,7 +640,7 @@ class _ModeToggle extends StatelessWidget {
 /// explain a glyph. While arranging it is the filled "Done", so the mode
 /// cannot be missed and the way out is in plain sight.
 class _ArrangeToggle extends StatelessWidget {
-  const _ArrangeToggle({
+  const new({
     required this.arranging,
     required this.onToggle,
     this.compact = false,
@@ -672,7 +672,7 @@ class _ArrangeToggle extends StatelessWidget {
 /// [primary]; [compact] drops the label for the glyph, keeping the label's
 /// meaning in a tooltip and the [description] as its semantics.
 class _ToolbarButton extends StatelessWidget {
-  const _ToolbarButton({
+  const new({
     required this.label,
     required this.description,
     required this.icon,
@@ -714,7 +714,7 @@ class _ToolbarButton extends StatelessWidget {
 /// blocks' colour stripes — and opens up as it slides into view. The clip
 /// also bounds hit-testing, so the cue cannot be tapped by accident.
 class _PagedLane extends StatelessWidget {
-  const _PagedLane({
+  const new({
     required this.controller,
     required this.index,
     required this.child,
@@ -745,7 +745,7 @@ class _PagedLane extends StatelessWidget {
 }
 
 class _LeadingClip extends CustomClipper<Rect> {
-  const _LeadingClip({required this.open, required this.minWidth});
+  const new({required this.open, required this.minWidth});
 
   /// How much of the lane is revealed, from 0 (only [minWidth]) to 1 (all).
   final double open;
@@ -770,7 +770,7 @@ class _LeadingClip extends CustomClipper<Rect> {
 /// other is low-emphasis. The names follow the pager, and a tap pages to
 /// the lane named.
 class _LaneToggle extends StatelessWidget {
-  const _LaneToggle({required this.lanes});
+  const new({required this.lanes});
 
   final PageController lanes;
 

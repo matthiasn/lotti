@@ -21,7 +21,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// [armProjectUpdate] to arm the next update slot, which fires on one device at
 /// the slot's start (`ProjectUpdateCadence`, `ProjectWakeGovernor.tla`).
 class ProjectActivityMonitor with AgentErrorLogging {
-  ProjectActivityMonitor({
+  new({
     required this._notifications,
     required this._agentRepository,
     required this._projectRepository,

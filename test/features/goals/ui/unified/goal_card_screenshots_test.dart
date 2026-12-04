@@ -50,45 +50,43 @@ const _goals = <(String, String, GoalTrackStatus)>[
 
 AgentIdentityEntity _identity(String id, String name) =>
     AgentDomainEntity.agent(
-          id: id,
-          agentId: id,
-          kind: AgentKinds.goalAgent,
-          displayName: name,
-          lifecycle: AgentLifecycle.active,
-          mode: AgentInteractionMode.autonomous,
-          allowedCategoryIds: const {},
-          currentStateId: '$id:state',
-          config: const AgentConfig(),
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as AgentIdentityEntity;
+      id: id,
+      agentId: id,
+      kind: AgentKinds.goalAgent,
+      displayName: name,
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$id:state',
+      config: const AgentConfig(),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
 
 GoalSpecVersionEntity _spec(String agentId, String title) =>
     AgentDomainEntity.goalSpecVersion(
-          id: '$agentId:spec-v1',
-          agentId: agentId,
-          version: 1,
-          status: GoalSpecVersionStatus.active,
-          authoredBy: 'user',
-          title: title,
-          statement: title,
-          criteria: GoalCriterion.allOf(
-            criterionId: 'root',
-            criteria: [
-              GoalCriterion.habit(
-                criterionId: 'c1',
-                habitId: '$agentId:habit',
-                window: const GoalWindow.rollingDays(count: 7),
-                targetCount: 4,
-              ),
-            ],
+      id: '$agentId:spec-v1',
+      agentId: agentId,
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: title,
+      statement: title,
+      criteria: GoalCriterion.allOf(
+        criterionId: 'root',
+        criteria: [
+          GoalCriterion.habit(
+            criterionId: 'c1',
+            habitId: '$agentId:habit',
+            window: const GoalWindow.rollingDays(count: 7),
+            targetCount: 4,
           ),
-          createdAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as GoalSpecVersionEntity;
+        ],
+      ),
+      createdAt: DateTime(2026),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
 
 /// A week whose marks match the status, so the strip agrees with her face.
 List<DayMarkState> _week(GoalTrackStatus status) => switch (status) {

@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// the same task (the card's header and the companion's full-screen view)
 /// show the same one.
 class SummaryReadAloudButton extends StatelessWidget {
-  const SummaryReadAloudButton({
+  const new({
     required this.sourceId,
     required this.text,
     this.cloudRoute,
@@ -94,7 +94,7 @@ class SummaryReadAloudButton extends StatelessWidget {
 /// aloud switched off, or no voice to speak with. Without a task it speaks
 /// with the on-device voice.
 class TaskPromptReadAloudButton extends ConsumerWidget {
-  const TaskPromptReadAloudButton({
+  const new({
     required this.taskId,
     required this.sourceId,
     required this.text,

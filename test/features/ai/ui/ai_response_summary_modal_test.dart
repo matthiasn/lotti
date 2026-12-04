@@ -29,10 +29,8 @@ void main() {
       temperature: 0.7,
       systemMessage: '# System Message\nYou are a helpful assistant.',
       prompt: '# User Prompt\nWhat is the meaning of life?',
-      thoughts:
-          '# Thinking Process\nThis is a philosophical question that has been debated for centuries.',
-      response:
-          '# Response\nThe meaning of life is subjective and varies from person to person.',
+      thoughts: '# Thinking Process\nThis is a philosophical question that has been debated for centuries.',
+      response: '# Response\nThe meaning of life is subjective and varies from person to person.',
       // ignore: deprecated_member_use_from_same_package
       type: AiResponseType.taskSummary,
     ),
@@ -458,8 +456,7 @@ void main() {
           systemMessage: 'System',
           prompt: 'Prompt',
           thoughts: 'Thoughts',
-          response:
-              'Check the [documentation](https://docs.flutter.dev) for details.',
+          response: 'Check the [documentation](https://docs.flutter.dev) for details.',
         ),
       );
 

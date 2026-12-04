@@ -25,7 +25,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// LLM-worthy transition it arms the escalation wake, and the scheduled-wake
 /// manager's lease election picks exactly one device.
 class GoalSignalSyncDispatcher {
-  GoalSignalSyncDispatcher({
+  new({
     required this._agentService,
     required this._repository,
     required this._phaseA,
@@ -175,7 +175,7 @@ class GoalSignalSyncDispatcher {
 }
 
 class _GoalSignalMatches {
-  const _GoalSignalMatches({
+  const new({
     this.immediate = const {},
     this.stale = const {},
   });
@@ -188,7 +188,7 @@ class _GoalSignalMatches {
 /// (the `SyncedAudioInferenceListener` pattern: `asyncMap` serializes
 /// batches; the 1-second sync batching window is the debounce).
 class GoalSignalSyncListener {
-  GoalSignalSyncListener({
+  new({
     required this._updateNotifications,
     required this._dispatcher,
     this._domainLogger,

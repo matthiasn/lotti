@@ -30,7 +30,7 @@ abstract interface class GoalCheckInCompactionStrategy {
 /// What a strategy produced, with the counts a report needs.
 @immutable
 class GoalUserVoiceContext {
-  const GoalUserVoiceContext({
+  const new({
     required this.entries,
     required this.verbatimCount,
     this.digestCount = 0,
@@ -58,7 +58,7 @@ class GoalUserVoiceContext {
 /// Every check-in, verbatim, unbounded. The evaluation oracle; never a
 /// production choice, because it grows without limit.
 class FullContextCheckInCompaction implements GoalCheckInCompactionStrategy {
-  const FullContextCheckInCompaction();
+  const new();
 
   @override
   String get id => 'full';
@@ -79,7 +79,7 @@ class FullContextCheckInCompaction implements GoalCheckInCompactionStrategy {
 /// What ships today: the most recent check-ins that fit [budget] tokens,
 /// everything older dropped.
 class TruncatingCheckInCompaction implements GoalCheckInCompactionStrategy {
-  const TruncatingCheckInCompaction({this.budget = goalUserVoiceTokenBudget});
+  const new({this.budget = goalUserVoiceTokenBudget});
 
   final int budget;
 
@@ -110,7 +110,7 @@ enum GoalCheckInDigestLayer {
   /// its life.
   earlier(maxWords: 80);
 
-  const GoalCheckInDigestLayer({required this.maxWords});
+  new({required this.maxWords});
 
   /// Upper bound on the digest's length. Coarser layers cover more
   /// check-ins in FEWER words: the point of ageing a span is that its token
@@ -121,7 +121,7 @@ enum GoalCheckInDigestLayer {
 /// One folded span of history handed to a [GoalCheckInDigestWriter].
 @immutable
 class GoalCheckInDigestRequest {
-  const GoalCheckInDigestRequest({
+  const new({
     required this.periodLabel,
     required this.layer,
     required this.from,
@@ -163,7 +163,7 @@ abstract interface class GoalCheckInDigestWriter {
 /// inside the quarterly one, the years inside the yearly one, and one
 /// earlier span — never by the goal's age.
 class HierarchicalCheckInCompaction implements GoalCheckInCompactionStrategy {
-  const HierarchicalCheckInCompaction({
+  const new({
     required this.digestWriter,
     this.verbatimBudget = goalUserVoiceTokenBudget,
     this.monthlyHorizonMonths = 6,

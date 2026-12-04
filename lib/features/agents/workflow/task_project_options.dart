@@ -13,7 +13,7 @@ import 'package:lotti/logic/repositories/project_repository.dart';
 /// `set_task_project` share this list, so the agent can only propose a project
 /// it was able to read.
 class TaskProjectOption {
-  const TaskProjectOption({
+  const new({
     required this.id,
     required this.title,
     required this.status,

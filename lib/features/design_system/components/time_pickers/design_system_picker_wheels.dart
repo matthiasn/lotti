@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// the hour backwards (14:00 → 13:59), crossing AM/PM on a 12-hour wheel. The
 /// date of [initialDateTime] is kept even when the hour wraps past midnight.
 class DesignSystemTimeWheel extends StatefulWidget {
-  const DesignSystemTimeWheel({
+  const new({
     required this.initialDateTime,
     required this.onDateTimeChanged,
     this.semanticsLabel,
@@ -175,7 +175,7 @@ class _DesignSystemTimeWheelState extends State<DesignSystemTimeWheel> {
 /// band behind a row of columns, inside the semantics container the host
 /// names.
 class _WheelFrame extends StatelessWidget {
-  const _WheelFrame({
+  const new({
     required this.height,
     required this.rowExtent,
     required this.semanticsLabel,
@@ -224,7 +224,7 @@ class _WheelFrame extends StatelessWidget {
 }
 
 class _FixedExtentWheelColumn extends StatefulWidget {
-  const _FixedExtentWheelColumn({
+  const new({
     required this.itemCount,
     required this.initialItem,
     required this.itemExtent,
@@ -444,7 +444,7 @@ class _FixedExtentWheelColumnState extends State<_FixedExtentWheelColumn> {
 
 /// Snaps to the nearest row at release without adding slot-machine momentum.
 class _PreciseFixedExtentScrollPhysics extends FixedExtentScrollPhysics {
-  const _PreciseFixedExtentScrollPhysics({super.parent});
+  const new({super.parent});
 
   @override
   _PreciseFixedExtentScrollPhysics applyTo(ScrollPhysics? ancestor) =>
@@ -459,7 +459,7 @@ class _PreciseFixedExtentScrollPhysics extends FixedExtentScrollPhysics {
 
 /// Preserves wheel momentum while preventing extreme desktop fling velocity.
 class _ControlledFixedExtentScrollPhysics extends FixedExtentScrollPhysics {
-  const _ControlledFixedExtentScrollPhysics({
+  const new({
     required this.itemExtent,
     required this.maxFlingRowsPerSecond,
     super.parent,
@@ -498,7 +498,7 @@ class _ControlledFixedExtentScrollPhysics extends FixedExtentScrollPhysics {
 /// hour drum runs 0–23 without looping, and a minute wrap at either end
 /// leaves the hour where it is.
 class DesignSystemDurationWheel extends StatefulWidget {
-  const DesignSystemDurationWheel({
+  const new({
     required this.initialDuration,
     required this.onDurationChanged,
     this.semanticsLabel,

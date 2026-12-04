@@ -44,7 +44,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// `ProjectAgentStrategy`.
 class EventAgentStrategy extends ConversationStrategy
     with AgentMessageRecording {
-  EventAgentStrategy({
+  new({
     required this.syncService,
     required this.domainLogger,
     required this.agentId,

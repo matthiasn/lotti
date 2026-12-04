@@ -10,7 +10,7 @@ import 'package:lotti/providers/service_providers.dart';
 /// agent's latest report says about it.
 @immutable
 class TaskPreview {
-  const TaskPreview({required this.task, this.oneLiner, this.tldr});
+  const new({required this.task, this.oneLiner, this.tldr});
 
   final Task task;
 

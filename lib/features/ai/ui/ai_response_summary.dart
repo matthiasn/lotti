@@ -47,7 +47,7 @@ const _fadeOutPreviewMaxHeight = 200.0;
 ///
 /// Double-tap on the body opens the full response in a modal.
 class AiResponseSummary extends StatefulWidget {
-  const AiResponseSummary(
+  const new(
     this.aiResponse, {
     required this.fadeOut,
     this.collapsible = false,

@@ -284,18 +284,16 @@ void main() {
       String? oneLiner,
       String? tldr,
       String content = '',
-    }) =>
-        AgentDomainEntity.agentReport(
-              id: id,
-              agentId: 'agent-$id',
-              scope: 'task',
-              createdAt: date,
-              vectorClock: null,
-              oneLiner: oneLiner,
-              tldr: tldr,
-              content: content,
-            )
-            as AgentReportEntity;
+    }) => AgentDomainEntity.agentReport(
+      id: id,
+      agentId: 'agent-$id',
+      scope: 'task',
+      createdAt: date,
+      vectorClock: null,
+      oneLiner: oneLiner,
+      tldr: tldr,
+      content: content,
+    ) as AgentReportEntity;
 
     // Stub the bulk task-report lookup so each task id resolves to its report.
     void stubReports(Map<String, AgentReportEntity> byTaskId) {

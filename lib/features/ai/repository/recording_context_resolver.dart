@@ -17,32 +17,32 @@ import 'package:lotti/services/domain_logging.dart';
 /// id only: that id also feeds task JSON, attribution and the task's stale
 /// notification, none of which a goal or a person may receive.
 sealed class RecordingSubject {
-  const RecordingSubject(this.id);
+  const new(this.id);
 
   /// The subject entity's id.
   final String id;
 }
 
 final class TaskRecordingSubject extends RecordingSubject {
-  const TaskRecordingSubject(super.id);
+  const new(super.id);
 }
 
 final class ProjectRecordingSubject extends RecordingSubject {
-  const ProjectRecordingSubject(super.id);
+  const new(super.id);
 }
 
 /// A person. A check-in's recording resolves to the person it is about.
 final class RelationshipRecordingSubject extends RecordingSubject {
-  const RelationshipRecordingSubject(super.id);
+  const new(super.id);
 }
 
 /// A goal, by its journal entry's id.
 final class GoalRecordingSubject extends RecordingSubject {
-  const GoalRecordingSubject(super.id);
+  const new(super.id);
 }
 
 final class EventRecordingSubject extends RecordingSubject {
-  const EventRecordingSubject(super.id);
+  const new(super.id);
 }
 
 /// The subject's state as the post-processing prompt shows it.
@@ -51,7 +51,7 @@ final class EventRecordingSubject extends RecordingSubject {
 /// subject agent's current report — never the subject's log, other
 /// recordings' transcripts, or anything else that grows without limit.
 class RecordingContext {
-  const RecordingContext({
+  const new({
     required this.label,
     required this.reportHeading,
     this.headerJson,
@@ -78,7 +78,7 @@ class RecordingContext {
 /// [TaskSummaryResolver] reads; with no agent system every subject still gets
 /// its header, and only the report is missing.
 class RecordingContextResolver {
-  RecordingContextResolver({
+  new({
     required this._journalRepository,
     required this._aiInputRepository,
     required this._taskSummaryResolver,

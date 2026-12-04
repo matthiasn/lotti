@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// than using [StaleAsyncValue]) precisely because it stitches together two
 /// independent async streams.
 class DashboardHealthBpChart extends ConsumerStatefulWidget {
-  const DashboardHealthBpChart({
+  const new({
     required this.rangeStart,
     required this.rangeEnd,
     this.embedded = false,
@@ -221,7 +221,7 @@ class _DashboardHealthBpChartState
 /// Header for the blood-pressure card: localized "Blood pressure" title with a
 /// "mmHg" unit subtitle.
 class BpChartInfoWidget extends StatelessWidget {
-  const BpChartInfoWidget({this.embedded = false, super.key});
+  const new({this.embedded = false, super.key});
 
   final bool embedded;
 

@@ -17,7 +17,7 @@ import 'package:lotti/get_it.dart';
 /// same underlying file is being visualized.
 @immutable
 class AudioWaveformRequest {
-  const AudioWaveformRequest({
+  const new({
     required this.audio,
     required this.bucketCount,
   });

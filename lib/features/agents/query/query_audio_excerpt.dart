@@ -6,7 +6,7 @@ import 'package:lotti/classes/audio_transcript_timing.dart';
 /// A range of the original recording, including a little listening context.
 /// Long quotations retain their full duration rather than being cut mid-proof.
 class QueryAudioExcerpt {
-  const QueryAudioExcerpt({required this.start, required this.end});
+  const new({required this.start, required this.end});
 
   final Duration start;
   final Duration end;

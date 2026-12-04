@@ -21,7 +21,7 @@ typedef BootstrapDecryptedEventHandler = void Function(Event event);
 /// page) and a per-page back-pressure timeout so an apply-wedged
 /// worker cannot hang the UI thread indefinitely.
 class QueueBootstrapSink implements BootstrapSink {
-  QueueBootstrapSink({
+  new({
     required this._queue,
     required this._logging,
     this.highWater = 1000,

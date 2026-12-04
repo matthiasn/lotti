@@ -11,14 +11,14 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// `JournalDb`, the vector clock and the agent-clock dominance check, all of
 /// which stay where they are.
 class DatabaseSyncIsolateHostServices implements SyncIsolateHostServices {
-  const DatabaseSyncIsolateHostServices({
+  const new({
     required SyncKeyValueStore settings,
     required SyncPayloadSource journal,
     required SyncHostIdSource vectorClock,
     required LocalVectorClockDominanceCheck localVcDominance,
   }) : this._(settings, journal, vectorClock, localVcDominance);
 
-  const DatabaseSyncIsolateHostServices._(
+  const new _(
     this._settings,
     this._journal,
     this._vectorClock,

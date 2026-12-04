@@ -41,7 +41,7 @@ enum GitHubFailureKind {
 }
 
 class GitHubException implements Exception {
-  const GitHubException(this.kind, {this.retryAt});
+  const new(this.kind, {this.retryAt});
 
   final GitHubFailureKind kind;
 
@@ -65,7 +65,7 @@ class GitHubException implements Exception {
 /// limited, the client refuses calls until the limit resets instead of
 /// spending requests GitHub will refuse anyway.
 class GitHubClient {
-  GitHubClient({http.Client? httpClient}) : _http = httpClient ?? http.Client();
+  new({http.Client? httpClient}) : _http = httpClient ?? http.Client();
 
   static const host = 'api.github.com';
   static const timeout = Duration(seconds: 10);
@@ -394,13 +394,13 @@ class GitHubClient {
 }
 
 class _Response {
-  const _Response(this.json, this.date);
+  const new(this.json, this.date);
   final Object? json;
   final DateTime date;
 }
 
 class _CachedResponse {
-  const _CachedResponse(this.etag, this.json);
+  const new(this.etag, this.json);
   final String etag;
   final Object? json;
 }

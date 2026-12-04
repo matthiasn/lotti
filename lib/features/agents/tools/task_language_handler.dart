@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// Result of processing a task language update.
 class TaskLanguageResult {
-  const TaskLanguageResult({
+  const new({
     required this.success,
     required this.message,
     this.error,
@@ -27,7 +27,7 @@ class TaskLanguageResult {
 /// no-op cases (language already set to requested value), and persists the
 /// update via [JournalRepository].
 class TaskLanguageHandler {
-  TaskLanguageHandler({
+  new({
     required this.task,
     required this.journalRepository,
     required this._domainLogger,

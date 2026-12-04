@@ -38,8 +38,10 @@ part 'knowledge_graph_view_chrome_part.dart';
 part 'knowledge_graph_view_images_part.dart';
 part 'knowledge_graph_view_motion_part.dart';
 
-typedef GraphImageLoader =
-    Future<ui.Image> Function(String path, int targetExtent);
+typedef GraphImageLoader = Future<ui.Image> Function(
+  String path,
+  int targetExtent,
+);
 
 /// Decodes a graph thumbnail from local storage without retaining the full
 /// source resolution.
@@ -74,7 +76,7 @@ Future<ui.Image> decodeGraphImageFile(String path, int targetExtent) async {
 }
 
 class KnowledgeGraphView extends StatefulWidget {
-  const KnowledgeGraphView({
+  const new({
     this.scenario,
     this.categoryColors,
     this.categoryNames = const {},

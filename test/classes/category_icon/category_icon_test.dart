@@ -428,7 +428,7 @@ void _runCategoryIconGladosTests() {
 /// Deterministic (icon, json) scenario mixing exact names, padded names,
 /// case mutations, unknown strings, empty and null inputs.
 class _CategoryIconJsonScenario {
-  _CategoryIconJsonScenario(int iconPick, int mutation) {
+  new(int iconPick, int mutation) {
     icon = CategoryIcon.values[iconPick % CategoryIcon.values.length];
     json = switch (mutation % 6) {
       0 => icon.name,

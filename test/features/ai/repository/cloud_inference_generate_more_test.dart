@@ -61,14 +61,13 @@ void main() {
 
   AiConfigInferenceProvider providerOfType(InferenceProviderType type) {
     return AiConfig.inferenceProvider(
-          id: 'provider-$type',
-          name: 'Provider',
-          baseUrl: baseUrl,
-          apiKey: 'key',
-          createdAt: DateTime(2024, 3, 15),
-          inferenceProviderType: type,
-        )
-        as AiConfigInferenceProvider;
+      id: 'provider-$type',
+      name: 'Provider',
+      baseUrl: baseUrl,
+      apiKey: 'key',
+      createdAt: DateTime(2024, 3, 15),
+      inferenceProviderType: type,
+    ) as AiConfigInferenceProvider;
   }
 
   CloudInferenceGenerateMore createGenerateMore({
@@ -867,8 +866,7 @@ void main() {
 }
 
 class _FakeOpenAiTranscriptionRepository extends OpenAiTranscriptionRepository {
-  _FakeOpenAiTranscriptionRepository()
-    : super(domainLogger: MockDomainLogger());
+  new() : super(domainLogger: MockDomainLogger());
 
   final prompts = <String?>[];
 
@@ -886,7 +884,7 @@ class _FakeOpenAiTranscriptionRepository extends OpenAiTranscriptionRepository {
 }
 
 class _FakeMistralInferenceRepository extends MistralInferenceRepository {
-  _FakeMistralInferenceRepository() : super(domainLogger: MockDomainLogger());
+  new() : super(domainLogger: MockDomainLogger());
 
   final chatAudioCalls =
       <
@@ -966,7 +964,7 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
 }
 
 class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
-  _FakeMeliousInferenceRepository() : super(domainLogger: MockDomainLogger());
+  new() : super(domainLogger: MockDomainLogger());
 
   final audioCalls =
       <

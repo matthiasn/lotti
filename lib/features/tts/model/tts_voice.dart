@@ -15,7 +15,7 @@ enum TtsVoiceGender { female, male }
 /// assets actually shipped.
 @immutable
 class TtsVoice {
-  const TtsVoice({required this.id, required this.gender});
+  const new({required this.id, required this.gender});
 
   /// Upstream Supertonic style id, e.g. `F1`. Also the basename of the
   /// voice-style asset (`assets/tts/voice_styles/F1.json`).

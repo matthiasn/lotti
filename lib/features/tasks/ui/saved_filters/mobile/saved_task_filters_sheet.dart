@@ -65,7 +65,7 @@ Future<void> showSavedTaskFiltersSheet(BuildContext context) {
 /// only — in Edit mode too, where a drag reorders them among themselves —
 /// and an empty pinned set says how to fill it.
 class SavedTaskFiltersSheet extends ConsumerStatefulWidget {
-  const SavedTaskFiltersSheet({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<SavedTaskFiltersSheet> createState() =>
@@ -335,7 +335,7 @@ class _SavedTaskFiltersSheetState extends ConsumerState<SavedTaskFiltersSheet> {
 /// A quiet caption between All tasks and the saved rows: the reorder hint
 /// in Edit mode, or how to fill an empty pinned-only list.
 class _HelperText extends StatelessWidget {
-  const _HelperText(this.text, {super.key});
+  const new(this.text, {super.key});
 
   final String text;
 
@@ -372,7 +372,7 @@ class _HelperText extends StatelessWidget {
 ///   the currently-applied filter; non-active rows show an empty slot of the
 ///   same footprint so the name column never shifts when Edit toggles.
 class _SelectionIndicator extends StatelessWidget {
-  const _SelectionIndicator({required this.selected, this.editing = false});
+  const new({required this.selected, this.editing = false});
 
   final bool selected;
   final bool editing;
@@ -423,7 +423,7 @@ class _SelectionIndicator extends StatelessWidget {
 /// merged semantics, so a control placed there (the pin toggle) is its own
 /// button to a screen reader and its own hit target to a finger.
 class _SheetRowScaffold extends StatelessWidget {
-  const _SheetRowScaffold({
+  const new({
     required this.selected,
     required this.semanticsLabel,
     required this.onTap,
@@ -488,7 +488,7 @@ class _SheetRowScaffold extends StatelessWidget {
 /// The empty slot a row without a pin keeps where the pin would be, so its
 /// count lines up with the counts of the rows that have one.
 class _PinSlot extends StatelessWidget {
-  const _PinSlot();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -498,7 +498,7 @@ class _PinSlot extends StatelessWidget {
 }
 
 class _AllTasksRow extends StatelessWidget {
-  const _AllTasksRow({
+  const new({
     required this.selected,
     required this.total,
     required this.editing,
@@ -559,7 +559,7 @@ class _AllTasksRow extends StatelessWidget {
 }
 
 class _SavedFilterRow extends StatelessWidget {
-  const _SavedFilterRow({
+  const new({
     required this.filter,
     required this.selected,
     required this.count,
@@ -701,7 +701,7 @@ class _SavedFilterRow extends StatelessWidget {
 }
 
 class _EditDragHandle extends StatelessWidget {
-  const _EditDragHandle({
+  const new({
     required this.filterId,
     required this.index,
     required this.selected,
@@ -758,7 +758,7 @@ class _EditDragHandle extends StatelessWidget {
 }
 
 class _EditAction extends StatelessWidget {
-  const _EditAction({
+  const new({
     required this.buttonKey,
     required this.icon,
     required this.tooltip,
@@ -813,7 +813,7 @@ class _EditAction extends StatelessWidget {
 /// equivalent, so the row also carries Delete as a custom semantics action;
 /// the pin has its own button.
 class _SwipeableFilterRow extends StatelessWidget {
-  const _SwipeableFilterRow({
+  const new({
     required this.filter,
     required this.onTogglePin,
     required this.confirmDelete,

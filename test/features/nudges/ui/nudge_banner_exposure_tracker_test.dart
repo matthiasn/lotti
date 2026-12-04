@@ -309,7 +309,7 @@ void main() {
 }
 
 class _GrowBox extends StatefulWidget {
-  const _GrowBox({super.key});
+  const new({super.key});
 
   @override
   State<_GrowBox> createState() => _GrowBoxState();

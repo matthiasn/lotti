@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// the Daily OS Next drafted/hint surfaces. The default `[4, 3]` dash
 /// rhythm reads as "ghost" without looking dotty at pill radii.
 class DsDashedBorder extends StatelessWidget {
-  const DsDashedBorder({
+  const new({
     required this.child,
     required this.color,
     required this.radius,
@@ -43,7 +43,7 @@ class DsDashedBorder extends StatelessWidget {
 /// Paints a dashed border along an RRect inset by half the stroke width so
 /// the stroke stays inside the painted bounds.
 class DashedBorderPainter extends CustomPainter {
-  DashedBorderPainter({
+  new({
     required this.color,
     required this.radius,
     this.strokeWidth = 1,

@@ -34,7 +34,7 @@ import '../mocks/mocks.dart';
 /// // bench.db / bench.logger
 /// ```
 class CoalescingDbBench<T extends JournalDb> {
-  CoalescingDbBench._({
+  new _({
     required this.db,
     required this.logger,
     required DomainLogger? previousLogger,
@@ -75,7 +75,7 @@ class CoalescingDbBench<T extends JournalDb> {
     DomainLogger? previousLogger;
     if (getIt.isRegistered<DomainLogger>()) {
       previousLogger = getIt<DomainLogger>();
-      getIt.unregister<DomainLogger>();
+      await getIt.unregister<DomainLogger>();
     }
     getIt.registerSingleton<DomainLogger>(logger);
 
@@ -94,7 +94,7 @@ class CoalescingDbBench<T extends JournalDb> {
   Future<void> tearDown() async {
     await db.close();
     if (getIt.isRegistered<DomainLogger>()) {
-      getIt.unregister<DomainLogger>();
+      await getIt.unregister<DomainLogger>();
     }
     if (_previousLogger != null) {
       getIt.registerSingleton<DomainLogger>(_previousLogger);

@@ -8,7 +8,7 @@ part 'task_resolution_time_series.freezed.dart';
 /// and the average time from agent creation to task resolution.
 @freezed
 abstract class TaskResolutionTimeSeries with _$TaskResolutionTimeSeries {
-  const factory TaskResolutionTimeSeries({
+  const factory({
     required List<DailyResolutionBucket> dailyBuckets,
   }) = _TaskResolutionTimeSeries;
 }
@@ -16,7 +16,7 @@ abstract class TaskResolutionTimeSeries with _$TaskResolutionTimeSeries {
 /// One day's worth of task resolution statistics.
 @freezed
 abstract class DailyResolutionBucket with _$DailyResolutionBucket {
-  const factory DailyResolutionBucket({
+  const factory({
     required DateTime date,
     required int resolvedCount,
     required Duration averageMttr,
@@ -26,7 +26,7 @@ abstract class DailyResolutionBucket with _$DailyResolutionBucket {
 /// A single agent→task resolution measurement.
 @freezed
 abstract class TaskResolutionEntry with _$TaskResolutionEntry {
-  const factory TaskResolutionEntry({
+  const factory({
     required String agentId,
     required String taskId,
     required DateTime agentCreatedAt,

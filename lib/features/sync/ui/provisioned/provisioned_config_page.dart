@@ -61,7 +61,7 @@ SliverWoltModalSheetPage provisionedConfigPage({
 }
 
 class _ConfigActionBar extends ConsumerWidget {
-  const _ConfigActionBar({
+  const new({
     required this.pageIndexNotifier,
     required this.entry,
   });
@@ -239,7 +239,7 @@ class _ConfigActionBar extends ConsumerWidget {
 }
 
 class ProvisionedConfigWidget extends ConsumerWidget {
-  const ProvisionedConfigWidget({
+  const new({
     super.key,
     this.entry = SyncSetupEntry.pairingCode,
   });
@@ -308,7 +308,7 @@ class ProvisionedConfigWidget extends ConsumerWidget {
 /// The wait, narrated by the journey's own figure: dots streaming from this
 /// device toward the account it is joining, over the phase currently running.
 class _ConnectingView extends StatelessWidget {
-  const _ConnectingView({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -342,7 +342,7 @@ class _ConnectingView extends StatelessWidget {
 /// screen's remaining steps would be unperformable. Quiet success, no false
 /// checklist.
 class _FirstDeviceView extends StatelessWidget {
-  const _FirstDeviceView();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -389,7 +389,7 @@ class _FirstDeviceView extends StatelessWidget {
 /// here, re-launchable from the bar's accent) and the settings push only the
 /// other device can perform.
 class _PairedView extends ConsumerWidget {
-  const _PairedView();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -471,7 +471,7 @@ class _PairedView extends ConsumerWidget {
 
 /// A circular tinted figure behind a state icon — the endings' shared anchor.
 class _StateFigure extends StatelessWidget {
-  const _StateFigure({
+  const new({
     required this.background,
     required this.child,
     this.size,
@@ -503,7 +503,7 @@ enum _GateState { active, locked, done }
 /// caption — with the accent edge while it is the thing to do, a lock while
 /// it cannot be done yet, and a check once it is behind the user.
 class _GateStep extends StatelessWidget {
-  const _GateStep({
+  const new({
     required this.index,
     required this.state,
     required this.title,
@@ -657,7 +657,7 @@ const Duration kVerifyStallTimeout = Duration(seconds: 20);
 /// still waiting for it — on the terminal screen of the whole flow. Success is
 /// therefore read off the roster, the same signal the device cards badge with.
 class _VerifyStep extends ConsumerStatefulWidget {
-  const _VerifyStep({required this.verified});
+  const new({required this.verified});
 
   /// Whether a peer on the roster is verified — the ceremony's only durable
   /// success signal, since a verified device drops out of the unverified set
@@ -776,7 +776,7 @@ class _VerifyStepState extends ConsumerState<_VerifyStep> {
 /// accent because a stale code is the usual culprit. After a typed sign-in
 /// the copy blames the details instead: there is no code to go stale.
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.error, required this.entry});
+  const new({required this.error, required this.entry});
 
   final ProvisioningError error;
   final SyncSetupEntry entry;

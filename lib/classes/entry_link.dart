@@ -6,7 +6,7 @@ part 'entry_link.freezed.dart';
 
 @Freezed(fallbackUnion: 'basic')
 abstract class EntryLink with _$EntryLink {
-  const factory EntryLink.basic({
+  const factory basic({
     required String id,
     required String fromId,
     required String toId,
@@ -18,7 +18,7 @@ abstract class EntryLink with _$EntryLink {
     DateTime? deletedAt,
   }) = BasicLink;
 
-  const factory EntryLink.rating({
+  const factory rating({
     required String id,
     required String fromId,
     required String toId,
@@ -30,7 +30,7 @@ abstract class EntryLink with _$EntryLink {
     DateTime? deletedAt,
   }) = RatingLink;
 
-  const factory EntryLink.project({
+  const factory project({
     required String id,
     required String fromId,
     required String toId,
@@ -44,7 +44,7 @@ abstract class EntryLink with _$EntryLink {
 
   /// `fromId` blocks `toId`; rendered as "is blocked by" from `toId`'s side.
   /// See ADR 0042 decision 1.
-  const factory EntryLink.blocks({
+  const factory blocks({
     required String id,
     required String fromId,
     required String toId,
@@ -58,7 +58,7 @@ abstract class EntryLink with _$EntryLink {
 
   /// `fromId` follows up on `toId`; rendered as "has follow-up" from
   /// `toId`'s side. See ADR 0042 decision 1.
-  const factory EntryLink.followsUp({
+  const factory followsUp({
     required String id,
     required String fromId,
     required String toId,
@@ -72,7 +72,7 @@ abstract class EntryLink with _$EntryLink {
 
   /// `fromId` duplicates `toId` (`toId` is canonical); rendered as
   /// "is duplicated by" from `toId`'s side. See ADR 0042 decision 1.
-  const factory EntryLink.duplicates({
+  const factory duplicates({
     required String id,
     required String fromId,
     required String toId,
@@ -86,7 +86,7 @@ abstract class EntryLink with _$EntryLink {
 
   /// `fromId` fixes the defect tracked by `toId`; rendered as "is fixed by"
   /// from `toId`'s side. See ADR 0042 decision 1.
-  const factory EntryLink.fixes({
+  const factory fixes({
     required String id,
     required String fromId,
     required String toId,
@@ -100,7 +100,7 @@ abstract class EntryLink with _$EntryLink {
 
   /// `fromId` supersedes `toId` (`toId` is obsolete); rendered as
   /// "is superseded by" from `toId`'s side. See ADR 0042 decision 1.
-  const factory EntryLink.supersedes({
+  const factory supersedes({
     required String id,
     required String fromId,
     required String toId,
@@ -116,7 +116,7 @@ abstract class EntryLink with _$EntryLink {
   /// timeline — a check-in or task (ADR 0038 decision 3), or a note, voice
   /// note, photo or meeting (ADR 0138) — mirroring [ProjectLink]'s
   /// direction. Readers resolve the kind from the target's journal `type`.
-  const factory EntryLink.relationship({
+  const factory relationship({
     required String id,
     required String fromId,
     required String toId,
@@ -134,7 +134,7 @@ abstract class EntryLink with _$EntryLink {
   /// check-in's link, so no reader of the goal's outgoing links can take a
   /// charter entry for a check-in, on this build or an older one. See
   /// ADR 0140.
-  const factory EntryLink.charter({
+  const factory charter({
     required String id,
     required String fromId,
     required String toId,
@@ -146,8 +146,7 @@ abstract class EntryLink with _$EntryLink {
     DateTime? deletedAt,
   }) = CharterLink;
 
-  factory EntryLink.fromJson(Map<String, dynamic> json) =>
-      _$EntryLinkFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$EntryLinkFromJson(json);
 }
 
 /// The closed vocabulary of task-relationship semantics an [EntryLink] can

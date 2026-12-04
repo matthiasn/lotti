@@ -9,7 +9,7 @@ import 'package:lotti/widgets/cards/index.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _FilterCard<T, F extends Enum> extends StatelessWidget {
-  const _FilterCard({
+  const new({
     required this.filters,
     required this.counts,
     required this.selected,
@@ -70,7 +70,7 @@ class _FilterCard<T, F extends Enum> extends StatelessWidget {
 
 class SyncHeaderBottom<T, F extends Enum> extends StatelessWidget
     implements PreferredSizeWidget {
-  const SyncHeaderBottom({
+  const new({
     required this.filters,
     required this.counts,
     required this.selected,

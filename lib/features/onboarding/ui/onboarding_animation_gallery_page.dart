@@ -11,7 +11,7 @@ enum _GalleryView { welcome, connect, apiKey }
 /// Maintenance. Tap a style chip to swap the welcome hero, or the step chips to
 /// jump to a step; the in-panel buttons also navigate the real flow.
 class OnboardingAnimationGalleryPage extends StatefulWidget {
-  const OnboardingAnimationGalleryPage({super.key});
+  const new({super.key});
 
   @override
   State<OnboardingAnimationGalleryPage> createState() =>

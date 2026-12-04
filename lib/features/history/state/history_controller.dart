@@ -12,7 +12,7 @@ import 'package:lotti/services/logging_domains.dart';
 /// What the history page shows.
 @immutable
 class HistoryViewState {
-  const HistoryViewState({
+  const new({
     this.filter = const HistoryFilter(),
     this.items = const [],
     this.hasMore = false,

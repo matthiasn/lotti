@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// nothing when [entries] is empty (the chart's empty placeholder carries
 /// that state).
 class ImpactRankedTable extends StatelessWidget {
-  const ImpactRankedTable({
+  const new({
     required this.entries,
     required this.resolver,
     required this.metric,
@@ -188,7 +188,7 @@ Widget _isolatableRow({
 /// Fixed column layout shared by the header and data rows so everything
 /// aligns: category (flex) · [value] · [share].
 class _ImpactTableRowLayout extends StatelessWidget {
-  const _ImpactTableRowLayout({
+  const new({
     required this.category,
     required this.value,
     required this.share,

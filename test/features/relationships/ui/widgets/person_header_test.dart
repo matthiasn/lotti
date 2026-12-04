@@ -43,7 +43,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
 class _FakeContactsService implements ContactsService {
-  _FakeContactsService({this.supported = true});
+  new({this.supported = true});
 
   final bool supported;
 

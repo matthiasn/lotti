@@ -21,7 +21,7 @@ enum GeneratedTimeArgShape {
 }
 
 class GeneratedTimeEntryUpdateScenario {
-  const GeneratedTimeEntryUpdateScenario({
+  const new({
     required this.summaryShape,
     required this.startShape,
     required this.endShape,

@@ -30,7 +30,7 @@ import 'package:lotti/services/domain_logging.dart';
 class ForkHealer {
   /// Creates a healer over an [AgentSyncService] — its repository for the reads,
   /// its append path for the join write.
-  ForkHealer({required AgentSyncService syncService}) : _sync = syncService;
+  new({required AgentSyncService syncService}) : _sync = syncService;
 
   final AgentSyncService _sync;
 

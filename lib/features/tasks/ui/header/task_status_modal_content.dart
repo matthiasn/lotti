@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// The [labelResolver] parameter can be injected in tests to avoid a
 /// full-localisation context.
 class TaskStatusModalContent extends StatelessWidget {
-  const TaskStatusModalContent({
+  const new({
     required this.task,
     this.labelResolver,
     super.key,

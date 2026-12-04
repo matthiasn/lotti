@@ -14,7 +14,7 @@ final sequenceLogPopulateControllerProvider =
 /// (journal/links/agent entities/agent links), the active [phase], and any
 /// [error]. The `populated*Count` fields fill in as each phase completes.
 class SequenceLogPopulateState {
-  const SequenceLogPopulateState({
+  const new({
     this.progress = 0,
     this.isRunning = false,
     this.populatedCount,

@@ -11,13 +11,13 @@ class TaskFunctions {
 /// Response from the set task language function
 @freezed
 abstract class SetTaskLanguageResult with _$SetTaskLanguageResult {
-  const factory SetTaskLanguageResult({
+  const factory({
     required String languageCode,
     required LanguageDetectionConfidence confidence,
     required String reason,
   }) = _SetTaskLanguageResult;
 
-  factory SetTaskLanguageResult.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$SetTaskLanguageResultFromJson(json);
 }
 

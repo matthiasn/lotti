@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// request is a [PullRequestRow] and the header carries the action to link
 /// another.
 class TaskPullRequestsSection extends ConsumerWidget {
-  const TaskPullRequestsSection({required this.taskId, super.key});
+  const new({required this.taskId, super.key});
 
   final String taskId;
 

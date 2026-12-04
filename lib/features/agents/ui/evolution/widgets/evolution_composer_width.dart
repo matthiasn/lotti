@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// width and takes its height from the child, which is what a bottom bar
 /// needs.
 class EvolutionComposerWidth extends StatelessWidget {
-  const EvolutionComposerWidth({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 

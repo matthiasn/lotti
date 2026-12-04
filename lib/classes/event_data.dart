@@ -7,7 +7,7 @@ part 'event_data.g.dart';
 
 @freezed
 abstract class EventData with _$EventData {
-  const factory EventData({
+  const factory({
     required String title,
     required double stars,
     required EventStatus status,
@@ -36,6 +36,5 @@ abstract class EventData with _$EventData {
     ChangeSource languageSource,
   }) = _EventData;
 
-  factory EventData.fromJson(Map<String, dynamic> json) =>
-      _$EventDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$EventDataFromJson(json);
 }

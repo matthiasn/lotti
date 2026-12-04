@@ -44,7 +44,7 @@ String embeddingVectorsCaughtUpKey(String modelId) =>
 ///   backfill and Add Device from the store.
 /// - **Receiving.** [sink] is where the apply path hands arriving versions.
 class EmbeddingVectorsSync implements EmbeddingShare {
-  EmbeddingVectorsSync({
+  new({
     required this._vectorClockService,
     required this._outboxService,
     required this._documentsPath,
@@ -536,7 +536,7 @@ final embeddingVectorsSyncProvider = Provider<EmbeddingVectorsSync?>(
 }
 
 class _Ticket implements EmbeddingVersionTicket {
-  _Ticket(this._owner, this._reservation, this.hostId);
+  new(this._owner, this._reservation, this.hostId);
 
   final EmbeddingVectorsSync _owner;
   final VcReservation _reservation;

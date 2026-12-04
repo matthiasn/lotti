@@ -23,7 +23,7 @@ part 'saved_task_filter.g.dart';
 @Freezed(toJson: true, fromJson: true)
 abstract class SavedTaskFilter with _$SavedTaskFilter {
   @JsonSerializable(explicitToJson: true)
-  const factory SavedTaskFilter({
+  const factory({
     required String id,
     required String name,
     required TasksFilter filter,
@@ -32,6 +32,6 @@ abstract class SavedTaskFilter with _$SavedTaskFilter {
     @Default(false) bool pinned,
   }) = _SavedTaskFilter;
 
-  factory SavedTaskFilter.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$SavedTaskFilterFromJson(json);
 }

@@ -131,8 +131,7 @@ void main() {
             width: 720,
             child: DesignSystemHeader(
               leading: const SizedBox.square(dimension: 36),
-              title:
-                  'This is a very long page title that should truncate before the action area',
+              title: 'This is a very long page title that should truncate before the action area',
               breadcrumbs: DesignSystemBreadcrumbs(
                 items: [
                   DesignSystemBreadcrumbItem(

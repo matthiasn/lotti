@@ -31,7 +31,7 @@ Future<GitHubRepository?> readTaskGitHubRepository(
 /// The pull request entries of tasks: linking, unlinking, and storing what
 /// a refresh observed.
 class PullRequestRepository {
-  PullRequestRepository({
+  new({
     required JournalDb journalDb,
     required PersistenceLogic persistenceLogic,
     required JournalRepository journalRepository,
@@ -265,7 +265,7 @@ class PullRequestRepository {
 /// [heldBy] names the tasks that hold the pull request already. Neither when
 /// the creation itself failed.
 class PullRequestLinkAttempt {
-  const PullRequestLinkAttempt({this.linked, this.heldBy = const {}});
+  const new({this.linked, this.heldBy = const {}});
 
   final PullRequestEntry? linked;
   final Set<String> heldBy;

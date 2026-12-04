@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// bars don't clip. Bar colour comes from [colorByValue]; tooltips show the
 /// value (formatted as h:mm when [valueInHours]) plus the date.
 class TimeSeriesBarChart extends StatelessWidget {
-  const TimeSeriesBarChart({
+  const new({
     required this.data,
     required this.rangeStart,
     required this.rangeEnd,

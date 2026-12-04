@@ -46,16 +46,14 @@ final List<AiConfigSkill> manualDemoAiSkills = demoAiSkills(
   manualDemoNow,
 );
 
-typedef ManualDemoMediaProcessRunner =
-    Future<ProcessResult> Function(
-      String executable,
-      List<String> arguments,
-    );
+typedef ManualDemoMediaProcessRunner = Future<ProcessResult> Function(
+  String executable,
+  List<String> arguments,
+);
 
 /// Testable process-backed downloader for manual screenshot R2 assets.
 class ManualDemoMediaDownloader {
-  ManualDemoMediaDownloader({ManualDemoMediaProcessRunner? run})
-    : _run = run ?? _runCurl;
+  new({ManualDemoMediaProcessRunner? run}) : _run = run ?? _runCurl;
 
   final ManualDemoMediaProcessRunner _run;
   final Map<Uri, Future<Uint8List>> _cache = {};

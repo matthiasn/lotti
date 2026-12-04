@@ -15,7 +15,7 @@ import 'package:lotti/services/domain_logging.dart';
 ///
 /// The index is resolved on every use: the maintenance rebuild replaces it.
 class SearchIndexService {
-  SearchIndexService({
+  new({
     required this._journalDb,
     required this._fts5Db,
     required this._updateNotifications,

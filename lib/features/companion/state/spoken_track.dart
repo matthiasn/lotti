@@ -9,8 +9,10 @@ import 'package:lotti/features/companion/animation/voiced_text_track.dart';
 
 /// Builds the mouth for a clip being played: [clipPath] is the WAV, [text]
 /// the words it speaks.
-typedef SpokenTrackLoader =
-    Future<MouthTrack> Function(String clipPath, String text);
+typedef SpokenTrackLoader = Future<MouthTrack> Function(
+  String clipPath,
+  String text,
+);
 
 /// The loader `CompanionSpeaker` uses; a test swaps it for one that needs no
 /// file.

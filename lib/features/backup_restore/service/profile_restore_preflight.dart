@@ -25,7 +25,7 @@ import 'package:uuid/uuid.dart';
 /// The backup is intact but cannot be restored here: it belongs to another
 /// kind of profile, lacks a required store, or comes from a newer schema.
 class ProfileRestoreIncompatibleException implements Exception {
-  const ProfileRestoreIncompatibleException(this.message);
+  const new(this.message);
 
   final String message;
 
@@ -57,7 +57,7 @@ const Map<String, int> restorableSchemaVersions = {
 /// ready for [ProfileRootSwap.swapIn].
 @immutable
 class PreparedProfileRestore {
-  const PreparedProfileRestore({required this.swap, required this.manifest});
+  const new({required this.swap, required this.manifest});
 
   final ProfileRootSwap swap;
   final ProfileBackupManifest manifest;
@@ -75,7 +75,7 @@ class PreparedProfileRestore {
 /// it can replace the running profile — all while that profile keeps
 /// running, and without touching any of its files.
 class ProfileRestorePreflight {
-  ProfileRestorePreflight({
+  new({
     ProfileBackupBundleCodec? codec,
     String Function()? restoreIdGenerator,
   }) : _codec = codec ?? ProfileBackupBundleCodec(),

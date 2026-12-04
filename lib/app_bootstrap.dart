@@ -192,7 +192,7 @@ Future<void> initPlatformOnce() async {
 /// What [resolveActiveProfile] found: the OS-derived real root and the
 /// registry's view of which world should be running.
 class ProfileBootInfo {
-  const ProfileBootInfo({
+  const new({
     required this.realRoot,
     required this.registry,
     required this.active,

@@ -266,9 +266,8 @@ void main() {
         when(
           () => notifications.updateStream,
         ).thenAnswer((_) => updates.stream);
-        getIt
-          ..unregister<UpdateNotifications>()
-          ..registerSingleton<UpdateNotifications>(notifications);
+        await getIt.unregister<UpdateNotifications>();
+        getIt.registerSingleton<UpdateNotifications>(notifications);
         when(
           () => client.fetchViewerLogin('ghp_synced'),
         ).thenAnswer((_) async => 'pingu');
@@ -419,9 +418,8 @@ void main() {
       addTearDown(updates.close);
       final notifications = MockUpdateNotifications();
       when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
-      getIt
-        ..unregister<UpdateNotifications>()
-        ..registerSingleton<UpdateNotifications>(notifications);
+      await getIt.unregister<UpdateNotifications>();
+      getIt.registerSingleton<UpdateNotifications>(notifications);
       when(
         () => client.fetchViewerLogin('ghp_synced'),
       ).thenAnswer((_) async => 'pingu');

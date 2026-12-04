@@ -73,7 +73,7 @@ final RegExp _taskRoute = RegExp(r'^/tasks/([^/?]+)$');
 /// question, the choices as chips. A day divider sits between messages of
 /// different days.
 class FrontChatPane extends ConsumerStatefulWidget {
-  const FrontChatPane({
+  const new({
     required this.onClose,
     this.listWidth,
     this.keyboardUp = false,
@@ -298,7 +298,7 @@ class _FrontChatPaneState extends ConsumerState<FrontChatPane>
 /// that keeps focus and assistive technology to itself while it is open.
 /// Built only while it shows, so it opens each time on everything.
 class _DrawerLayer extends ConsumerWidget {
-  const _DrawerLayer({
+  const new({
     required this.animation,
     required this.focusNode,
     required this.keyboardUp,
@@ -399,7 +399,7 @@ VoidCallback _openCompanionSettings(VoidCallback onClose) => () {
 /// user expands it: it covers nothing of the conversation. Hidden from its
 /// menu, it leaves her face in the header at the top, which brings it back.
 class _DockedCompanion extends ConsumerWidget {
-  const _DockedCompanion({required this.onClose});
+  const new({required this.onClose});
 
   final VoidCallback onClose;
 
@@ -443,7 +443,7 @@ abstract final class FrontChatPaneKeys {
 /// her glass card floats over the thread ([FrontCompanionCard]), fading in
 /// and out where the user left it — unless [cardDocked].
 class FrontChatThreadView extends ConsumerStatefulWidget {
-  const FrontChatThreadView({
+  const new({
     required this.onClose,
     this.cardDocked = false,
     super.key,
@@ -893,10 +893,12 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
                     for (final door
                         in thread?.doorsCarriedBy(message.id) ??
                             const <FrontDoorEntry>[])
-                      if (door.record.outcome case FrontDoorTaskCreated(
-                        :final taskId,
-                        :final extras,
-                      ) when extras.contains(FrontTaskExtra.codingPrompt))
+                      if (door.record.outcome
+                          case FrontDoorTaskCreated(
+                            :final taskId,
+                            :final extras,
+                          )
+                          when extras.contains(FrontTaskExtra.codingPrompt))
                         taskId,
                   },
                   onOpen: openMade,

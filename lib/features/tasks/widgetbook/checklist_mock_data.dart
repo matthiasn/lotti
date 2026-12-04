@@ -5,7 +5,7 @@ import 'package:lotti/classes/checklist_item_data.dart';
 /// These use the same [ChecklistItemData] freezed class as the main app
 /// to ensure a smooth transition when integrating with real controllers.
 class ChecklistMockData {
-  ChecklistMockData._();
+  new _();
 
   static const checklistTitle = 'Todos';
 

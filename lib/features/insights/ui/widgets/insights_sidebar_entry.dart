@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// the URL stays the single source of truth) and opens the full-screen
 /// analytics surface at `/calendar/time`.
 class InsightsSidebarEntry extends ConsumerWidget {
-  const InsightsSidebarEntry({
+  const new({
     this.wrapInSurface = true,
     super.key,
   });

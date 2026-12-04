@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Mobile / Beamer wrapper for the Language setting.
 class ManualLanguageSettingsPage extends StatelessWidget {
-  const ManualLanguageSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class ManualLanguageSettingsPage extends StatelessWidget {
 /// Lets the user choose whether manual links follow the system or use one of
 /// the currently published manual translations.
 class ManualLanguageSettingsBody extends ConsumerWidget {
-  const ManualLanguageSettingsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -135,7 +135,7 @@ class ManualLanguageSettingsBody extends ConsumerWidget {
 /// composes existing design-system list and radio components without adding a
 /// second, duplicate accessibility action for its trailing control.
 class _ManualLanguageOption extends StatelessWidget {
-  const _ManualLanguageOption({
+  const new({
     required this.title,
     required this.selected,
     required this.onTap,

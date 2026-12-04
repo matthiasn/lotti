@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// size and colour through an ambient [IconTheme], so a font glyph needs no
 /// explicit styling; a vector asset reads the same theme to tint itself.
 class DesignSystemContactAction {
-  const DesignSystemContactAction({
+  const new({
     required this.icon,
     required this.label,
     required this.onPressed,
@@ -50,7 +50,7 @@ class DesignSystemContactAction {
 /// sidebar's 200 px minimum, four 44 px targets still fit inside the band's
 /// token inset without wrapping or overflow.
 class DesignSystemContactRow extends StatelessWidget {
-  const DesignSystemContactRow({
+  const new({
     required this.actions,
     super.key,
   });
@@ -113,7 +113,7 @@ class DesignSystemContactRow extends StatelessWidget {
 /// The other divergence is the glyph itself: a `Widget` rather than an
 /// `IconData`, so a bundled vector mark can sit beside font icons.
 class _ContactIconAction extends StatelessWidget {
-  const _ContactIconAction({required this.action});
+  const new({required this.action});
 
   final DesignSystemContactAction action;
 

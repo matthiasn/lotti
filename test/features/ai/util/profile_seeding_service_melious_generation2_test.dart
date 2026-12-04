@@ -101,21 +101,20 @@ void main() {
     String id = profileMeliousId,
   }) {
     return AiConfig.inferenceProfile(
-          id: id,
-          name: name,
-          description: description,
-          thinkingModelId: thinkingModelId,
-          thinkingHighEndModelId: thinkingHighEndModelId,
-          imageRecognitionModelId: imageRecognitionModelId,
-          transcriptionModelId: transcriptionModelId,
-          imageGenerationModelId: imageGenerationModelId,
-          isDefault: isDefault,
-          desktopOnly: desktopOnly,
-          pinnedHostId: pinnedHostId,
-          seedGeneration: seedGeneration,
-          createdAt: DateTime(2026),
-        )
-        as AiConfigInferenceProfile;
+      id: id,
+      name: name,
+      description: description,
+      thinkingModelId: thinkingModelId,
+      thinkingHighEndModelId: thinkingHighEndModelId,
+      imageRecognitionModelId: imageRecognitionModelId,
+      transcriptionModelId: transcriptionModelId,
+      imageGenerationModelId: imageGenerationModelId,
+      isDefault: isDefault,
+      desktopOnly: desktopOnly,
+      pinnedHostId: pinnedHostId,
+      seedGeneration: seedGeneration,
+      createdAt: DateTime(2026),
+    ) as AiConfigInferenceProfile;
   }
 
   void stubProfiles(List<AiConfig> profiles) {

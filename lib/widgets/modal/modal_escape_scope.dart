@@ -25,7 +25,7 @@ import 'package:flutter/widgets.dart';
 /// `ModalUtils.showWoltModal` installs it on every Wolt sheet; put it around
 /// the content of any other modal route that hosts a `Scaffold`.
 class ModalEscapeScope extends StatelessWidget {
-  const ModalEscapeScope({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 
@@ -44,11 +44,11 @@ class ModalEscapeScope extends StatelessWidget {
 }
 
 class _ModalEscapeIntent extends Intent {
-  const _ModalEscapeIntent();
+  const new();
 }
 
 class _DismissEnclosingRouteAction extends Action<_ModalEscapeIntent> {
-  _DismissEnclosingRouteAction(this.context);
+  new(this.context);
 
   final BuildContext context;
 

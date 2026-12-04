@@ -33,7 +33,7 @@ linkedEntriesControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class LinkedEntriesController extends AsyncNotifier<List<EntryLink>> {
-  LinkedEntriesController([this.id = '']);
+  new([this.id = '']);
 
   final String id;
 
@@ -116,7 +116,7 @@ includeHiddenControllerProvider = NotifierProvider.autoDispose
     );
 
 class IncludeHiddenController extends Notifier<bool> {
-  IncludeHiddenController([String _ = '']);
+  new([String _ = '']);
 
   @override
   bool build() {
@@ -141,7 +141,7 @@ showFlaggedOnlyControllerProvider = NotifierProvider.autoDispose
     );
 
 class ShowFlaggedOnlyController extends Notifier<bool> {
-  ShowFlaggedOnlyController([String _ = '']);
+  new([String _ = '']);
 
   @override
   bool build() {
@@ -174,7 +174,7 @@ linkedEntriesActivityFilterControllerProvider = NotifierProvider.autoDispose
 
 class LinkedEntriesActivityFilterController
     extends Notifier<Set<LinkedEntryActivityFilter>> {
-  LinkedEntriesActivityFilterController([String _ = '']);
+  new([String _ = '']);
 
   @override
   Set<LinkedEntryActivityFilter> build() {
@@ -205,7 +205,7 @@ linkedEntriesSortControllerProvider = NotifierProvider.autoDispose
     );
 
 class LinkedEntriesSortController extends Notifier<LinkedEntriesSortOrder> {
-  LinkedEntriesSortController([String _ = '']);
+  new([String _ = '']);
 
   @override
   LinkedEntriesSortOrder build() {
@@ -281,7 +281,7 @@ newestLinkedIdControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class NewestLinkedIdController extends AsyncNotifier<String?> {
-  NewestLinkedIdController([this.id]);
+  new([this.id]);
 
   final String? id;
 

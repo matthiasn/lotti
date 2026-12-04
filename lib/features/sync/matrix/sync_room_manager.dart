@@ -18,7 +18,7 @@ const int kSyncRoomLoadBaseDelayMs = 1000;
 /// owns the persisted pointer to that room and the retry loop that resolves it
 /// once the homeserver has synced.
 class SyncRoomManager {
-  SyncRoomManager({
+  new({
     required this._gateway,
     required this._settingsDb,
     required this._loggingService,

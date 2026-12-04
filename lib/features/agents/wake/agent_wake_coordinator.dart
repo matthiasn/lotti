@@ -16,8 +16,9 @@ typedef WakeInputsReader = Future<WakeInputs?> Function(String agentId);
 /// Reads this device's watermark: per host, the highest counter up to which
 /// it holds every one of that host's writes. It covers every host it knows
 /// and at least [hosts].
-typedef WakeWatermarkReader =
-    Future<Map<String, int>> Function(Set<String> hosts);
+typedef WakeWatermarkReader = Future<Map<String, int>> Function(
+  Set<String> hosts,
+);
 
 /// Sends one coordination broadcast to every peer (the sync outbox).
 typedef WakeCoordinationSender = Future<void> Function(SyncMessage message);
@@ -25,7 +26,7 @@ typedef WakeCoordinationSender = Future<void> Function(SyncMessage message);
 /// The rows a wake reads, keyed `<kind>:<id>` for the logs, with the vector
 /// clock of each.
 class WakeInputs {
-  const WakeInputs({
+  const new({
     required this.clocks,
     required this.readsPrivate,
     required this.definitions,
@@ -59,7 +60,7 @@ class WakeInputs {
 /// Claims and completions carry it.
 @immutable
 class WakeCoverage {
-  const WakeCoverage({
+  const new({
     required this.watermark,
     required this.readsPrivate,
     required this.definitions,
@@ -131,13 +132,13 @@ String _describe(String key) {
 /// What the drain should do with a wake job, decided by
 /// [AgentWakeCoordinator.evaluate].
 sealed class WakeCoordinationDecision {
-  const WakeCoordinationDecision();
+  const new();
 }
 
 /// Run the wake. [coverage] is what to claim, or `null` when the wake takes
 /// no part in coordination.
 final class WakeCoordinationProceed extends WakeCoordinationDecision {
-  const WakeCoordinationProceed(this.coverage);
+  const new(this.coverage);
 
   final WakeCoverage? coverage;
 }
@@ -146,7 +147,7 @@ final class WakeCoordinationProceed extends WakeCoordinationDecision {
 /// would: drop the job, its triggers are covered. A started run is trusted to
 /// finish; if it does not, the dropped triggers stay visibly stale here.
 final class WakeCoordinationCancel extends WakeCoordinationDecision {
-  const WakeCoordinationCancel({
+  const new({
     required this.peerHostId,
     required this.completed,
     required this.reportUpdated,
@@ -191,7 +192,7 @@ final class WakeCoordinationCancel extends WakeCoordinationDecision {
 /// peers' claims (`Crash`), which can only cost a duplicate run, never a lost
 /// one.
 class AgentWakeCoordinator with AgentErrorLogging {
-  AgentWakeCoordinator({
+  new({
     required this._readInputs,
     required this._readWatermark,
     required this._send,
@@ -508,7 +509,7 @@ class AgentWakeCoordinator with AgentErrorLogging {
 }
 
 class _LocalRun {
-  _LocalRun({
+  new({
     required this.agentId,
     required this.coverage,
     required this.heartbeat,

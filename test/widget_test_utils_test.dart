@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'widget_test_utils.dart';
 
 class _MarkerTheme extends ThemeExtension<_MarkerTheme> {
-  const _MarkerTheme(this.value);
+  const new(this.value);
 
   final int value;
 

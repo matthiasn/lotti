@@ -17,7 +17,7 @@ import 'package:uuid/uuid.dart';
 /// Raised by the directive service for an invalid tool call or argument.
 class DayAgentDirectiveException implements Exception {
   /// Creates the exception with a tool-facing [message].
-  const DayAgentDirectiveException(this.message);
+  const new(this.message);
 
   /// Tool-facing error message.
   final String message;
@@ -37,7 +37,7 @@ class DayAgentDirectiveException implements Exception {
 /// preserved so LWW picks the newest revision without resurrecting history.
 class DayAgentDirectiveService {
   /// Creates the directive service.
-  DayAgentDirectiveService({
+  new({
     required this.agentRepository,
     required this.syncService,
     required this.domainLogger,
@@ -207,31 +207,27 @@ class DayAgentDirectiveService {
     final existing = await agentRepository.getEntity(id);
     final createdAt = existing is DayDirectiveEntity ? existing.createdAt : now;
 
-    final directive =
-        AgentDomainEntity.dayDirective(
-              id: id,
-              agentId: dailyOsPlannerAgentId,
-              dayId: dayId,
-              planDate: planDate,
-              directiveRevisionId: _uuid.v4(),
-              issuedAt: now,
-              commitments: commitments,
-              capacityBudget: capacityBudget,
-              carryOver: carryOver,
-              constraints: constraints,
-              attentionNotes: attentionNotes,
-              createdAt: createdAt,
-              updatedAt: now,
-              // Seed from the persisted register so the sync layer's
-              // next-clock stamp causally DOMINATES the prior revision.
-              // With null, a re-issue after a peer's revision synced in is
-              // judged concurrent and falls to wall-clock LWW — a
-              // skew-behind device's directive would diverge across peers.
-              vectorClock: existing is DayDirectiveEntity
-                  ? existing.vectorClock
-                  : null,
-            )
-            as DayDirectiveEntity;
+    final directive = AgentDomainEntity.dayDirective(
+      id: id,
+      agentId: dailyOsPlannerAgentId,
+      dayId: dayId,
+      planDate: planDate,
+      directiveRevisionId: _uuid.v4(),
+      issuedAt: now,
+      commitments: commitments,
+      capacityBudget: capacityBudget,
+      carryOver: carryOver,
+      constraints: constraints,
+      attentionNotes: attentionNotes,
+      createdAt: createdAt,
+      updatedAt: now,
+      // Seed from the persisted register so the sync layer's
+      // next-clock stamp causally DOMINATES the prior revision.
+      // With null, a re-issue after a peer's revision synced in is
+      // judged concurrent and falls to wall-clock LWW — a
+      // skew-behind device's directive would diverge across peers.
+      vectorClock: existing is DayDirectiveEntity ? existing.vectorClock : null,
+    ) as DayDirectiveEntity;
 
     await syncService.runInTransaction(() async {
       await syncService.upsertEntity(directive);
@@ -311,19 +307,17 @@ class DayAgentDirectiveService {
     String? eventId,
   }) async {
     final now = clock.now();
-    final event =
-        AgentDomainEntity.dayStatusEvent(
-              id: eventId ?? dayStatusEventId(dayId, _uuid.v4()),
-              agentId: agentId,
-              dayId: dayId,
-              status: status,
-              reasons: reasons,
-              note: note,
-              raisedAt: now,
-              createdAt: now,
-              vectorClock: null,
-            )
-            as DayStatusEventEntity;
+    final event = AgentDomainEntity.dayStatusEvent(
+      id: eventId ?? dayStatusEventId(dayId, _uuid.v4()),
+      agentId: agentId,
+      dayId: dayId,
+      status: status,
+      reasons: reasons,
+      note: note,
+      raisedAt: now,
+      createdAt: now,
+      vectorClock: null,
+    ) as DayStatusEventEntity;
     await syncService.runInTransaction(() async {
       await syncService.upsertEntity(event);
     });

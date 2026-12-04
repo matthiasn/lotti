@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// fired when groups switched axes — the trade-off is no
 /// position:sticky behaviour, which is fine for a settings page.
 class AgentListGroupHeader extends StatelessWidget {
-  const AgentListGroupHeader({
+  const new({
     required this.group,
     required this.expanded,
     required this.onToggle,
@@ -107,7 +107,7 @@ class AgentListGroupHeader extends StatelessWidget {
 /// Body of the group: list of [AgentListRow]s, separated by 1px gaps so
 /// hover backgrounds visually merge.
 class AgentListGroupBody extends StatelessWidget {
-  const AgentListGroupBody({required this.group, super.key});
+  const new({required this.group, super.key});
 
   final AgentListGroup group;
 

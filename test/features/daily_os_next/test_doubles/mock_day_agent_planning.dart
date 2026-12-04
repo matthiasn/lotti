@@ -9,7 +9,7 @@ import 'mock_day_agent_fixtures.dart';
 /// predicate so the facade can stay a thin delegator.
 class MockDayAgentPlanning {
   /// Creates the planning collaborator.
-  MockDayAgentPlanning({
+  new({
     required this.draftLatency,
     required this.triageLatency,
     required this.summarizeLatency,

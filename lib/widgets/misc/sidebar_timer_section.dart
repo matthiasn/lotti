@@ -29,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 ///   sole input to visibility — appearance and disappearance follow the
 ///   timer starting and stopping, nothing else.
 class SidebarTimerSection extends ConsumerWidget {
-  const SidebarTimerSection({super.key});
+  const new({super.key});
 
   /// Duration used for both the fade and the surrounding collapse.
   /// Short enough to feel responsive, long enough to read as a
@@ -93,7 +93,7 @@ class SidebarTimerSection extends ConsumerWidget {
 }
 
 class _SidebarTimerCard extends StatelessWidget {
-  const _SidebarTimerCard({
+  const new({
     required this.current,
     required this.linkedFrom,
     required this.onStop,
@@ -142,7 +142,7 @@ class _SidebarTimerCard extends StatelessWidget {
 }
 
 class _StopTimerButton extends StatelessWidget {
-  const _StopTimerButton({required this.onStop});
+  const new({required this.onStop});
 
   final VoidCallback onStop;
 

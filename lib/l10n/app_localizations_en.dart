@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3029,8 +3030,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           'This flips all $count unresolvable sequence-log entries back to missing so the normal backfill sweep re-asks peers. Peers who still have the payload will respond; truly unrecoverable entries will retire again after the 7-day amnesty window.',
-      one:
-          'This flips 1 unresolvable sequence-log entry back to missing so the normal backfill sweep re-asks peers. Peers who still have the payload will respond; truly unrecoverable entries will retire again after the 7-day amnesty window.',
+      one: 'This flips 1 unresolvable sequence-log entry back to missing so the normal backfill sweep re-asks peers. Peers who still have the payload will respond; truly unrecoverable entries will retire again after the 7-day amnesty window.',
     );
     return '$_temp0';
   }
@@ -3174,8 +3174,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           'This marks $count currently-open (missing or requested) sequence-log entries as unresolvable. Use this to unblock the watermark when entries have been stuck for a while without the 7-day amnesty window having passed. Entries can still be resurrected if their payload later arrives on disk with a valid vector clock.',
-      one:
-          'This marks 1 currently-open (missing or requested) sequence-log entry as unresolvable. Use this to unblock the watermark when entries have been stuck for a while without the 7-day amnesty window having passed. Entries can still be resurrected if their payload later arrives on disk with a valid vector clock.',
+      one: 'This marks 1 currently-open (missing or requested) sequence-log entry as unresolvable. Use this to unblock the watermark when entries have been stuck for a while without the 7-day amnesty window having passed. Entries can still be resurrected if their payload later arrives on disk with a valid vector clock.',
     );
     return '$_temp0';
   }
@@ -8077,8 +8076,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           'This pull request is already linked to $count other tasks. Link it to this task as well?',
-      one:
-          'This pull request is already linked to another task. Link it to this task as well?',
+      one: 'This pull request is already linked to another task. Link it to this task as well?',
     );
     return '$_temp0';
   }
@@ -14007,10 +14005,8 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           'No briefing yet. Update now writes one from your $count check-ins; it never sees the phone number or email.',
-      one:
-          'No briefing yet. Update now writes one from your check-in; it never sees the phone number or email.',
-      zero:
-          'No briefing yet. Update now writes one once you have logged a check-in; it never sees the phone number or email.',
+      one: 'No briefing yet. Update now writes one from your check-in; it never sees the phone number or email.',
+      zero: 'No briefing yet. Update now writes one once you have logged a check-in; it never sees the phone number or email.',
     );
     return '$_temp0';
   }
@@ -16975,8 +16971,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           '$count unverified devices can\'t read new entries — delete or verify them below.',
-      one:
-          '1 unverified device can\'t read new entries — delete or verify it below.',
+      one: '1 unverified device can\'t read new entries — delete or verify it below.',
     );
     return '$_temp0';
   }

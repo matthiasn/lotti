@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// (hidden when empty), and [onDelete] adds a visible trash action next to
 /// it. See the ASCII layout sketch at the foot of `ai_provider_card.dart`.
 class AiModelCard extends StatelessWidget {
-  const AiModelCard({
+  const new({
     required this.model,
     required this.providerType,
     required this.onTap,
@@ -134,7 +134,7 @@ class AiModelCard extends StatelessWidget {
 }
 
 class _CapabilityChipRow extends StatelessWidget {
-  const _CapabilityChipRow({required this.labels});
+  const new({required this.labels});
 
   final List<String> labels;
 

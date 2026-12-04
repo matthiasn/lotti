@@ -52,7 +52,7 @@ enum DsActionRowTrailing {
 /// stack up between the rows that did render. The one divider in either sheet
 /// sits above the [DsActionRowTone.destructive] row.
 class DsActionRow extends StatefulWidget {
-  const DsActionRow({
+  const new({
     required this.icon,
     required this.title,
     required this.onTap,
@@ -297,7 +297,7 @@ class _DsActionRowState extends State<DsActionRow> {
 /// spacing step that happens to share the number: the tile must not resize
 /// when the gap scale is retuned.
 class _DsActionIconTile extends StatelessWidget {
-  const _DsActionIconTile({required this.icon, required this.palette});
+  const new({required this.icon, required this.palette});
 
   final IconData icon;
   final _DsActionRowPalette palette;
@@ -322,7 +322,7 @@ class _DsActionIconTile extends StatelessWidget {
 /// The four colours a [DsActionRowTone] resolves to.
 @immutable
 class _DsActionRowPalette {
-  const _DsActionRowPalette({
+  const new({
     required this.tileFill,
     required this.tileInk,
     required this.titleColor,
@@ -331,7 +331,7 @@ class _DsActionRowPalette {
     required this.pressedWash,
   });
 
-  factory _DsActionRowPalette.of(DsTokens tokens, DsActionRowTone tone) {
+  factory of(DsTokens tokens, DsActionRowTone tone) {
     return switch (tone) {
       DsActionRowTone.neutral => _DsActionRowPalette(
         tileFill: tokens.colors.surface.enabled,

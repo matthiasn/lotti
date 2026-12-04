@@ -123,7 +123,7 @@ Map<String, String> inputFrontierDigests(
 /// One capture (non-null [reference]) or retraction (null [reference]) folded
 /// by [projectInputFrontier], ordered by ([at], [tiebreak]).
 class _FrontierOp {
-  const _FrontierOp({
+  const new({
     required this.at,
     required this.tiebreak,
     required this.entryId,

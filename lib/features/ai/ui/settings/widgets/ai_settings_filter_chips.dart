@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// This widget provides provider, capability, and reasoning filters
 /// specifically for the Models tab in AI Settings.
 class AiSettingsFilterChips extends ConsumerWidget {
-  const AiSettingsFilterChips({
+  const new({
     required this.filterState,
     required this.onFilterChanged,
     super.key,

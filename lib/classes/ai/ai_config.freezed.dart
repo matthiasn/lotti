@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ai_config.dart';
@@ -9,6 +9,7 @@ part of 'ai_config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 AiConfig _$AiConfigFromJson(
@@ -68,12 +69,16 @@ $AiConfigCopyWith<AiConfig> get copyWith => _$AiConfigCopyWithImpl<AiConfig>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfig&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+  final _this = this as AiConfig;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfig&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,createdAt,updatedAt,description,deletedAt);
+int get hashCode {
+  final _this = this as AiConfig;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.createdAt,_this.updatedAt,_this.description,_this.deletedAt);
+}
 
 
 
@@ -268,7 +273,7 @@ return skill(_that.id,_that.name,_that.createdAt,_that.skillType,_that.requiredI
 @JsonSerializable()
 
 class AiConfigInferenceProvider implements AiConfig {
-  const AiConfigInferenceProvider({required this.id, required this.baseUrl, required this.apiKey, required this.name, required this.createdAt, required this.inferenceProviderType, this.apiKeyStorageKey, this.updatedAt, this.description, this.deletedAt, this.apiKeyCleared = false, final  String? $type}): $type = $type ?? 'inferenceProvider';
+  const AiConfigInferenceProvider({required this.id, required this.baseUrl, required this.apiKey, required this.name, required this.createdAt, required this.inferenceProviderType, this.apiKeyStorageKey, this.updatedAt, this.description, this.deletedAt, this.apiKeyCleared = false,  String? $type}): $type = $type ?? 'inferenceProvider';
   factory AiConfigInferenceProvider.fromJson(Map<String, dynamic> json) => _$AiConfigInferenceProviderFromJson(json);
 
 @override final  String id;
@@ -313,12 +318,14 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigInferenceProvider&&(identical(other.id, id) || other.id == id)&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&(identical(other.apiKey, apiKey) || other.apiKey == apiKey)&&(identical(other.name, name) || other.name == name)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.inferenceProviderType, inferenceProviderType) || other.inferenceProviderType == inferenceProviderType)&&(identical(other.apiKeyStorageKey, apiKeyStorageKey) || other.apiKeyStorageKey == apiKeyStorageKey)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.apiKeyCleared, apiKeyCleared) || other.apiKeyCleared == apiKeyCleared));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigInferenceProvider&&(identical(other.id, id) || other.id == id)&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&(identical(other.apiKey, apiKey) || other.apiKey == apiKey)&&(identical(other.name, name) || other.name == name)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.inferenceProviderType, inferenceProviderType) || other.inferenceProviderType == inferenceProviderType)&&(identical(other.apiKeyStorageKey, apiKeyStorageKey) || other.apiKeyStorageKey == apiKeyStorageKey)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.apiKeyCleared, apiKeyCleared) || other.apiKeyCleared == apiKeyCleared));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,baseUrl,apiKey,name,createdAt,inferenceProviderType,apiKeyStorageKey,updatedAt,description,deletedAt,apiKeyCleared);
+int get hashCode {
+    return Object.hash(runtimeType,id,baseUrl,apiKey,name,createdAt,inferenceProviderType,apiKeyStorageKey,updatedAt,description,deletedAt,apiKeyCleared);
+}
 
 
 
@@ -370,7 +377,7 @@ as bool,
 @JsonSerializable()
 
 class AiConfigModel implements AiConfig {
-  const AiConfigModel({required this.id, required this.name, required this.providerModelId, required this.inferenceProviderId, required this.createdAt, required final  List<Modality> inputModalities, required final  List<Modality> outputModalities, required this.isReasoningModel, this.publisher, this.supportsFunctionCalling = false, this.geminiThinkingMode = GeminiThinkingMode.low, this.updatedAt, this.description, this.maxCompletionTokens, this.deletedAt, final  String? $type}): _inputModalities = inputModalities,_outputModalities = outputModalities,$type = $type ?? 'model';
+  const AiConfigModel({required this.id, required this.name, required this.providerModelId, required this.inferenceProviderId, required this.createdAt, required  List<Modality> inputModalities, required  List<Modality> outputModalities, required this.isReasoningModel, this.publisher, this.supportsFunctionCalling = false, this.geminiThinkingMode = GeminiThinkingMode.low, this.updatedAt, this.description, this.maxCompletionTokens, this.deletedAt,  String? $type}): _inputModalities = inputModalities,_outputModalities = outputModalities,$type = $type ?? 'model';
   factory AiConfigModel.fromJson(Map<String, dynamic> json) => _$AiConfigModelFromJson(json);
 
 @override final  String id;
@@ -426,12 +433,14 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.providerModelId, providerModelId) || other.providerModelId == providerModelId)&&(identical(other.inferenceProviderId, inferenceProviderId) || other.inferenceProviderId == inferenceProviderId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other._inputModalities, _inputModalities)&&const DeepCollectionEquality().equals(other._outputModalities, _outputModalities)&&(identical(other.isReasoningModel, isReasoningModel) || other.isReasoningModel == isReasoningModel)&&(identical(other.publisher, publisher) || other.publisher == publisher)&&(identical(other.supportsFunctionCalling, supportsFunctionCalling) || other.supportsFunctionCalling == supportsFunctionCalling)&&(identical(other.geminiThinkingMode, geminiThinkingMode) || other.geminiThinkingMode == geminiThinkingMode)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.maxCompletionTokens, maxCompletionTokens) || other.maxCompletionTokens == maxCompletionTokens)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.providerModelId, providerModelId) || other.providerModelId == providerModelId)&&(identical(other.inferenceProviderId, inferenceProviderId) || other.inferenceProviderId == inferenceProviderId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.inputModalities, _inputModalities)&&const DeepCollectionEquality().equals(other.outputModalities, _outputModalities)&&(identical(other.isReasoningModel, isReasoningModel) || other.isReasoningModel == isReasoningModel)&&(identical(other.publisher, publisher) || other.publisher == publisher)&&(identical(other.supportsFunctionCalling, supportsFunctionCalling) || other.supportsFunctionCalling == supportsFunctionCalling)&&(identical(other.geminiThinkingMode, geminiThinkingMode) || other.geminiThinkingMode == geminiThinkingMode)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.maxCompletionTokens, maxCompletionTokens) || other.maxCompletionTokens == maxCompletionTokens)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,providerModelId,inferenceProviderId,createdAt,const DeepCollectionEquality().hash(_inputModalities),const DeepCollectionEquality().hash(_outputModalities),isReasoningModel,publisher,supportsFunctionCalling,geminiThinkingMode,updatedAt,description,maxCompletionTokens,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,providerModelId,inferenceProviderId,createdAt,const DeepCollectionEquality().hash(_inputModalities),const DeepCollectionEquality().hash(_outputModalities),isReasoningModel,publisher,supportsFunctionCalling,geminiThinkingMode,updatedAt,description,maxCompletionTokens,deletedAt);
+}
 
 
 
@@ -487,7 +496,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AiConfigPrompt implements AiConfig {
-  const AiConfigPrompt({required this.id, required this.name, required this.systemMessage, required this.userMessage, required this.defaultModelId, required final  List<String> modelIds, required this.createdAt, required this.useReasoning, required final  List<InputDataType> requiredInputData, required this.aiResponseType, this.comment, this.updatedAt, this.description, final  Map<String, String>? defaultVariables, this.category, this.archived = false, this.trackPreconfigured = false, this.preconfiguredPromptId, this.deletedAt, final  String? $type}): _modelIds = modelIds,_requiredInputData = requiredInputData,_defaultVariables = defaultVariables,$type = $type ?? 'prompt';
+  const AiConfigPrompt({required this.id, required this.name, required this.systemMessage, required this.userMessage, required this.defaultModelId, required  List<String> modelIds, required this.createdAt, required this.useReasoning, required  List<InputDataType> requiredInputData, required this.aiResponseType, this.comment, this.updatedAt, this.description,  Map<String, String>? defaultVariables, this.category, this.archived = false, this.trackPreconfigured = false, this.preconfiguredPromptId, this.deletedAt,  String? $type}): _modelIds = modelIds,_requiredInputData = requiredInputData,_defaultVariables = defaultVariables,$type = $type ?? 'prompt';
   factory AiConfigPrompt.fromJson(Map<String, dynamic> json) => _$AiConfigPromptFromJson(json);
 
 @override final  String id;
@@ -552,12 +561,14 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigPrompt&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.systemMessage, systemMessage) || other.systemMessage == systemMessage)&&(identical(other.userMessage, userMessage) || other.userMessage == userMessage)&&(identical(other.defaultModelId, defaultModelId) || other.defaultModelId == defaultModelId)&&const DeepCollectionEquality().equals(other._modelIds, _modelIds)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.useReasoning, useReasoning) || other.useReasoning == useReasoning)&&const DeepCollectionEquality().equals(other._requiredInputData, _requiredInputData)&&(identical(other.aiResponseType, aiResponseType) || other.aiResponseType == aiResponseType)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other._defaultVariables, _defaultVariables)&&(identical(other.category, category) || other.category == category)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.trackPreconfigured, trackPreconfigured) || other.trackPreconfigured == trackPreconfigured)&&(identical(other.preconfiguredPromptId, preconfiguredPromptId) || other.preconfiguredPromptId == preconfiguredPromptId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigPrompt&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.systemMessage, systemMessage) || other.systemMessage == systemMessage)&&(identical(other.userMessage, userMessage) || other.userMessage == userMessage)&&(identical(other.defaultModelId, defaultModelId) || other.defaultModelId == defaultModelId)&&const DeepCollectionEquality().equals(other.modelIds, _modelIds)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.useReasoning, useReasoning) || other.useReasoning == useReasoning)&&const DeepCollectionEquality().equals(other.requiredInputData, _requiredInputData)&&(identical(other.aiResponseType, aiResponseType) || other.aiResponseType == aiResponseType)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.defaultVariables, _defaultVariables)&&(identical(other.category, category) || other.category == category)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.trackPreconfigured, trackPreconfigured) || other.trackPreconfigured == trackPreconfigured)&&(identical(other.preconfiguredPromptId, preconfiguredPromptId) || other.preconfiguredPromptId == preconfiguredPromptId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,name,systemMessage,userMessage,defaultModelId,const DeepCollectionEquality().hash(_modelIds),createdAt,useReasoning,const DeepCollectionEquality().hash(_requiredInputData),aiResponseType,comment,updatedAt,description,const DeepCollectionEquality().hash(_defaultVariables),category,archived,trackPreconfigured,preconfiguredPromptId,deletedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,name,systemMessage,userMessage,defaultModelId,const DeepCollectionEquality().hash(_modelIds),createdAt,useReasoning,const DeepCollectionEquality().hash(_requiredInputData),aiResponseType,comment,updatedAt,description,const DeepCollectionEquality().hash(_defaultVariables),category,archived,trackPreconfigured,preconfiguredPromptId,deletedAt]);
+}
 
 
 
@@ -617,7 +628,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AiConfigInferenceProfile implements AiConfig {
-  const AiConfigInferenceProfile({required this.id, required this.name, required this.createdAt, required this.thinkingModelId, this.chatModelId, this.thinkingHighEndModelId, this.imageRecognitionModelId, this.transcriptionModelId, this.audioPostProcessingModelId, this.speechModelId, this.imageGenerationModelId, this.isDefault = false, this.desktopOnly = false, this.seedGeneration = 0, final  List<SkillAssignment> skillAssignments = const [], this.pinnedHostId, this.updatedAt, this.description, this.deletedAt, final  String? $type}): _skillAssignments = skillAssignments,$type = $type ?? 'inferenceProfile';
+  const AiConfigInferenceProfile({required this.id, required this.name, required this.createdAt, required this.thinkingModelId, this.chatModelId, this.thinkingHighEndModelId, this.imageRecognitionModelId, this.transcriptionModelId, this.audioPostProcessingModelId, this.speechModelId, this.imageGenerationModelId, this.isDefault = false, this.desktopOnly = false, this.seedGeneration = 0,  List<SkillAssignment> skillAssignments = const [], this.pinnedHostId, this.updatedAt, this.description, this.deletedAt,  String? $type}): _skillAssignments = skillAssignments,$type = $type ?? 'inferenceProfile';
   factory AiConfigInferenceProfile.fromJson(Map<String, dynamic> json) => _$AiConfigInferenceProfileFromJson(json);
 
 @override final  String id;
@@ -703,12 +714,14 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigInferenceProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.thinkingModelId, thinkingModelId) || other.thinkingModelId == thinkingModelId)&&(identical(other.chatModelId, chatModelId) || other.chatModelId == chatModelId)&&(identical(other.thinkingHighEndModelId, thinkingHighEndModelId) || other.thinkingHighEndModelId == thinkingHighEndModelId)&&(identical(other.imageRecognitionModelId, imageRecognitionModelId) || other.imageRecognitionModelId == imageRecognitionModelId)&&(identical(other.transcriptionModelId, transcriptionModelId) || other.transcriptionModelId == transcriptionModelId)&&(identical(other.audioPostProcessingModelId, audioPostProcessingModelId) || other.audioPostProcessingModelId == audioPostProcessingModelId)&&(identical(other.speechModelId, speechModelId) || other.speechModelId == speechModelId)&&(identical(other.imageGenerationModelId, imageGenerationModelId) || other.imageGenerationModelId == imageGenerationModelId)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault)&&(identical(other.desktopOnly, desktopOnly) || other.desktopOnly == desktopOnly)&&(identical(other.seedGeneration, seedGeneration) || other.seedGeneration == seedGeneration)&&const DeepCollectionEquality().equals(other._skillAssignments, _skillAssignments)&&(identical(other.pinnedHostId, pinnedHostId) || other.pinnedHostId == pinnedHostId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigInferenceProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.thinkingModelId, thinkingModelId) || other.thinkingModelId == thinkingModelId)&&(identical(other.chatModelId, chatModelId) || other.chatModelId == chatModelId)&&(identical(other.thinkingHighEndModelId, thinkingHighEndModelId) || other.thinkingHighEndModelId == thinkingHighEndModelId)&&(identical(other.imageRecognitionModelId, imageRecognitionModelId) || other.imageRecognitionModelId == imageRecognitionModelId)&&(identical(other.transcriptionModelId, transcriptionModelId) || other.transcriptionModelId == transcriptionModelId)&&(identical(other.audioPostProcessingModelId, audioPostProcessingModelId) || other.audioPostProcessingModelId == audioPostProcessingModelId)&&(identical(other.speechModelId, speechModelId) || other.speechModelId == speechModelId)&&(identical(other.imageGenerationModelId, imageGenerationModelId) || other.imageGenerationModelId == imageGenerationModelId)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault)&&(identical(other.desktopOnly, desktopOnly) || other.desktopOnly == desktopOnly)&&(identical(other.seedGeneration, seedGeneration) || other.seedGeneration == seedGeneration)&&const DeepCollectionEquality().equals(other.skillAssignments, _skillAssignments)&&(identical(other.pinnedHostId, pinnedHostId) || other.pinnedHostId == pinnedHostId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,name,createdAt,thinkingModelId,chatModelId,thinkingHighEndModelId,imageRecognitionModelId,transcriptionModelId,audioPostProcessingModelId,speechModelId,imageGenerationModelId,isDefault,desktopOnly,seedGeneration,const DeepCollectionEquality().hash(_skillAssignments),pinnedHostId,updatedAt,description,deletedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,name,createdAt,thinkingModelId,chatModelId,thinkingHighEndModelId,imageRecognitionModelId,transcriptionModelId,audioPostProcessingModelId,speechModelId,imageGenerationModelId,isDefault,desktopOnly,seedGeneration,const DeepCollectionEquality().hash(_skillAssignments),pinnedHostId,updatedAt,description,deletedAt]);
+}
 
 
 
@@ -768,7 +781,7 @@ as DateTime?,
 @JsonSerializable()
 
 class AiConfigSkill implements AiConfig {
-  const AiConfigSkill({required this.id, required this.name, required this.createdAt, required this.skillType, required final  List<Modality> requiredInputModalities, required this.systemInstructions, required this.userInstructions, this.contextPolicy = ContextPolicy.none, this.isPreconfigured = false, this.useReasoning = false, this.updatedAt, this.description, this.deletedAt, final  String? $type}): _requiredInputModalities = requiredInputModalities,$type = $type ?? 'skill';
+  const AiConfigSkill({required this.id, required this.name, required this.createdAt, required this.skillType, required  List<Modality> requiredInputModalities, required this.systemInstructions, required this.userInstructions, this.contextPolicy = ContextPolicy.none, this.isPreconfigured = false, this.useReasoning = false, this.updatedAt, this.description, this.deletedAt,  String? $type}): _requiredInputModalities = requiredInputModalities,$type = $type ?? 'skill';
   factory AiConfigSkill.fromJson(Map<String, dynamic> json) => _$AiConfigSkillFromJson(json);
 
 @override final  String id;
@@ -822,12 +835,14 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigSkill&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.skillType, skillType) || other.skillType == skillType)&&const DeepCollectionEquality().equals(other._requiredInputModalities, _requiredInputModalities)&&(identical(other.systemInstructions, systemInstructions) || other.systemInstructions == systemInstructions)&&(identical(other.userInstructions, userInstructions) || other.userInstructions == userInstructions)&&(identical(other.contextPolicy, contextPolicy) || other.contextPolicy == contextPolicy)&&(identical(other.isPreconfigured, isPreconfigured) || other.isPreconfigured == isPreconfigured)&&(identical(other.useReasoning, useReasoning) || other.useReasoning == useReasoning)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AiConfigSkill&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.skillType, skillType) || other.skillType == skillType)&&const DeepCollectionEquality().equals(other.requiredInputModalities, _requiredInputModalities)&&(identical(other.systemInstructions, systemInstructions) || other.systemInstructions == systemInstructions)&&(identical(other.userInstructions, userInstructions) || other.userInstructions == userInstructions)&&(identical(other.contextPolicy, contextPolicy) || other.contextPolicy == contextPolicy)&&(identical(other.isPreconfigured, isPreconfigured) || other.isPreconfigured == isPreconfigured)&&(identical(other.useReasoning, useReasoning) || other.useReasoning == useReasoning)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,createdAt,skillType,const DeepCollectionEquality().hash(_requiredInputModalities),systemInstructions,userInstructions,contextPolicy,isPreconfigured,useReasoning,updatedAt,description,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,createdAt,skillType,const DeepCollectionEquality().hash(_requiredInputModalities),systemInstructions,userInstructions,contextPolicy,isPreconfigured,useReasoning,updatedAt,description,deletedAt);
+}
 
 
 

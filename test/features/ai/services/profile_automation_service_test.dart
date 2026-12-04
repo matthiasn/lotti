@@ -27,7 +27,7 @@ enum _GeneratedAutomationAssignmentShape {
 }
 
 class _GeneratedAutomationAssignmentSpec {
-  const _GeneratedAutomationAssignmentSpec({
+  const new({
     required this.shape,
     required this.seed,
   });
@@ -48,7 +48,7 @@ class _GeneratedAutomationAssignmentSpec {
 }
 
 class _GeneratedAutomationServiceScenario {
-  const _GeneratedAutomationServiceScenario({
+  const new({
     required this.operation,
     required this.profileMissing,
     required this.modelSlotPresent,
@@ -339,15 +339,14 @@ void main() {
     };
 
     return AiConfig.skill(
-          id: id,
-          name: name,
-          skillType: skillType,
-          requiredInputModalities: modalities,
-          systemInstructions: sysInstr,
-          userInstructions: userInstr,
-          createdAt: DateTime(2024),
-        )
-        as AiConfigSkill;
+      id: id,
+      name: name,
+      skillType: skillType,
+      requiredInputModalities: modalities,
+      systemInstructions: sysInstr,
+      userInstructions: userInstr,
+      createdAt: DateTime(2024),
+    ) as AiConfigSkill;
   }
 
   AiConfigInferenceProvider makeProvider({
@@ -357,14 +356,13 @@ void main() {
     String apiKey = '',
   }) {
     return AiConfig.inferenceProvider(
-          id: id,
-          name: name,
-          baseUrl: '',
-          inferenceProviderType: type,
-          apiKey: apiKey,
-          createdAt: DateTime(2024, 3, 15),
-        )
-        as AiConfigInferenceProvider;
+      id: id,
+      name: name,
+      baseUrl: '',
+      inferenceProviderType: type,
+      apiKey: apiKey,
+      createdAt: DateTime(2024, 3, 15),
+    ) as AiConfigInferenceProvider;
   }
 
   AiConfigModel makeModel({
@@ -376,16 +374,15 @@ void main() {
     List<Modality> outputModalities = const [Modality.text],
   }) {
     return AiConfig.model(
-          id: id,
-          name: name,
-          providerModelId: providerModelId,
-          inferenceProviderId: providerId,
-          inputModalities: inputModalities,
-          outputModalities: outputModalities,
-          isReasoningModel: false,
-          createdAt: DateTime(2024, 3, 15),
-        )
-        as AiConfigModel;
+      id: id,
+      name: name,
+      providerModelId: providerModelId,
+      inferenceProviderId: providerId,
+      inputModalities: inputModalities,
+      outputModalities: outputModalities,
+      isReasoningModel: false,
+      createdAt: DateTime(2024, 3, 15),
+    ) as AiConfigModel;
   }
 
   group('ProfileAutomationService', () {

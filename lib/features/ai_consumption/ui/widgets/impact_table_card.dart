@@ -4,12 +4,11 @@ import 'package:lotti/features/insights/ui/widgets/insights_surfaces.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Builds the table-specific content for an [ImpactTableCard].
-typedef ImpactTableCardChildrenBuilder =
-    List<Widget> Function(
-      BuildContext context,
-      TextStyle headerStyle,
-      TextStyle numberStyle,
-    );
+typedef ImpactTableCardChildrenBuilder = List<Widget> Function(
+  BuildContext context,
+  TextStyle headerStyle,
+  TextStyle numberStyle,
+);
 
 /// Shared shell for AI Impact breakdown tables.
 ///
@@ -17,7 +16,7 @@ typedef ImpactTableCardChildrenBuilder =
 /// header typography, and mono numeric typography. Keeping those details here
 /// prevents the related breakdown tables from drifting apart.
 class ImpactTableCard extends StatelessWidget {
-  const ImpactTableCard({
+  const new({
     required this.title,
     required this.childrenBuilder,
     super.key,

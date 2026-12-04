@@ -9,7 +9,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/utils/platform.dart';
 
 class EditorStateService {
-  EditorStateService() {
+  new() {
     init();
   }
 

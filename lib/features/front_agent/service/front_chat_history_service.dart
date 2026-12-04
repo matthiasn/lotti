@@ -15,10 +15,9 @@ import 'package:lotti/features/front_agent/workflow/front_agent_workflow.dart';
 /// visible conversation for the same reason the goal history does: a limit
 /// on one side of a pair can strand an orphan or replay an answered turn.
 class FrontChatHistoryService {
-  const FrontChatHistoryService({required AgentRepository repository})
-    : this._(repository);
+  const new({required AgentRepository repository}) : this._(repository);
 
-  const FrontChatHistoryService._(this._repository);
+  const new _(this._repository);
 
   final AgentRepository _repository;
 

@@ -25,7 +25,7 @@ import 'package:lotti/services/entities_cache_service.dart';
 ///
 /// Both skip the id lists entirely when nothing open is due by tonight.
 class SavedTaskFilterCountRepository {
-  SavedTaskFilterCountRepository({
+  new({
     required this._db,
     required this._cache,
     required this._agentRepository,

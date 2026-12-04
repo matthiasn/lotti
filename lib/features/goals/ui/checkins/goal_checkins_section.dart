@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// One composition, rendered in two places — inline on the detail list on a
 /// phone, in the desktop rail — so the two can never drift.
 class GoalCheckInsSection extends ConsumerWidget {
-  const GoalCheckInsSection({
+  const new({
     required this.agentId,
     this.onSeeAll,
     this.onOpenReflection,

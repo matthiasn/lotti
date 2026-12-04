@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// or null for cleared; while it is null the field shows its value but
 /// cannot be changed — a host still reading the current one.
 class CategoryFieldRow extends ConsumerWidget {
-  const CategoryFieldRow({
+  const new({
     required this.categoryId,
     required this.onChanged,
     super.key,

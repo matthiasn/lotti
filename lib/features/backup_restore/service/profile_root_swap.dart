@@ -27,7 +27,7 @@ enum ProfileRestorePhase {
 
 /// A restore swap could not complete, or its journal is unreadable.
 class ProfileRestoreSwapException implements Exception {
-  const ProfileRestoreSwapException(this.message);
+  const new(this.message);
 
   final String message;
 
@@ -48,7 +48,7 @@ class ProfileRestoreSwapException implements Exception {
 /// therefore resume from any phase, including a rollback that was itself
 /// interrupted, and [recover] finishes whatever a crash left behind.
 class ProfileRootSwap {
-  ProfileRootSwap(
+  new(
     this.root, {
     required this.restoreId,
     @visibleForTesting this.beforeChange,

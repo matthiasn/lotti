@@ -1401,54 +1401,57 @@ void main() {
   );
 
   group('inspector preview content (desktop)', () {
-    testWidgets('resolves the category NAME, the kicker and the linked timeline', (
-      tester,
-    ) async {
-      final scenario = taskEgoNetworkScenario();
-      await pumpView(
+    testWidgets(
+      'resolves the category NAME, the kicker and the linked timeline',
+      (
         tester,
-        scenario: scenario,
-        // Map the synthetic category id to a real display name.
-        categoryNames: const {catWork: 'Work projects'},
-      );
+      ) async {
+        final scenario = taskEgoNetworkScenario();
+        await pumpView(
+          tester,
+          scenario: scenario,
+          // Map the synthetic category id to a real display name.
+          categoryNames: const {catWork: 'Work projects'},
+        );
 
-      // The inspector panel is the right-rail dossier.
-      expect(find.byType(NodeInspectorPanel), findsOneWidget);
-      // Title (node label) as the heading inside the panel.
-      expect(inspectorText('Ship v2.3 release'), findsOneWidget);
-      // Kicker: "TYPE · CATEGORY" uppercased, with the RESOLVED category name
-      // (not the raw id).
-      expect(inspectorText('TASK · WORK PROJECTS'), findsOneWidget);
+        // The inspector panel is the right-rail dossier.
+        expect(find.byType(NodeInspectorPanel), findsOneWidget);
+        // Title (node label) as the heading inside the panel.
+        expect(inspectorText('Ship v2.3 release'), findsOneWidget);
+        // Kicker: "TYPE · CATEGORY" uppercased, with the RESOLVED category name
+        // (not the raw id).
+        expect(inspectorText('TASK · WORK PROJECTS'), findsOneWidget);
 
-      // LINKED timeline: a "LINKED · N" section header where N is the seed's
-      // direct-neighbor count (the same set `_neighborsOf` builds — the other
-      // endpoint of every edge touching the seed, deduped). The seed `t0`
-      // touches p0, t1-t3, l1-l5, a1, a2, r1 and c1 -> 13 direct neighbors
-      // (its checklist's items ci1-ci4 hang off c1, not the seed).
-      final neighborIds = <String>{};
-      for (final e in scenario.edges) {
-        if (e.fromId == scenario.seedId) {
-          neighborIds.add(e.toId);
-        } else if (e.toId == scenario.seedId) {
-          neighborIds.add(e.fromId);
+        // LINKED timeline: a "LINKED · N" section header where N is the seed's
+        // direct-neighbor count (the same set `_neighborsOf` builds — the other
+        // endpoint of every edge touching the seed, deduped). The seed `t0`
+        // touches p0, t1-t3, l1-l5, a1, a2, r1 and c1 -> 13 direct neighbors
+        // (its checklist's items ci1-ci4 hang off c1, not the seed).
+        final neighborIds = <String>{};
+        for (final e in scenario.edges) {
+          if (e.fromId == scenario.seedId) {
+            neighborIds.add(e.toId);
+          } else if (e.toId == scenario.seedId) {
+            neighborIds.add(e.fromId);
+          }
         }
-      }
-      expect(neighborIds.length, 13);
-      expect(inspectorText('LINKED · ${neighborIds.length}'), findsOneWidget);
+        expect(neighborIds.length, 13);
+        expect(inspectorText('LINKED · ${neighborIds.length}'), findsOneWidget);
 
-      // Each direct neighbor appears as a timeline row: its snippet label plus a
-      // "typeLabel · relativeAge" caption. Assert two distinct neighbors — a
-      // linked task and a note — to prove the timeline is populated from the
-      // focus node's real edges, with the right type label and age.
-      // t1 "Fix sync race condition" is a task created 9 days ago.
-      expect(inspectorText('Fix sync race condition'), findsOneWidget);
-      expect(inspectorText('Task · 9 days ago'), findsOneWidget);
-      // l1 "Standup notes" is a text entry (Note) created 2 days ago.
-      expect(inspectorText('Standup notes'), findsOneWidget);
-      expect(inspectorText('Note · 2 days ago'), findsOneWidget);
-      // The seed's checklist items are NOT direct neighbors, so they are absent.
-      expect(inspectorText('Tag build'), findsNothing);
-    });
+        // Each direct neighbor appears as a timeline row: its snippet label plus a
+        // "typeLabel · relativeAge" caption. Assert two distinct neighbors — a
+        // linked task and a note — to prove the timeline is populated from the
+        // focus node's real edges, with the right type label and age.
+        // t1 "Fix sync race condition" is a task created 9 days ago.
+        expect(inspectorText('Fix sync race condition'), findsOneWidget);
+        expect(inspectorText('Task · 9 days ago'), findsOneWidget);
+        // l1 "Standup notes" is a text entry (Note) created 2 days ago.
+        expect(inspectorText('Standup notes'), findsOneWidget);
+        expect(inspectorText('Note · 2 days ago'), findsOneWidget);
+        // The seed's checklist items are NOT direct neighbors, so they are absent.
+        expect(inspectorText('Tag build'), findsNothing);
+      },
+    );
 
     testWidgets('uses a localized category fallback when no name is provided', (
       tester,

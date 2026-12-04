@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// dedicated Linked Tasks section instead). When the filters hide every entry
 /// the list says so and offers to clear them, rather than going blank.
 class LinkedEntriesWidget extends ConsumerWidget {
-  const LinkedEntriesWidget(
+  const new(
     this.item, {
     this.entryKeyBuilder,
     this.highlightedEntryId,
@@ -171,7 +171,7 @@ bool _isListed(
 /// What the list shows when its filters hide every entry: that nothing
 /// matches, and the way back.
 class _FilteredEmpty extends ConsumerWidget {
-  const _FilteredEmpty({required this.entryId});
+  const new({required this.entryId});
 
   final String entryId;
 
@@ -213,7 +213,7 @@ class _FilteredEmpty extends ConsumerWidget {
 /// flagged-only toggle can hide entries without forcing the parent to
 /// pre-resolve every linked entity.
 class _FilteredEntryDetails extends ConsumerWidget {
-  const _FilteredEntryDetails({
+  const new({
     required this.itemId,
     required this.activeKinds,
     required this.showFlaggedOnly,

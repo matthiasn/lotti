@@ -5,9 +5,9 @@ import 'package:meta/meta.dart';
 /// [toString] is redacted, while the JSON carries the [value].
 @immutable
 class SyncSecret {
-  const SyncSecret(this.value);
+  const new(this.value);
 
-  factory SyncSecret.fromJson(String json) => SyncSecret(json);
+  factory fromJson(String json) => SyncSecret(json);
 
   final String value;
 

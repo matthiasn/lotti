@@ -13,7 +13,7 @@ part 'pull_request_data.g.dart';
 /// model `specs/tla/PullRequestSnapshot.tla`.
 @freezed
 abstract class PullRequestData with _$PullRequestData {
-  const factory PullRequestData({
+  const factory({
     /// Repository owner, a user or organisation login.
     required String owner,
 
@@ -27,7 +27,7 @@ abstract class PullRequestData with _$PullRequestData {
     PullRequestSnapshot? snapshot,
   }) = _PullRequestData;
 
-  factory PullRequestData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$PullRequestDataFromJson(json);
 }
 
@@ -38,7 +38,7 @@ abstract class PullRequestData with _$PullRequestData {
 /// current only when its own refresh just observed it.
 @freezed
 abstract class PullRequestSnapshot with _$PullRequestSnapshot {
-  const factory PullRequestSnapshot({
+  const factory({
     /// When GitHub produced the response: its `Date` header, in UTC. The
     /// server's clock, shared by every device, orders observations; the
     /// device clock never stamps one.
@@ -88,7 +88,7 @@ abstract class PullRequestSnapshot with _$PullRequestSnapshot {
     @JsonKey(includeIfNull: false) int? reviewComments,
   }) = _PullRequestSnapshot;
 
-  factory PullRequestSnapshot.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$PullRequestSnapshotFromJson(json);
 }
 
@@ -126,7 +126,7 @@ enum PullRequestCheckRollup { passing, failing, pending, none }
 
 @freezed
 abstract class PullRequestChecks with _$PullRequestChecks {
-  const factory PullRequestChecks({
+  const factory({
     @JsonKey(unknownEnumValue: PullRequestCheckRollup.none)
     @Default(PullRequestCheckRollup.none)
     PullRequestCheckRollup rollup,
@@ -145,7 +145,7 @@ abstract class PullRequestChecks with _$PullRequestChecks {
     @JsonKey(includeIfNull: false) bool? checkRunsHidden,
   }) = _PullRequestChecks;
 
-  factory PullRequestChecks.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$PullRequestChecksFromJson(json);
 
   /// How many failing check names a snapshot keeps.
@@ -158,7 +158,7 @@ enum PullRequestReviewDecision { approved, changesRequested, pending, none }
 
 @freezed
 abstract class PullRequestReviews with _$PullRequestReviews {
-  const factory PullRequestReviews({
+  const factory({
     @JsonKey(unknownEnumValue: PullRequestReviewDecision.none)
     @Default(PullRequestReviewDecision.none)
     PullRequestReviewDecision decision,
@@ -166,7 +166,7 @@ abstract class PullRequestReviews with _$PullRequestReviews {
     @Default(0) int changesRequested,
   }) = _PullRequestReviews;
 
-  factory PullRequestReviews.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$PullRequestReviewsFromJson(json);
 }
 

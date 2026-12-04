@@ -1,6 +1,6 @@
 /// Stats for backfill status per host.
 class BackfillHostStats {
-  const BackfillHostStats({
+  const new({
     required this.hostId,
     required this.receivedCount,
     required this.missingCount,
@@ -38,7 +38,7 @@ class BackfillHostStats {
 
 /// Aggregate stats across all hosts.
 class BackfillStats {
-  const BackfillStats({
+  const new({
     required this.hostStats,
     required this.totalReceived,
     required this.totalMissing,
@@ -49,7 +49,7 @@ class BackfillStats {
     required this.totalBurned,
   });
 
-  factory BackfillStats.fromHostStats(List<BackfillHostStats> stats) {
+  factory fromHostStats(List<BackfillHostStats> stats) {
     return BackfillStats(
       hostStats: stats,
       totalReceived: stats.fold(0, (sum, s) => sum + s.receivedCount),

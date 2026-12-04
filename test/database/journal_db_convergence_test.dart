@@ -180,14 +180,13 @@ void main() {
 
 /// A local write by a host on the row it [held] (null when it holds none),
 /// at [now], or null when the writer would write nothing.
-typedef _Writer =
-    Future<JournalEntity?> Function(
-      String id,
-      JournalEntity? held,
-      DateTime now,
-      MetadataService metadata,
-      RealisticHistory<JournalEntity> history,
-    );
+typedef _Writer = Future<JournalEntity?> Function(
+  String id,
+  JournalEntity? held,
+  DateTime now,
+  MetadataService metadata,
+  RealisticHistory<JournalEntity> history,
+);
 
 /// The deletion `JournalRepository.deleteJournalEntity` writes over a live
 /// row: it reads no deleted one.
@@ -325,7 +324,7 @@ Metadata _firstMeta(String id) => Metadata(
 /// A host's [VectorClockService]: its next host-global counter on top of
 /// the previous clock.
 class _HostClock extends Fake implements VectorClockService {
-  _HostClock(this.history, this.host);
+  new(this.history, this.host);
 
   final RealisticHistory<JournalEntity> history;
   final String host;

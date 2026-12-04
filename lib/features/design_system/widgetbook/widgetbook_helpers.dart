@@ -3,7 +3,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WidgetbookSection extends StatelessWidget {
-  const WidgetbookSection({
+  const new({
     required this.title,
     required this.child,
     super.key,
@@ -29,7 +29,7 @@ class WidgetbookSection extends StatelessWidget {
 }
 
 class WidgetbookNavigationDestination {
-  const WidgetbookNavigationDestination({
+  const new({
     required this.label,
     required this.icon,
     this.active = false,
@@ -74,7 +74,7 @@ List<WidgetbookNavigationDestination> widgetbookNavigationDestinations(
 void widgetbookNoop() {}
 
 class WidgetbookPreviewCase extends StatelessWidget {
-  const WidgetbookPreviewCase({
+  const new({
     required this.label,
     required this.child,
     super.key,
@@ -100,7 +100,7 @@ class WidgetbookPreviewCase extends StatelessWidget {
 }
 
 class WidgetbookViewport extends StatelessWidget {
-  const WidgetbookViewport({
+  const new({
     required this.width,
     required this.child,
     super.key,

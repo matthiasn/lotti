@@ -500,7 +500,7 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
 
 /// Counts what the inbound worker asks of the queue's owner.
 class _RecordingGateway implements InboundQueueGateway {
-  _RecordingGateway(this._inner);
+  new(this._inner);
 
   final InboundQueueGateway _inner;
   int leases = 0;

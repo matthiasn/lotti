@@ -23,7 +23,7 @@ typedef DesignSystemFilterStateNormalizer =
 /// low-contrast body text.
 @immutable
 class DesignSystemFilterSelectionOptionAppearance {
-  const DesignSystemFilterSelectionOptionAppearance({
+  const new({
     this.icon,
     this.foregroundColor,
     this.enabled = true,
@@ -37,7 +37,7 @@ class DesignSystemFilterSelectionOptionAppearance {
 /// A labelled subset of options on a filter selection page.
 @immutable
 class DesignSystemFilterSelectionGroup {
-  const DesignSystemFilterSelectionGroup({
+  const new({
     required this.label,
     required this.optionIds,
   });
@@ -49,7 +49,7 @@ class DesignSystemFilterSelectionGroup {
 /// Feature-specific behavior for one embedded filter selection page.
 @immutable
 class DesignSystemFilterFieldPageConfig {
-  const DesignSystemFilterFieldPageConfig({
+  const new({
     this.appearanceResolver,
     this.searchHintText,
     this.groupsBuilder,
@@ -71,7 +71,7 @@ class DesignSystemFilterFieldPageConfig {
 /// navigation is immediate and cannot lose or hide a child modal's temporary
 /// selection state.
 class DesignSystemFilterSelectionPage extends StatefulWidget {
-  const DesignSystemFilterSelectionPage({
+  const new({
     required this.stateNotifier,
     required this.section,
     this.config = const DesignSystemFilterFieldPageConfig(),
@@ -180,7 +180,7 @@ class _DesignSystemFilterSelectionPageState
 }
 
 class _GroupedOptionList extends StatelessWidget {
-  const _GroupedOptionList({
+  const new({
     required this.groups,
     required this.options,
     required this.selectedIds,
@@ -251,7 +251,7 @@ class _GroupedOptionList extends StatelessWidget {
 }
 
 class _OptionList extends StatelessWidget {
-  const _OptionList({
+  const new({
     required this.options,
     required this.selectedIds,
     required this.appearanceResolver,
@@ -281,7 +281,7 @@ class _OptionList extends StatelessWidget {
 }
 
 class _FilterSelectionRow extends StatelessWidget {
-  const _FilterSelectionRow({
+  const new({
     required this.option,
     required this.selected,
     required this.onTap,

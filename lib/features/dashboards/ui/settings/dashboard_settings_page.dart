@@ -28,7 +28,7 @@ final StreamProvider<List<DashboardDefinition>> allDashboardsStreamProvider =
 /// The list as a desktop settings panel: no header of its own — the detail
 /// pane's breadcrumb names it — and the create button beside the search.
 class DashboardSettingsBody extends StatelessWidget {
-  const DashboardSettingsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -42,7 +42,7 @@ class DashboardSettingsBody extends StatelessWidget {
 /// description. Rows beam to the per-dashboard editor and the create button
 /// to `/settings/dashboards/create`.
 class DashboardSettingsPage extends ConsumerWidget {
-  const DashboardSettingsPage({this.showHeader = true, super.key});
+  const new({this.showHeader = true, super.key});
 
   /// See [DefinitionsListPage.showHeader].
   final bool showHeader;
@@ -71,7 +71,7 @@ class DashboardSettingsPage extends ConsumerWidget {
 }
 
 class _DashboardListItem extends StatelessWidget {
-  const _DashboardListItem({
+  const new({
     required this.dashboard,
     required this.divider,
   });

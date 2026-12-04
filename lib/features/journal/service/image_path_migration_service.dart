@@ -20,7 +20,7 @@ enum ImagePathMigrationStatus {
 }
 
 class ImagePathMigrationOutcome {
-  const ImagePathMigrationOutcome({
+  const new({
     required this.entryId,
     required this.status,
     this.error,
@@ -32,7 +32,7 @@ class ImagePathMigrationOutcome {
 }
 
 class ImagePathMigrationReport {
-  ImagePathMigrationReport(Iterable<ImagePathMigrationOutcome> outcomes)
+  new(Iterable<ImagePathMigrationOutcome> outcomes)
     : outcomes = List.unmodifiable(outcomes);
 
   final List<ImagePathMigrationOutcome> outcomes;
@@ -53,7 +53,7 @@ class ImagePathMigrationReport {
 /// publishes the target, persists corrected metadata, and only then removes
 /// the legacy source.
 class ImagePathMigrationService {
-  ImagePathMigrationService({
+  new({
     required this.documentsDirectory,
     required this.journalDb,
     required this.persistenceLogic,

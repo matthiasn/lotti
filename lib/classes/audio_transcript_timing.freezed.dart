@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'audio_transcript_timing.dart';
@@ -9,6 +9,7 @@ part of 'audio_transcript_timing.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AudioTimedSegmentCopyWith<AudioTimedSegment> get copyWith => _$AudioTimedSegmen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioTimedSegment&&(identical(other.text, text) || other.text == text)&&(identical(other.startMilliseconds, startMilliseconds) || other.startMilliseconds == startMilliseconds)&&(identical(other.endMilliseconds, endMilliseconds) || other.endMilliseconds == endMilliseconds));
+  final _this = this as AudioTimedSegment;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioTimedSegment&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.startMilliseconds, _this.startMilliseconds) || other.startMilliseconds == _this.startMilliseconds)&&(identical(other.endMilliseconds, _this.endMilliseconds) || other.endMilliseconds == _this.endMilliseconds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,text,startMilliseconds,endMilliseconds);
+int get hashCode {
+  final _this = this as AudioTimedSegment;
+  return Object.hash(runtimeType,_this.text,_this.startMilliseconds,_this.endMilliseconds);
+}
 
 @override
 String toString() {
-  return 'AudioTimedSegment(text: $text, startMilliseconds: $startMilliseconds, endMilliseconds: $endMilliseconds)';
+  final _this = this as AudioTimedSegment;
+  return 'AudioTimedSegment(text: ${_this.text}, startMilliseconds: ${_this.startMilliseconds}, endMilliseconds: ${_this.endMilliseconds})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AudioTimedSegmentCopyWithImpl<$Res>
 /// Create a copy of AudioTimedSegment
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? text = null,Object? startMilliseconds = null,Object? endMilliseconds = null,}) {
-  return _then(_self.copyWith(
+  return _then(AudioTimedSegment(
 text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,startMilliseconds: null == startMilliseconds ? _self.startMilliseconds : startMilliseconds // ignore: cast_nullable_to_non_nullable
 as int,endMilliseconds: null == endMilliseconds ? _self.endMilliseconds : endMilliseconds // ignore: cast_nullable_to_non_nullable
@@ -231,16 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioTimedSegment&&(identical(other.text, text) || other.text == text)&&(identical(other.startMilliseconds, startMilliseconds) || other.startMilliseconds == startMilliseconds)&&(identical(other.endMilliseconds, endMilliseconds) || other.endMilliseconds == endMilliseconds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioTimedSegment&&(identical(other.text, text) || other.text == text)&&(identical(other.startMilliseconds, startMilliseconds) || other.startMilliseconds == startMilliseconds)&&(identical(other.endMilliseconds, endMilliseconds) || other.endMilliseconds == endMilliseconds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,text,startMilliseconds,endMilliseconds);
+int get hashCode {
+    return Object.hash(runtimeType,text,startMilliseconds,endMilliseconds);
+}
 
 @override
 String toString() {
-  return 'AudioTimedSegment(text: $text, startMilliseconds: $startMilliseconds, endMilliseconds: $endMilliseconds)';
+    return 'AudioTimedSegment(text: $text, startMilliseconds: $startMilliseconds, endMilliseconds: $endMilliseconds)';
 }
 
 
@@ -297,16 +305,21 @@ $AudioTranscriptTimingCopyWith<AudioTranscriptTiming> get copyWith => _$AudioTra
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioTranscriptTiming&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.audioSha256, audioSha256) || other.audioSha256 == audioSha256)&&(identical(other.sourceFingerprint, sourceFingerprint) || other.sourceFingerprint == sourceFingerprint)&&(identical(other.sourceVersion, sourceVersion) || other.sourceVersion == sourceVersion)&&(identical(other.providerId, providerId) || other.providerId == providerId)&&(identical(other.model, model) || other.model == model)&&const DeepCollectionEquality().equals(other.segments, segments));
+  final _this = this as AudioTranscriptTiming;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioTranscriptTiming&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.audioSha256, _this.audioSha256) || other.audioSha256 == _this.audioSha256)&&(identical(other.sourceFingerprint, _this.sourceFingerprint) || other.sourceFingerprint == _this.sourceFingerprint)&&(identical(other.sourceVersion, _this.sourceVersion) || other.sourceVersion == _this.sourceVersion)&&(identical(other.providerId, _this.providerId) || other.providerId == _this.providerId)&&(identical(other.model, _this.model) || other.model == _this.model)&&const DeepCollectionEquality().equals(other.segments, _this.segments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,createdAt,audioSha256,sourceFingerprint,sourceVersion,providerId,model,const DeepCollectionEquality().hash(segments));
+int get hashCode {
+  final _this = this as AudioTranscriptTiming;
+  return Object.hash(runtimeType,_this.createdAt,_this.audioSha256,_this.sourceFingerprint,_this.sourceVersion,_this.providerId,_this.model,const DeepCollectionEquality().hash(_this.segments));
+}
 
 @override
 String toString() {
-  return 'AudioTranscriptTiming(createdAt: $createdAt, audioSha256: $audioSha256, sourceFingerprint: $sourceFingerprint, sourceVersion: $sourceVersion, providerId: $providerId, model: $model, segments: $segments)';
+  final _this = this as AudioTranscriptTiming;
+  return 'AudioTranscriptTiming(createdAt: ${_this.createdAt}, audioSha256: ${_this.audioSha256}, sourceFingerprint: ${_this.sourceFingerprint}, sourceVersion: ${_this.sourceVersion}, providerId: ${_this.providerId}, model: ${_this.model}, segments: ${_this.segments})';
 }
 
 
@@ -335,7 +348,7 @@ class _$AudioTranscriptTimingCopyWithImpl<$Res>
 /// Create a copy of AudioTranscriptTiming
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? createdAt = null,Object? audioSha256 = null,Object? sourceFingerprint = null,Object? sourceVersion = null,Object? providerId = null,Object? model = null,Object? segments = null,}) {
-  return _then(_self.copyWith(
+  return _then(AudioTranscriptTiming(
 createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,audioSha256: null == audioSha256 ? _self.audioSha256 : audioSha256 // ignore: cast_nullable_to_non_nullable
 as String,sourceFingerprint: null == sourceFingerprint ? _self.sourceFingerprint : sourceFingerprint // ignore: cast_nullable_to_non_nullable
@@ -484,7 +497,7 @@ return $default(_that.createdAt,_that.audioSha256,_that.sourceFingerprint,_that.
 @JsonSerializable()
 
 class _AudioTranscriptTiming implements AudioTranscriptTiming {
-  const _AudioTranscriptTiming({required this.createdAt, required this.audioSha256, required this.sourceFingerprint, required this.sourceVersion, required this.providerId, required this.model, required final  List<AudioTimedSegment> segments}): _segments = segments;
+  const _AudioTranscriptTiming({required this.createdAt, required this.audioSha256, required this.sourceFingerprint, required this.sourceVersion, required this.providerId, required this.model, required  List<AudioTimedSegment> segments}): _segments = segments;
   factory _AudioTranscriptTiming.fromJson(Map<String, dynamic> json) => _$AudioTranscriptTimingFromJson(json);
 
 @override final  DateTime createdAt;
@@ -514,16 +527,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioTranscriptTiming&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.audioSha256, audioSha256) || other.audioSha256 == audioSha256)&&(identical(other.sourceFingerprint, sourceFingerprint) || other.sourceFingerprint == sourceFingerprint)&&(identical(other.sourceVersion, sourceVersion) || other.sourceVersion == sourceVersion)&&(identical(other.providerId, providerId) || other.providerId == providerId)&&(identical(other.model, model) || other.model == model)&&const DeepCollectionEquality().equals(other._segments, _segments));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioTranscriptTiming&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.audioSha256, audioSha256) || other.audioSha256 == audioSha256)&&(identical(other.sourceFingerprint, sourceFingerprint) || other.sourceFingerprint == sourceFingerprint)&&(identical(other.sourceVersion, sourceVersion) || other.sourceVersion == sourceVersion)&&(identical(other.providerId, providerId) || other.providerId == providerId)&&(identical(other.model, model) || other.model == model)&&const DeepCollectionEquality().equals(other.segments, _segments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,createdAt,audioSha256,sourceFingerprint,sourceVersion,providerId,model,const DeepCollectionEquality().hash(_segments));
+int get hashCode {
+    return Object.hash(runtimeType,createdAt,audioSha256,sourceFingerprint,sourceVersion,providerId,model,const DeepCollectionEquality().hash(_segments));
+}
 
 @override
 String toString() {
-  return 'AudioTranscriptTiming(createdAt: $createdAt, audioSha256: $audioSha256, sourceFingerprint: $sourceFingerprint, sourceVersion: $sourceVersion, providerId: $providerId, model: $model, segments: $segments)';
+    return 'AudioTranscriptTiming(createdAt: $createdAt, audioSha256: $audioSha256, sourceFingerprint: $sourceFingerprint, sourceVersion: $sourceVersion, providerId: $providerId, model: $model, segments: $segments)';
 }
 
 

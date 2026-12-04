@@ -24,7 +24,7 @@ enum FrontPullRequestMetric { opened, additions, deletions }
 /// height is held while it reads so her bubble does not jump, and nothing
 /// is drawn once no pull request it counted is left.
 class FrontPullRequestChartCard extends ConsumerStatefulWidget {
-  const FrontPullRequestChartCard({required this.chart, super.key});
+  const new({required this.chart, super.key});
 
   final FrontPullRequestChart chart;
 

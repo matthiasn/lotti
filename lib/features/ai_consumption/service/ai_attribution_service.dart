@@ -12,7 +12,7 @@ String agentWakeAttributionId(String wakeRunKey) => const Uuid().v5(
 
 /// Values needed to attribute one logical AI operation.
 class AiAttributionStart {
-  const AiAttributionStart({
+  const new({
     required this.workType,
     required this.initiator,
     required this.trigger,
@@ -40,7 +40,7 @@ class AiAttributionStart {
 /// carriers embed the authoritative [AiWorkAttribution]. No cross-database
 /// transaction or crash-recovery state machine is required.
 class AiAttributionService {
-  AiAttributionService(
+  new(
     this._repository,
     this._syncService, [
     this._uuid = const Uuid(),

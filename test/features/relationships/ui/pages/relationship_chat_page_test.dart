@@ -21,22 +21,20 @@ void main() {
   AgentIdentityEntity identity({
     String kind = AgentKinds.relationshipAgent,
     AgentLifecycle lifecycle = AgentLifecycle.active,
-  }) =>
-      AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: kind,
-            displayName: 'Anna',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  }) => AgentDomainEntity.agent(
+    id: agentId,
+    agentId: agentId,
+    kind: kind,
+    displayName: 'Anna',
+    lifecycle: lifecycle,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$agentId:state',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   testWidgets('heads the chat with the agent and returns to that person on '
       'back', (tester) async {

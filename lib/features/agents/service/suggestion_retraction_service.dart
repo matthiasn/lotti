@@ -24,7 +24,7 @@ enum RetractionOutcome {
 
 /// One entry in a `retract_suggestions` tool call.
 class RetractionRequest {
-  const RetractionRequest({required this.fingerprint, required this.reason});
+  const new({required this.fingerprint, required this.reason});
 
   /// Structural fingerprint from a `LedgerEntry` or `ChangeItem.fingerprint(...)`.
   final String fingerprint;
@@ -37,7 +37,7 @@ class RetractionRequest {
 
 /// Per-entry result returned to the LLM after a `retract_suggestions` call.
 class RetractionResult {
-  const RetractionResult({
+  const new({
     required this.fingerprint,
     required this.outcome,
     this.toolName,
@@ -63,7 +63,7 @@ class RetractionResult {
 /// latest persisted state and skip items a concurrent user action has already
 /// resolved.
 class StagedRetraction {
-  const StagedRetraction({
+  const new({
     required this.changeSet,
     required this.itemIndex,
     required this.item,
@@ -90,16 +90,17 @@ class StagedRetraction {
 /// feed back to the LLM, plus the [staged] retractions to persist later via
 /// [SuggestionRetractionService.applyStaged].
 class RetractionPlan {
-  const RetractionPlan({required this.results, required this.staged});
+  const new({required this.results, required this.staged});
 
-  const RetractionPlan.empty() : results = const [], staged = const [];
+  const new empty() : results = const [], staged = const [];
 
   final List<RetractionResult> results;
   final List<StagedRetraction> staged;
 }
 
-typedef ChangeSetRetractionCallback =
-    Future<void> Function(ChangeSetEntity changeSet);
+typedef ChangeSetRetractionCallback = Future<void> Function(
+  ChangeSetEntity changeSet,
+);
 
 /// Withdraws change items the agent has previously proposed.
 ///
@@ -126,7 +127,7 @@ typedef ChangeSetRetractionCallback =
 /// the user confirmed or rejected meanwhile is skipped, and its decision
 /// record stays next to the agent's.
 class SuggestionRetractionService {
-  SuggestionRetractionService({
+  new({
     required this._syncService,
     this._domainLogger,
     this._onChangeSetRetracted,
@@ -366,23 +367,21 @@ class SuggestionRetractionService {
       subDomain: _sub,
     );
 
-    final decision =
-        AgentDomainEntity.changeDecision(
-              id: _uuid.v4(),
-              agentId: retraction.changeSet.agentId,
-              changeSetId: retraction.changeSet.id,
-              itemIndex: item.originAt(retraction.itemIndex),
-              toolName: item.toolName,
-              verdict: ChangeDecisionVerdict.retracted,
-              actor: DecisionActor.agent,
-              taskId: retraction.changeSet.taskId,
-              retractionReason: retraction.reason,
-              humanSummary: item.humanSummary,
-              args: item.args,
-              createdAt: clock.now(),
-              vectorClock: const VectorClock({}),
-            )
-            as ChangeDecisionEntity;
+    final decision = AgentDomainEntity.changeDecision(
+      id: _uuid.v4(),
+      agentId: retraction.changeSet.agentId,
+      changeSetId: retraction.changeSet.id,
+      itemIndex: item.originAt(retraction.itemIndex),
+      toolName: item.toolName,
+      verdict: ChangeDecisionVerdict.retracted,
+      actor: DecisionActor.agent,
+      taskId: retraction.changeSet.taskId,
+      retractionReason: retraction.reason,
+      humanSummary: item.humanSummary,
+      args: item.args,
+      createdAt: clock.now(),
+      vectorClock: const VectorClock({}),
+    ) as ChangeDecisionEntity;
     await _syncService.upsertEntity(decision);
   }
 

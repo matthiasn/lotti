@@ -28,26 +28,24 @@ void main() {
     AgentLifecycle? stoppedTo,
     DateTime? resumedAt,
     DateTime? lifecycleAt,
-  }) =>
-      AgentDomainEntity.agent(
-            id: 'relationship_agent:person-1',
-            agentId: 'relationship_agent:person-1',
-            kind: 'relationship_agent',
-            displayName: 'Anna',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: 'state',
-            config: const AgentConfig(),
-            createdAt: base,
-            updatedAt: base,
-            vectorClock: null,
-            lifecycleUpdatedAt: lifecycleAt,
-            userStoppedAt: stoppedAt,
-            userStopLifecycle: stoppedTo,
-            userResumedAt: resumedAt,
-          )
-          as AgentIdentityEntity;
+  }) => AgentDomainEntity.agent(
+    id: 'relationship_agent:person-1',
+    agentId: 'relationship_agent:person-1',
+    kind: 'relationship_agent',
+    displayName: 'Anna',
+    lifecycle: lifecycle,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: 'state',
+    config: const AgentConfig(),
+    createdAt: base,
+    updatedAt: base,
+    vectorClock: null,
+    lifecycleUpdatedAt: lifecycleAt,
+    userStoppedAt: stoppedAt,
+    userStopLifecycle: stoppedTo,
+    userResumedAt: resumedAt,
+  ) as AgentIdentityEntity;
 
   group('worked examples', () {
     test('an important person with no agent gets one', () {

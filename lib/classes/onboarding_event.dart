@@ -156,7 +156,7 @@ final Map<String, OnboardingEventName> _byWireName = {
 /// the table for Daily OS onboarding never shifts `activeDaysCount`,
 /// `activeDaysInFirst7`, or any FTUE event count.
 class OnboardingFunnelState {
-  const OnboardingFunnelState({
+  const new({
     required this.installFirstSeen,
     required this.activeDayBuckets,
     required this.isBaselineCohort,
@@ -164,7 +164,7 @@ class OnboardingFunnelState {
   });
 
   /// Empty state used before any event has been recorded.
-  const OnboardingFunnelState.empty()
+  const new empty()
     : installFirstSeen = null,
       activeDayBuckets = const [],
       isBaselineCohort = false,

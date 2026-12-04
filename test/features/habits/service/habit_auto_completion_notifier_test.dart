@@ -52,12 +52,10 @@ void main() {
     );
     return HabitAutoCompletion(
       habit: habit,
-      entry:
-          JournalEntity.habitCompletion(
-                meta: signalMeta(now, id: 'entry-$id'),
-                data: data,
-              )
-              as HabitCompletionEntry,
+      entry: JournalEntity.habitCompletion(
+        meta: signalMeta(now, id: 'entry-$id'),
+        data: data,
+      ) as HabitCompletionEntry,
       day: day ?? todayKey,
       verdict: const HabitRuleVerdict(satisfied: true, leaves: []),
     );

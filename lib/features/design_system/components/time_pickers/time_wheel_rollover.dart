@@ -77,7 +77,7 @@ typedef TimeWheelWrapped = void Function(int index, int direction);
 /// rows it passes on the way are not reported, because whoever started it
 /// already holds the destination.
 class TimeWheelColumnDriver {
-  TimeWheelColumnDriver({
+  new({
     required this.itemCount,
     required int initialIndex,
     required this.onSelectedIndexChanged,

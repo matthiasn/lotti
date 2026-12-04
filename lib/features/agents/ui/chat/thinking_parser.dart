@@ -5,7 +5,7 @@
 /// A single content segment extracted from assistant output,
 /// preserving order and type.
 class ThinkingSegment {
-  const ThinkingSegment({required this.isThinking, required this.text});
+  const new({required this.isThinking, required this.text});
 
   final bool isThinking;
   final String text;

@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// [showBackButton] is false in the desktop split pane, where the logbook list
 /// stays on screen next to the details and a back chevron would point nowhere.
 class JournalSliverAppBar extends ConsumerWidget {
-  const JournalSliverAppBar({
+  const new({
     required this.entryId,
     this.showBackButton = true,
     super.key,

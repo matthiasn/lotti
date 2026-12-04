@@ -35,7 +35,7 @@ import 'package:lotti/utils/time_range_utils.dart';
 ///   union rules. Overlapping timers in one category count once, while an
 ///   optional daily time range clips the absolute spans in local time.
 class GoalSignalReader {
-  GoalSignalReader({
+  new({
     required JournalDb journalDb,
     this._timeService,
   }) : _journalDb = journalDb,

@@ -19,10 +19,9 @@ import 'package:lotti/get_it.dart';
 /// Used by [EmbeddingProcessor] to build the enriched "tiny template" for
 /// task embeddings. The callback should filter out deleted labels and return
 /// only active label names.
-typedef LabelNameResolver =
-    Future<List<String>> Function(
-      List<String> labelIds,
-    );
+typedef LabelNameResolver = Future<List<String>> Function(
+  List<String> labelIds,
+);
 
 /// Shared embedding processing logic used by the embedding service
 /// (real-time), the backfill controller (batch backfill) and the task

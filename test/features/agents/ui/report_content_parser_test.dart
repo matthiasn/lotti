@@ -13,7 +13,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/features/agents/ui/report_content_parser.dart';
 
 class _GeneratedHeadingReport {
-  const _GeneratedHeadingReport({
+  const new({
     required this.hasLeadingH1,
     required this.preludeLineCount,
     required this.tldrLineCount,
@@ -85,7 +85,7 @@ class _GeneratedHeadingReport {
 }
 
 class _GeneratedBoldReport {
-  const _GeneratedBoldReport({
+  const new({
     required this.hasLeadingH1,
     required this.preludeLineCount,
     required this.continuationLineCount,
@@ -138,7 +138,7 @@ class _GeneratedBoldReport {
 }
 
 class _GeneratedParagraphReport {
-  const _GeneratedParagraphReport({
+  const new({
     required this.hasLeadingH1,
     required this.paragraphCount,
     required this.seed,
@@ -422,15 +422,14 @@ void main() {
   group('explicit report tiers', () {
     AgentReportEntity report({String? tldr, String content = ''}) =>
         AgentDomainEntity.agentReport(
-              id: 'report-1',
-              agentId: 'agent-1',
-              scope: 'current',
-              createdAt: DateTime(2026, 8, 14),
-              vectorClock: null,
-              content: content,
-              tldr: tldr,
-            )
-            as AgentReportEntity;
+          id: 'report-1',
+          agentId: 'agent-1',
+          scope: 'current',
+          createdAt: DateTime(2026, 8, 14),
+          vectorClock: null,
+          content: content,
+          tldr: tldr,
+        ) as AgentReportEntity;
 
     test('a report with no tldr has none to offer', () {
       // Older reports keep the parsed-from-markdown behaviour; nothing may

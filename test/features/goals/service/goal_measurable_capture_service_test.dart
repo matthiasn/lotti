@@ -215,7 +215,7 @@ class _TransactionalSyncService extends MockAgentSyncService {
 }
 
 class _RollbackJournalDb extends MockJournalDb {
-  _RollbackJournalDb(this.measurements);
+  new(this.measurements);
 
   final List<MeasurementData> measurements;
 

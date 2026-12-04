@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// announces expanded/collapsed state via [Semantics]. Expanded, it renders the
 /// reasoning as markdown with a copy-to-clipboard action.
 class ThinkingDisclosure extends StatefulWidget {
-  const ThinkingDisclosure({
+  const new({
     required this.thinking,
     super.key,
   });

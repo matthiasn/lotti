@@ -7,7 +7,7 @@ part 'wake_run_time_series.freezed.dart';
 /// grouped by day and by template version.
 @freezed
 abstract class WakeRunTimeSeries with _$WakeRunTimeSeries {
-  const factory WakeRunTimeSeries({
+  const factory({
     required List<DailyWakeBucket> dailyBuckets,
     required List<VersionPerformanceBucket> versionBuckets,
   }) = _WakeRunTimeSeries;
@@ -16,7 +16,7 @@ abstract class WakeRunTimeSeries with _$WakeRunTimeSeries {
 /// One day's worth of wake-run statistics.
 @freezed
 abstract class DailyWakeBucket with _$DailyWakeBucket {
-  const factory DailyWakeBucket({
+  const factory({
     required DateTime date,
     required int successCount,
     required int failureCount,
@@ -28,7 +28,7 @@ abstract class DailyWakeBucket with _$DailyWakeBucket {
 /// Aggregate performance for a single template version.
 @freezed
 abstract class VersionPerformanceBucket with _$VersionPerformanceBucket {
-  const factory VersionPerformanceBucket({
+  const factory({
     required String versionId,
     required int versionNumber,
     required int totalRuns,

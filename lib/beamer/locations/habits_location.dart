@@ -5,7 +5,7 @@ import 'package:lotti/features/habits/ui/pages/habit_editor_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HabitsLocation extends BeamLocation<BeamState> {
-  HabitsLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => [

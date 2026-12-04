@@ -77,7 +77,7 @@ abstract class ContactsService {
 /// must leave the user on the same screen with a message, never crash the
 /// People tab.
 class FlutterContactsService implements ContactsService {
-  FlutterContactsService({
+  new({
     DomainLogger? logger,
     bool Function()? hasAddressBook,
   }) : _injectedLogger = logger,

@@ -14,7 +14,7 @@ import 'mocks/mocks.dart';
 import 'widget_test_utils.dart';
 
 class _ThrowingDiagnosticsProperty extends DiagnosticsProperty<String> {
-  _ThrowingDiagnosticsProperty() : super('widget', 'unstable widget');
+  new() : super('widget', 'unstable widget');
 
   @override
   String toStringDeep({

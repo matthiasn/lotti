@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// [selectedProjectId] highlights the active row in the desktop split view.
 /// [showInferenceProfile] adds each row's inference profile pill.
 class ProjectsOverviewSliverList extends StatelessWidget {
-  const ProjectsOverviewSliverList({
+  const new({
     required this.groups,
     required this.onProjectTap,
     this.selectedProjectId,

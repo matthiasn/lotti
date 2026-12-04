@@ -9,7 +9,7 @@ import 'package:lotti/features/agents/projection/agent_event.dart';
 /// silently picking a winner.
 class DuplicateEventIdException implements Exception {
   /// Creates the exception for the colliding [duplicateId].
-  const DuplicateEventIdException(this.duplicateId);
+  const new(this.duplicateId);
 
   /// The id that appeared on more than one distinct event.
   final String duplicateId;
@@ -29,7 +29,7 @@ class DuplicateEventIdException implements Exception {
 class ProjectionCycleException implements Exception {
   /// Creates the exception, capturing the [involvedIds] that never became
   /// orderable (i.e. retained an un-emitted parent).
-  const ProjectionCycleException(this.involvedIds);
+  const new(this.involvedIds);
 
   /// The ids of events trapped in (or downstream of) the cycle.
   final List<String> involvedIds;

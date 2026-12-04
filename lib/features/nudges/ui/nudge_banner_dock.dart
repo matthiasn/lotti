@@ -119,7 +119,7 @@ DateTime? nudgeBannerShellHiddenUntil(
 /// whenever the app is foregrounded, so tenure ≈ real screen time — exactly
 /// what the rating/reuse loop needs.
 class NudgeBannerDock extends ConsumerStatefulWidget {
-  const NudgeBannerDock({required this.surface, super.key});
+  const new({required this.surface, super.key});
 
   /// The navigation surface this mount lives on; the dock filters its
   /// tenants per kind (ADR 0059 Decision 6).
@@ -570,7 +570,7 @@ class _NudgeBannerDockState extends ConsumerState<NudgeBannerDock>
 /// rotation. Larger targets would put a 48 dp row under every queue; a touch
 /// user has the swipe as well.
 class _DockPager extends StatelessWidget {
-  const _DockPager({
+  const new({
     required this.entries,
     required this.currentId,
     required this.accent,
@@ -634,7 +634,7 @@ class _DockPager extends StatelessWidget {
 /// and a ring the pointer or focus rests on at linework too — the answer to
 /// "can I click this" that a dot has no other way to give.
 class _TenureDot extends StatelessWidget {
-  const _TenureDot({
+  const new({
     required this.current,
     required this.highlighted,
     required this.accent,
@@ -675,8 +675,7 @@ class _TenureDot extends StatelessWidget {
 /// AnimatedSwitcher's SizeTransition must never be re-dirtied inside its own
 /// layout pass.
 class _TenurePainter extends CustomPainter {
-  _TenurePainter({required this.progress, required this.color})
-    : super(repaint: progress);
+  new({required this.progress, required this.color}) : super(repaint: progress);
 
   final Animation<double> progress;
   final Color color;
@@ -714,7 +713,7 @@ class _TenurePainter extends CustomPainter {
 /// paints no hover wash, and answers the pointer or keyboard focus by
 /// lifting the chevron's ink instead.
 class _DockTenant extends ConsumerWidget {
-  const _DockTenant({
+  const new({
     required this.entry,
     required this.style,
     required this.onOpen,

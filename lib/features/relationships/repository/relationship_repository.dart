@@ -48,7 +48,7 @@ extension RelationshipListItemRecency on RelationshipListItem {
 /// `CheckInData.relationshipId` (so `affectedIds` emits a precise wake token
 /// and the `subtype` column supports indexed check-in queries).
 class RelationshipRepository implements RelationshipCascade {
-  RelationshipRepository({
+  new({
     required this._journalDb,
     required this._journalRepository,
     required this._persistenceLogic,

@@ -24,7 +24,7 @@ enum _GeneratedDueDateRequestShape {
 }
 
 class _GeneratedDueDateToolCallScenario {
-  const _GeneratedDueDateToolCallScenario({
+  const new({
     required this.currentKind,
     required this.requestShape,
     required this.year,

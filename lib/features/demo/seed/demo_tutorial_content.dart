@@ -32,7 +32,7 @@ final String demoTutorialVoiceNoteItemId = demoUuid(
 /// the seeded demo world, where it gives a new user five concrete things to
 /// try.
 class DemoTutorialContent {
-  DemoTutorialContent._({
+  new _({
     required this.task,
     required this.checklist,
     required this.checklistItems,
@@ -46,7 +46,7 @@ class DemoTutorialContent {
   /// [ManualDemoWorld.penguinLogistics]: environment-resolved locale and the
   /// fixed [manualDemoNow] clock by default, with [now] shifting every date
   /// by the same delta.
-  factory DemoTutorialContent.build({
+  factory build({
     DemoSeedText? translate,
     DateTime? now,
   }) {

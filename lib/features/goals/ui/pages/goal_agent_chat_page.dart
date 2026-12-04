@@ -13,7 +13,7 @@ import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GoalAgentChatPage extends ConsumerWidget {
-  const GoalAgentChatPage({required this.agentId, super.key});
+  const new({required this.agentId, super.key});
 
   final String agentId;
 

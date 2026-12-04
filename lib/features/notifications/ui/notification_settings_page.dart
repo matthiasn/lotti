@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// pane embeds the body directly through its `settingsRoutes` entry — that host
 /// supplies its own header.
 class NotificationSettingsPage extends StatelessWidget {
-  const NotificationSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ typedef _KindRow = ({
 /// bell whatever its switch says: the preference decides whether the OS is
 /// told, not whether Lotti remembers.
 class NotificationSettingsBody extends ConsumerWidget {
-  const NotificationSettingsBody({super.key});
+  const new({super.key});
 
   /// The kinds, in the order the page lists them. The badge row is last and
   /// only where there is an icon to put a count on.

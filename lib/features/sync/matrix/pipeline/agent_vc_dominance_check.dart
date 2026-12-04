@@ -24,7 +24,7 @@ import 'package:lotti/database/agents/agent_database.dart';
 ///      capacity and TTL so edits made after the first lookup land
 ///      through a subsequent eviction rather than being masked.
 class AgentVcDominanceCheck {
-  AgentVcDominanceCheck({
+  new({
     required this._agentDb,
     this._cacheTtl = const Duration(seconds: 5),
     this._cacheCapacity = 256,
@@ -117,7 +117,7 @@ class AgentVcDominanceCheck {
 }
 
 class _CachedVc {
-  _CachedVc({required this.vc, required this.expiresAt});
+  new({required this.vc, required this.expiresAt});
   final VectorClock? vc;
   final DateTime expiresAt;
 }

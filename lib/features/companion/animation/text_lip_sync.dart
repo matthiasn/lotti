@@ -59,7 +59,7 @@ typedef SoundUnit = ({double start, double end, SoundClass sound});
 /// can pin its own pauses to them (`VoicedTextTrack`).
 class TextLipSync implements MouthTrack {
   /// The cues for [text], spoken at [rate] times the natural pace.
-  factory TextLipSync(String text, {double rate = 1}) {
+  factory(String text, {double rate = 1}) {
     final cues = <VisemeCue>[];
     final pauses = <TextPause>[];
     final sounds = <SoundUnit>[];
@@ -137,7 +137,7 @@ class TextLipSync implements MouthTrack {
     return TextLipSync._(cues, pauses, sounds, t, reached);
   }
 
-  TextLipSync._(
+  new _(
     this.cues,
     this.pauses,
     this.sounds,

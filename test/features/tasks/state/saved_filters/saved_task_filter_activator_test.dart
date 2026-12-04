@@ -35,7 +35,7 @@ ProviderContainer _buildContainer({
 }
 
 class _StubSavedFiltersController extends SavedTaskFiltersController {
-  _StubSavedFiltersController(this._seed);
+  new(this._seed);
   final List<SavedTaskFilter> _seed;
 
   @override

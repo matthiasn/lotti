@@ -47,7 +47,7 @@ const currentProjectStatusFilterIds = <String>{
 /// defined so the watch stream only re-fetches when the scope actually changes.
 @immutable
 class ProjectsQuery {
-  const ProjectsQuery({
+  const new({
     this.categoryIds = const <String>{},
   });
 
@@ -85,7 +85,7 @@ class ProjectsQuery {
 /// Riverpod skip recomputes when the filter is unchanged.
 @immutable
 class ProjectsFilter {
-  const ProjectsFilter({
+  const new({
     this.selectedStatusIds = const <String>{},
     this.selectedCategoryIds = const <String>{},
     this.textQuery = '',
@@ -178,7 +178,7 @@ String projectStatusFilterId(ProjectStatus status) {
 /// query and shown as the progress ring / count in each list row.
 @immutable
 class ProjectTaskRollupData {
-  const ProjectTaskRollupData({
+  const new({
     this.totalTaskCount = 0,
     this.completedTaskCount = 0,
   });
@@ -213,7 +213,7 @@ class ProjectTaskRollupData {
 /// (title + entry plain text + category name + visible agent one-liner).
 @immutable
 class ProjectListItemData {
-  const ProjectListItemData({
+  const new({
     required this.project,
     required this.category,
     required this.taskRollup,
@@ -282,7 +282,7 @@ class ProjectListItemData {
 /// unassigned/uncategorised bucket.
 @immutable
 class ProjectCategoryGroup {
-  const ProjectCategoryGroup({
+  const new({
     required this.categoryId,
     required this.category,
     required this.projects,
@@ -309,7 +309,7 @@ class ProjectCategoryGroup {
 /// repository rollup before any [ProjectsFilter] is applied.
 @immutable
 class ProjectsOverviewSnapshot {
-  const ProjectsOverviewSnapshot({
+  const new({
     required this.groups,
   });
 

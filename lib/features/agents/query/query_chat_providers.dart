@@ -109,7 +109,7 @@ queryActionChangeSetProvider = StreamProvider.autoDispose
     });
 
 class QueryChatTarget {
-  const QueryChatTarget({
+  const new({
     required this.scope,
     required this.label,
     required this.agent,
@@ -186,15 +186,14 @@ queryChatTargetProvider = FutureProvider.autoDispose
       );
     }, retry: (_, _) => null);
 
-typedef QueryBuilderFactory =
-    Future<QueryAnswerBuilder> Function(
-      QueryScope scope,
-      String agentId,
-      String chatId,
-    );
+typedef QueryBuilderFactory = Future<QueryAnswerBuilder> Function(
+  QueryScope scope,
+  String agentId,
+  String chatId,
+);
 
 class QueryInferenceUnavailable implements Exception {
-  const QueryInferenceUnavailable();
+  const new();
 }
 
 /// Both question answering and explicit audio enrichment use the same live
@@ -312,7 +311,7 @@ final queryBuilderFactoryProvider = Provider<QueryBuilderFactory>((ref) {
 });
 
 class QueryChatData {
-  const QueryChatData({required this.projection, required this.access});
+  const new({required this.projection, required this.access});
   final QueryChatProjection projection;
   final QueryAccessSnapshot access;
 }
@@ -386,7 +385,7 @@ queryPaneOpenProvider =
     NotifierProvider.family<QueryPaneOpen, bool, QueryScope>(QueryPaneOpen.new);
 
 class QueryPaneOpen extends Notifier<bool> {
-  QueryPaneOpen(this.scope);
+  new(this.scope);
   final QueryScope scope;
   @override
   bool build() {

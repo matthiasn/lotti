@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// its text. All three labels are pre-formatted by the caller so this stays
 /// pure and locale-agnostic.
 class TimeSpanBar extends StatelessWidget {
-  const TimeSpanBar({
+  const new({
     required this.startLabel,
     required this.endLabel,
     required this.durationLabel,

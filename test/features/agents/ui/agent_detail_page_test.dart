@@ -43,7 +43,7 @@ void main() {
 
   tearDown(() async {
     if (getIt.isRegistered<NavService>()) {
-      getIt.unregister<NavService>();
+      await getIt.unregister<NavService>();
     }
   });
 

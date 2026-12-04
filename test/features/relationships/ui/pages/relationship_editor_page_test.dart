@@ -25,7 +25,7 @@ import '../../../../widget_test_utils.dart';
 
 /// The person page's own read, answered by the test.
 class _FakeDetailController extends RelationshipDetailController {
-  _FakeDetailController(this._load) : super('rel-1');
+  new(this._load) : super('rel-1');
 
   final Future<RelationshipDetail?> Function() _load;
 

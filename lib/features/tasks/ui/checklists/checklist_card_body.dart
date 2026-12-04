@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// instead of the list when the active filter leaves nothing to show, and
 /// hands off all drag/drop to per-row `super_drag_and_drop` widgets.
 class Body extends StatelessWidget {
-  const Body({
+  const new({
     required this.itemIds,
     required this.checklistId,
     required this.taskId,
@@ -107,7 +107,7 @@ class Body extends StatelessWidget {
 }
 
 class _AnimatedChecklistItems extends StatefulWidget {
-  const _AnimatedChecklistItems({
+  const new({
     required this.itemIds,
     required this.checklistId,
     required this.taskId,
@@ -194,7 +194,7 @@ class _AnimatedChecklistItemsState extends State<_AnimatedChecklistItems> {
 const _kAddItemFieldFocusAnimationDuration = Duration(milliseconds: 200);
 
 class _AddItemField extends StatefulWidget {
-  const _AddItemField({
+  const new({
     required this.focusNode,
     required this.onSubmitted,
     super.key,

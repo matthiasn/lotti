@@ -51,7 +51,7 @@ enum CaptureError {
 /// State held by `CaptureController`.
 @immutable
 class CaptureState {
-  const CaptureState({
+  const new({
     required this.phase,
     required this.transcript,
     required this.amplitudes,
@@ -60,7 +60,7 @@ class CaptureState {
     this.error,
   });
 
-  const CaptureState.idle()
+  const new idle()
     : phase = CapturePhase.idle,
       transcript = '',
       amplitudes = const <double>[],

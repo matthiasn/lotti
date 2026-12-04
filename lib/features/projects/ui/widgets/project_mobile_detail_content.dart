@@ -41,7 +41,7 @@ import 'package:material_ui/material_ui.dart';
 /// has none; [onAssignAgent] lets that empty state provision an existing
 /// project without leaving the workspace.
 class ProjectMobileDetailContent extends StatefulWidget {
-  const ProjectMobileDetailContent({
+  const new({
     required this.record,
     required this.currentTime,
     this.onBack,
@@ -359,7 +359,7 @@ class _ProjectMobileDetailContentState
 }
 
 class _ProjectDescription extends StatelessWidget {
-  const _ProjectDescription({required this.description});
+  const new({required this.description});
 
   final String description;
 
@@ -394,7 +394,7 @@ class _ProjectDescription extends StatelessWidget {
 }
 
 class _ProjectMobileHeader extends StatelessWidget {
-  const _ProjectMobileHeader({
+  const new({
     required this.record,
     this.onCategoryTap,
     this.onTargetDateTap,

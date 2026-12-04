@@ -84,7 +84,7 @@ typedef _TimeSensitiveDayAgentContext = ({
 /// Assembles context and runs one Daily OS day-agent wake.
 class DayAgentWorkflow with AgentErrorLogging {
   /// Creates a day-agent workflow.
-  DayAgentWorkflow({
+  new({
     required this.agentRepository,
     required this.conversationRepository,
     required this.aiConfigRepository,

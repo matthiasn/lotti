@@ -85,7 +85,7 @@ enum PenguinWakeScenarioId {
 
 /// A project seeded into the task's category for the project scenarios.
 class PenguinWakeProject {
-  const PenguinWakeProject({required this.id, required this.title});
+  const new({required this.id, required this.title});
 
   final String id;
   final String title;
@@ -109,7 +109,7 @@ const penguinWakeVisitorProject = PenguinWakeProject(
 
 /// What a scenario needs seeded beyond the shared world.
 class PenguinWakeScenario {
-  const PenguinWakeScenario({
+  const new({
     required this.id,
     required this.summary,
     required this.expectsProposals,

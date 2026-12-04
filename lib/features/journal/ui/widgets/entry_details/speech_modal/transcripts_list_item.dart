@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// text. A reveal toggle exposes a delete action that removes this transcript
 /// from the entry via [SpeechRepository.removeAudioTranscript].
 class TranscriptListItem extends ConsumerStatefulWidget {
-  const TranscriptListItem(
+  const new(
     this.transcript, {
     required this.entryId,
     super.key,

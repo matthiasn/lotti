@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// except [onOpen], which needs what the door wrote; the surface decides
 /// what each one writes or opens.
 class FrontDoorActions {
-  const FrontDoorActions({
+  const new({
     required this.onFile,
     required this.onDecline,
     required this.onUndoDecline,
@@ -114,7 +114,7 @@ class FrontDoorActions {
 /// card's one filled button: the other items' *Make it a task* step back to
 /// the secondary look until it is made or left.
 class FrontDoorCard extends StatefulWidget {
-  const FrontDoorCard({
+  const new({
     required this.doors,
     this.actions,
     this.busyDoorIds = const {},
@@ -243,7 +243,7 @@ class _FrontDoorCardState extends State<FrontDoorCard> {
 /// which the question of how ([FrontTaskSetup]) stands in for while it is
 /// being made a task.
 class _DoorRow extends StatelessWidget {
-  const _DoorRow({
+  const new({
     required this.door,
     required this.actions,
     required this.busy,
@@ -878,7 +878,7 @@ class _DoorRow extends StatelessWidget {
 
 /// The compact tinted tile that leads a card row, carrying its glyph.
 class _Tile extends StatelessWidget {
-  const _Tile({required this.glyph, required this.ink, required this.glyphKey});
+  const new({required this.glyph, required this.ink, required this.glyphKey});
 
   final IconData glyph;
   final Color ink;

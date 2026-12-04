@@ -143,7 +143,7 @@ void main() {
 }
 
 class _InMemoryFullAppHarness {
-  const _InMemoryFullAppHarness({
+  const new({
     required this.agentDatabase,
     required this.aiConfigRepository,
     required this.documentsDirectory,
@@ -373,7 +373,7 @@ List<Override> _providerOverrides(_InMemoryFullAppHarness harness) {
 }
 
 class _ManualAudioRecorderController extends AudioRecorderController {
-  _ManualAudioRecorderController(this.stateOverride);
+  new(this.stateOverride);
 
   final AudioRecorderState stateOverride;
 

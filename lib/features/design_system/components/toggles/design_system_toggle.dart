@@ -23,7 +23,7 @@ enum DesignSystemToggleVisualState {
 /// and [enabled] to toggle interactivity. Requires a visible [label] or a
 /// [semanticsLabel].
 class DesignSystemToggle extends StatefulWidget {
-  const DesignSystemToggle({
+  const new({
     required this.value,
     required this.onChanged,
     this.size = DesignSystemToggleSize.small,
@@ -184,7 +184,7 @@ class _DesignSystemToggleState extends State<DesignSystemToggle> {
 const _kToggleAnimationDuration = Duration(milliseconds: 160);
 
 class _ToggleControl extends StatelessWidget {
-  const _ToggleControl({
+  const new({
     required this.sizeSpec,
     required this.variantSpec,
     required this.value,
@@ -236,7 +236,7 @@ class _ToggleControl extends StatelessWidget {
 }
 
 class _ToggleSizeSpec {
-  const _ToggleSizeSpec({
+  const new({
     required this.trackWidth,
     required this.trackHeight,
     required this.trackInset,
@@ -251,7 +251,7 @@ class _ToggleSizeSpec {
     required this.tooltipIconSize,
   });
 
-  factory _ToggleSizeSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemToggleSize size,
   ) {
@@ -302,7 +302,7 @@ class _ToggleSizeSpec {
 }
 
 class _ToggleVariantSpec {
-  const _ToggleVariantSpec({
+  const new({
     required this.trackColor,
     required this.trackBorderColor,
     required this.thumbColor,
@@ -311,7 +311,7 @@ class _ToggleVariantSpec {
     required this.iconColor,
   });
 
-  factory _ToggleVariantSpec.fromTokens({
+  factory fromTokens({
     required Brightness brightness,
     required DsTokens tokens,
     required bool value,

@@ -21,7 +21,7 @@ enum SyncSetupEntry {
   pairingCode(SyncSetupPage.pairingCode),
   credentials(SyncSetupPage.credentials);
 
-  const SyncSetupEntry(this.page);
+  new(this.page);
 
   /// The sheet page this entry is made on.
   final int page;

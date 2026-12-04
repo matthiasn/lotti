@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// via the shared [chatRecorderControllerProvider], including a detailed error
 /// toast when transcription fails.
 class EvolutionMessageInput extends ConsumerStatefulWidget {
-  const EvolutionMessageInput({
+  const new({
     required this.onSend,
     this.isWaiting = false,
     this.enabled = true,

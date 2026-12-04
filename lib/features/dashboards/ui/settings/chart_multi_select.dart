@@ -18,7 +18,7 @@ import 'package:multi_select_flutter/multi_select_flutter.dart';
 /// append the corresponding chart items. Parameterized over `T` so one
 /// widget serves habits, measurables, health, survey, and workout pickers.
 class ChartMultiSelect<T> extends StatelessWidget {
-  const ChartMultiSelect({
+  const new({
     required this.multiSelectItems,
     required this.onConfirm,
     required this.title,
@@ -66,7 +66,7 @@ class ChartMultiSelect<T> extends StatelessWidget {
 }
 
 class MeasurementChartMultiSelect extends StatelessWidget {
-  const MeasurementChartMultiSelect({
+  const new({
     required this.items,
     required this.onConfirm,
     required this.title,
@@ -115,7 +115,7 @@ class MeasurementChartMultiSelect extends StatelessWidget {
 }
 
 class _ChartSelectTrigger extends StatelessWidget {
-  const _ChartSelectTrigger({
+  const new({
     required this.buttonText,
     required this.semanticsLabel,
     required this.iconData,
@@ -194,7 +194,7 @@ class _ChartSelectTrigger extends StatelessWidget {
 
 /// Searchable multi-select list for use inside WoltModalSheet
 class _MultiSelectList<T> extends StatefulWidget {
-  const _MultiSelectList({
+  const new({
     required this.items,
     required this.onConfirm,
   });
@@ -294,7 +294,7 @@ class _MultiSelectListState<T> extends State<_MultiSelectList<T>> {
 }
 
 class _MeasurementSelectList extends StatefulWidget {
-  const _MeasurementSelectList({
+  const new({
     required this.items,
     required this.onConfirm,
   });
@@ -416,7 +416,7 @@ class _MeasurementSelectListState extends State<_MeasurementSelectList> {
 }
 
 class _MeasurementSelectRow extends StatelessWidget {
-  const _MeasurementSelectRow({
+  const new({
     required this.item,
     required this.selectedAggregation,
     required this.onSelectedChanged,
@@ -453,7 +453,7 @@ class _MeasurementSelectRow extends StatelessWidget {
 }
 
 class _ChartModeSelector extends StatelessWidget {
-  const _ChartModeSelector({
+  const new({
     required this.label,
     required this.selectedAggregation,
     required this.onAggregationChanged,
@@ -493,7 +493,7 @@ class _ChartModeSelector extends StatelessWidget {
 }
 
 class _ChartModePill extends StatelessWidget {
-  const _ChartModePill({
+  const new({
     required this.label,
     required this.semanticsLabel,
     required this.semanticsValue,
@@ -566,7 +566,7 @@ class _ChartModePill extends StatelessWidget {
 }
 
 class _PickerSelectRow extends StatelessWidget {
-  const _PickerSelectRow({
+  const new({
     required this.label,
     required this.selected,
     required this.onChanged,
@@ -639,7 +639,7 @@ class _PickerSelectRow extends StatelessWidget {
 }
 
 class _PickerSelectionIndicator extends StatelessWidget {
-  const _PickerSelectionIndicator({required this.selected});
+  const new({required this.selected});
 
   final bool selected;
 
@@ -675,7 +675,7 @@ class _PickerSelectionIndicator extends StatelessWidget {
 }
 
 class _ModalEmptyState extends StatelessWidget {
-  const _ModalEmptyState({required this.message});
+  const new({required this.message});
 
   final String message;
 
@@ -698,7 +698,7 @@ class _ModalEmptyState extends StatelessWidget {
 }
 
 class _ModalActionRow extends StatelessWidget {
-  const _ModalActionRow({
+  const new({
     required this.selectedCount,
     required this.onConfirm,
     this.addButtonLabel,
@@ -741,7 +741,7 @@ class _ModalActionRow extends StatelessWidget {
 }
 
 class _SelectableListFrame extends StatelessWidget {
-  const _SelectableListFrame({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -770,7 +770,7 @@ class _SelectableListFrame extends StatelessWidget {
 /// hover doesn't paint a grey band across the framed list. Scoped to the list
 /// so the modal's action buttons keep their own overlays.
 class _HoverlessList extends StatelessWidget {
-  const _HoverlessList({required this.child});
+  const new({required this.child});
 
   final Widget child;
 

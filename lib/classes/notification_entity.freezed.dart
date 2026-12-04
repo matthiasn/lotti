@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'notification_entity.dart';
@@ -9,6 +9,7 @@ part of 'notification_entity.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 NotificationEntity _$NotificationEntityFromJson(
@@ -71,16 +72,21 @@ $NotificationEntityCopyWith<NotificationEntity> get copyWith => _$NotificationEn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationEntity&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+  final _this = this as NotificationEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationEntity&&(identical(other.meta, _this.meta) || other.meta == _this.meta)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,title,body);
+int get hashCode {
+  final _this = this as NotificationEntity;
+  return Object.hash(runtimeType,_this.meta,_this.title,_this.body);
+}
 
 @override
 String toString() {
-  return 'NotificationEntity(meta: $meta, title: $title, body: $body)';
+  final _this = this as NotificationEntity;
+  return 'NotificationEntity(meta: ${_this.meta}, title: ${_this.title}, body: ${_this.body})';
 }
 
 
@@ -293,7 +299,7 @@ return syncConflict(_that.meta,_that.conflictCount,_that.title,_that.body);case 
 @JsonSerializable()
 
 class TaskSuggestionNotification implements NotificationEntity {
-  const TaskSuggestionNotification({required this.meta, required this.linkedTaskId, required this.suggestionCount, required this.title, required this.body, final  String? $type}): $type = $type ?? 'taskSuggestion';
+  const TaskSuggestionNotification({required this.meta, required this.linkedTaskId, required this.suggestionCount, required this.title, required this.body,  String? $type}): $type = $type ?? 'taskSuggestion';
   factory TaskSuggestionNotification.fromJson(Map<String, dynamic> json) => _$TaskSuggestionNotificationFromJson(json);
 
 @override final  NotificationMeta meta;
@@ -319,16 +325,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskSuggestionNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.linkedTaskId, linkedTaskId) || other.linkedTaskId == linkedTaskId)&&(identical(other.suggestionCount, suggestionCount) || other.suggestionCount == suggestionCount)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskSuggestionNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.linkedTaskId, linkedTaskId) || other.linkedTaskId == linkedTaskId)&&(identical(other.suggestionCount, suggestionCount) || other.suggestionCount == suggestionCount)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,linkedTaskId,suggestionCount,title,body);
+int get hashCode {
+    return Object.hash(runtimeType,meta,linkedTaskId,suggestionCount,title,body);
+}
 
 @override
 String toString() {
-  return 'NotificationEntity.taskSuggestion(meta: $meta, linkedTaskId: $linkedTaskId, suggestionCount: $suggestionCount, title: $title, body: $body)';
+    return 'NotificationEntity.taskSuggestion(meta: $meta, linkedTaskId: $linkedTaskId, suggestionCount: $suggestionCount, title: $title, body: $body)';
 }
 
 
@@ -383,7 +391,7 @@ $NotificationMetaCopyWith<$Res> get meta {
 @JsonSerializable()
 
 class TaskOverdueNotification implements NotificationEntity {
-  const TaskOverdueNotification({required this.meta, required this.linkedTaskId, required this.title, required this.body, final  String? $type}): $type = $type ?? 'taskOverdue';
+  const TaskOverdueNotification({required this.meta, required this.linkedTaskId, required this.title, required this.body,  String? $type}): $type = $type ?? 'taskOverdue';
   factory TaskOverdueNotification.fromJson(Map<String, dynamic> json) => _$TaskOverdueNotificationFromJson(json);
 
 @override final  NotificationMeta meta;
@@ -408,16 +416,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskOverdueNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.linkedTaskId, linkedTaskId) || other.linkedTaskId == linkedTaskId)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskOverdueNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.linkedTaskId, linkedTaskId) || other.linkedTaskId == linkedTaskId)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,linkedTaskId,title,body);
+int get hashCode {
+    return Object.hash(runtimeType,meta,linkedTaskId,title,body);
+}
 
 @override
 String toString() {
-  return 'NotificationEntity.taskOverdue(meta: $meta, linkedTaskId: $linkedTaskId, title: $title, body: $body)';
+    return 'NotificationEntity.taskOverdue(meta: $meta, linkedTaskId: $linkedTaskId, title: $title, body: $body)';
 }
 
 
@@ -471,7 +481,7 @@ $NotificationMetaCopyWith<$Res> get meta {
 @JsonSerializable()
 
 class RelationshipCheckInNotification implements NotificationEntity {
-  const RelationshipCheckInNotification({required this.meta, required this.linkedRelationshipId, required this.title, required this.body, final  String? $type}): $type = $type ?? 'relationshipCheckIn';
+  const RelationshipCheckInNotification({required this.meta, required this.linkedRelationshipId, required this.title, required this.body,  String? $type}): $type = $type ?? 'relationshipCheckIn';
   factory RelationshipCheckInNotification.fromJson(Map<String, dynamic> json) => _$RelationshipCheckInNotificationFromJson(json);
 
 @override final  NotificationMeta meta;
@@ -496,16 +506,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipCheckInNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.linkedRelationshipId, linkedRelationshipId) || other.linkedRelationshipId == linkedRelationshipId)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RelationshipCheckInNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.linkedRelationshipId, linkedRelationshipId) || other.linkedRelationshipId == linkedRelationshipId)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,linkedRelationshipId,title,body);
+int get hashCode {
+    return Object.hash(runtimeType,meta,linkedRelationshipId,title,body);
+}
 
 @override
 String toString() {
-  return 'NotificationEntity.relationshipCheckIn(meta: $meta, linkedRelationshipId: $linkedRelationshipId, title: $title, body: $body)';
+    return 'NotificationEntity.relationshipCheckIn(meta: $meta, linkedRelationshipId: $linkedRelationshipId, title: $title, body: $body)';
 }
 
 
@@ -559,7 +571,7 @@ $NotificationMetaCopyWith<$Res> get meta {
 @JsonSerializable()
 
 class HabitAutoCompletedNotification implements NotificationEntity {
-  const HabitAutoCompletedNotification({required this.meta, required final  List<String> linkedHabitIds, required this.dayKey, required this.title, required this.body, final  String? $type}): _linkedHabitIds = linkedHabitIds,$type = $type ?? 'habitAutoCompleted';
+  const HabitAutoCompletedNotification({required this.meta, required  List<String> linkedHabitIds, required this.dayKey, required this.title, required this.body,  String? $type}): _linkedHabitIds = linkedHabitIds,$type = $type ?? 'habitAutoCompleted';
   factory HabitAutoCompletedNotification.fromJson(Map<String, dynamic> json) => _$HabitAutoCompletedNotificationFromJson(json);
 
 @override final  NotificationMeta meta;
@@ -591,16 +603,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitAutoCompletedNotification&&(identical(other.meta, meta) || other.meta == meta)&&const DeepCollectionEquality().equals(other._linkedHabitIds, _linkedHabitIds)&&(identical(other.dayKey, dayKey) || other.dayKey == dayKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitAutoCompletedNotification&&(identical(other.meta, meta) || other.meta == meta)&&const DeepCollectionEquality().equals(other.linkedHabitIds, _linkedHabitIds)&&(identical(other.dayKey, dayKey) || other.dayKey == dayKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,const DeepCollectionEquality().hash(_linkedHabitIds),dayKey,title,body);
+int get hashCode {
+    return Object.hash(runtimeType,meta,const DeepCollectionEquality().hash(_linkedHabitIds),dayKey,title,body);
+}
 
 @override
 String toString() {
-  return 'NotificationEntity.habitAutoCompleted(meta: $meta, linkedHabitIds: $linkedHabitIds, dayKey: $dayKey, title: $title, body: $body)';
+    return 'NotificationEntity.habitAutoCompleted(meta: $meta, linkedHabitIds: $linkedHabitIds, dayKey: $dayKey, title: $title, body: $body)';
 }
 
 
@@ -655,7 +669,7 @@ $NotificationMetaCopyWith<$Res> get meta {
 @JsonSerializable()
 
 class GoalOffTrackNotification implements NotificationEntity {
-  const GoalOffTrackNotification({required this.meta, required this.linkedGoalAgentId, required this.title, required this.body, final  String? $type}): $type = $type ?? 'goalOffTrack';
+  const GoalOffTrackNotification({required this.meta, required this.linkedGoalAgentId, required this.title, required this.body,  String? $type}): $type = $type ?? 'goalOffTrack';
   factory GoalOffTrackNotification.fromJson(Map<String, dynamic> json) => _$GoalOffTrackNotificationFromJson(json);
 
 @override final  NotificationMeta meta;
@@ -680,16 +694,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalOffTrackNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.linkedGoalAgentId, linkedGoalAgentId) || other.linkedGoalAgentId == linkedGoalAgentId)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalOffTrackNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.linkedGoalAgentId, linkedGoalAgentId) || other.linkedGoalAgentId == linkedGoalAgentId)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,linkedGoalAgentId,title,body);
+int get hashCode {
+    return Object.hash(runtimeType,meta,linkedGoalAgentId,title,body);
+}
 
 @override
 String toString() {
-  return 'NotificationEntity.goalOffTrack(meta: $meta, linkedGoalAgentId: $linkedGoalAgentId, title: $title, body: $body)';
+    return 'NotificationEntity.goalOffTrack(meta: $meta, linkedGoalAgentId: $linkedGoalAgentId, title: $title, body: $body)';
 }
 
 
@@ -743,7 +759,7 @@ $NotificationMetaCopyWith<$Res> get meta {
 @JsonSerializable()
 
 class DayPlanOutcomeNotification implements NotificationEntity {
-  const DayPlanOutcomeNotification({required this.meta, required this.dayId, required this.succeeded, required this.title, required this.body, final  String? $type}): $type = $type ?? 'dayPlanOutcome';
+  const DayPlanOutcomeNotification({required this.meta, required this.dayId, required this.succeeded, required this.title, required this.body,  String? $type}): $type = $type ?? 'dayPlanOutcome';
   factory DayPlanOutcomeNotification.fromJson(Map<String, dynamic> json) => _$DayPlanOutcomeNotificationFromJson(json);
 
 @override final  NotificationMeta meta;
@@ -769,16 +785,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanOutcomeNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.succeeded, succeeded) || other.succeeded == succeeded)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanOutcomeNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.succeeded, succeeded) || other.succeeded == succeeded)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,dayId,succeeded,title,body);
+int get hashCode {
+    return Object.hash(runtimeType,meta,dayId,succeeded,title,body);
+}
 
 @override
 String toString() {
-  return 'NotificationEntity.dayPlanOutcome(meta: $meta, dayId: $dayId, succeeded: $succeeded, title: $title, body: $body)';
+    return 'NotificationEntity.dayPlanOutcome(meta: $meta, dayId: $dayId, succeeded: $succeeded, title: $title, body: $body)';
 }
 
 
@@ -833,7 +851,7 @@ $NotificationMetaCopyWith<$Res> get meta {
 @JsonSerializable()
 
 class SyncConflictNotification implements NotificationEntity {
-  const SyncConflictNotification({required this.meta, required this.conflictCount, required this.title, required this.body, final  String? $type}): $type = $type ?? 'syncConflict';
+  const SyncConflictNotification({required this.meta, required this.conflictCount, required this.title, required this.body,  String? $type}): $type = $type ?? 'syncConflict';
   factory SyncConflictNotification.fromJson(Map<String, dynamic> json) => _$SyncConflictNotificationFromJson(json);
 
 @override final  NotificationMeta meta;
@@ -858,16 +876,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncConflictNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.conflictCount, conflictCount) || other.conflictCount == conflictCount)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncConflictNotification&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.conflictCount, conflictCount) || other.conflictCount == conflictCount)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,meta,conflictCount,title,body);
+int get hashCode {
+    return Object.hash(runtimeType,meta,conflictCount,title,body);
+}
 
 @override
 String toString() {
-  return 'NotificationEntity.syncConflict(meta: $meta, conflictCount: $conflictCount, title: $title, body: $body)';
+    return 'NotificationEntity.syncConflict(meta: $meta, conflictCount: $conflictCount, title: $title, body: $body)';
 }
 
 
@@ -939,16 +959,21 @@ $NotificationMetaCopyWith<NotificationMeta> get copyWith => _$NotificationMetaCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationMeta&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.scheduledFor, scheduledFor) || other.scheduledFor == scheduledFor)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.seenAt, seenAt) || other.seenAt == seenAt)&&(identical(other.actedOnAt, actedOnAt) || other.actedOnAt == actedOnAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.category, category) || other.category == category)&&(identical(other.contentVectorClock, contentVectorClock) || other.contentVectorClock == contentVectorClock));
+  final _this = this as NotificationMeta;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationMeta&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.scheduledFor, _this.scheduledFor) || other.scheduledFor == _this.scheduledFor)&&(identical(other.vectorClock, _this.vectorClock) || other.vectorClock == _this.vectorClock)&&(identical(other.originatingHostId, _this.originatingHostId) || other.originatingHostId == _this.originatingHostId)&&(identical(other.seenAt, _this.seenAt) || other.seenAt == _this.seenAt)&&(identical(other.actedOnAt, _this.actedOnAt) || other.actedOnAt == _this.actedOnAt)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.contentVectorClock, _this.contentVectorClock) || other.contentVectorClock == _this.contentVectorClock));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,scheduledFor,vectorClock,originatingHostId,seenAt,actedOnAt,deletedAt,category,contentVectorClock);
+int get hashCode {
+  final _this = this as NotificationMeta;
+  return Object.hash(runtimeType,_this.id,_this.createdAt,_this.updatedAt,_this.scheduledFor,_this.vectorClock,_this.originatingHostId,_this.seenAt,_this.actedOnAt,_this.deletedAt,_this.category,_this.contentVectorClock);
+}
 
 @override
 String toString() {
-  return 'NotificationMeta(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, scheduledFor: $scheduledFor, vectorClock: $vectorClock, originatingHostId: $originatingHostId, seenAt: $seenAt, actedOnAt: $actedOnAt, deletedAt: $deletedAt, category: $category, contentVectorClock: $contentVectorClock)';
+  final _this = this as NotificationMeta;
+  return 'NotificationMeta(id: ${_this.id}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, scheduledFor: ${_this.scheduledFor}, vectorClock: ${_this.vectorClock}, originatingHostId: ${_this.originatingHostId}, seenAt: ${_this.seenAt}, actedOnAt: ${_this.actedOnAt}, deletedAt: ${_this.deletedAt}, category: ${_this.category}, contentVectorClock: ${_this.contentVectorClock})';
 }
 
 
@@ -977,7 +1002,7 @@ class _$NotificationMetaCopyWithImpl<$Res>
 /// Create a copy of NotificationMeta
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? scheduledFor = null,Object? vectorClock = null,Object? originatingHostId = null,Object? seenAt = freezed,Object? actedOnAt = freezed,Object? deletedAt = freezed,Object? category = freezed,Object? contentVectorClock = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(NotificationMeta(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
@@ -1163,16 +1188,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationMeta&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.scheduledFor, scheduledFor) || other.scheduledFor == scheduledFor)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.seenAt, seenAt) || other.seenAt == seenAt)&&(identical(other.actedOnAt, actedOnAt) || other.actedOnAt == actedOnAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.category, category) || other.category == category)&&(identical(other.contentVectorClock, contentVectorClock) || other.contentVectorClock == contentVectorClock));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationMeta&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.scheduledFor, scheduledFor) || other.scheduledFor == scheduledFor)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.seenAt, seenAt) || other.seenAt == seenAt)&&(identical(other.actedOnAt, actedOnAt) || other.actedOnAt == actedOnAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.category, category) || other.category == category)&&(identical(other.contentVectorClock, contentVectorClock) || other.contentVectorClock == contentVectorClock));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,scheduledFor,vectorClock,originatingHostId,seenAt,actedOnAt,deletedAt,category,contentVectorClock);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,updatedAt,scheduledFor,vectorClock,originatingHostId,seenAt,actedOnAt,deletedAt,category,contentVectorClock);
+}
 
 @override
 String toString() {
-  return 'NotificationMeta(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, scheduledFor: $scheduledFor, vectorClock: $vectorClock, originatingHostId: $originatingHostId, seenAt: $seenAt, actedOnAt: $actedOnAt, deletedAt: $deletedAt, category: $category, contentVectorClock: $contentVectorClock)';
+    return 'NotificationMeta(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, scheduledFor: $scheduledFor, vectorClock: $vectorClock, originatingHostId: $originatingHostId, seenAt: $seenAt, actedOnAt: $actedOnAt, deletedAt: $deletedAt, category: $category, contentVectorClock: $contentVectorClock)';
 }
 
 

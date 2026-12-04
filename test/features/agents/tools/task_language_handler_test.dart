@@ -25,7 +25,7 @@ enum _GeneratedLanguageRequestShape {
 }
 
 class _GeneratedTaskLanguageScenario {
-  const _GeneratedTaskLanguageScenario({
+  const new({
     required this.currentKind,
     required this.currentLanguage,
     required this.requestLanguage,

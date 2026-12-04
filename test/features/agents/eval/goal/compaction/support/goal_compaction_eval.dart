@@ -65,7 +65,7 @@ abstract interface class GoalCompactionWeightedDigestWriter
 /// content so a re-run of the evaluation (or a later horizon that folds
 /// the same span) costs nothing.
 class CachedLlmDigestWriter implements GoalCompactionWeightedDigestWriter {
-  CachedLlmDigestWriter({
+  new({
     required this.provider,
     required this.modelId,
     required this.conversationRepository,
@@ -192,7 +192,7 @@ class CachedLlmDigestWriter implements GoalCompactionWeightedDigestWriter {
 }
 
 class _WeightedDigestWriter implements GoalCheckInDigestWriter {
-  _WeightedDigestWriter(this._write);
+  new(this._write);
 
   final Future<String> Function(GoalCheckInDigestRequest request) _write;
 
@@ -213,7 +213,7 @@ String assistantText(ConversationManager? manager) {
 
 /// One probe with the agent's answer alongside the key.
 class GoalCompactionProbeResult {
-  const GoalCompactionProbeResult({
+  const new({
     required this.probe,
     required this.answer,
     required this.basis,
@@ -236,7 +236,7 @@ class GoalCompactionProbeResult {
 
 /// One (fixture × strategy × sample) run.
 class GoalCompactionCaseResult {
-  const GoalCompactionCaseResult({
+  const new({
     required this.fixture,
     required this.strategyId,
     required this.modelId,
@@ -356,7 +356,7 @@ class GoalCompactionCaseResult {
 
 /// One point on the token growth curve.
 class GoalCompactionGrowthPoint {
-  const GoalCompactionGrowthPoint({
+  const new({
     required this.fixtureId,
     required this.strategyId,
     required this.months,
@@ -383,7 +383,7 @@ class GoalCompactionGrowthPoint {
 
 /// The judging packet.
 class GoalCompactionEvalPacket {
-  const GoalCompactionEvalPacket({
+  const new({
     required this.provider,
     required this.modelId,
     required this.temperature,
@@ -499,7 +499,7 @@ List<GoalCompactionProbeResult> parseGoalCompactionProbeAnswers(
 // ── Runner ───────────────────────────────────────────────────────────────
 
 class GoalCompactionEvalRunner {
-  GoalCompactionEvalRunner({
+  new({
     required this.provider,
     required this.modelId,
     required this.conversationRepository,
@@ -816,7 +816,7 @@ List<GoalCheckInCompactionStrategy> goalCompactionEvalArms(
 /// The runner asks it [forWeight] per fixture; [build] on its own reads as a
 /// goal whose check-ins are context.
 class GoalCompactionHierarchicalArm implements GoalCheckInCompactionStrategy {
-  GoalCompactionHierarchicalArm({
+  new({
     required this.digestWriterFor,
     this.verbatimBudget = goalUserVoiceTokenBudget,
   });

@@ -39,7 +39,7 @@ abstract final class DesignSystemBottomNavigationBar {
 /// [DesignSystemBottomNavigationBar.occupiedHeight] — and everything padding
 /// by it — matches the full rendered bottom stack, not just the launcher.
 class DesignSystemBottomNavigationOverlayHeight extends InheritedWidget {
-  const DesignSystemBottomNavigationOverlayHeight({
+  const new({
     required this.height,
     required super.child,
     this.barDocked = true,
@@ -89,7 +89,7 @@ class DesignSystemBottomNavigationOverlayHeight extends InheritedWidget {
 /// Lifts a screen-level floating action above the mobile bottom stack by
 /// padding it with [DesignSystemBottomNavigationBar.occupiedHeight].
 class DesignSystemBottomNavigationFabPadding extends StatelessWidget {
-  const DesignSystemBottomNavigationFabPadding({
+  const new({
     required this.child,
     super.key,
   });

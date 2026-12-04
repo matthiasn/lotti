@@ -423,23 +423,21 @@ void main() {
     // An event with a span is the user's own account of where an evening
     // went, so it feeds the lookback — but only while the Events feature is
     // on, because with it off events are hidden everywhere.
-    JournalEvent dinnerOn(DateTime day) =>
-        JournalEntity.event(
-              meta: Metadata(
-                id: 'evt-1',
-                createdAt: day,
-                updatedAt: day,
-                dateFrom: day.add(const Duration(hours: 18)),
-                dateTo: day.add(const Duration(hours: 21)),
-                categoryId: 'cat-social',
-              ),
-              data: const EventData(
-                title: 'Dinner with a friend',
-                stars: 0,
-                status: EventStatus.planned,
-              ),
-            )
-            as JournalEvent;
+    JournalEvent dinnerOn(DateTime day) => JournalEntity.event(
+      meta: Metadata(
+        id: 'evt-1',
+        createdAt: day,
+        updatedAt: day,
+        dateFrom: day.add(const Duration(hours: 18)),
+        dateTo: day.add(const Duration(hours: 21)),
+        categoryId: 'cat-social',
+      ),
+      data: const EventData(
+        title: 'Dinner with a friend',
+        stars: 0,
+        status: EventStatus.planned,
+      ),
+    ) as JournalEvent;
 
     test('an event counts toward the recorded lookback while the Events '
         'feature is on', () async {
@@ -1000,9 +998,9 @@ void main() {
       expect(newest.daysWithPlans, 1, reason: 'The foreign plan is excluded.');
       expect(newest.plannedMinutesByCategory, {'cat-work': 120});
       expect(newest.recordedMinutesByCategory, {'': 30, 'cat-work': 45});
-      final midWeek =
-          upserted.firstWhere((e) => e.id == 'week_rollup_v2:2026-05-18')
-              as WeekRollupEntity;
+      final midWeek = upserted.firstWhere(
+        (e) => e.id == 'week_rollup_v2:2026-05-18',
+      ) as WeekRollupEntity;
       expect(
         midWeek.recordedMinutesByCategory,
         {'cat-work': 60},
@@ -1300,9 +1298,9 @@ void main() {
               'The unchanged newest week skips its write; the stale 05-18 '
               'register is corrected from source, the missing weeks created.',
         );
-        final corrected =
-            upserted.firstWhere((e) => e.id == 'week_rollup_v2:2026-05-18')
-                as WeekRollupEntity;
+        final corrected = upserted.firstWhere(
+          (e) => e.id == 'week_rollup_v2:2026-05-18',
+        ) as WeekRollupEntity;
         expect(
           corrected.plannedMinutesByCategory,
           isEmpty,

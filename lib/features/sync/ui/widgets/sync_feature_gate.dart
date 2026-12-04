@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// Either gate failing redirects back to Settings after the first frame,
 /// preserving the deep-link bounce behaviour.
 class SyncFeatureGate extends ConsumerWidget {
-  const SyncFeatureGate({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 
@@ -49,7 +49,7 @@ class SyncFeatureGate extends ConsumerWidget {
 /// frame — the shared "this surface does not exist here" behaviour of
 /// [SyncFeatureGate].
 class _BounceToSettings extends StatelessWidget {
-  const _BounceToSettings();
+  const new();
 
   @override
   Widget build(BuildContext context) {

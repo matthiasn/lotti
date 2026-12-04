@@ -234,7 +234,7 @@ void main() {
 // ---------------------------------------------------------------------------
 
 class _GeneratedEventData {
-  const _GeneratedEventData({
+  const new({
     required this.titleSlot,
     required this.starsSlot,
     required this.statusSlot,

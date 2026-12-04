@@ -70,7 +70,7 @@ List<TimeBlock> _actualForToday() {
 }
 
 class _SeededPreferencesController extends DailyOsPreferencesController {
-  _SeededPreferencesController({this.gesturesLearned = false});
+  new({this.gesturesLearned = false});
 
   final bool gesturesLearned;
   int markCalls = 0;

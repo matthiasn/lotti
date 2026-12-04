@@ -24,20 +24,19 @@ void main() {
     List<String> tags = const [],
   }) {
     return AgentDomainEntity.plannerKnowledge(
-          id: id,
-          agentId: 'daily_os_planner',
-          key: key,
-          hook: 'hook',
-          statementText: statement,
-          source: KnowledgeSource.userStated,
-          status: status,
-          createdAt: DateTime(2026, 5, 20),
-          updatedAt: DateTime(2026, 5, 20),
-          vectorClock: null,
-          reviewAfter: reviewAfter,
-          tags: tags,
-        )
-        as PlannerKnowledgeEntity;
+      id: id,
+      agentId: 'daily_os_planner',
+      key: key,
+      hook: 'hook',
+      statementText: statement,
+      source: KnowledgeSource.userStated,
+      status: status,
+      createdAt: DateTime(2026, 5, 20),
+      updatedAt: DateTime(2026, 5, 20),
+      vectorClock: null,
+      reviewAfter: reviewAfter,
+      tags: tags,
+    ) as PlannerKnowledgeEntity;
   }
 
   Widget panel(

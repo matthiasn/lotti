@@ -19,7 +19,7 @@ import 'sync_db_test_utils.dart';
 /// `[rangeStart, rangeEnd]` bounds (which may be inverted to exercise the
 /// `endCounter < startCounter` short-circuit).
 class _RangeScenario {
-  const _RangeScenario({
+  const new({
     required this.hostCounters,
     required this.otherHostCounters,
     required this.rangeStart,

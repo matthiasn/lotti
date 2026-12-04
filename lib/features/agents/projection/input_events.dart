@@ -16,7 +16,7 @@ import 'package:lotti/classes/agents/agent_link.dart';
 /// 3. [key] — a unique, synced tiebreak.
 class EventPosition extends Equatable implements Comparable<EventPosition> {
   /// Creates a position.
-  const EventPosition({
+  const new({
     required this.at,
     required this.sourceAt,
     required this.key,
@@ -59,7 +59,7 @@ class InputEvent extends Equatable {
   /// Creates a payload-backed event. [isEdit] is true when an earlier content
   /// event exists for the same [contentEntryId] (computed by
   /// [projectInputEvents]).
-  const InputEvent({
+  const new({
     required this.position,
     required this.contentEntryId,
     required this.contentDigest,
@@ -73,7 +73,7 @@ class InputEvent extends Equatable {
   /// content-addressed payload — for events derived deterministically from
   /// other synced entities (e.g. resolved proposal verdicts), where a payload
   /// row would duplicate data the log already holds.
-  const InputEvent.inline({
+  const new inline({
     required this.position,
     required this.contentEntryId,
     required this.sourceCreatedAt,
@@ -91,7 +91,7 @@ class InputEvent extends Equatable {
   /// content), so a covered event never needs its content loaded again; only
   /// the post-cutoff tail the compactor actually renders is resolved (via
   /// `AgentLogCompactor.resolveInlineContent`).
-  const InputEvent.inlineDeferred({
+  const new inlineDeferred({
     required this.position,
     required this.contentEntryId,
     required this.sourceCreatedAt,
@@ -155,7 +155,7 @@ class InputEvent extends Equatable {
 /// [projectInputEvents].
 class InputEventLog extends Equatable {
   /// Wraps a projection result.
-  const InputEventLog({required this.events});
+  const new({required this.events});
 
   /// Input-log events in position order.
   final List<InputEvent> events;

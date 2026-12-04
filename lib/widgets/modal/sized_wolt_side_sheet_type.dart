@@ -12,7 +12,7 @@ import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 /// [minWidth]..[maxWidth], so the interaction gets a substantial column on
 /// desktop without ever swallowing the whole screen.
 class SizedWoltSideSheetType extends WoltSideSheetType {
-  const SizedWoltSideSheetType({
+  const new({
     this.widthFraction = 0.45,
     this.minWidth = 480,
     this.maxWidth = 720,

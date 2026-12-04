@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// textual identity (title, summary, counts) lives in a clean content block
 /// beneath the image so the layout stays legible at a glance.
 class EventCard extends StatelessWidget {
-  const EventCard({
+  const new({
     required this.data,
     this.onTap,
     this.coverAspect = 3 / 2,
@@ -100,7 +100,7 @@ class EventCard extends StatelessWidget {
 
 /// The category pill overlaid top-left on a cover photo (over the scrim).
 class EventCoverOverlay extends StatelessWidget {
-  const EventCoverOverlay({required this.data, super.key});
+  const new({required this.data, super.key});
 
   final EventCardData data;
 
@@ -123,7 +123,7 @@ class EventCoverOverlay extends StatelessWidget {
 
 /// Date (+ optional location) line shown beneath a card's title.
 class EventCardMetaLine extends StatelessWidget {
-  const EventCardMetaLine({required this.dateLabel, this.location, super.key});
+  const new({required this.dateLabel, this.location, super.key});
 
   final String dateLabel;
   final String? location;
@@ -166,7 +166,7 @@ class EventCardMetaLine extends StatelessWidget {
 /// Footer row with photo/task counts and (for non-completed, non-upcoming
 /// events) a small status label.
 class EventCardFooter extends StatelessWidget {
-  const EventCardFooter({required this.data, super.key});
+  const new({required this.data, super.key});
 
   final EventCardData data;
 
@@ -223,7 +223,7 @@ class EventCardFooter extends StatelessWidget {
 }
 
 class _MetaCount extends StatelessWidget {
-  const _MetaCount({required this.icon, required this.value});
+  const new({required this.icon, required this.value});
 
   final IconData icon;
   final int value;

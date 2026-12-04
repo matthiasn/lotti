@@ -60,7 +60,7 @@ String goalCheckInDigestSourceKey(
 
 /// A stored span digest.
 class GoalCheckInDigest {
-  const GoalCheckInDigest({
+  const new({
     required this.periodLabel,
     required this.layer,
     required this.sourceKey,
@@ -158,7 +158,7 @@ const String _substanceDigestSystemMessage =
 /// Never throws: the user's voice is additive context, and a digest that
 /// could not be written must not cost the wake.
 class GoalCheckInDigestService {
-  GoalCheckInDigestService({
+  new({
     required CloudInferenceRepository inferenceRepository,
     required this._repository,
     required this._syncService,
@@ -313,7 +313,7 @@ String goalCheckInDigestPlaceholder(GoalCheckInDigestRequest request) =>
     'digested)';
 
 class _WakeDigestWriter implements GoalCheckInDigestWriter {
-  _WakeDigestWriter({
+  new({
     required this.service,
     required this.agentId,
     required this.goalStatement,

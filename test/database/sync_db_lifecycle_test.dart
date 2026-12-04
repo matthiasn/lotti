@@ -34,7 +34,7 @@ enum _GeneratedUpdatedTimestamp { fresh, atCutoff, old }
 enum _GeneratedReservationOutcome { stillReserved, boundReceived, burnPending }
 
 class _ReservationLifecycleScenario {
-  const _ReservationLifecycleScenario({
+  const new({
     required this.outcomes,
   });
 
@@ -77,7 +77,7 @@ class _ReservationLifecycleScenario {
 }
 
 class _SequenceLifecycleRowSpec {
-  const _SequenceLifecycleRowSpec({
+  const new({
     required this.status,
     required this.payloadType,
     required this.hasEntryId,
@@ -173,7 +173,7 @@ class _SequenceLifecycleRowSpec {
 }
 
 class _SequenceLifecycleExpectedRow {
-  const _SequenceLifecycleExpectedRow({
+  const new({
     required this.status,
     required this.entryId,
     required this.requestCount,
@@ -189,7 +189,7 @@ class _SequenceLifecycleExpectedRow {
 }
 
 class _SequenceLifecycleScenario {
-  const _SequenceLifecycleScenario({
+  const new({
     required this.operation,
     required this.rows,
   });

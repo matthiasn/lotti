@@ -1931,7 +1931,16 @@ class $DayProcessingJobsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<DayProcessingJobs, DayProcessingJobRow>(table),
+                  BaseReferences<
+                    _$DayProcessingDb,
+                    DayProcessingJobs,
+                    DayProcessingJobRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -2091,7 +2100,19 @@ class $DayProcessingMigrationsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    DayProcessingMigrations,
+                    DayProcessingMigrationRow
+                  >(table),
+                  BaseReferences<
+                    _$DayProcessingDb,
+                    DayProcessingMigrations,
+                    DayProcessingMigrationRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

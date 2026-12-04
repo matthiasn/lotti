@@ -12,7 +12,7 @@ enum PlanView { agenda, day, activity }
 /// Analysis chart-mode toggle. Mirrors the toggle in
 /// `prototype/screens/plan.jsx → PlanDesktop`.
 class PlanViewToggle extends StatelessWidget {
-  const PlanViewToggle({
+  const new({
     required this.selected,
     required this.onChanged,
     super.key,

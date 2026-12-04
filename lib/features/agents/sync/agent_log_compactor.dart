@@ -21,11 +21,10 @@ export 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
 /// Distills a set of folded input sources into summary prose, optionally
 /// folding in the [priorSummary] it supersedes. Injected so the LLM dependency
 /// lives at the edge and the compactor stays deterministically testable.
-typedef AgentSummarizer =
-    Future<String> Function({
-      required List<RenderedSource> sources,
-      String? priorSummary,
-    });
+typedef AgentSummarizer = Future<String> Function({
+  required List<RenderedSource> sources,
+  String? priorSummary,
+});
 
 /// Background compaction of an agent's captured input log (ADR 0017): when the
 /// uncovered verbatim tail exceeds a token budget, fold its **oldest** events
@@ -43,7 +42,7 @@ class AgentLogCompactor {
   /// additional events derived from other synced log entities (e.g. resolved
   /// proposal verdicts via `decisionEventsFromLedger`) that share the
   /// substrate: same ordering, folds and cutoff as captured content.
-  AgentLogCompactor({
+  new({
     required AgentSyncService syncService,
     this.inlineEvents = const [],
     this.resolveInlineContent,

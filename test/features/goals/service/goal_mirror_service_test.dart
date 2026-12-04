@@ -30,18 +30,17 @@ void main() {
 
   GoalSpecVersionEntity version({int number = 1, String? id}) =>
       AgentDomainEntity.goalSpecVersion(
-            id: id ?? 'agent-1:spec-v$number',
-            agentId: 'agent-1',
-            version: number,
-            status: GoalSpecVersionStatus.active,
-            authoredBy: 'user',
-            title: 'Walk more',
-            statement: 'Walk on five days a week.',
-            criteria: criteria,
-            createdAt: testDate,
-            vectorClock: null,
-          )
-          as GoalSpecVersionEntity;
+        id: id ?? 'agent-1:spec-v$number',
+        agentId: 'agent-1',
+        version: number,
+        status: GoalSpecVersionStatus.active,
+        authoredBy: 'user',
+        title: 'Walk more',
+        statement: 'Walk on five days a week.',
+        criteria: criteria,
+        createdAt: testDate,
+        vectorClock: null,
+      ) as GoalSpecVersionEntity;
 
   Metadata meta(String id) => Metadata(
     id: id,
@@ -317,15 +316,13 @@ void main() {
       when(
         () => agents.getEntity(goalSpecHeadId('agent-1')),
       ).thenAnswer(
-        (_) async =>
-            AgentDomainEntity.goalSpecHead(
-                  id: goalSpecHeadId('agent-1'),
-                  agentId: 'agent-1',
-                  versionId: 'agent-1:spec-v3',
-                  updatedAt: testDate,
-                  vectorClock: null,
-                )
-                as GoalSpecHeadEntity,
+        (_) async => AgentDomainEntity.goalSpecHead(
+          id: goalSpecHeadId('agent-1'),
+          agentId: 'agent-1',
+          versionId: 'agent-1:spec-v3',
+          updatedAt: testDate,
+          vectorClock: null,
+        ) as GoalSpecHeadEntity,
       );
       when(
         () => agents.getEntity('agent-1:spec-v3'),

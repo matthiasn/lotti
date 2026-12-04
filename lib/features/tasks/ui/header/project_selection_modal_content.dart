@@ -28,7 +28,7 @@ const String _kProjectPickerNoneSentinel = '__project_picker_none__';
 /// to it would land on another tab or be refused, so the action is not
 /// offered.
 class ProjectSelectionModalContent extends ConsumerWidget {
-  const ProjectSelectionModalContent({
+  const new({
     required this.categoryId,
     required this.taskIsPrivate,
     required this.onProjectSelected,
@@ -94,7 +94,7 @@ class ProjectSelectionModalContent extends ConsumerWidget {
 /// trailing edge: it closes the picker without writing a link, then hands the
 /// project to [onOpenProject].
 class ProjectSelectionModalBody extends StatefulWidget {
-  const ProjectSelectionModalBody({
+  const new({
     required this.projectsAsync,
     required this.onProjectSelected,
     this.currentProjectId,

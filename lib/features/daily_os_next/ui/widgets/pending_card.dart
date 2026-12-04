@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// row collapses into a teal confirmation pill that mirrors the chosen
 /// action, and the whole card fades to ~55% opacity per the design.
 class PendingCard extends StatelessWidget {
-  const PendingCard({
+  const new({
     required this.item,
     required this.onTriage,
     this.decision,
@@ -85,7 +85,7 @@ bool _strikeThrough(TriageResult? decision) {
 }
 
 class _StateBadge extends StatelessWidget {
-  const _StateBadge({required this.item});
+  const new({required this.item});
 
   final PendingItem item;
 
@@ -173,7 +173,7 @@ String _formatReferenceDate(BuildContext context, DateTime date) {
 }
 
 class _TriageButtonRow extends StatelessWidget {
-  const _TriageButtonRow({required this.onTriage});
+  const new({required this.onTriage});
 
   final ValueChanged<TriageAction> onTriage;
 
@@ -217,7 +217,7 @@ class _TriageButtonRow extends StatelessWidget {
 }
 
 class _PrimaryAction extends StatelessWidget {
-  const _PrimaryAction({
+  const new({
     required this.icon,
     required this.label,
     required this.onPressed,
@@ -251,7 +251,7 @@ class _PrimaryAction extends StatelessWidget {
 }
 
 class _SecondaryAction extends StatelessWidget {
-  const _SecondaryAction({
+  const new({
     required this.icon,
     required this.label,
     required this.onPressed,
@@ -285,7 +285,7 @@ class _SecondaryAction extends StatelessWidget {
 }
 
 class _GhostAction extends StatelessWidget {
-  const _GhostAction({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
@@ -311,7 +311,7 @@ class _GhostAction extends StatelessWidget {
 }
 
 class _DecisionPill extends StatelessWidget {
-  const _DecisionPill({required this.action});
+  const new({required this.action});
 
   final TriageAction action;
 

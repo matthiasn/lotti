@@ -24,7 +24,7 @@ import 'package:lotti/utils/image_utils.dart';
 /// Matrix attachment; legacy path-only envelopes use the mutable disk cache and
 /// latest-by-path compatibility lookup.
 class SmartJournalEntityLoader implements SyncJournalEntityLoader {
-  SmartJournalEntityLoader({
+  new({
     required this._attachmentIndex,
     required SyncAttachmentFetcher attachmentFetcher,
     required DomainLogger loggingService,

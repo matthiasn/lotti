@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// [DashboardCard] rows inside one rounded, bordered card. Collapses to nothing
 /// when the filtered list is empty.
 class DashboardsList extends ConsumerWidget {
-  const DashboardsList({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

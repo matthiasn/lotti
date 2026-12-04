@@ -19,7 +19,7 @@ import 'package:meta/meta.dart';
 /// take yet is sent again later.
 @immutable
 class GitHubAccountRecord {
-  const GitHubAccountRecord({
+  const new({
     required this.updatedAt,
     this.token,
     this.login,
@@ -27,14 +27,13 @@ class GitHubAccountRecord {
     this.owed = false,
   });
 
-  factory GitHubAccountRecord.fromJson(Map<String, dynamic> json) =>
-      GitHubAccountRecord(
-        token: json['token'] as String?,
-        login: json['login'] as String?,
-        updatedAt: json['updatedAt'] as int,
-        verified: json['verified'] == true,
-        owed: json['owed'] == true,
-      );
+  factory fromJson(Map<String, dynamic> json) => GitHubAccountRecord(
+    token: json['token'] as String?,
+    login: json['login'] as String?,
+    updatedAt: json['updatedAt'] as int,
+    verified: json['verified'] == true,
+    owed: json['owed'] == true,
+  );
 
   final String? token;
   final String? login;
@@ -88,7 +87,7 @@ GitHubTokenStorage gitHubTokenStorageForProfile(
 /// only end-to-end encrypted to the user's own devices, and as the
 /// `Authorization` header of a request to `api.github.com`.
 class GitHubTokenStorage {
-  GitHubTokenStorage(this._storage, {required String namespace})
+  new(this._storage, {required String namespace})
     : _recordKey = 'github_account:$namespace',
       _legacyTokenKey = 'github_token:$namespace',
       _legacyLoginKey = 'github_login:$namespace';

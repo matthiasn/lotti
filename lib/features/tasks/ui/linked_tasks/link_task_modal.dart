@@ -29,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 /// relationship currently selected — but not tasks linked by some *other*
 /// relationship, which remain valid candidates.
 class LinkTaskModal extends ConsumerStatefulWidget {
-  const LinkTaskModal({
+  const new({
     required this.currentTaskId,
     required this.existingRelations,
     super.key,
@@ -258,7 +258,7 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
 /// sheet that started it is gone: a create can outlive its picker, and a link
 /// the user asked for should not be lost to the dismissal that raced it.
 class _LinkCommitDeps {
-  const _LinkCommitDeps({
+  const new({
     required this.relation,
     required this.messenger,
     required this.repository,

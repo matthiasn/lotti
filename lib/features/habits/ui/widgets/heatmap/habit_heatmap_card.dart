@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// Shows a "less → more" legend alongside the grid, and an "add a habit"
 /// placeholder when the user has no habits at all.
 class HabitHeatmapCard extends ConsumerWidget {
-  const HabitHeatmapCard({this.ignoreCategoryFilter = false, super.key});
+  const new({this.ignoreCategoryFilter = false, super.key});
 
   /// Render the category-UNFILTERED day grid
   /// ([HabitHeatmapData.unfilteredDays]).
@@ -87,7 +87,7 @@ class HabitHeatmapCard extends ConsumerWidget {
 /// on a narrow card it drops to its own line beneath the title so the two never
 /// crowd each other.
 class _HeatmapHeader extends StatelessWidget {
-  const _HeatmapHeader({required this.showLegend});
+  const new({required this.showLegend});
 
   final bool showLegend;
 
@@ -133,7 +133,7 @@ class _HeatmapHeader extends StatelessWidget {
 /// colour scale is legible without hovering a cell. Each swatch carries a
 /// hairline border so even the faintest steps stay visible on the card surface.
 class _HeatmapLegend extends StatelessWidget {
-  const _HeatmapLegend();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +174,7 @@ class _HeatmapLegend extends StatelessWidget {
 /// Shown when the user has no habits at all — the grid would be a blank canvas,
 /// so invite the first habit instead.
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.message});
+  const new({required this.message});
 
   final String message;
 

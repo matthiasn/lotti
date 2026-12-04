@@ -33,7 +33,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
 
-class _FakeMatrixMessageContext extends Fake implements MatrixMessageContext {}
+class _FakeMatrixMessageContext extends Fake implements MatrixMessageContext;
 
 void main() {
   late MockMatrixSyncGateway gateway;

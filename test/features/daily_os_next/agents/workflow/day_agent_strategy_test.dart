@@ -663,7 +663,7 @@ void main() {
 /// tool-result (4). Either [observationText] (a `record_observations` call) or
 /// [toolName] (any other tool) drives the call.
 class _PersistenceFailureScenario {
-  const _PersistenceFailureScenario({
+  const new({
     required this.failAt,
     required this.expectedResponse,
     required this.expectedLog,

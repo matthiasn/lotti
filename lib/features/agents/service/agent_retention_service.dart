@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// Outcome of one retention sweep, per source.
 class AgentRetentionResult {
-  const AgentRetentionResult({this.dayStatusEvents = 0, this.observations = 0});
+  const new({this.dayStatusEvents = 0, this.observations = 0});
 
   final int dayStatusEvents;
   final int observations;
@@ -46,7 +46,7 @@ class AgentRetentionResult {
 const _digestSyncLagSlack = Duration(hours: 12);
 
 class AgentRetentionService {
-  AgentRetentionService({
+  new({
     required this.repository,
     required this.domainLogger,
     this.policy = const AgentRetentionPolicy(),

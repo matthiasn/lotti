@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// sections shared with the companion's Voice tab are the widgets of
 /// `tts_settings_sections.dart`.
 class SpeechSettingsBody extends ConsumerWidget {
-  const SpeechSettingsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -14,17 +14,21 @@ import 'package:material_ui/material_ui.dart';
 
 /// Create handler for the filter modal. Receives the trimmed name and the
 /// route-scoped draft currently visible in the flow.
-typedef DesignSystemFilterCreateHandler =
-    FutureOr<void> Function(String name, DesignSystemTaskFilterState state);
+typedef DesignSystemFilterCreateHandler = FutureOr<void> Function(
+  String name,
+  DesignSystemTaskFilterState state,
+);
 
 /// Update handler for an existing saved filter. Naming is intentionally absent:
 /// renaming belongs to the saved-filter manager, not the filter composer.
-typedef DesignSystemFilterUpdateHandler =
-    FutureOr<void> Function(DesignSystemTaskFilterState state);
+typedef DesignSystemFilterUpdateHandler = FutureOr<void> Function(
+  DesignSystemTaskFilterState state,
+);
 
 /// Decides whether the current route-scoped draft supports a save operation.
-typedef DesignSystemFilterSavePredicate =
-    bool Function(DesignSystemTaskFilterState state);
+typedef DesignSystemFilterSavePredicate = bool Function(
+  DesignSystemTaskFilterState state,
+);
 
 /// Stable keys for the same-modal saved-filter flow.
 @visibleForTesting
@@ -339,7 +343,7 @@ Future<void> showDesignSystemFilterModal({
 }
 
 class _SaveFilterChoicePage extends StatefulWidget {
-  const _SaveFilterChoicePage({
+  const new({
     required this.existingName,
     required this.canUpdate,
     required this.canSaveAsNew,
@@ -491,7 +495,7 @@ class _SaveFilterChoicePageState extends State<_SaveFilterChoicePage> {
 }
 
 class _SaveFilterNamePage extends StatefulWidget {
-  const _SaveFilterNamePage({
+  const new({
     required this.onCancel,
     required this.onCommit,
   });
@@ -601,7 +605,7 @@ class _SaveFilterNamePageState extends State<_SaveFilterNamePage> {
 /// requested, which is too early to dispose listenables still used by fading
 /// pages and sticky action bars.
 class _FilterFlowLifetime extends StatefulWidget {
-  const _FilterFlowLifetime({
+  const new({
     required this.stateNotifier,
     required this.pageIndexNotifier,
     required this.fieldFocusNodes,
@@ -633,7 +637,7 @@ class _FilterFlowLifetimeState extends State<_FilterFlowLifetime> {
 }
 
 class _SelectionPageActionBar extends StatelessWidget {
-  const _SelectionPageActionBar({required this.onDone});
+  const new({required this.onDone});
 
   final VoidCallback onDone;
 
@@ -656,7 +660,7 @@ class _SelectionPageActionBar extends StatelessWidget {
 }
 
 class _FilterFlowBackHandler extends StatelessWidget {
-  const _FilterFlowBackHandler({
+  const new({
     required this.pageIndexNotifier,
     required this.onNavigateBack,
     required this.child,

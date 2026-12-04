@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// This service encapsulates all navigation logic for AI settings and provides
 /// a clean interface for navigating to different edit pages based on config type.
 class AiSettingsNavigationService {
-  const AiSettingsNavigationService();
+  const new();
 
   /// Navigates to the appropriate edit page based on the AI
   /// configuration type. Provider / model / profile rows all beam to

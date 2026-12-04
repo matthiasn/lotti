@@ -45,7 +45,7 @@ import '../test_utils.dart';
 /// ConversationRepository is a Riverpod notifier, so we extend it directly and
 /// override the methods the workflow calls rather than using `Mock`.
 class MockConversationRepository extends ConversationRepository {
-  MockConversationRepository(this._mockManager, {this.onSystemMessage});
+  new(this._mockManager, {this.onSystemMessage});
 
   final MockConversationManager _mockManager;
 
@@ -162,8 +162,7 @@ class MockConversationRepository extends ConversationRepository {
 /// simulating a scenario where the conversation was already cleaned up.
 class NullManagerConversationRepository extends MockConversationRepository {
   // ignore: use_super_parameters
-  NullManagerConversationRepository(MockConversationManager mockManager)
-    : super(mockManager);
+  new(MockConversationManager mockManager) : super(mockManager);
 
   @override
   ConversationManager? getConversation(String conversationId) => null;
@@ -425,59 +424,51 @@ final AgentTemplateVersionEntity taskAgentTestTemplateVersion =
       directives: 'You are a diligent task agent named Laura.',
     );
 
-final taskAgentTestAgentIdentity =
-    AgentDomainEntity.agent(
-          id: taskAgentTestAgentId,
-          agentId: taskAgentTestAgentId,
-          kind: 'task_agent',
-          displayName: 'Test Agent',
-          lifecycle: AgentLifecycle.active,
-          mode: AgentInteractionMode.autonomous,
-          allowedCategoryIds: {'cat-001'},
-          currentStateId: 'state-001',
-          config: const AgentConfig(),
-          createdAt: DateTime(2024),
-          updatedAt: DateTime(2024, 6),
-          vectorClock: null,
-        )
-        as AgentIdentityEntity;
+final taskAgentTestAgentIdentity = AgentDomainEntity.agent(
+  id: taskAgentTestAgentId,
+  agentId: taskAgentTestAgentId,
+  kind: 'task_agent',
+  displayName: 'Test Agent',
+  lifecycle: AgentLifecycle.active,
+  mode: AgentInteractionMode.autonomous,
+  allowedCategoryIds: {'cat-001'},
+  currentStateId: 'state-001',
+  config: const AgentConfig(),
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024, 6),
+  vectorClock: null,
+) as AgentIdentityEntity;
 
-final taskAgentTestAgentState =
-    AgentDomainEntity.agentState(
-          id: 'state-001',
-          agentId: taskAgentTestAgentId,
-          revision: 3,
-          slots: const AgentSlots(activeTaskId: taskAgentTestTaskId),
-          updatedAt: taskAgentTestDate,
-          vectorClock: null,
-        )
-        as AgentStateEntity;
+final taskAgentTestAgentState = AgentDomainEntity.agentState(
+  id: 'state-001',
+  agentId: taskAgentTestAgentId,
+  revision: 3,
+  slots: const AgentSlots(activeTaskId: taskAgentTestTaskId),
+  updatedAt: taskAgentTestDate,
+  vectorClock: null,
+) as AgentStateEntity;
 
-final taskAgentTestGeminiProvider =
-    AiConfig.inferenceProvider(
-          id: 'gemini-provider-001',
-          baseUrl: 'https://generativelanguage.googleapis.com',
-          apiKey: 'test-api-key',
-          name: 'Gemini',
-          createdAt: DateTime(2024),
-          inferenceProviderType: InferenceProviderType.gemini,
-        )
-        as AiConfigInferenceProvider;
+final taskAgentTestGeminiProvider = AiConfig.inferenceProvider(
+  id: 'gemini-provider-001',
+  baseUrl: 'https://generativelanguage.googleapis.com',
+  apiKey: 'test-api-key',
+  name: 'Gemini',
+  createdAt: DateTime(2024),
+  inferenceProviderType: InferenceProviderType.gemini,
+) as AiConfigInferenceProvider;
 
-final taskAgentTestGeminiModel =
-    AiConfig.model(
-          id: 'model-gemini-3-1-pro',
-          name: 'Gemini 3.1 Pro Preview',
-          providerModelId: 'models/gemini-3-flash-preview',
-          inferenceProviderId: 'gemini-provider-001',
-          createdAt: DateTime(2024),
-          inputModalities: const [Modality.text],
-          outputModalities: const [Modality.text],
-          isReasoningModel: true,
-          supportsFunctionCalling: true,
-          description: 'Test model',
-        )
-        as AiConfigModel;
+final taskAgentTestGeminiModel = AiConfig.model(
+  id: 'model-gemini-3-1-pro',
+  name: 'Gemini 3.1 Pro Preview',
+  providerModelId: 'models/gemini-3-flash-preview',
+  inferenceProviderId: 'gemini-provider-001',
+  createdAt: DateTime(2024),
+  inputModalities: const [Modality.text],
+  outputModalities: const [Modality.text],
+  isReasoningModel: true,
+  supportsFunctionCalling: true,
+  description: 'Test model',
+) as AiConfigModel;
 
 Future<void> setUpTaskAgentWorkflowTestGetIt() async {
   registerAllFallbackValues();

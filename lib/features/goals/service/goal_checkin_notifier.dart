@@ -18,7 +18,7 @@ import 'package:lotti/services/db_notification.dart';
 /// recording arrives, and later its transcript lands as a second update to the
 /// same id, and both should refresh the goal.
 class GoalCheckInNotifier {
-  GoalCheckInNotifier({
+  new({
     required GoalRepository goalRepository,
     required AgentService agentService,
     required UpdateNotifications updateNotifications,

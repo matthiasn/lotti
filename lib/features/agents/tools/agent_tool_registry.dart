@@ -22,7 +22,7 @@ export 'package:lotti/features/agents/tools/task_time_tool_definitions.dart';
 /// Each definition includes the tool's name, a human-readable description, and
 /// a JSON Schema object that describes the expected parameters.
 class AgentToolDefinition {
-  const AgentToolDefinition({
+  const new({
     required this.name,
     required this.description,
     required this.parameters,

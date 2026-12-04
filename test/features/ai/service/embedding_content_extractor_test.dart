@@ -7,6 +7,7 @@ import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/ai/service/embedding_content_extractor.dart';
+
 import 'embedding_content_extractor_test_helpers.dart';
 
 void main() {

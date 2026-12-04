@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// id against [taskId]; renders a small error-coloured [ColorIcon] (with the
 /// given [padding]) when they match and an empty box otherwise.
 class TimeRecordingIcon extends ConsumerWidget {
-  const TimeRecordingIcon({
+  const new({
     required this.taskId,
     this.padding = EdgeInsets.zero,
     super.key,

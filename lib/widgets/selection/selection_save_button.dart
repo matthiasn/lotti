@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Provides consistent styling and behavior for save actions
 /// across different selection modal types.
 class SelectionSaveButton extends StatelessWidget {
-  const SelectionSaveButton({
+  const new({
     required this.onPressed,
     this.label,
     this.icon = LottiIcons.confirm,

@@ -4,7 +4,7 @@ import 'package:lotti/themes/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SwitchIconWidget extends StatelessWidget {
-  const SwitchIconWidget({
+  const new({
     required this.tooltip,
     required this.onPressed,
     required this.value,

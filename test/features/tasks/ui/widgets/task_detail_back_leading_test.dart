@@ -25,7 +25,7 @@ import '../../../../widget_test_utils.dart';
 /// Serves a fixed task so the cover-art question has an answer without a
 /// database behind it.
 class _FixedEntryController extends EntryController {
-  _FixedEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity _entry;
 

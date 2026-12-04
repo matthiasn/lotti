@@ -75,7 +75,7 @@ Future<TaskGraphData> mergeTaskGraphData(
 }
 
 class TaskKnowledgeGraphPage extends ConsumerStatefulWidget {
-  const TaskKnowledgeGraphPage({
+  const new({
     required this.taskId,
     this.mergeGraphData,
     super.key,
@@ -391,7 +391,7 @@ class _TaskKnowledgeGraphPageState
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -419,7 +419,7 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _ErrorState extends StatelessWidget {
-  const _ErrorState();
+  const new();
 
   @override
   Widget build(BuildContext context) {

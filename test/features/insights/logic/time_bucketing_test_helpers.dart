@@ -5,7 +5,7 @@ import 'package:lotti/features/insights/model/insights_models.dart';
 /// Generated entry spec: a start instant plus a duration, both derived from
 /// bounded ints so shrinking converges to the epoch-adjacent minimal case.
 class EntrySpec {
-  const EntrySpec({
+  const new({
     required this.startMinutesFromAnchor,
     required this.durationMinutes,
     required this.categorySeed,

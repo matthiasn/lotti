@@ -18,7 +18,7 @@ WidgetbookComponent buildDesignSystemCaptionWidgetbookComponent() {
 }
 
 class _CaptionOverviewPage extends StatelessWidget {
-  const _CaptionOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class _CaptionOverviewPage extends StatelessWidget {
 }
 
 class _CaptionSection extends StatelessWidget {
-  const _CaptionSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -62,7 +62,7 @@ class _CaptionSection extends StatelessWidget {
 }
 
 class _CaptionVariantMatrix extends StatelessWidget {
-  const _CaptionVariantMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {

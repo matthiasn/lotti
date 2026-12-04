@@ -8,7 +8,7 @@ enum SystemHealthPreset {
   last14Days(Duration(days: 14)),
   custom(null);
 
-  const SystemHealthPreset(this.window);
+  new(this.window);
 
   /// Length of the window, or `null` for [custom].
   final Duration? window;
@@ -20,14 +20,14 @@ enum SystemHealthPreset {
 /// calendar day, and individual lines are then filtered against the exact
 /// instants, so a window that starts at 14:00 does not report the morning.
 class SystemHealthRange {
-  SystemHealthRange({
+  new({
     required this.preset,
     required this.start,
     required this.end,
   }) : assert(!start.isAfter(end), 'start must not be after end');
 
   /// Resolves a non-custom [preset] against [now].
-  factory SystemHealthRange.forPreset(
+  factory forPreset(
     SystemHealthPreset preset, {
     required DateTime now,
   }) {
@@ -48,7 +48,7 @@ class SystemHealthRange {
 
   /// A custom window covering whole calendar days from [firstDay] to
   /// [lastDay] inclusive.
-  factory SystemHealthRange.days({
+  factory days({
     required DateTime firstDay,
     required DateTime lastDay,
   }) {

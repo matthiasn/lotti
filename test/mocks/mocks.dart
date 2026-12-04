@@ -307,11 +307,11 @@ import '../features/daily_os_next/test_doubles/mock_day_agent.dart';
 
 /// Generic mock for drift Selectable queries used in widget tests.
 class MockSelectable<T> extends Mock implements drift.Selectable<T> {
-  MockSelectable(List<T> values) : _read = (() async => values);
+  new(List<T> values) : _read = (() async => values);
 
   /// Reads its rows only when [get] is called — for a stub whose rows depend
   /// on other stubs at that time.
-  MockSelectable.lazy(this._read);
+  new lazy(this._read);
 
   final Future<List<T>> Function() _read;
   @override
@@ -438,14 +438,14 @@ class MockJournalDb extends Mock implements JournalDb {
   }
 }
 
-class MockRoom extends Mock implements Room {}
+class MockRoom extends Mock implements Room;
 
-class MockTimeline extends Mock implements Timeline {}
+class MockTimeline extends Mock implements Timeline;
 
 /// The SDK event carries every member of [SyncEnvelope], so one mock serves
 /// the live ingestion paths and the Room-free apply path alike.
 class MockEvent extends Mock implements Event, SyncEnvelope {
-  MockEvent() {
+  new() {
     // Default stub so tests that don't care about originServerTs still get a
     // non-null DateTime — MatrixStreamSignalBinder reads it for Phase 0
     // `onTimelineEvent.ordering` diagnostics on every timeline event.
@@ -456,26 +456,25 @@ class MockEvent extends Mock implements Event, SyncEnvelope {
   }
 }
 
-class MockSyncAttachmentFetcher extends Mock implements SyncAttachmentFetcher {}
+class MockSyncAttachmentFetcher extends Mock implements SyncAttachmentFetcher;
 
-class MockSyncDescriptorFetcher extends Mock implements SyncDescriptorFetcher {}
+class MockSyncDescriptorFetcher extends Mock implements SyncDescriptorFetcher;
 
-class MockSyncDescriptorRecovery extends Mock
-    implements SyncDescriptorRecovery {}
+class MockSyncDescriptorRecovery extends Mock implements SyncDescriptorRecovery;
 
-class MockMatrixClient extends Mock implements Client {}
+class MockMatrixClient extends Mock implements Client;
 
-class MockLoginResponse extends Mock implements LoginResponse {}
+class MockLoginResponse extends Mock implements LoginResponse;
 
-class MockMatrixFile extends Mock implements MatrixFile {}
+class MockMatrixFile extends Mock implements MatrixFile;
 
-class MockGetVersionsResponse extends Mock implements GetVersionsResponse {}
+class MockGetVersionsResponse extends Mock implements GetVersionsResponse;
 
 class MockSyncMaintenanceRepository extends Mock
-    implements SyncMaintenanceRepository {}
+    implements SyncMaintenanceRepository;
 
 class MockSyncedAudioInferenceDispatcher extends Mock
-    implements SyncedAudioInferenceDispatcher {}
+    implements SyncedAudioInferenceDispatcher;
 
 class MockMatrixSyncGateway extends Mock implements MatrixSyncGateway {
   /// Unstubbed, the room already carries a retention policy.
@@ -495,20 +494,20 @@ class MockMatrixSyncGateway extends Mock implements MatrixSyncGateway {
   }
 }
 
-class MockMatrixMessageSender extends Mock implements MatrixMessageSender {}
+class MockMatrixMessageSender extends Mock implements MatrixMessageSender;
 
-class MockSentEventRegistry extends Mock implements SentEventRegistry {}
+class MockSentEventRegistry extends Mock implements SentEventRegistry;
 
-class MockMatrixSessionManager extends Mock implements MatrixSessionManager {}
+class MockMatrixSessionManager extends Mock implements MatrixSessionManager;
 
-class MockSyncRoomManager extends Mock implements SyncRoomManager {}
+class MockSyncRoomManager extends Mock implements SyncRoomManager;
 
-class MockMatrixStreamConsumer extends Mock implements MatrixStreamConsumer {}
+class MockMatrixStreamConsumer extends Mock implements MatrixStreamConsumer;
 
-class MockSyncEngine extends Mock implements SyncEngine {}
+class MockSyncEngine extends Mock implements SyncEngine;
 
 class MockSyncLifecycleCoordinator extends Mock
-    implements SyncLifecycleCoordinator {}
+    implements SyncLifecycleCoordinator;
 
 class MockKeyVerification extends Mock implements KeyVerification {
   // Default stubs, not fields: `canceled` and `state` are now read by
@@ -516,7 +515,7 @@ class MockKeyVerification extends Mock implements KeyVerification {
   // otherwise have to stub them even when it only cares about `lastStep`.
   // Registered as stubs rather than overridden as real fields so a test that
   // needs a cancellation can still `when(() => v.canceled).thenReturn(true)`.
-  MockKeyVerification() {
+  new() {
     when(() => canceled).thenReturn(false);
     when(() => state).thenReturn(KeyVerificationState.waitingAccept);
   }
@@ -527,7 +526,7 @@ class MockKeyVerificationRunner extends Mock implements KeyVerificationRunner {
   // disposed, so every test that unmounts one mid-ceremony would otherwise
   // have to stub the cancel. A test asserting on the cancel still can:
   // `verify(runner.cancelVerification)` counts calls to this stub.
-  MockKeyVerificationRunner() {
+  new() {
     when(cancelVerification).thenAnswer((_) async {});
   }
 
@@ -542,36 +541,35 @@ class MockKeyVerificationRunner extends Mock implements KeyVerificationRunner {
   );
 }
 
-class MockUserActivityGate extends Mock implements UserActivityGate {}
+class MockUserActivityGate extends Mock implements UserActivityGate;
 
-class MockOutboxRepository extends Mock implements OutboxRepository {}
+class MockOutboxRepository extends Mock implements OutboxRepository;
 
-class MockOutboxMessageSender extends Mock implements OutboxMessageSender {}
+class MockOutboxMessageSender extends Mock implements OutboxMessageSender;
 
-class MockOutboxProcessor extends Mock implements OutboxProcessor {}
+class MockOutboxProcessor extends Mock implements OutboxProcessor;
 
-class MockMatrixDatabase extends Mock implements DatabaseApi {}
+class MockMatrixDatabase extends Mock implements DatabaseApi;
 
-class MockDeviceKeys extends Mock implements DeviceKeys {}
+class MockDeviceKeys extends Mock implements DeviceKeys;
 
-class MockDeviceKeysList extends Mock implements DeviceKeysList {}
+class MockDeviceKeysList extends Mock implements DeviceKeysList;
 
-class MockMatrixSdkGateway extends Mock implements MatrixSdkGateway {}
+class MockMatrixSdkGateway extends Mock implements MatrixSdkGateway;
 
-class MockSyncUpdate extends Mock implements SyncUpdate {}
+class MockSyncUpdate extends Mock implements SyncUpdate;
 
-class MockEncryption extends Mock implements Encryption {}
+class MockEncryption extends Mock implements Encryption;
 
-class MockCrossSigning extends Mock implements CrossSigning {}
+class MockCrossSigning extends Mock implements CrossSigning;
 
-class MockKeyManager extends Mock implements KeyManager {}
+class MockKeyManager extends Mock implements KeyManager;
 
-class MockSessionKey extends Mock implements SessionKey {}
+class MockSessionKey extends Mock implements SessionKey;
 
-class MockKeyVerificationManager extends Mock
-    implements KeyVerificationManager {}
+class MockKeyVerificationManager extends Mock implements KeyVerificationManager;
 
-class MockStrippedStateEvent extends Mock implements StrippedStateEvent {}
+class MockStrippedStateEvent extends Mock implements StrippedStateEvent;
 
 class MockEntitiesCacheService extends Mock implements EntitiesCacheService {
   @override
@@ -584,10 +582,10 @@ class MockEntitiesCacheService extends Mock implements EntitiesCacheService {
   }
 }
 
-class MockUserActivityService extends Mock implements UserActivityService {}
+class MockUserActivityService extends Mock implements UserActivityService;
 
 class RefreshBlockingShutdownAgent extends MockDayAgent {
-  RefreshBlockingShutdownAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -626,7 +624,7 @@ class RefreshBlockingShutdownAgent extends MockDayAgent {
 }
 
 class ThrowingShutdownAgent extends MockDayAgent {
-  ThrowingShutdownAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -724,30 +722,29 @@ MockJournalDb mockJournalDbWithSyncFlag({
   return mock;
 }
 
-class MockPersistenceLogic extends Mock implements PersistenceLogic {}
+class MockPersistenceLogic extends Mock implements PersistenceLogic;
 
-class MockSpeechRepository extends Mock implements SpeechRepository {}
+class MockSpeechRepository extends Mock implements SpeechRepository;
 
-class MockLiveWorldServices extends Mock implements LiveWorldServices {}
+class MockLiveWorldServices extends Mock implements LiveWorldServices;
 
 class MockHabitAutoCompletionService extends Mock
-    implements HabitAutoCompletionService {}
+    implements HabitAutoCompletionService;
 
 class MockHabitAutoCompletionNotifier extends Mock
-    implements HabitAutoCompletionNotifier {}
+    implements HabitAutoCompletionNotifier;
 
-class MockEmbeddingStore extends Mock implements EmbeddingStore {}
+class MockEmbeddingStore extends Mock implements EmbeddingStore;
 
-class MockEmbeddingReconciler extends Mock implements EmbeddingReconciler {}
+class MockEmbeddingReconciler extends Mock implements EmbeddingReconciler;
 
-class MockEmbeddingShare extends Mock implements EmbeddingShare {}
+class MockEmbeddingShare extends Mock implements EmbeddingShare;
 
-class MockEmbeddingVectorsSync extends Mock implements EmbeddingVectorsSync {}
+class MockEmbeddingVectorsSync extends Mock implements EmbeddingVectorsSync;
 
-class MockSyncedEmbeddingSink extends Mock implements SyncedEmbeddingSink {}
+class MockSyncedEmbeddingSink extends Mock implements SyncedEmbeddingSink;
 
-class MockEmbeddingVersionTicket extends Mock
-    implements EmbeddingVersionTicket {}
+class MockEmbeddingVersionTicket extends Mock implements EmbeddingVersionTicket;
 
 /// Stubs the deleted-entry read `EmbeddingProcessor` makes for an entry
 /// that is gone: none of them was ever stored.
@@ -771,25 +768,24 @@ void stubEmbeddingRegisters(
 }
 
 class MockOnDeviceEmbeddingRepository extends Mock
-    implements OnDeviceEmbeddingRepository {}
+    implements OnDeviceEmbeddingRepository;
 
-class MockPinnedModelFiles extends Mock implements PinnedModelFiles {}
+class MockPinnedModelFiles extends Mock implements PinnedModelFiles;
 
-class MockGemmaEmbedder extends Mock implements GemmaEmbedder {}
+class MockGemmaEmbedder extends Mock implements GemmaEmbedder;
 
-class MockHttpClient extends Mock implements http.Client {}
+class MockHttpClient extends Mock implements http.Client;
 
-class MockFts5Db extends Mock implements Fts5Db {}
+class MockFts5Db extends Mock implements Fts5Db;
 
-class MockTimeService extends Mock implements TimeService {}
+class MockTimeService extends Mock implements TimeService;
 
-class MockTaskProgressRepository extends Mock
-    implements TaskProgressRepository {}
+class MockTaskProgressRepository extends Mock implements TaskProgressRepository;
 
-class MockAiConfigDb extends Mock implements AiConfigDb {}
+class MockAiConfigDb extends Mock implements AiConfigDb;
 
 class MockLoggingService extends Mock implements LoggingService {
-  MockLoggingService() {
+  new() {
     registerFallbackValue(InsightLevel.info);
     registerFallbackValue(InsightType.log);
     registerFallbackValue(StackTrace.empty);
@@ -845,10 +841,10 @@ void stubLoggingService(MockLoggingService mock) {
   ).thenAnswer((_) {});
 }
 
-class MockAgentSidecarReclaimer extends Mock implements AgentSidecarReclaimer {}
+class MockAgentSidecarReclaimer extends Mock implements AgentSidecarReclaimer;
 
 class MockDomainLogger extends Mock implements DomainLogger {
-  MockDomainLogger() {
+  new() {
     // Fallbacks for `any()` matchers on log/error parameters. `LogDomain` is an
     // enum, so (unlike String) mocktail has no built-in fallback for it.
     registerFallbackValue(LogDomain.general);
@@ -857,13 +853,13 @@ class MockDomainLogger extends Mock implements DomainLogger {
   }
 }
 
-class MockEditorDb extends Mock implements EditorDb {}
+class MockEditorDb extends Mock implements EditorDb;
 
-class MockEditorStateService extends Mock implements EditorStateService {}
+class MockEditorStateService extends Mock implements EditorStateService;
 
-class MockLinkService extends Mock implements LinkService {}
+class MockLinkService extends Mock implements LinkService;
 
-class MockInsightsRepository extends Mock implements InsightsRepository {}
+class MockInsightsRepository extends Mock implements InsightsRepository;
 
 class MockUpdateNotifications extends Mock implements UpdateNotifications {
   @override
@@ -880,11 +876,11 @@ class MockUpdateNotifications extends Mock implements UpdateNotifications {
   }
 }
 
-class MockHealthImport extends Mock implements HealthImport {}
+class MockHealthImport extends Mock implements HealthImport;
 
-class MockSecureStorage extends Mock implements SecureStorage {}
+class MockSecureStorage extends Mock implements SecureStorage;
 
-class MockVcReservation extends Mock implements VcReservation {}
+class MockVcReservation extends Mock implements VcReservation;
 
 class MockVectorClockService extends Mock implements VectorClockService {
   /// Default passthrough so tests don't each have to stub the VC scope.
@@ -907,31 +903,31 @@ class MockVectorClockService extends Mock implements VectorClockService {
   }
 }
 
-class MockSettingsDb extends Mock implements SettingsDb {}
+class MockSettingsDb extends Mock implements SettingsDb;
 
-class MockCloudTtsClient extends Mock implements CloudTtsClient {}
+class MockCloudTtsClient extends Mock implements CloudTtsClient;
 
 class MockCloudVoiceCatalogRepository extends Mock
-    implements CloudVoiceCatalogRepository {}
+    implements CloudVoiceCatalogRepository;
 
 class MockSyncNodeProfileRepository extends Mock
-    implements SyncNodeProfileRepository {}
+    implements SyncNodeProfileRepository;
 
-class MockAudioPlayerController extends Mock implements AudioPlayerController {}
+class MockAudioPlayerController extends Mock implements AudioPlayerController;
 
-class MockAudioWaveformService extends Mock implements AudioWaveformService {}
+class MockAudioWaveformService extends Mock implements AudioWaveformService;
 
 class MockAudioRecorderRepository extends Mock
-    implements AudioRecorderRepository {}
+    implements AudioRecorderRepository;
 
-class MockAudioRecorder extends Mock implements record.AudioRecorder {}
+class MockAudioRecorder extends Mock implements record.AudioRecorder;
 
-class MockRecordPlatform extends Mock implements record.RecordPlatform {}
+class MockRecordPlatform extends Mock implements record.RecordPlatform;
 
 class MockAudioTranscriptionService extends Mock
-    implements AudioTranscriptionService {}
+    implements AudioTranscriptionService;
 
-class MockBeamerDelegate extends Mock implements BeamerDelegate {}
+class MockBeamerDelegate extends Mock implements BeamerDelegate;
 
 class MockNavService extends Mock implements NavService {
   /// Concrete default (mutable) so the many app-shell tests that predate
@@ -950,7 +946,7 @@ class MockNavService extends Mock implements NavService {
   bool get isRelationshipsPageEnabled => relationshipsPageEnabled;
 }
 
-class MockWindowService extends Mock implements WindowService {}
+class MockWindowService extends Mock implements WindowService;
 
 /// Minimal settings navigation fake for tests that render the desktop
 /// settings master/detail shell without constructing Beamer delegates.
@@ -1008,7 +1004,7 @@ class FakeCaptureController extends CaptureController {
 /// Recording [BeamerDelegate] for navigation tests — captures every
 /// `beamToNamed` URI instead of routing anywhere.
 class RecordingBeamerDelegate extends BeamerDelegate {
-  RecordingBeamerDelegate()
+  new()
     : super(
         locationBuilder: RoutesLocationBuilder(
           routes: {'*': (_, _, _) => const SizedBox.shrink()},
@@ -1044,40 +1040,39 @@ class RecordingMockNavService extends Mock implements NavService {
   }
 }
 
-class MockNotificationService extends Mock implements NotificationService {}
+class MockNotificationService extends Mock implements NotificationService;
 
-class MockNotificationsDb extends Mock implements NotificationsDb {}
+class MockNotificationsDb extends Mock implements NotificationsDb;
 
-class MockOnboardingMetricsDb extends Mock implements OnboardingMetricsDb {}
+class MockOnboardingMetricsDb extends Mock implements OnboardingMetricsDb;
 
-class MockHistoryDb extends Mock implements HistoryDb {}
+class MockHistoryDb extends Mock implements HistoryDb;
 
-class MockHistoryRecorder extends Mock implements HistoryRecorder {}
+class MockHistoryRecorder extends Mock implements HistoryRecorder;
 
-class MockDayProcessingDb extends Mock implements DayProcessingDb {}
+class MockDayProcessingDb extends Mock implements DayProcessingDb;
 
-class MockConsumptionDatabase extends Mock implements ConsumptionDatabase {}
+class MockConsumptionDatabase extends Mock implements ConsumptionDatabase;
 
-class MockNotificationRepository extends Mock
-    implements NotificationRepository {}
+class MockNotificationRepository extends Mock implements NotificationRepository;
 
-class MockNotificationScheduler extends Mock implements NotificationScheduler {}
+class MockNotificationScheduler extends Mock implements NotificationScheduler;
 
-class MockNotificationTapRouter extends Mock implements NotificationTapRouter {}
+class MockNotificationTapRouter extends Mock implements NotificationTapRouter;
 
-class MockGoalOffTrackSink extends Mock implements GoalOffTrackSink {}
+class MockGoalOffTrackSink extends Mock implements GoalOffTrackSink;
 
-class MockAgentAlertCopy extends Mock implements AgentAlertCopy {}
+class MockAgentAlertCopy extends Mock implements AgentAlertCopy;
 
 class MockNotificationPreferenceEffects extends Mock
-    implements NotificationPreferenceEffects {}
+    implements NotificationPreferenceEffects;
 
-class MockOutboxService extends Mock implements OutboxService {}
+class MockOutboxService extends Mock implements OutboxService;
 
-class MockOnboardingSyncService extends Mock implements OnboardingSyncService {}
+class MockOnboardingSyncService extends Mock implements OnboardingSyncService;
 
 class FakeDashboardDefinition extends Fake implements DashboardDefinition {
-  FakeDashboardDefinition({this.id = 'fake-dashboard-id', this.deletedAt});
+  new({this.id = 'fake-dashboard-id', this.deletedAt});
   @override
   final String id;
   @override
@@ -1085,7 +1080,7 @@ class FakeDashboardDefinition extends Fake implements DashboardDefinition {
 }
 
 class FakeHabitDefinition extends Fake implements HabitDefinition {
-  FakeHabitDefinition({this.id = 'fake-habit-id', this.deletedAt});
+  new({this.id = 'fake-habit-id', this.deletedAt});
   @override
   final String id;
   @override
@@ -1093,7 +1088,7 @@ class FakeHabitDefinition extends Fake implements HabitDefinition {
 }
 
 class FakeCategoryDefinition extends Fake implements CategoryDefinition {
-  FakeCategoryDefinition({this.id = 'fake-category-id', this.deletedAt});
+  new({this.id = 'fake-category-id', this.deletedAt});
   @override
   final String id;
   @override
@@ -1101,31 +1096,31 @@ class FakeCategoryDefinition extends Fake implements CategoryDefinition {
 }
 
 class FakeMeasurableDataType extends Fake implements MeasurableDataType {
-  FakeMeasurableDataType({this.id = 'fake-measurable-id', this.deletedAt});
+  new({this.id = 'fake-measurable-id', this.deletedAt});
   @override
   final String id;
   @override
   final DateTime? deletedAt;
 }
 
-class FakeEntryText extends Fake implements EntryText {}
+class FakeEntryText extends Fake implements EntryText;
 
-class FakeEventData extends Fake implements EventData {}
+class FakeEventData extends Fake implements EventData;
 
-class FakeTaskData extends Fake implements TaskData {}
+class FakeTaskData extends Fake implements TaskData;
 
-class FakeTask extends Fake implements Task {}
+class FakeTask extends Fake implements Task;
 
-class FakeImageData extends Fake implements ImageData {}
+class FakeImageData extends Fake implements ImageData;
 
-class FakeAudioData extends Fake implements AudioData {}
+class FakeAudioData extends Fake implements AudioData;
 
-class FakeAiResponseData extends Fake implements AiResponseData {}
+class FakeAiResponseData extends Fake implements AiResponseData;
 
 /// Task stand-in serving a fixed [data] payload and deterministic metadata —
 /// for tests that only read `data`/`meta`.
 class MockTask extends Mock implements Task {
-  MockTask({this.id = 'test-task-id', TaskData? data, DateTime? date})
+  new({this.id = 'test-task-id', TaskData? data, DateTime? date})
     // ignore: prefer_initializing_formals
     : _data = data,
       _date = date ?? DateTime(2024, 3, 15);
@@ -1152,14 +1147,14 @@ class MockTask extends Mock implements Task {
   );
 }
 
-class FakeMetadata extends Fake implements Metadata {}
+class FakeMetadata extends Fake implements Metadata;
 
-class FakeWhatsNewRelease extends Fake implements WhatsNewRelease {}
+class FakeWhatsNewRelease extends Fake implements WhatsNewRelease;
 
-class MockWhatsNewService extends Mock implements WhatsNewService {}
+class MockWhatsNewService extends Mock implements WhatsNewService;
 
 class FakeQuillController extends Fake implements QuillController {
-  FakeQuillController({TextSelection? selection})
+  new({TextSelection? selection})
     : _selection = selection ?? const TextSelection.collapsed(offset: 0);
 
   TextSelection _selection;
@@ -1172,77 +1167,77 @@ class FakeQuillController extends Fake implements QuillController {
   }
 }
 
-class FakeJournalAudio extends Fake implements JournalAudio {}
+class FakeJournalAudio extends Fake implements JournalAudio;
 
 /// Fallback for the MediaKit [Playable] (e.g. `Media`) passed to
 /// `Player.open(...)`. Register via `registerFallbackValue(FakePlayable())`.
-class FakePlayable extends Fake implements Playable {}
+class FakePlayable extends Fake implements Playable;
 
-class FakeMeasurementData extends Fake implements MeasurementData {}
+class FakeMeasurementData extends Fake implements MeasurementData;
 
-class FakeHabitCompletionData extends Fake implements HabitCompletionData {}
+class FakeHabitCompletionData extends Fake implements HabitCompletionData;
 
-class MockMaintenance extends Mock implements Maintenance {}
+class MockMaintenance extends Mock implements Maintenance;
 
-class MockHistoricalSyncService extends Mock implements HistoricalSyncService {}
+class MockHistoricalSyncService extends Mock implements HistoricalSyncService;
 
-class MockMatrixService extends Mock implements MatrixService {}
+class MockMatrixService extends Mock implements MatrixService;
 
-class MockSyncSubscriptionApi extends Mock implements SyncSubscriptionApi {}
+class MockSyncSubscriptionApi extends Mock implements SyncSubscriptionApi;
 
-class MockGeolocationService extends Mock implements GeolocationService {}
+class MockGeolocationService extends Mock implements GeolocationService;
 
 /// Mock for a platform's native location source.
-class MockNativeLocationSource extends Mock implements NativeLocationSource {}
+class MockNativeLocationSource extends Mock implements NativeLocationSource;
 
 /// Mock for `geolocator_apple`'s platform API behind [AppleLocationSource].
-class MockGeolocatorPlatform extends Mock implements GeolocatorPlatform {}
+class MockGeolocatorPlatform extends Mock implements GeolocatorPlatform;
 
-class MockMetadataService extends Mock implements MetadataService {}
+class MockMetadataService extends Mock implements MetadataService;
 
-class MockDeviceLocation extends Mock implements DeviceLocation {}
+class MockDeviceLocation extends Mock implements DeviceLocation;
 
-class MockHealthService extends Mock implements HealthService {}
+class MockHealthService extends Mock implements HealthService;
 
-class MockDeviceInfoPlugin extends Mock implements DeviceInfoPlugin {}
+class MockDeviceInfoPlugin extends Mock implements DeviceInfoPlugin;
 
 /// The device-info payloads, mocked rather than built from a map: their
 /// `fromMap` factories assume the full native payload and throw on a partial
 /// one, so a test that only cares about the model would have to spell out every
 /// unrelated field.
-class MockIosDeviceInfo extends Mock implements IosDeviceInfo {}
+class MockIosDeviceInfo extends Mock implements IosDeviceInfo;
 
-class MockIosUtsname extends Mock implements IosUtsname {}
+class MockIosUtsname extends Mock implements IosUtsname;
 
-class MockAndroidDeviceInfo extends Mock implements AndroidDeviceInfo {}
+class MockAndroidDeviceInfo extends Mock implements AndroidDeviceInfo;
 
-class MockBuildContext extends Mock implements BuildContext {}
+class MockBuildContext extends Mock implements BuildContext;
 
-class MockAssetEntity extends Mock implements AssetEntity {}
+class MockAssetEntity extends Mock implements AssetEntity;
 
-class FakeQuantitativeData extends Fake implements CumulativeQuantityData {}
+class FakeQuantitativeData extends Fake implements CumulativeQuantityData;
 
-class FakeDiscreteQuantityData extends Fake implements DiscreteQuantityData {}
+class FakeDiscreteQuantityData extends Fake implements DiscreteQuantityData;
 
-class FakeWorkoutData extends Fake implements WorkoutData {}
+class FakeWorkoutData extends Fake implements WorkoutData;
 
-class FakeJournalImage extends Fake implements JournalImage {}
+class FakeJournalImage extends Fake implements JournalImage;
 
 // --- Repository mocks (frequently duplicated inline) ---
 
-class MockGoalRepository extends Mock implements GoalRepository {}
+class MockGoalRepository extends Mock implements GoalRepository;
 
-class MockGoalMirrorService extends Mock implements GoalMirrorService {}
+class MockGoalMirrorService extends Mock implements GoalMirrorService;
 
-class MockGoalCheckInNotifier extends Mock implements GoalCheckInNotifier {}
+class MockGoalCheckInNotifier extends Mock implements GoalCheckInNotifier;
 
-class MockGoalCheckInCompactor extends Mock implements GoalCheckInCompactor {}
+class MockGoalCheckInCompactor extends Mock implements GoalCheckInCompactor;
 
 class MockGoalCheckInDigestService extends Mock
-    implements GoalCheckInDigestService {}
+    implements GoalCheckInDigestService;
 
 class MockObservationDigestService extends Mock
-    implements ObservationDigestService {}
+    implements ObservationDigestService;
 
 class MockAgentRepository extends Mock implements AgentRepository {
   /// The stored-version read (`getEntityIncludingDeleted`, which the sync
@@ -1250,7 +1245,7 @@ class MockAgentRepository extends Mock implements AgentRepository {
   /// `getEntity` is stubbed to answer, so a test about a live row stubs the
   /// one read. A test about a tombstone stubs `getEntityIncludingDeleted`
   /// itself; the later, more specific stub wins.
-  MockAgentRepository() {
+  new() {
     when(() => getEntityIncludingDeleted(any())).thenAnswer(
       (invocation) =>
           getEntity(invocation.positionalArguments.single as String),
@@ -1271,41 +1266,38 @@ class MockAgentRepository extends Mock implements AgentRepository {
       transactionDelegate?.call<T>(action) ?? action();
 }
 
-class MockConsumptionRepository extends Mock implements ConsumptionRepository {}
+class MockConsumptionRepository extends Mock implements ConsumptionRepository;
 
-class MockDefinitionClockStamper extends Mock
-    implements DefinitionClockStamper {}
+class MockDefinitionClockStamper extends Mock implements DefinitionClockStamper;
 
-class MockAiAttributionService extends Mock implements AiAttributionService {}
+class MockAiAttributionService extends Mock implements AiAttributionService;
 
 class MockAiAttributionIdentityResolver extends Mock
-    implements AiAttributionIdentityResolver {}
+    implements AiAttributionIdentityResolver;
 
-class MockAiInteractionCapture extends Mock implements AiInteractionCapture {}
+class MockAiInteractionCapture extends Mock implements AiInteractionCapture;
 
-class MockConsumptionSyncService extends Mock
-    implements ConsumptionSyncService {}
+class MockConsumptionSyncService extends Mock implements ConsumptionSyncService;
 
-class MockAgentService extends Mock implements AgentService {}
+class MockAgentService extends Mock implements AgentService;
 
 /// Mock of the wake conversation strategy, for unit-testing collaborators that
 /// only read its outputs (final response, staged retractions, etc.) rather than
 /// driving a real conversation.
-class MockTaskAgentStrategy extends Mock implements TaskAgentStrategy {}
+class MockTaskAgentStrategy extends Mock implements TaskAgentStrategy;
 
 /// Mock of the staged-retraction applier (the wake commits retractions and new
 /// proposals in one transaction via [SuggestionRetractionService.applyStaged]).
 class MockSuggestionRetractionService extends Mock
-    implements SuggestionRetractionService {}
+    implements SuggestionRetractionService;
 
 /// Mock of the deferred change-set builder. Stub [ChangeSetBuilder.build] and
 /// [ChangeSetBuilder.proposedFingerprints] when exercising wake persistence.
-class MockChangeSetBuilder extends Mock implements ChangeSetBuilder {}
+class MockChangeSetBuilder extends Mock implements ChangeSetBuilder;
 
-class MockQueryChatActionService extends Mock
-    implements QueryChatActionService {}
+class MockQueryChatActionService extends Mock implements QueryChatActionService;
 
-class MockQueryChatStore extends Mock implements QueryChatStore {}
+class MockQueryChatStore extends Mock implements QueryChatStore;
 
 class MockAgentSyncService extends Mock implements AgentSyncService {
   /// Optional transaction boundary hook for concurrency regression tests.
@@ -1405,16 +1397,16 @@ void stubUpdateAgentState(
   });
 }
 
-class MockSoulDocumentService extends Mock implements SoulDocumentService {}
+class MockSoulDocumentService extends Mock implements SoulDocumentService;
 
 class MockBackfillResponseHandler extends Mock
-    implements BackfillResponseHandler {}
+    implements BackfillResponseHandler;
 
-class MockDeepBackfillService extends Mock implements DeepBackfillService {}
+class MockDeepBackfillService extends Mock implements DeepBackfillService;
 
-class MockMediaRequestHandler extends Mock implements MediaRequestHandler {}
+class MockMediaRequestHandler extends Mock implements MediaRequestHandler;
 
-class MockAgentWakeCoordinator extends Mock implements AgentWakeCoordinator {}
+class MockAgentWakeCoordinator extends Mock implements AgentWakeCoordinator;
 
 class MockSyncEventProcessor extends Mock implements SyncEventProcessor {
   // Default null/no-op so tests that stub only `process` keep working: a
@@ -1434,12 +1426,12 @@ class MockSyncEventProcessor extends Mock implements SyncEventProcessor {
   }) async => null;
 }
 
-class MockMatrixStreamProcessor extends Mock implements MatrixStreamProcessor {}
+class MockMatrixStreamProcessor extends Mock implements MatrixStreamProcessor;
 
-class MockJournalEntityLoader extends Mock implements SyncJournalEntityLoader {}
+class MockJournalEntityLoader extends Mock implements SyncJournalEntityLoader;
 
 class MockSyncNodeProfileBroadcaster extends Mock
-    implements SyncNodeProfileBroadcaster {}
+    implements SyncNodeProfileBroadcaster;
 
 class MockWakeOrchestrator extends Mock implements WakeOrchestrator {
   /// Scheduled-wake windows [owesWake] reports as owed.
@@ -1478,25 +1470,25 @@ class MockWakeOrchestrator extends Mock implements WakeOrchestrator {
   Future<void> flushWakeIntents() async => onFlushWakeIntents?.call();
 }
 
-class MockTaskAgentService extends Mock implements TaskAgentService {}
+class MockTaskAgentService extends Mock implements TaskAgentService;
 
-class MockTaskAgentRetirement extends Mock implements TaskAgentRetirement {}
+class MockTaskAgentRetirement extends Mock implements TaskAgentRetirement;
 
 class MockAgentRuntimeMaintenance extends Mock
-    implements AgentRuntimeMaintenance {}
+    implements AgentRuntimeMaintenance;
 
 /// Stub for the kind-agnostic agent lookup. Stub the call itself:
 /// `when(() => mock('subject-id')).thenAnswer((_) async => identity)`.
-class MockSubjectAgentResolver extends Mock implements SubjectAgentResolver {}
+class MockSubjectAgentResolver extends Mock implements SubjectAgentResolver;
 
-class MockEventAgentService extends Mock implements EventAgentService {}
+class MockEventAgentService extends Mock implements EventAgentService;
 
-class MockTaskAgentWorkflow extends Mock implements TaskAgentWorkflow {}
+class MockTaskAgentWorkflow extends Mock implements TaskAgentWorkflow;
 
-class MockTaskToolDispatcher extends Mock implements TaskToolDispatcher {}
+class MockTaskToolDispatcher extends Mock implements TaskToolDispatcher;
 
 class MockAiConfigRepository extends Mock implements AiConfigRepository {
-  MockAiConfigRepository() {
+  new() {
     when(getDefaultProfileId).thenAnswer((_) async => null);
     // No version held: the model backfill asks before creating each model.
     when(() => versionStamp(any())).thenAnswer((_) async => null);
@@ -1509,16 +1501,16 @@ class MockAiConfigRepository extends Mock implements AiConfigRepository {
 }
 
 class MockProviderPromptSetupService extends Mock
-    implements ProviderPromptSetupService {}
+    implements ProviderPromptSetupService;
 
 class MockRecentSearchesRepository extends Mock
-    implements RecentSearchesRepository {}
+    implements RecentSearchesRepository;
 
 class MockSavedTaskFiltersRepository extends Mock
-    implements SavedTaskFiltersRepository {}
+    implements SavedTaskFiltersRepository;
 
 class FakeMeliousInferenceRepository extends MeliousInferenceRepository {
-  FakeMeliousInferenceRepository(this._results)
+  new(this._results)
     : assert(_results.isNotEmpty, 'Provide at least one result factory'),
       super(domainLogger: MockDomainLogger());
 
@@ -1544,7 +1536,7 @@ class FakeMeliousInferenceRepository extends MeliousInferenceRepository {
 }
 
 class FakeOmlxInferenceRepository extends OmlxInferenceRepository {
-  FakeOmlxInferenceRepository(this._results)
+  new(this._results)
     : assert(_results.isNotEmpty, 'Provide at least one result factory'),
       super(domainLogger: MockDomainLogger());
 
@@ -1570,7 +1562,7 @@ class FakeOmlxInferenceRepository extends OmlxInferenceRepository {
 }
 
 class FakeMistralInferenceRepository extends MistralInferenceRepository {
-  FakeMistralInferenceRepository(this._results)
+  new(this._results)
     : assert(_results.isNotEmpty, 'Provide at least one result factory'),
       super(domainLogger: MockDomainLogger());
 
@@ -1596,22 +1588,22 @@ class FakeMistralInferenceRepository extends MistralInferenceRepository {
 }
 
 class MockOnboardingMetricsRepository extends Mock
-    implements OnboardingMetricsRepository {}
+    implements OnboardingMetricsRepository;
 
 class MockOnboardingTaskStructuringService extends Mock
-    implements OnboardingTaskStructuringService {}
+    implements OnboardingTaskStructuringService;
 
 class MockOnboardingCaptureToTaskService extends Mock
-    implements OnboardingCaptureToTaskService {}
+    implements OnboardingCaptureToTaskService;
 
-class MockJournalRepository extends Mock implements JournalRepository {}
+class MockJournalRepository extends Mock implements JournalRepository;
 
-class MockEntryCategoryMove extends Mock implements EntryCategoryMove {}
+class MockEntryCategoryMove extends Mock implements EntryCategoryMove;
 
 /// The stored row of one task behind a [MockJournalRepository] stubbed with
 /// [stubTaskRow].
 class StubTaskRow {
-  StubTaskRow(this.task);
+  new(this.task);
 
   /// The task as stored. A test sets it to model a write that landed since
   /// the code under test read the task (sync, the user, another agent).
@@ -1649,105 +1641,102 @@ StubTaskRow stubTaskRow(MockJournalRepository mock, Task task) {
 }
 
 class MockImagePathMigrationService extends Mock
-    implements ImagePathMigrationService {}
+    implements ImagePathMigrationService;
 
 class MockSleepAsleepBackfillService extends Mock
-    implements SleepAsleepBackfillService {}
+    implements SleepAsleepBackfillService;
 
-class MockChecklistRepository extends Mock implements ChecklistRepository {}
+class MockChecklistRepository extends Mock implements ChecklistRepository;
 
-class MockTaskDependencyResolver extends Mock
-    implements TaskDependencyResolver {}
+class MockTaskDependencyResolver extends Mock implements TaskDependencyResolver;
 
-class MockChecklistController extends Mock implements ChecklistController {}
+class MockChecklistController extends Mock implements ChecklistController;
 
-class MockCategoryRepository extends Mock implements CategoryRepository {}
+class MockCategoryRepository extends Mock implements CategoryRepository;
 
-class MockLabelsRepository extends Mock implements LabelsRepository {}
+class MockLabelsRepository extends Mock implements LabelsRepository;
 
 class MockSpeechDictionaryRepository extends Mock
-    implements SpeechDictionaryRepository {}
+    implements SpeechDictionaryRepository;
 
-class MockAiInputRepository extends Mock implements AiInputRepository {}
+class MockAiInputRepository extends Mock implements AiInputRepository;
 
-class MockTaskSummaryResolver extends Mock implements TaskSummaryResolver {}
+class MockTaskSummaryResolver extends Mock implements TaskSummaryResolver;
 
-class MockHabitsRepository extends Mock implements HabitsRepository {}
+class MockHabitsRepository extends Mock implements HabitsRepository;
 
-class MockGoalAgentService extends Mock implements GoalAgentService {}
+class MockGoalAgentService extends Mock implements GoalAgentService;
 
-class MockGoalChatService extends Mock implements GoalChatService {}
+class MockGoalChatService extends Mock implements GoalChatService;
 
-class MockFrontAgentService extends Mock implements FrontAgentService {}
+class MockFrontAgentService extends Mock implements FrontAgentService;
 
-class MockFrontChatService extends Mock implements FrontChatService {}
+class MockFrontChatService extends Mock implements FrontChatService;
 
 class MockFrontConversationService extends Mock
-    implements FrontConversationService {}
+    implements FrontConversationService;
 
-class MockFrontFilingService extends Mock implements FrontFilingService {}
+class MockFrontFilingService extends Mock implements FrontFilingService;
 
-class MockNudgeInteractions extends Mock implements NudgeInteractions {}
+class MockNudgeInteractions extends Mock implements NudgeInteractions;
 
 class MockGoalHabitCompletionService extends Mock
-    implements GoalHabitCompletionService {}
+    implements GoalHabitCompletionService;
 
-class MockRatingRepository extends Mock implements RatingRepository {}
+class MockRatingRepository extends Mock implements RatingRepository;
 
-class MockProjectRepository extends Mock implements ProjectRepository {}
+class MockProjectRepository extends Mock implements ProjectRepository;
 
 class MockProjectLifecycleService extends Mock
-    implements ProjectLifecycleService {}
+    implements ProjectLifecycleService;
 
-class MockRelationshipRepository extends Mock
-    implements RelationshipRepository {}
+class MockRelationshipRepository extends Mock implements RelationshipRepository;
 
 class MockPersonRecordingSummarizer extends Mock
-    implements PersonRecordingSummarizer {}
+    implements PersonRecordingSummarizer;
 
 class MockPersonTimelineRepository extends Mock
-    implements PersonTimelineRepository {}
+    implements PersonTimelineRepository;
 
-class MockRecordingSession extends Mock implements RecordingSession {}
+class MockRecordingSession extends Mock implements RecordingSession;
 
 class MockRelationshipAgentService extends Mock
-    implements RelationshipAgentService {}
+    implements RelationshipAgentService;
 
 class MockRelationshipAgentPhaseA extends Mock
-    implements RelationshipAgentPhaseA {}
+    implements RelationshipAgentPhaseA;
 
 class MockRelationshipAgentWorkflow extends Mock
-    implements RelationshipAgentWorkflow {}
+    implements RelationshipAgentWorkflow;
 
 class MockRelationshipChatService extends Mock
-    implements RelationshipChatService {}
+    implements RelationshipChatService;
 
 class MockRelationshipReminderService extends Mock
-    implements RelationshipReminderService {}
+    implements RelationshipReminderService;
 
-class MockSyncDatabase extends Mock implements SyncDatabase {}
+class MockSyncDatabase extends Mock implements SyncDatabase;
 
-class MockAgentDatabase extends Mock implements AgentDatabase {}
+class MockAgentDatabase extends Mock implements AgentDatabase;
 
 class MockBackfillRequestService extends Mock
     implements BackfillRequestService {
-  MockBackfillRequestService() {
+  new() {
     when(stopAndDrain).thenAnswer((_) async => dispose());
   }
 }
 
-class MockSyncSequenceLogService extends Mock
-    implements SyncSequenceLogService {}
+class MockSyncSequenceLogService extends Mock implements SyncSequenceLogService;
 
-class MockInboundQueue extends Mock implements InboundQueue {}
+class MockInboundQueue extends Mock implements InboundQueue;
 
-class MockSyncIsolateHost extends Mock implements SyncIsolateHost {}
+class MockSyncIsolateHost extends Mock implements SyncIsolateHost;
 
-class MockIsolateSyncService extends Mock implements IsolateSyncService {}
+class MockIsolateSyncService extends Mock implements IsolateSyncService;
 
-class MockIsolateApplyLoop extends Mock implements IsolateApplyLoop {}
+class MockIsolateApplyLoop extends Mock implements IsolateApplyLoop;
 
-class MockSyncEventTrust extends Mock implements SyncEventTrust {}
+class MockSyncEventTrust extends Mock implements SyncEventTrust;
 
 /// Trusts every inbound event. For suites that exercise queue, coordinator
 /// or processor behaviour downstream of the trust gate; the gate itself is
@@ -1762,11 +1751,11 @@ class AdmittingSyncEventTrust extends Fake implements SyncEventTrust {
   Future<bool> admits(Event event, {required String subDomain}) async => true;
 }
 
-class MockInboundWorker extends Mock implements InboundWorker {}
+class MockInboundWorker extends Mock implements InboundWorker;
 
-class MockQueueMarkerSeeder extends Mock implements QueueMarkerSeeder {}
+class MockQueueMarkerSeeder extends Mock implements QueueMarkerSeeder;
 
-class MockBridgeCoordinator extends Mock implements BridgeCoordinator {}
+class MockBridgeCoordinator extends Mock implements BridgeCoordinator;
 
 class MockPreparedSyncEvent extends Mock implements PreparedSyncEvent {
   // A mocked event decoded whole; a partly undecodable one is a real
@@ -1779,176 +1768,172 @@ class MockPreparedSyncEvent extends Mock implements PreparedSyncEvent {
 /// no-op overrides and therefore NOT interceptable by `when(...)` — this is a
 /// plain mock for tests that need to stub the prepare/apply split.
 class MockStubbableSyncEventProcessor extends Mock
-    implements SyncEventProcessor {}
+    implements SyncEventProcessor;
 
 class MockQueuePipelineCoordinator extends Mock
-    implements QueuePipelineCoordinator {}
+    implements QueuePipelineCoordinator;
 
 class MockCloudInferenceRepository extends Mock
-    implements CloudInferenceRepository {}
+    implements CloudInferenceRepository;
 
 class MockInferenceRepositoryInterface extends Mock
-    implements InferenceRepositoryInterface {}
+    implements InferenceRepositoryInterface;
 
 class MockUnifiedAiInferenceRepository extends Mock
-    implements UnifiedAiInferenceRepository {}
+    implements UnifiedAiInferenceRepository;
 
-class MockConversationManager extends Mock implements ConversationManager {}
+class MockConversationManager extends Mock implements ConversationManager;
 
-class MockConversationStrategy extends Mock implements ConversationStrategy {}
+class MockConversationStrategy extends Mock implements ConversationStrategy;
 
 class MockOllamaInferenceRepository extends Mock
-    implements OllamaInferenceRepository {}
+    implements OllamaInferenceRepository;
 
-class MockOpenAIClient extends Mock implements OpenAIClient {}
+class MockOpenAIClient extends Mock implements OpenAIClient;
 
 class MockGeminiInferenceRepository extends Mock
-    implements GeminiInferenceRepository {}
+    implements GeminiInferenceRepository;
 
-class MockAgentToolExecutor extends Mock implements AgentToolExecutor {}
+class MockAgentToolExecutor extends Mock implements AgentToolExecutor;
 
-class MockAgentTemplateService extends Mock implements AgentTemplateService {}
+class MockAgentTemplateService extends Mock implements AgentTemplateService;
 
-class MockAgentLogLlmSummarizer extends Mock implements AgentLogLlmSummarizer {}
+class MockAgentLogLlmSummarizer extends Mock implements AgentLogLlmSummarizer;
 
 class MockLabelAssignmentProcessor extends Mock
-    implements LabelAssignmentProcessor {}
+    implements LabelAssignmentProcessor;
 
 class MockTemplateEvolutionWorkflow extends Mock
-    implements TemplateEvolutionWorkflow {}
+    implements TemplateEvolutionWorkflow;
 
 class MockChangeSetConfirmationService extends Mock
-    implements ChangeSetConfirmationService {}
+    implements ChangeSetConfirmationService;
 
-class MockProjectProposalService extends Mock
-    implements ProjectProposalService {}
+class MockProjectProposalService extends Mock implements ProjectProposalService;
 
 class MockFeedbackExtractionService extends Mock
-    implements FeedbackExtractionService {}
+    implements FeedbackExtractionService;
 
-class MockImproverAgentService extends Mock implements ImproverAgentService {}
+class MockImproverAgentService extends Mock implements ImproverAgentService;
 
-class MockImproverAgentWorkflow extends Mock implements ImproverAgentWorkflow {}
+class MockImproverAgentWorkflow extends Mock implements ImproverAgentWorkflow;
 
-class MockProjectAgentService extends Mock implements ProjectAgentService {}
+class MockProjectAgentService extends Mock implements ProjectAgentService;
 
-class MockQueryAnswerBuilder extends Mock implements QueryAnswerBuilder {}
+class MockQueryAnswerBuilder extends Mock implements QueryAnswerBuilder;
 
 class MockProjectRecommendationService extends Mock
-    implements ProjectRecommendationService {}
+    implements ProjectRecommendationService;
 
-class MockProjectAgentWorkflow extends Mock implements ProjectAgentWorkflow {}
+class MockProjectAgentWorkflow extends Mock implements ProjectAgentWorkflow;
 
-class MockEventAgentWorkflow extends Mock implements EventAgentWorkflow {}
+class MockEventAgentWorkflow extends Mock implements EventAgentWorkflow;
 
-class MockDayAgentService extends Mock implements DayAgentService {}
+class MockDayAgentService extends Mock implements DayAgentService;
 
-class MockDayAgentCaptureService extends Mock
-    implements DayAgentCaptureService {}
+class MockDayAgentCaptureService extends Mock implements DayAgentCaptureService;
 
-class MockDayAgentPlanService extends Mock implements DayAgentPlanService {}
+class MockDayAgentPlanService extends Mock implements DayAgentPlanService;
 
 class MockDayAgentShutdownService extends Mock
-    implements DayAgentShutdownService {}
+    implements DayAgentShutdownService;
 
 class MockDayAgentDirectiveService extends Mock
-    implements DayAgentDirectiveService {}
+    implements DayAgentDirectiveService;
 
 class MockDayAgentKnowledgeService extends Mock
-    implements DayAgentKnowledgeService {}
+    implements DayAgentKnowledgeService;
 
 class MockDayAgentWeekContextService extends Mock
-    implements DayAgentWeekContextService {}
+    implements DayAgentWeekContextService;
 
-class MockDayAgentWorkflow extends Mock implements DayAgentWorkflow {}
+class MockDayAgentWorkflow extends Mock implements DayAgentWorkflow;
 
 class MockDayAudioTranscriptWriter extends Mock
-    implements DayAudioTranscriptWriter {}
+    implements DayAudioTranscriptWriter;
 
 class MockDayProcessingOutboxProcessor extends Mock
-    implements DayProcessingOutboxProcessor {}
+    implements DayProcessingOutboxProcessor;
 
 class MockDayProcessingOutboxRepository extends Mock
-    implements DayProcessingOutboxRepository {}
+    implements DayProcessingOutboxRepository;
 
-class MockDayProcessingRuntime extends Mock implements DayProcessingRuntime {}
+class MockDayProcessingRuntime extends Mock implements DayProcessingRuntime;
 
-class MockScheduledWakeManager extends Mock implements ScheduledWakeManager {}
+class MockScheduledWakeManager extends Mock implements ScheduledWakeManager;
 
-class MockProjectUpdateCadence extends Mock implements ProjectUpdateCadence {}
+class MockProjectUpdateCadence extends Mock implements ProjectUpdateCadence;
 
-class MockProjectActivityMonitor extends Mock
-    implements ProjectActivityMonitor {}
+class MockProjectActivityMonitor extends Mock implements ProjectActivityMonitor;
 
 // --- Additional Fake classes ---
 
-class FakeAiConfigPrompt extends Fake implements AiConfigPrompt {}
+class FakeAiConfigPrompt extends Fake implements AiConfigPrompt;
 
-class FakeAiConfigModel extends Fake implements AiConfigModel {}
+class FakeAiConfigModel extends Fake implements AiConfigModel;
 
 class FakeAiConfigInferenceProvider extends Fake
-    implements AiConfigInferenceProvider {}
+    implements AiConfigInferenceProvider;
 
 class FakeCreateChatCompletionRequest extends Fake
-    implements CreateChatCompletionRequest {}
+    implements CreateChatCompletionRequest;
 
-class FakeChecklistData extends Fake implements ChecklistData {}
+class FakeChecklistData extends Fake implements ChecklistData;
 
-class FakeChecklistItemData extends Fake implements ChecklistItemData {}
+class FakeChecklistItemData extends Fake implements ChecklistItemData;
 
 class MockDashScopeInferenceRepository extends Mock
-    implements DashScopeInferenceRepository {}
+    implements DashScopeInferenceRepository;
 
-class MockVectorSearchRepository extends Mock
-    implements VectorSearchRepository {}
+class MockVectorSearchRepository extends Mock implements VectorSearchRepository;
 
-class MockAutoChecklistService extends Mock implements AutoChecklistService {}
+class MockAutoChecklistService extends Mock implements AutoChecklistService;
 
-class FakeBaseRequest extends Fake implements http.BaseRequest {}
+class FakeBaseRequest extends Fake implements http.BaseRequest;
 
-class FakeRequest extends Fake implements http.Request {}
+class FakeRequest extends Fake implements http.Request;
 
-class MockObjectBoxOps extends Mock implements ObjectBoxOps {}
+class MockObjectBoxOps extends Mock implements ObjectBoxOps;
 
-class MockEmbeddingService extends Mock implements EmbeddingService {}
+class MockEmbeddingService extends Mock implements EmbeddingService;
 
-class MockDemoModeGateway extends Mock implements DemoModeGateway {}
+class MockDemoModeGateway extends Mock implements DemoModeGateway;
 
-class MockProfileSwitcher extends Mock implements ProfileSwitcher {}
+class MockProfileSwitcher extends Mock implements ProfileSwitcher;
 
-class MockWorldHandle extends Mock implements WorldHandle {}
+class MockWorldHandle extends Mock implements WorldHandle;
 
-class MockProfileResolver extends Mock implements ProfileResolver {}
+class MockProfileResolver extends Mock implements ProfileResolver;
 
 class MockProfileAutomationResolver extends Mock
-    implements ProfileAutomationResolver {}
+    implements ProfileAutomationResolver;
 
 class MockProfileAutomationService extends Mock
-    implements ProfileAutomationService {}
+    implements ProfileAutomationService;
 
-class MockSkillInferenceRunner extends Mock implements SkillInferenceRunner {}
+class MockSkillInferenceRunner extends Mock implements SkillInferenceRunner;
 
 class MockInferenceBackfillDetector extends Mock
-    implements InferenceBackfillDetector {}
+    implements InferenceBackfillDetector;
 
-class MockRelatedTaskLookup extends Mock implements RelatedTaskLookup {}
+class MockRelatedTaskLookup extends Mock implements RelatedTaskLookup;
 
 class MockAutomaticImageAnalysisTrigger extends Mock
-    implements AutomaticImageAnalysisTrigger {}
+    implements AutomaticImageAnalysisTrigger;
 
-class MockPromptBuilderHelper extends Mock implements PromptBuilderHelper {}
+class MockPromptBuilderHelper extends Mock implements PromptBuilderHelper;
 
 class MockPagingController extends Mock
-    implements PagingController<int, JournalEntity> {}
+    implements PagingController<int, JournalEntity>;
 
 class MockUrlLauncher extends Mock
     with MockPlatformInterfaceMixin
-    implements UrlLauncherPlatform {}
+    implements UrlLauncherPlatform;
 
-class FakeLaunchOptions extends Fake implements LaunchOptions {}
+class FakeLaunchOptions extends Fake implements LaunchOptions;
 
 class MockLinkedFromEntriesController extends LinkedFromEntriesController {
-  MockLinkedFromEntriesController(this._entities);
+  new(this._entities);
   final List<JournalEntity> _entities;
 
   @override
@@ -1959,7 +1944,7 @@ class MockLinkedTasksControllerManageMode extends LinkedTasksController {
   // The production family constructor intentionally names its unused argument
   // `_`, so a matching super parameter cannot carry the useful test name.
   // ignore: use_super_parameters
-  MockLinkedTasksControllerManageMode([String taskId = '']) : super(taskId);
+  new([String taskId = '']) : super(taskId);
 
   @override
   LinkedTasksState build() {
@@ -1968,7 +1953,7 @@ class MockLinkedTasksControllerManageMode extends LinkedTasksController {
 }
 
 class MockLinkedEntriesController extends LinkedEntriesController {
-  MockLinkedEntriesController([this._links = const [], super.id]);
+  new([this._links = const [], super.id]);
 
   final List<EntryLink> _links;
 
@@ -1976,30 +1961,29 @@ class MockLinkedEntriesController extends LinkedEntriesController {
   Future<List<EntryLink>> build() async => _links;
 }
 
-class MockEntryCreationService extends Mock implements EntryCreationService {}
+class MockEntryCreationService extends Mock implements EntryCreationService;
 
 class MockSpeechDictionaryService extends Mock
-    implements SpeechDictionaryService {}
+    implements SpeechDictionaryService;
 
 /// Mock for the MediaKit [Player] used by audio duration extraction and the
 /// speech recorder.
-class MockPlayer extends Mock implements Player {}
+class MockPlayer extends Mock implements Player;
 
-class MockNativePlayer extends Mock implements NativePlayer {}
+class MockNativePlayer extends Mock implements NativePlayer;
 
-class MockPlayerState extends Mock implements PlayerState {}
+class MockPlayerState extends Mock implements PlayerState;
 
 /// Mock for the MediaKit [PlayerStream] exposing event streams such as
 /// `duration`.
-class MockPlayerStream extends Mock implements PlayerStream {}
+class MockPlayerStream extends Mock implements PlayerStream;
 
 /// Mock for the phone's [AudioSession], claimed while the voice speaks.
-class MockAudioSession extends Mock implements AudioSession {}
+class MockAudioSession extends Mock implements AudioSession;
 
-class MockQueryExecutor extends Mock implements drift.QueryExecutor {}
+class MockQueryExecutor extends Mock implements drift.QueryExecutor;
 
-class MockTransactionExecutor extends Mock
-    implements drift.TransactionExecutor {}
+class MockTransactionExecutor extends Mock implements drift.TransactionExecutor;
 
 class MockQueryExecutorUser extends Mock implements drift.QueryExecutorUser {
   @override
@@ -2014,7 +1998,7 @@ class MockQueryExecutorUser extends Mock implements drift.QueryExecutorUser {
 
 class MockPathProviderPlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements PathProviderPlatform {}
+    implements PathProviderPlatform;
 
 /// Fake [FileSelectorPlatform] for tests that exercise the desktop file
 /// picker (`openFiles`) or save panel (`getSaveLocation`) without hitting the
@@ -2068,76 +2052,75 @@ class FakeFileSelectorPlatform extends Fake
 /// Mocks for the Supertonic TTS engine's native boundary
 /// (`flutter_onnxruntime`) so the engine/session orchestration — caching,
 /// output, and OrtValue disposal — can be unit-tested without the runtime.
-class MockOrtValue extends Mock implements OrtValue {}
+class MockOrtValue extends Mock implements OrtValue;
 
-class MockOrtSession extends Mock implements OrtSession {}
+class MockOrtSession extends Mock implements OrtSession;
 
-class MockOnnxRuntime extends Mock implements OnnxRuntime {}
+class MockOnnxRuntime extends Mock implements OnnxRuntime;
 
-class MockSupertonicTtsSession extends Mock implements SupertonicTtsSession {}
+class MockSupertonicTtsSession extends Mock implements SupertonicTtsSession;
 
-class MockIoFile extends Mock implements io.File {}
+class MockIoFile extends Mock implements io.File;
 
-class MockIoDirectory extends Mock implements io.Directory {}
+class MockIoDirectory extends Mock implements io.Directory;
 
-class MockIoHttpClient extends Mock implements io.HttpClient {}
+class MockIoHttpClient extends Mock implements io.HttpClient;
 
-class MockSherpaModelRepository extends Mock implements SherpaModelRepository {}
+class MockSherpaModelRepository extends Mock implements SherpaModelRepository;
 
 class MockSherpaTranscriptionRepository extends Mock
-    implements SherpaTranscriptionRepository {}
+    implements SherpaTranscriptionRepository;
 
-class MockSherpaRecognizer extends Mock implements sherpa.OfflineRecognizer {}
+class MockSherpaRecognizer extends Mock implements sherpa.OfflineRecognizer;
 
-class MockSherpaStream extends Mock implements sherpa.OfflineStream {}
+class MockSherpaStream extends Mock implements sherpa.OfflineStream;
 
 class MockRelationshipProposalService extends Mock
-    implements RelationshipProposalService {}
+    implements RelationshipProposalService;
 
-class MockScreenshotHost extends Mock implements ScreenshotHost {}
+class MockScreenshotHost extends Mock implements ScreenshotHost;
 
-class MockProcess extends Mock implements io.Process {}
+class MockProcess extends Mock implements io.Process;
 
-class MockStdout extends Mock implements io.Stdout {}
+class MockStdout extends Mock implements io.Stdout;
 
-class MockSystemClipboard extends Mock implements SystemClipboard {}
+class MockSystemClipboard extends Mock implements SystemClipboard;
 
-class MockClipboardReader extends Mock implements ClipboardReader {}
+class MockClipboardReader extends Mock implements ClipboardReader;
 
-class MockClipboardDataReader extends Mock implements ClipboardDataReader {}
+class MockClipboardDataReader extends Mock implements ClipboardDataReader;
 
-class MockDataReaderFile extends Mock implements DataReaderFile {}
+class MockDataReaderFile extends Mock implements DataReaderFile;
 
-class MockReadProgress extends Mock implements ReadProgress {}
+class MockReadProgress extends Mock implements ReadProgress;
 
-class MockGitHubClient extends Mock implements GitHubClient {}
+class MockGitHubClient extends Mock implements GitHubClient;
 
-class MockGitHubTokenStorage extends Mock implements GitHubTokenStorage {}
+class MockGitHubTokenStorage extends Mock implements GitHubTokenStorage;
 
-class MockPullRequestRepository extends Mock implements PullRequestRepository {}
+class MockPullRequestRepository extends Mock implements PullRequestRepository;
 
-class MockTaskDocumentRepository extends Mock
-    implements TaskDocumentRepository {}
+class MockTaskDocumentRepository extends Mock implements TaskDocumentRepository;
 
-class MockPullRequestService extends Mock implements PullRequestService {}
+class MockPullRequestService extends Mock implements PullRequestService;
 
-class MockPullRequestSummarizer extends Mock implements PullRequestSummarizer {}
+class MockPullRequestSummarizer extends Mock implements PullRequestSummarizer;
 
 class MockPullRequestImageFetcher extends Mock
-    implements PullRequestImageFetcher {}
+    implements PullRequestImageFetcher;
 
 class MockPullRequestImageAttacher extends Mock
-    implements PullRequestImageAttacher {}
+    implements PullRequestImageAttacher;
 
 class MockPullRequestContextService extends Mock
-    implements PullRequestContextService {}
+    implements PullRequestContextService;
 
-class MockPurgedEntryGuard extends Mock implements PurgedEntryGuard {}
+class MockPurgedEntryGuard extends Mock implements PurgedEntryGuard;
 
 /// An [InferenceStatusController] fixed at [status] — for a surface that
 /// shows what a transcription or other run is doing, without running one.
 class FixedInferenceStatusController extends InferenceStatusController {
-  FixedInferenceStatusController(this.status);
+  new(this.status);
 
   final InferenceStatus status;
 
@@ -2145,6 +2128,6 @@ class FixedInferenceStatusController extends InferenceStatusController {
   InferenceStatus build() => status;
 }
 
-class MockAgentLogCompactor extends Mock implements AgentLogCompactor {}
+class MockAgentLogCompactor extends Mock implements AgentLogCompactor;
 
-class MockAgentKnowledgeService extends Mock implements AgentKnowledgeService {}
+class MockAgentKnowledgeService extends Mock implements AgentKnowledgeService;

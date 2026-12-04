@@ -28,7 +28,7 @@ const int kMaxCorrectionExamplesForPrompt = 500;
 /// The user must tap the Save button to persist changes. This matches
 /// the speech dictionary and other category settings behavior.
 class CategoryCorrectionExamples extends StatelessWidget {
-  const CategoryCorrectionExamples({
+  const new({
     required this.examples,
     required this.onDeleteAt,
     super.key,
@@ -152,7 +152,7 @@ class CategoryCorrectionExamples extends StatelessWidget {
 }
 
 class _CorrectionExampleTile extends StatelessWidget {
-  const _CorrectionExampleTile({
+  const new({
     required this.index,
     required this.example,
     required this.onDelete,

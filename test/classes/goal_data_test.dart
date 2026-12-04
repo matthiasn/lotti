@@ -87,17 +87,16 @@ void main() {
       // criterion id fails here rather than at evaluation time.
       final restored = GoalData.fromJson(
         jsonDecode(
-              jsonEncode(
-                const GoalData(
-                  title: 'Blood pressure',
-                  statement: 'Average under 130 systolic over a rolling week.',
-                  criteria: _criteria,
-                  specVersion: 1,
-                  specVersionId: 'snapshot-v1',
-                ),
-              ),
-            )
-            as Map<String, dynamic>,
+          jsonEncode(
+            const GoalData(
+              title: 'Blood pressure',
+              statement: 'Average under 130 systolic over a rolling week.',
+              criteria: _criteria,
+              specVersion: 1,
+              specVersionId: 'snapshot-v1',
+            ),
+          ),
+        ) as Map<String, dynamic>,
       );
 
       expect(goalCriterionHabitIds(restored.criteria), {'habit-walk'});

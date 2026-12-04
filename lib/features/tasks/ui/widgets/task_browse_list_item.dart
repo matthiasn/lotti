@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// borders and radii based on the entry's first/last-in-section flags. When a
 /// `hoveredTaskIdNotifier` is supplied the card tracks hover state.
 class TaskBrowseListItem extends StatelessWidget {
-  const TaskBrowseListItem({
+  const new({
     required this.entry,
     required this.sortOption,
     required this.showCreationDate,

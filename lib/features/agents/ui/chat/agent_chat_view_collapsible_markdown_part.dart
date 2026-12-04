@@ -10,7 +10,7 @@ part of 'agent_chat_view.dart';
 /// the laid-out height keeps the toggle honest: it appears exactly when the
 /// content overflows the collapsed viewport.
 class _CollapsibleAgentMarkdown extends StatefulWidget {
-  const _CollapsibleAgentMarkdown({
+  const new({
     required this.cacheKey,
     required this.measuredHeights,
     required this.text,
@@ -153,7 +153,7 @@ class _CollapsibleAgentMarkdownState extends State<_CollapsibleAgentMarkdown> {
 }
 
 class _MeasureHeight extends SingleChildRenderObjectWidget {
-  const _MeasureHeight({required this.onHeight, super.child});
+  const new({required this.onHeight, super.child});
 
   final ValueChanged<double> onHeight;
 
@@ -171,7 +171,7 @@ class _MeasureHeight extends SingleChildRenderObjectWidget {
 }
 
 class _RenderMeasureHeight extends RenderProxyBox {
-  _RenderMeasureHeight(this.onHeight);
+  new(this.onHeight);
 
   ValueChanged<double> onHeight;
   double? _reported;

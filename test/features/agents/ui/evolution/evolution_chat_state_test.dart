@@ -433,8 +433,7 @@ void main() {
         () async {
           final approvedVersion = makeTestTemplateVersion(version: 2);
           const recap = PendingRitualRecap(
-            tldr:
-                'We tightened the report rules and removed the broken list markup.',
+            tldr: 'We tightened the report rules and removed the broken list markup.',
             content: '## Recap\n\nWe tightened the report rules.',
           );
 

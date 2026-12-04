@@ -12,7 +12,7 @@ import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 /// arguments can never apply instead of leaving a dead retry action. Missing
 /// synced dependencies remain retryable until their head/version rows arrive.
 class GoalToolDispatcher {
-  GoalToolDispatcher({required this._revisionService});
+  new({required this._revisionService});
 
   final GoalSpecRevisionService _revisionService;
 

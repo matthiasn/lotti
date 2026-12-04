@@ -221,16 +221,16 @@ void main() {
       tempDir = await Directory.systemTemp.createTemp('image_import_test_');
 
       if (getIt.isRegistered<DomainLogger>()) {
-        getIt.unregister<DomainLogger>();
+        await getIt.unregister<DomainLogger>();
       }
       if (getIt.isRegistered<PersistenceLogic>()) {
-        getIt.unregister<PersistenceLogic>();
+        await getIt.unregister<PersistenceLogic>();
       }
       if (getIt.isRegistered<JournalDb>()) {
-        getIt.unregister<JournalDb>();
+        await getIt.unregister<JournalDb>();
       }
       if (getIt.isRegistered<Directory>()) {
-        getIt.unregister<Directory>();
+        await getIt.unregister<Directory>();
       }
 
       getIt
@@ -283,16 +283,16 @@ void main() {
       } catch (_) {}
 
       if (getIt.isRegistered<DomainLogger>()) {
-        getIt.unregister<DomainLogger>();
+        await getIt.unregister<DomainLogger>();
       }
       if (getIt.isRegistered<PersistenceLogic>()) {
-        getIt.unregister<PersistenceLogic>();
+        await getIt.unregister<PersistenceLogic>();
       }
       if (getIt.isRegistered<JournalDb>()) {
-        getIt.unregister<JournalDb>();
+        await getIt.unregister<JournalDb>();
       }
       if (getIt.isRegistered<Directory>()) {
-        getIt.unregister<Directory>();
+        await getIt.unregister<Directory>();
       }
     });
 
@@ -1410,27 +1410,30 @@ void main() {
     });
 
     group('extractGpsCoordinates Integration Tests', () {
-      test('handles minimal EXIF structure without GPS returning null', () async {
-        // Minimal EXIF structure that lacks proper GPS data
-        final jpegWithGps = Uint8List.fromList([
-          0xFF, 0xD8, // SOI
-          0xFF, 0xE1, // APP1 marker
-          0x00, 0x0E, // APP1 length
-          0x45, 0x78, 0x69, 0x66, 0x00, 0x00, // "Exif\0\0"
-          // Minimal TIFF header
-          0x49, 0x49, 0x2A, 0x00,
-          0xFF, 0xD9, // EOI
-        ]);
+      test(
+        'handles minimal EXIF structure without GPS returning null',
+        () async {
+          // Minimal EXIF structure that lacks proper GPS data
+          final jpegWithGps = Uint8List.fromList([
+            0xFF, 0xD8, // SOI
+            0xFF, 0xE1, // APP1 marker
+            0x00, 0x0E, // APP1 length
+            0x45, 0x78, 0x69, 0x66, 0x00, 0x00, // "Exif\0\0"
+            // Minimal TIFF header
+            0x49, 0x49, 0x2A, 0x00,
+            0xFF, 0xD9, // EOI
+          ]);
 
-        // The EXIF library may not parse our incomplete hand-crafted data correctly
-        final result = await extractGpsCoordinates(
-          jpegWithGps,
-          DateTime(2024, 1, 15, 10, 20, 30),
-        );
+          // The EXIF library may not parse our incomplete hand-crafted data correctly
+          final result = await extractGpsCoordinates(
+            jpegWithGps,
+            DateTime(2024, 1, 15, 10, 20, 30),
+          );
 
-        // Minimal structure without GPS data should return null
-        expect(result, isNull);
-      });
+          // Minimal structure without GPS data should return null
+          expect(result, isNull);
+        },
+      );
 
       for (final (latitudeRef, longitudeRef, latitude, longitude, geohash) in [
         ('N', 'W', 37.7749, -122.4194, '9q8yyk8ytpxr'),

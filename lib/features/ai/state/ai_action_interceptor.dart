@@ -7,8 +7,10 @@ import 'package:material_ui/material_ui.dart';
 /// open. [retry] re-runs the original action, for an interceptor that first
 /// sets something up (a real provider in the demo world) and then lets the
 /// user carry on.
-typedef AiActionInterceptor =
-    Future<bool> Function(BuildContext context, {required VoidCallback retry});
+typedef AiActionInterceptor = Future<bool> Function(
+  BuildContext context, {
+  required VoidCallback retry,
+});
 
 /// The interceptor for the AI action, or null to let every tap through.
 ///

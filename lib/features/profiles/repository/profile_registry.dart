@@ -16,7 +16,7 @@ import 'package:uuid/uuid.dart';
 /// generations. It is constructed with the real root explicitly and never
 /// resolves paths through the active profile.
 class ProfileRegistry {
-  ProfileRegistry({required this.realRoot, this.logging});
+  new({required this.realRoot, this.logging});
 
   final Directory realRoot;
   final DomainLogger? logging;

@@ -12,7 +12,7 @@ const int envelopeHashLength = 32;
 
 /// Thrown for an envelope that breaks the structural rules of v1.
 class EnvelopeFormatException implements Exception {
-  const EnvelopeFormatException(this.message);
+  const new(this.message);
 
   final String message;
 
@@ -33,7 +33,7 @@ enum EnvelopeKind {
   deviceRevocation('device_revocation'),
   migrationAttestation('migration_attestation');
 
-  const EnvelopeKind(this.wireName);
+  new(this.wireName);
 
   final String wireName;
 
@@ -49,7 +49,7 @@ enum AuthorType {
   agent('agent'),
   system('system');
 
-  const AuthorType(this.wireName);
+  new(this.wireName);
 
   final String wireName;
 
@@ -63,14 +63,14 @@ enum AuthorType {
 /// model it ran on, and [contextHash] the hash of the input it was given.
 @immutable
 class EnvelopeAuthor {
-  const EnvelopeAuthor({
+  const new({
     required this.type,
     required this.id,
     this.model,
     this.contextHash,
   });
 
-  factory EnvelopeAuthor.fromJson(Object? json) {
+  factory fromJson(Object? json) {
     final map = _requireMap(json, 'author');
     _requireOnlyKeys(map, const {
       'type',
@@ -156,7 +156,7 @@ class Envelope {
   /// Copies [causalRefs], [vectorClock] and [refs] into unmodifiable
   /// snapshots (deeply, for the nested [refs]), so nothing the caller still
   /// holds can change a signed envelope's bytes under its signature.
-  Envelope({
+  new({
     required this.kind,
     required this.deviceId,
     required this.seq,
@@ -177,7 +177,7 @@ class Envelope {
 
   /// Decodes a signed envelope. Every member must be present, and nothing
   /// else may be.
-  factory Envelope.fromJson(Object? json) {
+  factory fromJson(Object? json) {
     final map = _requireMap(json, 'envelope');
     _requireOnlyKeys(map, _keys, 'envelope');
     for (final key in _keys) {

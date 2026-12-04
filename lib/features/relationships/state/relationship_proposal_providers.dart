@@ -81,12 +81,12 @@ class RelationshipConfirmingItems extends Notifier<Set<String>> {
 
 /// The shared suggestion rows plus durable destinations of confirmed tasks.
 class RelationshipProposalSnapshot {
-  const RelationshipProposalSnapshot({
+  const new({
     required this.suggestions,
     this.receipts = const {},
     this.runKeys = const {},
   });
-  const RelationshipProposalSnapshot.empty()
+  const new empty()
     : suggestions = const UnifiedSuggestionList.empty(),
       receipts = const {},
       runKeys = const {};

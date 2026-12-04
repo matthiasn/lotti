@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// row is inserted or removed above them, instead of each being rebuilt as
 /// the row that now sits in its slot.
 class DsRowsCard extends StatelessWidget {
-  const DsRowsCard({required this.rows, this.color, super.key});
+  const new({required this.rows, this.color, super.key});
 
   final List<Widget> rows;
 

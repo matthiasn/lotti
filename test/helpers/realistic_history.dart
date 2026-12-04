@@ -19,7 +19,7 @@ import 'package:lotti/classes/vector_clock.dart';
 /// ([fresh]), receives every version in its own random order. A merge that
 /// converges leaves all of them with the same row.
 class RealisticHistory<V> {
-  RealisticHistory(this.rnd);
+  new(this.rnd);
 
   static const hosts = ['A', 'B', 'C'];
 

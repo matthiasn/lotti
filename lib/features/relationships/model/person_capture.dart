@@ -6,13 +6,13 @@ import 'package:lotti/classes/check_in_data.dart';
 /// anything is filed. Sentiment is never among the fields: how a
 /// conversation felt is the user's to say (ADR 0038).
 sealed class PersonCaptureItem {
-  const PersonCaptureItem();
+  const new();
 }
 
 /// A conversation that took place, to log as a check-in. The [summary] is
 /// its narrative; the recording it was spoken in is attached when filed.
 final class PersonCaptureCheckIn extends PersonCaptureItem {
-  const PersonCaptureCheckIn({
+  const new({
     required this.interactionType,
     required this.summary,
     this.startedAt,
@@ -52,7 +52,7 @@ final class PersonCaptureCheckIn extends PersonCaptureItem {
 /// Something to remember about the person. Filed, it is the voice note the
 /// capture already is, its transcript as its words.
 final class PersonCaptureNote extends PersonCaptureItem {
-  const PersonCaptureNote({required this.text});
+  const new({required this.text});
 
   final String text;
 }
@@ -60,7 +60,7 @@ final class PersonCaptureNote extends PersonCaptureItem {
 /// A meeting to plan. A start the model could not state as a real date is
 /// null, and the review asks for one.
 final class PersonCaptureMeeting extends PersonCaptureItem {
-  const PersonCaptureMeeting({required this.title, this.start, this.duration});
+  const new({required this.title, this.start, this.duration});
 
   final String title;
   final DateTime? start;
@@ -76,7 +76,7 @@ final class PersonCaptureMeeting extends PersonCaptureItem {
 
 /// Something the user means to do for or about the person.
 final class PersonCaptureTask extends PersonCaptureItem {
-  const PersonCaptureTask({required this.title, this.due});
+  const new({required this.title, this.due});
 
   final String title;
 

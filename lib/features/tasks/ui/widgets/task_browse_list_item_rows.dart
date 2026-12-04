@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// section merge visually, and renders a divider below the row unless it is
 /// the last in its section. Drives the shared `hoveredTaskIdNotifier`.
 class TaskBrowseRowShell extends StatelessWidget {
-  const TaskBrowseRowShell({
+  const new({
     required this.entry,
     required this.rowPadding,
     required this.borderRadius,
@@ -144,7 +144,7 @@ class TaskBrowseRowShell extends StatelessWidget {
 /// category swatch and name, and tracked time once there is any). Watches `taskLiveDataProvider` and `taskOneLinerProvider` (using
 /// `.value` to keep stale data during reloads) so the row updates in place.
 class TaskRowContent extends ConsumerWidget {
-  const TaskRowContent({
+  const new({
     required this.task,
     required this.sortOption,
     required this.showCreationDate,
@@ -342,7 +342,7 @@ class TaskRowContent extends ConsumerWidget {
 /// `taskLiveDataProvider` (via `.value` to keep stale data during reloads)
 /// so a rename in the detail pane updates the row in place.
 class TaskCompactRowContent extends ConsumerWidget {
-  const TaskCompactRowContent({required this.task, super.key});
+  const new({required this.task, super.key});
 
   final Task task;
 
@@ -368,7 +368,7 @@ class TaskCompactRowContent extends ConsumerWidget {
 /// localized `(untitled)` warning in the error color so the gap is obvious
 /// in the list rather than silently collapsing to an empty row.
 class _TaskBrowseTitle extends StatelessWidget {
-  const _TaskBrowseTitle({required this.title, required this.maxLines});
+  const new({required this.title, required this.maxLines});
 
   final String title;
   final int maxLines;
@@ -394,7 +394,7 @@ class _TaskBrowseTitle extends StatelessWidget {
 }
 
 class _PriorityMeta extends StatelessWidget {
-  const _PriorityMeta({required this.priority});
+  const new({required this.priority});
 
   final TaskPriority priority;
 
@@ -423,7 +423,7 @@ class _PriorityMeta extends StatelessWidget {
 
 /// A glyph and a caption in medium ink: one quiet item of the row's meta line.
 class _MetaText extends StatelessWidget {
-  const _MetaText({required this.icon, required this.label});
+  const new({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -455,7 +455,7 @@ class _MetaText extends StatelessWidget {
 /// The task's category as its colour swatch and name: colour marks the
 /// category without becoming the loudest fill on the row.
 class _CategoryMeta extends StatelessWidget {
-  const _CategoryMeta({required this.label, required this.color});
+  const new({required this.label, required this.color});
 
   final String label;
   final Color color;
@@ -484,7 +484,7 @@ class _CategoryMeta extends StatelessWidget {
 }
 
 class _TrackedDurationMeta extends ConsumerWidget {
-  const _TrackedDurationMeta({
+  const new({
     required this.taskId,
     this.labelOverride,
   });
@@ -518,7 +518,7 @@ class _TrackedDurationMeta extends ConsumerWidget {
 }
 
 class _TrackedDurationMetaContent extends StatelessWidget {
-  const _TrackedDurationMetaContent({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -554,7 +554,7 @@ class _TrackedDurationMetaContent extends StatelessWidget {
 /// shows the priority glyph plus its name, for date/due-date sections a
 /// localized date string.
 class SectionHeaderTitle extends StatelessWidget {
-  const SectionHeaderTitle({
+  const new({
     required this.sectionKey,
     this.titleOverride,
     super.key,

@@ -12,7 +12,7 @@ part 'entry_state.freezed.dart';
 /// editor chrome key off which variant is active.
 @freezed
 sealed class EntryState with _$EntryState {
-  factory EntryState.saved({
+  factory saved({
     required String entryId,
     required JournalEntity? entry,
     required bool showMap,
@@ -21,7 +21,7 @@ sealed class EntryState with _$EntryState {
     GlobalKey<FormBuilderState>? formKey,
   }) = _EntryStateSaved;
 
-  factory EntryState.dirty({
+  factory dirty({
     required String entryId,
     required JournalEntity? entry,
     required bool showMap,

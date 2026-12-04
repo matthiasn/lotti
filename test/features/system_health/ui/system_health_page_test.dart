@@ -39,7 +39,7 @@ import '../system_health_test_fixtures.dart';
 /// Widget tests run under a fake clock that never completes real file IO,
 /// so the page is fed parsed records directly.
 class _InMemoryLogReader extends LogFileReader {
-  _InMemoryLogReader() : super(logsDirectory: Directory.current);
+  new() : super(logsDirectory: Directory.current);
 
   @override
   Future<LogReadResult> read({
@@ -67,7 +67,7 @@ class _InMemoryLogReader extends LogFileReader {
 /// No real file IO under the widget test clock: reports are kept in memory,
 /// and [latest] seeds what a restart would restore.
 class _InMemoryReportStore extends SystemHealthReportStore {
-  _InMemoryReportStore() : super(directory: Directory.current);
+  new() : super(directory: Directory.current);
 
   SystemHealthReportDocument? latest;
   final saved = <SystemHealthReport>[];
@@ -163,9 +163,11 @@ void main() {
     systemHealthAnalyzerProvider.overrideWithValue(
       SystemHealthAnalyzer(
         reader: _InMemoryLogReader(),
-        findingsWriter:
-            ({required systemMessage, required prompt, required model}) =>
-                findingsGate?.future ?? Future.value(findings),
+        findingsWriter: ({
+          required systemMessage,
+          required prompt,
+          required model,
+        }) => findingsGate?.future ?? Future.value(findings),
       ),
     ),
   ]);

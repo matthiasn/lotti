@@ -882,18 +882,16 @@ void main() {
       'done' => TaskStatus.done(id: 'ts', createdAt: testDate, utcOffset: 0),
       _ => TaskStatus.rejected(id: 'ts', createdAt: testDate, utcOffset: 0),
     };
-    Task task(String kind) =>
-        JournalEntity.task(
-              meta: meta('task-$kind'),
-              data: TaskData(
-                status: statusOf(kind),
-                dateFrom: testDate,
-                dateTo: testDate,
-                statusHistory: const [],
-                title: 'Task $kind',
-              ),
-            )
-            as Task;
+    Task task(String kind) => JournalEntity.task(
+      meta: meta('task-$kind'),
+      data: TaskData(
+        status: statusOf(kind),
+        dateFrom: testDate,
+        dateTo: testDate,
+        statusHistory: const [],
+        title: 'Task $kind',
+      ),
+    ) as Task;
     final facts = render(
       tasks: [
         for (final kind in const [
@@ -916,39 +914,35 @@ void main() {
   });
 
   test('linked tasks carry titles and statuses only', () {
-    final task =
-        JournalEntity.task(
-              meta: meta('task-1'),
-              data: TaskData(
-                status: TaskStatus.inProgress(
-                  id: 'ts-1',
-                  createdAt: testDate,
-                  utcOffset: 0,
-                ),
-                dateFrom: testDate,
-                dateTo: testDate,
-                statusHistory: const [],
-                title: 'Plan the birthday trip',
-              ),
-            )
-            as Task;
+    final task = JournalEntity.task(
+      meta: meta('task-1'),
+      data: TaskData(
+        status: TaskStatus.inProgress(
+          id: 'ts-1',
+          createdAt: testDate,
+          utcOffset: 0,
+        ),
+        dateFrom: testDate,
+        dateTo: testDate,
+        statusHistory: const [],
+        title: 'Plan the birthday trip',
+      ),
+    ) as Task;
     final facts = render(tasks: [task]);
     expect(facts, contains('Plan the birthday trip [in progress]'));
   });
 
   test('a previous briefing renders with its date, and newer check-ins '
       'mark it stale', () {
-    final report =
-        AgentDomainEntity.agentReport(
-              id: 'report-1',
-              agentId: 'agent-1',
-              scope: 'current',
-              createdAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-              content: 'full briefing',
-              tldr: 'Things are steady with Anna.',
-            )
-            as AgentReportEntity;
+    final report = AgentDomainEntity.agentReport(
+      id: 'report-1',
+      agentId: 'agent-1',
+      scope: 'current',
+      createdAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+      content: 'full briefing',
+      tldr: 'Things are steady with Anna.',
+    ) as AgentReportEntity;
     final facts = render(
       checkIns: [checkIn('c-1', DateTime(2026, 8, 14))],
       previousReport: report,
@@ -966,23 +960,21 @@ void main() {
     );
     expect(due, contains('a check-in nudge is REQUIRED'));
 
-    final dismissed =
-        AgentDomainEntity.relationshipNudge(
-              id: 'ad-1',
-              agentId: 'agent-1',
-              status: NudgeStatus.dismissed,
-              brief: const NudgeBrief(
-                headline: 'Check in with Anna.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: testDate,
-              updatedAt: testDate,
-              vectorClock: null,
-              dismissedAt: now.subtract(const Duration(hours: 2)),
-            )
-            as RelationshipNudgeEntity;
+    final dismissed = AgentDomainEntity.relationshipNudge(
+      id: 'ad-1',
+      agentId: 'agent-1',
+      status: NudgeStatus.dismissed,
+      brief: const NudgeBrief(
+        headline: 'Check in with Anna.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: testDate,
+      updatedAt: testDate,
+      vectorClock: null,
+      dismissedAt: now.subtract(const Duration(hours: 2)),
+    ) as RelationshipNudgeEntity;
     final quiet = render(
       d: derivation(status: RelationshipCadenceStatus.due),
       nudges: [dismissed],
@@ -993,23 +985,21 @@ void main() {
 
   test('an active banner renders its adId and snooze state for the snooze '
       'tool', () {
-    final active =
-        AgentDomainEntity.relationshipNudge(
-              id: 'ad-live',
-              agentId: 'agent-1',
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Call Anna.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: testDate,
-              updatedAt: testDate,
-              vectorClock: null,
-              activatedAt: DateTime(2026, 8, 15),
-            )
-            as RelationshipNudgeEntity;
+    final active = AgentDomainEntity.relationshipNudge(
+      id: 'ad-live',
+      agentId: 'agent-1',
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Call Anna.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: testDate,
+      updatedAt: testDate,
+      vectorClock: null,
+      activatedAt: DateTime(2026, 8, 15),
+    ) as RelationshipNudgeEntity;
     final facts = render(nudges: [active]);
     expect(facts, contains('adId=ad-live'));
     expect(facts, contains('"Call Anna."'));
@@ -1024,24 +1014,22 @@ void main() {
   ]) {
     test('a paused banner says why it is quiet: $reason', () {
       final until = DateTime.utc(2099);
-      final base =
-          AgentDomainEntity.relationshipNudge(
-                id: 'ad-live',
-                agentId: 'agent-1',
-                status: NudgeStatus.active,
-                brief: const NudgeBrief(
-                  headline: 'Call Anna.',
-                  tone: NudgeTone.nudge,
-                  animation: NudgeBannerAnimation.steady,
-                ),
-                briefDigest: 'd',
-                createdAt: testDate,
-                updatedAt: testDate,
-                vectorClock: null,
-                activatedAt: DateTime(2026, 8, 15),
-                snoozedUntil: until,
-              )
-              as RelationshipNudgeEntity;
+      final base = AgentDomainEntity.relationshipNudge(
+        id: 'ad-live',
+        agentId: 'agent-1',
+        status: NudgeStatus.active,
+        brief: const NudgeBrief(
+          headline: 'Call Anna.',
+          tone: NudgeTone.nudge,
+          animation: NudgeBannerAnimation.steady,
+        ),
+        briefDigest: 'd',
+        createdAt: testDate,
+        updatedAt: testDate,
+        vectorClock: null,
+        activatedAt: DateTime(2026, 8, 15),
+        snoozedUntil: until,
+      ) as RelationshipNudgeEntity;
       final paused = base.copyWith(
         snoozeHistory: [
           NudgeSnooze(
@@ -1070,24 +1058,22 @@ void main() {
   // so the agent must read it as snoozed, not as opened.
   test('a newer opened pause that lost the deadline reads as snoozed', () {
     final chosenUntil = DateTime.utc(2099);
-    final base =
-        AgentDomainEntity.relationshipNudge(
-              id: 'ad-live',
-              agentId: 'agent-1',
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Call Anna.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: testDate,
-              updatedAt: testDate,
-              vectorClock: null,
-              activatedAt: DateTime(2026, 8, 15),
-              snoozedUntil: chosenUntil,
-            )
-            as RelationshipNudgeEntity;
+    final base = AgentDomainEntity.relationshipNudge(
+      id: 'ad-live',
+      agentId: 'agent-1',
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Call Anna.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: testDate,
+      updatedAt: testDate,
+      vectorClock: null,
+      activatedAt: DateTime(2026, 8, 15),
+      snoozedUntil: chosenUntil,
+    ) as RelationshipNudgeEntity;
     NudgeSnooze event(String id, DateTime until, NudgeSnoozeReason reason) =>
         NudgeSnooze(
           id: id,

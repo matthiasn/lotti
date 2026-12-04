@@ -18,7 +18,7 @@ import 'package:tinycolor2/tinycolor2.dart';
 /// it.
 /// Renders nothing when there is no progress state or the estimate is zero.
 class LinkedDuration extends ConsumerWidget {
-  const LinkedDuration({
+  const new({
     required this.taskId,
     super.key,
   });

@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// recording) and keeps the live state legible without competing with the
 /// selected navigation destination.
 class SidebarLiveCard extends StatelessWidget {
-  const SidebarLiveCard({
+  const new({
     required this.accent,
     required this.glyph,
     required this.statusLabel,
@@ -160,7 +160,7 @@ class SidebarLiveCard extends StatelessWidget {
 }
 
 class _Leading extends StatelessWidget {
-  const _Leading({
+  const new({
     required this.accent,
     required this.glyph,
     required this.pulse,
@@ -193,7 +193,7 @@ class _Leading extends StatelessWidget {
 /// Small breathing dot that marks an actively-capturing state. Static when the
 /// platform requests reduced motion.
 class _PulseDot extends StatefulWidget {
-  const _PulseDot({required this.color});
+  const new({required this.color});
 
   final Color color;
 

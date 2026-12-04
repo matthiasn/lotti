@@ -23,7 +23,7 @@ abstract class LinuxLocationBackend {
 
 @visibleForTesting
 class PortalBackend implements LinuxLocationBackend {
-  PortalBackend(this._portal);
+  new(this._portal);
   final XdgLocationPortal _portal;
   @override
   Future<PortalLocation> getLocation({required Duration timeout}) =>
@@ -34,7 +34,7 @@ class PortalBackend implements LinuxLocationBackend {
 
 @visibleForTesting
 class GeoClueBackend implements LinuxLocationBackend {
-  GeoClueBackend(this._client);
+  new(this._client);
   final LinuxGeoClueClient _client;
   @override
   Future<PortalLocation> getLocation({required Duration timeout}) =>
@@ -66,7 +66,7 @@ LinuxLocationBackend defaultLinuxBackend({bool Function()? isInFlatpak}) {
 LinuxLocationBackend _defaultLinuxBackendFactory() => defaultLinuxBackend();
 
 class LocationConstants {
-  const LocationConstants._();
+  const new _();
 
   static const Duration locationTimeout = Duration(seconds: 10);
   static const String appDesktopId = 'com.matthiasn.lotti';
@@ -82,7 +82,7 @@ NativeLocationSource? defaultNativeLocationSource() {
 }
 
 class DeviceLocation {
-  DeviceLocation({
+  new({
     NativeLocationSource? nativeLocationSource,
     IpGeolocationProvider? ipGeolocationProvider,
     LinuxLocationBackendFactory? linuxBackendFactory,

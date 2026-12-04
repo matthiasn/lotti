@@ -30,7 +30,7 @@ enum DayAgentWakeKind { capture, draft, refine, digest, general }
 /// hosted one needs seconds. Every choice stays well inside that run cap, so
 /// the model's deadline, not the orchestrator's abort, ends a slow draft.
 class DayAgentInferenceTimeoutPolicy {
-  const DayAgentInferenceTimeoutPolicy({
+  const new({
     this.capture = const Duration(seconds: 20),
     this.draft = defaultDraft,
     this.refine = const Duration(seconds: 30),
@@ -90,7 +90,7 @@ defaultDayAgentInferenceTimeouts() async =>
 /// policy is injected into the day-agent workflow, so tests and future provider
 /// profiles can tune it without bypassing the truncation safety boundary.
 class DayAgentOutputTokenBudgetPolicy {
-  const DayAgentOutputTokenBudgetPolicy({
+  const new({
     this.capture = 4096,
     this.draft = 8192,
     this.refine = 4096,
@@ -115,7 +115,7 @@ class DayAgentOutputTokenBudgetPolicy {
 
 /// A provider exhausted the output ceiling before completing its response.
 class DayAgentOutputLimitExceededException implements Exception {
-  const DayAgentOutputLimitExceededException({
+  const new({
     required this.wakeKind,
     required this.maxCompletionTokens,
   });
@@ -140,7 +140,7 @@ class DayAgentOutputLimitExceededException implements Exception {
 /// when the stream fails after reporting usage, without recording its content.
 class DayAgentOutputBudgetInferenceRepository
     implements InferenceRepositoryInterface {
-  DayAgentOutputBudgetInferenceRepository({
+  new({
     required this.delegate,
     required this.wakeKind,
     required this.maxCompletionTokens,
@@ -295,7 +295,7 @@ class DayAgentOutputBudgetInferenceRepository
 
 /// Classified provider deadline failure for one day-agent wake.
 class DayAgentInferenceTimedOutException extends TimeoutException {
-  DayAgentInferenceTimedOutException({
+  new({
     required this.wakeKind,
     required Duration timeout,
   }) : super(
@@ -316,7 +316,7 @@ class DayAgentInferenceTimedOutException extends TimeoutException {
 /// starts a retry.
 class DayAgentTimeoutInferenceRepository
     implements InferenceRepositoryInterface {
-  DayAgentTimeoutInferenceRepository({
+  new({
     required this.delegate,
     required this.wakeKind,
     required this.timeout,
@@ -491,7 +491,7 @@ class DayAgentTimeoutInferenceRepository
 /// failed side effect). Carries a human-readable [message] surfaced back to the
 /// model as the tool result so it can recover.
 class DayAgentToolException implements Exception {
-  const DayAgentToolException(this.message);
+  const new(this.message);
 
   final String message;
 }
@@ -500,7 +500,7 @@ class DayAgentToolException implements Exception {
 /// `draft_day_plan` tool call, even after the forced single retry. Signals a
 /// degenerate model run rather than a recoverable per-tool error.
 class MissingDraftDayPlanException implements Exception {
-  const MissingDraftDayPlanException();
+  const new();
 
   @override
   String toString() {
@@ -511,7 +511,7 @@ class MissingDraftDayPlanException implements Exception {
 /// Raised when a capture wake completes without ever persisting a
 /// `parse_capture_to_items` tool call, even after the forced single retry.
 class MissingCaptureParseException implements Exception {
-  const MissingCaptureParseException();
+  const new();
 
   @override
   String toString() {
@@ -524,7 +524,7 @@ class MissingCaptureParseException implements Exception {
 /// and the task corpus the model can match against. [toJson] renders the
 /// JSON block injected into the prompt.
 class CaptureContext {
-  const CaptureContext({
+  const new({
     required this.capture,
     required this.taskCorpus,
   });
@@ -546,7 +546,7 @@ class CaptureContext {
 /// (`decidedTasks` / `decidedCaptureItems`). [toJson] serializes the whole
 /// baseline plan (blocks + energy bands) and decisions into the prompt block.
 class DraftingContext {
-  const DraftingContext({
+  const new({
     this.baselinePlan,
     this.decidedTasks = const [],
     this.decidedCaptureItems = const [],
@@ -626,7 +626,7 @@ class DraftingContext {
 /// reshapes. [toJson] serializes that plan (blocks + energy bands) as the
 /// reference the model proposes a diff against.
 class RefineContext {
-  const RefineContext({this.baselinePlan});
+  const new({this.baselinePlan});
 
   final DayPlanEntity? baselinePlan;
 
@@ -668,9 +668,9 @@ class RefineContext {
 /// Rendered durable-knowledge prompt blocks (ADR 0022): the always-on hook
 /// index and the scope-filtered full statements for the current wake.
 class KnowledgeContext {
-  const KnowledgeContext({required this.hookIndex, required this.statements});
+  const new({required this.hookIndex, required this.statements});
 
-  const KnowledgeContext.empty() : hookIndex = '', statements = '';
+  const new empty() : hookIndex = '', statements = '';
 
   final String hookIndex;
   final String statements;

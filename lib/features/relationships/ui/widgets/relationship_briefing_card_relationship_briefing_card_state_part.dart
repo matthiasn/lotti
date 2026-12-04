@@ -113,7 +113,7 @@ RelationshipAgentCardState relationshipAgentCardStateOf({
 /// not offered as a switch because the relationship runtime does not read
 /// that flag; the model row opens the same setup sheet as on a task.
 class RelationshipBriefingCard extends ConsumerStatefulWidget {
-  const RelationshipBriefingCard({
+  const new({
     required this.relationship,
     required this.checkIns,
     this.folded = false,
@@ -425,7 +425,7 @@ class _RelationshipBriefingCardState
 /// chrome, because nothing here is the agent's. The switch is the action;
 /// the meta line says the one thing that matters about AI until then.
 class _NotEnrolledCard extends StatelessWidget {
-  const _NotEnrolledCard({
+  const new({
     required this.item,
     required this.marking,
     required this.cadenceDays,
@@ -566,7 +566,7 @@ class _NotEnrolledCard extends StatelessWidget {
 /// so the badge tier and the tap-to-internals target stay the agent
 /// cards' own.
 class _BriefingHeader extends StatelessWidget {
-  const _BriefingHeader({
+  const new({
     this.status,
     this.title,
     this.trailing,
@@ -607,7 +607,7 @@ class _BriefingHeader extends StatelessWidget {
 /// Kept to three lines — the contract asks for one sentence, and a model
 /// that writes an essay must not push the briefing itself off the card.
 class _BandRationale extends StatelessWidget {
-  const _BandRationale({required this.text, required this.color});
+  const new({required this.text, required this.color});
 
   final String text;
   final Color color;
@@ -630,7 +630,7 @@ class _BandRationale extends StatelessWidget {
 
 /// One line under the title: an optional glyph or spinner, a label, a tone.
 class _StatusLine extends StatelessWidget {
-  const _StatusLine({
+  const new({
     required this.tiers,
     required this.color,
     this.icon,

@@ -73,7 +73,7 @@ void _commitDraft(
 }
 
 class _DraftLifetime extends StatefulWidget {
-  const _DraftLifetime({required this.draft, required this.child});
+  const new({required this.draft, required this.child});
 
   final ValueNotifier<_LinkedEntriesFilterDraft> draft;
   final Widget child;
@@ -95,7 +95,7 @@ class _DraftLifetimeState extends State<_DraftLifetime> {
 
 @immutable
 class _LinkedEntriesFilterDraft {
-  const _LinkedEntriesFilterDraft({
+  const new({
     required this.sortOrder,
     required this.includeHidden,
     required this.showFlaggedOnly,
@@ -135,7 +135,7 @@ class _LinkedEntriesFilterDraft {
 /// was last built with, so a Clear and an Apply that land before the next
 /// frame still commit what the user saw last.
 class _LinkedEntriesFilterActionBar extends StatelessWidget {
-  const _LinkedEntriesFilterActionBar({
+  const new({
     required this.draft,
     required this.onApply,
   });
@@ -166,7 +166,7 @@ class _LinkedEntriesFilterActionBar extends StatelessWidget {
 }
 
 class _LinkedEntriesFilterModalBody extends StatelessWidget {
-  const _LinkedEntriesFilterModalBody({
+  const new({
     required this.draft,
     required this.onApply,
   });
@@ -198,7 +198,7 @@ class _LinkedEntriesFilterModalBody extends StatelessWidget {
 
 /// The sort pills and the two visibility toggles, editing [draft] in place.
 class _LinkedEntriesFilterControls extends StatelessWidget {
-  const _LinkedEntriesFilterControls({required this.draft});
+  const new({required this.draft});
 
   final ValueNotifier<_LinkedEntriesFilterDraft> draft;
 
@@ -264,7 +264,7 @@ class _LinkedEntriesFilterControls extends StatelessWidget {
 }
 
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.text});
+  const new({required this.text});
 
   final String text;
 

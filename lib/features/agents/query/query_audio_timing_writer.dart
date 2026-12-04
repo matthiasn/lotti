@@ -9,7 +9,7 @@ import 'package:lotti/providers/service_providers.dart';
 /// journal transaction. A concurrent privacy edit, deletion or text change
 /// must win over a slow transcription response.
 class QueryAudioTimingWriter {
-  const QueryAudioTimingWriter({
+  const new({
     required this.journal,
     required this.persistence,
   });

@@ -37,7 +37,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// An immutable discussion event owned by an existing scoped agent. These
   /// rows sync independently of working-memory messages and never advance the
   /// agent's causal message head.
-  const factory AgentDomainEntity.queryChatEvent({
+  const factory queryChatEvent({
     required String id,
     required String agentId,
     required String chatId,
@@ -48,7 +48,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = AgentQueryChatEventEntity;
 
   /// Agent identity and lifecycle.
-  const factory AgentDomainEntity.agent({
+  const factory agent({
     required String id,
     required String agentId,
     required String kind,
@@ -84,7 +84,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = AgentIdentityEntity;
 
   /// Durable state snapshot.
-  const factory AgentDomainEntity.agentState({
+  const factory agentState({
     required String id,
     required String agentId,
     required AgentSlots slots,
@@ -144,7 +144,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = AgentStateEntity;
 
   /// Immutable message log entry.
-  const factory AgentDomainEntity.agentMessage({
+  const factory agentMessage({
     required String id,
     required String agentId,
     required String threadId,
@@ -163,7 +163,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = AgentMessageEntity;
 
   /// Normalized large content payload.
-  const factory AgentDomainEntity.agentMessagePayload({
+  const factory agentMessagePayload({
     required String id,
     required String agentId,
     required DateTime createdAt,
@@ -177,7 +177,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// short summary (null on old reports, whose UI takes the first paragraph),
   /// [oneLiner] the task-card tagline, and [sections] the body as a task
   /// agent wrote it, which [content] then renders (empty for Markdown ones).
-  const factory AgentDomainEntity.agentReport({
+  const factory agentReport({
     required String id,
     required String agentId,
     required String scope,
@@ -194,7 +194,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = AgentReportEntity;
 
   /// Latest report pointer per scope.
-  const factory AgentDomainEntity.agentReportHead({
+  const factory agentReportHead({
     required String id,
     required String agentId,
     required String scope,
@@ -218,7 +218,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// the same workspace's pre-warm overwrites the prior record (LWW) rather
   /// than accumulating; firing flips [status] to
   /// [ScheduledWakeStatus.consumed] in place.
-  const factory AgentDomainEntity.scheduledWake({
+  const factory scheduledWake({
     required String id,
     required String agentId,
     required DateTime scheduledAt,
@@ -267,7 +267,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// marker-less rewrite first. Existing parsed-item links remain the
   /// compatibility signal for captures that completed before either artifact
   /// existed.
-  const factory AgentDomainEntity.capture({
+  const factory capture({
     required String id,
     required String agentId,
     required String transcript,
@@ -290,7 +290,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// over the planner's life. They are surfaced two-tier: a compact [hook]
   /// index is always in the prompt; the full [statementText] is pulled on
   /// demand, scoped by [scope].
-  const factory AgentDomainEntity.plannerKnowledge({
+  const factory plannerKnowledge({
     required String id,
     required String agentId,
     required String key,
@@ -324,7 +324,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = PlannerKnowledgeEntity;
 
   /// LLM-parsed item extracted from a submitted Daily OS capture.
-  const factory AgentDomainEntity.parsedItem({
+  const factory parsedItem({
     required String id,
     required String agentId,
     required String captureId,
@@ -345,7 +345,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = ParsedItemEntity;
 
   /// Drafted Daily OS day plan emitted by the day-agent.
-  const factory AgentDomainEntity.dayPlan({
+  const factory dayPlan({
     required String id,
     required String agentId,
     required String dayId,
@@ -383,7 +383,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// rendered next to the deterministic facts line in `<recent_days>` so the
   /// model can self-audit. Compaction-exempt for now (retention revisited with
   /// compaction integration).
-  const factory AgentDomainEntity.daySummary({
+  const factory daySummary({
     required String id,
     required String agentId,
     required String dayId,
@@ -403,7 +403,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// from — no longer matches, so reopening Shutdown spends no tokens.
   /// Concurrent versions resolve newest `updatedAt` wins: a later note was
   /// written from later facts.
-  const factory AgentDomainEntity.tomorrowNote({
+  const factory tomorrowNote({
     required String id,
     required String agentId,
     required String dayId,
@@ -425,7 +425,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// contract requires every commitment to be represented in the plan,
   /// explicitly traded away in a proposed diff, or escalated via a status
   /// event.
-  const factory AgentDomainEntity.dayDirective({
+  const factory dayDirective({
     required String id,
     required String agentId,
     required String dayId,
@@ -451,7 +451,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// (not an [AgentMessageKind]) so status stays out of the compaction fold
   /// and gets an indexed typed scan via the type/subtype columns (subtype =
   /// [status] name).
-  const factory AgentDomainEntity.dayStatusEvent({
+  const factory dayStatusEvent({
     required String id,
     required String agentId,
     required String dayId,
@@ -473,7 +473,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// in place — whenever the digest wake refreshes rollups, so concurrent
   /// revisions converge via plain LWW. Minutes maps are keyed by category id;
   /// the empty-string key buckets uncategorized recorded time.
-  const factory AgentDomainEntity.weekRollup({
+  const factory weekRollup({
     required String id,
     required String agentId,
     required DateTime weekStart,
@@ -502,7 +502,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// [agentId] is the requesting agent. A planner reads pending requests and
   /// emits proposal/disposition records; the request itself is immutable and
   /// evidence-backed so decisions can be audited from the log.
-  const factory AgentDomainEntity.attentionRequest({
+  const factory attentionRequest({
     required String id,
     required String agentId,
     required AttentionRequestKind kind,
@@ -535,7 +535,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// The original [AttentionRequestEntity] remains auditable. Disposition
   /// records project the current lifecycle state without mutating away the
   /// request's original rationale and evidence.
-  const factory AgentDomainEntity.attentionClaimDisposition({
+  const factory attentionClaimDisposition({
     required String id,
     required String agentId,
     required String requestId,
@@ -555,7 +555,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// Awards are proposal records: they describe the block the planner would
   /// add, but schedule mutation still flows through the existing ChangeSet
   /// gate.
-  const factory AgentDomainEntity.attentionAward({
+  const factory attentionAward({
     required String id,
     required String agentId,
     required String requestId,
@@ -584,7 +584,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// [AttentionRequestEntity] claims; the day-planner reads them directly when
   /// weighing claims and deciding whether a proposal can be auto-accepted,
   /// should ask the user, or must be rejected.
-  const factory AgentDomainEntity.standingAgreement({
+  const factory standingAgreement({
     required String id,
     required String agentId,
     required String title,
@@ -625,7 +625,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// as a grouping key that links this template to its versions and head
   /// pointer. It does **not** reference an agent instance. This naming is
   /// inherited from the base entity schema to keep the DB schema uniform.
-  const factory AgentDomainEntity.agentTemplate({
+  const factory agentTemplate({
     required String id,
     required String agentId,
     required String displayName,
@@ -650,7 +650,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// [generalDirective] (persona, tools, objectives) and [reportDirective]
   /// (report structure, formatting) instead. The system prompt is built from
   /// the new fields when they are non-empty, falling back to [directives].
-  const factory AgentDomainEntity.agentTemplateVersion({
+  const factory agentTemplateVersion({
     required String id,
     required String agentId,
     required int version,
@@ -678,7 +678,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   ///
   /// The [agentId] field stores the owning template's ID. It does **not**
   /// reference an agent instance.
-  const factory AgentDomainEntity.agentTemplateHead({
+  const factory agentTemplateHead({
     required String id,
     required String agentId,
     required String versionId,
@@ -696,7 +696,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   ///
   /// Delta tracking (`lastAcknowledgedAt`) lives on the evolution agent's
   /// [AgentStateEntity], not here — see Phase 2.
-  const factory AgentDomainEntity.evolutionSession({
+  const factory evolutionSession({
     required String id,
     required String agentId,
     required String templateId,
@@ -718,7 +718,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// Stored separately from [EvolutionSessionEntity] so the session index stays
   /// lightweight while history views can still render TLDR, full markdown
   /// recap, approved changes, and a transcript snapshot.
-  const factory AgentDomainEntity.evolutionSessionRecap({
+  const factory evolutionSessionRecap({
     required String id,
     required String agentId,
     required String sessionId,
@@ -736,7 +736,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   ///
   /// The [agentId] field stores the owning template's ID. It does **not**
   /// reference an agent instance.
-  const factory AgentDomainEntity.evolutionNote({
+  const factory evolutionNote({
     required String id,
     required String agentId,
     required String sessionId,
@@ -754,7 +754,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// modified for both task and project agents. Items are individually
   /// confirmable or rejectable by the user — batch tool calls (e.g.,
   /// `add_multiple_checklist_items`) are exploded into per-item entries.
-  const factory AgentDomainEntity.changeSet({
+  const factory changeSet({
     required String id,
     required String agentId,
     required String taskId,
@@ -777,7 +777,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// from agent-autonomous `retracted` verdicts. The optional [taskId]
   /// field is historical and may contain either a task ID or a project ID
   /// depending on the agent scope.
-  const factory AgentDomainEntity.changeDecision({
+  const factory changeDecision({
     required String id,
     required String agentId,
     required String changeSetId,
@@ -821,7 +821,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// Immutable membership of a complete project recommendation run, including
   /// empty runs. Replicas select the latest createdAt (wake start), then id,
   /// after sync, regardless of execution completion or delivery order.
-  const factory AgentDomainEntity.projectRecommendationRun({
+  const factory projectRecommendationRun({
     required String id,
     required String agentId,
     required String projectId,
@@ -832,7 +832,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = ProjectRecommendationRunEntity;
 
   /// A project next-step suggestion with an individual user-decision lifecycle.
-  const factory AgentDomainEntity.projectRecommendation({
+  const factory projectRecommendation({
     required String id,
     required String agentId,
     required String projectId,
@@ -865,7 +865,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// [templateVersionId] enable per-template aggregation. The optional
   /// [soulDocumentId] and [soulDocumentVersionId] record which personality
   /// was active during the wake for provenance tracking.
-  const factory AgentDomainEntity.wakeTokenUsage({
+  const factory wakeTokenUsage({
     required String id,
     required String agentId,
     required String runKey,
@@ -892,7 +892,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// table uses `agent_id` as a grouping key; for root entities it is
   /// self-referencing). Versions and the head pointer reference this ID
   /// in their own [agentId] field to form the parent-child relationship.
-  const factory AgentDomainEntity.soulDocument({
+  const factory soulDocument({
     required String id,
     required String agentId,
     required String displayName,
@@ -907,7 +907,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// Child of [SoulDocumentEntity]. [agentId] stores the parent soul
   /// document's ID (not an agent instance ID), grouping all versions under
   /// the same soul.
-  const factory AgentDomainEntity.soulDocumentVersion({
+  const factory soulDocumentVersion({
     required String id,
     required String agentId,
     required int version,
@@ -941,7 +941,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// Child of [SoulDocumentEntity]. [agentId] stores the parent soul
   /// document's ID. [versionId] points to the currently active
   /// [SoulDocumentVersionEntity].
-  const factory AgentDomainEntity.soulDocumentHead({
+  const factory soulDocumentHead({
     required String id,
     required String agentId,
     required String versionId,
@@ -958,7 +958,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// writes a new version (ChangeSet approval when agent-proposed — no
   /// auto-accept tier) and moves the head. One agent IS one goal.
   /// [checkInsAreSubstance]: check-ins are the goal itself (ADR 0151).
-  const factory AgentDomainEntity.goalSpecVersion({
+  const factory goalSpecVersion({
     required String id,
     required String agentId,
     required int version,
@@ -992,7 +992,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// heads choose the higher spec ordinal, then direct owner intent over an
   /// agent-approved revision at the same ordinal; other ties use generic LWW.
   /// "State your current goal" is a head→version read — zero inference.
-  const factory AgentDomainEntity.goalSpecHead({
+  const factory goalSpecHead({
     required String id,
     required String agentId,
     required String versionId,
@@ -1012,7 +1012,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// [specVersionId] pins which goal definition the numbers were computed
   /// against, so charts stay honest across revisions. Retention-exempt:
   /// this register IS the quantitative history.
-  const factory AgentDomainEntity.goalProgress({
+  const factory goalProgress({
     required String id,
     required String agentId,
     required String periodKey,
@@ -1046,7 +1046,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// banner there is: copy plus procedural presentation presets, rendered
   /// by the app with zero generation cost (ADR 0058). [briefDigest] is the
   /// near-duplicate dedupe key over the copy.
-  const factory AgentDomainEntity.goalNudge({
+  const factory goalNudge({
     required String id,
     required String agentId,
     required NudgeStatus status,
@@ -1133,7 +1133,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// on the fields the old peer dropped (see [_isUnknownFallbackRoundTrip]).
   /// This is why no producer of this variant may ship before that handling is
   /// in the fleet: the row content itself cannot be recovered.
-  const factory AgentDomainEntity.relationshipNudge({
+  const factory relationshipNudge({
     required String id,
     required String agentId,
     required NudgeStatus status,
@@ -1210,7 +1210,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// period key: check-ins are the history; this row is only the current
   /// verdict). [status] is mirrored into the row's `subtype` column for
   /// indexed scans.
-  const factory AgentDomainEntity.relationshipHealth({
+  const factory relationshipHealth({
     required String id,
     required String agentId,
 
@@ -1242,7 +1242,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   }) = RelationshipHealthEntity;
 
   /// Fallback for forward compatibility.
-  const factory AgentDomainEntity.unknown({
+  const factory unknown({
     required String id,
     required String agentId,
     required DateTime createdAt,
@@ -1265,6 +1265,5 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// truncate what it does not understand, structural checks after. A
   /// fixed [FormatException] lets sync classify the payload as permanently
   /// poisonous rather than retrying it.
-  factory AgentDomainEntity.fromJson(Map<String, dynamic> json) =>
-      _decodeAgentDomainEntity(json);
+  factory fromJson(Map<String, dynamic> json) => _decodeAgentDomainEntity(json);
 }

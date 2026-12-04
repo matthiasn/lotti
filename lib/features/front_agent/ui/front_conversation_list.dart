@@ -52,7 +52,7 @@ abstract final class FrontConversationListKeys {
 /// pill — the search field's width — and their text and the section labels
 /// share one left edge.
 class FrontConversationList extends ConsumerStatefulWidget {
-  const FrontConversationList({
+  const new({
     this.query = '',
     this.beside = false,
     super.key,
@@ -424,7 +424,7 @@ DesignSystemListItemSize frontDrawerRowSize(BuildContext context) =>
 /// is laid over the row at this column's centre rather than inside it, so
 /// the button keeps its whole target within the row it belongs to.
 class _TrailingSlot extends StatelessWidget {
-  const _TrailingSlot({this.child});
+  const new({this.child});
 
   final Widget? child;
 
@@ -476,7 +476,7 @@ double _lineHeight(BuildContext context, TextStyle style) {
 /// own bubbles' colour. On a wide window the menu shows on
 /// hover or focus and on the open row; the rest of the list stays words.
 class _ConversationRow extends StatefulWidget {
-  const _ConversationRow({
+  const new({
     required this.conversation,
     required this.category,
     required this.borderRadius,

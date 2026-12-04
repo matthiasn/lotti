@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Shared provider drill-down row used by standalone and embedded AI pickers.
 class InferenceProviderSelectionRow extends StatelessWidget {
-  const InferenceProviderSelectionRow({
+  const new({
     required this.provider,
     required this.modelCount,
     required this.onTap,
@@ -33,7 +33,7 @@ class InferenceProviderSelectionRow extends StatelessWidget {
 
 /// Shared terminal model row used by standalone and embedded AI pickers.
 class InferenceModelSelectionRow extends StatelessWidget {
-  const InferenceModelSelectionRow({
+  const new({
     required this.model,
     required this.providerType,
     required this.isDefault,
@@ -75,7 +75,7 @@ class InferenceModelSelectionRow extends StatelessWidget {
 }
 
 class _ProviderTile extends StatelessWidget {
-  const _ProviderTile({required this.type});
+  const new({required this.type});
 
   final InferenceProviderType? type;
 
@@ -99,7 +99,7 @@ class _ProviderTile extends StatelessWidget {
 }
 
 class _LeadingDot extends StatelessWidget {
-  const _LeadingDot({required this.color});
+  const new({required this.color});
 
   final Color color;
 
@@ -115,7 +115,7 @@ class _LeadingDot extends StatelessWidget {
 }
 
 class _ModelStatusMarker extends StatelessWidget {
-  const _ModelStatusMarker({required this.label});
+  const new({required this.label});
 
   final String label;
 

@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Section for manually triggering AI setup (models, prompts, category).
 class AiSetupSection extends ConsumerStatefulWidget {
-  const AiSetupSection({
+  const new({
     required this.providerId,
     required this.providerType,
     super.key,

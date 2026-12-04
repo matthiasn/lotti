@@ -11,7 +11,7 @@ enum CheckInDayPeriod { morning, afternoon, evening }
 /// whatever says how to read the hour.
 @immutable
 class CheckInClockMention {
-  const CheckInClockMention(
+  const new(
     this.hour, {
     this.minute = 0,
     this.meridiem,
@@ -58,12 +58,12 @@ class CheckInClockMention {
 
 /// "From 2 to 3": when it started and when it ended.
 class CheckInClockRange {
-  const CheckInClockRange(this.start, this.end);
+  const new(this.start, this.end);
 
   /// The range with the start reading the end's am/pm when it names none —
   /// "from 2 to 3 pm" started at 2 pm — as long as that keeps the start
   /// before the end.
-  factory CheckInClockRange.spoken(
+  factory spoken(
     CheckInClockMention start,
     CheckInClockMention end,
   ) {
@@ -83,7 +83,7 @@ class CheckInClockRange {
 /// Everything one language found in a transcript, before any of it is
 /// resolved against the clock.
 class CheckInDictationReading {
-  const CheckInDictationReading({
+  const new({
     this.clocks = const [],
     this.ranges = const [],
     this.durations = const [],
@@ -115,7 +115,7 @@ class CheckInDictationReading {
 /// One language's reading of a normalised transcript
 /// (`normalizeCheckInDictation`).
 abstract class CheckInDictationLexicon {
-  const CheckInDictationLexicon();
+  const new();
 
   CheckInDictationReading read(String text);
 }

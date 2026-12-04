@@ -47,7 +47,7 @@ EdgeInsets titleFieldPadding(DsTokens tokens) => EdgeInsets.symmetric(
 /// read as broken rather than new. A titled task keeps the bare text — chrome
 /// around content the user already owns would be noise.
 class TitleReadOnly extends StatelessWidget {
-  const TitleReadOnly({
+  const new({
     required this.title,
     required this.style,
     required this.onTap,
@@ -126,7 +126,7 @@ class TitleReadOnly extends StatelessWidget {
 /// that do nothing — one of them an ✕ that reviewers read as "delete the task
 /// I just made".
 class TitleEditor extends StatelessWidget {
-  const TitleEditor({
+  const new({
     required this.controller,
     required this.focusNode,
     required this.style,
@@ -289,15 +289,15 @@ class TitleEditor extends StatelessWidget {
 }
 
 class _CommitIntent extends Intent {
-  const _CommitIntent();
+  const new();
 }
 
 class _NewlineIntent extends Intent {
-  const _NewlineIntent();
+  const new();
 }
 
 class _IconAction extends StatelessWidget {
-  const _IconAction({
+  const new({
     required this.icon,
     required this.color,
     required this.onTap,

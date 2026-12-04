@@ -12,12 +12,12 @@ import 'package:lotti/features/front_agent/model/front_agent_identity.dart';
 /// lazily on first use, re-checked inside the transaction so two devices
 /// racing the first creation still end with one identity.
 class FrontAgentService {
-  const FrontAgentService({
+  const new({
     required AgentService agentService,
     required AgentSyncService syncService,
   }) : this._(agentService, syncService);
 
-  const FrontAgentService._(this._agentService, this._syncService);
+  const new _(this._agentService, this._syncService);
 
   final AgentService _agentService;
   final AgentSyncService _syncService;

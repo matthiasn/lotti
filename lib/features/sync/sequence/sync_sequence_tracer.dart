@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// general logging service is used directly so tests that omit the domain
 /// logger still land their lines under the `sync` domain.
 class SyncSequenceTracer {
-  SyncSequenceTracer({
+  new({
     required this._loggingService,
     this._domainLogger,
   });

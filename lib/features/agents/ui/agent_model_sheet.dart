@@ -167,7 +167,7 @@ String? _selectedProfileId(
 }
 
 class _AgentSetupFlowController {
-  _AgentSetupFlowController({
+  new({
     required this.container,
     required this.entityId,
     required this.agentId,
@@ -356,7 +356,7 @@ class _AgentSetupFlowController {
 }
 
 class _AgentBusyGuard extends StatelessWidget {
-  const _AgentBusyGuard({required this.controller, required this.child});
+  const new({required this.controller, required this.child});
 
   final _AgentSetupFlowController controller;
   final Widget child;
@@ -384,7 +384,7 @@ class _AgentBusyGuard extends StatelessWidget {
 }
 
 class _AgentSetupOverviewPage extends ConsumerWidget {
-  const _AgentSetupOverviewPage({
+  const new({
     required this.agentId,
     required this.controller,
     required this.onChooseProfile,
@@ -625,7 +625,7 @@ class _AgentSetupOverviewPage extends ConsumerWidget {
 }
 
 class _AgentSetupSection extends StatelessWidget {
-  const _AgentSetupSection({
+  const new({
     required this.label,
     required this.child,
     this.description,
@@ -664,7 +664,7 @@ class _AgentSetupSection extends StatelessWidget {
 }
 
 class _AgentProfilePage extends ConsumerWidget {
-  const _AgentProfilePage({
+  const new({
     required this.agentId,
     required this.controller,
   });
@@ -754,7 +754,7 @@ class _AgentProfilePage extends ConsumerWidget {
 }
 
 class _AgentProviderPage extends ConsumerWidget {
-  const _AgentProviderPage({
+  const new({
     required this.controller,
     required this.onProviderSelected,
   });
@@ -804,7 +804,7 @@ class _AgentProviderPage extends ConsumerWidget {
 }
 
 class _AgentModelPage extends ConsumerStatefulWidget {
-  const _AgentModelPage({
+  const new({
     required this.agentId,
     required this.controller,
     required this.selectedProviderId,

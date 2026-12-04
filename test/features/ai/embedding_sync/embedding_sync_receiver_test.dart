@@ -110,7 +110,7 @@ EmbeddingRegister _version({
 /// One receiving device: an in-memory vector store, a held-versions file,
 /// and the journal, labels and reports its own copy holds.
 class _Device {
-  _Device(this.holdPath);
+  new(this.holdPath);
 
   final String holdPath;
   final store = InMemoryEmbeddingStore();

@@ -45,7 +45,7 @@ abstract interface class Ed25519 {
 /// [Ed25519] backed by libsodium, which the `sodium` package builds from
 /// source and bundles for every platform.
 class SodiumEd25519 implements Ed25519 {
-  SodiumEd25519(this._sodium);
+  new(this._sodium);
 
   /// Uses the libsodium bundled with the app. Asynchronous only because
   /// libsodium loads asynchronously on the web; natively it is immediate.
@@ -97,7 +97,7 @@ class SodiumEd25519 implements Ed25519 {
 }
 
 class _SodiumSigner implements Ed25519Signer {
-  _SodiumSigner(this._sodium, this._keyPair);
+  new(this._sodium, this._keyPair);
 
   final Sodium _sodium;
   final KeyPair _keyPair;

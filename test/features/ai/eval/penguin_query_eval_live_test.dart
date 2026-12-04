@@ -230,8 +230,7 @@ void main() {
             'Per-call time includes HTTP, inference and JSON parsing. '
             'Streaming records first synthesis token and first answer text separately. '
             'Provider cache is uncontrolled; repeat sequentially before comparing medians.',
-        'qualityLimit':
-            'Deterministic fact, quote and citation gates; manual semantic review still required.',
+        'qualityLimit': 'Deterministic fact, quote and citation gates; manual semantic review still required.',
         'results': artifacts,
       };
       void save() {

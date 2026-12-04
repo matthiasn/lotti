@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// chrome and delegates content to [ThemingBody] so the same widget
 /// can render inside the desktop settings detail pane.
 class ThemingPage extends StatelessWidget {
-  const ThemingPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class ThemingPage extends StatelessWidget {
 /// the only preference left. Extracted from [ThemingPage] so the desktop
 /// detail pane can host it without the sliver chrome.
 class ThemingBody extends ConsumerWidget {
-  const ThemingBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

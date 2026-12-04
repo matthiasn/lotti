@@ -36,7 +36,7 @@ part 'event_detail_view_hero_content_part.dart';
 /// shows a quiet hint pointing at that bar rather than a blank void. All
 /// mutations are surfaced as callbacks; with none wired the view is read-only.
 class EventDetailView extends StatelessWidget {
-  const EventDetailView({
+  const new({
     required this.data,
     this.people = const [],
     this.onOpenPerson,

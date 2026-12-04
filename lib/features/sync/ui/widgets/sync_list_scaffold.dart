@@ -13,7 +13,7 @@ typedef SyncFilterPredicate<T> = bool Function(T item);
 
 /// Configuration for an individual segmented filter option.
 class SyncFilterOption<T> {
-  const SyncFilterOption({
+  const new({
     required this.labelBuilder,
     required this.predicate,
     this.icon,
@@ -44,7 +44,7 @@ class SyncFilterOption<T> {
 /// Reusable scaffold for sync-oriented list pages with segmented filters,
 /// shared empty/loading treatment, and inline count summaries.
 class SyncListScaffold<T, F extends Enum> extends StatefulWidget {
-  const SyncListScaffold({
+  const new({
     required this.title,
     required this.filters,
     required this.itemBuilder,

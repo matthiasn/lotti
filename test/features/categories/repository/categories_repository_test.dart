@@ -689,9 +689,8 @@ void main() {
       test('wires CategoryRepository from getIt dependencies', () async {
         // setUpTestGetIt registers a stock UpdateNotifications mock; the
         // provider must resolve THIS test's instance instead.
-        getIt
-          ..unregister<UpdateNotifications>()
-          ..registerSingleton<UpdateNotifications>(mockUpdateNotifications);
+        await getIt.unregister<UpdateNotifications>();
+        getIt.registerSingleton<UpdateNotifications>(mockUpdateNotifications);
 
         final container = ProviderContainer(overrides: getItServiceOverrides());
         addTearDown(container.dispose);

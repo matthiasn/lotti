@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Seeds a blank [DashboardDefinition] (fresh uuid, empty items, active)
 /// and opens [DashboardDefinitionPage] in create mode.
 class CreateDashboardPage extends StatelessWidget {
-  CreateDashboardPage({
+  new({
     super.key,
   });
 

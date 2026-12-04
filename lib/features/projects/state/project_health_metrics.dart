@@ -17,7 +17,7 @@ enum ProjectHealthBand {
 /// `[0, 1]`.
 @immutable
 class ProjectHealthMetrics {
-  const ProjectHealthMetrics({
+  const new({
     required this.band,
     required this.rationale,
     this.confidence,

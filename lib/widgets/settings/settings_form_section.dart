@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// level02, decorative hairline, radii.m), so detail forms and list pages
 /// share one visual language.
 class SettingsFormSection extends StatelessWidget {
-  const SettingsFormSection({
+  const new({
     required this.title,
     required this.children,
     this.description,

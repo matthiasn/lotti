@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'change_set.dart';
@@ -9,6 +9,7 @@ part of 'change_set.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -88,16 +89,21 @@ $ChangeItemCopyWith<ChangeItem> get copyWith => _$ChangeItemCopyWithImpl<ChangeI
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeItem&&(identical(other.toolName, toolName) || other.toolName == toolName)&&const DeepCollectionEquality().equals(other.args, args)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&(identical(other.status, status) || other.status == status)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.effectKey, effectKey) || other.effectKey == effectKey)&&(identical(other.proposalId, proposalId) || other.proposalId == proposalId)&&(identical(other.origin, origin) || other.origin == origin)&&const DeepCollectionEquality().equals(other.base, base)&&const DeepCollectionEquality().equals(other.targetBase, targetBase));
+  final _this = this as ChangeItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeItem&&(identical(other.toolName, _this.toolName) || other.toolName == _this.toolName)&&const DeepCollectionEquality().equals(other.args, _this.args)&&(identical(other.humanSummary, _this.humanSummary) || other.humanSummary == _this.humanSummary)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.revision, _this.revision) || other.revision == _this.revision)&&(identical(other.effectKey, _this.effectKey) || other.effectKey == _this.effectKey)&&(identical(other.proposalId, _this.proposalId) || other.proposalId == _this.proposalId)&&(identical(other.origin, _this.origin) || other.origin == _this.origin)&&const DeepCollectionEquality().equals(other.base, _this.base)&&const DeepCollectionEquality().equals(other.targetBase, _this.targetBase));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,toolName,const DeepCollectionEquality().hash(args),humanSummary,status,groupId,revision,effectKey,proposalId,origin,const DeepCollectionEquality().hash(base),const DeepCollectionEquality().hash(targetBase));
+int get hashCode {
+  final _this = this as ChangeItem;
+  return Object.hash(runtimeType,_this.toolName,const DeepCollectionEquality().hash(_this.args),_this.humanSummary,_this.status,_this.groupId,_this.revision,_this.effectKey,_this.proposalId,_this.origin,const DeepCollectionEquality().hash(_this.base),const DeepCollectionEquality().hash(_this.targetBase));
+}
 
 @override
 String toString() {
-  return 'ChangeItem(toolName: $toolName, args: $args, humanSummary: $humanSummary, status: $status, groupId: $groupId, revision: $revision, effectKey: $effectKey, proposalId: $proposalId, origin: $origin, base: $base, targetBase: $targetBase)';
+  final _this = this as ChangeItem;
+  return 'ChangeItem(toolName: ${_this.toolName}, args: ${_this.args}, humanSummary: ${_this.humanSummary}, status: ${_this.status}, groupId: ${_this.groupId}, revision: ${_this.revision}, effectKey: ${_this.effectKey}, proposalId: ${_this.proposalId}, origin: ${_this.origin}, base: ${_this.base}, targetBase: ${_this.targetBase})';
 }
 
 
@@ -126,7 +132,7 @@ class _$ChangeItemCopyWithImpl<$Res>
 /// Create a copy of ChangeItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? toolName = null,Object? args = null,Object? humanSummary = null,Object? status = null,Object? groupId = freezed,Object? revision = freezed,Object? effectKey = freezed,Object? proposalId = freezed,Object? origin = freezed,Object? base = freezed,Object? targetBase = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ChangeItem(
 toolName: null == toolName ? _self.toolName : toolName // ignore: cast_nullable_to_non_nullable
 as String,args: null == args ? _self.args : args // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>,humanSummary: null == humanSummary ? _self.humanSummary : humanSummary // ignore: cast_nullable_to_non_nullable
@@ -279,7 +285,7 @@ return $default(_that.toolName,_that.args,_that.humanSummary,_that.status,_that.
 @JsonSerializable()
 
 class _ChangeItem implements ChangeItem {
-  const _ChangeItem({required this.toolName, required final  Map<String, dynamic> args, required this.humanSummary, this.status = ChangeItemStatus.pending, this.groupId, this.revision, this.effectKey, this.proposalId, this.origin, final  Map<String, dynamic>? base, final  Map<String, dynamic>? targetBase}): _args = args,_base = base,_targetBase = targetBase;
+  const _ChangeItem({required this.toolName, required  Map<String, dynamic> args, required this.humanSummary, this.status = ChangeItemStatus.pending, this.groupId, this.revision, this.effectKey, this.proposalId, this.origin,  Map<String, dynamic>? base,  Map<String, dynamic>? targetBase}): _args = args,_base = base,_targetBase = targetBase;
   factory _ChangeItem.fromJson(Map<String, dynamic> json) => _$ChangeItemFromJson(json);
 
 /// The tool name for this mutation (e.g., `add_checklist_item`).
@@ -407,16 +413,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangeItem&&(identical(other.toolName, toolName) || other.toolName == toolName)&&const DeepCollectionEquality().equals(other._args, _args)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&(identical(other.status, status) || other.status == status)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.effectKey, effectKey) || other.effectKey == effectKey)&&(identical(other.proposalId, proposalId) || other.proposalId == proposalId)&&(identical(other.origin, origin) || other.origin == origin)&&const DeepCollectionEquality().equals(other._base, _base)&&const DeepCollectionEquality().equals(other._targetBase, _targetBase));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangeItem&&(identical(other.toolName, toolName) || other.toolName == toolName)&&const DeepCollectionEquality().equals(other.args, _args)&&(identical(other.humanSummary, humanSummary) || other.humanSummary == humanSummary)&&(identical(other.status, status) || other.status == status)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.effectKey, effectKey) || other.effectKey == effectKey)&&(identical(other.proposalId, proposalId) || other.proposalId == proposalId)&&(identical(other.origin, origin) || other.origin == origin)&&const DeepCollectionEquality().equals(other.base, _base)&&const DeepCollectionEquality().equals(other.targetBase, _targetBase));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,toolName,const DeepCollectionEquality().hash(_args),humanSummary,status,groupId,revision,effectKey,proposalId,origin,const DeepCollectionEquality().hash(_base),const DeepCollectionEquality().hash(_targetBase));
+int get hashCode {
+    return Object.hash(runtimeType,toolName,const DeepCollectionEquality().hash(_args),humanSummary,status,groupId,revision,effectKey,proposalId,origin,const DeepCollectionEquality().hash(_base),const DeepCollectionEquality().hash(_targetBase));
+}
 
 @override
 String toString() {
-  return 'ChangeItem(toolName: $toolName, args: $args, humanSummary: $humanSummary, status: $status, groupId: $groupId, revision: $revision, effectKey: $effectKey, proposalId: $proposalId, origin: $origin, base: $base, targetBase: $targetBase)';
+    return 'ChangeItem(toolName: $toolName, args: $args, humanSummary: $humanSummary, status: $status, groupId: $groupId, revision: $revision, effectKey: $effectKey, proposalId: $proposalId, origin: $origin, base: $base, targetBase: $targetBase)';
 }
 
 

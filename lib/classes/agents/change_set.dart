@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:crypto/crypto.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
@@ -17,7 +18,7 @@ part 'change_set.g.dart';
 /// independently.
 @freezed
 abstract class ChangeItem with _$ChangeItem {
-  const factory ChangeItem({
+  const factory({
     /// The tool name for this mutation (e.g., `add_checklist_item`).
     required String toolName,
 
@@ -101,8 +102,7 @@ abstract class ChangeItem with _$ChangeItem {
     Map<String, dynamic>? targetBase,
   }) = _ChangeItem;
 
-  factory ChangeItem.fromJson(Map<String, dynamic> json) =>
-      _$ChangeItemFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$ChangeItemFromJson(json);
 
   static final RegExp _whitespaceRegExp = RegExp(r'\s+');
 

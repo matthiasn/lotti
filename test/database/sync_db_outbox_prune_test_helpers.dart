@@ -11,7 +11,7 @@ import 'sync_db_test_utils.dart';
 enum GeneratedOutboxAge { fresh, atCutoff, old }
 
 class PruneRowSpec {
-  const PruneRowSpec({
+  const new({
     required this.status,
     required this.age,
   });
@@ -57,7 +57,7 @@ class PruneRowSpec {
 }
 
 class PruneScenario {
-  const PruneScenario({
+  const new({
     required this.rows,
     required this.chunkSize,
     required this.retentionDays,

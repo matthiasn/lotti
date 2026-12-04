@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// Shows a prominent filled state when [onPressed] is non-null, or when
 /// [forceActive] is true (for waiting/recording states).
 class EvolutionCircleButton extends StatelessWidget {
-  const EvolutionCircleButton({
+  const new({
     required this.icon,
     this.onPressed,
     this.tooltip,

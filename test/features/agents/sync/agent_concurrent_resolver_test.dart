@@ -133,27 +133,26 @@ void main() {
       DateTime? unmetRequestClearedAt,
     }) {
       return AgentDomainEntity.agentState(
-            id: 'state-1',
-            agentId: 'agent-1',
-            revision: revision,
-            slots: AgentSlots(
-              activeTaskId: activeTaskId,
-              totalSessionsCompleted: totalSessions,
-              unmetRequestAt: unmetRequestAt,
-              unmetRequestReason: unmetRequestReason,
-              unmetRequestClearedAt: unmetRequestClearedAt,
-            ),
-            updatedAt: DateTime(2024, 3, 15),
-            vectorClock: null,
-            wakeCounter: wakeCounter,
-            dailyWakes: dailyWakes,
-            reportStaleAt: reportStaleAt,
-            reportFreshAt: reportFreshAt,
-            lastWakeAt: lastWakeAt,
-            lastWakeFailedAt: lastWakeFailedAt,
-            consecutiveFailureCount: consecutiveFailureCount,
-          )
-          as AgentStateEntity;
+        id: 'state-1',
+        agentId: 'agent-1',
+        revision: revision,
+        slots: AgentSlots(
+          activeTaskId: activeTaskId,
+          totalSessionsCompleted: totalSessions,
+          unmetRequestAt: unmetRequestAt,
+          unmetRequestReason: unmetRequestReason,
+          unmetRequestClearedAt: unmetRequestClearedAt,
+        ),
+        updatedAt: DateTime(2024, 3, 15),
+        vectorClock: null,
+        wakeCounter: wakeCounter,
+        dailyWakes: dailyWakes,
+        reportStaleAt: reportStaleAt,
+        reportFreshAt: reportFreshAt,
+        lastWakeAt: lastWakeAt,
+        lastWakeFailedAt: lastWakeFailedAt,
+        consecutiveFailureCount: consecutiveFailureCount,
+      ) as AgentStateEntity;
     }
 
     test('a clear on the losing row still clears the flag the winner '
@@ -485,37 +484,33 @@ void main() {
       Map<String, int> counter = const {},
       int revision = 1,
       DateTime? updatedAt,
-    }) =>
-        AgentDomainEntity.agentState(
-              id: 'state-1',
-              agentId: 'agent-1',
-              revision: revision,
-              slots: const AgentSlots(),
-              updatedAt: updatedAt ?? DateTime(2024, 3, 15),
-              vectorClock: VectorClock(vc),
-              wakeCounter: GCounter(counter),
-            )
-            as AgentStateEntity;
+    }) => AgentDomainEntity.agentState(
+      id: 'state-1',
+      agentId: 'agent-1',
+      revision: revision,
+      slots: const AgentSlots(),
+      updatedAt: updatedAt ?? DateTime(2024, 3, 15),
+      vectorClock: VectorClock(vc),
+      wakeCounter: GCounter(counter),
+    ) as AgentStateEntity;
 
     PlannerKnowledgeEntity knowledge({
       required KnowledgeStatus status,
       required VectorClock? vc,
       DateTime? updatedAt,
       String statement = 'Never schedule deep work before 10:00.',
-    }) =>
-        AgentDomainEntity.plannerKnowledge(
-              id: 'k1',
-              agentId: 'a1',
-              key: 'deep-work',
-              hook: 'no deep work before 10',
-              statementText: statement,
-              source: KnowledgeSource.userStated,
-              status: status,
-              createdAt: DateTime(2026, 5, 20),
-              updatedAt: updatedAt ?? DateTime(2026, 5, 20),
-              vectorClock: vc,
-            )
-            as PlannerKnowledgeEntity;
+    }) => AgentDomainEntity.plannerKnowledge(
+      id: 'k1',
+      agentId: 'a1',
+      key: 'deep-work',
+      hook: 'no deep work before 10',
+      statementText: statement,
+      source: KnowledgeSource.userStated,
+      status: status,
+      createdAt: DateTime(2026, 5, 20),
+      updatedAt: updatedAt ?? DateTime(2026, 5, 20),
+      vectorClock: vc,
+    ) as PlannerKnowledgeEntity;
 
     test('a causal successor still joins the G-counters of a merged row — '
         'AgentReplication OwnCountKept (CountersJoinAlways)', () {
@@ -693,20 +688,18 @@ void main() {
         required VectorClock? vc,
         DateTime? updatedAt,
         String statement = 'Never schedule deep work before 10:00.',
-      }) =>
-          AgentDomainEntity.plannerKnowledge(
-                id: 'k1',
-                agentId: 'a1',
-                key: 'deep-work',
-                hook: 'no deep work before 10',
-                statementText: statement,
-                source: KnowledgeSource.userStated,
-                status: status,
-                createdAt: DateTime(2026, 5, 20),
-                updatedAt: updatedAt ?? DateTime(2026, 5, 20),
-                vectorClock: vc,
-              )
-              as PlannerKnowledgeEntity;
+      }) => AgentDomainEntity.plannerKnowledge(
+        id: 'k1',
+        agentId: 'a1',
+        key: 'deep-work',
+        hook: 'no deep work before 10',
+        statementText: statement,
+        source: KnowledgeSource.userStated,
+        status: status,
+        createdAt: DateTime(2026, 5, 20),
+        updatedAt: updatedAt ?? DateTime(2026, 5, 20),
+        vectorClock: vc,
+      ) as PlannerKnowledgeEntity;
 
       AgentStateEntity state({
         required Map<String, int>? vc,
@@ -714,18 +707,16 @@ void main() {
         int revision = 1,
         DateTime? updatedAt,
         DateTime? reportStaleAt,
-      }) =>
-          AgentDomainEntity.agentState(
-                id: 'state-1',
-                agentId: 'agent-1',
-                revision: revision,
-                slots: const AgentSlots(),
-                updatedAt: updatedAt ?? DateTime(2024, 3, 15),
-                vectorClock: vc == null ? null : VectorClock(vc),
-                wakeCounter: GCounter(counter),
-                reportStaleAt: reportStaleAt,
-              )
-              as AgentStateEntity;
+      }) => AgentDomainEntity.agentState(
+        id: 'state-1',
+        agentId: 'agent-1',
+        revision: revision,
+        slots: const AgentSlots(),
+        updatedAt: updatedAt ?? DateTime(2024, 3, 15),
+        vectorClock: vc == null ? null : VectorClock(vc),
+        wakeCounter: GCounter(counter),
+        reportStaleAt: reportStaleAt,
+      ) as AgentStateEntity;
 
       test('a write built on a stale clock, or none, cannot revive a '
           'retraction it never saw — AgentReplication Converged '
@@ -768,9 +759,10 @@ void main() {
             revision: 5,
             updatedAt: DateTime(2024, 4),
           );
-          final row =
-              resolveLocalAgentWrite(persisted: persisted, write: write)
-                  as AgentStateEntity;
+          final row = resolveLocalAgentWrite(
+            persisted: persisted,
+            write: write,
+          ) as AgentStateEntity;
           expect(row.revision, 5);
         },
       );
@@ -790,9 +782,10 @@ void main() {
           revision: 2,
           updatedAt: DateTime(2024, 3, 16),
         );
-        final row =
-            resolveLocalAgentWrite(persisted: persisted, write: write)
-                as AgentStateEntity;
+        final row = resolveLocalAgentWrite(
+          persisted: persisted,
+          write: write,
+        ) as AgentStateEntity;
         expect(row.revision, 2);
         expect(row.wakeCounter, const GCounter({'A': 2, 'B': 1}));
         expect(row.reportStaleAt, DateTime(2024, 3, 14));
@@ -834,9 +827,10 @@ void main() {
           updatedAt: DateTime(2024, 3, 18),
         );
 
-        final row =
-            resolveLocalAgentWrite(persisted: removal, write: redraft)
-                as AgentStateEntity;
+        final row = resolveLocalAgentWrite(
+          persisted: removal,
+          write: redraft,
+        ) as AgentStateEntity;
 
         expect(row.revision, 9);
         expect(row.deletedAt, isNull);
@@ -859,9 +853,10 @@ void main() {
           updatedAt: DateTime(2024, 3, 18),
         );
 
-        final row =
-            resolveLocalAgentWrite(persisted: removal, write: staleEdit)
-                as AgentStateEntity;
+        final row = resolveLocalAgentWrite(
+          persisted: removal,
+          write: staleEdit,
+        ) as AgentStateEntity;
 
         // The removal happened later: it stands, as on every peer.
         expect(row.deletedAt, DateTime(2024, 3, 20));
@@ -871,9 +866,10 @@ void main() {
       test('a malformed clock is treated as a base that saw nothing', () {
         final persisted = state(vc: {'A': 1}, updatedAt: DateTime(2024, 3, 20));
         final write = state(vc: {'A': -1}, revision: 7);
-        final row =
-            resolveLocalAgentWrite(persisted: persisted, write: write)
-                as AgentStateEntity;
+        final row = resolveLocalAgentWrite(
+          persisted: persisted,
+          write: write,
+        ) as AgentStateEntity;
         // Resolved as concurrent: the persisted row's newer timestamp wins.
         expect(row.revision, 1);
       });
@@ -946,17 +942,14 @@ void main() {
       required Map<String, int> vc,
       required DateTime updatedAt,
       int revision = 1,
-    }) =>
-        (AgentDomainEntity.agentState(
-                  id: 'state-1',
-                  agentId: 'agent-1',
-                  revision: revision,
-                  slots: const AgentSlots(),
-                  updatedAt: updatedAt,
-                  vectorClock: VectorClock(vc),
-                )
-                as AgentStateEntity)
-            .copyWith(recentHeadMessageId: head);
+    }) => (AgentDomainEntity.agentState(
+      id: 'state-1',
+      agentId: 'agent-1',
+      revision: revision,
+      slots: const AgentSlots(),
+      updatedAt: updatedAt,
+      vectorClock: VectorClock(vc),
+    ) as AgentStateEntity).copyWith(recentHeadMessageId: head);
 
     String? headOf(AgentDomainEntity entity) =>
         (entity as AgentStateEntity).recentHeadMessageId;
@@ -1056,13 +1049,11 @@ void main() {
         revision: 2,
       );
 
-      final resolved =
-          resolveAgentEntityVersions(
-                local: local,
-                incoming: incoming,
-                isAncestor: dag,
-              )
-              as AgentStateEntity;
+      final resolved = resolveAgentEntityVersions(
+        local: local,
+        incoming: incoming,
+        isAncestor: dag,
+      ) as AgentStateEntity;
 
       expect(resolved.recentHeadMessageId, 'a1');
       // Every other field is still the last writer's.
@@ -1084,13 +1075,11 @@ void main() {
         revision: 2,
       );
 
-      final resolved =
-          resolveAgentEntityVersions(
-                local: local,
-                incoming: incoming,
-                isAncestor: dag,
-              )
-              as AgentStateEntity;
+      final resolved = resolveAgentEntityVersions(
+        local: local,
+        incoming: incoming,
+        isAncestor: dag,
+      ) as AgentStateEntity;
 
       expect(resolved.recentHeadMessageId, 'a2');
       expect(resolved.revision, 1);
@@ -1140,13 +1129,11 @@ void main() {
           revision: 2,
         );
 
-        final resolved =
-            resolveAgentEntityVersions(
-                  local: local,
-                  incoming: successor,
-                  isAncestor: dag,
-                )
-                as AgentStateEntity;
+        final resolved = resolveAgentEntityVersions(
+          local: local,
+          incoming: successor,
+          isAncestor: dag,
+        ) as AgentStateEntity;
 
         expect(resolved.recentHeadMessageId, 'a2', reason: 'head $head');
         expect(resolved.revision, 2);
@@ -1199,13 +1186,11 @@ void main() {
           revision: 2,
         ).copyWith(vectorClock: null);
 
-        final resolved =
-            resolveAgentEntityVersions(
-                  local: clocked,
-                  incoming: legacy,
-                  isAncestor: dag,
-                )
-                as AgentStateEntity;
+        final resolved = resolveAgentEntityVersions(
+          local: clocked,
+          incoming: legacy,
+          isAncestor: dag,
+        ) as AgentStateEntity;
 
         expect(resolved.recentHeadMessageId, 'a2', reason: 'head $head');
         // Every other field is still the unclocked version's.
@@ -1517,26 +1502,24 @@ void main() {
       DateTime? stoppedAt,
       AgentLifecycle? stoppedTo,
       DateTime? resumedAt,
-    }) =>
-        AgentDomainEntity.agent(
-              id: 'agent-1',
-              agentId: 'agent-1',
-              kind: 'relationship_agent',
-              displayName: displayName,
-              lifecycle: lifecycle,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: 'state-1',
-              config: const AgentConfig(),
-              createdAt: t0,
-              updatedAt: updatedAt ?? t0,
-              vectorClock: VectorClock(vc),
-              lifecycleUpdatedAt: lifecycleAt,
-              userStoppedAt: stoppedAt,
-              userStopLifecycle: stoppedTo,
-              userResumedAt: resumedAt,
-            )
-            as AgentIdentityEntity;
+    }) => AgentDomainEntity.agent(
+      id: 'agent-1',
+      agentId: 'agent-1',
+      kind: 'relationship_agent',
+      displayName: displayName,
+      lifecycle: lifecycle,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: 'state-1',
+      config: const AgentConfig(),
+      createdAt: t0,
+      updatedAt: updatedAt ?? t0,
+      vectorClock: VectorClock(vc),
+      lifecycleUpdatedAt: lifecycleAt,
+      userStoppedAt: stoppedAt,
+      userStopLifecycle: stoppedTo,
+      userResumedAt: resumedAt,
+    ) as AgentIdentityEntity;
 
     test('a rename concurrent with a destroy keeps the destroy and the new '
         'name — before, the later updatedAt revived the agent everywhere '
@@ -1557,9 +1540,10 @@ void main() {
         (destroyed, renamed),
         (renamed, destroyed),
       ]) {
-        final merged =
-            resolveAgentEntityVersions(local: local, incoming: incoming)
-                as AgentIdentityEntity;
+        final merged = resolveAgentEntityVersions(
+          local: local,
+          incoming: incoming,
+        ) as AgentIdentityEntity;
         expect(merged.lifecycle, AgentLifecycle.destroyed);
         expect(merged.displayName, 'Anna B.');
       }
@@ -1580,9 +1564,10 @@ void main() {
         lifecycleAt: t(1),
         resumedAt: t(1),
       );
-      final merged =
-          resolveAgentEntityVersions(local: resumedEarlier, incoming: stopped)
-              as AgentIdentityEntity;
+      final merged = resolveAgentEntityVersions(
+        local: resumedEarlier,
+        incoming: stopped,
+      ) as AgentIdentityEntity;
       expect(merged.userStoppedAt, t(2));
       expect(merged.userStopLifecycle, AgentLifecycle.dormant);
       expect(merged.userResumedAt, t(1));
@@ -1605,9 +1590,10 @@ void main() {
         updatedAt: t(4),
         lifecycleAt: t(1),
       );
-      final resolved =
-          resolveAgentEntityVersions(local: merged, incoming: successor)
-              as AgentIdentityEntity;
+      final resolved = resolveAgentEntityVersions(
+        local: merged,
+        incoming: successor,
+      ) as AgentIdentityEntity;
       expect(resolved.displayName, 'Anna B.');
       expect(resolved.lifecycle, AgentLifecycle.destroyed);
       expect(resolved.userStoppedAt, t(3));
@@ -1642,13 +1628,11 @@ void main() {
         AgentIdentityEntity write, {
         AgentIdentityEntity? persisted,
         bool covered = true,
-      }) =>
-          stampAgentIdentityWrite(
-                write: write,
-                persisted: persisted,
-                covered: covered,
-              )
-              as AgentIdentityEntity;
+      }) => stampAgentIdentityWrite(
+        write: write,
+        persisted: persisted,
+        covered: covered,
+      ) as AgentIdentityEntity;
 
       test('a new row is stamped with its updatedAt', () {
         final created = identity(vc: {'A': 1}, updatedAt: t(2));
@@ -1751,9 +1735,10 @@ void main() {
         updatedAt: t(5),
         lifecycleUpdatedAt: t(5),
       );
-      final written =
-          resolveLocalAgentWrite(persisted: destroyedAhead, write: resumed)
-              as AgentIdentityEntity;
+      final written = resolveLocalAgentWrite(
+        persisted: destroyedAhead,
+        write: resumed,
+      ) as AgentIdentityEntity;
       expect(written.lifecycle, AgentLifecycle.active);
       expect(
         identityLifecycleAt(written),
@@ -1774,9 +1759,10 @@ void main() {
         updatedAt: t(3),
         lifecycleAt: t(1),
       );
-      final written =
-          resolveLocalAgentWrite(persisted: persisted, write: staleRename)
-              as AgentIdentityEntity;
+      final written = resolveLocalAgentWrite(
+        persisted: persisted,
+        write: staleRename,
+      ) as AgentIdentityEntity;
       expect(written.lifecycle, AgentLifecycle.destroyed);
       expect(written.displayName, 'Anna B.');
     });

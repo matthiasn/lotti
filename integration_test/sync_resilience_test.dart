@@ -252,8 +252,7 @@ void main() {
         expect(
           await bobFile.readAsBytes(),
           await aliceFile.readAsBytes(),
-          reason:
-              'Receiver must download the sender attachment into its own sandbox',
+          reason: 'Receiver must download the sender attachment into its own sandbox',
         );
         expect(
           jsonDecode(await bobFile.readAsString()),

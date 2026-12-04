@@ -224,7 +224,7 @@ List<String> _idsForPrefix(Set<String> tokens, String prefix) {
 /// workflow can fail fast (ADR 0022 Decision 3).
 class PlannerWakeDayResolution {
   /// Creates a resolution over the distinct day [candidates] found.
-  const PlannerWakeDayResolution({required this.candidates});
+  const new({required this.candidates});
 
   /// All distinct day IDs advertised by day-scoped tokens.
   final Set<String> candidates;

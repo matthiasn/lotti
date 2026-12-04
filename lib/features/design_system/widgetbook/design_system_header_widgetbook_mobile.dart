@@ -3,7 +3,7 @@ part of 'design_system_header_widgetbook.dart';
 const _mobileHeaderWidth = 320.0;
 
 class _MobileHeaderBoard extends StatelessWidget {
-  const _MobileHeaderBoard({required this.messages});
+  const new({required this.messages});
 
   final AppLocalizations messages;
 
@@ -38,7 +38,7 @@ class _MobileHeaderBoard extends StatelessWidget {
 }
 
 class _MobileComponentSet extends StatelessWidget {
-  const _MobileComponentSet({required this.messages});
+  const new({required this.messages});
 
   final AppLocalizations messages;
 
@@ -243,7 +243,7 @@ class _MobileComponentSet extends StatelessWidget {
 }
 
 class _MobileVariantFrame extends StatelessWidget {
-  const _MobileVariantFrame({required this.children});
+  const new({required this.children});
 
   final List<Widget> children;
 
@@ -263,7 +263,7 @@ class _MobileVariantFrame extends StatelessWidget {
 }
 
 class _MobileBackLabel extends StatelessWidget {
-  const _MobileBackLabel({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -292,7 +292,7 @@ class _MobileBackLabel extends StatelessWidget {
 }
 
 class _MobileLabel extends StatelessWidget {
-  const _MobileLabel({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -310,7 +310,7 @@ class _MobileLabel extends StatelessWidget {
 }
 
 class _MobileTitle extends StatelessWidget {
-  const _MobileTitle({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -328,7 +328,7 @@ class _MobileTitle extends StatelessWidget {
 }
 
 class _MobileIcon extends StatelessWidget {
-  const _MobileIcon({
+  const new({
     required this.icon,
     this.dimension = 36,
   });
@@ -352,7 +352,7 @@ class _MobileIcon extends StatelessWidget {
 }
 
 class _MobileActionStrip extends StatelessWidget {
-  const _MobileActionStrip({required this.icons});
+  const new({required this.icons});
 
   final List<IconData> icons;
 
@@ -371,7 +371,7 @@ class _MobileActionStrip extends StatelessWidget {
 }
 
 class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
+  const new({
     required this.icon,
     required this.semanticsLabel,
   });

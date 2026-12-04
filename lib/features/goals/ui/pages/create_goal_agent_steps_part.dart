@@ -1,7 +1,7 @@
 part of 'create_goal_agent_page.dart';
 
 class _StepProgress extends StatelessWidget {
-  const _StepProgress({required this.steps, required this.step});
+  const new({required this.steps, required this.step});
 
   /// The steps this flow actually walks — two for editing, three for
   /// creation — so the dots and the caption promise the same count.
@@ -63,7 +63,7 @@ class _StepProgress extends StatelessWidget {
 }
 
 class _IntentionStep extends StatelessWidget {
-  const _IntentionStep({
+  const new({
     required this.controller,
     required this.validation,
     required this.onExampleSelected,
@@ -121,7 +121,7 @@ class _IntentionStep extends StatelessWidget {
 }
 
 class _ConfirmationStep extends StatefulWidget {
-  const _ConfirmationStep({
+  const new({
     required this.title,
     required this.persona,
     required this.signalDescription,

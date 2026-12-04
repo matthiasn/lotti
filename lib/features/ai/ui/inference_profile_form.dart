@@ -29,7 +29,7 @@ export 'package:lotti/features/ai/ui/inference_profile_detail_page.dart';
 /// long form. It enables once the form is dirty; `_save` then validates the
 /// name and the required thinking model, surfacing inline / toast errors.
 class InferenceProfileForm extends ConsumerStatefulWidget {
-  const InferenceProfileForm({this.existingProfile, super.key});
+  const new({this.existingProfile, super.key});
 
   final AiConfigInferenceProfile? existingProfile;
 
@@ -521,35 +521,33 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
         }
         return;
       }
-      final profile =
-          AiConfig.inferenceProfile(
-                id: widget.existingProfile?.id ?? const Uuid().v4(),
-                name: _nameController.text.trim(),
-                thinkingModelId: thinkingModelId,
-                chatModelId: chatModelId,
-                thinkingHighEndModelId: thinkingHighEndModelId,
-                imageRecognitionModelId: imageRecognitionModelId,
-                transcriptionModelId: transcriptionModelId,
-                audioPostProcessingModelId: audioPostProcessingModelId,
-                imageGenerationModelId: imageGenerationModelId,
-                speechModelId: speechModelId,
-                desktopOnly: _desktopOnly,
-                skillAssignments: _sanitizedSkillAssignments(
-                  transcriptionModelId: transcriptionModelId,
-                  imageRecognitionModelId: imageRecognitionModelId,
-                ),
-                isDefault: widget.existingProfile?.isDefault ?? false,
-                // The selector mutates `_pinnedHostId`; on a brand-new
-                // profile this is null and the auto-trigger stays inert
-                // until the user picks a device.
-                pinnedHostId: _pinnedHostId,
-                description: _descriptionController.text.trim().isNotEmpty
-                    ? _descriptionController.text.trim()
-                    : null,
-                createdAt: widget.existingProfile?.createdAt ?? now,
-                updatedAt: now,
-              )
-              as AiConfigInferenceProfile;
+      final profile = AiConfig.inferenceProfile(
+        id: widget.existingProfile?.id ?? const Uuid().v4(),
+        name: _nameController.text.trim(),
+        thinkingModelId: thinkingModelId,
+        chatModelId: chatModelId,
+        thinkingHighEndModelId: thinkingHighEndModelId,
+        imageRecognitionModelId: imageRecognitionModelId,
+        transcriptionModelId: transcriptionModelId,
+        audioPostProcessingModelId: audioPostProcessingModelId,
+        imageGenerationModelId: imageGenerationModelId,
+        speechModelId: speechModelId,
+        desktopOnly: _desktopOnly,
+        skillAssignments: _sanitizedSkillAssignments(
+          transcriptionModelId: transcriptionModelId,
+          imageRecognitionModelId: imageRecognitionModelId,
+        ),
+        isDefault: widget.existingProfile?.isDefault ?? false,
+        // The selector mutates `_pinnedHostId`; on a brand-new
+        // profile this is null and the auto-trigger stays inert
+        // until the user picks a device.
+        pinnedHostId: _pinnedHostId,
+        description: _descriptionController.text.trim().isNotEmpty
+            ? _descriptionController.text.trim()
+            : null,
+        createdAt: widget.existingProfile?.createdAt ?? now,
+        updatedAt: now,
+      ) as AiConfigInferenceProfile;
 
       await ref
           .read(inferenceProfileControllerProvider.notifier)
@@ -611,7 +609,7 @@ String? _normalizeModelSlotId(String? slotValue, List<AiConfigModel> models) {
 
 /// A toggle tile for a single skill assignment.
 class _SkillAssignmentTile extends StatelessWidget {
-  const _SkillAssignmentTile({
+  const new({
     required this.skill,
     required this.modelId,
     required this.slotName,

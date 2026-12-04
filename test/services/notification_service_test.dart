@@ -1348,7 +1348,7 @@ void main() {
         'not thrown', () async {
       // Mid-switch, `getIt.reset()` has removed the logger as well. Called
       // directly: the plugin's channel handler would swallow a throw.
-      getIt.unregister<DomainLogger>();
+      await getIt.unregister<DomainLogger>();
 
       expect(() => routeNotificationTap('/people/rel-1'), returnsNormally);
       verifyNever(
@@ -1737,7 +1737,7 @@ void main() {
 /// The real service whose [scheduleNotification] goes to [delegate], so a test
 /// sees exactly what `scheduleHabitNotification` asks for.
 class _ForwardingNotificationService extends NotificationService {
-  _ForwardingNotificationService(
+  new(
     this.delegate, {
     required super.journalDb,
     required super.domainLogger,

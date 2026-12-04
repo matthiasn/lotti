@@ -32,7 +32,7 @@ const _kTimerScrollInitialDelay = Duration(milliseconds: 200);
 /// visibility before assembling rows. On success, navigates to the new
 /// event's detail page.
 class CreateEventItem extends ConsumerWidget {
-  const CreateEventItem(
+  const new(
     this.linkedFromId, {
     this.categoryId,
     super.key,
@@ -72,7 +72,7 @@ class CreateEventItem extends ConsumerWidget {
 /// auto-assignment of a category agent, and navigates to the new task — all
 /// through `EntryCreationService.createTaskAndOpen`.
 class CreateTaskItem extends ConsumerWidget {
-  const CreateTaskItem(
+  const new(
     this.linkedFromId, {
     this.categoryId,
     super.key,
@@ -129,7 +129,7 @@ class CreateTaskItem extends ConsumerWidget {
 /// disappears so the menu doesn't offer an action that would have nowhere
 /// to attach.
 class CreateChecklistItem extends ConsumerWidget {
-  const CreateChecklistItem(
+  const new(
     this.linkedFromId, {
     super.key,
   });
@@ -164,7 +164,7 @@ class CreateChecklistItem extends ConsumerWidget {
 /// Create-menu item that starts a take on the recording strip for a new
 /// audio entry linked to `linkedFromId`.
 class CreateAudioItem extends ConsumerWidget {
-  const CreateAudioItem(
+  const new(
     this.linkedFromId, {
     this.categoryId,
     super.key,
@@ -202,7 +202,7 @@ class CreateAudioItem extends ConsumerWidget {
 /// timer appears, publishes a focus intent to auto-scroll to it — fire-and-
 /// forget so navigation is never blocked (see `_waitForTimerAndScroll`).
 class CreateTimerItem extends ConsumerWidget {
-  const CreateTimerItem(
+  const new(
     this.linkedFromId, {
     super.key,
   });
@@ -255,7 +255,7 @@ class CreateTimerItem extends ConsumerWidget {
 
 /// Create-menu item that creates an empty text entry linked to `linkedFromId`.
 class CreateTextItem extends ConsumerWidget {
-  const CreateTextItem(
+  const new(
     this.linkedFromId, {
     this.categoryId,
     this.host,
@@ -321,7 +321,7 @@ class CreateTextItem extends ConsumerWidget {
 /// entries linked to `linkedFromId`, passing each through the automatic image
 /// analysis trigger. Only listed on macOS and mobile (see the menu list).
 class ImportImageItem extends ConsumerWidget {
-  const ImportImageItem(
+  const new(
     this.linkedFromId, {
     this.categoryId,
     this.analysisTrigger,
@@ -367,7 +367,7 @@ class ImportImageItem extends ConsumerWidget {
 /// `linkedFromId` and runs the automatic image analysis trigger on it. Only
 /// listed on the desktop platforms that support capture (macOS, Linux).
 class CreateScreenshotItem extends ConsumerWidget {
-  const CreateScreenshotItem(
+  const new(
     this.linkedFromId, {
     this.categoryId,
     this.analysisTrigger,
@@ -414,7 +414,7 @@ class CreateScreenshotItem extends ConsumerWidget {
 /// ([ImagePasteController]), which resolves all visibility before assembling
 /// rows — this widget only renders when a paste is actually possible.
 class PasteImageItem extends ConsumerWidget {
-  const PasteImageItem(
+  const new(
     this.linkedFromId, {
     this.categoryId,
     this.analysisTrigger,

@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// recurses into its children and reads
 /// `settingsTreePathProvider` to drive selected / expanded state.
 class SettingsTreeView extends ConsumerWidget {
-  const SettingsTreeView({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

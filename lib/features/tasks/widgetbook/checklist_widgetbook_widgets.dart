@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 // ---------------------------------------------------------------------------
 
 class Header extends StatelessWidget {
-  const Header({
+  const new({
     required this.title,
     required this.completedCount,
     required this.totalCount,
@@ -89,7 +89,7 @@ class Header extends StatelessWidget {
 }
 
 class _ProgressRow extends StatelessWidget {
-  const _ProgressRow({
+  const new({
     required this.completedCount,
     required this.totalCount,
     required this.completionRate,
@@ -138,7 +138,7 @@ class _ProgressRow extends StatelessWidget {
 const _tabAccentColor = Color.fromRGBO(94, 212, 184, 1);
 
 class FilterTabs extends StatelessWidget {
-  const FilterTabs({
+  const new({
     required this.filter,
     required this.tokens,
     required this.onFilterChanged,
@@ -189,7 +189,7 @@ class FilterTabs extends StatelessWidget {
 }
 
 class _TabChip extends StatelessWidget {
-  const _TabChip({
+  const new({
     required this.label,
     required this.isSelected,
     required this.tokens,
@@ -246,7 +246,7 @@ class _TabChip extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class ItemsColumn extends StatelessWidget {
-  const ItemsColumn({
+  const new({
     required this.items,
     required this.tokens,
     required this.onToggle,
@@ -321,7 +321,7 @@ class ItemsColumn extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _DismissibleRow extends StatefulWidget {
-  const _DismissibleRow({
+  const new({
     required this.item,
     required this.index,
     required this.tokens,
@@ -493,7 +493,7 @@ class _DismissibleRowState extends State<_DismissibleRow> {
 // ---------------------------------------------------------------------------
 
 class _InlineEditField extends StatefulWidget {
-  const _InlineEditField({
+  const new({
     required this.initialValue,
     required this.tokens,
     required this.onSave,
@@ -556,7 +556,7 @@ class _InlineEditFieldState extends State<_InlineEditField> {
 // ---------------------------------------------------------------------------
 
 class AddItemField extends StatelessWidget {
-  const AddItemField({
+  const new({
     required this.controller,
     required this.focusNode,
     required this.hintText,

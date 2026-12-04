@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'pull_request_data.dart';
@@ -9,6 +9,7 @@ part of 'pull_request_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -32,16 +33,21 @@ $PullRequestDataCopyWith<PullRequestData> get copyWith => _$PullRequestDataCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestData&&(identical(other.owner, owner) || other.owner == owner)&&(identical(other.repo, repo) || other.repo == repo)&&(identical(other.number, number) || other.number == number)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+  final _this = this as PullRequestData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestData&&(identical(other.owner, _this.owner) || other.owner == _this.owner)&&(identical(other.repo, _this.repo) || other.repo == _this.repo)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.snapshot, _this.snapshot) || other.snapshot == _this.snapshot));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,owner,repo,number,snapshot);
+int get hashCode {
+  final _this = this as PullRequestData;
+  return Object.hash(runtimeType,_this.owner,_this.repo,_this.number,_this.snapshot);
+}
 
 @override
 String toString() {
-  return 'PullRequestData(owner: $owner, repo: $repo, number: $number, snapshot: $snapshot)';
+  final _this = this as PullRequestData;
+  return 'PullRequestData(owner: ${_this.owner}, repo: ${_this.repo}, number: ${_this.number}, snapshot: ${_this.snapshot})';
 }
 
 
@@ -70,7 +76,7 @@ class _$PullRequestDataCopyWithImpl<$Res>
 /// Create a copy of PullRequestData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? owner = null,Object? repo = null,Object? number = null,Object? snapshot = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PullRequestData(
 owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
 as String,repo: null == repo ? _self.repo : repo // ignore: cast_nullable_to_non_nullable
 as String,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
@@ -253,16 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PullRequestData&&(identical(other.owner, owner) || other.owner == owner)&&(identical(other.repo, repo) || other.repo == repo)&&(identical(other.number, number) || other.number == number)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PullRequestData&&(identical(other.owner, owner) || other.owner == owner)&&(identical(other.repo, repo) || other.repo == repo)&&(identical(other.number, number) || other.number == number)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,owner,repo,number,snapshot);
+int get hashCode {
+    return Object.hash(runtimeType,owner,repo,number,snapshot);
+}
 
 @override
 String toString() {
-  return 'PullRequestData(owner: $owner, repo: $repo, number: $number, snapshot: $snapshot)';
+    return 'PullRequestData(owner: $owner, repo: $repo, number: $number, snapshot: $snapshot)';
 }
 
 
@@ -352,16 +360,21 @@ $PullRequestSnapshotCopyWith<PullRequestSnapshot> get copyWith => _$PullRequestS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestSnapshot&&(identical(other.observedAt, observedAt) || other.observedAt == observedAt)&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.htmlUrl, htmlUrl) || other.htmlUrl == htmlUrl)&&(identical(other.headSha, headSha) || other.headSha == headSha)&&(identical(other.headRef, headRef) || other.headRef == headRef)&&(identical(other.baseRef, baseRef) || other.baseRef == baseRef)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.body, body) || other.body == body)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.authorLogin, authorLogin) || other.authorLogin == authorLogin)&&(identical(other.mergedAt, mergedAt) || other.mergedAt == mergedAt)&&(identical(other.closedAt, closedAt) || other.closedAt == closedAt)&&(identical(other.mergeability, mergeability) || other.mergeability == mergeability)&&(identical(other.checks, checks) || other.checks == checks)&&(identical(other.reviews, reviews) || other.reviews == reviews)&&(identical(other.additions, additions) || other.additions == additions)&&(identical(other.deletions, deletions) || other.deletions == deletions)&&(identical(other.changedFiles, changedFiles) || other.changedFiles == changedFiles)&&(identical(other.commits, commits) || other.commits == commits)&&(identical(other.comments, comments) || other.comments == comments)&&(identical(other.reviewComments, reviewComments) || other.reviewComments == reviewComments));
+  final _this = this as PullRequestSnapshot;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestSnapshot&&(identical(other.observedAt, _this.observedAt) || other.observedAt == _this.observedAt)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.htmlUrl, _this.htmlUrl) || other.htmlUrl == _this.htmlUrl)&&(identical(other.headSha, _this.headSha) || other.headSha == _this.headSha)&&(identical(other.headRef, _this.headRef) || other.headRef == _this.headRef)&&(identical(other.baseRef, _this.baseRef) || other.baseRef == _this.baseRef)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.authorLogin, _this.authorLogin) || other.authorLogin == _this.authorLogin)&&(identical(other.mergedAt, _this.mergedAt) || other.mergedAt == _this.mergedAt)&&(identical(other.closedAt, _this.closedAt) || other.closedAt == _this.closedAt)&&(identical(other.mergeability, _this.mergeability) || other.mergeability == _this.mergeability)&&(identical(other.checks, _this.checks) || other.checks == _this.checks)&&(identical(other.reviews, _this.reviews) || other.reviews == _this.reviews)&&(identical(other.additions, _this.additions) || other.additions == _this.additions)&&(identical(other.deletions, _this.deletions) || other.deletions == _this.deletions)&&(identical(other.changedFiles, _this.changedFiles) || other.changedFiles == _this.changedFiles)&&(identical(other.commits, _this.commits) || other.commits == _this.commits)&&(identical(other.comments, _this.comments) || other.comments == _this.comments)&&(identical(other.reviewComments, _this.reviewComments) || other.reviewComments == _this.reviewComments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,observedAt,title,status,htmlUrl,headSha,headRef,baseRef,createdAt,body,draft,authorLogin,mergedAt,closedAt,mergeability,checks,reviews,additions,deletions,changedFiles,commits,comments,reviewComments]);
+int get hashCode {
+  final _this = this as PullRequestSnapshot;
+  return Object.hashAll([runtimeType,_this.observedAt,_this.title,_this.status,_this.htmlUrl,_this.headSha,_this.headRef,_this.baseRef,_this.createdAt,_this.body,_this.draft,_this.authorLogin,_this.mergedAt,_this.closedAt,_this.mergeability,_this.checks,_this.reviews,_this.additions,_this.deletions,_this.changedFiles,_this.commits,_this.comments,_this.reviewComments]);
+}
 
 @override
 String toString() {
-  return 'PullRequestSnapshot(observedAt: $observedAt, title: $title, status: $status, htmlUrl: $htmlUrl, headSha: $headSha, headRef: $headRef, baseRef: $baseRef, createdAt: $createdAt, body: $body, draft: $draft, authorLogin: $authorLogin, mergedAt: $mergedAt, closedAt: $closedAt, mergeability: $mergeability, checks: $checks, reviews: $reviews, additions: $additions, deletions: $deletions, changedFiles: $changedFiles, commits: $commits, comments: $comments, reviewComments: $reviewComments)';
+  final _this = this as PullRequestSnapshot;
+  return 'PullRequestSnapshot(observedAt: ${_this.observedAt}, title: ${_this.title}, status: ${_this.status}, htmlUrl: ${_this.htmlUrl}, headSha: ${_this.headSha}, headRef: ${_this.headRef}, baseRef: ${_this.baseRef}, createdAt: ${_this.createdAt}, body: ${_this.body}, draft: ${_this.draft}, authorLogin: ${_this.authorLogin}, mergedAt: ${_this.mergedAt}, closedAt: ${_this.closedAt}, mergeability: ${_this.mergeability}, checks: ${_this.checks}, reviews: ${_this.reviews}, additions: ${_this.additions}, deletions: ${_this.deletions}, changedFiles: ${_this.changedFiles}, commits: ${_this.commits}, comments: ${_this.comments}, reviewComments: ${_this.reviewComments})';
 }
 
 
@@ -390,7 +403,7 @@ class _$PullRequestSnapshotCopyWithImpl<$Res>
 /// Create a copy of PullRequestSnapshot
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? observedAt = null,Object? title = null,Object? status = null,Object? htmlUrl = null,Object? headSha = null,Object? headRef = null,Object? baseRef = null,Object? createdAt = freezed,Object? body = freezed,Object? draft = null,Object? authorLogin = freezed,Object? mergedAt = freezed,Object? closedAt = freezed,Object? mergeability = null,Object? checks = null,Object? reviews = null,Object? additions = freezed,Object? deletions = freezed,Object? changedFiles = freezed,Object? commits = freezed,Object? comments = freezed,Object? reviewComments = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PullRequestSnapshot(
 observedAt: null == observedAt ? _self.observedAt : observedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -631,16 +644,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PullRequestSnapshot&&(identical(other.observedAt, observedAt) || other.observedAt == observedAt)&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.htmlUrl, htmlUrl) || other.htmlUrl == htmlUrl)&&(identical(other.headSha, headSha) || other.headSha == headSha)&&(identical(other.headRef, headRef) || other.headRef == headRef)&&(identical(other.baseRef, baseRef) || other.baseRef == baseRef)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.body, body) || other.body == body)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.authorLogin, authorLogin) || other.authorLogin == authorLogin)&&(identical(other.mergedAt, mergedAt) || other.mergedAt == mergedAt)&&(identical(other.closedAt, closedAt) || other.closedAt == closedAt)&&(identical(other.mergeability, mergeability) || other.mergeability == mergeability)&&(identical(other.checks, checks) || other.checks == checks)&&(identical(other.reviews, reviews) || other.reviews == reviews)&&(identical(other.additions, additions) || other.additions == additions)&&(identical(other.deletions, deletions) || other.deletions == deletions)&&(identical(other.changedFiles, changedFiles) || other.changedFiles == changedFiles)&&(identical(other.commits, commits) || other.commits == commits)&&(identical(other.comments, comments) || other.comments == comments)&&(identical(other.reviewComments, reviewComments) || other.reviewComments == reviewComments));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PullRequestSnapshot&&(identical(other.observedAt, observedAt) || other.observedAt == observedAt)&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.htmlUrl, htmlUrl) || other.htmlUrl == htmlUrl)&&(identical(other.headSha, headSha) || other.headSha == headSha)&&(identical(other.headRef, headRef) || other.headRef == headRef)&&(identical(other.baseRef, baseRef) || other.baseRef == baseRef)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.body, body) || other.body == body)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.authorLogin, authorLogin) || other.authorLogin == authorLogin)&&(identical(other.mergedAt, mergedAt) || other.mergedAt == mergedAt)&&(identical(other.closedAt, closedAt) || other.closedAt == closedAt)&&(identical(other.mergeability, mergeability) || other.mergeability == mergeability)&&(identical(other.checks, checks) || other.checks == checks)&&(identical(other.reviews, reviews) || other.reviews == reviews)&&(identical(other.additions, additions) || other.additions == additions)&&(identical(other.deletions, deletions) || other.deletions == deletions)&&(identical(other.changedFiles, changedFiles) || other.changedFiles == changedFiles)&&(identical(other.commits, commits) || other.commits == commits)&&(identical(other.comments, comments) || other.comments == comments)&&(identical(other.reviewComments, reviewComments) || other.reviewComments == reviewComments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,observedAt,title,status,htmlUrl,headSha,headRef,baseRef,createdAt,body,draft,authorLogin,mergedAt,closedAt,mergeability,checks,reviews,additions,deletions,changedFiles,commits,comments,reviewComments]);
+int get hashCode {
+    return Object.hashAll([runtimeType,observedAt,title,status,htmlUrl,headSha,headRef,baseRef,createdAt,body,draft,authorLogin,mergedAt,closedAt,mergeability,checks,reviews,additions,deletions,changedFiles,commits,comments,reviewComments]);
+}
 
 @override
 String toString() {
-  return 'PullRequestSnapshot(observedAt: $observedAt, title: $title, status: $status, htmlUrl: $htmlUrl, headSha: $headSha, headRef: $headRef, baseRef: $baseRef, createdAt: $createdAt, body: $body, draft: $draft, authorLogin: $authorLogin, mergedAt: $mergedAt, closedAt: $closedAt, mergeability: $mergeability, checks: $checks, reviews: $reviews, additions: $additions, deletions: $deletions, changedFiles: $changedFiles, commits: $commits, comments: $comments, reviewComments: $reviewComments)';
+    return 'PullRequestSnapshot(observedAt: $observedAt, title: $title, status: $status, htmlUrl: $htmlUrl, headSha: $headSha, headRef: $headRef, baseRef: $baseRef, createdAt: $createdAt, body: $body, draft: $draft, authorLogin: $authorLogin, mergedAt: $mergedAt, closedAt: $closedAt, mergeability: $mergeability, checks: $checks, reviews: $reviews, additions: $additions, deletions: $deletions, changedFiles: $changedFiles, commits: $commits, comments: $comments, reviewComments: $reviewComments)';
 }
 
 
@@ -739,16 +754,21 @@ $PullRequestChecksCopyWith<PullRequestChecks> get copyWith => _$PullRequestCheck
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestChecks&&(identical(other.rollup, rollup) || other.rollup == rollup)&&(identical(other.total, total) || other.total == total)&&(identical(other.passed, passed) || other.passed == passed)&&(identical(other.failed, failed) || other.failed == failed)&&(identical(other.pending, pending) || other.pending == pending)&&const DeepCollectionEquality().equals(other.failingNames, failingNames)&&(identical(other.checkRunsHidden, checkRunsHidden) || other.checkRunsHidden == checkRunsHidden));
+  final _this = this as PullRequestChecks;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestChecks&&(identical(other.rollup, _this.rollup) || other.rollup == _this.rollup)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.passed, _this.passed) || other.passed == _this.passed)&&(identical(other.failed, _this.failed) || other.failed == _this.failed)&&(identical(other.pending, _this.pending) || other.pending == _this.pending)&&const DeepCollectionEquality().equals(other.failingNames, _this.failingNames)&&(identical(other.checkRunsHidden, _this.checkRunsHidden) || other.checkRunsHidden == _this.checkRunsHidden));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,rollup,total,passed,failed,pending,const DeepCollectionEquality().hash(failingNames),checkRunsHidden);
+int get hashCode {
+  final _this = this as PullRequestChecks;
+  return Object.hash(runtimeType,_this.rollup,_this.total,_this.passed,_this.failed,_this.pending,const DeepCollectionEquality().hash(_this.failingNames),_this.checkRunsHidden);
+}
 
 @override
 String toString() {
-  return 'PullRequestChecks(rollup: $rollup, total: $total, passed: $passed, failed: $failed, pending: $pending, failingNames: $failingNames, checkRunsHidden: $checkRunsHidden)';
+  final _this = this as PullRequestChecks;
+  return 'PullRequestChecks(rollup: ${_this.rollup}, total: ${_this.total}, passed: ${_this.passed}, failed: ${_this.failed}, pending: ${_this.pending}, failingNames: ${_this.failingNames}, checkRunsHidden: ${_this.checkRunsHidden})';
 }
 
 
@@ -777,7 +797,7 @@ class _$PullRequestChecksCopyWithImpl<$Res>
 /// Create a copy of PullRequestChecks
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? rollup = null,Object? total = null,Object? passed = null,Object? failed = null,Object? pending = null,Object? failingNames = null,Object? checkRunsHidden = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PullRequestChecks(
 rollup: null == rollup ? _self.rollup : rollup // ignore: cast_nullable_to_non_nullable
 as PullRequestCheckRollup,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,passed: null == passed ? _self.passed : passed // ignore: cast_nullable_to_non_nullable
@@ -926,7 +946,7 @@ return $default(_that.rollup,_that.total,_that.passed,_that.failed,_that.pending
 @JsonSerializable()
 
 class _PullRequestChecks implements PullRequestChecks {
-  const _PullRequestChecks({@JsonKey(unknownEnumValue: PullRequestCheckRollup.none) this.rollup = PullRequestCheckRollup.none, this.total = 0, this.passed = 0, this.failed = 0, this.pending = 0, final  List<String> failingNames = const <String>[], @JsonKey(includeIfNull: false) this.checkRunsHidden}): _failingNames = failingNames;
+  const _PullRequestChecks({@JsonKey(unknownEnumValue: PullRequestCheckRollup.none) this.rollup = PullRequestCheckRollup.none, this.total = 0, this.passed = 0, this.failed = 0, this.pending = 0,  List<String> failingNames = const <String>[], @JsonKey(includeIfNull: false) this.checkRunsHidden}): _failingNames = failingNames;
   factory _PullRequestChecks.fromJson(Map<String, dynamic> json) => _$PullRequestChecksFromJson(json);
 
 @override@JsonKey(unknownEnumValue: PullRequestCheckRollup.none) final  PullRequestCheckRollup rollup;
@@ -962,16 +982,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PullRequestChecks&&(identical(other.rollup, rollup) || other.rollup == rollup)&&(identical(other.total, total) || other.total == total)&&(identical(other.passed, passed) || other.passed == passed)&&(identical(other.failed, failed) || other.failed == failed)&&(identical(other.pending, pending) || other.pending == pending)&&const DeepCollectionEquality().equals(other._failingNames, _failingNames)&&(identical(other.checkRunsHidden, checkRunsHidden) || other.checkRunsHidden == checkRunsHidden));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PullRequestChecks&&(identical(other.rollup, rollup) || other.rollup == rollup)&&(identical(other.total, total) || other.total == total)&&(identical(other.passed, passed) || other.passed == passed)&&(identical(other.failed, failed) || other.failed == failed)&&(identical(other.pending, pending) || other.pending == pending)&&const DeepCollectionEquality().equals(other.failingNames, _failingNames)&&(identical(other.checkRunsHidden, checkRunsHidden) || other.checkRunsHidden == checkRunsHidden));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,rollup,total,passed,failed,pending,const DeepCollectionEquality().hash(_failingNames),checkRunsHidden);
+int get hashCode {
+    return Object.hash(runtimeType,rollup,total,passed,failed,pending,const DeepCollectionEquality().hash(_failingNames),checkRunsHidden);
+}
 
 @override
 String toString() {
-  return 'PullRequestChecks(rollup: $rollup, total: $total, passed: $passed, failed: $failed, pending: $pending, failingNames: $failingNames, checkRunsHidden: $checkRunsHidden)';
+    return 'PullRequestChecks(rollup: $rollup, total: $total, passed: $passed, failed: $failed, pending: $pending, failingNames: $failingNames, checkRunsHidden: $checkRunsHidden)';
 }
 
 
@@ -1032,16 +1054,21 @@ $PullRequestReviewsCopyWith<PullRequestReviews> get copyWith => _$PullRequestRev
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestReviews&&(identical(other.decision, decision) || other.decision == decision)&&(identical(other.approvals, approvals) || other.approvals == approvals)&&(identical(other.changesRequested, changesRequested) || other.changesRequested == changesRequested));
+  final _this = this as PullRequestReviews;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PullRequestReviews&&(identical(other.decision, _this.decision) || other.decision == _this.decision)&&(identical(other.approvals, _this.approvals) || other.approvals == _this.approvals)&&(identical(other.changesRequested, _this.changesRequested) || other.changesRequested == _this.changesRequested));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,decision,approvals,changesRequested);
+int get hashCode {
+  final _this = this as PullRequestReviews;
+  return Object.hash(runtimeType,_this.decision,_this.approvals,_this.changesRequested);
+}
 
 @override
 String toString() {
-  return 'PullRequestReviews(decision: $decision, approvals: $approvals, changesRequested: $changesRequested)';
+  final _this = this as PullRequestReviews;
+  return 'PullRequestReviews(decision: ${_this.decision}, approvals: ${_this.approvals}, changesRequested: ${_this.changesRequested})';
 }
 
 
@@ -1070,7 +1097,7 @@ class _$PullRequestReviewsCopyWithImpl<$Res>
 /// Create a copy of PullRequestReviews
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? decision = null,Object? approvals = null,Object? changesRequested = null,}) {
-  return _then(_self.copyWith(
+  return _then(PullRequestReviews(
 decision: null == decision ? _self.decision : decision // ignore: cast_nullable_to_non_nullable
 as PullRequestReviewDecision,approvals: null == approvals ? _self.approvals : approvals // ignore: cast_nullable_to_non_nullable
 as int,changesRequested: null == changesRequested ? _self.changesRequested : changesRequested // ignore: cast_nullable_to_non_nullable
@@ -1235,16 +1262,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PullRequestReviews&&(identical(other.decision, decision) || other.decision == decision)&&(identical(other.approvals, approvals) || other.approvals == approvals)&&(identical(other.changesRequested, changesRequested) || other.changesRequested == changesRequested));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PullRequestReviews&&(identical(other.decision, decision) || other.decision == decision)&&(identical(other.approvals, approvals) || other.approvals == approvals)&&(identical(other.changesRequested, changesRequested) || other.changesRequested == changesRequested));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,decision,approvals,changesRequested);
+int get hashCode {
+    return Object.hash(runtimeType,decision,approvals,changesRequested);
+}
 
 @override
 String toString() {
-  return 'PullRequestReviews(decision: $decision, approvals: $approvals, changesRequested: $changesRequested)';
+    return 'PullRequestReviews(decision: $decision, approvals: $approvals, changesRequested: $changesRequested)';
 }
 
 

@@ -27,7 +27,7 @@ import 'package:openai_dart/openai_dart.dart';
 const eventObservationLookback = 20;
 
 class EventAgentContextBuilder {
-  EventAgentContextBuilder({
+  new({
     required this.agentRepository,
     required this.journalRepository,
     required this.logError,

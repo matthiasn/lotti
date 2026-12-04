@@ -43,7 +43,7 @@ typedef TermCorrection = ({String from, String to});
 /// entry's id is derived from its term, so writing a term that is already
 /// there updates that entry instead of adding a second one.
 class SpeechDictionaryRepository {
-  SpeechDictionaryRepository({
+  new({
     required this._persistenceLogic,
     required this._journalDb,
     required this._updateNotifications,

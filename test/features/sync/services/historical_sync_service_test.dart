@@ -75,7 +75,7 @@ Future<void> _insertEntries(JournalDb db, List<JournalEntity> entries) async {
 }
 
 class _TrackingJournalDb extends JournalDb {
-  _TrackingJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   final linkSourcePageSizes = <int>[];
   void Function()? onLinkRowsQuery;
@@ -93,7 +93,7 @@ class _TrackingJournalDb extends JournalDb {
 /// Preserves the old tests' per-call repository choice while exercising a
 /// freshly assembled [HistoricalSyncService] with explicit dependencies.
 class _HistoricalSyncHarness {
-  _HistoricalSyncHarness({
+  new({
     required this.journalDb,
     required this.outboxService,
     required this.vectorClockService,

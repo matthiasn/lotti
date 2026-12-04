@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// supports. Selecting a value persists it through the entry controller's
 /// `setLanguage`.
 class LanguageDropdown extends ConsumerWidget {
-  const LanguageDropdown({
+  const new({
     required this.entryId,
     super.key,
   });

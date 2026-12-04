@@ -151,9 +151,9 @@ void main() {
       );
 
       expect(
-        ((await subject().unlinkedFor(taskId))
-                as UnlinkedPullRequestsUnavailable)
-            .reason,
+        ((await subject().unlinkedFor(
+          taskId,
+        )) as UnlinkedPullRequestsUnavailable).reason,
         'GitHub rate-limited this device.',
       );
     });

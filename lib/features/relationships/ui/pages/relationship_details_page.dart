@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -65,7 +64,7 @@ import 'package:material_ui/material_ui.dart';
 /// reading column. Deleting cascades through the repository, the agent and
 /// the reminder (the same three legs as before).
 class RelationshipDetailsPage extends ConsumerStatefulWidget {
-  const RelationshipDetailsPage({required this.relationshipId, super.key});
+  const new({required this.relationshipId, super.key});
 
   final String relationshipId;
 

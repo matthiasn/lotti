@@ -34,7 +34,7 @@ const Set<DayProcessingJobKind> agentJobKinds = {
 /// One coalesced, local-first row in a day's Activity timeline.
 @immutable
 class DayActivityEntry {
-  const DayActivityEntry({
+  const new({
     required this.id,
     required this.kind,
     required this.createdAt,
@@ -78,7 +78,7 @@ class DayActivityEntry {
 /// Builds the offline Activity projection from journal rows, the device
 /// outbox, and agent captures.
 class DayActivityRepository {
-  DayActivityRepository({
+  new({
     required this.journalDb,
     required this.outbox,
     required this.assetRoot,

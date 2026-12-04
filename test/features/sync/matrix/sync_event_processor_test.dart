@@ -64,7 +64,7 @@ String _generatedJsonKey(_GeneratedJsonKeySlot slot) => switch (slot) {
 enum _GeneratedJsonValueKind { text, integer, boolean, nullValue, intList }
 
 class _GeneratedJsonEntry {
-  const _GeneratedJsonEntry({
+  const new({
     required this.keySlot,
     required this.valueKind,
     required this.intValue,
@@ -93,7 +93,7 @@ class _GeneratedJsonEntry {
 }
 
 class _GeneratedJsonScenario {
-  const _GeneratedJsonScenario({required this.entries});
+  const new({required this.entries});
 
   final List<_GeneratedJsonEntry> entries;
 
@@ -1729,8 +1729,10 @@ void main() {
       );
 
       expect(() {
-        processorWithFileLoader.missingMediaListener =
-            ({required entryId, required relativePath}) {};
+        processorWithFileLoader.missingMediaListener = ({
+          required entryId,
+          required relativePath,
+        }) {};
       }, returnsNormally);
     });
 
@@ -2122,78 +2124,81 @@ void main() {
   });
 
   group('versioned config flag convergence', () {
-    test('queue publishes a flag only after the outer commit succeeds', () async {
-      final peer = JournalDb(inMemoryDatabase: true);
-      addTearDown(peer.close);
-      const before = ConfigFlag(
-        name: 'private',
-        description: 'Private',
-        status: false,
-      );
-      await peer.applyConfigFlagVersion(before, updatedAt: 100);
-      await peer.customStatement('PRAGMA foreign_keys = ON');
-      await peer.customStatement(
-        'CREATE TABLE flag_commit_guard (parent_name TEXT REFERENCES '
-        'config_flags(name) DEFERRABLE INITIALLY DEFERRED)',
-      );
-      // Unlike a statement error, this constraint fails at the outer COMMIT.
-      // A nested savepoint must not publish cache state that is then rolled back.
-      await peer.customStatement(
-        'CREATE TRIGGER reject_flag_commit AFTER UPDATE ON config_flag_versions '
-        "WHEN NEW.name = 'private' BEGIN INSERT INTO flag_commit_guard "
-        "VALUES ('missing-parent'); END",
-      );
-      final room = MockRoom();
-      when(() => room.id).thenReturn('!flags:example.org');
-      final entry = InboundQueueEntry(
-        queueId: 1,
-        eventId: r'$flag',
-        roomId: '!flags:example.org',
-        originTs: 200,
-        enqueuedAt: 200,
-        attempts: 0,
-        rawJson: jsonEncode({
-          'event_id': r'$flag',
-          'room_id': '!flags:example.org',
-          'origin_server_ts': 200,
-          'type': EventTypes.Message,
-          'sender': '@peer:example.org',
-          'content': {
-            'msgtype': 'com.lotti.sync.message',
-            'body': encodeMessage(
-              const SyncMessage.configFlag(
-                name: 'private',
-                description: 'Private',
-                status: true,
-                updatedAt: 200,
+    test(
+      'queue publishes a flag only after the outer commit succeeds',
+      () async {
+        final peer = JournalDb(inMemoryDatabase: true);
+        addTearDown(peer.close);
+        const before = ConfigFlag(
+          name: 'private',
+          description: 'Private',
+          status: false,
+        );
+        await peer.applyConfigFlagVersion(before, updatedAt: 100);
+        await peer.customStatement('PRAGMA foreign_keys = ON');
+        await peer.customStatement(
+          'CREATE TABLE flag_commit_guard (parent_name TEXT REFERENCES '
+          'config_flags(name) DEFERRABLE INITIALLY DEFERRED)',
+        );
+        // Unlike a statement error, this constraint fails at the outer COMMIT.
+        // A nested savepoint must not publish cache state that is then rolled back.
+        await peer.customStatement(
+          'CREATE TRIGGER reject_flag_commit AFTER UPDATE ON config_flag_versions '
+          "WHEN NEW.name = 'private' BEGIN INSERT INTO flag_commit_guard "
+          "VALUES ('missing-parent'); END",
+        );
+        final room = MockRoom();
+        when(() => room.id).thenReturn('!flags:example.org');
+        final entry = InboundQueueEntry(
+          queueId: 1,
+          eventId: r'$flag',
+          roomId: '!flags:example.org',
+          originTs: 200,
+          enqueuedAt: 200,
+          attempts: 0,
+          rawJson: jsonEncode({
+            'event_id': r'$flag',
+            'room_id': '!flags:example.org',
+            'origin_server_ts': 200,
+            'type': EventTypes.Message,
+            'sender': '@peer:example.org',
+            'content': {
+              'msgtype': 'com.lotti.sync.message',
+              'body': encodeMessage(
+                const SyncMessage.configFlag(
+                  name: 'private',
+                  description: 'Private',
+                  status: true,
+                  updatedAt: 200,
+                ),
               ),
-            ),
-          },
-        }),
-      );
-      final adapter = QueueApplyAdapter(
-        processor: processor,
-        journalDb: peer,
-        logging: loggingService,
-        hasOlderActiveEntry: (_) async => false,
-      );
-      expect(await adapter.bind()(entry), ApplyOutcome.retriable);
-      expect(await peer.listConfigFlags().getSingle(), before);
-      expect(await peer.getConfigFlagByName('private'), before);
-      expect(
-        (await peer.select(peer.configFlagVersions).getSingle()).updatedAt,
-        100,
-      );
-      verifyNever(() => updateNotifications.notify(any(), fromSync: true));
-      await peer.customStatement('DROP TRIGGER reject_flag_commit');
-      expect(await adapter.bind()(entry), ApplyOutcome.applied);
-      expect(await peer.getConfigFlag('private'), isTrue);
-      expect((await peer.listConfigFlags().getSingle()).status, isTrue);
-      expect(
-        (await peer.select(peer.configFlagVersions).getSingle()).updatedAt,
-        200,
-      );
-    });
+            },
+          }),
+        );
+        final adapter = QueueApplyAdapter(
+          processor: processor,
+          journalDb: peer,
+          logging: loggingService,
+          hasOlderActiveEntry: (_) async => false,
+        );
+        expect(await adapter.bind()(entry), ApplyOutcome.retriable);
+        expect(await peer.listConfigFlags().getSingle(), before);
+        expect(await peer.getConfigFlagByName('private'), before);
+        expect(
+          (await peer.select(peer.configFlagVersions).getSingle()).updatedAt,
+          100,
+        );
+        verifyNever(() => updateNotifications.notify(any(), fromSync: true));
+        await peer.customStatement('DROP TRIGGER reject_flag_commit');
+        expect(await adapter.bind()(entry), ApplyOutcome.applied);
+        expect(await peer.getConfigFlag('private'), isTrue);
+        expect((await peer.listConfigFlags().getSingle()).status, isTrue);
+        expect(
+          (await peer.select(peer.configFlagVersions).getSingle()).updatedAt,
+          200,
+        );
+      },
+    );
 
     for (final scenario in ['newer', 'equal', 'legacy']) {
       test(
@@ -2822,18 +2827,16 @@ void main() {
     test(
       'SyncAgentWakeCoordination is handed to the agent wake coordinator',
       () async {
-        final message =
-            SyncMessage.agentWakeCoordination(
-                  agentId: 'agent-1',
-                  kind: AgentWakeCoordinationKind.claim,
-                  watermark: const {'host-a': 7},
-                  readsPrivate: false,
-                  definitionsDigest: 'sha256-v1:definitions',
-                  runKey: 'run-1',
-                  hostId: 'host-peer',
-                  sentAt: DateTime.utc(2024, 3, 15),
-                )
-                as SyncAgentWakeCoordination;
+        final message = SyncMessage.agentWakeCoordination(
+          agentId: 'agent-1',
+          kind: AgentWakeCoordinationKind.claim,
+          watermark: const {'host-a': 7},
+          readsPrivate: false,
+          definitionsDigest: 'sha256-v1:definitions',
+          runKey: 'run-1',
+          hostId: 'host-peer',
+          sentAt: DateTime.utc(2024, 3, 15),
+        ) as SyncAgentWakeCoordination;
         final coordinator = MockAgentWakeCoordinator();
         processor.agentWakeCoordinator = coordinator;
         when(() => event.text).thenReturn(encodeMessage(message));

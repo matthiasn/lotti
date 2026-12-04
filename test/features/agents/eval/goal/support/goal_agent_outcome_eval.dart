@@ -63,7 +63,7 @@ final goalOutcomeEvalNow = DateTime(2026, 8, 9, 12);
 /// or `false` field is not an expectation — it is silence, and silence must
 /// never fail a case.
 class GoalOutcomeExpectation {
-  const GoalOutcomeExpectation({
+  const new({
     this.expectsNoOutcome = false,
     this.requiresReport = false,
     this.expectedReportStatus,
@@ -126,7 +126,7 @@ class GoalOutcomeExpectation {
 /// A tier-2 scenario: a goal world expressed in domain entities, so the FACTS
 /// the model reads are rendered by production rather than authored here.
 class GoalOutcomeEvalScenario {
-  const GoalOutcomeEvalScenario({
+  const new({
     required this.id,
     required this.policyRuleId,
     required this.statement,
@@ -197,7 +197,7 @@ enum GoalOutcomeFailureCategory {
 
 /// Everything one wake left behind, projected out of the captured upserts.
 class GoalAgentEvalOutcome {
-  const GoalAgentEvalOutcome({
+  const new({
     required this.wakeSucceeded,
     required this.writes,
     this.wakeError,
@@ -419,7 +419,7 @@ GoalOutcomeFailureCategory classifyGoalAgentOutcome({
 
 /// One (model, scenario) tier-2 outcome.
 class GoalOutcomeEvalCaseResult implements AgentEvalCostCase {
-  const GoalOutcomeEvalCaseResult({
+  const new({
     required this.modelId,
     required this.scenario,
     required this.outcome,
@@ -478,7 +478,7 @@ class GoalOutcomeEvalCaseResult implements AgentEvalCostCase {
 /// failure section prints persisted entities rather than tool calls, because
 /// that is what this tier can actually testify about.
 class GoalOutcomeEvalReport {
-  const GoalOutcomeEvalReport({
+  const new({
     required this.provider,
     required this.modelIds,
     required this.scenarios,
@@ -591,7 +591,7 @@ class GoalOutcomeEvalReport {
 /// the tier-2 stack: everything downstream of it — Phase A, the renderer, the
 /// strategy, persistence — is the production code.
 class GoalOutcomeEvalSignalReader extends GoalSignalReader {
-  GoalOutcomeEvalSignalReader(this.window) : super(journalDb: MockJournalDb());
+  new(this.window) : super(journalDb: MockJournalDb());
 
   final GoalSignalWindow window;
 
@@ -620,7 +620,7 @@ String goalOutcomeEvalWakeRunKey(
 
 /// Builds the world for one scenario and runs the REAL workflow over it.
 class GoalOutcomeEvalRunner {
-  GoalOutcomeEvalRunner({
+  new({
     required this.provider,
     required this.conversationRepository,
     required this.cloudInferenceRepository,
@@ -788,20 +788,18 @@ GoalOutcomeEvalBench buildGoalOutcomeEvalBench({
   // wake's own code path anyway.
   const modelConfigId = 'goal-outcome-eval-model';
   const profileId = 'goal-outcome-eval-profile';
-  final model =
-      AiConfig.model(
-            id: modelConfigId,
-            name: modelId,
-            providerModelId: modelId,
-            inferenceProviderId: provider.id,
-            createdAt: DateTime(2026),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'tier-2 eval model',
-          )
-          as AiConfigModel;
+  final model = AiConfig.model(
+    id: modelConfigId,
+    name: modelId,
+    providerModelId: modelId,
+    inferenceProviderId: provider.id,
+    createdAt: DateTime(2026),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'tier-2 eval model',
+  ) as AiConfigModel;
   when(
     () => aiConfigRepository.getConfigsByType(AiConfigType.model),
   ).thenAnswer((_) async => [model]);
@@ -812,14 +810,12 @@ GoalOutcomeEvalBench buildGoalOutcomeEvalBench({
     (_) async => model,
   );
   when(() => aiConfigRepository.getConfigById(profileId)).thenAnswer(
-    (_) async =>
-        AiConfig.inferenceProfile(
-              id: profileId,
-              name: 'Goal outcome eval',
-              createdAt: DateTime(2026),
-              thinkingModelId: modelConfigId,
-            )
-            as AiConfigInferenceProfile,
+    (_) async => AiConfig.inferenceProfile(
+      id: profileId,
+      name: 'Goal outcome eval',
+      createdAt: DateTime(2026),
+      thinkingModelId: modelConfigId,
+    ) as AiConfigInferenceProfile,
   );
 
   const specVersionId = '$agentId:spec-v1';
@@ -940,25 +936,24 @@ GoalNudgeEntity goalOutcomeEvalNudge({
   );
   final createdAt = now.subtract(age);
   return AgentDomainEntity.goalNudge(
-        id: id,
-        agentId: agentId,
-        status: status,
-        brief: brief,
-        briefDigest: goalBriefDigest(brief),
-        createdAt: createdAt,
-        updatedAt: createdAt,
-        vectorClock: null,
-        // Spec-scoped exactly the way the workflow filters: a row whose
-        // origin names another version is invisible to the wake.
-        provenance: {'specVersionId': '$agentId:spec-v1'},
-        activationCount: activationCount,
-        activatedAt: status == NudgeStatus.active ? createdAt : null,
-        staleAt: staleIn == null ? null : createdAt.add(staleIn),
-        dismissedAt: dismissedAt,
-        retiredAt: retiredAt,
-        ratings: ratings,
-      )
-      as GoalNudgeEntity;
+    id: id,
+    agentId: agentId,
+    status: status,
+    brief: brief,
+    briefDigest: goalBriefDigest(brief),
+    createdAt: createdAt,
+    updatedAt: createdAt,
+    vectorClock: null,
+    // Spec-scoped exactly the way the workflow filters: a row whose
+    // origin names another version is invisible to the wake.
+    provenance: {'specVersionId': '$agentId:spec-v1'},
+    activationCount: activationCount,
+    activatedAt: status == NudgeStatus.active ? createdAt : null,
+    staleAt: staleIn == null ? null : createdAt.add(staleIn),
+    dismissedAt: dismissedAt,
+    retiredAt: retiredAt,
+    ratings: ratings,
+  ) as GoalNudgeEntity;
 }
 
 /// Builds a prior period register — the trend a policy row reads.
@@ -968,18 +963,16 @@ GoalProgressEntity goalOutcomeEvalRegister({
   required GoalTrackStatus trackStatus,
   required double attainment,
   required DateTime now,
-}) =>
-    AgentDomainEntity.goalProgress(
-          id: goalProgressId(agentId, periodKey),
-          agentId: agentId,
-          periodKey: periodKey,
-          trackStatus: trackStatus,
-          attainment: attainment,
-          dataCoverage: 1,
-          satisfied: false,
-          specVersionId: '$agentId:spec-v1',
-          createdAt: now,
-          updatedAt: now,
-          vectorClock: null,
-        )
-        as GoalProgressEntity;
+}) => AgentDomainEntity.goalProgress(
+  id: goalProgressId(agentId, periodKey),
+  agentId: agentId,
+  periodKey: periodKey,
+  trackStatus: trackStatus,
+  attainment: attainment,
+  dataCoverage: 1,
+  satisfied: false,
+  specVersionId: '$agentId:spec-v1',
+  createdAt: now,
+  updatedAt: now,
+  vectorClock: null,
+) as GoalProgressEntity;

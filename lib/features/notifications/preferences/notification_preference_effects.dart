@@ -19,7 +19,7 @@ import 'package:lotti/utils/consts.dart';
 /// setting reported as unsaved or a sync event left pending. A flag that is
 /// not a notification preference does nothing here.
 class NotificationPreferenceEffects implements ConfigFlagEffects {
-  NotificationPreferenceEffects({
+  new({
     required this._journalDb,
     required this._notificationService,
     required this._scheduler,

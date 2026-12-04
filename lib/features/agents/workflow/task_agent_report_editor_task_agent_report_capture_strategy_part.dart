@@ -8,7 +8,7 @@ typedef TaskAgentMutationRecord = ({
 
 /// The user-facing fields published by `update_report`.
 class TaskAgentReportDraft {
-  const TaskAgentReportDraft({
+  const new({
     required this.oneLiner,
     required this.tldr,
     required this.content,
@@ -95,7 +95,7 @@ enum TaskAgentReportRevisionIssue {
     'Restore the active constraint, risk, blocker, or root-cause investigation.',
   );
 
-  const TaskAgentReportRevisionIssue(this.correction);
+  new(this.correction);
 
   /// The exact repair instruction sent after this issue is detected.
   final String correction;
@@ -103,7 +103,7 @@ enum TaskAgentReportRevisionIssue {
 
 /// The bounded report-editing outcome.
 class TaskAgentReportEditResult {
-  const TaskAgentReportEditResult({
+  const new({
     required this.revision,
     required this.hadRevision,
     required this.attempts,

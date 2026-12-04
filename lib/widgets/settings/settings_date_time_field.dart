@@ -8,7 +8,7 @@ import 'package:lotti/widgets/settings/settings_picker_field.dart';
 /// Opens the same Cupertino wheel modal as the journal's `DateTimeField`
 /// via [showDateTimePickerModal].
 class SettingsDateTimeField extends StatelessWidget {
-  const SettingsDateTimeField({
+  const new({
     required this.dateTime,
     required this.labelText,
     required this.setDateTime,

@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// Pure presentation. The parent calls [onTap] which delegates to
 /// `CaptureController.toggle()`.
 class VoiceButton extends StatefulWidget {
-  const VoiceButton({
+  const new({
     required this.phase,
     required this.onTap,
     required this.semanticLabel,
@@ -321,7 +321,7 @@ class _VoiceButtonState extends State<VoiceButton> {
 }
 
 class _ListeningFrame extends StatelessWidget {
-  const _ListeningFrame({
+  const new({
     required this.diameter,
     required this.color,
   });
@@ -351,7 +351,7 @@ class _ListeningFrame extends StatelessWidget {
 }
 
 class _RestingFrame extends StatelessWidget {
-  const _RestingFrame({
+  const new({
     required this.diameter,
     required this.color,
   });

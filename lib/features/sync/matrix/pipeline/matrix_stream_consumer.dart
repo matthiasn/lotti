@@ -20,7 +20,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// attached via `MatrixStreamSignalBinder`, and surfaces metrics for the
 /// Matrix Stats UI.
 class MatrixStreamConsumer implements SyncPipeline {
-  MatrixStreamConsumer({
+  new({
     required this._sessionManager,
     required this._roomManager,
     required this._loggingService,

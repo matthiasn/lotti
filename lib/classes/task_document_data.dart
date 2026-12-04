@@ -12,7 +12,7 @@ part 'task_document_data.g.dart';
 /// a conflict — see `mergeConcurrentTaskDocumentVersions`.
 @freezed
 abstract class TaskDocumentData with _$TaskDocumentData {
-  const factory TaskDocumentData({
+  const factory({
     /// What the document is called on the task, e.g. "Client one-pager".
     required String title,
 
@@ -21,7 +21,7 @@ abstract class TaskDocumentData with _$TaskDocumentData {
     TaskDocumentVersionRef? current,
   }) = _TaskDocumentData;
 
-  factory TaskDocumentData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$TaskDocumentDataFromJson(json);
 }
 
@@ -33,7 +33,7 @@ abstract class TaskDocumentData with _$TaskDocumentData {
 /// versions themselves.
 @freezed
 abstract class TaskDocumentVersionRef with _$TaskDocumentVersionRef {
-  const factory TaskDocumentVersionRef({
+  const factory({
     /// The id of the `JournalEntity.taskDocumentVersion` row.
     required String id,
 
@@ -44,7 +44,7 @@ abstract class TaskDocumentVersionRef with _$TaskDocumentVersionRef {
     required DateTime createdAt,
   }) = _TaskDocumentVersionRef;
 
-  factory TaskDocumentVersionRef.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$TaskDocumentVersionRefFromJson(json);
 }
 
@@ -62,7 +62,7 @@ enum TaskDocumentAuthor {
 /// devices can never conflict over it.
 @freezed
 abstract class TaskDocumentVersionData with _$TaskDocumentVersionData {
-  const factory TaskDocumentVersionData({
+  const factory({
     /// The `JournalEntity.taskDocument` this is a version of. Stored as the
     /// row's subtype, so a document's versions are an indexed lookup.
     required String documentId,
@@ -95,6 +95,6 @@ abstract class TaskDocumentVersionData with _$TaskDocumentVersionData {
     String? restoredFromVersionId,
   }) = _TaskDocumentVersionData;
 
-  factory TaskDocumentVersionData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$TaskDocumentVersionDataFromJson(json);
 }

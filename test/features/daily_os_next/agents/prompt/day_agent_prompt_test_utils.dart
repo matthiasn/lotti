@@ -9,7 +9,7 @@ import 'package:lotti/features/daily_os_next/agents/prompt/day_agent_prompt_sect
 /// builder neutralizes every tag literal inside section bodies, each tag's
 /// markers appear exactly once and the extraction is unambiguous.
 class ParsedDayAgentPrompt {
-  ParsedDayAgentPrompt(this.raw);
+  new(this.raw);
 
   /// The full rendered payload.
   final String raw;

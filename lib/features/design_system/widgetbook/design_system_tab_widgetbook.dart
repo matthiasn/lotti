@@ -21,7 +21,7 @@ WidgetbookComponent buildDesignSystemTabWidgetbookComponent() {
 }
 
 class _TabOverviewPage extends StatelessWidget {
-  const _TabOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +45,7 @@ class _TabOverviewPage extends StatelessWidget {
 }
 
 class _TabSection extends StatelessWidget {
-  const _TabSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -70,7 +70,7 @@ class _TabSection extends StatelessWidget {
 }
 
 class _TabSizeScale extends StatelessWidget {
-  const _TabSizeScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class _TabSizeScale extends StatelessWidget {
 }
 
 class _TabStateMatrix extends StatelessWidget {
-  const _TabStateMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +158,7 @@ class _TabStateMatrix extends StatelessWidget {
 }
 
 class _TabStateRow {
-  const _TabStateRow({
+  const new({
     required this.label,
     required this.enabled,
     required this.selected,
@@ -212,7 +212,7 @@ String _labelForSize(BuildContext context, DesignSystemTabSize size) {
 }
 
 class _TabBarPage extends StatefulWidget {
-  const _TabBarPage();
+  const new();
 
   @override
   State<_TabBarPage> createState() => _TabBarPageState();

@@ -30,7 +30,7 @@ DateTime hDay(int n) => DateTime(2024, 3, n);
 /// timestamps (ties included) for one agent, used to prove the fold is a pure
 /// function of the *set* — i.e. it converges across arrival orders.
 class GeneratedFoldScenario {
-  const GeneratedFoldScenario({required this.markers, required this.links});
+  const new({required this.markers, required this.links});
 
   final List<AgentMessageEntity> markers;
   final List<AgentLink> links;
@@ -46,7 +46,7 @@ class GeneratedFoldScenario {
 /// `hDay(n)` — the `1..7` range overlaps the generated marker days so cache and
 /// log-derived watermarks tie, are above, and are below each other across runs.
 class CacheWatermarks {
-  const CacheWatermarks({
+  const new({
     required this.wake,
     required this.oneOnOne,
     required this.feedbackScan,

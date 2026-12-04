@@ -14,7 +14,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// [SoulTemplateOps] (soul ↔ template assignments, soul deletion, and default
 /// seeding). Template ops depends on version ops for active-version reads.
 class SoulDocumentService {
-  SoulDocumentService({
+  new({
     required this.repository,
     required this.syncService,
     required this._domainLogger,

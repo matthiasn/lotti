@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// A tapped quick reply comes back through the processor's actions as
 /// [onQuickReply], with the reply's own words.
 class FrontReplySurfaces extends StatefulWidget {
-  const FrontReplySurfaces({
+  const new({
     required this.surfaces,
     required this.logger,
     required this.onQuickReply,
@@ -176,7 +176,7 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
 }
 
 class _FrontReplySurfacesScope extends InheritedWidget {
-  const _FrontReplySurfacesScope({required this.live, required super.child});
+  const new({required this.live, required super.child});
 
   final Map<String, SurfaceModel<ComponentImplementation>> live;
 

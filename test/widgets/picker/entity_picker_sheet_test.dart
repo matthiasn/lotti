@@ -472,27 +472,30 @@ void main() {
       expect(picked, 'created-new');
     });
 
-    testWidgets('submitting the query while the create row shows fires create', (
-      tester,
-    ) async {
-      String? picked;
-      await pumpSheet(
+    testWidgets(
+      'submitting the query while the create row shows fires create',
+      (
         tester,
-        mode: PickerMode.single,
-        onPick: (id) => picked = id,
-        createFromQuery: (query) async => 'created-$query',
-        shouldShowCreate: (query) => query.isNotEmpty,
-        entriesBuilder: (_) => const [],
-      );
+      ) async {
+        String? picked;
+        await pumpSheet(
+          tester,
+          mode: PickerMode.single,
+          onPick: (id) => picked = id,
+          createFromQuery: (query) async => 'created-$query',
+          shouldShowCreate: (query) => query.isNotEmpty,
+          entriesBuilder: (_) => const [],
+        );
 
-      await tester.enterText(find.byType(TextField), 'new');
-      await tester.pump();
-      // Enter while the create row is shown creates rather than picking a match.
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await tester.pump();
+        await tester.enterText(find.byType(TextField), 'new');
+        await tester.pump();
+        // Enter while the create row is shown creates rather than picking a match.
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pump();
 
-      expect(picked, 'created-new');
-    });
+        expect(picked, 'created-new');
+      },
+    );
 
     testWidgets('the search clear button resets the query', (tester) async {
       var lastQuery = '<none>';

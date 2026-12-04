@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// title, the search field and the first card start on the same edge. A page
 /// supplies the data; this widget owns only layout.
 class EventsOverviewView extends StatelessWidget {
-  const EventsOverviewView({
+  const new({
     required this.sections,
     this.query = '',
     this.activeCategories = const [],
@@ -312,7 +312,7 @@ class EventsOverviewView extends StatelessWidget {
 /// From two narrowings up (the search query counts as one), a "Clear all"
 /// chip ends the whole filter session in one tap.
 class _ActiveFilters extends StatelessWidget {
-  const _ActiveFilters({
+  const new({
     required this.categories,
     required this.searchActive,
     required this.onRemoveCategory,

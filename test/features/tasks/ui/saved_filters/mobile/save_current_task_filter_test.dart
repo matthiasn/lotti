@@ -18,7 +18,7 @@ import '../../../../../test_utils/fake_journal_page_controller.dart';
 import '../../../../../widget_test_utils.dart';
 
 class _RecordingSavedController extends SavedTaskFiltersController {
-  _RecordingSavedController();
+  new();
 
   final List<TasksFilter> created = [];
 
@@ -36,7 +36,7 @@ class _RecordingSavedController extends SavedTaskFiltersController {
 }
 
 class _ThrowingSavedController extends SavedTaskFiltersController {
-  _ThrowingSavedController();
+  new();
 
   @override
   Future<List<SavedTaskFilter>> build() async => const [];
@@ -51,7 +51,7 @@ class _ThrowingSavedController extends SavedTaskFiltersController {
 }
 
 class _Harness extends ConsumerWidget {
-  const _Harness({required this.onDone});
+  const new({required this.onDone});
 
   final ValueChanged<SavedTaskFilter?> onDone;
 

@@ -13,7 +13,7 @@ import '../../../mocks/mocks.dart';
 
 /// A workflow-shaped adopter: `agentWorkflow` domain.
 class _Workflow with AgentErrorLogging {
-  _Workflow(this.domainLogger);
+  new(this.domainLogger);
 
   @override
   final DomainLogger domainLogger;
@@ -24,7 +24,7 @@ class _Workflow with AgentErrorLogging {
 
 /// A runtime-shaped adopter, to prove the domain is per-class and not baked in.
 class _Runtime with AgentErrorLogging {
-  _Runtime(this.domainLogger);
+  new(this.domainLogger);
 
   @override
   final DomainLogger domainLogger;

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'whats_new_release.dart';
@@ -9,6 +9,7 @@ part of 'whats_new_release.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $WhatsNewReleaseCopyWith<WhatsNewRelease> get copyWith => _$WhatsNewReleaseCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WhatsNewRelease&&(identical(other.version, version) || other.version == version)&&(identical(other.date, date) || other.date == date)&&(identical(other.title, title) || other.title == title)&&(identical(other.folder, folder) || other.folder == folder));
+  final _this = this as WhatsNewRelease;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WhatsNewRelease&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.folder, _this.folder) || other.folder == _this.folder));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,date,title,folder);
+int get hashCode {
+  final _this = this as WhatsNewRelease;
+  return Object.hash(runtimeType,_this.version,_this.date,_this.title,_this.folder);
+}
 
 @override
 String toString() {
-  return 'WhatsNewRelease(version: $version, date: $date, title: $title, folder: $folder)';
+  final _this = this as WhatsNewRelease;
+  return 'WhatsNewRelease(version: ${_this.version}, date: ${_this.date}, title: ${_this.title}, folder: ${_this.folder})';
 }
 
 
@@ -66,7 +72,7 @@ class _$WhatsNewReleaseCopyWithImpl<$Res>
 /// Create a copy of WhatsNewRelease
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? date = null,Object? title = null,Object? folder = null,}) {
-  return _then(_self.copyWith(
+  return _then(WhatsNewRelease(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -233,16 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WhatsNewRelease&&(identical(other.version, version) || other.version == version)&&(identical(other.date, date) || other.date == date)&&(identical(other.title, title) || other.title == title)&&(identical(other.folder, folder) || other.folder == folder));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WhatsNewRelease&&(identical(other.version, version) || other.version == version)&&(identical(other.date, date) || other.date == date)&&(identical(other.title, title) || other.title == title)&&(identical(other.folder, folder) || other.folder == folder));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,date,title,folder);
+int get hashCode {
+    return Object.hash(runtimeType,version,date,title,folder);
+}
 
 @override
 String toString() {
-  return 'WhatsNewRelease(version: $version, date: $date, title: $title, folder: $folder)';
+    return 'WhatsNewRelease(version: $version, date: $date, title: $title, folder: $folder)';
 }
 
 

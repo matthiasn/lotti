@@ -137,22 +137,20 @@ void main() {
 
   testWidgets('an unresolved health load shows NO coarse label — loading is '
       'not a data-gap verdict', (tester) async {
-    final identity =
-        AgentDomainEntity.agent(
-              id: 'goal-1',
-              agentId: 'goal-1',
-              kind: AgentKinds.goalAgent,
-              displayName: 'Juno',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: 'goal-1:state',
-              config: const AgentConfig(),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+    final identity = AgentDomainEntity.agent(
+      id: 'goal-1',
+      agentId: 'goal-1',
+      kind: AgentKinds.goalAgent,
+      displayName: 'Juno',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: 'goal-1:state',
+      config: const AgentConfig(),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
     final goals = MockGoalRepository();
     when(() => goals.goalIdForAgent('goal-1')).thenReturn('goal-entry-1');
     await tester.pumpWidget(
@@ -201,42 +199,38 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final now = DateTime(2026, 8, 12, 10);
-    final identity =
-        AgentDomainEntity.agent(
-              id: 'goal-1',
-              agentId: 'goal-1',
-              kind: AgentKinds.goalAgent,
-              displayName: 'Juno',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: 'goal-1:state',
-              config: const AgentConfig(),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Reading',
-              statement: 'Read sixty pages a week.',
-              criteria: const GoalCriterion.measurable(
-                criterionId: 'reading',
-                dataTypeId: 'pages',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.sum,
-                target: 60,
-              ),
-              createdAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final identity = AgentDomainEntity.agent(
+      id: 'goal-1',
+      agentId: 'goal-1',
+      kind: AgentKinds.goalAgent,
+      displayName: 'Juno',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: 'goal-1:state',
+      config: const AgentConfig(),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Reading',
+      statement: 'Read sixty pages a week.',
+      criteria: const GoalCriterion.measurable(
+        criterionId: 'reading',
+        dataTypeId: 'pages',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.sum,
+        target: 60,
+      ),
+      createdAt: DateTime(2026),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final pages = MeasurableDataType(
       id: 'pages',
       createdAt: now,
@@ -349,42 +343,38 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final now = DateTime(2026, 8, 12, 10);
-    final identity =
-        AgentDomainEntity.agent(
-              id: 'goal-1',
-              agentId: 'goal-1',
-              kind: AgentKinds.goalAgent,
-              displayName: 'Juno',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: 'goal-1:state',
-              config: const AgentConfig(),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Reading',
-              statement: 'Read sixty pages a week.',
-              criteria: const GoalCriterion.measurable(
-                criterionId: 'reading',
-                dataTypeId: 'pages',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.sum,
-                target: 60,
-              ),
-              createdAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final identity = AgentDomainEntity.agent(
+      id: 'goal-1',
+      agentId: 'goal-1',
+      kind: AgentKinds.goalAgent,
+      displayName: 'Juno',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: 'goal-1:state',
+      config: const AgentConfig(),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Reading',
+      statement: 'Read sixty pages a week.',
+      criteria: const GoalCriterion.measurable(
+        criterionId: 'reading',
+        dataTypeId: 'pages',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.sum,
+        target: 60,
+      ),
+      createdAt: DateTime(2026),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final pages = MeasurableDataType(
       id: 'pages',
       createdAt: now,
@@ -493,39 +483,35 @@ void main() {
   });
 }
 
-AgentIdentityEntity _identity() =>
-    AgentDomainEntity.agent(
-          id: 'goal-1',
-          agentId: 'goal-1',
-          kind: AgentKinds.goalAgent,
-          displayName: 'Juno',
-          lifecycle: AgentLifecycle.active,
-          mode: AgentInteractionMode.autonomous,
-          allowedCategoryIds: const {},
-          currentStateId: 'goal-1:state',
-          config: const AgentConfig(),
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as AgentIdentityEntity;
+AgentIdentityEntity _identity() => AgentDomainEntity.agent(
+  id: 'goal-1',
+  agentId: 'goal-1',
+  kind: AgentKinds.goalAgent,
+  displayName: 'Juno',
+  lifecycle: AgentLifecycle.active,
+  mode: AgentInteractionMode.autonomous,
+  allowedCategoryIds: const {},
+  currentStateId: 'goal-1:state',
+  config: const AgentConfig(),
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  vectorClock: null,
+) as AgentIdentityEntity;
 
-GoalSpecVersionEntity _spec() =>
-    AgentDomainEntity.goalSpecVersion(
-          id: 'goal-1:spec-v1',
-          agentId: 'goal-1',
-          version: 1,
-          status: GoalSpecVersionStatus.active,
-          authoredBy: 'user',
-          title: 'Fitness',
-          statement: 'Show up for three workouts each week.',
-          criteria: const GoalCriterion.habit(
-            criterionId: 'gym',
-            habitId: 'gym',
-            window: GoalWindow.rollingDays(count: 7),
-            targetCount: 3,
-          ),
-          createdAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as GoalSpecVersionEntity;
+GoalSpecVersionEntity _spec() => AgentDomainEntity.goalSpecVersion(
+  id: 'goal-1:spec-v1',
+  agentId: 'goal-1',
+  version: 1,
+  status: GoalSpecVersionStatus.active,
+  authoredBy: 'user',
+  title: 'Fitness',
+  statement: 'Show up for three workouts each week.',
+  criteria: const GoalCriterion.habit(
+    criterionId: 'gym',
+    habitId: 'gym',
+    window: GoalWindow.rollingDays(count: 7),
+    targetCount: 3,
+  ),
+  createdAt: DateTime(2026),
+  vectorClock: null,
+) as GoalSpecVersionEntity;

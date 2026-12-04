@@ -16,7 +16,7 @@ import 'package:lotti/features/sync/tuning.dart';
 /// shortcut delegates to the [SyncSequenceReceiver] so it shares the exact gap
 /// detection and dedup behaviour of the primary receive path.
 class SyncSequenceBackfillQueries {
-  SyncSequenceBackfillQueries({
+  new({
     required this._syncDatabase,
     required this._cache,
     required this._receiver,

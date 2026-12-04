@@ -29,7 +29,7 @@ abstract final class FrontPullRequestCardsKeys {
 /// no longer holds is left out, and a card with none, or whose task is
 /// gone, is not drawn.
 class FrontPullRequestCards extends StatelessWidget {
-  const FrontPullRequestCards({
+  const new({
     required this.cards,
     required this.onOpenTask,
     super.key,
@@ -59,7 +59,7 @@ class FrontPullRequestCards extends StatelessWidget {
 }
 
 class _TaskPullRequests extends ConsumerWidget {
-  const _TaskPullRequests({
+  const new({
     required this.taskId,
     required this.keys,
     required this.onOpenTask,

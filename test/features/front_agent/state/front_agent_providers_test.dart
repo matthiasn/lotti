@@ -69,7 +69,7 @@ import '../../categories/test_utils.dart';
 
 /// A workflow that records what the runner asked of it instead of routing.
 class _RecordingWorkflow extends FrontAgentWorkflow {
-  _RecordingWorkflow({
+  new({
     required super.repository,
     required super.syncService,
     required super.conversationRepository,
@@ -96,7 +96,7 @@ class _RecordingWorkflow extends FrontAgentWorkflow {
   WakeResult result = const WakeResult(success: true, reportUpdated: true);
 }
 
-class _MockWalker extends Mock implements FrontDoorWalker {}
+class _MockWalker extends Mock implements FrontDoorWalker;
 
 void main() {
   /// The setup of a task made of bare words, left as it was.
@@ -304,30 +304,26 @@ void main() {
 
     test('hands the registry the resolved setup when the built-in model '
         'is configured', () async {
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'melious-provider',
-                baseUrl: 'https://api.melious.ai',
-                apiKey: 'key',
-                name: 'Melious',
-                createdAt: DateTime(2026),
-                inferenceProviderType: InferenceProviderType.melious,
-              )
-              as AiConfigInferenceProvider;
-      final flash =
-          AiConfig.model(
-                id: 'model-flash',
-                name: 'Flash',
-                providerModelId: meliousDeepseekV41FlashModelId,
-                inferenceProviderId: provider.id,
-                createdAt: DateTime(2026),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: true,
-                supportsFunctionCalling: true,
-                description: 'flash',
-              )
-              as AiConfigModel;
+      final provider = AiConfig.inferenceProvider(
+        id: 'melious-provider',
+        baseUrl: 'https://api.melious.ai',
+        apiKey: 'key',
+        name: 'Melious',
+        createdAt: DateTime(2026),
+        inferenceProviderType: InferenceProviderType.melious,
+      ) as AiConfigInferenceProvider;
+      final flash = AiConfig.model(
+        id: 'model-flash',
+        name: 'Flash',
+        providerModelId: meliousDeepseekV41FlashModelId,
+        inferenceProviderId: provider.id,
+        createdAt: DateTime(2026),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+        supportsFunctionCalling: true,
+        description: 'flash',
+      ) as AiConfigModel;
       when(
         () => repository.getEntity(frontAgentId),
       ).thenAnswer((_) async => identity);
@@ -341,9 +337,9 @@ void main() {
         () => aiConfigRepository.getConfigById(provider.id),
       ).thenAnswer((_) async => provider);
 
-      final setup =
-          await container.read(_setupProvider(frontAgentId).future)
-              as ResolvedAgentSetup?;
+      final setup = await container.read(
+        _setupProvider(frontAgentId).future,
+      ) as ResolvedAgentSetup?;
 
       expect(setup?.status, AgentSetupResolutionStatus.resolved);
       expect(setup?.profile?.thinkingModelId, meliousDeepseekV41FlashModelId);
@@ -352,40 +348,34 @@ void main() {
     });
 
     group("her voice follows a profile's read-aloud model", () {
-      final mistral =
-          AiConfig.inferenceProvider(
-                id: 'mistral-provider',
-                baseUrl: 'https://api.mistral.ai/v1',
-                apiKey: 'key',
-                name: 'Mistral',
-                createdAt: DateTime(2026),
-                inferenceProviderType: InferenceProviderType.mistral,
-              )
-              as AiConfigInferenceProvider;
-      AiConfigModel model(String id, String providerModelId) =>
-          AiConfig.model(
-                id: id,
-                name: id,
-                providerModelId: providerModelId,
-                inferenceProviderId: mistral.id,
-                createdAt: DateTime(2026),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final mistral = AiConfig.inferenceProvider(
+        id: 'mistral-provider',
+        baseUrl: 'https://api.mistral.ai/v1',
+        apiKey: 'key',
+        name: 'Mistral',
+        createdAt: DateTime(2026),
+        inferenceProviderType: InferenceProviderType.mistral,
+      ) as AiConfigInferenceProvider;
+      AiConfigModel model(String id, String providerModelId) => AiConfig.model(
+        id: id,
+        name: id,
+        providerModelId: providerModelId,
+        inferenceProviderId: mistral.id,
+        createdAt: DateTime(2026),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
       final thinking = model('row-large', 'mistral-large-4');
       final voxtral = model('row-voxtral', 'voxtral-mini-tts-3-0');
-      final profile =
-          AiConfig.inferenceProfile(
-                id: 'profile-mistral',
-                name: 'Mistral (EU)',
-                thinkingModelId: thinking.id,
-                speechModelId: voxtral.id,
-                createdAt: DateTime(2026),
-              )
-              as AiConfigInferenceProfile;
+      final profile = AiConfig.inferenceProfile(
+        id: 'profile-mistral',
+        name: 'Mistral (EU)',
+        thinkingModelId: thinking.id,
+        speechModelId: voxtral.id,
+        createdAt: DateTime(2026),
+      ) as AiConfigInferenceProfile;
 
       // One provider for the whole test: each `_setupProvider` call is a
       // new one, which would resolve afresh and hide a missed re-resolve.
@@ -399,9 +389,11 @@ void main() {
       ) {
         final done = Completer<ResolvedAgentSetup?>();
         final sub = container.listen(setupProvider, (_, next) {
-          if (next case AsyncData(
-            :final value,
-          ) when !done.isCompleted && where(value as ResolvedAgentSetup?)) {
+          if (next
+              case AsyncData(
+                :final value,
+              )
+              when !done.isCompleted && where(value as ResolvedAgentSetup?)) {
             done.complete(value);
           }
         }, fireImmediately: true);
@@ -890,16 +882,15 @@ void main() {
         utcOffset: 0,
       );
       return JournalEntity.task(
-            meta: meta(id),
-            data: TaskData(
-              status: status,
-              statusHistory: [status],
-              dateFrom: DateTime(2026),
-              dateTo: DateTime(2026),
-              title: title,
-            ),
-          )
-          as Task;
+        meta: meta(id),
+        data: TaskData(
+          status: status,
+          statusHistory: [status],
+          dateFrom: DateTime(2026),
+          dateTo: DateTime(2026),
+          title: title,
+        ),
+      ) as Task;
     }
 
     test('making a task goes through the task creation with the words as '
@@ -998,15 +989,12 @@ void main() {
           id: any(named: 'id'),
         ),
       ).thenAnswer(
-        (invocation) async =>
-            JournalEntity.task(
-                  meta: meta(taskId).copyWith(
-                    categoryId:
-                        invocation.namedArguments[#categoryId] as String?,
-                  ),
-                  data: invocation.namedArguments[#data] as TaskData,
-                )
-                as Task,
+        (invocation) async => JournalEntity.task(
+          meta: meta(taskId).copyWith(
+            categoryId: invocation.namedArguments[#categoryId] as String?,
+          ),
+          data: invocation.namedArguments[#data] as TaskData,
+        ) as Task,
       );
       when(
         () => persistence.createLink(
@@ -1666,19 +1654,17 @@ void main() {
     late MockProjectRepository projects;
     late MockDomainLogger domainLogger;
 
-    Task made(TaskData data) =>
-        JournalEntity.task(
-              meta: Metadata(
-                id: taskId,
-                createdAt: now,
-                updatedAt: now,
-                dateFrom: now,
-                dateTo: now,
-                categoryId: 'work',
-              ),
-              data: data,
-            )
-            as Task;
+    Task made(TaskData data) => JournalEntity.task(
+      meta: Metadata(
+        id: taskId,
+        createdAt: now,
+        updatedAt: now,
+        dateFrom: now,
+        dateTo: now,
+        categoryId: 'work',
+      ),
+      data: data,
+    ) as Task;
 
     setUp(() {
       persistence = MockPersistenceLogic();

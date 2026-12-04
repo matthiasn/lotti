@@ -33,7 +33,7 @@ enum _DesignSystemBadgeType {
 /// (primary/secondary/danger/warning/success). [semanticLabel] supplies an
 /// accessibility label, or set [excludeFromSemantics] to hide it from the tree.
 class DesignSystemBadge extends StatelessWidget {
-  const DesignSystemBadge.dot({
+  const new dot({
     this.tone = DesignSystemBadgeTone.primary,
     this.semanticLabel,
     this.excludeFromSemantics = false,
@@ -43,7 +43,7 @@ class DesignSystemBadge extends StatelessWidget {
        _icon = null,
        numeric = false;
 
-  const DesignSystemBadge.number({
+  const new number({
     required String value,
     this.tone = DesignSystemBadgeTone.primary,
     this.semanticLabel,
@@ -54,7 +54,7 @@ class DesignSystemBadge extends StatelessWidget {
        _icon = null,
        numeric = true;
 
-  const DesignSystemBadge.filled({
+  const new filled({
     required String this._label,
     this.tone = DesignSystemBadgeTone.primary,
     this.semanticLabel,
@@ -64,7 +64,7 @@ class DesignSystemBadge extends StatelessWidget {
        _icon = null,
        numeric = false;
 
-  const DesignSystemBadge.outlined({
+  const new outlined({
     required String this._label,
     this.tone = DesignSystemBadgeTone.primary,
     this.semanticLabel,
@@ -74,7 +74,7 @@ class DesignSystemBadge extends StatelessWidget {
   }) : _type = _DesignSystemBadgeType.outlined,
        _icon = null;
 
-  const DesignSystemBadge.icon({
+  const new icon({
     required IconData this._icon,
     this.tone = DesignSystemBadgeTone.primary,
     this.semanticLabel,
@@ -175,7 +175,7 @@ class DesignSystemBadge extends StatelessWidget {
 }
 
 class _BadgeSizeSpec {
-  const _BadgeSizeSpec({
+  const new({
     required this.squareSize,
     required this.minWidth,
     required this.height,
@@ -187,7 +187,7 @@ class _BadgeSizeSpec {
     required this.borderWidth,
   });
 
-  factory _BadgeSizeSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required _DesignSystemBadgeType type,
     required String? label,
@@ -303,13 +303,13 @@ class _BadgeSizeSpec {
 }
 
 class _BadgeStyleSpec {
-  const _BadgeStyleSpec({
+  const new({
     required this.backgroundColor,
     required this.foregroundColor,
     required this.borderColor,
   });
 
-  factory _BadgeStyleSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required _DesignSystemBadgeType type,
     required DesignSystemBadgeTone tone,

@@ -58,29 +58,27 @@ void main() {
         final observations = <AgentMessageEntity>[
           for (var index = 0; index < 25; index++)
             AgentDomainEntity.agentMessage(
-                  id: 'observation-$index',
-                  agentId: agentId,
-                  threadId: 'observation-thread',
-                  kind: AgentMessageKind.observation,
-                  createdAt: now.subtract(Duration(minutes: 25 - index)),
-                  vectorClock: null,
-                  contentEntryId: 'payload-$index',
-                  metadata: AgentMessageMetadata(
-                    runKey: 'observation-run-$index',
-                  ),
-                )
-                as AgentMessageEntity,
+              id: 'observation-$index',
+              agentId: agentId,
+              threadId: 'observation-thread',
+              kind: AgentMessageKind.observation,
+              createdAt: now.subtract(Duration(minutes: 25 - index)),
+              vectorClock: null,
+              contentEntryId: 'payload-$index',
+              metadata: AgentMessageMetadata(
+                runKey: 'observation-run-$index',
+              ),
+            ) as AgentMessageEntity,
         ];
         for (var index = 0; index < observations.length; index++) {
           payloadsById['payload-$index'] =
               AgentDomainEntity.agentMessagePayload(
-                    id: 'payload-$index',
-                    agentId: agentId,
-                    createdAt: observations[index].createdAt,
-                    vectorClock: null,
-                    content: {'text': 'Observation $index'},
-                  )
-                  as AgentMessagePayloadEntity;
+                id: 'payload-$index',
+                agentId: agentId,
+                createdAt: observations[index].createdAt,
+                vectorClock: null,
+                content: {'text': 'Observation $index'},
+              ) as AgentMessagePayloadEntity;
         }
         when(
           () => repository.getMessagesByKind(
@@ -126,48 +124,40 @@ void main() {
 
     test('sorts observations with the same timestamp by stable id', () async {
       final createdAt = now.subtract(const Duration(minutes: 30));
-      final payloadA =
-          AgentDomainEntity.agentMessagePayload(
-                id: 'payload-a',
-                agentId: agentId,
-                createdAt: createdAt,
-                vectorClock: null,
-                content: const {'text': 'A observation'},
-              )
-              as AgentMessagePayloadEntity;
-      final payloadB =
-          AgentDomainEntity.agentMessagePayload(
-                id: 'payload-b',
-                agentId: agentId,
-                createdAt: createdAt,
-                vectorClock: null,
-                content: const {'text': 'B observation'},
-              )
-              as AgentMessagePayloadEntity;
-      final observationB =
-          AgentDomainEntity.agentMessage(
-                id: 'observation-b',
-                agentId: agentId,
-                threadId: 'observation-thread',
-                kind: AgentMessageKind.observation,
-                createdAt: createdAt,
-                vectorClock: null,
-                contentEntryId: payloadB.id,
-                metadata: const AgentMessageMetadata(runKey: 'old-run'),
-              )
-              as AgentMessageEntity;
-      final observationA =
-          AgentDomainEntity.agentMessage(
-                id: 'observation-a',
-                agentId: agentId,
-                threadId: 'observation-thread',
-                kind: AgentMessageKind.observation,
-                createdAt: createdAt,
-                vectorClock: null,
-                contentEntryId: payloadA.id,
-                metadata: const AgentMessageMetadata(runKey: 'old-run'),
-              )
-              as AgentMessageEntity;
+      final payloadA = AgentDomainEntity.agentMessagePayload(
+        id: 'payload-a',
+        agentId: agentId,
+        createdAt: createdAt,
+        vectorClock: null,
+        content: const {'text': 'A observation'},
+      ) as AgentMessagePayloadEntity;
+      final payloadB = AgentDomainEntity.agentMessagePayload(
+        id: 'payload-b',
+        agentId: agentId,
+        createdAt: createdAt,
+        vectorClock: null,
+        content: const {'text': 'B observation'},
+      ) as AgentMessagePayloadEntity;
+      final observationB = AgentDomainEntity.agentMessage(
+        id: 'observation-b',
+        agentId: agentId,
+        threadId: 'observation-thread',
+        kind: AgentMessageKind.observation,
+        createdAt: createdAt,
+        vectorClock: null,
+        contentEntryId: payloadB.id,
+        metadata: const AgentMessageMetadata(runKey: 'old-run'),
+      ) as AgentMessageEntity;
+      final observationA = AgentDomainEntity.agentMessage(
+        id: 'observation-a',
+        agentId: agentId,
+        threadId: 'observation-thread',
+        kind: AgentMessageKind.observation,
+        createdAt: createdAt,
+        vectorClock: null,
+        contentEntryId: payloadA.id,
+        metadata: const AgentMessageMetadata(runKey: 'old-run'),
+      ) as AgentMessageEntity;
       when(
         () => repository.getMessagesByKind(
           agentId,
@@ -416,19 +406,17 @@ void main() {
         agentId,
         workspaceKey: dayAgentWorkspaceKey(dayId),
       );
-      final prior =
-          AgentDomainEntity.scheduledWake(
-                id: recordId,
-                agentId: agentId,
-                scheduledAt: DateTime(2026, 5, 25, 14),
-                status: ScheduledWakeStatus.pending,
-                reason: WakeReason.scheduled.name,
-                updatedAt: DateTime(2026, 5, 25, 7),
-                vectorClock: const VectorClock({'host-a': 3}),
-                triggerTokens: [dayAgentPlanningDayToken(dayId)],
-                workspaceKey: dayAgentWorkspaceKey(dayId),
-              )
-              as ScheduledWakeEntity;
+      final prior = AgentDomainEntity.scheduledWake(
+        id: recordId,
+        agentId: agentId,
+        scheduledAt: DateTime(2026, 5, 25, 14),
+        status: ScheduledWakeStatus.pending,
+        reason: WakeReason.scheduled.name,
+        updatedAt: DateTime(2026, 5, 25, 7),
+        vectorClock: const VectorClock({'host-a': 3}),
+        triggerTokens: [dayAgentPlanningDayToken(dayId)],
+        workspaceKey: dayAgentWorkspaceKey(dayId),
+      ) as ScheduledWakeEntity;
       when(() => repository.getEntity(recordId)).thenAnswer((_) async => prior);
       conversationRepository.toolCalls = [
         toolCall(
@@ -442,9 +430,10 @@ void main() {
       expect(result.success, isTrue);
       final written = upsertedEntities.whereType<ScheduledWakeEntity>().single;
       expect(written.vectorClock, prior.vectorClock);
-      final persisted =
-          resolveLocalAgentWrite(persisted: prior, write: written)
-              as ScheduledWakeEntity;
+      final persisted = resolveLocalAgentWrite(
+        persisted: prior,
+        write: written,
+      ) as ScheduledWakeEntity;
       expect(persisted.scheduledAt, DateTime(2026, 5, 25, 9));
     });
 

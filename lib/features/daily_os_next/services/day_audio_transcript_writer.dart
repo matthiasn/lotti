@@ -39,7 +39,7 @@ bool journalAudioHasReviewedText(JournalAudio entity) =>
 
 /// Idempotently commits one durable processing result to its JournalAudio.
 class DayAudioTranscriptWriter {
-  DayAudioTranscriptWriter({
+  new({
     required this.journalDb,
     required this.persistenceLogic,
     DateTime Function()? now,

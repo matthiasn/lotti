@@ -35,7 +35,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// what older builds left behind), and before a task agent's wake.
 /// `specs/tla/TaskAgentAssignment.tla` model-checks the rule.
 class TaskAgentRetirement {
-  TaskAgentRetirement({
+  new({
     required this.repository,
     required this.syncService,
     required this.orchestrator,

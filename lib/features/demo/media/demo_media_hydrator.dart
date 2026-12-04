@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -7,22 +8,20 @@ import 'package:lotti/features/demo/media/demo_media_asset.dart';
 
 typedef DemoMediaDownload = Future<Uint8List> Function(Uri uri);
 typedef DemoMediaFileDigest = Future<String> Function(File file);
-typedef DemoMediaFileRename =
-    Future<File> Function(
-      File source,
-      String targetPath,
-    );
-typedef DemoMediaHydrationError =
-    void Function(
-      DemoMediaAsset asset,
-      Object error,
-      StackTrace stackTrace,
-    );
+typedef DemoMediaFileRename = Future<File> Function(
+  File source,
+  String targetPath,
+);
+typedef DemoMediaHydrationError = void Function(
+  DemoMediaAsset asset,
+  Object error,
+  StackTrace stackTrace,
+);
 
 /// Snapshot of background demo-media reconciliation.
 @immutable
 class DemoMediaHydrationProgress {
-  const DemoMediaHydrationProgress({
+  const new({
     required this.completed,
     required this.total,
     this.failed = 0,
@@ -43,7 +42,7 @@ class DemoMediaHydrationProgress {
 }
 
 class DemoMediaHydrationResult {
-  const DemoMediaHydrationResult({
+  const new({
     required this.alreadyComplete,
     required this.downloaded,
     required this.failed,
@@ -65,7 +64,7 @@ class DemoMediaHydrationResult {
 /// placeholders, and the existing file watchers reveal them as each atomic
 /// download lands. A later startup simply retries anything still incomplete.
 class DemoMediaHydrator {
-  DemoMediaHydrator({
+  new({
     required this.root,
     required this.assets,
     required this.download,
@@ -78,7 +77,7 @@ class DemoMediaHydrator {
        _renameFile = renameFile ?? _defaultRenameFile,
        assert(concurrency > 0, 'concurrency must be positive');
 
-  factory DemoMediaHydrator.network({
+  factory network({
     required Directory root,
     required List<DemoMediaAsset> assets,
     DemoMediaHydrationError? onError,

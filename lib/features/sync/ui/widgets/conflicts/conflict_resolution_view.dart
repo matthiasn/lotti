@@ -11,11 +11,10 @@ typedef KeepSideCallback = Future<void> Function(ConflictSide side);
 
 /// Callback that resolves a conflict by combining the two sides: [baseSide]
 /// supplies the structural payload, [choices] overrides individual fields.
-typedef CombineCallback =
-    Future<void> Function({
-      required ConflictSide baseSide,
-      required Map<EntryField, ConflictSide> choices,
-    });
+typedef CombineCallback = Future<void> Function({
+  required ConflictSide baseSide,
+  required Map<EntryField, ConflictSide> choices,
+});
 
 /// Fields the merge assembler (`buildMergedEntity`) can pull independently —
 /// a task's status, priority, estimate and due date among them (ADR 0107).
@@ -40,7 +39,7 @@ const Set<EntryField> _mergeableFields = {
 /// three clear paths — Keep this device, Keep from sync, or Combine (per-field
 /// merge). A soft-delete-vs-edit collision is shown as a safe binary instead.
 class ConflictResolutionView extends StatefulWidget {
-  const ConflictResolutionView({
+  const new({
     required this.diff,
     required this.onKeepSide,
     required this.onCombine,
@@ -282,7 +281,7 @@ class _ConflictResolutionViewState extends State<ConflictResolutionView> {
 /// A two-option toggle (this device / from sync) with non-color selected state
 /// (a check icon + filled variant), so it reads without relying on hue alone.
 class _SideToggle extends StatelessWidget {
-  const _SideToggle({required this.selected, required this.onChanged});
+  const new({required this.selected, required this.onChanged});
 
   final ConflictSide selected;
   final ValueChanged<ConflictSide>? onChanged;
@@ -317,7 +316,7 @@ class _SideToggle extends StatelessWidget {
 }
 
 class _RecommendedLabel extends StatelessWidget {
-  const _RecommendedLabel();
+  const new();
 
   @override
   Widget build(BuildContext context) {

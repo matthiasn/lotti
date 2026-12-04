@@ -8,7 +8,7 @@ part 'task_progress_state.freezed.dart';
 /// ratio of the two.
 @freezed
 abstract class TaskProgressState with _$TaskProgressState {
-  const factory TaskProgressState({
+  const factory({
     required Duration progress,
     required Duration estimate,
   }) = _TaskProgressState;

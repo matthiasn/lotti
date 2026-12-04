@@ -21,7 +21,7 @@ class MatrixSdkGateway implements MatrixSyncGateway {
   /// The gateway assumes ownership of the provided [_client] instance and will
   /// call [Client.dispose] during [dispose]. Callers must not dispose the
   /// client separately once it is passed here.
-  MatrixSdkGateway({
+  new({
     required this._client,
     required this._sentEventRegistry,
     this._loginStateStream,

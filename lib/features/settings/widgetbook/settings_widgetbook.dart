@@ -27,7 +27,7 @@ WidgetbookFolder buildSettingsWidgetbookFolder() {
 }
 
 class _SettingsShowcasePage extends StatelessWidget {
-  const _SettingsShowcasePage();
+  const new();
 
   @override
   Widget build(BuildContext context) {

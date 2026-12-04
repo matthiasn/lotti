@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// width on phone, wrapped long titles to three lines, and left one decorated
 /// row template alongside a plain one (design-review-panel round 4).
 class _Section {
-  const _Section({
+  const new({
     required this.title,
     required this.entries,
     this.accent,
@@ -60,7 +60,7 @@ EntryLinkType entryLinkTypeForTaskLinkKind(TaskLinkKind kind) {
 /// header states the relationship in full and every row across the whole card
 /// renders from one template: status glyph, title, trailing affordance.
 class TaskRelationshipSections extends ConsumerWidget {
-  const TaskRelationshipSections({
+  const new({
     required this.taskId,
     required this.manageMode,
     this.oneLinersByTaskId = const {},
@@ -204,7 +204,7 @@ String _directionTitle(
 /// `LinkedTasksWidget`, so a plain link is never left to read as an unlabeled
 /// continuation of the typed section above it.
 class LinkedTaskSectionHeader extends StatelessWidget {
-  const LinkedTaskSectionHeader({
+  const new({
     required this.title,
     this.accent,
     this.tightTop = false,

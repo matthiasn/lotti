@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// A label chip's display data: stable [id], rendered [label] text, and chip
 /// [color].
 class TaskShowcaseLabel {
-  const TaskShowcaseLabel({
+  const new({
     required this.id,
     required this.label,
     required this.color,
@@ -25,7 +25,7 @@ class TaskShowcaseLabel {
 /// One time-tracker row in the detail view: pre-formatted title/subtitle,
 /// [durationLabel] and free-text [note].
 class TaskShowcaseTimeEntry {
-  const TaskShowcaseTimeEntry({
+  const new({
     required this.title,
     required this.subtitle,
     required this.durationLabel,
@@ -40,7 +40,7 @@ class TaskShowcaseTimeEntry {
 
 /// A checklist row in the detail view: its [title] and checked state [done].
 class TaskShowcaseChecklistItem {
-  const TaskShowcaseChecklistItem({
+  const new({
     required this.title,
     required this.done,
   });
@@ -52,7 +52,7 @@ class TaskShowcaseChecklistItem {
 /// One audio recording in the detail view: title/subtitle, [durationLabel], a
 /// short [transcriptPreview], and the [waveform] amplitude samples to plot.
 class TaskShowcaseAudioEntry {
-  const TaskShowcaseAudioEntry({
+  const new({
     required this.title,
     required this.subtitle,
     required this.durationLabel,
@@ -72,7 +72,7 @@ class TaskShowcaseAudioEntry {
 /// labels, AI summary, description, and the pre-built lists of tracker, audio,
 /// and checklist rows. Drives both the list row and the detail pane.
 class TaskRecord {
-  const TaskRecord({
+  const new({
     required this.task,
     required this.category,
     required this.sectionTitle,
@@ -104,7 +104,7 @@ class TaskRecord {
 /// A group of [TaskRecord]s under one section header, ordered by [sectionDate]
 /// (used to sort sections newest-first).
 class TaskListSection {
-  const TaskListSection({
+  const new({
     required this.title,
     required this.sectionDate,
     required this.tasks,
@@ -118,7 +118,7 @@ class TaskListSection {
 /// The raw input to `TaskListDetailState`: the full [tasks] list before
 /// presentation filtering and sorting.
 class TaskListData {
-  const TaskListData({
+  const new({
     required this.tasks,
   });
 

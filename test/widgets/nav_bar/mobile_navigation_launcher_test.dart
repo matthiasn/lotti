@@ -816,7 +816,6 @@ void main() {
         MobileNavigationLauncher.labelsFit(
           context,
           action(),
-          // ignore: avoid_redundant_argument_values
           reservedCenterWidth: 0,
         ),
         MobileNavigationLauncher.labelsFit(context, action()),
@@ -995,7 +994,7 @@ void main() {
 
 /// Smaller fonts grow proportionally more, as in accessibility text scaling.
 class _NonlinearTextScaler extends TextScaler {
-  const _NonlinearTextScaler();
+  const new();
 
   @override
   double scale(double fontSize) =>

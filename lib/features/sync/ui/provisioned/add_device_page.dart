@@ -63,7 +63,7 @@ const double kAddDeviceQrViewportOverhead = 440;
 /// plus the retry that only the body knows how to perform (it owns the poll
 /// timer and the consecutive-failure count).
 class AddDeviceJoinSignal extends ValueNotifier<AddDeviceJoinState> {
-  AddDeviceJoinSignal() : super(AddDeviceJoinState.waiting);
+  new() : super(AddDeviceJoinState.waiting);
 
   /// Set by the body once it is mounted; read by the bar's error row.
   VoidCallback? onRetry;
@@ -131,7 +131,7 @@ class AddDeviceModal {
 /// ordering matches Matrix key sharing: before verification the new device
 /// has ciphertext, but no keys to read it.
 class AddDeviceActionBar extends StatelessWidget {
-  const AddDeviceActionBar({
+  const new({
     required this.signal,
     super.key,
     this.onSendMessages,
@@ -243,7 +243,7 @@ class AddDeviceActionBar extends StatelessWidget {
 /// the device has joined, that everything is ready — or that the roster
 /// cannot be read at all, with the retry.
 class _BarCaption extends StatelessWidget {
-  const _BarCaption({required this.state, required this.onRetry});
+  const new({required this.state, required this.onRetry});
 
   final AddDeviceJoinState state;
   final VoidCallback? onRetry;
@@ -322,7 +322,7 @@ class _BarCaption extends StatelessWidget {
 }
 
 class AddDeviceView extends ConsumerStatefulWidget {
-  const AddDeviceView({
+  const new({
     super.key,
     this.signal,
     this.pollInterval = kAddDevicePollInterval,
@@ -782,7 +782,7 @@ class _AddDeviceViewState extends ConsumerState<AddDeviceView> {
 /// The scannable payload. The quiet zone stays white in both themes because
 /// scanners need the contrast — this is a functional surface, not a styled one.
 class _QrCard extends StatelessWidget {
-  const _QrCard({required this.data, this.side});
+  const new({required this.data, this.side});
 
   final String data;
 
@@ -837,7 +837,7 @@ class _QrCard extends StatelessWidget {
 /// joining device's manual screen the instruction names "Copy pairing code",
 /// so the control it names has to be findable by that name.
 class _CodeRow extends StatelessWidget {
-  const _CodeRow({
+  const new({
     required this.data,
     required this.revealed,
     required this.onToggle,

@@ -3,7 +3,7 @@ import 'package:lotti/features/keyboard/ui/keyboard_focus_region.dart';
 
 /// Focus bridge exposed to rows inside a [ListDetailFocusTraversal].
 final class ListDetailFocusTraversalController {
-  const ListDetailFocusTraversalController._(
+  const new _(
     this._focusDetails,
     this._listPaneVisible,
     this._canHideListPane,
@@ -46,7 +46,7 @@ final class ListDetailFocusTraversalController {
 /// and divider offstage without disposing their subtree; the controller then
 /// transfers focus to the visible region as focus mode changes.
 class ListDetailFocusTraversal extends StatefulWidget {
-  const ListDetailFocusTraversal({
+  const new({
     required this.debugLabel,
     required this.listPane,
     required this.divider,
@@ -171,7 +171,7 @@ class _ListDetailFocusTraversalState extends State<ListDetailFocusTraversal> {
 }
 
 class _ListDetailFocusTraversalScope extends InheritedWidget {
-  const _ListDetailFocusTraversalScope({
+  const new({
     required this.controller,
     required this.listPaneVisible,
     required this.canHideListPane,

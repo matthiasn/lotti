@@ -9,7 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks/mocks.dart';
 
 class _GeneratedHistoryBootstrapScenario {
-  const _GeneratedHistoryBootstrapScenario({
+  const new({
     required this.historyPages,
     required this.boundaryContinuationCap,
     required this.acceptedPositive,
@@ -52,7 +52,7 @@ class _GeneratedHistoryBootstrapScenario {
 /// got wrong: a page cap of C stopped after C pages *whatever* they contained,
 /// so a walk trailing a live burst spent its whole budget on C events.
 class _GeneratedForwardBootstrapScenario {
-  const _GeneratedForwardBootstrapScenario({
+  const new({
     required this.futurePages,
     required this.forwardRoundTripCap,
   });
@@ -1638,7 +1638,7 @@ void main() {
 }
 
 class _CollectingBootstrapSink implements BootstrapSink {
-  _CollectingBootstrapSink(
+  new(
     this._onPage, {
     this.continueAfterPage = true,
     this.acceptedPerPage,

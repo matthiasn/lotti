@@ -94,7 +94,7 @@ enum LogDomain {
   /// doesn't map to a more specific domain.
   general(flagName: 'log_general', label: 'General');
 
-  const LogDomain({
+  new({
     required this.flagName,
     required this.label,
     this.defaultEnabled = true,

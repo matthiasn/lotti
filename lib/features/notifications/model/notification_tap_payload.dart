@@ -18,7 +18,7 @@ import 'package:meta/meta.dart';
 /// upgrade.
 @immutable
 final class NotificationTapPayload {
-  const NotificationTapPayload({required this.route, this.inboxId});
+  const new({required this.route, this.inboxId});
 
   /// The app route a tap opens, always starting with `/`.
   final String route;

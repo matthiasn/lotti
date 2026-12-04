@@ -51,7 +51,7 @@ import 'package:meta/meta.dart';
 const String rotationProofEventType = 'com.lotti.sync.provisioning.rotation';
 
 class MatrixService implements SyncService {
-  MatrixService({
+  new({
     required this._gateway,
     required this._loggingService,
     required this._messageSender,

@@ -1359,7 +1359,7 @@ void main() {
 /// Pins a fixed [DailyOsPreferences] so the greeting can be tested with
 /// a known userName without touching the SettingsDb-backed loader.
 class _StubPreferencesController extends DailyOsPreferencesController {
-  _StubPreferencesController(this._initial);
+  new(this._initial);
 
   final DailyOsPreferences _initial;
 
@@ -1370,7 +1370,7 @@ class _StubPreferencesController extends DailyOsPreferencesController {
 /// Holds the Reconcile screen on its loading shell so the pushed page in
 /// the submit flow renders a spinner instead of reaching GetIt services.
 class _PendingReconcileController extends ReconcileController {
-  _PendingReconcileController() : super(_unusedParams);
+  new() : super(_unusedParams);
 
   static final ReconcileParams _unusedParams = ReconcileParams(
     captureId: const CaptureId('cap_recorded'),
@@ -1396,7 +1396,7 @@ class _ErrorController extends CaptureController {
 /// Wraps a fake recorder + transcription service so widget tests can
 /// drive the [CaptureController] without touching the mic or cloud.
 class _AudioHarness {
-  _AudioHarness();
+  new();
 
   static const transcript = 'transcript';
   final MockAudioRecorderRepository recorder = MockAudioRecorderRepository();
@@ -1460,7 +1460,7 @@ class _AudioHarness {
 /// CaptureController override that emits a pre-baked [CaptureState] so
 /// page tests can render phase-specific UI without driving the recorder.
 class _StubCaptureController extends CaptureController {
-  _StubCaptureController(this._initial);
+  new(this._initial);
 
   final CaptureState _initial;
 

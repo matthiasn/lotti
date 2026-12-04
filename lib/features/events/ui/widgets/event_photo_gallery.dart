@@ -23,7 +23,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 /// The chosen cover ([EventPhoto.isCover]) wears a "Cover" badge, and
 /// [onSetCover] — forwarded to the viewer — is how any other photo becomes it.
 class EventPhotoGrid extends StatelessWidget {
-  const EventPhotoGrid({required this.photos, this.onSetCover, super.key});
+  const new({required this.photos, this.onSetCover, super.key});
 
   final List<EventPhoto> photos;
 
@@ -94,7 +94,7 @@ class EventPhotoGrid extends StatelessWidget {
 }
 
 class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({
+  const new({
     required this.photo,
     required this.radius,
     required this.index,
@@ -170,7 +170,7 @@ class _PhotoTile extends StatelessWidget {
 /// chrome's own idiom (scrim pill, white glyph and word) so the grid and the
 /// full-screen "Cover" state read as one thing.
 class _CoverBadge extends StatelessWidget {
-  const _CoverBadge();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +228,7 @@ Future<void> openEventPhotoViewer(
 /// photo in view — the place to say "this one" while looking at it — which
 /// reads "Cover", inert, on the photo that already is.
 class EventPhotoGalleryViewer extends ConsumerStatefulWidget {
-  const EventPhotoGalleryViewer({
+  const new({
     required this.photos,
     this.initialIndex = 0,
     this.imageExporter,

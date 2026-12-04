@@ -12,7 +12,7 @@ const int kSignedSyncBundleVersion = 3;
 /// attestation from one of [keys]; every other homeserver is somebody's own
 /// and keeps working with unsigned bundles, so self-hosting is unaffected.
 class BundleTrust {
-  const BundleTrust({required this.keys, required this.signedHomeservers});
+  const new({required this.keys, required this.signedHomeservers});
 
   /// Key id → raw 32-byte Ed25519 public key, unpadded Base64url.
   final Map<String, String> keys;
@@ -62,7 +62,7 @@ enum BundleTrustFailure {
 }
 
 class UntrustedBundleException implements Exception {
-  const UntrustedBundleException(this.failure);
+  const new(this.failure);
 
   final BundleTrustFailure failure;
 
@@ -94,7 +94,7 @@ List<int> attestationPayload({
 
 /// Checks a bundle's attestation against [trust] before anything signs in.
 class BundleAttestationVerifier {
-  const BundleAttestationVerifier({
+  const new({
     required this.ed25519,
     required this.trust,
   });

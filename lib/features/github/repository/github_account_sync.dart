@@ -12,7 +12,7 @@ import 'package:lotti/features/github/repository/github_token_storage.dart';
 /// `specs/tla/GitHubAccountSync.tla`), so no change is lost to a transient
 /// outbox failure.
 class GitHubAccountSync {
-  GitHubAccountSync({
+  new({
     required this._storage,
     required this._enqueueOrThrow,
     this._rescan,

@@ -89,9 +89,9 @@ void main() {
       'unclockedMediaSizes': {'legacy': 42},
     });
 
-    final resolved =
-        await resolver.resolveDeepBackfillMessageForTesting(inventory)
-            as SyncDeepBackfillInventory;
+    final resolved = await resolver.resolveDeepBackfillMessageForTesting(
+      inventory,
+    ) as SyncDeepBackfillInventory;
 
     expect(resolved.records.single.id, 'a');
     expect(resolved.records.single.vectorClock, _clock);
@@ -111,9 +111,9 @@ void main() {
       ],
     });
 
-    final resolved =
-        await resolver.resolveDeepBackfillMessageForTesting(request)
-            as SyncDeepBackfillRequest;
+    final resolved = await resolver.resolveDeepBackfillMessageForTesting(
+      request,
+    ) as SyncDeepBackfillRequest;
 
     expect(resolved.records, const [
       DeepBackfillRequestRecord(id: 'x', absent: true),

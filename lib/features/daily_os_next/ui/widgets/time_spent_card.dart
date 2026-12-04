@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// Used pinned at the top of the Capture column and between the Activity
 /// tab's "Needs you" and "Handled" groups.
 class TimeSpentCard extends StatefulWidget {
-  const TimeSpentCard({
+  const new({
     required this.blocks,
     this.title,
     this.maxRows,
@@ -113,7 +113,7 @@ class _TimeSpentCardState extends State<TimeSpentCard> {
 /// The folded earlier sessions, as the card's first row: the first one's
 /// time, how many there are, and a chevron that unfolds them in place.
 class _EarlierSessionsRow extends StatelessWidget {
-  const _EarlierSessionsRow({
+  const new({
     required this.first,
     required this.count,
     required this.expanded,
@@ -171,7 +171,7 @@ class _EarlierSessionsRow extends StatelessWidget {
 /// edge. A session that belongs to a task opens it, and ends in the
 /// agenda's chevron to say so.
 class _TimeSpentRow extends ConsumerWidget {
-  const _TimeSpentRow({required this.block, super.key});
+  const new({required this.block, super.key});
 
   final TimeBlock block;
 

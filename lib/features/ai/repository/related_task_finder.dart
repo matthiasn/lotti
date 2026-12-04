@@ -11,7 +11,7 @@ typedef RelatedTaskHit = ({String taskId, double distance});
 /// One task a search by meaning found close enough to a query.
 @immutable
 class RelatedTaskMatch {
-  const RelatedTaskMatch({
+  const new({
     required this.task,
     required this.distance,
     required this.queryIndex,
@@ -30,7 +30,7 @@ class RelatedTaskMatch {
 /// What a search found, and the searches it ran or reused.
 @immutable
 class RelatedTaskSearch {
-  const RelatedTaskSearch({required this.matches, required this.searches});
+  const new({required this.matches, required this.searches});
 
   /// Nearest first; equally near tasks by id, so the order never reshuffles.
   final List<RelatedTaskMatch> matches;
@@ -48,7 +48,7 @@ class RelatedTaskSearch {
 /// ones included — and still exists. Tasks are read fresh on every search;
 /// only ids and distances are ever reused.
 class RelatedTaskFinder {
-  const RelatedTaskFinder({
+  const new({
     required this._db,
     required this._search,
     this._domainLogger,

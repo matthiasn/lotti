@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// so a single bar treatment carries across Capture → Reconcile → Drafting
 /// → Refine while the contents change per step.
 class DayPlanningGlassActionBar extends StatelessWidget {
-  const DayPlanningGlassActionBar({
+  const new({
     required this.actions,
     this.topSlot,
     super.key,

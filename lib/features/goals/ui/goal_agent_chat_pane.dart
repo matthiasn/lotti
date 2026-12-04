@@ -18,7 +18,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GoalAgentChatPane extends ConsumerWidget {
-  const GoalAgentChatPane({
+  const new({
     required this.agentId,
     this.showHeader = true,
     super.key,

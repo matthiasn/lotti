@@ -16,14 +16,17 @@ import 'package:lotti/features/relationships/workflow/relationship_tool_dispatch
 import 'package:lotti/services/domain_logging.dart';
 
 /// Hears each result of a [RelationshipProposalService.confirmAll] batch.
-typedef BatchConfirmationListener =
-    void Function(ChangeSetEntity set, int index, ToolExecutionResult result);
+typedef BatchConfirmationListener = void Function(
+  ChangeSetEntity set,
+  int index,
+  ToolExecutionResult result,
+);
 
 /// Confirms proposals and remembers their task receipts on the decision row.
 /// The immutable proposal args stay unchanged, preserving ledger fingerprints.
 /// Receipts make the handled row's destination available after a restart/sync.
 class RelationshipProposalService {
-  RelationshipProposalService({
+  new({
     required this.confirmation,
     required this.repository,
     required this.syncService,

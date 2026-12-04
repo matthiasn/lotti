@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// While task chat is enabled, tapping it opens the task's chat on the
 /// conversation the approval came from.
 class ChecklistChatApprovalCaption extends ConsumerWidget {
-  const ChecklistChatApprovalCaption({
+  const new({
     required this.approval,
     required this.taskId,
     super.key,

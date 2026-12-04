@@ -215,26 +215,21 @@ const _copy = <String, String>{
   'Local planning model for cargo manifests and feeder calibration.':
       'Místní plánovací model pro nákladní manifesty a kalibraci krmítka.',
   'Habitat Vision Pro': 'Vidění obydlí Pro',
-  'Checks pressure gauges, ice seals, and suspicious fish-shaped alerts.':
-      'Kontroluje tlakoměry, ledová těsnění a podezřelá upozornění ve tvaru ryb.',
+  'Checks pressure gauges, ice seals, and suspicious fish-shaped alerts.': 'Kontroluje tlakoměry, ledová těsnění a podezřelá upozornění ve tvaru ryb.',
   'Voxtral Penguin Briefings': 'Voxtral tučňáčí briefingy',
   'Transcribes habitat voice memos with Project Waddle vocabulary.':
       'Přepisuje hlasové poznámky obydlí se slovní zásobou Project Waddle.',
   'Project Waddle Cover Artist': 'Výtvarník Project Waddle',
-  'Creates centered 16:9 mission art that survives square thumbnail crops.':
-      'Vytváří vycentrovanou grafiku mise 16:9 vhodnou i pro čtvercové náhledy.',
+  'Creates centered 16:9 mission art that survives square thumbnail crops.': 'Vytváří vycentrovanou grafiku mise 16:9 vhodnou i pro čtvercové náhledy.',
   'Project Waddle Command': 'Velení Project Waddle',
-  'Launch-critical planning, habitat vision, briefings, and cover art.':
-      'Plánování kritické pro spuštění, vidění obydlí, briefingy a titulní grafika.',
+  'Launch-critical planning, habitat vision, briefings, and cover art.': 'Plánování kritické pro spuštění, vidění obydlí, briefingy a titulní grafika.',
   'Habitat Local-First': 'Obydlí přednostně místně',
-  'Keeps private colony notes and routine sardine logistics local.':
-      'Ponechává soukromé poznámky kolonie a běžnou sardinkovou logistiku místně.',
+  'Keeps private colony notes and routine sardine logistics local.': 'Ponechává soukromé poznámky kolonie a běžnou sardinkovou logistiku místně.',
   'Fish Diplomacy': 'Rybí diplomacie',
   'Extra deliberation for Europa sardine markets and passenger law.':
       'Důkladnější uvažování pro sardinkové trhy u Europy a přepravní právo.',
   'Transcribe habitat briefing': 'Přepsat briefing obydlí',
-  'Turn a Project Waddle voice memo into punctuated mission notes.':
-      'Proměnit hlasovou poznámku Project Waddle ve strukturované poznámky mise.',
+  'Turn a Project Waddle voice memo into punctuated mission notes.': 'Proměnit hlasovou poznámku Project Waddle ve strukturované poznámky mise.',
   'Transcribe the mission briefing accurately.': 'Přepiš briefing mise přesně.',
   'Preserve Project Waddle names and terminology.':
       'Zachovej názvy a terminologii Project Waddle.',
@@ -355,37 +350,27 @@ const _copy = <String, String>{
       'Tlaková těsnění v pořádku. Malé kyslíkové soupravy spočítány dvakrát.',
   'The orbital habitat, five minutes before the ceremonial sardines.':
       'Orbitální obydlí pět minut před slavnostními sardinkami.',
-  'Europa cargo pods arrive at a crisp and diplomatic temperature.':
-      'Nákladní moduly z Europy dorazily při správně nízké a diplomatické teplotě.',
-  'Count every expedition penguin, check the tiny oxygen packs, and record any suspiciously formal salutes.':
-      'Spočítej všechny tučňáky expedice, zkontroluj malé kyslíkové soupravy a zaznamenej podezřele formální pozdravy.',
+  'Europa cargo pods arrive at a crisp and diplomatic temperature.': 'Nákladní moduly z Europy dorazily při správně nízké a diplomatické teplotě.',
+  'Count every expedition penguin, check the tiny oxygen packs, and record any suspiciously formal salutes.': 'Spočítej všechny tučňáky expedice, zkontroluj malé kyslíkové soupravy a zaznamenej podezřele formální pozdravy.',
   'Inspect orbital penguin habitat': 'Zkontrolovat orbitální obydlí tučňáků',
-  'Inspect pressure seals, confirm all 37 emperor penguins are present, and route the sardine cargo pods before the live Project Waddle demonstration.':
-      'Zkontroluj tlaková těsnění, potvrď přítomnost všech 37 tučňáků císařských a nasměruj sardinkové nákladní moduly před živou ukázkou Project Waddle.',
+  'Inspect pressure seals, confirm all 37 emperor penguins are present, and route the sardine cargo pods before the live Project Waddle demonstration.': 'Zkontroluj tlaková těsnění, potvrď přítomnost všech 37 tučňáků císařských a nasměruj sardinkové nákladní moduly před živou ukázkou Project Waddle.',
   'Project Waddle launch review': 'Kontrola spuštění Project Waddle',
-  'Review the ice-pad trajectory, confirm the snack manifest, and make sure Mission Control has removed the fish-shaped cursor from the launch display.':
-      'Zkontroluj trajektorii z ledové rampy, potvrď manifest svačin a ověř, že Mission Control odstranilo z obrazovky kurzor ve tvaru ryby.',
+  'Review the ice-pad trajectory, confirm the snack manifest, and make sure Mission Control has removed the fish-shaped cursor from the launch display.': 'Zkontroluj trajektorii z ledové rampy, potvrď manifest svačin a ověř, že Mission Control odstranilo z obrazovky kurzor ve tvaru ryby.',
   'Lunch (coffee is not a vegetable)': 'Oběd (káva není zelenina)',
-  'Eat something recognizable as food before the robot nutritionist files another orbital wellness incident.':
-      'Sněz něco připomínajícího jídlo, než robotický výživář nahlásí další orbitální zdravotní incident.',
+  'Eat something recognizable as food before the robot nutritionist files another orbital wellness incident.': 'Sněz něco připomínajícího jídlo, než robotický výživář nahlásí další orbitální zdravotní incident.',
   'Negotiate sardine futures': 'Vyjednat sardinkové futures',
-  "Lock the colony's Q3 sardine price before the Europa exchange discovers why the emergency fish ceiling is shaped like a penguin.":
-      'Zajisti cenu sardinek kolonie pro Q3, než burza u Europy zjistí, proč nouzový rybí strop připomíná tučňáka.',
+  "Lock the colony's Q3 sardine price before the Europa exchange discovers why the emergency fish ceiling is shaped like a penguin.": 'Zajisti cenu sardinek kolonie pro Q3, než burza u Europy zjistí, proč nouzový rybí strop připomíná tučňáka.',
   'Recalibrate the zero-gravity fish feeder':
       'Znovu kalibrovat krmítko pro ryby v beztíži',
-  'Run the low-orbit sardine test and stop the feeder from launching lunch toward Mission Control.':
-      'Proveď sardinkový test na nízké orbitě a zabraň krmítku vystřelovat oběd směrem k Mission Control.',
+  'Run the low-orbit sardine test and stop the feeder from launching lunch toward Mission Control.': 'Proveď sardinkový test na nízké orbitě a zabraň krmítku vystřelovat oběd směrem k Mission Control.',
   'Confirm the interplanetary sardine cargo pods':
       'Potvrdit meziplanetární sardinkové nákladní moduly',
-  'Reconcile the cold-chain manifest with the colony dashboard before the next supply shuttle leaves Europa.':
-      'Porovnej manifest chladicího řetězce s nástěnkou kolonie, než další zásobovací raketoplán opustí Europu.',
+  'Reconcile the cold-chain manifest with the colony dashboard before the next supply shuttle leaves Europa.': 'Porovnej manifest chladicího řetězce s nástěnkou kolonie, než další zásobovací raketoplán opustí Europu.',
   'Ask Legal whether a penguin is a passenger':
       'Zeptat se právního oddělení, zda je tučňák pasažér',
-  'Resolve whether Sir Flaps-a-Lot needs a boarding pass or a cargo declaration before launch.':
-      'Rozhodni, zda Sir Flaps-a-Lot potřebuje před spuštěním palubní vstupenku, nebo celní prohlášení.',
+  'Resolve whether Sir Flaps-a-Lot needs a boarding pass or a cargo declaration before launch.': 'Rozhodni, zda Sir Flaps-a-Lot potřebuje před spuštěním palubní vstupenku, nebo celní prohlášení.',
   'Walk without a headset': 'Procházka bez sluchátek',
-  'Take one quiet lap around the orbital ice garden without turning it into a briefing, podcast, or emergency call.':
-      'Udělej jedno tiché kolo orbitální ledovou zahradou, aniž z něj vytvoříš briefing, podcast nebo nouzový hovor.',
+  'Take one quiet lap around the orbital ice garden without turning it into a briefing, podcast, or emergency call.': 'Udělej jedno tiché kolo orbitální ledovou zahradou, aniž z něj vytvoříš briefing, podcast nebo nouzový hovor.',
   'Tomorrow starts with the orbital penguin habitat inspection':
       'Zítřek začíná kontrolou orbitálního obydlí tučňáků',
   'Tomorrow I need to inspect the orbital penguin habitat before Mission Control wakes up, run the emperor penguin roll call, and negotiate the sardine futures contract with Reykjavik. At eleven we have the Project Waddle launch review. Please protect lunch because apparently coffee is not a vegetable. In the afternoon I need ninety minutes for the zero-gravity fish feeder, a legal review called Is a penguin a passenger, and the board briefing. Add a buffer before the live habitat demo, then leave thirty minutes for a walk and a debrief with Sir Flaps-a-Lot. Nothing important should begin after five.':
@@ -475,8 +460,7 @@ const _copy = <String, String>{
       'Zachovat klid při nečekaném mávání křídly',
   'Last skipped Thursday': 'Naposledy vynecháno ve čtvrtek',
   'Habitat Watcher': 'Strážce obydlí',
-  'All 37 emperor penguins are accounted for. Habitat pressure held at 101.3 kPa overnight; the remaining launch risk is the zero-gravity sardine feeder calibration.':
-      'Všech 37 tučňáků císařských je přítomno. Tlak obydlí zůstal přes noc na 101,3 kPa; zbývajícím rizikem spuštění je kalibrace sardinkového krmítka v beztíži.',
+  'All 37 emperor penguins are accounted for. Habitat pressure held at 101.3 kPa overnight; the remaining launch risk is the zero-gravity sardine feeder calibration.': 'Všech 37 tučňáků císařských je přítomno. Tlak obydlí zůstal přes noc na 101,3 kPa; zbývajícím rizikem spuštění je kalibrace sardinkového krmítka v beztíži.',
   'Habitat stable; zero-gravity sardine feeder blocks sign-off.':
       'Obydlí je stabilní; schválení blokuje sardinkové krmítko v beztíži.',
   '''
@@ -571,10 +555,8 @@ Proveď test krmítka, přilož obrázek telemetrie a požádej o povolení ke s
       'pod šesti odstavci rybích zajímavostí.',
   'Make seal evidence easier to scan.':
       'Udělej důkazy o těsněních přehlednější.',
-  'Put seal anomalies first and make the final launch call explicit.':
-      'Odchylky těsnění uveď nejdřív a konečné rozhodnutí o spuštění napiš výslovně.',
-  '## Result\n\n- Evidence now leads each finding.\n- Reports end with a plain-language launch recommendation.':
-      '## Výsledek\n\n- Každé zjištění nyní začíná důkazem.\n- Zprávy končí srozumitelným doporučením ke spuštění.',
+  'Put seal anomalies first and make the final launch call explicit.': 'Odchylky těsnění uveď nejdřív a konečné rozhodnutí o spuštění napiš výslovně.',
+  '## Result\n\n- Evidence now leads each finding.\n- Reports end with a plain-language launch recommendation.': '## Výsledek\n\n- Každé zjištění nyní začíná důkazem.\n- Zprávy končí srozumitelným doporučením ke spuštění.',
   'Promoted pressure evidence and added an explicit go/no-go ending.':
       'Upřednostněny důkazy o tlaku a doplněn výslovný závěr ke spuštění.',
   'Admiral Pebble is appropriately skeptical, but should ask fewer questions when a launch hold is already obvious.':
@@ -585,8 +567,7 @@ Proveď test krmítka, přilož obrázek telemetrie a požádej o povolení ke s
   'launch hold': 'pozastavení spuštění',
   // Demo-world tutorial task ("Your first mission").
   'Your first mission': 'Tvoje první mise',
-  'Work through the checklist below to learn the basics — everything in this demo world is safe to try.':
-      'Projdi si kontrolní seznam níže a nauč se základy — v tomto demo světě můžeš vše bezpečně vyzkoušet.',
+  'Work through the checklist below to learn the basics — everything in this demo world is safe to try.': 'Projdi si kontrolní seznam níže a nauč se základy — v tomto demo světě můžeš vše bezpečně vyzkoušet.',
   'Learn the ropes': 'Nauč se základy',
   'Check this item off': 'Odškrtni tuto položku',
   'Start the timer on this task': 'Spusť časovač u tohoto úkolu',
@@ -598,8 +579,7 @@ Proveď test krmítka, přilož obrázek telemetrie a požádej o povolení ke s
   'Count all 37 emperor penguins': 'Spočítat všech 37 tučňáků císařských',
   'Request Mission Control clearance': 'Vyžádat povolení řízení mise',
   'Pre-launch checks': 'Předstartovní kontroly',
-  'Seal walk complete: A–F held at 101.3 kPa overnight. Roll call confirmed all 37 penguins, including the one asleep in the cargo netting.':
-      'Obchůzka těsnění dokončena: A–F přes noc držela 101,3 kPa. Nástup potvrdil všech 37 tučňáků, včetně toho, který spal v nákladní síti.',
+  'Seal walk complete: A–F held at 101.3 kPa overnight. Roll call confirmed all 37 penguins, including the one asleep in the cargo netting.': 'Obchůzka těsnění dokončena: A–F přes noc držela 101,3 kPa. Nástup potvrdil všech 37 tučňáků, včetně toho, který spal v nákladní síti.',
   // Demo-world expansion: linked clusters, notes, logged time, checklists.
   'Blocked': 'Blokováno',
   'Waiting on': 'Čeká na',

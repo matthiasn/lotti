@@ -41,7 +41,7 @@ import '../../../../widget_test_utils.dart';
 import '../../shown_items_stub.dart';
 
 class MockEntryController extends EntryController {
-  MockEntryController({required this.mockEntry});
+  new({required this.mockEntry});
 
   final JournalEntity? mockEntry;
   final List<List<String>> updateChecklistOrderCalls = [];
@@ -68,7 +68,7 @@ class MockEntryController extends EntryController {
 }
 
 class _MutableEntryController extends EntryController {
-  _MutableEntryController(this._task);
+  new(this._task);
 
   Task _task;
 
@@ -91,7 +91,7 @@ class _MutableEntryController extends EntryController {
 
 /// A [_MutableEntryController] that records reorders instead of saving them.
 class _RecordingEntryController extends _MutableEntryController {
-  _RecordingEntryController(super._task);
+  new(super._task);
 
   final List<List<String>> updateChecklistOrderCalls = [];
 
@@ -106,8 +106,7 @@ class _RecordingEntryController extends _MutableEntryController {
 /// stale checklist still listed in `checklistIds` collapses to
 /// `SizedBox.shrink`).
 class _StubChecklistController extends ChecklistController {
-  _StubChecklistController(this._checklist, ChecklistParams params)
-    : super(params);
+  new(this._checklist, ChecklistParams params) : super(params);
 
   final Checklist? _checklist;
 
@@ -116,8 +115,7 @@ class _StubChecklistController extends ChecklistController {
 }
 
 class _DelayedChecklistController extends ChecklistController {
-  _DelayedChecklistController(this._result, ChecklistParams params)
-    : super(params);
+  new(this._result, ChecklistParams params) : super(params);
 
   final Future<Checklist?> _result;
 
@@ -203,33 +201,31 @@ void main() {
       final dateTime = DateTime(2024);
       final dateTimeTo = DateTime(2024, 1, 1, 1);
       final mockJournalDb = getIt<JournalDb>() as MockJournalDb;
-      mockTask =
-          JournalEntity.task(
-                meta: Metadata(
-                  id: 'task1',
-                  createdAt: dateTime,
-                  updatedAt: dateTime,
-                  dateFrom: dateTime,
-                  dateTo: dateTimeTo,
-                  starred: false,
-                  private: false,
-                  categoryId: 'category1',
-                ),
-                entryText: const EntryText(plainText: 'Test Task'),
-                data: TaskData(
-                  title: 'Test Task',
-                  status: TaskStatus.open(
-                    id: 'status1',
-                    createdAt: dateTime,
-                    utcOffset: 0,
-                  ),
-                  dateFrom: dateTime,
-                  dateTo: dateTimeTo,
-                  statusHistory: [],
-                  checklistIds: ['checklist1', 'checklist2'],
-                ),
-              )
-              as Task;
+      mockTask = JournalEntity.task(
+        meta: Metadata(
+          id: 'task1',
+          createdAt: dateTime,
+          updatedAt: dateTime,
+          dateFrom: dateTime,
+          dateTo: dateTimeTo,
+          starred: false,
+          private: false,
+          categoryId: 'category1',
+        ),
+        entryText: const EntryText(plainText: 'Test Task'),
+        data: TaskData(
+          title: 'Test Task',
+          status: TaskStatus.open(
+            id: 'status1',
+            createdAt: dateTime,
+            utcOffset: 0,
+          ),
+          dateFrom: dateTime,
+          dateTo: dateTimeTo,
+          statusHistory: [],
+          checklistIds: ['checklist1', 'checklist2'],
+        ),
+      ) as Task;
 
       mockChecklistRepository = MockChecklistRepository();
 

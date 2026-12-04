@@ -16,7 +16,7 @@ typedef SyncEngineHook = Future<void> Function();
 /// Callers can supply hooks that run whenever the sync pipeline transitions
 /// between logged-in and logged-out states.
 class SyncEngine {
-  SyncEngine({
+  new({
     required this._sessionManager,
     required this._roomManager,
     required this._lifecycleCoordinator,

@@ -22,7 +22,7 @@ enum DesignSystemRadioButtonVisualState {
 /// [showTooltipIcon] to append a help glyph showing [tooltipMessage]. Requires a
 /// visible [label] or a [semanticsLabel].
 class DesignSystemRadioButton extends StatefulWidget {
-  const DesignSystemRadioButton({
+  const new({
     required this.selected,
     required this.onPressed,
     this.size = DesignSystemRadioButtonSize.defaultSize,
@@ -156,7 +156,7 @@ class _DesignSystemRadioButtonState extends State<DesignSystemRadioButton> {
 }
 
 class _RadioButtonContent extends StatelessWidget {
-  const _RadioButtonContent({
+  const new({
     required this.showInnerDot,
     required this.sizeSpec,
     required this.colorSpec,
@@ -215,7 +215,7 @@ class _RadioButtonContent extends StatelessWidget {
 }
 
 class _RadioControl extends StatelessWidget {
-  const _RadioControl({
+  const new({
     required this.showInnerDot,
     required this.sizeSpec,
     required this.colorSpec,
@@ -257,7 +257,7 @@ class _RadioControl extends StatelessWidget {
 }
 
 class _RadioButtonSizeSpec {
-  const _RadioButtonSizeSpec({
+  const new({
     required this.controlSize,
     required this.labelGap,
     required this.tooltipGap,
@@ -267,7 +267,7 @@ class _RadioButtonSizeSpec {
     required this.tooltipIconSize,
   });
 
-  factory _RadioButtonSizeSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemRadioButtonSize size,
   ) {
@@ -305,14 +305,14 @@ class _RadioButtonSizeSpec {
 }
 
 class _RadioButtonColorSpec {
-  const _RadioButtonColorSpec({
+  const new({
     required this.controlBackgroundColor,
     required this.controlBorderColor,
     required this.labelColor,
     required this.tooltipColor,
   });
 
-  factory _RadioButtonColorSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required bool selected,
     required DesignSystemRadioButtonVisualState visualState,

@@ -7,7 +7,7 @@ part 'linked_tasks_controller.freezed.dart';
 /// UI state for the LinkedTasks section in task detail view.
 @freezed
 abstract class LinkedTasksState with _$LinkedTasksState {
-  const factory LinkedTasksState({
+  const factory({
     /// Whether manage mode is active (shows unlink X buttons).
     @Default(false) bool manageMode,
   }) = _LinkedTasksState;
@@ -22,7 +22,7 @@ linkedTasksControllerProvider = NotifierProvider.autoDispose
     );
 
 class LinkedTasksController extends Notifier<LinkedTasksState> {
-  LinkedTasksController([String _ = '']);
+  new([String _ = '']);
 
   @override
   LinkedTasksState build() {

@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Persistent Settings destination documenting every desktop shortcut.
 class KeyboardShortcutsPage extends StatelessWidget {
-  const KeyboardShortcutsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class KeyboardShortcutsPage extends StatelessWidget {
 
 /// Headerless shortcut help body used by the desktop settings pane.
 class KeyboardShortcutsBody extends StatelessWidget {
-  const KeyboardShortcutsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

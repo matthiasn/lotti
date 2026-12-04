@@ -143,7 +143,7 @@ Set<String> relationshipFactsPhotoIds(
 /// any of them reaches the output (ADR 0041 §5). Keep it that way — the
 /// boundary is one `writeln` away from being lost.
 class RelationshipFactsRenderer {
-  const RelationshipFactsRenderer();
+  const new();
 
   /// [preTransitionStatus] is the cadence status persisted BEFORE the
   /// transition that armed an escalation wake, recovered from the wake's

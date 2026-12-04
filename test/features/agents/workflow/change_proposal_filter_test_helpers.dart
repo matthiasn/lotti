@@ -11,7 +11,7 @@ enum GeneratedRedundancyArgShape {
 }
 
 class GeneratedRedundancyScenario {
-  const GeneratedRedundancyScenario({
+  const new({
     required this.toolKind,
     required this.argShape,
   });

@@ -27,7 +27,7 @@ final speechRepositoryProvider = Provider<SpeechRepository>(
 /// sets the detected/selected transcription language on an entry, and
 /// [removeAudioTranscript] drops a transcript from an existing entry.
 class SpeechRepository {
-  SpeechRepository({
+  new({
     required this._persistenceLogic,
     required this._journalDb,
     required this._domainLogger,

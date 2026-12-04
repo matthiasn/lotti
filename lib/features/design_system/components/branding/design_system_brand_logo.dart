@@ -9,7 +9,7 @@ enum DesignSystemBrandLogoVariant { automatic, light, dark }
 /// [variant]: `automatic` picks the light or dark asset from the current
 /// [Theme] brightness, while `light`/`dark` force a specific asset.
 class DesignSystemBrandLogo extends StatelessWidget {
-  const DesignSystemBrandLogo({
+  const new({
     this.height = 32,
     this.variant = DesignSystemBrandLogoVariant.automatic,
     super.key,

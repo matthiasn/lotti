@@ -18,7 +18,7 @@ import 'package:lotti/utils/network_reachability.dart';
 /// half needs nothing but the agent database, which is why the agent runtime
 /// attaches it before it resolves any runtime provider.
 class SyncEventProcessorAgentAttachment implements AgentSyncAttachment {
-  const SyncEventProcessorAgentAttachment(this._processor);
+  const new(this._processor);
 
   final SyncEventProcessor _processor;
 

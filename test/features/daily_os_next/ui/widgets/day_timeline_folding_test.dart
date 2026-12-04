@@ -41,7 +41,7 @@ TimelineFoldingState _stateFor(
 
 /// A generated set of occupied hour ranges within the day window.
 class _GeneratedDaySchedule {
-  const _GeneratedDaySchedule(this.ranges);
+  const new(this.ranges);
 
   /// Each range is (startHour, endHour) with start < end, within [0, 24].
   final List<(int, int)> ranges;

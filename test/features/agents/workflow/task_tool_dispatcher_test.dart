@@ -53,7 +53,7 @@ enum _GeneratedInvalidArgShape {
 }
 
 class _GeneratedDispatchGuardScenario {
-  const _GeneratedDispatchGuardScenario({
+  const new({
     required this.tool,
     required this.shapeSeed,
   });
@@ -179,7 +179,7 @@ enum _GeneratedValidDispatchTool {
 }
 
 class _GeneratedValidDispatchScenario {
-  const _GeneratedValidDispatchScenario({
+  const new({
     required this.tool,
     required this.seed,
     required this.useStringNumber,
@@ -2415,33 +2415,32 @@ AttentionRequestEntity _makeAttentionRequest({
   int requestedMinutes = 90,
 }) {
   return AgentDomainEntity.attentionRequest(
-        id: id,
-        agentId: agentId,
-        kind: AttentionRequestKind.task,
-        title: 'Finish tax packet',
-        categoryId: categoryId,
-        requestedMinutes: requestedMinutes,
-        impact: 5,
-        urgency: 4,
-        energyFit: AttentionEnergyFit.high,
-        evidenceRefs: [
-          AttentionEvidenceRef(
-            kind: AttentionEvidenceKind.task,
-            id: taskId,
-            label: 'Test Task',
-          ),
-        ],
-        scopeKind: AttentionClaimScopeKind.dateRange,
-        earliestStart: DateTime(2026, 5, 27, 9),
-        latestEnd: DateTime(2026, 5, 28, 17),
-        deadline: DateTime(2026, 5, 29, 12),
-        targetId: taskId,
-        targetKind: 'task',
-        rationale: 'Due soon and still needs a focused block.',
-        createdAt: DateTime(2026, 5, 26, 8),
-        vectorClock: null,
-      )
-      as AttentionRequestEntity;
+    id: id,
+    agentId: agentId,
+    kind: AttentionRequestKind.task,
+    title: 'Finish tax packet',
+    categoryId: categoryId,
+    requestedMinutes: requestedMinutes,
+    impact: 5,
+    urgency: 4,
+    energyFit: AttentionEnergyFit.high,
+    evidenceRefs: [
+      AttentionEvidenceRef(
+        kind: AttentionEvidenceKind.task,
+        id: taskId,
+        label: 'Test Task',
+      ),
+    ],
+    scopeKind: AttentionClaimScopeKind.dateRange,
+    earliestStart: DateTime(2026, 5, 27, 9),
+    latestEnd: DateTime(2026, 5, 28, 17),
+    deadline: DateTime(2026, 5, 29, 12),
+    targetId: taskId,
+    targetKind: 'task',
+    rationale: 'Due soon and still needs a focused block.',
+    createdAt: DateTime(2026, 5, 26, 8),
+    vectorClock: null,
+  ) as AttentionRequestEntity;
 }
 
 /// Records each link and answers with [answer].

@@ -46,7 +46,7 @@ const kAiDeleteErrorToastDuration = Duration(seconds: 6);
 /// );
 /// ```
 class AiConfigDeleteService {
-  const AiConfigDeleteService();
+  const new();
 
   /// Deletes an AI configuration with proper confirmation and feedback
   ///

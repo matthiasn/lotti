@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// shared selected state: a kind is not a state and not the agent's voice, so
 /// it carries no hue of its own.
 class LinkedEntriesActivityFilterBar extends ConsumerWidget {
-  const LinkedEntriesActivityFilterBar({required this.entryId, super.key});
+  const new({required this.entryId, super.key});
 
   final String entryId;
 
@@ -92,7 +92,7 @@ class LinkedEntriesActivityFilterBar extends ConsumerWidget {
 }
 
 class _FilterTrigger extends StatelessWidget {
-  const _FilterTrigger({
+  const new({
     required this.entryId,
     required this.sortOrder,
     required this.includeHidden,
@@ -171,7 +171,7 @@ class _FilterTrigger extends StatelessWidget {
 }
 
 class _ActivityPill extends StatelessWidget {
-  const _ActivityPill({
+  const new({
     required this.kind,
     required this.active,
     required this.onTap,

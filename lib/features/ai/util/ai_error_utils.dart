@@ -182,8 +182,7 @@ class AiErrorUtils {
   }) {
     // Handle null error input upfront
     if (error == null) {
-      return defaultMessage ??
-          'Unknown error (null object)'; // Provide a more informative default if error is null
+      return defaultMessage ?? 'Unknown error (null object)'; // Provide a more informative default if error is null
     }
 
     var extractedMessage = error.toString();
@@ -286,9 +285,7 @@ class AiErrorUtils {
     // then use the defaultMessage. If defaultMessage is also null, fall back to a generic message or original error.toString().
     if (extractedMessage.trim().isEmpty ||
         extractedMessage.trim().toLowerCase() == 'null') {
-      return defaultMessage ??
-          error
-              .toString(); // Fallback to error.toString() if default is also null and initial extraction was bad
+      return defaultMessage ?? error.toString(); // Fallback to error.toString() if default is also null and initial extraction was bad
     }
 
     return extractedMessage;

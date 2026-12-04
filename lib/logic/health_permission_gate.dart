@@ -52,7 +52,7 @@ enum HealthAuthorization {
 /// launch, because a permission granted in system settings while Lotti was
 /// backgrounded should be picked up on the next run without ceremony.
 class HealthPermissionGate {
-  HealthPermissionGate(this._health);
+  new(this._health);
 
   final HealthService _health;
 

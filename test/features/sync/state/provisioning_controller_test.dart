@@ -1011,9 +1011,8 @@ void main() {
         );
         final decoded = SyncProvisioningBundle.fromJson(
           jsonDecode(
-                utf8.decode(base64Url.decode(base64Url.normalize(handover))),
-              )
-              as Map<String, dynamic>,
+            utf8.decode(base64Url.decode(base64Url.normalize(handover))),
+          ) as Map<String, dynamic>,
         );
         expect(decoded.kind, SyncBundleKind.handover);
         expect(decoded.homeServer, credentials.homeServer);
@@ -1444,8 +1443,7 @@ void main() {
         kid: vectorKid,
         iat: 1792238400,
         exp: 1792324800,
-        sig:
-            'Z2wBDGKnlkDUy8V2UiZwcLnyPZ8XQ_S23F4Q10C98F3D3n8k_QnaJztuNo0qxtWSUsAc6SrgQT7azvEAnfjiCA',
+        sig: 'Z2wBDGKnlkDUy8V2UiZwcLnyPZ8XQ_S23F4Q10C98F3D3n8k_QnaJztuNo0qxtWSUsAc6SrgQT7azvEAnfjiCA',
       );
       // The cross-language vector from bundle_attestation_test.dart.
       const signedBundle = SyncProvisioningBundle(
@@ -1491,11 +1489,9 @@ void main() {
           ready: (handover) => handover,
           orElse: () => fail('Expected ready, got $state'),
         );
-        final json =
-            jsonDecode(
-                  utf8.decode(base64Url.decode(base64Url.normalize(encoded))),
-                )
-                as Map<String, dynamic>;
+        final json = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(encoded))),
+        ) as Map<String, dynamic>;
         return SyncProvisioningBundle.fromJson(json);
       }
 
@@ -1645,11 +1641,9 @@ void main() {
 
         final encoded = await controller().regenerateHandover();
 
-        final json =
-            jsonDecode(
-                  utf8.decode(base64Url.decode(base64Url.normalize(encoded!))),
-                )
-                as Map<String, dynamic>;
+        final json = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(encoded!))),
+        ) as Map<String, dynamic>;
         final handover = SyncProvisioningBundle.fromJson(json);
         expect(handover.v, 3);
         expect(handover.att, attestation);

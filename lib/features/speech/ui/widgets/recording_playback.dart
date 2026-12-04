@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// and has not finished; when it finishes, or another recording starts, it
 /// folds back. One player for the app, so only one row is ever open.
 class RecordingPlayback extends ConsumerWidget {
-  const RecordingPlayback(this.audio, {super.key});
+  const new(this.audio, {super.key});
 
   final JournalAudio audio;
 
@@ -59,7 +59,7 @@ class RecordingPlayback extends ConsumerWidget {
 /// and a word — so it never reads as the time a check-in counts for beside
 /// it. The row already says how long it ran.
 class _PlayAction extends ConsumerWidget {
-  const _PlayAction({required this.audio});
+  const new({required this.audio});
 
   final JournalAudio audio;
 

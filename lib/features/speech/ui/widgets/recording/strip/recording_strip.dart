@@ -34,7 +34,7 @@ import 'package:material_ui/material_ui.dart';
 /// user is already there, it opens the full recorder above it as a tray, as
 /// a swipe up always does.
 class RecordingStrip extends ConsumerWidget {
-  const RecordingStrip({super.key});
+  const new({super.key});
 
   static const Key stripKey = ValueKey('recording-strip');
   static const Key rowKey = ValueKey('recording-strip-row');
@@ -149,7 +149,7 @@ class RecordingStrip extends ConsumerWidget {
 /// time in whole seconds. The level samples feed only the bars, so a level
 /// tick never rebuilds the row.
 class RecordingStripRow extends ConsumerWidget {
-  const RecordingStripRow({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -209,7 +209,7 @@ class RecordingStripRow extends ConsumerWidget {
 /// row leaves it, held still while the take is paused. The one part of the
 /// strip — and of a task bar's recording row — that watches every sample.
 class RecordingStripBars extends ConsumerWidget {
-  const RecordingStripBars({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -225,7 +225,7 @@ class RecordingStripBars extends ConsumerWidget {
 /// the one thing to press. The strip's row and a task bar's recording row
 /// both carry it.
 class RecordingPauseRing extends ConsumerWidget {
-  const RecordingPauseRing({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

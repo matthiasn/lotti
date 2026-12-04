@@ -24,7 +24,7 @@ import '../mocks/mocks.dart';
 import 'test_utils.dart';
 
 class _PrecheckThrowingJournalDb extends JournalDb {
-  _PrecheckThrowingJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   bool _shouldThrow = true;
 

@@ -18,7 +18,7 @@ const aiConfigDbFileName = 'ai_config.sqlite';
 
 @DriftDatabase(include: {'ai_config_db.drift'})
 class AiConfigDb extends _$AiConfigDb {
-  AiConfigDb({
+  new({
     this.inMemoryDatabase = false,
     AiApiKeyStorage? apiKeyStorage,
     this.storageNamespace = 'default',

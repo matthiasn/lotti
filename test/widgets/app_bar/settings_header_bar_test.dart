@@ -76,7 +76,7 @@ void main() {
     (tester) async {
       final nav = MockNavService();
       if (getIt.isRegistered<NavService>()) {
-        getIt.unregister<NavService>();
+        await getIt.unregister<NavService>();
       }
       getIt.registerSingleton<NavService>(nav);
       addTearDown(getIt.unregister<NavService>);

@@ -330,7 +330,7 @@ void main() {
 /// Rebuildable wrapper so a test can toggle [DesignSystemFloatingActionButton]
 /// between enabled and disabled to exercise `didUpdateWidget`.
 class _FabInteractionHarness extends StatelessWidget {
-  const _FabInteractionHarness({required this.enabled});
+  const new({required this.enabled});
 
   final ValueNotifier<bool> enabled;
 

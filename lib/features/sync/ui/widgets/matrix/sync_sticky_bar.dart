@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// same colour, content scrolling underneath was sliced mid-sentence with no
 /// cue that the page continued — a truncation bug, not an edge.
 class SyncStickyBar extends StatelessWidget {
-  const SyncStickyBar({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 

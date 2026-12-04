@@ -7,11 +7,10 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
-typedef AudioPathConverter =
-    Future<void> Function({
-      required String inputPath,
-      required String outputPath,
-    });
+typedef AudioPathConverter = Future<void> Function({
+  required String inputPath,
+  required String outputPath,
+});
 typedef AudioScratchFileDeleter = void Function(File file);
 
 /// Dart-side wrapper for M4A-to-WAV audio conversion.

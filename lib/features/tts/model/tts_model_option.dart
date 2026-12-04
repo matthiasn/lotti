@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 /// can tell the user what the download costs before starting it.
 @immutable
 class TtsModelFile {
-  const TtsModelFile(this.name, this.bytes);
+  const new(this.name, this.bytes);
 
   /// File name inside the repository's `onnx/` directory.
   final String name;
@@ -28,7 +28,7 @@ class TtsModelFile {
 /// can be offered from the same selector without reshaping callers.
 @immutable
 class TtsModelOption {
-  const TtsModelOption({
+  const new({
     required this.id,
     required this.displayName,
     required this.huggingFaceRepoId,

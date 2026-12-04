@@ -109,7 +109,7 @@ int countDevLoggerUses(String source) {
 /// A file that logs through `dart:developer`, phrased as something the reader
 /// can act on.
 class DeveloperLogViolation {
-  const DeveloperLogViolation(this.path, this.message);
+  const new(this.path, this.message);
 
   final String path;
   final String message;

@@ -29,93 +29,83 @@ Metadata _meta(String id, {DateTime? deletedAt}) => Metadata(
   deletedAt: deletedAt,
 );
 
-Task _task(String id) =>
-    JournalEntity.task(
-          meta: _meta(id),
-          data: TaskData(
-            status: TaskStatus.open(
-              id: 'status-$id',
-              createdAt: _at,
-              utcOffset: 0,
-            ),
-            title: 'Feed the colony',
-            statusHistory: const [],
-            dateFrom: _at,
-            dateTo: _at,
-            languageCode: 'de',
-          ),
-        )
-        as Task;
+Task _task(String id) => JournalEntity.task(
+  meta: _meta(id),
+  data: TaskData(
+    status: TaskStatus.open(
+      id: 'status-$id',
+      createdAt: _at,
+      utcOffset: 0,
+    ),
+    title: 'Feed the colony',
+    statusHistory: const [],
+    dateFrom: _at,
+    dateTo: _at,
+    languageCode: 'de',
+  ),
+) as Task;
 
 RelationshipEntry _person(String id, {DateTime? deletedAt}) =>
     JournalEntity.relationship(
-          meta: _meta(id, deletedAt: deletedAt),
-          data: RelationshipData(
-            title: 'Commander Pip Frostbeak',
-            nickname: 'Pip',
-            languageCode: 'en',
-            status: RelationshipStatus.active(
-              id: 'status-$id',
-              createdAt: _at,
-              utcOffset: 0,
-            ),
-          ),
-        )
-        as RelationshipEntry;
+      meta: _meta(id, deletedAt: deletedAt),
+      data: RelationshipData(
+        title: 'Commander Pip Frostbeak',
+        nickname: 'Pip',
+        languageCode: 'en',
+        status: RelationshipStatus.active(
+          id: 'status-$id',
+          createdAt: _at,
+          utcOffset: 0,
+        ),
+      ),
+    ) as RelationshipEntry;
 
 CheckInEntry _checkIn(String id, {required String relationshipId}) =>
     JournalEntity.checkIn(
-          meta: _meta(id),
-          data: CheckInData(
-            relationshipId: relationshipId,
-            interactionType: CheckInInteractionType.other,
-          ),
-        )
-        as CheckInEntry;
+      meta: _meta(id),
+      data: CheckInData(
+        relationshipId: relationshipId,
+        interactionType: CheckInInteractionType.other,
+      ),
+    ) as CheckInEntry;
 
-GoalEntry _goal(String id) =>
-    JournalEntity.goal(
-          meta: _meta(id),
-          data: const GoalData(
-            title: 'Waddle daily',
-            statement: 'Waddle 2 km every day.',
-            criteria: GoalCriterion.allOf(
-              criterionId: 'all',
-              criteria: <GoalCriterion>[],
-            ),
-            specVersion: 2,
-            specVersionId: 'spec-2',
-          ),
-        )
-        as GoalEntry;
+GoalEntry _goal(String id) => JournalEntity.goal(
+  meta: _meta(id),
+  data: const GoalData(
+    title: 'Waddle daily',
+    statement: 'Waddle 2 km every day.',
+    criteria: GoalCriterion.allOf(
+      criterionId: 'all',
+      criteria: <GoalCriterion>[],
+    ),
+    specVersion: 2,
+    specVersionId: 'spec-2',
+  ),
+) as GoalEntry;
 
-JournalEvent _event(String id) =>
-    JournalEntity.event(
-          meta: _meta(id),
-          data: const EventData(
-            title: 'Ice floe survey',
-            stars: 0,
-            status: EventStatus.planned,
-          ),
-        )
-        as JournalEvent;
+JournalEvent _event(String id) => JournalEntity.event(
+  meta: _meta(id),
+  data: const EventData(
+    title: 'Ice floe survey',
+    stars: 0,
+    status: EventStatus.planned,
+  ),
+) as JournalEvent;
 
 AgentReportEntity _report({
   String content = '',
   String? tldr,
   Map<String, Object?> provenance = const {},
-}) =>
-    AgentDomainEntity.agentReport(
-          id: 'report',
-          agentId: 'agent-1',
-          scope: AgentReportScopes.current,
-          createdAt: _at,
-          vectorClock: null,
-          content: content,
-          tldr: tldr,
-          provenance: provenance,
-        )
-        as AgentReportEntity;
+}) => AgentDomainEntity.agentReport(
+  id: 'report',
+  agentId: 'agent-1',
+  scope: AgentReportScopes.current,
+  createdAt: _at,
+  vectorClock: null,
+  content: content,
+  tldr: tldr,
+  provenance: provenance,
+) as AgentReportEntity;
 
 agent_model.AgentLink _link(String fromId, DateTime createdAt) =>
     agent_model.AgentLink.basic(

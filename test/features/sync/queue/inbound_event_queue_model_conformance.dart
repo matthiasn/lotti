@@ -87,7 +87,7 @@ extension _AnyQueueTrace on glados.Any {
 
 /// A transient database error while a claim reads the marker.
 class _ClaimReadFailed implements Exception {
-  const _ClaimReadFailed();
+  const new();
 }
 
 String _conformanceEventId(int index) => '\$e$index';
@@ -97,7 +97,7 @@ int? _conformanceIndex(String? eventId) =>
 
 /// One room's queue, and everything that feeds and drains it.
 class _QueueBench {
-  _QueueBench(this.db, this.logging) : queue = _open(db, logging);
+  new(this.db, this.logging) : queue = _open(db, logging);
 
   static InboundQueue _open(SyncDatabase db, DomainLogger logging) =>
       InboundQueue(

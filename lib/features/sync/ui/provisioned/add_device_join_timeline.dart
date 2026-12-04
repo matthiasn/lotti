@@ -10,7 +10,7 @@ enum AddDeviceJoinState { waiting, joined, ready, rosterFailed }
 
 /// The three stops of the inviting side's wait, with the live one pulsing.
 class AddDeviceJoinTimeline extends StatelessWidget {
-  const AddDeviceJoinTimeline({required this.state, super.key});
+  const new({required this.state, super.key});
 
   final AddDeviceJoinState state;
 
@@ -49,7 +49,7 @@ class AddDeviceJoinTimeline extends StatelessWidget {
 }
 
 class _TimelineStop extends StatelessWidget {
-  const _TimelineStop({
+  const new({
     required this.label,
     required this.isDone,
     required this.isActive,
@@ -134,7 +134,7 @@ class _TimelineStop extends StatelessWidget {
 /// The live stop's marker: a softly pulsing accent dot; steady under reduced
 /// motion.
 class _PulsingDot extends StatefulWidget {
-  const _PulsingDot({required this.side});
+  const new({required this.side});
 
   final double side;
 

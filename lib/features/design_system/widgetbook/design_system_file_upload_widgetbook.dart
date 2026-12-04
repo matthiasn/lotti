@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemFileUploadWidgetbookComponent() {
 }
 
 class _FileUploadOverviewPage extends StatelessWidget {
-  const _FileUploadOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class _FileUploadOverviewPage extends StatelessWidget {
 }
 
 class _FileUploadSection extends StatelessWidget {
-  const _FileUploadSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -65,7 +65,7 @@ class _FileUploadSection extends StatelessWidget {
 }
 
 class _DropZoneVariants extends StatelessWidget {
-  const _DropZoneVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +123,7 @@ class _DropZoneVariants extends StatelessWidget {
 }
 
 class _FileItemVariants extends StatelessWidget {
-  const _FileItemVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {

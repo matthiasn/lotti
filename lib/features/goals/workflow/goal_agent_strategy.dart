@@ -49,7 +49,7 @@ typedef GoalRevisionProposal = ({
 /// strategies.
 class GoalAgentStrategy extends ConversationStrategy
     with ObservationRecordParsing, AgentMessageRecording {
-  GoalAgentStrategy({
+  new({
     required this.syncService,
     required this.domainLogger,
     required this.agentId,

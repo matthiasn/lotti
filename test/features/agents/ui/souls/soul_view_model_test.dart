@@ -21,7 +21,7 @@ int? _expectedSoulVersion(_GeneratedSoulVersionSlot slot) {
 }
 
 class _GeneratedSoulRowSpec {
-  const _GeneratedSoulRowSpec({
+  const new({
     required this.entitySlot,
     required this.versionSlot,
   });
@@ -39,7 +39,7 @@ class _GeneratedSoulRowSpec {
 }
 
 class _GeneratedSoulRowsScenario {
-  const _GeneratedSoulRowsScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_GeneratedSoulRowSpec> specs;
 

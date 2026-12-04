@@ -37,7 +37,7 @@ import 'package:meta/meta.dart';
 /// - [SyncSequenceBackfillQueries] — read-mostly backfill queries and the
 ///   journal/link/agent population path.
 class SyncSequenceLogService {
-  SyncSequenceLogService({
+  new({
     required SyncDatabase syncDatabase,
     required VectorClockService vectorClockService,
     required DomainLogger loggingService,

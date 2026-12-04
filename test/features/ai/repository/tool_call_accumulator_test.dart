@@ -13,7 +13,7 @@ import 'package:lotti/features/ai/repository/tool_call_accumulator.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 class _GeneratedToolCallStream {
-  const _GeneratedToolCallStream({
+  const new({
     required this.argumentPartValuesByCall,
   });
 
@@ -54,7 +54,7 @@ class _GeneratedToolCallStream {
 }
 
 class _GeneratedCompleteToolCallBatch {
-  const _GeneratedCompleteToolCallBatch({
+  const new({
     required this.values,
   });
 
@@ -124,7 +124,7 @@ extension _AnyToolCallAccumulatorScenarios on Any {
 /// and asserting that the accumulated tool calls match the scenario's
 /// expected name → arguments mapping with a configurable id matcher.
 class _AccumulatorBench {
-  _AccumulatorBench() : _accumulator = ToolCallAccumulator();
+  new() : _accumulator = ToolCallAccumulator();
 
   final ToolCallAccumulator _accumulator;
 

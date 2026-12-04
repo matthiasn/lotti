@@ -33,14 +33,14 @@ const WaveformZoom _defaultZoom = WaveformZoom.pixelsPerSecond(120);
 
 /// Result of waveform extraction for use in the UI.
 class AudioWaveformData {
-  AudioWaveformData({required this.amplitudes});
+  new({required this.amplitudes});
 
   final List<double> amplitudes;
 }
 
 /// Serialisable payload stored on disk so waveforms can be reused.
 class _AudioWaveformCachePayload {
-  _AudioWaveformCachePayload({
+  new({
     required this.version,
     required this.audioFileRelativePath,
     required this.audioFileSizeBytes,
@@ -52,7 +52,7 @@ class _AudioWaveformCachePayload {
     required this.requestedBucketCount,
   });
 
-  factory _AudioWaveformCachePayload.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final amplitudes = (json['amplitudes'] as List<dynamic>)
         .map((dynamic value) => (value as num).toDouble())
         .toList(growable: false);
@@ -98,23 +98,22 @@ class _AudioWaveformCachePayload {
 }
 
 class _DatedCacheFile {
-  const _DatedCacheFile({required this.file, required this.modified});
+  const new({required this.file, required this.modified});
 
   final File file;
   final DateTime modified;
 }
 
-typedef AudioWaveformExtractor =
-    Future<Waveform> Function({
-      required File audioFile,
-      required File waveOutFile,
-      required WaveformZoom zoom,
-    });
+typedef AudioWaveformExtractor = Future<Waveform> Function({
+  required File audioFile,
+  required File waveOutFile,
+  required WaveformZoom zoom,
+});
 
 /// Deterministic lifecycle hooks used by the waveform cache real-I/O tests.
 @visibleForTesting
 class AudioWaveformServiceTestHooks {
-  const AudioWaveformServiceTestHooks({
+  const new({
     this.beforeCachePrune,
     this.beforeCacheFileStat,
     this.onCacheWritten,
@@ -170,7 +169,7 @@ Future<Waveform> _defaultWaveformExtractor({
 
 /// Service responsible for extracting and caching audio waveform data.
 class AudioWaveformService {
-  AudioWaveformService({
+  new({
     AudioWaveformExtractor? extractor,
     this._zoom = _defaultZoom,
     @visibleForTesting int maxCacheEntries = _maxCacheEntries,

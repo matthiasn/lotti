@@ -23,7 +23,7 @@ import '../integration/scripted_conversation_repository.dart';
 
 /// One offline full-workflow measurement for a model-facing wake.
 class DayAgentWakeMetric {
-  const DayAgentWakeMetric({
+  const new({
     required this.promptBytes,
     required this.stablePrefixBytes,
     required this.inputTokens,
@@ -64,7 +64,7 @@ class DayAgentWakeMetric {
 /// is elapsed execution time, measured with a monotonic [Stopwatch] exactly as
 /// in the storage benchmark. No wall-clock value enters prompts or entities.
 class DayAgentWakeBenchmark {
-  DayAgentWakeBenchmark({required this.days});
+  new({required this.days});
 
   final int days;
 

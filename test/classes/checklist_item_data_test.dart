@@ -340,7 +340,7 @@ void main() {
 }
 
 class _GeneratedChecklistItemData {
-  const _GeneratedChecklistItemData({
+  const new({
     required this.title,
     required this.isChecked,
     required this.linkedChecklists,

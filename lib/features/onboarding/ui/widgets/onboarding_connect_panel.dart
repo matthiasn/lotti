@@ -60,7 +60,7 @@ String onboardingProviderTagline(
 /// disclosure. A card chooses its provider; the main button, which names the
 /// one chosen, goes on with it.
 class OnboardingConnectPanel extends StatefulWidget {
-  const OnboardingConnectPanel({
+  const new({
     required this.onSelect,
     required this.onBack,
     this.onClose,
@@ -179,7 +179,7 @@ class _OnboardingConnectPanelState extends State<OnboardingConnectPanel> {
 /// made on. The connect step lists them to choose from; the key step shows
 /// the one chosen, with the state of its connection as the [status] line.
 class OnboardingProviderCard extends StatelessWidget {
-  const OnboardingProviderCard({
+  const new({
     required this.type,
     required this.onTap,
     required this.chosen,

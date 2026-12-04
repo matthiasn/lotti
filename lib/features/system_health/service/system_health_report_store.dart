@@ -11,7 +11,7 @@ import 'package:path/path.dart' as p;
 /// which sits next to the log files they were built from. The name carries
 /// the generation time, so restoring the newest one needs no index.
 class SystemHealthReportStore {
-  const SystemHealthReportStore({required this.directory});
+  const new({required this.directory});
 
   final Directory directory;
 

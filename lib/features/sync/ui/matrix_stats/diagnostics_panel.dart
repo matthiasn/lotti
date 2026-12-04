@@ -6,7 +6,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DiagnosticsPanel extends StatefulWidget {
-  const DiagnosticsPanel({
+  const new({
     required this.fetchDiagnostics,
     super.key,
   });

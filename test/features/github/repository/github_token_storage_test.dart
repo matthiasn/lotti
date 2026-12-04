@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/github/repository/github_token_storage.dart';
@@ -9,6 +10,7 @@ import 'package:lotti/features/github/repository/github_token_storage.dart';
 import 'package:lotti/features/profiles/model/profile.dart';
 import 'package:lotti/features/profiles/model/profile_context.dart';
 import 'package:mocktail/mocktail.dart';
+
 import '../../../mocks/mocks.dart';
 import '../in_memory_keychain.dart';
 

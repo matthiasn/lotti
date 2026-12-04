@@ -18,22 +18,21 @@ enum QuerySourceKind { text, recording, task, project, checklist }
 /// Stable home association. Category and visibility are resolved afresh.
 @freezed
 abstract class QueryScope with _$QueryScope {
-  const factory QueryScope({
+  const factory({
     @JsonKey(unknownEnumValue: QueryScopeKind.unknown)
     required QueryScopeKind kind,
     required String id,
   }) = _QueryScope;
 
-  const QueryScope._();
+  const new _();
 
-  factory QueryScope.fromJson(Map<String, dynamic> json) =>
-      _$QueryScopeFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$QueryScopeFromJson(json);
 
   /// The journal-wide scope over the categories [categoryIds] — the page's
   /// category selection, where `''` is the uncategorized bucket — or over
   /// every visible category when the selection is empty. The selection is
   /// part of the id, so each selection keeps its own chats.
-  factory QueryScope.journalIn(Set<String> categoryIds) => categoryIds.isEmpty
+  factory journalIn(Set<String> categoryIds) => categoryIds.isEmpty
       ? journal
       : QueryScope(
           kind: QueryScopeKind.journal,
@@ -71,15 +70,14 @@ abstract class QueryScope with _$QueryScope {
 /// takes precedence whenever it is available.
 @freezed
 abstract class QuerySourceRef with _$QuerySourceRef {
-  const factory QuerySourceRef({
+  const factory({
     required String id,
     required bool private,
     required bool categoryPrivate,
     String? categoryId,
   }) = _QuerySourceRef;
 
-  factory QuerySourceRef.fromJson(Map<String, dynamic> json) =>
-      _$QuerySourceRefFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$QuerySourceRefFromJson(json);
 }
 
 /// A verified contiguous passage in one identified stored text version.
@@ -87,7 +85,7 @@ abstract class QuerySourceRef with _$QuerySourceRef {
 /// string offsets. They are neither whole-document offsets nor audio timestamps.
 @freezed
 abstract class QueryEvidence with _$QueryEvidence {
-  const factory QueryEvidence({
+  const factory({
     required QuerySourceRef source,
     required QuerySourceKind kind,
     required String label,
@@ -104,10 +102,9 @@ abstract class QueryEvidence with _$QueryEvidence {
     @Default('') String relevance,
   }) = _QueryEvidence;
 
-  const QueryEvidence._();
+  const new _();
 
-  factory QueryEvidence.fromJson(Map<String, dynamic> json) =>
-      _$QueryEvidenceFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$QueryEvidenceFromJson(json);
 
   bool get hasValidPassage =>
       start >= 0 && end > start && end <= sourceText.length;
@@ -117,7 +114,7 @@ abstract class QueryEvidence with _$QueryEvidence {
 
 @freezed
 abstract class QueryCoverage with _$QueryCoverage {
-  const factory QueryCoverage({
+  const factory({
     @Default(0) int checked,
     @Default(0) int missingTranscripts,
     @Default(false) bool incomplete,
@@ -128,8 +125,7 @@ abstract class QueryCoverage with _$QueryCoverage {
     @Default([]) List<QuerySourceRef> unreadableSources,
   }) = _QueryCoverage;
 
-  factory QueryCoverage.fromJson(Map<String, dynamic> json) =>
-      _$QueryCoverageFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$QueryCoverageFromJson(json);
 }
 
 /// Immutable chat events. Keeping them outside the agent's working-message
@@ -137,33 +133,30 @@ abstract class QueryCoverage with _$QueryCoverage {
 /// from becoming the task-summary workflow's context.
 @freezed
 sealed class QueryChatEventData with _$QueryChatEventData {
-  const factory QueryChatEventData.created({
+  const factory created({
     required QueryScope scope,
     required String title,
     @Default(false) bool private,
   }) = QueryChatCreated;
 
-  const factory QueryChatEventData.renamed({
+  const factory renamed({
     required String title,
     @Default(false) bool private,
   }) = QueryChatRenamed;
 
-  const factory QueryChatEventData.archived({required bool archived}) =
-      QueryChatArchived;
+  const factory archived({required bool archived}) = QueryChatArchived;
 
-  const factory QueryChatEventData.deleted({required bool forget}) =
-      QueryChatDeleted;
+  const factory deleted({required bool forget}) = QueryChatDeleted;
 
-  const factory QueryChatEventData.read({required String throughEventId}) =
-      QueryChatRead;
+  const factory read({required String throughEventId}) = QueryChatRead;
 
-  const factory QueryChatEventData.question({
+  const factory question({
     required String text,
     @Default(false) bool private,
     @Default([]) List<QuerySourceRef> dependencies,
   }) = QueryChatQuestion;
 
-  const factory QueryChatEventData.answer({
+  const factory answer({
     required String questionId,
     required String text,
     required QueryCoverage coverage,
@@ -180,18 +173,16 @@ sealed class QueryChatEventData with _$QueryChatEventData {
     @Default([]) List<ChangeItem> proposedActions,
   }) = QueryChatAnswer;
 
-  const factory QueryChatEventData.actionDecision({
+  const factory actionDecision({
     required String questionId,
     required bool approved,
   }) = QueryChatActionDecision;
 
-  const factory QueryChatEventData.failed({required String questionId}) =
-      QueryChatFailed;
+  const factory failed({required String questionId}) = QueryChatFailed;
 
-  const factory QueryChatEventData.cancelled({required String questionId}) =
-      QueryChatCancelled;
+  const factory cancelled({required String questionId}) = QueryChatCancelled;
 
-  const factory QueryChatEventData.memory({
+  const factory memory({
     required String questionId,
     required String text,
     @Default(false) bool private,
@@ -199,6 +190,6 @@ sealed class QueryChatEventData with _$QueryChatEventData {
     @Default([]) List<String> recalledMemoryIds,
   }) = QueryChatMemory;
 
-  factory QueryChatEventData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$QueryChatEventDataFromJson(json);
 }

@@ -25,7 +25,7 @@ export 'package:lotti/utils/daily_os_preferences_keys.dart';
 /// [DailyOsPreferencesController].
 @immutable
 class DailyOsPreferences {
-  DailyOsPreferences({
+  new({
     this.userName = '',
     Set<String> excludedCategoryIds = const <String>{},
     this.timelineGesturesLearned = false,

@@ -22,7 +22,7 @@ const Duration kSettingsPanelSwapDuration = Duration(milliseconds: 180);
 /// that belongs to another node leaves this host on its own body, so a body
 /// cached for a sibling leaf is unaffected.
 class SettingsPanelHost extends ConsumerWidget {
-  const SettingsPanelHost({
+  const new({
     required this.nodeId,
     this.listenable,
     this.table,

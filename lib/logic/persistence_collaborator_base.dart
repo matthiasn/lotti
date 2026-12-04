@@ -18,7 +18,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// use, and holds a [logic] back-reference to the facade for cross-group
 /// calls that must remain virtually overridable.
 abstract class PersistenceCollaboratorBase {
-  PersistenceCollaboratorBase(this.logic, this.services);
+  new(this.logic, this.services);
 
   /// Facade back-reference for cross-collaborator calls.
   final PersistenceLogicContract logic;

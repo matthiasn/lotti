@@ -22,7 +22,7 @@ import '../sync/agent_replica_bench.dart';
 /// write durable and nothing that awaited it done. A process death drops
 /// what is still in flight ([drop]).
 class GatedSettings {
-  GatedSettings({this.held = true});
+  new({this.held = true});
 
   /// Whether writes wait for [land]; otherwise every write lands at once.
   final bool held;
@@ -101,7 +101,7 @@ class GatedSettings {
 /// run key carries — the windows [markWindow] tags and [adopt] moves onto a
 /// restored job — so a finished run can be attributed to its window.
 class TracingIntentStore extends WakeIntentStore {
-  TracingIntentStore({required super.settingsDb, required this.windowsOf});
+  new({required super.settingsDb, required this.windowsOf});
 
   final Map<String, Set<String>> windowsOf;
 
@@ -137,7 +137,7 @@ enum DeviceStatus { up, down, dead }
 /// the wake-intent writes wait for [GatedSettings.land]. [crash] ends the
 /// process; [boot] starts the next one over the same stores.
 class WakeDevice {
-  WakeDevice(
+  new(
     this.replica, {
     required this.executor,
     required this.requiresLease,

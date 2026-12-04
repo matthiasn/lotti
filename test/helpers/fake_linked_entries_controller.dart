@@ -5,8 +5,7 @@ import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 /// `build()` and records every mutation so tests can assert on the calls
 /// without a repository.
 class FakeLinkedEntriesController extends LinkedEntriesController {
-  FakeLinkedEntriesController({this.links = const [], String id = ''})
-    : super(id);
+  new({this.links = const [], String id = ''}) : super(id);
 
   final List<EntryLink> links;
 

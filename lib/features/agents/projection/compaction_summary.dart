@@ -14,7 +14,7 @@ import 'package:lotti/utils/string_utils.dart';
 /// the checkpoint (the prompt prefix stays byte-stable).
 class SummaryCheckpoint extends Equatable {
   /// Creates a checkpoint. [id] is the summary event id.
-  const SummaryCheckpoint({
+  const new({
     required this.id,
     required this.contentDigest,
     required this.coveredSources,
@@ -125,7 +125,7 @@ bool _coversPrefix(
 /// event superseded an earlier one (rendered as an `edited` tag).
 class TailLine extends Equatable {
   /// Creates a tail line.
-  const TailLine({required this.source, this.edited = false});
+  const new({required this.source, this.edited = false});
 
   /// The captured source content at this event.
   final RenderedSource source;

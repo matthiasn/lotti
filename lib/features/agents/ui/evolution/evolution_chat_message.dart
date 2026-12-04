@@ -9,25 +9,25 @@ part 'evolution_chat_message.freezed.dart';
 @freezed
 sealed class EvolutionChatMessage with _$EvolutionChatMessage {
   /// A message sent by the user.
-  const factory EvolutionChatMessage.user({
+  const factory user({
     required String text,
     required DateTime timestamp,
   }) = EvolutionUserMessage;
 
   /// A response from the evolution agent.
-  const factory EvolutionChatMessage.assistant({
+  const factory assistant({
     required String text,
     required DateTime timestamp,
   }) = EvolutionAssistantMessage;
 
   /// A system notification (session started, proposal rejected, etc.).
-  const factory EvolutionChatMessage.system({
+  const factory system({
     required String text,
     required DateTime timestamp,
   }) = EvolutionSystemMessage;
 
   /// A GenUI surface rendered inline in the chat.
-  const factory EvolutionChatMessage.surface({
+  const factory surface({
     required String surfaceId,
     required DateTime timestamp,
   }) = EvolutionSurfaceMessage;

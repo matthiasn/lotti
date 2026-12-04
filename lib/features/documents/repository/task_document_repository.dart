@@ -51,7 +51,7 @@ typedef TaskDocumentWriteResult = ({
 /// each recorded as such; the agent's lands without a confirmation, over the
 /// version it read, and the user goes back through the history.
 class TaskDocumentRepository {
-  TaskDocumentRepository({
+  new({
     required JournalDb journalDb,
     required PersistenceLogic persistenceLogic,
     required JournalRepository journalRepository,

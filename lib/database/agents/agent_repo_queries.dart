@@ -19,7 +19,7 @@ import 'package:lotti/database/agents/agent_repository.dart'
 /// primitive, and on [AgentRepoLinks] for the link lookups that resolve
 /// project/task agents to their reports.
 class AgentRepoQueries {
-  AgentRepoQueries(this._db, this._core, this._links);
+  new(this._db, this._core, this._links);
 
   final AgentDatabase _db;
   final AgentRepoCore _core;

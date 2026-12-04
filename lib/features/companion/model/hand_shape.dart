@@ -5,7 +5,7 @@ import 'package:lotti/features/companion/rig/rig_math.dart';
 /// (tucked), how far the thumb sticks out, and how the fingers spread.
 @immutable
 class HandShape {
-  const HandShape({
+  const new({
     this.thumb = 0.4,
     this.index = 0.35,
     this.middle = 0.4,
@@ -15,7 +15,7 @@ class HandShape {
     this.spread = 0.2,
   });
 
-  factory HandShape.fromValues(List<double> v) => HandShape(
+  factory fromValues(List<double> v) => HandShape(
     thumb: v[0],
     index: v[1],
     middle: v[2],
@@ -138,7 +138,7 @@ enum HandPose {
     ),
   );
 
-  const HandPose(this.shape);
+  new(this.shape);
 
   final HandShape shape;
 }

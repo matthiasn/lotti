@@ -13,7 +13,7 @@ import 'package:uuid/uuid.dart';
 /// Synced chat mutations. The deletion marker is permanent: retries, replies
 /// and memory writes must re-read it inside their committing transaction.
 class QueryChatStore {
-  const QueryChatStore({required this.sync, required this.access});
+  const new({required this.sync, required this.access});
 
   final AgentSyncService sync;
   final QuerySourceAccess access;
@@ -43,16 +43,14 @@ class QueryChatStore {
         createdAt = event.createdAt.add(const Duration(microseconds: 1));
       }
     }
-    final event =
-        AgentDomainEntity.queryChatEvent(
-              id: id ?? _uuid.v4(),
-              agentId: agentId,
-              chatId: chatId,
-              data: data,
-              createdAt: createdAt,
-              vectorClock: null,
-            )
-            as AgentQueryChatEventEntity;
+    final event = AgentDomainEntity.queryChatEvent(
+      id: id ?? _uuid.v4(),
+      agentId: agentId,
+      chatId: chatId,
+      data: data,
+      createdAt: createdAt,
+      vectorClock: null,
+    ) as AgentQueryChatEventEntity;
     await sync.upsertEntity(event);
     return event;
   }

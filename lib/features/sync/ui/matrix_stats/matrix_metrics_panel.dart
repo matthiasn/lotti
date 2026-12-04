@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Refresh/Retry/Rescan actions invalidate the providers and force a single
 ///   refresh cycle so users get immediate feedback.
 class MatrixSyncMetricsPanel extends ConsumerStatefulWidget {
-  const MatrixSyncMetricsPanel({super.key});
+  const new({super.key});
 
   @override
   MatrixSyncMetricsPanelState createState() => MatrixSyncMetricsPanelState();

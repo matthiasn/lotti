@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// [isEmpty] shows [emptyMessage] so "no data in range" is never confused with
 /// a flat run of real zeros.
 class DashboardChart extends StatelessWidget {
-  const DashboardChart({
+  const new({
     required this.chart,
     required this.chartHeader,
     required this.height,
@@ -157,7 +157,7 @@ class DashboardChart extends StatelessWidget {
 /// sized themselves to the whole window and clipped their trailing controls on
 /// desktop.
 class DashboardChartHeader extends StatelessWidget {
-  const DashboardChartHeader({
+  const new({
     required this.title,
     this.subtitle,
     this.trailing,
@@ -239,7 +239,7 @@ class DashboardChartHeader extends StatelessWidget {
 /// so it reads as the card's primary action rather than as decoration on a
 /// busy chart, while staying within the design system.
 class DashboardChartAddButton extends StatelessWidget {
-  const DashboardChartAddButton({
+  const new({
     required this.onPressed,
     required this.tooltip,
     super.key,
@@ -269,7 +269,7 @@ class DashboardChartAddButton extends StatelessWidget {
 
 /// One entry in a [DashboardChartLegend].
 class DashboardLegendEntry {
-  const DashboardLegendEntry({
+  const new({
     required this.color,
     required this.label,
     this.annotation,
@@ -305,7 +305,7 @@ class DashboardLegendEntry {
 /// blood pressure's systolic/diastolic lines, the BMI range bands — are
 /// self-identifying without relying on hover.
 class DashboardChartLegend extends StatelessWidget {
-  const DashboardChartLegend({
+  const new({
     required this.entries,
     this.alignment = WrapAlignment.start,
     super.key,

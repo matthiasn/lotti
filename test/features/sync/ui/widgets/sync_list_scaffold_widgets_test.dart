@@ -15,7 +15,7 @@ enum _TestFilter {
 }
 
 class _TestItem {
-  const _TestItem();
+  const new();
 }
 
 void main() {

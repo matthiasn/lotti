@@ -9,7 +9,7 @@ import 'package:openai_dart/openai_dart.dart';
 
 /// Holds a pending directive proposal from the evolution agent.
 class PendingProposal {
-  const PendingProposal({
+  const new({
     required this.generalDirective,
     required this.reportDirective,
     required this.rationale,
@@ -22,7 +22,7 @@ class PendingProposal {
 
 /// Holds a pending soul directive proposal from the evolution agent.
 class PendingSoulProposal {
-  const PendingSoulProposal({
+  const new({
     required this.voiceDirective,
     required this.toneBounds,
     required this.coachingStyle,
@@ -39,7 +39,7 @@ class PendingSoulProposal {
 
 /// Holds a structured recap for the current ritual.
 class PendingRitualRecap {
-  const PendingRitualRecap({
+  const new({
     required this.tldr,
     required this.content,
   });
@@ -50,7 +50,7 @@ class PendingRitualRecap {
 
 /// Holds a pending evolution note from the evolution agent.
 class PendingNote {
-  const PendingNote({
+  const new({
     required this.kind,
     required this.content,
   });
@@ -69,7 +69,7 @@ class PendingNote {
 /// After each LLM turn, the strategy returns [ConversationAction.wait] to
 /// hand control back to the user for the next message.
 class EvolutionStrategy extends ConversationStrategy {
-  EvolutionStrategy({
+  new({
     this.genUiBridge,
     this.currentGeneralDirective = '',
     this.currentReportDirective = '',

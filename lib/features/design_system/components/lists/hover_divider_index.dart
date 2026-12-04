@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// forwards all three.
 @immutable
 class ListRowDivider {
-  const ListRowDivider({
+  const new({
     required this.showDivider,
     required this.color,
     required this.onHoverChanged,

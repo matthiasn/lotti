@@ -5,7 +5,7 @@ part 'audio_note.freezed.dart';
 
 @freezed
 abstract class AudioNote with _$AudioNote {
-  const factory AudioNote({
+  const factory({
     required DateTime createdAt,
     required String audioFile,
     required String audioDirectory,

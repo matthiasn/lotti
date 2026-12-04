@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// persistence, or navigation — callers own what happens when a task is
 /// picked via [onTaskSelected].
 class TaskSearchPickerBody extends StatefulWidget {
-  const TaskSearchPickerBody({
+  const new({
     required this.excludeIds,
     required this.onTaskSelected,
     this.taskStatuses = allTaskStatuses,

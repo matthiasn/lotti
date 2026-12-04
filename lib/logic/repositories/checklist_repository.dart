@@ -52,7 +52,7 @@ ChecklistRepository checklistRepository(Ref ref) {
 /// dies half-way ([replayMembershipIntents]). ADR 0089 and
 /// `specs/tla/ChecklistMembership.tla` say why.
 class ChecklistRepository {
-  ChecklistRepository({
+  new({
     required this._journalRepository,
     ChecklistMembershipIntents? intents,
   }) : _intents = intents ?? ChecklistMembershipIntents();

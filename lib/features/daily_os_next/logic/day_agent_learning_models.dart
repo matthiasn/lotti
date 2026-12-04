@@ -6,7 +6,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 /// nudge). Tone matches the prototype copy.
 @immutable
 class LearningBullet {
-  const LearningBullet({required this.text, required this.tone});
+  const new({required this.text, required this.tone});
 
   final String text;
   final LearningBulletTone tone;
@@ -25,7 +25,7 @@ enum LearningBulletTone {
 /// three side-by-side cards while the plan is being composed.
 @immutable
 class LearningCard {
-  const LearningCard({
+  const new({
     required this.overline,
     required this.summary,
     required this.bullets,
@@ -57,7 +57,7 @@ enum PlanDiffChangeDecision { pending, accepted, rejected }
 
 @immutable
 class PlanDiffChange {
-  const PlanDiffChange({
+  const new({
     required this.id,
     required this.kind,
     required this.title,
@@ -89,7 +89,7 @@ class PlanDiffChange {
 /// Refine controller.
 @immutable
 class PlanDiff {
-  const PlanDiff({
+  const new({
     required this.id,
     required this.changes,
     required this.updatedPlan,

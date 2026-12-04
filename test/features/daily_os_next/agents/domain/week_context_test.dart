@@ -39,33 +39,31 @@ DayPlanEntity _plan({
   String agentId = _agentId,
 }) {
   return AgentDomainEntity.dayPlan(
-        id: 'day_agent_plan:${dayPlanId(day)}',
-        agentId: agentId,
-        dayId: dayPlanId(day),
-        planDate: day,
-        data: DayPlanData(
-          planDate: day,
-          status: status,
-          plannedBlocks: blocks,
-        ),
-        createdAt: day,
-        updatedAt: day,
-        vectorClock: null,
-      )
-      as DayPlanEntity;
+    id: 'day_agent_plan:${dayPlanId(day)}',
+    agentId: agentId,
+    dayId: dayPlanId(day),
+    planDate: day,
+    data: DayPlanData(
+      planDate: day,
+      status: status,
+      plannedBlocks: blocks,
+    ),
+    createdAt: day,
+    updatedAt: day,
+    vectorClock: null,
+  ) as DayPlanEntity;
 }
 
 DaySummaryEntity _summary(DateTime day, String text) {
   return AgentDomainEntity.daySummary(
-        id: 'day_agent_summary:${dayPlanId(day)}',
-        agentId: _agentId,
-        dayId: dayPlanId(day),
-        text: text,
-        createdAt: day,
-        updatedAt: day,
-        vectorClock: null,
-      )
-      as DaySummaryEntity;
+    id: 'day_agent_summary:${dayPlanId(day)}',
+    agentId: _agentId,
+    dayId: dayPlanId(day),
+    text: text,
+    createdAt: day,
+    updatedAt: day,
+    vectorClock: null,
+  ) as DaySummaryEntity;
 }
 
 TomorrowNoteEntity _tomorrowNote(DateTime day, String text) =>
@@ -85,21 +83,20 @@ AttentionRequestEntity _claim({
   String categoryId = 'work',
 }) {
   return AgentDomainEntity.attentionRequest(
-        id: id,
-        agentId: 'task-agent',
-        kind: AttentionRequestKind.task,
-        title: title,
-        categoryId: categoryId,
-        requestedMinutes: requestedMinutes,
-        impact: 3,
-        urgency: 3,
-        energyFit: AttentionEnergyFit.high,
-        evidenceRefs: const [],
-        createdAt: DateTime(2026, 6),
-        vectorClock: null,
-        deadline: deadline,
-      )
-      as AttentionRequestEntity;
+    id: id,
+    agentId: 'task-agent',
+    kind: AttentionRequestKind.task,
+    title: title,
+    categoryId: categoryId,
+    requestedMinutes: requestedMinutes,
+    impact: 3,
+    urgency: 3,
+    energyFit: AttentionEnergyFit.high,
+    evidenceRefs: const [],
+    createdAt: DateTime(2026, 6),
+    vectorClock: null,
+    deadline: deadline,
+  ) as AttentionRequestEntity;
 }
 
 String? _names(String id) => const {
@@ -1221,7 +1218,7 @@ Wed Jun 10 (today so far) — committed plan. Work: 1.5h recorded of 5h planned.
 
 /// One generated lookback/lookahead day population spec.
 class _GeneratedDaySpec {
-  const _GeneratedDaySpec({
+  const new({
     required this.hasPlan,
     required this.committed,
     required this.blockCount,

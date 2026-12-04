@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// This widget provides a consistent text input experience across the app
 /// with support for labels, hints, prefixes, validation, and more.
 class LottiTextField extends StatelessWidget {
-  const LottiTextField({
+  const new({
     required this.controller,
     this.labelText,
     this.hintText,
@@ -210,7 +210,7 @@ class LottiTextField extends StatelessWidget {
 
 /// A specialized text field for multiline input
 class LottiTextArea extends StatelessWidget {
-  const LottiTextArea({
+  const new({
     required this.controller,
     this.labelText,
     this.hintText,

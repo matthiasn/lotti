@@ -128,7 +128,7 @@ DateTime _generatedOngoingStartedAt(
 );
 
 class _GeneratedPendingWakeSpec {
-  const _GeneratedPendingWakeSpec({
+  const new({
     required this.stateShape,
     required this.scheduleShape,
     required this.pendingOffset,
@@ -228,7 +228,7 @@ class _GeneratedPendingWakeSpec {
 }
 
 class _GeneratedPendingWakeScenario {
-  const _GeneratedPendingWakeScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_GeneratedPendingWakeSpec> specs;
 
@@ -257,7 +257,7 @@ class _GeneratedPendingWakeScenario {
 }
 
 class _GeneratedOngoingWakeSpec {
-  const _GeneratedOngoingWakeSpec({
+  const new({
     required this.subjectShape,
     required this.titleShape,
     required this.identityShape,
@@ -386,7 +386,7 @@ class _GeneratedOngoingWakeSpec {
 }
 
 class _GeneratedOngoingWakeScenario {
-  const _GeneratedOngoingWakeScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_GeneratedOngoingWakeSpec> specs;
 
@@ -703,17 +703,16 @@ void main() {
         when(mockRepository.getPendingScheduledWakeRecords).thenAnswer(
           (_) async => [
             AgentDomainEntity.scheduledWake(
-                  id: 'sched-1',
-                  agentId: plannerId,
-                  scheduledAt: dueAt,
-                  status: ScheduledWakeStatus.pending,
-                  reason: 'scheduled',
-                  updatedAt: kAgentTestDate,
-                  vectorClock: null,
-                  triggerTokens: const ['planning_day:dayplan-2026-06-08'],
-                  workspaceKey: 'day:dayplan-2026-06-08',
-                )
-                as ScheduledWakeEntity,
+              id: 'sched-1',
+              agentId: plannerId,
+              scheduledAt: dueAt,
+              status: ScheduledWakeStatus.pending,
+              reason: 'scheduled',
+              updatedAt: kAgentTestDate,
+              vectorClock: null,
+              triggerTokens: const ['planning_day:dayplan-2026-06-08'],
+              workspaceKey: 'day:dayplan-2026-06-08',
+            ) as ScheduledWakeEntity,
           ],
         );
 
@@ -781,16 +780,15 @@ void main() {
         when(mockRepository.getPendingScheduledWakeRecords).thenAnswer(
           (_) async => [
             AgentDomainEntity.scheduledWake(
-                  id: 'sched-orphan',
-                  agentId: 'missing-agent',
-                  scheduledAt: kAgentTestDate.add(const Duration(hours: 1)),
-                  status: ScheduledWakeStatus.pending,
-                  reason: 'scheduled',
-                  updatedAt: kAgentTestDate,
-                  vectorClock: null,
-                  workspaceKey: 'day:dayplan-2026-06-08',
-                )
-                as ScheduledWakeEntity,
+              id: 'sched-orphan',
+              agentId: 'missing-agent',
+              scheduledAt: kAgentTestDate.add(const Duration(hours: 1)),
+              status: ScheduledWakeStatus.pending,
+              reason: 'scheduled',
+              updatedAt: kAgentTestDate,
+              vectorClock: null,
+              workspaceKey: 'day:dayplan-2026-06-08',
+            ) as ScheduledWakeEntity,
           ],
         );
 

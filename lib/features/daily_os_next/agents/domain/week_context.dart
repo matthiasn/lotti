@@ -39,7 +39,7 @@ const _maxDeadlineLines = 10;
 /// window contains.
 class RecordedSpan {
   /// Creates a span.
-  const RecordedSpan({
+  const new({
     required this.categoryId,
     required this.start,
     required this.duration,
@@ -62,7 +62,7 @@ class RecordedSpan {
 /// The rendered week-context section bodies (no surrounding tags).
 class WeekContext {
   /// Creates the rendered pair.
-  const WeekContext({required this.recentDays, required this.weekAhead});
+  const new({required this.recentDays, required this.weekAhead});
 
   /// Body of `<recent_days>`, or null when every lookback day is
   /// information-free (cold start renders nothing instead of eight

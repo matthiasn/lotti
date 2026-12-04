@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
+
 import 'category_icon_test_helpers.dart';
 
 void main() {

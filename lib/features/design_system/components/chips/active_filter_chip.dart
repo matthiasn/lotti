@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// emphasis, stays removable, and explains itself through [mutedReason] as
 /// a tooltip and to screen readers.
 class ActiveFilterChip extends StatelessWidget {
-  const ActiveFilterChip({
+  const new({
     required this.label,
     required this.accentColor,
     required this.onRemove,

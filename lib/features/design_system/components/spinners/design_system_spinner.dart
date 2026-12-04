@@ -20,7 +20,7 @@ enum DesignSystemSpinnerStyle {
 /// and [DesignSystemSpinner.strokeWidth], wrapped in [Semantics] with an
 /// optional `semanticsLabel`.
 class DesignSystemSpinner extends StatefulWidget {
-  const DesignSystemSpinner({
+  const new({
     this.style = DesignSystemSpinnerStyle.track,
     this.size = 48,
     this.strokeWidth,
@@ -114,7 +114,7 @@ class _DesignSystemSpinnerState extends State<DesignSystemSpinner>
 }
 
 class _SpinnerPainter extends CustomPainter {
-  _SpinnerPainter({
+  new({
     required this.color,
     required this.style,
     required this.strokeWidth,
@@ -176,7 +176,7 @@ enum DesignSystemSkeletonAnimation {
 /// or `pulse` fade). Colors derive from the high-emphasis text token at low
 /// alpha; an optional `semanticsLabel` is exposed via [Semantics].
 class DesignSystemSkeleton extends StatefulWidget {
-  const DesignSystemSkeleton({
+  const new({
     this.width = double.infinity,
     this.height = 40,
     this.borderRadius,
@@ -263,7 +263,7 @@ class _DesignSystemSkeletonState extends State<DesignSystemSkeleton>
 }
 
 class _SkeletonPainter extends CustomPainter {
-  _SkeletonPainter({
+  new({
     required this.animation,
     required this.progress,
     required this.baseColor,

@@ -1405,19 +1405,17 @@ void main() {
       id: anna,
       title: 'Anna',
     );
-    final call =
-        JournalEntity.checkIn(
-              meta: testRelationship.meta.copyWith(
-                id: 'check-in',
-                dateFrom: DateTime(2026, 11, 6, 18),
-                dateTo: DateTime(2026, 11, 6, 18, 30),
-              ),
-              data: CheckInData(
-                relationshipId: anna,
-                interactionType: CheckInInteractionType.call,
-              ),
-            )
-            as CheckInEntry;
+    final call = JournalEntity.checkIn(
+      meta: testRelationship.meta.copyWith(
+        id: 'check-in',
+        dateFrom: DateTime(2026, 11, 6, 18),
+        dateTo: DateTime(2026, 11, 6, 18, 30),
+      ),
+      data: CheckInData(
+        relationshipId: anna,
+        interactionType: CheckInInteractionType.call,
+      ),
+    ) as CheckInEntry;
 
     testWidgets('a person is drawn as the People list draws them, with their '
         'newest check-in; a tap opens them', (tester) async {

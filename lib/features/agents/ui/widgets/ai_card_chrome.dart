@@ -32,7 +32,7 @@ BorderRadius aiCardRadius(BuildContext context) =>
 /// while this widget keeps the AI surface, clipping, and vertical composition
 /// identical. This prevents each domain from inventing its own agent card.
 class AgentSummaryCardSurface extends StatelessWidget {
-  const AgentSummaryCardSurface({
+  const new({
     required this.children,
     super.key,
   });

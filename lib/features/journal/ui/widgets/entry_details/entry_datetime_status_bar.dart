@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 ///   ([EntryDateTimeRange.overnightAuto]). The chip row always reserves its
 ///   layout height so crossing midnight never makes the sheet jump.
 class EntryDateTimeStatusBar extends StatelessWidget {
-  const EntryDateTimeStatusBar({required this.range, super.key});
+  const new({required this.range, super.key});
 
   final EntryDateTimeRange range;
 

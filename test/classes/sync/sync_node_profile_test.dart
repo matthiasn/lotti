@@ -12,7 +12,7 @@ import 'package:lotti/classes/sync/sync_node_profile.dart';
 /// A generated [SyncNodeProfile] shape. Holds primitive inputs only; the test
 /// reconstructs the real freezed object and round-trips it through JSON.
 class _GeneratedNodeProfile {
-  const _GeneratedNodeProfile({
+  const new({
     required this.hostId,
     required this.displayName,
     required this.platform,

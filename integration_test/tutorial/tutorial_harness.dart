@@ -96,7 +96,7 @@ bool tutorialDeviceIsMobile() =>
 
 /// One narration/dictation clip from the TTS manifest.
 class TutorialClip {
-  TutorialClip({required this.path, required this.duration});
+  new({required this.path, required this.duration});
 
   final String path;
   final Duration duration;
@@ -104,7 +104,7 @@ class TutorialClip {
 
 /// Per-step pacing input parsed from `LOTTI_TUTORIAL_MANIFEST`.
 class TutorialStepPlan {
-  TutorialStepPlan({
+  new({
     required this.id,
     required this.minDuration,
     required this.narration,
@@ -118,14 +118,14 @@ class TutorialStepPlan {
 }
 
 class TutorialManifest {
-  TutorialManifest({
+  new({
     required this.scenario,
     required this.locale,
     required this.dictionary,
     required this.steps,
   });
 
-  factory TutorialManifest.fromEnvironment() {
+  factory fromEnvironment() {
     final path = Platform.environment['LOTTI_TUTORIAL_MANIFEST'];
     if (path == null || path.isEmpty) {
       throw StateError(
@@ -172,7 +172,7 @@ class TutorialManifest {
 
 /// Records actual wall-clock step boundaries and writes `timeline.json`.
 class TutorialTimeline {
-  TutorialTimeline()
+  new()
     : _clock = Stopwatch()..start(),
       _zeroEpochMs = DateTime.now().millisecondsSinceEpoch;
 
@@ -251,7 +251,7 @@ class TutorialCursorController {
 }
 
 class TutorialCursorLayer extends StatelessWidget {
-  const TutorialCursorLayer({
+  const new({
     required this.controller,
     required this.child,
     this.elapsed,
@@ -353,7 +353,7 @@ class TutorialCursorLayer extends StatelessWidget {
 }
 
 class _CursorPainter extends CustomPainter {
-  _CursorPainter({required this.pressed});
+  new({required this.pressed});
 
   final bool pressed;
 
@@ -425,7 +425,7 @@ void _ignoreBenignOverlayRebuildRace() {
 /// screenshot harness, minus the recorder stub: the tutorial exercises the
 /// REAL audio recorder against the virtual microphone).
 class TutorialAppHarness {
-  TutorialAppHarness._({
+  new _({
     required this.aiConfigRepository,
     required this.documentsDirectory,
     required this.entitiesCacheService,
@@ -878,7 +878,7 @@ ScrollableState? widestRangeScrollable(Finder scrollable) {
 
 /// Paces steps against the manifest and records the timeline.
 class TutorialDriver {
-  TutorialDriver({
+  new({
     required this.tester,
     required this.manifest,
     required this.cursor,

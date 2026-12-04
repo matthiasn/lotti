@@ -320,16 +320,15 @@ void main() {
     final svc = buildService(repo: sharedRepo, cloud: mockCloud);
     // The target's provider/model are deliberately absent from the config
     // repo — resolution must not touch discovery at all.
-    final provider =
-        _provider(id: 'p-profile', name: 'Profile Provider')
-            as AiConfigInferenceProvider;
-    final model =
-        _audioModel(
-              id: 'm-profile',
-              providerId: 'p-profile',
-              providerModelId: 'profile-model',
-            )
-            as AiConfigModel;
+    final provider = _provider(
+      id: 'p-profile',
+      name: 'Profile Provider',
+    ) as AiConfigInferenceProvider;
+    final model = _audioModel(
+      id: 'm-profile',
+      providerId: 'p-profile',
+      providerModelId: 'profile-model',
+    ) as AiConfigModel;
 
     final transcript = await svc.transcribe(
       file.path,
@@ -1002,16 +1001,15 @@ void main() {
   });
 
   group('speech dictionary', () {
-    final provider =
-        _provider(id: 'p-dict', name: 'Dictionary Provider')
-            as AiConfigInferenceProvider;
-    final model =
-        _audioModel(
-              id: 'm-dict',
-              providerId: 'p-dict',
-              providerModelId: 'dict-model',
-            )
-            as AiConfigModel;
+    final provider = _provider(
+      id: 'p-dict',
+      name: 'Dictionary Provider',
+    ) as AiConfigInferenceProvider;
+    final model = _audioModel(
+      id: 'm-dict',
+      providerId: 'p-dict',
+      providerModelId: 'dict-model',
+    ) as AiConfigModel;
 
     SpeechDictionaryEntry entry(
       String term, {
@@ -1230,14 +1228,11 @@ void main() {
     );
 
     group('correctTranscript', () {
-      final editor =
-          (_audioModel(
-                    id: 'm-editor',
-                    providerId: 'p-dict',
-                    providerModelId: 'editor-model',
-                  )
-                  as AiConfigModel)
-              .copyWith(supportsFunctionCalling: true);
+      final editor = (_audioModel(
+        id: 'm-editor',
+        providerId: 'p-dict',
+        providerModelId: 'editor-model',
+      ) as AiConfigModel).copyWith(supportsFunctionCalling: true);
 
       /// Streams the correction call's arguments in two fragments, the way
       /// providers send them.
@@ -1478,13 +1473,11 @@ void main() {
       test(
         "a Melious correction model's impact is collected with the call",
         () async {
-          final melious =
-              _provider(
-                    id: 'p-melious-editor',
-                    type: InferenceProviderType.melious,
-                    name: 'Melious',
-                  )
-                  as AiConfigInferenceProvider;
+          final melious = _provider(
+            id: 'p-melious-editor',
+            type: InferenceProviderType.melious,
+            name: 'Melious',
+          ) as AiConfigInferenceProvider;
           final mockCloud = MockCloudInferenceRepository();
           stubCorrection(mockCloud, [kubernetesCorrection]);
           final svc = buildService(

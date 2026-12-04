@@ -463,23 +463,23 @@ void main() {
         // on _MessageList (messages.length changed).
         final element = tester.element(find.byType(SoulEvolutionChatPage));
         final container = ProviderScope.containerOf(element);
-        (container.read(soulEvolutionChatStateProvider(kTestSoulId).notifier)
-                as ControllableSoulEvolutionChatState)
-            .pushUpdate(
-              EvolutionChatData(
-                sessionId: 'session-1',
-                messages: [
-                  EvolutionChatMessage.assistant(
-                    text: 'First message',
-                    timestamp: DateTime(2024, 3, 15),
-                  ),
-                  EvolutionChatMessage.assistant(
-                    text: 'Second message',
-                    timestamp: DateTime(2024, 3, 15),
-                  ),
-                ],
+        (container.read(
+          soulEvolutionChatStateProvider(kTestSoulId).notifier,
+        ) as ControllableSoulEvolutionChatState).pushUpdate(
+          EvolutionChatData(
+            sessionId: 'session-1',
+            messages: [
+              EvolutionChatMessage.assistant(
+                text: 'First message',
+                timestamp: DateTime(2024, 3, 15),
               ),
-            );
+              EvolutionChatMessage.assistant(
+                text: 'Second message',
+                timestamp: DateTime(2024, 3, 15),
+              ),
+            ],
+          ),
+        );
         await tester.pump();
 
         // Both messages are now visible — didUpdateWidget ran without error.
@@ -520,20 +520,20 @@ void main() {
         // exercising the second branch of the didUpdateWidget condition.
         final element = tester.element(find.byType(SoulEvolutionChatPage));
         final container = ProviderScope.containerOf(element);
-        (container.read(soulEvolutionChatStateProvider(kTestSoulId).notifier)
-                as ControllableSoulEvolutionChatState)
-            .pushUpdate(
-              EvolutionChatData(
-                sessionId: 'session-1',
-                messages: [
-                  EvolutionChatMessage.assistant(
-                    text: 'Hello!',
-                    timestamp: DateTime(2024, 3, 15),
-                  ),
-                ],
-                isWaiting: true,
+        (container.read(
+          soulEvolutionChatStateProvider(kTestSoulId).notifier,
+        ) as ControllableSoulEvolutionChatState).pushUpdate(
+          EvolutionChatData(
+            sessionId: 'session-1',
+            messages: [
+              EvolutionChatMessage.assistant(
+                text: 'Hello!',
+                timestamp: DateTime(2024, 3, 15),
               ),
-            );
+            ],
+            isWaiting: true,
+          ),
+        );
         // Use pump() to avoid settling on the new spinner animation.
         await tester.pump();
         await tester.pump();

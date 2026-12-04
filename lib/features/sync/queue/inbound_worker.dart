@@ -33,8 +33,9 @@ typedef InboundApplyFn = Future<ApplyOutcome> Function(InboundQueueEntry entry);
 ///   terminal [ApplyOutcome].
 /// - Wiring is optional. A worker built without this hook prepares
 ///   each entry inline inside [InboundApplyFn].
-typedef InboundPrepareBatchFn =
-    Future<void> Function(List<InboundQueueEntry> entries);
+typedef InboundPrepareBatchFn = Future<void> Function(
+  List<InboundQueueEntry> entries,
+);
 
 const _logSub = 'queue.worker';
 
@@ -56,7 +57,7 @@ const _logSub = 'queue.worker';
 /// The gateway is the queue's owner, the sync isolate, reached through its
 /// host (ADR 0142): it leases, and records each acknowledged outcome.
 class InboundWorker {
-  InboundWorker({
+  new({
     required this._sequenceLogService,
     required this._apply,
     required this._logging,

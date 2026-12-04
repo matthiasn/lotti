@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// same for Cancel and Save. The bar grows instead of overflowing, so Save
 /// stays on screen at narrow widths and in long translations.
 class FormBottomBar extends StatelessWidget {
-  const FormBottomBar({
+  const new({
     required this.onSave,
     required this.onCancel,
     required this.isFormValid,
@@ -107,7 +107,7 @@ class FormBottomBar extends StatelessWidget {
 
 /// Icon + message explaining the current Save state.
 class _StatusLine extends StatelessWidget {
-  const _StatusLine({
+  const new({
     required this.icon,
     required this.message,
     required this.color,

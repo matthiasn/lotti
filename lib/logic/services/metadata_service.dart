@@ -16,7 +16,7 @@ import 'package:uuid/uuid.dart';
 /// By extracting metadata operations into a dedicated service, we improve
 /// testability and maintain single responsibility in `PersistenceLogic`.
 class MetadataService {
-  MetadataService({
+  new({
     required this._vectorClockService,
   });
 

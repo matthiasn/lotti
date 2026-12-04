@@ -27,7 +27,7 @@ enum PersonPhotoOutcome {
 /// sheet and the form's Photo card are then only controls that call these,
 /// and they cannot disagree about what a write contains.
 class PersonPhotoActions {
-  const PersonPhotoActions({
+  const new({
     required this.relationships,
     required this.journal,
     required this.pickImage,

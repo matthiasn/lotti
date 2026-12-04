@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 /// One immutable, checksum-pinned artifact of a model.
 class PinnedModelFile {
-  const PinnedModelFile(this.name, this.bytes, this.sha256);
+  const new(this.name, this.bytes, this.sha256);
 
   /// The path inside the model's directory, which may name a subdirectory.
   final String name;
@@ -35,7 +35,7 @@ int pinnedModelBytes(PinnedModel model) =>
 /// coalesced per model, and published atomically only after their size and
 /// SHA-256 match the pinned manifest.
 class PinnedModelFiles {
-  PinnedModelFiles({
+  new({
     required this.folder,
     http.Client? client,
     Future<Directory> Function()? supportDirectory,

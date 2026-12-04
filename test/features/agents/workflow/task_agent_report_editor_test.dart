@@ -738,8 +738,7 @@ turn task metadata or a checklist edit into an accomplishment.
       ),
       (
         languageCode: 'cs',
-        text:
-            'Uživatel označil opravu jako dokončenou, proto je problém vyřešen.',
+        text: 'Uživatel označil opravu jako dokončenou, proto je problém vyřešen.',
       ),
       (
         languageCode: 'ro',
@@ -1716,8 +1715,7 @@ turn task metadata or a checklist edit into an accomplishment.
               name: TaskAgentToolNames.updateReport,
               argumentsJson: jsonEncode({
                 'oneLiner': 'Fix inference profile seeding',
-                'tldr':
-                    'Fix seeding first, then complete review, merge, and release.',
+                'tldr': 'Fix seeding first, then complete review, merge, and release.',
                 'content':
                     'Fix inference profile seeding, create the pull request, '
                     'complete both reviews, merge, and release.',
@@ -2247,7 +2245,7 @@ TaskAgentReportEditor _createEditor({
 }
 
 class _RecordedRequest {
-  const _RecordedRequest({
+  const new({
     required this.messages,
     required this.toolNames,
     required this.model,
@@ -2261,7 +2259,7 @@ class _RecordedRequest {
 }
 
 class _QueuedInferenceRepository extends InferenceRepositoryInterface {
-  _QueuedInferenceRepository(this.responsesByRequest);
+  new(this.responsesByRequest);
 
   final List<List<CreateChatCompletionStreamResponse>> responsesByRequest;
   final requests = <_RecordedRequest>[];
@@ -2298,7 +2296,7 @@ class _QueuedInferenceRepository extends InferenceRepositoryInterface {
 }
 
 class _ThrowingConversationRepository extends ConversationRepository {
-  _ThrowingConversationRepository({this.throwOnCall = 1});
+  new({this.throwOnCall = 1});
 
   final int throwOnCall;
   final _manager = ConversationManager(

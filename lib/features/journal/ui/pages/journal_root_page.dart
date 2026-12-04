@@ -34,7 +34,7 @@ const Duration journalDetailSwitchDuration = MotionDurations.short4;
 /// The pane width comes from `paneWidthControllerProvider.journalListPaneWidth`,
 /// which is separate from the tasks/projects list width.
 class JournalRootPage extends ConsumerWidget {
-  const JournalRootPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -160,7 +160,7 @@ class JournalRootPage extends ConsumerWidget {
 /// auto-selecting one would fill the pane with a row the list refuses to
 /// highlight.
 class _AutoSelectNewestEntry extends ConsumerStatefulWidget {
-  const _AutoSelectNewestEntry({required this.child});
+  const new({required this.child});
 
   final Widget child;
 

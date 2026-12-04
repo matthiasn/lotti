@@ -56,7 +56,7 @@ abstract final class EditLinkTypeModal {
 }
 
 class _EditLinkTypeBody extends StatelessWidget {
-  const _EditLinkTypeBody({
+  const new({
     required this.relation,
     required this.linkedTaskTitle,
   });
@@ -128,7 +128,7 @@ class _EditLinkTypeBody extends StatelessWidget {
 }
 
 class _EditLinkTypeApplyFooter extends ConsumerStatefulWidget {
-  const _EditLinkTypeApplyFooter({
+  const new({
     required this.linkId,
     required this.currentDirection,
     required this.relation,

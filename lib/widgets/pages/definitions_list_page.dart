@@ -31,7 +31,7 @@ const double _stateIconSize = 64;
 /// create button moves into a toolbar beside the search field, next to the
 /// list it acts on.
 class DefinitionsListPage<T> extends StatefulWidget {
-  const DefinitionsListPage({
+  const new({
     required this.title,
     required this.itemsAsync,
     required this.searchHint,
@@ -354,7 +354,7 @@ class _DefinitionsListPageState<T> extends State<DefinitionsListPage<T>>
 /// Centered icon + title + optional body/action used by the empty,
 /// no-match, and error states.
 class _ListStateMessage extends StatelessWidget {
-  const _ListStateMessage({
+  const new({
     required this.icon,
     required this.title,
     this.iconColor,

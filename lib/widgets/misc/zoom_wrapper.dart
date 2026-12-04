@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// When [scale] equals 1.0 the child is returned unchanged.
 class ZoomWrapper extends StatelessWidget {
-  const ZoomWrapper({
+  const new({
     required this.scale,
     required this.child,
     super.key,

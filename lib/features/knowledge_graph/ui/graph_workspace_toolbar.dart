@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// Compact controls for switching representations and reducing the local
 /// graph before it turns into a hairball.
 class GraphWorkspaceToolbar extends StatelessWidget {
-  const GraphWorkspaceToolbar({
+  const new({
     required this.state,
     required this.scenario,
     required this.categoryNames,
@@ -119,7 +119,7 @@ class GraphWorkspaceToolbar extends StatelessWidget {
 }
 
 class GraphFiltersPanel extends StatefulWidget {
-  const GraphFiltersPanel({
+  const new({
     required this.initial,
     required this.scenario,
     required this.categoryNames,
@@ -285,7 +285,7 @@ class _GraphFiltersPanelState extends State<GraphFiltersPanel> {
 }
 
 class _FilterSection extends StatelessWidget {
-  const _FilterSection({required this.title, required this.children});
+  const new({required this.title, required this.children});
 
   final String title;
   final List<Widget> children;

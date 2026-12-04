@@ -11,7 +11,7 @@ enum _GeneratedLiveSelfEchoKind { absent, present }
 enum _GeneratedLiveIngestorKind { succeeds, throwsError }
 
 class _GeneratedLiveIngressOperation {
-  const _GeneratedLiveIngressOperation({
+  const new({
     required this.roomKind,
     required this.statusKind,
     required this.eventKind,
@@ -72,7 +72,7 @@ class _GeneratedLiveIngressOperation {
 }
 
 class _GeneratedLiveIngressScenario {
-  const _GeneratedLiveIngressScenario({
+  const new({
     required this.operations,
     required this.ingestorKind,
   });
@@ -188,7 +188,7 @@ extension _AnyGeneratedLiveIngressScenario on glados.Any {
 /// bodies re-stub only the members their model drives (queue.stats,
 /// earliestReadyAt, ...) — a later `when(...)` wins.
 class _GladosBench {
-  _GladosBench() {
+  new() {
     when(
       () => sessionManager.timelineEvents,
     ).thenAnswer((_) => timelineCtl.stream);

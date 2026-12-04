@@ -139,7 +139,7 @@ enum _AppNavigationDestinationKind {
 }
 
 class _AppNavigationDestination {
-  const _AppNavigationDestination({
+  const new({
     required this.kind,
     required this.label,
     required this.iconBuilder,
@@ -204,7 +204,7 @@ const Set<_AppNavigationDestinationKind> _lockdownVisibleKinds = {
 /// Shared by the desktop rail and the mobile drawer, which host the same
 /// sidebar and must agree on which row is active.
 class _SidebarDestinations {
-  _SidebarDestinations(List<_AppNavigationDestination> all, int activeIndex)
+  new(List<_AppNavigationDestination> all, int activeIndex)
     : main = [
         for (final destination in all)
           if (destination.kind != _AppNavigationDestinationKind.settings)
@@ -236,7 +236,7 @@ class _SidebarDestinations {
 }
 
 class AppScreen extends ConsumerStatefulWidget {
-  const AppScreen({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<AppScreen> createState() => _AppScreenState();
@@ -734,7 +734,7 @@ List<_AppNavigationDestinationKind> _enabledDestinationKinds({
 /// expands the detailed timer and agent controls in place without
 /// permanently letting those operational tools displace primary navigation.
 class _SidebarAboveSettings extends StatelessWidget {
-  const _SidebarAboveSettings();
+  const new();
 
   @override
   Widget build(BuildContext context) {

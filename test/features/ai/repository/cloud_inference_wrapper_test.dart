@@ -9,7 +9,7 @@ import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
 
-class FakeChatCompletionTool extends Fake implements ChatCompletionTool {}
+class FakeChatCompletionTool extends Fake implements ChatCompletionTool;
 
 void main() {
   late CloudInferenceWrapper wrapper;

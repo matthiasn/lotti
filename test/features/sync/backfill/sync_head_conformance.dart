@@ -35,7 +35,7 @@ import '../queue/queue_apply_adapter_test_helpers.dart' show hBuildEntry;
 /// repair services and receive adapter. Only the outbox facade's scheduling and
 /// dispatch are replaced; no Matrix SDK/network or attachment loader is exercised.
 class _HeadReplica {
-  _HeadReplica(this.host, {this.maxBatchSize}) {
+  new(this.host, {this.maxBatchSize}) {
     when(
       () => logging.error(
         LogDomain.sync,

@@ -86,29 +86,25 @@ void main() {
         AgentTemplateVersionEntity? templateVersion,
         InferenceProviderType providerType = InferenceProviderType.melious,
       }) {
-        final provider =
-            AiConfig.inferenceProvider(
-                  id: providerId,
-                  baseUrl: 'https://api.melious.ai/v1',
-                  apiKey: 'test-key',
-                  name: 'Melious',
-                  createdAt: DateTime(2024),
-                  inferenceProviderType: providerType,
-                )
-                as AiConfigInferenceProvider;
-        final model =
-            AiConfig.model(
-                  id: modelConfigId,
-                  name: modelName,
-                  providerModelId: providerModelId,
-                  inferenceProviderId: provider.id,
-                  createdAt: DateTime(2024),
-                  inputModalities: const [Modality.text],
-                  outputModalities: const [Modality.text],
-                  isReasoningModel: true,
-                  supportsFunctionCalling: true,
-                )
-                as AiConfigModel;
+        final provider = AiConfig.inferenceProvider(
+          id: providerId,
+          baseUrl: 'https://api.melious.ai/v1',
+          apiKey: 'test-key',
+          name: 'Melious',
+          createdAt: DateTime(2024),
+          inferenceProviderType: providerType,
+        ) as AiConfigInferenceProvider;
+        final model = AiConfig.model(
+          id: modelConfigId,
+          name: modelName,
+          providerModelId: providerModelId,
+          inferenceProviderId: provider.id,
+          createdAt: DateTime(2024),
+          inputModalities: const [Modality.text],
+          outputModalities: const [Modality.text],
+          isReasoningModel: true,
+          supportsFunctionCalling: true,
+        ) as AiConfigModel;
         final template = makeTestTemplate(modelId: providerModelId);
         when(
           () => mockTemplateService.getTemplateForAgent(agentId),
@@ -343,18 +339,16 @@ void main() {
         'Mistral evidence mode records not_needed when an unchanged wake has '
         'no new report',
         () async {
-          final previousReport =
-              AgentDomainEntity.agentReport(
-                    id: 'previous-report',
-                    agentId: agentId,
-                    scope: 'current',
-                    createdAt: testDate,
-                    vectorClock: null,
-                    content: 'Current report.',
-                    tldr: 'Current report.',
-                    oneLiner: 'Current report',
-                  )
-                  as AgentReportEntity;
+          final previousReport = AgentDomainEntity.agentReport(
+            id: 'previous-report',
+            agentId: agentId,
+            scope: 'current',
+            createdAt: testDate,
+            vectorClock: null,
+            content: 'Current report.',
+            tldr: 'Current report.',
+            oneLiner: 'Current report',
+          ) as AgentReportEntity;
           final (:result, :captured, :models) = await runMistralWithoutDraft(
             previousReport: previousReport,
           );
@@ -620,25 +614,23 @@ not describe task configuration or tool activity as progress.
       test('queries proposal ledger for deduplication context', () async {
         // Override with a non-empty ledger (pendingSets populated) to
         // exercise the expand/where lambda in the dedup path.
-        final pendingChangeSet =
-            AgentDomainEntity.changeSet(
-                  id: 'cs-existing',
-                  agentId: agentId,
-                  taskId: taskId,
-                  threadId: 'old-thread',
-                  runKey: 'old-run',
-                  status: ChangeSetStatus.pending,
-                  items: const [
-                    ChangeItem(
-                      toolName: 'set_task_title',
-                      args: {'title': 'Existing proposal'},
-                      humanSummary: 'Set title',
-                    ),
-                  ],
-                  createdAt: DateTime(2024, 3, 15),
-                  vectorClock: null,
-                )
-                as ChangeSetEntity;
+        final pendingChangeSet = AgentDomainEntity.changeSet(
+          id: 'cs-existing',
+          agentId: agentId,
+          taskId: taskId,
+          threadId: 'old-thread',
+          runKey: 'old-run',
+          status: ChangeSetStatus.pending,
+          items: const [
+            ChangeItem(
+              toolName: 'set_task_title',
+              args: {'title': 'Existing proposal'},
+              humanSummary: 'Set title',
+            ),
+          ],
+          createdAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+        ) as ChangeSetEntity;
 
         when(
           () => mockAgentRepository.getProposalLedger(
@@ -1057,19 +1049,17 @@ not describe task configuration or tool activity as progress.
           ).thenAnswer((_) async => soulVersion);
 
           // Use a conversation repo that returns actual token usage.
-          mockConversationRepository.sendMessageDelegate =
-              ({
-                required conversationId,
-                required message,
-                required model,
-                required provider,
-                required inferenceRepo,
-                tools,
-                toolChoice,
-                temperature = 0.7,
-                strategy,
-              }) async =>
-                  const InferenceUsage(inputTokens: 50, outputTokens: 25);
+          mockConversationRepository.sendMessageDelegate = ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0.7,
+            strategy,
+          }) async => const InferenceUsage(inputTokens: 50, outputTokens: 25);
 
           final soulWorkflow = TaskAgentWorkflow(
             domainLogger: MockDomainLogger(),
@@ -1551,107 +1541,107 @@ not describe task configuration or tool activity as progress.
         },
       );
 
-      test('forces update_report after a successful mutation when a prior report '
-          'exists', () async {
-        final previousReport =
-            AgentDomainEntity.agentReport(
-                  id: 'previous-report',
-                  agentId: agentId,
-                  scope: 'current',
-                  createdAt: testDate,
-                  vectorClock: null,
-                  content: 'Old report without the new checklist action.',
-                  tldr: 'Old report.',
-                  oneLiner: 'Old state',
-                )
-                as AgentReportEntity;
-        when(
-          () => mockAgentRepository.getLatestReport(agentId, 'current'),
-        ).thenAnswer((_) async => previousReport);
+      test(
+        'forces update_report after a successful mutation when a prior report '
+        'exists',
+        () async {
+          final previousReport = AgentDomainEntity.agentReport(
+            id: 'previous-report',
+            agentId: agentId,
+            scope: 'current',
+            createdAt: testDate,
+            vectorClock: null,
+            content: 'Old report without the new checklist action.',
+            tldr: 'Old report.',
+            oneLiner: 'Old state',
+          ) as AgentReportEntity;
+          when(
+            () => mockAgentRepository.getLatestReport(agentId, 'current'),
+          ).thenAnswer((_) async => previousReport);
 
-        final calls = <ChatCompletionToolChoiceOption?>[];
-        mockConversationRepository
-          ..maxDelegateCalls = 2
-          ..sendMessageDelegate =
-              ({
-                required conversationId,
-                required message,
-                required model,
-                required provider,
-                required inferenceRepo,
-                tools,
-                toolChoice,
-                temperature = 0.7,
-                strategy,
-              }) async {
-                calls.add(toolChoice);
-                if (strategy is! TaskAgentStrategy) return null;
-                if (toolChoice == null) {
-                  await strategy.processToolCalls(
-                    toolCalls: const [
-                      ChatCompletionMessageToolCall(
-                        id: 'add-action',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
-                          name: TaskAgentToolNames.addMultipleChecklistItems,
-                          arguments: '{"items":[{"title":"Run release QA"}]}',
+          final calls = <ChatCompletionToolChoiceOption?>[];
+          mockConversationRepository
+            ..maxDelegateCalls = 2
+            ..sendMessageDelegate =
+                ({
+                  required conversationId,
+                  required message,
+                  required model,
+                  required provider,
+                  required inferenceRepo,
+                  tools,
+                  toolChoice,
+                  temperature = 0.7,
+                  strategy,
+                }) async {
+                  calls.add(toolChoice);
+                  if (strategy is! TaskAgentStrategy) return null;
+                  if (toolChoice == null) {
+                    await strategy.processToolCalls(
+                      toolCalls: const [
+                        ChatCompletionMessageToolCall(
+                          id: 'add-action',
+                          type: ChatCompletionMessageToolCallType.function,
+                          function: ChatCompletionMessageFunctionCall(
+                            name: TaskAgentToolNames.addMultipleChecklistItems,
+                            arguments: '{"items":[{"title":"Run release QA"}]}',
+                          ),
                         ),
-                      ),
-                    ],
-                    manager: mockConversationManager,
-                  );
-                } else {
-                  await strategy.processToolCalls(
-                    toolCalls: const [
-                      ChatCompletionMessageToolCall(
-                        id: 'fresh-report',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
-                          name: TaskAgentToolNames.updateReport,
-                          arguments:
-                              r'''{"oneLiner":"Release QA is next","tldr":"Run release QA next.","content":"## Next action\nRun release QA."}''',
+                      ],
+                      manager: mockConversationManager,
+                    );
+                  } else {
+                    await strategy.processToolCalls(
+                      toolCalls: const [
+                        ChatCompletionMessageToolCall(
+                          id: 'fresh-report',
+                          type: ChatCompletionMessageToolCallType.function,
+                          function: ChatCompletionMessageFunctionCall(
+                            name: TaskAgentToolNames.updateReport,
+                            arguments: r'''{"oneLiner":"Release QA is next","tldr":"Run release QA next.","content":"## Next action\nRun release QA."}''',
+                          ),
                         ),
-                      ),
-                    ],
-                    manager: mockConversationManager,
-                  );
-                }
-                return null;
-              };
+                      ],
+                      manager: mockConversationManager,
+                    );
+                  }
+                  return null;
+                };
 
-        final evidenceWorkflow = createTestWorkflow(
-          agentRepository: mockAgentRepository,
-          conversationRepository: mockConversationRepository,
-          aiInputRepository: mockAiInputRepository,
-          aiConfigRepository: mockAiConfigRepository,
-          journalDb: mockJournalDb,
-          cloudInferenceRepository: mockCloudInferenceRepository,
-          journalRepository: mockJournalRepository,
-          checklistRepository: mockChecklistRepository,
-          labelsRepository: mockLabelsRepository,
-          syncService: mockSyncService,
-          templateService: mockTemplateService,
-        );
+          final evidenceWorkflow = createTestWorkflow(
+            agentRepository: mockAgentRepository,
+            conversationRepository: mockConversationRepository,
+            aiInputRepository: mockAiInputRepository,
+            aiConfigRepository: mockAiConfigRepository,
+            journalDb: mockJournalDb,
+            cloudInferenceRepository: mockCloudInferenceRepository,
+            journalRepository: mockJournalRepository,
+            checklistRepository: mockChecklistRepository,
+            labelsRepository: mockLabelsRepository,
+            syncService: mockSyncService,
+            templateService: mockTemplateService,
+          );
 
-        final result = await evidenceWorkflow.execute(
-          agentIdentity: testAgentIdentity,
-          runKey: runKey,
-          triggerTokens: {'entity-a'},
-          threadId: threadId,
-        );
+          final result = await evidenceWorkflow.execute(
+            agentIdentity: testAgentIdentity,
+            runKey: runKey,
+            triggerTokens: {'entity-a'},
+            threadId: threadId,
+          );
 
-        expect(result.success, isTrue);
-        expect(calls, hasLength(2));
-        expect(calls.first, isNull);
-        expect(calls.last, isNotNull);
-        final captured = verify(
-          () => mockSyncService.upsertEntity(captureAny()),
-        ).captured;
-        expect(
-          capturedEntitiesOfType<AgentReportEntity>(captured).single.content,
-          contains('Run release QA'),
-        );
-      });
+          expect(result.success, isTrue);
+          expect(calls, hasLength(2));
+          expect(calls.first, isNull);
+          expect(calls.last, isNotNull);
+          final captured = verify(
+            () => mockSyncService.upsertEntity(captureAny()),
+          ).captured;
+          expect(
+            capturedEntitiesOfType<AgentReportEntity>(captured).single.content,
+            contains('Run release QA'),
+          );
+        },
+      );
 
       for (final languageProposal in [false, true]) {
         test(
@@ -1661,18 +1651,16 @@ not describe task configuration or tool activity as progress.
             when(() => mockJournalDb.journalEntityById(taskId)).thenAnswer(
               (_) async => makeWorkflowTestTask(taskId, languageCode: 'en'),
             );
-            final previousReport =
-                AgentDomainEntity.agentReport(
-                      id: 'previous-report',
-                      agentId: agentId,
-                      scope: 'current',
-                      createdAt: testDate,
-                      vectorClock: null,
-                      content: 'Current report.',
-                      tldr: 'Current state.',
-                      oneLiner: 'Current state',
-                    )
-                    as AgentReportEntity;
+            final previousReport = AgentDomainEntity.agentReport(
+              id: 'previous-report',
+              agentId: agentId,
+              scope: 'current',
+              createdAt: testDate,
+              vectorClock: null,
+              content: 'Current report.',
+              tldr: 'Current state.',
+              oneLiner: 'Current state',
+            ) as AgentReportEntity;
             when(
               () => mockAgentRepository.getLatestReport(agentId, 'current'),
             ).thenAnswer((_) async => previousReport);
@@ -1800,19 +1788,17 @@ not describe task configuration or tool activity as progress.
           when(
             () => mockAgentRepository.getLatestReport(agentId, 'current'),
           ).thenAnswer(
-            (_) async =>
-                AgentDomainEntity.agentReport(
-                      id: 'previous-report',
-                      agentId: agentId,
-                      scope: 'current',
-                      createdAt: testDate,
-                      vectorClock: null,
-                      content: '## Status\nIn progress.',
-                      tldr: 'Work is in progress.',
-                      oneLiner: 'In progress',
-                      provenance: provenance,
-                    )
-                    as AgentReportEntity,
+            (_) async => AgentDomainEntity.agentReport(
+              id: 'previous-report',
+              agentId: agentId,
+              scope: 'current',
+              createdAt: testDate,
+              vectorClock: null,
+              content: '## Status\nIn progress.',
+              tldr: 'Work is in progress.',
+              oneLiner: 'In progress',
+              provenance: provenance,
+            ) as AgentReportEntity,
           );
 
           final messages = <String>[];
@@ -1845,8 +1831,7 @@ not describe task configuration or tool activity as progress.
                           type: ChatCompletionMessageToolCallType.function,
                           function: ChatCompletionMessageFunctionCall(
                             name: TaskAgentToolNames.updateReport,
-                            arguments:
-                                r'''{"oneLiner":"Done","tldr":"The task is done.","content":"## Status\nDone."}''',
+                            arguments: r'''{"oneLiner":"Done","tldr":"The task is done.","content":"## Status\nDone."}''',
                           ),
                         ),
                       ],
@@ -2168,8 +2153,7 @@ not describe task configuration or tool activity as progress.
                         type: ChatCompletionMessageToolCallType.function,
                         function: ChatCompletionMessageFunctionCall(
                           name: 'update_report',
-                          arguments:
-                              '{"oneLiner":"one","tldr":"tldr","content":"body"}',
+                          arguments: '{"oneLiner":"one","tldr":"tldr","content":"body"}',
                         ),
                       ),
                     ],
@@ -2232,8 +2216,7 @@ not describe task configuration or tool activity as progress.
                         type: ChatCompletionMessageToolCallType.function,
                         function: ChatCompletionMessageFunctionCall(
                           name: 'update_report',
-                          arguments:
-                              r'{"content":"# Report\nAll good.","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
+                          arguments: r'{"content":"# Report\nAll good.","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
                         ),
                       ),
                     ],
@@ -2371,16 +2354,14 @@ not describe task configuration or tool activity as progress.
       });
 
       test('uses existing report head ID when one exists', () async {
-        final existingHead =
-            AgentDomainEntity.agentReportHead(
-                  id: 'existing-head-id',
-                  agentId: agentId,
-                  scope: 'current',
-                  reportId: 'old-report',
-                  updatedAt: testDate,
-                  vectorClock: null,
-                )
-                as AgentReportHeadEntity;
+        final existingHead = AgentDomainEntity.agentReportHead(
+          id: 'existing-head-id',
+          agentId: agentId,
+          scope: 'current',
+          reportId: 'old-report',
+          updatedAt: testDate,
+          vectorClock: null,
+        ) as AgentReportHeadEntity;
 
         when(
           () => mockAgentRepository.getReportHead(agentId, 'current'),
@@ -2406,8 +2387,7 @@ not describe task configuration or tool activity as progress.
                       type: ChatCompletionMessageToolCallType.function,
                       function: ChatCompletionMessageFunctionCall(
                         name: 'update_report',
-                        arguments:
-                            '{"content":"# Updated","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
+                        arguments: '{"content":"# Updated","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
                       ),
                     ),
                   ],
@@ -2443,16 +2423,14 @@ not describe task configuration or tool activity as progress.
         'embeds a new report and deletes every other report embedding of the task, '
         'one whose own embed was skipped included',
         () async {
-          final existingHead =
-              AgentDomainEntity.agentReportHead(
-                    id: 'existing-head-id',
-                    agentId: agentId,
-                    scope: 'current',
-                    reportId: 'old-report',
-                    updatedAt: testDate,
-                    vectorClock: null,
-                  )
-                  as AgentReportHeadEntity;
+          final existingHead = AgentDomainEntity.agentReportHead(
+            id: 'existing-head-id',
+            agentId: agentId,
+            scope: 'current',
+            reportId: 'old-report',
+            updatedAt: testDate,
+            vectorClock: null,
+          ) as AgentReportHeadEntity;
           final mockEmbeddingStore = MockEmbeddingStore();
           stubEmbeddingRegisters(mockEmbeddingStore);
           final mockEmbeddingRepository = MockOnDeviceEmbeddingRepository();
@@ -2534,8 +2512,7 @@ not describe task configuration or tool activity as progress.
                         type: ChatCompletionMessageToolCallType.function,
                         function: ChatCompletionMessageFunctionCall(
                           name: 'update_report',
-                          arguments:
-                              r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
+                          arguments: r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
                         ),
                       ),
                     ],
@@ -2658,30 +2635,26 @@ not describe task configuration or tool activity as progress.
             when(
               () => mockAgentRepository.getReportHead(agentId, 'current'),
             ).thenAnswer(
-              (_) async =>
-                  AgentDomainEntity.agentReportHead(
-                        id: 'existing-head-id',
-                        agentId: agentId,
-                        scope: 'current',
-                        reportId: 'old-report',
-                        updatedAt: testDate,
-                        vectorClock: null,
-                      )
-                      as AgentReportHeadEntity,
+              (_) async => AgentDomainEntity.agentReportHead(
+                id: 'existing-head-id',
+                agentId: agentId,
+                scope: 'current',
+                reportId: 'old-report',
+                updatedAt: testDate,
+                vectorClock: null,
+              ) as AgentReportHeadEntity,
             );
             when(
               () => mockAgentRepository.getReportHead(agentId, 'current'),
             ).thenAnswer(
-              (_) async =>
-                  AgentDomainEntity.agentReportHead(
-                        id: 'existing-head-id',
-                        agentId: agentId,
-                        scope: 'current',
-                        reportId: 'old-report',
-                        updatedAt: testDate,
-                        vectorClock: null,
-                      )
-                      as AgentReportHeadEntity,
+              (_) async => AgentDomainEntity.agentReportHead(
+                id: 'existing-head-id',
+                agentId: agentId,
+                scope: 'current',
+                reportId: 'old-report',
+                updatedAt: testDate,
+                vectorClock: null,
+              ) as AgentReportHeadEntity,
             );
             mockConversationRepository.sendMessageDelegate =
                 ({
@@ -2703,8 +2676,7 @@ not describe task configuration or tool activity as progress.
                           type: ChatCompletionMessageToolCallType.function,
                           function: ChatCompletionMessageFunctionCall(
                             name: 'update_report',
-                            arguments:
-                                r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"done","tldr":"done."}',
+                            arguments: r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"done","tldr":"done."}',
                           ),
                         ),
                       ],
@@ -2801,8 +2773,7 @@ not describe task configuration or tool activity as progress.
                       type: ChatCompletionMessageToolCallType.function,
                       function: ChatCompletionMessageFunctionCall(
                         name: 'update_report',
-                        arguments:
-                            r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"done","tldr":"done."}',
+                        arguments: r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"done","tldr":"done."}',
                       ),
                     ),
                   ],

@@ -32,18 +32,17 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.plannerKnowledge(
-                  id: 'k-global',
-                  agentId: agentId,
-                  key: 'deep-work',
-                  hook: 'no deep work before 10',
-                  statementText: 'Never schedule deep work before 10:00.',
-                  source: KnowledgeSource.userStated,
-                  status: KnowledgeStatus.confirmed,
-                  createdAt: DateTime(2026, 5, 20),
-                  updatedAt: DateTime(2026, 5, 20),
-                  vectorClock: null,
-                )
-                as PlannerKnowledgeEntity,
+              id: 'k-global',
+              agentId: agentId,
+              key: 'deep-work',
+              hook: 'no deep work before 10',
+              statementText: 'Never schedule deep work before 10:00.',
+              source: KnowledgeSource.userStated,
+              status: KnowledgeStatus.confirmed,
+              createdAt: DateTime(2026, 5, 20),
+              updatedAt: DateTime(2026, 5, 20),
+              vectorClock: null,
+            ) as PlannerKnowledgeEntity,
           ],
         );
         final planService = MockDayAgentPlanService();
@@ -58,20 +57,19 @@ void main() {
           (_) async => AttentionPlanningInputs(
             claims: [
               AgentDomainEntity.attentionRequest(
-                    id: 'attn-1',
-                    agentId: 'task-agent',
-                    kind: AttentionRequestKind.task,
-                    title: 'Focus block',
-                    categoryId: 'work',
-                    requestedMinutes: 45,
-                    impact: 3,
-                    urgency: 3,
-                    energyFit: AttentionEnergyFit.high,
-                    evidenceRefs: const [],
-                    createdAt: DateTime(2026, 5, 24),
-                    vectorClock: null,
-                  )
-                  as AttentionRequestEntity,
+                id: 'attn-1',
+                agentId: 'task-agent',
+                kind: AttentionRequestKind.task,
+                title: 'Focus block',
+                categoryId: 'work',
+                requestedMinutes: 45,
+                impact: 3,
+                urgency: 3,
+                energyFit: AttentionEnergyFit.high,
+                evidenceRefs: const [],
+                createdAt: DateTime(2026, 5, 24),
+                vectorClock: null,
+              ) as AttentionRequestEntity,
             ],
             standingAgreements: const [],
           ),

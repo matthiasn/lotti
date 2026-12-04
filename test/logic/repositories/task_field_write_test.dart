@@ -37,7 +37,7 @@ import 'task_field_writes_model_conformance.dart';
 /// next read of a row — between a writer's read and the write it builds on
 /// that read, the interleaving the compare-and-set exists for.
 class _RacingJournalDb extends JournalDb {
-  _RacingJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   /// Lands once, after the next read of any row.
   Future<void> Function()? landAfterNextRead;

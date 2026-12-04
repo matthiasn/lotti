@@ -5,7 +5,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 /// of the ritual summary's wake-activity chart.
 @immutable
 class DailyWakeCountBucket {
-  const DailyWakeCountBucket({
+  const new({
     required this.date,
     required this.wakeCount,
   });
@@ -23,7 +23,7 @@ class DailyWakeCountBucket {
 /// [dailyWakeCounts] feeds the trend chart.
 @immutable
 class RitualSummaryMetrics {
-  const RitualSummaryMetrics({
+  const new({
     required this.lifetimeWakeCount,
     required this.wakesSinceLastSession,
     required this.totalTokenUsageSinceLastSession,
@@ -41,7 +41,7 @@ class RitualSummaryMetrics {
 /// recap is still pending or was never produced).
 @immutable
 class RitualSessionHistoryEntry {
-  const RitualSessionHistoryEntry({
+  const new({
     required this.session,
     this.recap,
   });

@@ -693,7 +693,7 @@ const List<String?> _types = [
 ];
 
 class _PlanDiffCase {
-  _PlanDiffCase(this.blocks, List<_ItemSpec> specs)
+  new(this.blocks, List<_ItemSpec> specs)
     : items = [for (final spec in specs) _bind(spec, blocks)];
 
   /// (start slot, end slot) per block, ids `b0`, `b1`, ….

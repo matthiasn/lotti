@@ -554,16 +554,14 @@ void main() {
           restoredJournal.close();
         }
 
-        final manifestJson =
-            jsonDecode(
-                  File(
-                    p.join(
-                      snapshot.directory.path,
-                      profileBackupManifestFileName,
-                    ),
-                  ).readAsStringSync(),
-                )
-                as Map<String, dynamic>;
+        final manifestJson = jsonDecode(
+          File(
+            p.join(
+              snapshot.directory.path,
+              profileBackupManifestFileName,
+            ),
+          ).readAsStringSync(),
+        ) as Map<String, dynamic>;
         expect(
           ProfileBackupManifest.fromJson(manifestJson),
           snapshot.manifest,
@@ -1251,9 +1249,9 @@ void main() {
                   profileBackupManifestFileName,
                 ),
               );
-              final manifestJson =
-                  jsonDecode(manifestFile.readAsStringSync())
-                      as Map<String, dynamic>;
+              final manifestJson = jsonDecode(
+                manifestFile.readAsStringSync(),
+              ) as Map<String, dynamic>;
               manifestJson['appVersion'] = 'changed-version';
               manifestFile.writeAsStringSync(jsonEncode(manifestJson));
             },
@@ -1304,9 +1302,9 @@ void main() {
                     profileBackupManifestFileName,
                   ),
                 );
-                final manifestJson =
-                    jsonDecode(manifestFile.readAsStringSync())
-                        as Map<String, dynamic>;
+                final manifestJson = jsonDecode(
+                  manifestFile.readAsStringSync(),
+                ) as Map<String, dynamic>;
                 final files = (manifestJson['files']! as List<dynamic>)
                     .cast<Map<String, dynamic>>();
                 files.singleWhere(

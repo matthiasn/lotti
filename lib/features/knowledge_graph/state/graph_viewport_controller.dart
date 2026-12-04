@@ -6,7 +6,7 @@ enum GraphViewMode { graph, connections }
 
 @immutable
 class GraphViewportState {
-  const GraphViewportState({
+  const new({
     required this.focusId,
     required this.selectedId,
     this.backHistory = const [],
@@ -52,7 +52,7 @@ class GraphViewportState {
 
 /// Session-scoped source of truth shared by the graph and Connections view.
 class GraphViewportController extends ValueNotifier<GraphViewportState> {
-  GraphViewportController({required String initialFocusId})
+  new({required String initialFocusId})
     : super(
         GraphViewportState(
           focusId: initialFocusId,

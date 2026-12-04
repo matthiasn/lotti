@@ -11,7 +11,7 @@ import 'package:lotti/features/agents/ui/evolution/soul_evolution_chat_state.dar
 /// Fake [EvolutionChatState] that returns a pre-configured
 /// [EvolutionChatData].
 class FakeEvolutionChatState extends EvolutionChatState {
-  FakeEvolutionChatState(this._buildFn);
+  new(this._buildFn);
 
   final Future<EvolutionChatData> Function(String) _buildFn;
 
@@ -22,7 +22,7 @@ class FakeEvolutionChatState extends EvolutionChatState {
 /// Fake [EvolutionChatState] that captures [sendMessage] calls without
 /// actually invoking the real workflow.
 class CapturingSendEvolutionChatState extends EvolutionChatState {
-  CapturingSendEvolutionChatState(this._initialData);
+  new(this._initialData);
 
   final EvolutionChatData _initialData;
   final List<String> sentMessages = [];
@@ -42,7 +42,7 @@ class CapturingSendEvolutionChatState extends EvolutionChatState {
 /// Fake [EvolutionChatState] that allows its state to be mutated from the
 /// test after the initial build (exercises `didUpdateWidget` paths).
 class MutableEvolutionChatState extends EvolutionChatState {
-  MutableEvolutionChatState(this._initialData);
+  new(this._initialData);
 
   final EvolutionChatData _initialData;
 
@@ -56,7 +56,7 @@ class MutableEvolutionChatState extends EvolutionChatState {
 
 /// Fake [SoulEvolutionChatState] that returns pre-configured data.
 class FakeSoulEvolutionChatState extends SoulEvolutionChatState {
-  FakeSoulEvolutionChatState(this._buildFn);
+  new(this._buildFn);
 
   final Future<EvolutionChatData> Function(String) _buildFn;
 
@@ -67,7 +67,7 @@ class FakeSoulEvolutionChatState extends SoulEvolutionChatState {
 /// Fake that records the last [sendMessage] call without calling the real
 /// implementation (which would require a wired-up workflow).
 class TrackingSoulEvolutionChatState extends SoulEvolutionChatState {
-  TrackingSoulEvolutionChatState(this._buildFn);
+  new(this._buildFn);
 
   final Future<EvolutionChatData> Function(String) _buildFn;
   String? lastSentMessage;
@@ -87,7 +87,7 @@ class TrackingSoulEvolutionChatState extends SoulEvolutionChatState {
 /// Fake that exposes a [pushUpdate] helper so tests can drive state changes
 /// after the initial build.
 class ControllableSoulEvolutionChatState extends SoulEvolutionChatState {
-  ControllableSoulEvolutionChatState(this._buildFn);
+  new(this._buildFn);
 
   final Future<EvolutionChatData> Function(String) _buildFn;
 

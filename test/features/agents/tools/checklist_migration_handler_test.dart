@@ -34,7 +34,7 @@ enum _GeneratedChecklistMigrationBranch {
 enum _GeneratedInvalidStringArgShape { missing, emptyString, nonString }
 
 class _GeneratedChecklistMigrationScenario {
-  const _GeneratedChecklistMigrationScenario({
+  const new({
     required this.branch,
     required this.invalidStringArgShape,
     required this.lookupReturnsWrongType,
@@ -242,14 +242,13 @@ JournalEntity _generatedWrongTypeEntity(String id) {
 
 Checklist _generatedChecklist(String id) {
   return JournalEntity.checklist(
-        meta: _generatedMetadata(id),
-        data: const ChecklistData(
-          title: 'Todos',
-          linkedChecklistItems: [],
-          linkedTasks: [],
-        ),
-      )
-      as Checklist;
+    meta: _generatedMetadata(id),
+    data: const ChecklistData(
+      title: 'Todos',
+      linkedChecklistItems: [],
+      linkedTasks: [],
+    ),
+  ) as Checklist;
 }
 
 void main() {
@@ -273,21 +272,20 @@ void main() {
     List<String> linkedChecklists = const ['checklist-001'],
   }) {
     return JournalEntity.checklistItem(
-          meta: Metadata(
-            id: id,
-            dateFrom: DateTime(2024, 3, 15),
-            dateTo: DateTime(2024, 3, 15),
-            createdAt: DateTime(2024, 3, 15),
-            updatedAt: DateTime(2024, 3, 15),
-          ),
-          data: ChecklistItemData(
-            title: title,
-            isChecked: isChecked,
-            isArchived: isArchived,
-            linkedChecklists: linkedChecklists,
-          ),
-        )
-        as ChecklistItem;
+      meta: Metadata(
+        id: id,
+        dateFrom: DateTime(2024, 3, 15),
+        dateTo: DateTime(2024, 3, 15),
+        createdAt: DateTime(2024, 3, 15),
+        updatedAt: DateTime(2024, 3, 15),
+      ),
+      data: ChecklistItemData(
+        title: title,
+        isChecked: isChecked,
+        isArchived: isArchived,
+        linkedChecklists: linkedChecklists,
+      ),
+    ) as ChecklistItem;
   }
 
   Task makeTask({
@@ -550,23 +548,21 @@ void main() {
 
     group('idempotency', () {
       test('skips already-archived items without error', () async {
-        final archivedItem =
-            JournalEntity.checklistItem(
-                  meta: Metadata(
-                    id: itemId,
-                    dateFrom: DateTime(2024, 3, 15),
-                    dateTo: DateTime(2024, 3, 15),
-                    createdAt: DateTime(2024, 3, 15),
-                    updatedAt: DateTime(2024, 3, 15),
-                  ),
-                  data: const ChecklistItemData(
-                    title: 'Already archived',
-                    isChecked: false,
-                    isArchived: true,
-                    linkedChecklists: ['checklist-001'],
-                  ),
-                )
-                as ChecklistItem;
+        final archivedItem = JournalEntity.checklistItem(
+          meta: Metadata(
+            id: itemId,
+            dateFrom: DateTime(2024, 3, 15),
+            dateTo: DateTime(2024, 3, 15),
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+          ),
+          data: const ChecklistItemData(
+            title: 'Already archived',
+            isChecked: false,
+            isArchived: true,
+            linkedChecklists: ['checklist-001'],
+          ),
+        ) as ChecklistItem;
 
         stubItemLookup(archivedItem);
 

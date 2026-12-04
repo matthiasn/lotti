@@ -197,7 +197,7 @@ final FutureProviderFamily<String?, String?> pendingWakeTargetTitleProvider =
 /// [pendingWakeTargetTitleProvider] for [subjectId] and fall back to
 /// [title] when that returns null or empty.
 class OngoingWakeRecord {
-  const OngoingWakeRecord({
+  const new({
     required this.agentId,
     required this.title,
     required this.startedAt,

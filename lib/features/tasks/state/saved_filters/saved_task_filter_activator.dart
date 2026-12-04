@@ -11,7 +11,7 @@ import 'package:lotti/features/tasks/state/saved_filters/saved_task_filters_cont
 /// it is never part of a saved filter (the design treats it as a separate
 /// concern from the persisted filter shape).
 class SavedTaskFilterActivator {
-  const SavedTaskFilterActivator(this._controller);
+  const new(this._controller);
 
   final JournalPageController _controller;
 

@@ -33,7 +33,7 @@ typedef ProjectTaskFocusRequest = void Function(String taskId, {bool scroll});
 /// pulling the page away from the band that created it.
 @immutable
 class ProjectTaskFocus {
-  const ProjectTaskFocus({
+  const new({
     required this.taskId,
     required this.request,
     this.scroll = true,
@@ -71,7 +71,7 @@ class ProjectTaskFocus {
 /// (below [compactWidth], or at large text) the total estimate is dropped and
 /// Add task turns icon-only.
 class ProjectTasksSliverPanel extends StatefulWidget {
-  const ProjectTasksSliverPanel({
+  const new({
     required this.record,
     required this.now,
     this.options = ProjectTaskListOptions.defaults,
@@ -380,7 +380,7 @@ class _ProjectTasksSliverPanelState extends State<ProjectTasksSliverPanel> {
 }
 
 class _ProjectTasksPanelHeader extends StatelessWidget {
-  const _ProjectTasksPanelHeader({
+  const new({
     required this.record,
     required this.options,
     this.onOptionsChanged,
@@ -553,7 +553,7 @@ String projectTaskGroupLabel(BuildContext context, ProjectTaskGroupKey key) {
 
 /// A collapsible group heading: chevron, name, task count and total estimate.
 class _ProjectTaskGroupHeader extends StatelessWidget {
-  const _ProjectTaskGroupHeader({
+  const new({
     required this.group,
     required this.expanded,
     required this.onToggle,
@@ -665,7 +665,7 @@ String? _coverArtId(TaskSummary summary) {
 /// [highlighted] paints the hover wash without a pointer, for the row the
 /// list was just asked to bring into view.
 class TaskSummaryRow extends StatelessWidget {
-  const TaskSummaryRow({
+  const new({
     required this.summary,
     this.topInset = 0,
     this.bottomInset = 0,
@@ -693,7 +693,7 @@ class TaskSummaryRow extends StatelessWidget {
 }
 
 class _TaskSummaryRowSurface extends StatefulWidget {
-  const _TaskSummaryRowSurface({
+  const new({
     required this.summary,
     required this.topInset,
     required this.bottomInset,

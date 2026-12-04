@@ -20,7 +20,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// Copy is baked in the device locale at write time, like every other inbox
 /// row (see the notifications concept, "Copy is baked, not composed").
 class HabitAutoCompletionNotifier {
-  HabitAutoCompletionNotifier({
+  new({
     required this._service,
     required this._notifications,
     required this._logger,

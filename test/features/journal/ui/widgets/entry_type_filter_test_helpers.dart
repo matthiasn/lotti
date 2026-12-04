@@ -42,7 +42,7 @@ Future<void> hPumpFilter(
   bool pumpAfterMount = true,
 }) async {
   if (GetIt.I.isRegistered<JournalDb>()) {
-    GetIt.I.unregister<JournalDb>();
+    await GetIt.I.unregister<JournalDb>();
   }
   GetIt.I.registerSingleton<JournalDb>(mockDb);
   await tester.pumpWidget(

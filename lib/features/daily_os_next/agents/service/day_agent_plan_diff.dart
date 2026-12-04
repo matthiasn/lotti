@@ -536,7 +536,7 @@ enum PlanDiffAction { moved, added, dropped }
 /// `from`/`to` snapshots. [toArgs] flattens it back into the change-item arg
 /// map persisted on the `ChangeSetEntity`.
 class PlanDiffChange {
-  const PlanDiffChange({
+  const new({
     required this.action,
     required this.reason,
     this.blockId,
@@ -598,7 +598,7 @@ class PlanDiffChange {
 /// field is optional: a `move` may carry only the timestamps it changes, while
 /// an `add` populates the full block. Used to compute and render the diff.
 class PlanBlockSnapshot {
-  const PlanBlockSnapshot({
+  const new({
     this.start,
     this.end,
     this.title,

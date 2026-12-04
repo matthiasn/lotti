@@ -200,28 +200,26 @@ extension _ImageGenerationErrorCases on _SkillInferenceTestSetup {
     test(
       'logs error when linked task not found before cover art save',
       () async {
-        final audioEntity =
-            JournalEntity.journalAudio(
-                  meta: Metadata(
-                    id: 'audio-err-1',
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                  ),
-                  data: AudioData(
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    duration: const Duration(minutes: 1),
-                    audioDirectory: '/audio/',
-                    audioFile: 'test.aac',
-                  ),
-                  entryText: const EntryText(
-                    plainText: 'test',
-                    markdown: 'test',
-                  ),
-                )
-                as JournalAudio;
+        final audioEntity = JournalEntity.journalAudio(
+          meta: Metadata(
+            id: 'audio-err-1',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+          ),
+          data: AudioData(
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            duration: const Duration(minutes: 1),
+            audioDirectory: '/audio/',
+            audioFile: 'test.aac',
+          ),
+          entryText: const EntryText(
+            plainText: 'test',
+            markdown: 'test',
+          ),
+        ) as JournalAudio;
 
         when(
           () => mockAiInputRepo.getEntity('audio-err-1'),
@@ -285,28 +283,26 @@ extension _ImageGenerationErrorCases on _SkillInferenceTestSetup {
     test(
       'logs error when image import fails',
       () async {
-        final audioEntity =
-            JournalEntity.journalAudio(
-                  meta: Metadata(
-                    id: 'audio-err-2',
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                  ),
-                  data: AudioData(
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    duration: const Duration(minutes: 1),
-                    audioDirectory: '/audio/',
-                    audioFile: 'test.aac',
-                  ),
-                  entryText: const EntryText(
-                    plainText: 'test',
-                    markdown: 'test',
-                  ),
-                )
-                as JournalAudio;
+        final audioEntity = JournalEntity.journalAudio(
+          meta: Metadata(
+            id: 'audio-err-2',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+          ),
+          data: AudioData(
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            duration: const Duration(minutes: 1),
+            audioDirectory: '/audio/',
+            audioFile: 'test.aac',
+          ),
+          entryText: const EntryText(
+            plainText: 'test',
+            markdown: 'test',
+          ),
+        ) as JournalAudio;
 
         final taskEntity = makeTaskEntity('task-err-2');
 
@@ -346,10 +342,9 @@ extension _ImageGenerationErrorCases on _SkillInferenceTestSetup {
         // Mock PersistenceLogic so createDbEntity throws (causing
         // importGeneratedImageBytes to return null).
         final mockPersistenceLogic = MockPersistenceLogic();
-        getIt
-          ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        getIt.registerSingleton<PersistenceLogic>(mockPersistenceLogic);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
 
         when(
           () => mockPersistenceLogic.createMetadata(
@@ -400,29 +395,27 @@ extension _ImageGenerationErrorCases on _SkillInferenceTestSetup {
     test(
       'logs error when task update returns false',
       () async {
-        final audioEntity =
-            JournalEntity.journalAudio(
-                  meta: Metadata(
-                    id: 'audio-err-3',
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    categoryId: 'cat-1',
-                  ),
-                  data: AudioData(
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    duration: const Duration(minutes: 1),
-                    audioDirectory: '/audio/',
-                    audioFile: 'test.aac',
-                  ),
-                  entryText: const EntryText(
-                    plainText: 'test',
-                    markdown: 'test',
-                  ),
-                )
-                as JournalAudio;
+        final audioEntity = JournalEntity.journalAudio(
+          meta: Metadata(
+            id: 'audio-err-3',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            categoryId: 'cat-1',
+          ),
+          data: AudioData(
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            duration: const Duration(minutes: 1),
+            audioDirectory: '/audio/',
+            audioFile: 'test.aac',
+          ),
+          entryText: const EntryText(
+            plainText: 'test',
+            markdown: 'test',
+          ),
+        ) as JournalAudio;
 
         final taskEntity = makeTaskEntity('task-err-3');
 
@@ -460,10 +453,9 @@ extension _ImageGenerationErrorCases on _SkillInferenceTestSetup {
         ).thenAnswer((_) async => taskEntity);
 
         final mockPersistenceLogic = MockPersistenceLogic();
-        getIt
-          ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        getIt.registerSingleton<PersistenceLogic>(mockPersistenceLogic);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
 
         when(
           () => mockPersistenceLogic.createMetadata(

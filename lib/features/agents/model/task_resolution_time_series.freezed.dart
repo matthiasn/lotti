@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'task_resolution_time_series.dart';
@@ -9,6 +9,7 @@ part of 'task_resolution_time_series.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $TaskResolutionTimeSeriesCopyWith<TaskResolutionTimeSeries> get copyWith => _$Ta
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskResolutionTimeSeries&&const DeepCollectionEquality().equals(other.dailyBuckets, dailyBuckets));
+  final _this = this as TaskResolutionTimeSeries;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskResolutionTimeSeries&&const DeepCollectionEquality().equals(other.dailyBuckets, _this.dailyBuckets));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(dailyBuckets));
+int get hashCode {
+  final _this = this as TaskResolutionTimeSeries;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.dailyBuckets));
+}
 
 @override
 String toString() {
-  return 'TaskResolutionTimeSeries(dailyBuckets: $dailyBuckets)';
+  final _this = this as TaskResolutionTimeSeries;
+  return 'TaskResolutionTimeSeries(dailyBuckets: ${_this.dailyBuckets})';
 }
 
 
@@ -63,7 +69,7 @@ class _$TaskResolutionTimeSeriesCopyWithImpl<$Res>
 /// Create a copy of TaskResolutionTimeSeries
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? dailyBuckets = null,}) {
-  return _then(_self.copyWith(
+  return _then(TaskResolutionTimeSeries(
 dailyBuckets: null == dailyBuckets ? _self.dailyBuckets : dailyBuckets // ignore: cast_nullable_to_non_nullable
 as List<DailyResolutionBucket>,
   ));
@@ -206,7 +212,7 @@ return $default(_that.dailyBuckets);case _:
 
 
 class _TaskResolutionTimeSeries implements TaskResolutionTimeSeries {
-  const _TaskResolutionTimeSeries({required final  List<DailyResolutionBucket> dailyBuckets}): _dailyBuckets = dailyBuckets;
+  const _TaskResolutionTimeSeries({required  List<DailyResolutionBucket> dailyBuckets}): _dailyBuckets = dailyBuckets;
   
 
  final  List<DailyResolutionBucket> _dailyBuckets;
@@ -227,16 +233,18 @@ _$TaskResolutionTimeSeriesCopyWith<_TaskResolutionTimeSeries> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskResolutionTimeSeries&&const DeepCollectionEquality().equals(other._dailyBuckets, _dailyBuckets));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskResolutionTimeSeries&&const DeepCollectionEquality().equals(other.dailyBuckets, _dailyBuckets));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_dailyBuckets));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_dailyBuckets));
+}
 
 @override
 String toString() {
-  return 'TaskResolutionTimeSeries(dailyBuckets: $dailyBuckets)';
+    return 'TaskResolutionTimeSeries(dailyBuckets: $dailyBuckets)';
 }
 
 
@@ -288,16 +296,21 @@ $DailyResolutionBucketCopyWith<DailyResolutionBucket> get copyWith => _$DailyRes
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DailyResolutionBucket&&(identical(other.date, date) || other.date == date)&&(identical(other.resolvedCount, resolvedCount) || other.resolvedCount == resolvedCount)&&(identical(other.averageMttr, averageMttr) || other.averageMttr == averageMttr));
+  final _this = this as DailyResolutionBucket;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DailyResolutionBucket&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.resolvedCount, _this.resolvedCount) || other.resolvedCount == _this.resolvedCount)&&(identical(other.averageMttr, _this.averageMttr) || other.averageMttr == _this.averageMttr));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,date,resolvedCount,averageMttr);
+int get hashCode {
+  final _this = this as DailyResolutionBucket;
+  return Object.hash(runtimeType,_this.date,_this.resolvedCount,_this.averageMttr);
+}
 
 @override
 String toString() {
-  return 'DailyResolutionBucket(date: $date, resolvedCount: $resolvedCount, averageMttr: $averageMttr)';
+  final _this = this as DailyResolutionBucket;
+  return 'DailyResolutionBucket(date: ${_this.date}, resolvedCount: ${_this.resolvedCount}, averageMttr: ${_this.averageMttr})';
 }
 
 
@@ -326,7 +339,7 @@ class _$DailyResolutionBucketCopyWithImpl<$Res>
 /// Create a copy of DailyResolutionBucket
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? resolvedCount = null,Object? averageMttr = null,}) {
-  return _then(_self.copyWith(
+  return _then(DailyResolutionBucket(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,resolvedCount: null == resolvedCount ? _self.resolvedCount : resolvedCount // ignore: cast_nullable_to_non_nullable
 as int,averageMttr: null == averageMttr ? _self.averageMttr : averageMttr // ignore: cast_nullable_to_non_nullable
@@ -488,16 +501,18 @@ _$DailyResolutionBucketCopyWith<_DailyResolutionBucket> get copyWith => __$Daily
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DailyResolutionBucket&&(identical(other.date, date) || other.date == date)&&(identical(other.resolvedCount, resolvedCount) || other.resolvedCount == resolvedCount)&&(identical(other.averageMttr, averageMttr) || other.averageMttr == averageMttr));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DailyResolutionBucket&&(identical(other.date, date) || other.date == date)&&(identical(other.resolvedCount, resolvedCount) || other.resolvedCount == resolvedCount)&&(identical(other.averageMttr, averageMttr) || other.averageMttr == averageMttr));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,date,resolvedCount,averageMttr);
+int get hashCode {
+    return Object.hash(runtimeType,date,resolvedCount,averageMttr);
+}
 
 @override
 String toString() {
-  return 'DailyResolutionBucket(date: $date, resolvedCount: $resolvedCount, averageMttr: $averageMttr)';
+    return 'DailyResolutionBucket(date: $date, resolvedCount: $resolvedCount, averageMttr: $averageMttr)';
 }
 
 
@@ -553,16 +568,21 @@ $TaskResolutionEntryCopyWith<TaskResolutionEntry> get copyWith => _$TaskResoluti
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskResolutionEntry&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.agentCreatedAt, agentCreatedAt) || other.agentCreatedAt == agentCreatedAt)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.resolution, resolution) || other.resolution == resolution));
+  final _this = this as TaskResolutionEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskResolutionEntry&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.agentCreatedAt, _this.agentCreatedAt) || other.agentCreatedAt == _this.agentCreatedAt)&&(identical(other.resolvedAt, _this.resolvedAt) || other.resolvedAt == _this.resolvedAt)&&(identical(other.resolution, _this.resolution) || other.resolution == _this.resolution));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,agentId,taskId,agentCreatedAt,resolvedAt,resolution);
+int get hashCode {
+  final _this = this as TaskResolutionEntry;
+  return Object.hash(runtimeType,_this.agentId,_this.taskId,_this.agentCreatedAt,_this.resolvedAt,_this.resolution);
+}
 
 @override
 String toString() {
-  return 'TaskResolutionEntry(agentId: $agentId, taskId: $taskId, agentCreatedAt: $agentCreatedAt, resolvedAt: $resolvedAt, resolution: $resolution)';
+  final _this = this as TaskResolutionEntry;
+  return 'TaskResolutionEntry(agentId: ${_this.agentId}, taskId: ${_this.taskId}, agentCreatedAt: ${_this.agentCreatedAt}, resolvedAt: ${_this.resolvedAt}, resolution: ${_this.resolution})';
 }
 
 
@@ -591,7 +611,7 @@ class _$TaskResolutionEntryCopyWithImpl<$Res>
 /// Create a copy of TaskResolutionEntry
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? agentId = null,Object? taskId = null,Object? agentCreatedAt = null,Object? resolvedAt = freezed,Object? resolution = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(TaskResolutionEntry(
 agentId: null == agentId ? _self.agentId : agentId // ignore: cast_nullable_to_non_nullable
 as String,taskId: null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
 as String,agentCreatedAt: null == agentCreatedAt ? _self.agentCreatedAt : agentCreatedAt // ignore: cast_nullable_to_non_nullable
@@ -759,16 +779,18 @@ _$TaskResolutionEntryCopyWith<_TaskResolutionEntry> get copyWith => __$TaskResol
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskResolutionEntry&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.agentCreatedAt, agentCreatedAt) || other.agentCreatedAt == agentCreatedAt)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.resolution, resolution) || other.resolution == resolution));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskResolutionEntry&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.agentCreatedAt, agentCreatedAt) || other.agentCreatedAt == agentCreatedAt)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.resolution, resolution) || other.resolution == resolution));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,agentId,taskId,agentCreatedAt,resolvedAt,resolution);
+int get hashCode {
+    return Object.hash(runtimeType,agentId,taskId,agentCreatedAt,resolvedAt,resolution);
+}
 
 @override
 String toString() {
-  return 'TaskResolutionEntry(agentId: $agentId, taskId: $taskId, agentCreatedAt: $agentCreatedAt, resolvedAt: $resolvedAt, resolution: $resolution)';
+    return 'TaskResolutionEntry(agentId: $agentId, taskId: $taskId, agentCreatedAt: $agentCreatedAt, resolvedAt: $resolvedAt, resolution: $resolution)';
 }
 
 

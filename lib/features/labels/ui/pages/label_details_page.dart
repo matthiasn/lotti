@@ -35,7 +35,7 @@ import 'package:material_ui/material_ui.dart';
 /// `beamToNamed` rather than popping (the desktop detail pane is inline).
 /// This is the routed counterpart to the modal `LabelEditorSheet`.
 class LabelDetailsPage extends ConsumerStatefulWidget {
-  const LabelDetailsPage({
+  const new({
     this.labelId,
     this.initialName,
     super.key,

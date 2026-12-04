@@ -19,7 +19,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// 4. Starts an interactive evolution session with enriched ritual context
 /// 5. Updates the improver state watermarks
 class ImproverAgentWorkflow {
-  ImproverAgentWorkflow({
+  new({
     required this.feedbackService,
     required this.evolutionWorkflow,
     required this.improverService,

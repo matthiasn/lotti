@@ -46,7 +46,7 @@ const _passphrase = 'correct horse battery staple';
 /// service generation: work, then a check, then a rollback if the check
 /// fails. Hooks let a test fail the close or reach into the closed window.
 class _FakeRunner {
-  _FakeRunner(this.closed);
+  new(this.closed);
 
   ClosedProfileGeneration closed;
   final calls = <String>[];

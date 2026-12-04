@@ -164,7 +164,7 @@ modules:
       # Flutter SDK - inside lotti module as flatpak-flutter expects
       - type: git
         url: https://github.com/flutter/flutter.git
-        tag: 3.47.9
+        tag: 3.50.1
         dest: flutter
         disable-lfs: true
       - type: script

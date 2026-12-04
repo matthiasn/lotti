@@ -38,7 +38,7 @@ class StaleValue<T> {
 /// freshest-available data (null only before the first load) and an
 /// `isInitialLoading` flag.
 class StaleAsyncValue<T> extends StatefulWidget {
-  const StaleAsyncValue({
+  const new({
     required this.async,
     required this.builder,
     super.key,
@@ -46,7 +46,6 @@ class StaleAsyncValue<T> extends StatefulWidget {
 
   final AsyncValue<T> async;
 
-  // ignore: avoid_positional_boolean_parameters
   final Widget Function(BuildContext context, T? data, bool isInitialLoading)
   builder;
 

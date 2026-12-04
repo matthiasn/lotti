@@ -15,19 +15,19 @@ import 'package:lotti/features/ai/repository/model_catalog_mapping.dart';
 /// failed surfaces. [ConnectionCheckIdle] is the resting state before
 /// any probe has run for the current API-key+baseUrl combination.
 sealed class ConnectionCheckState {
-  const ConnectionCheckState();
+  const new();
 }
 
 class ConnectionCheckIdle extends ConnectionCheckState {
-  const ConnectionCheckIdle();
+  const new();
 }
 
 class ConnectionCheckChecking extends ConnectionCheckState {
-  const ConnectionCheckChecking();
+  const new();
 }
 
 class ConnectionCheckVerified extends ConnectionCheckState {
-  const ConnectionCheckVerified({
+  const new({
     required this.modelCount,
     required this.latency,
   });
@@ -40,7 +40,7 @@ class ConnectionCheckVerified extends ConnectionCheckState {
 /// snippet land in the strip's error subtitle so the user can act
 /// (rotate the key, fix the typo, retry).
 class ConnectionCheckFailedHttp extends ConnectionCheckState {
-  const ConnectionCheckFailedHttp({
+  const new({
     required this.status,
     required this.message,
   });
@@ -80,7 +80,7 @@ enum ConnectionFailureCode {
 /// [ConnectionFailureCode.network]) or the runtime type for
 /// [ConnectionFailureCode.badResponseShape].
 class ConnectionCheckFailedNetwork extends ConnectionCheckState {
-  const ConnectionCheckFailedNetwork({
+  const new({
     required this.message,
     this.code = ConnectionFailureCode.network,
   });
@@ -190,7 +190,7 @@ connectionVerifierControllerProvider = NotifierProvider.autoDispose
     );
 
 class ConnectionVerifierController extends Notifier<ConnectionCheckState> {
-  ConnectionVerifierController(this.providerType);
+  new(this.providerType);
 
   final InferenceProviderType providerType;
 
@@ -390,7 +390,7 @@ Future<ConnectionCheckState> _runProbe({
 }
 
 class _OpenAiCompatibleProbe implements ConnectionProbe {
-  const _OpenAiCompatibleProbe();
+  const new();
 
   @override
   Future<ConnectionCheckState> probe({
@@ -422,7 +422,7 @@ class _OpenAiCompatibleProbe implements ConnectionProbe {
 /// except on loopback before anything is sent, and follows no redirect: either
 /// would let the key cross the network readable, or reach another host.
 class _ElevenLabsProbe implements ConnectionProbe {
-  const _ElevenLabsProbe();
+  const new();
 
   @override
   Future<ConnectionCheckState> probe({
@@ -462,7 +462,7 @@ class _ElevenLabsProbe implements ConnectionProbe {
 }
 
 class _AnthropicProbe implements ConnectionProbe {
-  const _AnthropicProbe();
+  const new();
 
   @override
   Future<ConnectionCheckState> probe({
@@ -492,7 +492,7 @@ class _AnthropicProbe implements ConnectionProbe {
 }
 
 class _OllamaProbe implements ConnectionProbe {
-  const _OllamaProbe();
+  const new();
 
   @override
   Future<ConnectionCheckState> probe({

@@ -22,7 +22,7 @@ imagePasteControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class ImagePasteController extends AsyncNotifier<bool> {
-  ImagePasteController([
+  new([
     this._providerArgs = (linkedFromId: null, categoryId: null),
   ]);
 

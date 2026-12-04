@@ -122,7 +122,7 @@ Future<CheckInEntry?> openCheckInForPerson({
 /// [bottomGap] follows the offer and is part of it, so a page can seat it
 /// between two sections without a gap appearing where there is no offer.
 class PostInteractionPrompt extends ConsumerStatefulWidget {
-  const PostInteractionPrompt({
+  const new({
     required this.relationshipId,
     this.bottomGap = 0,
     super.key,

@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 ///   tabs. Settings contains the editable form; Info shows version history
 ///   and assigned templates.
 class AgentSoulDetailPage extends ConsumerStatefulWidget {
-  const AgentSoulDetailPage({
+  const new({
     this.soulId,
     super.key,
   });

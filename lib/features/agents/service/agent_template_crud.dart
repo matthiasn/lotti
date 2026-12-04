@@ -18,7 +18,7 @@ const _uuid = Uuid();
 /// metrics and seeding collaborators delegate into this class for the shared
 /// reads (e.g. [getTemplate], [getVersionHistory], [getAgentsForTemplate]).
 class AgentTemplateCrud {
-  AgentTemplateCrud({
+  new({
     required this.repository,
     required this.syncService,
     required this._domainLogger,
@@ -58,20 +58,18 @@ class AgentTemplateCrud {
     final now = clock.now();
     final stampedAt = seeded ? agentSeedInstant : now;
 
-    final template =
-        AgentDomainEntity.agentTemplate(
-              id: tplId,
-              agentId: tplId,
-              displayName: displayName,
-              kind: kind,
-              modelId: modelId,
-              profileId: profileId,
-              categoryIds: categoryIds,
-              createdAt: stampedAt,
-              updatedAt: stampedAt,
-              vectorClock: null,
-            )
-            as AgentTemplateEntity;
+    final template = AgentDomainEntity.agentTemplate(
+      id: tplId,
+      agentId: tplId,
+      displayName: displayName,
+      kind: kind,
+      modelId: modelId,
+      profileId: profileId,
+      categoryIds: categoryIds,
+      createdAt: stampedAt,
+      updatedAt: stampedAt,
+      vectorClock: null,
+    ) as AgentTemplateEntity;
 
     final version = AgentDomainEntity.agentTemplateVersion(
       id: versionId,
@@ -218,22 +216,20 @@ class AgentTemplateCrud {
 
       // Create the new version, recording the template's configured model ID
       // and profile ID.
-      final newVersion =
-          AgentDomainEntity.agentTemplateVersion(
-                id: newVersionId,
-                agentId: templateId,
-                version: nextVersion,
-                status: AgentTemplateVersionStatus.active,
-                directives: directives,
-                generalDirective: generalDirective,
-                reportDirective: reportDirective,
-                authoredBy: authoredBy,
-                createdAt: now,
-                vectorClock: null,
-                modelId: template.modelId,
-                profileId: template.profileId,
-              )
-              as AgentTemplateVersionEntity;
+      final newVersion = AgentDomainEntity.agentTemplateVersion(
+        id: newVersionId,
+        agentId: templateId,
+        version: nextVersion,
+        status: AgentTemplateVersionStatus.active,
+        directives: directives,
+        generalDirective: generalDirective,
+        reportDirective: reportDirective,
+        authoredBy: authoredBy,
+        createdAt: now,
+        vectorClock: null,
+        modelId: template.modelId,
+        profileId: template.profileId,
+      ) as AgentTemplateVersionEntity;
       await syncService.upsertEntity(newVersion);
 
       // Update head pointer (reuse existing head ID if present), carrying the

@@ -31,7 +31,7 @@ Future<String?> Function(String categoryId) categoryDefaultProfileLookup(
 /// Only the thinking slot is fatal — if it cannot be resolved, `null` is
 /// returned and the wake should be aborted. Other slots fail gracefully.
 class ProfileResolver {
-  const ProfileResolver({
+  const new({
     required this._aiConfigRepository,
     required this._domainLogger,
     this._categoryProfileLookup,

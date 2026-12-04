@@ -14,7 +14,7 @@ double _bubbleWidth(BuildContext context, {required bool isUser}) {
 /// Her turn while she is thinking: unboxed in a conversation, where her
 /// words are unboxed too, so it never changes shape on answering.
 class _ThinkingBubble extends StatelessWidget {
-  const _ThinkingBubble({required this.label, this.conversational = false});
+  const new({required this.label, this.conversational = false});
 
   final String label;
   final bool conversational;

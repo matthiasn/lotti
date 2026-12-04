@@ -17,7 +17,7 @@ enum SettingsNodeAction { openManual, openWhatsNew }
 /// identity is not stable across rebuilds).
 @immutable
 class SettingsNode {
-  const SettingsNode({
+  const new({
     required this.id,
     required this.icon,
     required this.title,

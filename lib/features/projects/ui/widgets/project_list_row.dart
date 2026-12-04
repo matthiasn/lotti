@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// says so first on its meta line. With [showInferenceProfile], a project that
 /// has an agent also shows that agent's inference profile as a pill.
 class ProjectRow extends StatelessWidget {
-  const ProjectRow({
+  const new({
     required this.item,
     required this.selected,
     required this.topOverlap,
@@ -153,7 +153,7 @@ class ProjectRow extends StatelessWidget {
 /// its wakes cannot run: that reads as a warning, not as the harmless
 /// placeholder.
 class ProjectInferenceProfilePill extends StatelessWidget {
-  const ProjectInferenceProfilePill({
+  const new({
     required this.profileName,
     this.missing = false,
     super.key,
@@ -288,7 +288,7 @@ List<InlineSpan> _metaSpans(
 }
 
 class _TinyProgressRing extends StatelessWidget {
-  const _TinyProgressRing({
+  const new({
     required this.progress,
     required this.progressColor,
     required this.trackColor,
@@ -315,7 +315,7 @@ class _TinyProgressRing extends StatelessWidget {
 }
 
 class _TinyProgressRingPainter extends CustomPainter {
-  const _TinyProgressRingPainter({
+  const new({
     required this.progress,
     required this.trackColor,
     required this.progressColor,

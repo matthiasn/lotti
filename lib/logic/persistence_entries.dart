@@ -23,7 +23,7 @@ import 'package:lotti/utils/file_utils.dart';
 /// the public `createXxxEntry` wrappers (routing through the facade to the
 /// create-ops builders), [createLink] and the core [createDbEntity] writer.
 class PersistenceEntries extends PersistenceCollaboratorBase {
-  PersistenceEntries(super.logic, super.services);
+  new(super.logic, super.services);
 
   /// Creates a [Metadata] object with either a random UUID v1 ID or a
   /// deterministic UUID v5 ID.

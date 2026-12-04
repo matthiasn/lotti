@@ -97,7 +97,7 @@ Iterable<SyncMessage> _flattenMessages(Iterable<SyncMessage> messages) sync* {
 /// is still one [OutboxProcessor], one Matrix client, and one awaited send at a
 /// time, matching the application path.
 class _ObservedOutboxMessageSender implements OutboxMessageSender {
-  _ObservedOutboxMessageSender(MatrixService matrixService)
+  new(MatrixService matrixService)
     : _delegate = MatrixOutboxMessageSender(matrixService);
 
   final MatrixOutboxMessageSender _delegate;
@@ -128,8 +128,7 @@ class _ObservedOutboxMessageSender implements OutboxMessageSender {
 /// Gives each simulated device a stable host identity while both devices run
 /// inside the same test isolate and therefore share GetIt's SettingsDb.
 class _DeviceVectorClockService extends VectorClockService {
-  _DeviceVectorClockService(this._host)
-    : super(settingsDb: getIt<SettingsDb>());
+  new(this._host) : super(settingsDb: getIt<SettingsDb>());
 
   final String _host;
 
@@ -141,7 +140,7 @@ class _DeviceVectorClockService extends VectorClockService {
 }
 
 class _DeviceOutbox {
-  _DeviceOutbox({
+  new({
     required this.service,
     required this.sender,
     required this.journalDb,
@@ -205,12 +204,12 @@ class _DeviceOutbox {
 /// integration harness constructs each device manually, so it must reproduce
 /// that wiring explicitly or a missing-media signal is observed and dropped.
 class _DeviceMediaRepair {
-  _DeviceMediaRepair._({
+  new _({
     required this._eventProcessor,
     required this._repairService,
   });
 
-  factory _DeviceMediaRepair.wire({
+  factory wire({
     required MatrixService matrixService,
     required MatrixOutboxService outboxService,
     required JournalDb journalDb,
@@ -434,7 +433,7 @@ Future<void> _disposeDevice(MatrixService service) async {
 /// nothing" from "threw". This class closes that gap without touching
 /// production logging.
 class _EchoDomainLogger extends DomainLogger {
-  _EchoDomainLogger({required super.loggingService}) {
+  new({required super.loggingService}) {
     enabledDomains.add(LogDomain.sync);
   }
 
@@ -493,7 +492,7 @@ class _EchoDomainLogger extends DomainLogger {
 /// Thrown when a convergence wait detects that nothing can still be in
 /// progress, so waiting out the full timeout would only burn CI time.
 class _SyncStalledException implements Exception {
-  _SyncStalledException(this.message);
+  new(this.message);
   final String message;
   @override
   String toString() => 'SyncStalled: $message';

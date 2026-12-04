@@ -17,7 +17,7 @@ typedef LifecycleCallback = Future<void> Function();
 /// logs out, the coordinator performs the corresponding teardown so the engine
 /// can cleanly restart on the next login.
 class SyncLifecycleCoordinator {
-  SyncLifecycleCoordinator({
+  new({
     required this._gateway,
     required this._sessionManager,
     required this._roomManager,

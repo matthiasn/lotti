@@ -9,7 +9,7 @@ import 'package:matrix/matrix.dart';
 /// additions (e.g. a persisted `prev_batch` token) need one new
 /// field here, not a second getter on the coordinator.
 class BridgeMarker {
-  const BridgeMarker({
+  const new({
     required this.lastAppliedTs,
     required this.lastAppliedEventId,
     this.resumeFloorTs,
@@ -95,11 +95,10 @@ typedef CatchUpRangeClaim = Future<void> Function(String roomId);
 /// `false` when it stopped early (budget tripped, error,
 /// back-pressure timeout, user cancelled) — the bridge treats that
 /// as incomplete and retries, backing off, until a walk completes.
-typedef BootstrapRunner =
-    Future<bool> Function({
-      required Room room,
-      required BridgeMarker marker,
-    });
+typedef BootstrapRunner = Future<bool> Function({
+  required Room room,
+  required BridgeMarker marker,
+});
 
 const _logSub = 'queue.bridge';
 
@@ -116,7 +115,7 @@ const _logSub = 'queue.bridge';
 /// pipeline's `_catchUpInFlight` semantics without using a mutable
 /// flag stored across three collaborators.
 class BridgeCoordinator {
-  BridgeCoordinator({
+  new({
     required this._client,
     required this._currentRoomId,
     required this._resolveRoom,

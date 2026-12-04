@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'recorder_state.dart';
@@ -9,6 +9,7 @@ part of 'recorder_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -33,16 +34,21 @@ $AudioRecorderStateCopyWith<AudioRecorderState> get copyWith => _$AudioRecorderS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioRecorderState&&(identical(other.status, status) || other.status == status)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.dBFS, dBFS) || other.dBFS == dBFS)&&(identical(other.inlineHostVisible, inlineHostVisible) || other.inlineHostVisible == inlineHostVisible)&&(identical(other.linkedId, linkedId) || other.linkedId == linkedId)&&(identical(other.origin, origin) || other.origin == origin));
+  final _this = this as AudioRecorderState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioRecorderState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.dBFS, _this.dBFS) || other.dBFS == _this.dBFS)&&(identical(other.inlineHostVisible, _this.inlineHostVisible) || other.inlineHostVisible == _this.inlineHostVisible)&&(identical(other.linkedId, _this.linkedId) || other.linkedId == _this.linkedId)&&(identical(other.origin, _this.origin) || other.origin == _this.origin));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,progress,dBFS,inlineHostVisible,linkedId,origin);
+int get hashCode {
+  final _this = this as AudioRecorderState;
+  return Object.hash(runtimeType,_this.status,_this.progress,_this.dBFS,_this.inlineHostVisible,_this.linkedId,_this.origin);
+}
 
 @override
 String toString() {
-  return 'AudioRecorderState(status: $status, progress: $progress, dBFS: $dBFS, inlineHostVisible: $inlineHostVisible, linkedId: $linkedId, origin: $origin)';
+  final _this = this as AudioRecorderState;
+  return 'AudioRecorderState(status: ${_this.status}, progress: ${_this.progress}, dBFS: ${_this.dBFS}, inlineHostVisible: ${_this.inlineHostVisible}, linkedId: ${_this.linkedId}, origin: ${_this.origin})';
 }
 
 
@@ -71,7 +77,7 @@ class _$AudioRecorderStateCopyWithImpl<$Res>
 /// Create a copy of AudioRecorderState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? progress = null,Object? dBFS = null,Object? inlineHostVisible = null,Object? linkedId = freezed,Object? origin = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AudioRecorderState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AudioRecorderStatus,progress: null == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
 as Duration,dBFS: null == dBFS ? _self.dBFS : dBFS // ignore: cast_nullable_to_non_nullable
@@ -259,16 +265,18 @@ _$AudioRecorderStateCopyWith<_AudioRecorderState> get copyWith => __$AudioRecord
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioRecorderState&&(identical(other.status, status) || other.status == status)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.dBFS, dBFS) || other.dBFS == dBFS)&&(identical(other.inlineHostVisible, inlineHostVisible) || other.inlineHostVisible == inlineHostVisible)&&(identical(other.linkedId, linkedId) || other.linkedId == linkedId)&&(identical(other.origin, origin) || other.origin == origin));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioRecorderState&&(identical(other.status, status) || other.status == status)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.dBFS, dBFS) || other.dBFS == dBFS)&&(identical(other.inlineHostVisible, inlineHostVisible) || other.inlineHostVisible == inlineHostVisible)&&(identical(other.linkedId, linkedId) || other.linkedId == linkedId)&&(identical(other.origin, origin) || other.origin == origin));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,progress,dBFS,inlineHostVisible,linkedId,origin);
+int get hashCode {
+    return Object.hash(runtimeType,status,progress,dBFS,inlineHostVisible,linkedId,origin);
+}
 
 @override
 String toString() {
-  return 'AudioRecorderState(status: $status, progress: $progress, dBFS: $dBFS, inlineHostVisible: $inlineHostVisible, linkedId: $linkedId, origin: $origin)';
+    return 'AudioRecorderState(status: $status, progress: $progress, dBFS: $dBFS, inlineHostVisible: $inlineHostVisible, linkedId: $linkedId, origin: $origin)';
 }
 
 

@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// height is held while it reads so her bubble does not jump, and nothing
 /// is drawn once the time it charted is gone.
 class FrontLoggedTimeChartCard extends ConsumerWidget {
-  const FrontLoggedTimeChartCard({required this.chart, super.key});
+  const new({required this.chart, super.key});
 
   final FrontLoggedTimeChart chart;
 
@@ -75,7 +75,7 @@ class FrontLoggedTimeChartCard extends ConsumerWidget {
 /// The Insights chart card, with its per-day and running-total views, for
 /// the same days.
 class _ExpandedChart extends ConsumerWidget {
-  const _ExpandedChart({required this.chart});
+  const new({required this.chart});
 
   final FrontLoggedTimeChart chart;
 

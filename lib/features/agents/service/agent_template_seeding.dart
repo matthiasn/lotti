@@ -22,7 +22,7 @@ typedef _DefaultTemplate = ({
 /// writes are delegated to [AgentTemplateCrud]; only [seedDirectiveFields]
 /// writes versions directly through the sync service.
 class AgentTemplateSeeding {
-  AgentTemplateSeeding({
+  new({
     required this.syncService,
     required this.crud,
     required this._domainLogger,

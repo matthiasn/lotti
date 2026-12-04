@@ -13,7 +13,7 @@ import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 
 class _ControlledEntryController extends EntryController {
-  _ControlledEntryController(this.load);
+  new(this.load);
 
   final Future<EntryState?> Function() load;
 

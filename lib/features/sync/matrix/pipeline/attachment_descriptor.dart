@@ -8,7 +8,7 @@ import 'package:matrix/matrix.dart';
 /// Fetching the bytes the descriptor points at is `SyncAttachmentFetcher`'s
 /// job; this type only identifies and describes them.
 final class AttachmentDescriptor {
-  const AttachmentDescriptor({
+  const new({
     required this.eventId,
     required this.roomId,
     required this.relativePath,

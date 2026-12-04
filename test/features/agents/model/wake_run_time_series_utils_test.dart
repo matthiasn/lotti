@@ -15,7 +15,7 @@ enum _GeneratedWakeVersionSlot { none, first, second, third }
 final _generatedWakeSeriesBase = DateTime(2026, 5, 20, 8);
 
 class _GeneratedWakeRunSpec {
-  const _GeneratedWakeRunSpec({
+  const new({
     required this.statusShape,
     required this.timingShape,
     required this.versionSlot,
@@ -76,7 +76,7 @@ class _GeneratedWakeRunSpec {
 }
 
 class _GeneratedWakeSeriesScenario {
-  const _GeneratedWakeSeriesScenario({required this.runs});
+  const new({required this.runs});
 
   final List<_GeneratedWakeRunSpec> runs;
 

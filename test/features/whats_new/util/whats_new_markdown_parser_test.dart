@@ -26,7 +26,7 @@ enum _GeneratedImagePathKind {
 }
 
 class _GeneratedImagePath {
-  const _GeneratedImagePath({
+  const new({
     required this.kind,
     required this.seed,
   });
@@ -74,7 +74,7 @@ class _GeneratedImagePath {
 }
 
 class _GeneratedWhatsNewMarkdown {
-  const _GeneratedWhatsNewMarkdown({
+  const new({
     required this.headerImage,
     required this.sectionImages,
     required this.useCrLf,

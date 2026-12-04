@@ -17,7 +17,7 @@ const _logSub = 'queue.markerSeed';
 /// authority on its own marker once it has one, and a stale settings
 /// value must not regress it.
 class QueueMarkerSeeder {
-  QueueMarkerSeeder({
+  new({
     required this._syncDb,
     required this._settingsDb,
     required this._logging,

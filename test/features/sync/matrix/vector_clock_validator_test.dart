@@ -18,7 +18,7 @@ enum _GeneratedVcValidatorOperationKind {
 }
 
 class _GeneratedVcValidatorOperation {
-  const _GeneratedVcValidatorOperation({
+  const new({
     required this.kind,
     required this.pathSlot,
   });
@@ -86,7 +86,7 @@ class _GeneratedVcValidatorOperation {
 }
 
 class _GeneratedVcValidatorScenario {
-  const _GeneratedVcValidatorScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedVcValidatorOperation> operations;
 

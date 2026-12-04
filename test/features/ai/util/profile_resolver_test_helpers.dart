@@ -13,7 +13,7 @@ enum GeneratedProviderResolutionShape {
 }
 
 class GeneratedProfileSlotScenario {
-  const GeneratedProfileSlotScenario({
+  const new({
     required this.thinkingShape,
     required this.optionalMask,
     required this.resolvableOptionalMask,

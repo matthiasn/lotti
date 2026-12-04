@@ -20,7 +20,7 @@ import '../../../widget_test_utils.dart';
 
 /// Records every filter the provider asks it to count both views for.
 class _RecordingRepo implements SavedTaskFilterCountRepository {
-  _RecordingRepo({required this.overdue, required this.dueToday});
+  new({required this.overdue, required this.dueToday});
 
   final int overdue;
   final int dueToday;

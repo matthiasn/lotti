@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// [startError] makes the stream refuse to start, the way a platform rejects
 /// a camera it cannot open.
 class FakeQrCamera implements QrCamera {
-  FakeQrCamera({this.startError});
+  new({this.startError});
 
   final Exception? startError;
   bool started = false;

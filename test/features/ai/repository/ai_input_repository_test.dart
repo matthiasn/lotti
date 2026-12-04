@@ -53,11 +53,11 @@ class _ComputingTaskProgressRepository extends Mock
 }
 
 // Mock classes for parameters
-class FakeId extends Mock {}
+class FakeId extends Mock;
 
 // Create real implementations rather than mocks that can cause test issues
 class TestTaskProgressState implements TaskProgressState {
-  TestTaskProgressState(this._progress, {Duration? estimate})
+  new(this._progress, {Duration? estimate})
     : _estimate = estimate ?? Duration.zero;
   final Duration _progress;
   final Duration _estimate;
@@ -92,7 +92,7 @@ class TestTaskProgressState implements TaskProgressState {
 // ---------------------------------------------------------------------------
 
 class TestAiInputRepo extends AiInputRepository {
-  TestAiInputRepo(super.ref, {required super.projectRepository})
+  new(super.ref, {required super.projectRepository})
     : super(
         taskSummaryResolver: TaskSummaryResolver(
           null,
@@ -119,7 +119,7 @@ class TestAiInputRepo extends AiInputRepository {
 
 /// Test helper to build a ProviderContainer with task progress overrides
 class TestContainerBuilder {
-  TestContainerBuilder(this._mockTaskProgressRepository);
+  new(this._mockTaskProgressRepository);
 
   final TaskProgressRepository _mockTaskProgressRepository;
   final _progressOverrides = <String, TaskProgressState?>{};
@@ -489,44 +489,40 @@ void main() {
 
     group('buildProjectContextJsonForTask', () {
       final projectDate = DateTime(2024, 3, 15, 10, 30);
-      final project =
-          JournalEntity.project(
-                meta: Metadata(
-                  id: 'project-123',
-                  createdAt: projectDate,
-                  updatedAt: projectDate,
-                  dateFrom: projectDate,
-                  dateTo: projectDate,
-                  categoryId: 'cat-123',
-                ),
-                data: ProjectData(
-                  title: 'Agentic Architecture',
-                  status: ProjectStatus.active(
-                    id: 'project-status-1',
-                    createdAt: projectDate,
-                    utcOffset: 60,
-                  ),
-                  dateFrom: projectDate,
-                  dateTo: projectDate,
-                  targetDate: projectDate.add(const Duration(days: 7)),
-                ),
-              )
-              as ProjectEntry;
+      final project = JournalEntity.project(
+        meta: Metadata(
+          id: 'project-123',
+          createdAt: projectDate,
+          updatedAt: projectDate,
+          dateFrom: projectDate,
+          dateTo: projectDate,
+          categoryId: 'cat-123',
+        ),
+        data: ProjectData(
+          title: 'Agentic Architecture',
+          status: ProjectStatus.active(
+            id: 'project-status-1',
+            createdAt: projectDate,
+            utcOffset: 60,
+          ),
+          dateFrom: projectDate,
+          dateTo: projectDate,
+          targetDate: projectDate.add(const Duration(days: 7)),
+        ),
+      ) as ProjectEntry;
 
       test('returns project metadata plus compact report summary '
           '(oneLiner/tldr, not full body)', () async {
-        final report =
-            AgentDomainEntity.agentReport(
-                  id: 'project-report-1',
-                  agentId: 'project-agent-1',
-                  scope: 'current',
-                  createdAt: projectDate,
-                  vectorClock: null,
-                  oneLiner: 'Improving wake-cycle context quality.',
-                  tldr: 'Project is focused on wake-cycle context quality.',
-                  content: '## Project Report\nFull project context goes here.',
-                )
-                as AgentReportEntity;
+        final report = AgentDomainEntity.agentReport(
+          id: 'project-report-1',
+          agentId: 'project-agent-1',
+          scope: 'current',
+          createdAt: projectDate,
+          vectorClock: null,
+          oneLiner: 'Improving wake-cycle context quality.',
+          tldr: 'Project is focused on wake-cycle context quality.',
+          content: '## Project Report\nFull project context goes here.',
+        ) as AgentReportEntity;
         when(
           () => mockProjectRepository.getProjectForTask(taskId),
         ).thenAnswer((_) async => project);
@@ -1689,9 +1685,9 @@ void main() {
         final logEntries = jsonData['logEntries'] as List<dynamic>;
         expect(logEntries, hasLength(2));
 
-        final imageEntry =
-            logEntries.firstWhere((dynamic e) => e['entryType'] == 'image')
-                as Map<String, dynamic>;
+        final imageEntry = logEntries.firstWhere(
+          (dynamic e) => e['entryType'] == 'image',
+        ) as Map<String, dynamic>;
         final aiResponses = imageEntry['aiResponses'] as List<dynamic>;
         // Both analyses nested, chronological, deleted one dropped.
         expect(aiResponses, hasLength(2));
@@ -1714,9 +1710,9 @@ void main() {
 
         // Non-image entries don't carry the key at all (kept out of the
         // JSON entirely, not rendered as null).
-        final textLogEntry =
-            logEntries.firstWhere((dynamic e) => e['entryType'] == 'text')
-                as Map<String, dynamic>;
+        final textLogEntry = logEntries.firstWhere(
+          (dynamic e) => e['entryType'] == 'text',
+        ) as Map<String, dynamic>;
         expect(textLogEntry.containsKey('aiResponses'), isFalse);
       });
 
@@ -1969,28 +1965,26 @@ void main() {
     late MockProjectRepository mockProjectRepository;
     final projectDate = DateTime(2024, 3, 15, 10, 30);
 
-    final project =
-        JournalEntity.project(
-              meta: Metadata(
-                id: 'project-123',
-                createdAt: projectDate,
-                updatedAt: projectDate,
-                dateFrom: projectDate,
-                dateTo: projectDate,
-                categoryId: 'cat-123',
-              ),
-              data: ProjectData(
-                title: 'Wiring Project',
-                status: ProjectStatus.active(
-                  id: 'project-status-1',
-                  createdAt: projectDate,
-                  utcOffset: 60,
-                ),
-                dateFrom: projectDate,
-                dateTo: projectDate,
-              ),
-            )
-            as ProjectEntry;
+    final project = JournalEntity.project(
+      meta: Metadata(
+        id: 'project-123',
+        createdAt: projectDate,
+        updatedAt: projectDate,
+        dateFrom: projectDate,
+        dateTo: projectDate,
+        categoryId: 'cat-123',
+      ),
+      data: ProjectData(
+        title: 'Wiring Project',
+        status: ProjectStatus.active(
+          id: 'project-status-1',
+          createdAt: projectDate,
+          utcOffset: 60,
+        ),
+        dateFrom: projectDate,
+        dateTo: projectDate,
+      ),
+    ) as ProjectEntry;
 
     setUp(() async {
       mockDb = MockJournalDb();
@@ -2750,8 +2744,7 @@ void main() {
             {'id': 'l1', 'name': 'frontend'},
           ],
           languageCode: 'en',
-          latestSummary:
-              'Completed the UI.\n\n## Links\n- [PR #123](https://github.com/org/repo/pull/123)',
+          latestSummary: 'Completed the UI.\n\n## Links\n- [PR #123](https://github.com/org/repo/pull/123)',
         ),
       ];
 
@@ -3393,8 +3386,7 @@ void main() {
             systemMessage: 'system',
             prompt: 'prompt',
             thoughts: 'thoughts',
-            response:
-                'This is the task summary with\n## Links\n- [PR #123](https://github.com/org/repo/pull/123)',
+            response: 'This is the task summary with\n## Links\n- [PR #123](https://github.com/org/repo/pull/123)',
             // ignore: deprecated_member_use_from_same_package
             type: AiResponseType.taskSummary,
           ),

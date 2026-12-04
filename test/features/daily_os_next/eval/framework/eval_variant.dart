@@ -16,7 +16,7 @@ import 'package:meta/meta.dart';
 /// production seam that does not exist yet.
 @immutable
 class EvalVariant {
-  const EvalVariant({
+  const new({
     required this.id,
     required this.rationale,
     this.configure,

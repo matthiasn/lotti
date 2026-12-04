@@ -153,7 +153,7 @@ String _filterLabel(BuildContext context, PersonTimelineFilter filter) {
 /// An empty timeline teaches instead: one line naming what the page's bar
 /// adds, so the first visit says what to do rather than showing a void.
 class PersonTimelineSliver extends ConsumerWidget {
-  const PersonTimelineSliver({
+  const new({
     required this.timeline,
     required this.personName,
     required this.filter,
@@ -298,7 +298,7 @@ class PersonTimelineSliver extends ConsumerWidget {
 /// The timeline's lazy list, holding what it has learned about how tall its
 /// rows usually are ([TimelineSlotExtents]) across the rebuilds a reload brings.
 class _TimelineList extends StatefulWidget {
-  const _TimelineList({required this.slots});
+  const new({required this.slots});
 
   final List<_TimelineSlot> slots;
 
@@ -375,7 +375,7 @@ List<(PersonTimelineSection, Key)> _sectionKeys(
 /// One child of [PersonTimelineSliver]'s list, built lazily, with the [key]
 /// it is built under so the list can find it again after it moves.
 class _TimelineSlot {
-  const _TimelineSlot(this.key, this.build);
+  const new(this.key, this.build);
 
   final Key key;
   final Widget Function(BuildContext context, Key key) build;
@@ -383,7 +383,7 @@ class _TimelineSlot {
 
 /// One row of a person's timeline, whatever it holds.
 class PersonTimelineRow extends StatelessWidget {
-  const PersonTimelineRow({
+  const new({
     required this.item,
     required this.actions,
     required this.now,
@@ -645,7 +645,7 @@ class PersonTimelineRow extends StatelessWidget {
 /// open nothing else would ever turn its *Transcribing…* into *Not
 /// transcribed*.
 class _AwaitedWords extends ConsumerStatefulWidget {
-  const _AwaitedWords({required this.recording, required this.onRetry});
+  const new({required this.recording, required this.onRetry});
 
   final JournalAudio recording;
   final VoidCallback onRetry;
@@ -714,7 +714,7 @@ Widget? _withPlayback(JournalAudio? recording, Widget? words) =>
 /// only carrier — then the topics as plain words. *Neutral* says nothing:
 /// it is the absence of news, and a pill for it out-shouted the good ones.
 class _CheckInFooter extends StatelessWidget {
-  const _CheckInFooter({required this.checkIn});
+  const new({required this.checkIn});
 
   final CheckInEntry checkIn;
 
@@ -760,7 +760,7 @@ class _CheckInFooter extends StatelessWidget {
 /// A day's photos as a strip of thumbnails — each opens its own photo — at
 /// most four, the last saying how many more there are.
 class _PhotoStrip extends StatelessWidget {
-  const _PhotoStrip({required this.photos, required this.onOpen});
+  const new({required this.photos, required this.onOpen});
 
   final List<JournalImage> photos;
   final void Function(JournalEntity photo) onOpen;
@@ -829,7 +829,7 @@ class _PhotoStrip extends StatelessWidget {
 /// behind *Show all*. Renders nothing when nothing is pinned: the empty
 /// state lives on the timeline, which teaches how to add one.
 class PersonAboutSection extends StatefulWidget {
-  const PersonAboutSection({
+  const new({
     required this.personName,
     required this.pinned,
     required this.onOpen,

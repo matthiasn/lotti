@@ -7,7 +7,7 @@ import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 class EntitiesCacheService {
-  EntitiesCacheService({
+  new({
     required this._journalDb,
     required this._updateNotifications,
     required this._domainLogger,

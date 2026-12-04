@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// The save shortcut is bound by the page, which wraps this scaffold in the
 /// keyboard feature's `SaveShortcutScope`.
 class SettingsDetailScaffold extends StatelessWidget {
-  const SettingsDetailScaffold({
+  const new({
     required this.title,
     required this.onBack,
     this.subtitle,

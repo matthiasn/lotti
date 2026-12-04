@@ -31,14 +31,13 @@ void main() {
     String name = 'Test Provider',
   }) {
     return AiConfig.inferenceProvider(
-          id: id,
-          name: name,
-          baseUrl: 'https://api.test.com',
-          apiKey: 'test-key',
-          createdAt: DateTime(2024),
-          inferenceProviderType: type,
-        )
-        as AiConfigInferenceProvider;
+      id: id,
+      name: name,
+      baseUrl: 'https://api.test.com',
+      apiKey: 'test-key',
+      createdAt: DateTime(2024),
+      inferenceProviderType: type,
+    ) as AiConfigInferenceProvider;
   }
 
   group('FtueTriggerService', () {

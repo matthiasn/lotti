@@ -10,7 +10,7 @@ import '../../test_data/test_data.dart';
 typedef DaySpec = ({int offset, int value});
 
 class SumByDayScenario {
-  const SumByDayScenario({required this.rangeDays, required this.rawSpecs});
+  const new({required this.rangeDays, required this.rawSpecs});
 
   final int rangeDays;
   final List<DaySpec> rawSpecs;
@@ -80,7 +80,7 @@ extension AnySumByDay on Any {
 typedef AvgDaySpec = ({int offset, int value});
 
 class AvgByDayScenario {
-  const AvgByDayScenario({required this.rangeDays, required this.rawSpecs});
+  const new({required this.rangeDays, required this.rawSpecs});
 
   final int rangeDays;
   final List<AvgDaySpec> rawSpecs;

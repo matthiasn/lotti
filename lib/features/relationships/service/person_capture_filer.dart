@@ -9,17 +9,18 @@ import 'package:lotti/services/domain_logging.dart';
 /// Writes a task titled [title], due [due], in [categoryId] and with the
 /// privacy of [inheritContextFrom], and returns it — or null when nothing
 /// was written.
-typedef PersonCaptureCreateTask =
-    Future<Task?> Function({
-      required String title,
-      required DateTime? due,
-      required String? categoryId,
-      required String inheritContextFrom,
-    });
+typedef PersonCaptureCreateTask = Future<Task?> Function({
+  required String title,
+  required DateTime? due,
+  required String? categoryId,
+  required String inheritContextFrom,
+});
 
 /// Writes a plain link from [fromId] to [toId]; answers whether it landed.
-typedef PersonCaptureLink =
-    Future<bool> Function({required String fromId, required String toId});
+typedef PersonCaptureLink = Future<bool> Function({
+  required String fromId,
+  required String toId,
+});
 
 /// Files what the user accepted from a spoken capture about a person
 /// (plan 2026-10-15, *Speak your mind*, step 5). The capture is already a
@@ -43,7 +44,7 @@ typedef PersonCaptureLink =
 /// abandoning the rest. Once an item is written it counts as filed whatever
 /// happens to the links around it, since a retry would write it twice.
 class PersonCaptureFiler {
-  PersonCaptureFiler({
+  new({
     required this._relationships,
     required this._timeline,
     required this._createTask,

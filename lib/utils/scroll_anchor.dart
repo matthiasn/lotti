@@ -97,7 +97,7 @@ double? anchorCorrectionOffset({
 /// loop is driven by post-frame callbacks so it is exercised by a normal widget
 /// `pump`.
 class ScrollAnchor {
-  ScrollAnchor({
+  new({
     required this.controller,
     required this.locate,
     this.holdDuration = const Duration(milliseconds: 400),

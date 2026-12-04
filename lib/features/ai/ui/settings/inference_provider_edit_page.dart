@@ -194,7 +194,7 @@ Future<AiProviderSetupResultAction?> performFtueSetupWorkflow({
 }
 
 class InferenceProviderEditPage extends ConsumerStatefulWidget {
-  const InferenceProviderEditPage({
+  const new({
     this.configId,
     this.preselectedType,
     this.focusApiKey = false,

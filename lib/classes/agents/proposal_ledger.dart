@@ -11,7 +11,7 @@ import 'package:lotti/classes/agents/retired_tool_calls.dart';
 /// persisted. Composes data from the owning `ChangeSetEntity` with the
 /// matching `ChangeDecisionEntity` (if the item has been resolved).
 class LedgerEntry {
-  const LedgerEntry({
+  const new({
     required this.changeSetId,
     required this.itemIndex,
     required this.toolName,
@@ -79,13 +79,13 @@ class LedgerEntry {
 /// pending/partiallyResolved change sets for the task. Resolved entries
 /// are capped at a bounded recent window to keep LLM prompts small.
 class ProposalLedger {
-  const ProposalLedger({
+  const new({
     required this.open,
     required this.resolved,
     this.pendingSets = const [],
   });
 
-  const ProposalLedger.empty()
+  const new empty()
     : open = const [],
       resolved = const [],
       pendingSets = const [];

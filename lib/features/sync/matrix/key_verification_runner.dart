@@ -46,7 +46,7 @@ KeyVerificationOutcome keyVerificationOutcome({
 /// The UI never sees the runner: it reads [toState] snapshots and acts by
 /// [id] through the sync service (ADR 0142).
 class KeyVerificationRunner {
-  KeyVerificationRunner(
+  new(
     this.keyVerification, {
     required this.controller,
     required this.name,

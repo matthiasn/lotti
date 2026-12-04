@@ -16,7 +16,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// agent provisioning. A failed journal write restores the exact lifecycles
 /// captured before retirement, unless the project tombstone actually committed.
 class ProjectLifecycleService {
-  ProjectLifecycleService({
+  new({
     required this.projectRepository,
     required this.projectAgentService,
     required this.agentService,

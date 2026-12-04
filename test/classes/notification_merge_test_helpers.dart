@@ -7,7 +7,7 @@ import 'package:lotti/classes/notification_merge.dart';
 import 'package:lotti/classes/vector_clock.dart';
 
 class StatePatch {
-  const StatePatch({
+  const new({
     required this.seenAt,
     required this.actedOnAt,
     required this.deletedAt,
@@ -23,7 +23,7 @@ class StatePatch {
 }
 
 class GeneratedStateMergeScenario {
-  const GeneratedStateMergeScenario({
+  const new({
     required this.baseSeenSlot,
     required this.baseActedSlot,
     required this.baseDeletedSlot,
@@ -118,7 +118,7 @@ class GeneratedStateMergeScenario {
 }
 
 class GeneratedFullMergeScenario {
-  const GeneratedFullMergeScenario({
+  const new({
     required this.existingUpdatedSlot,
     required this.incomingUpdatedSlot,
     required this.existingSeenSlot,

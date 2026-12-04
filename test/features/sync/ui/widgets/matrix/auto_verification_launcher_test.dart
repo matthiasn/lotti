@@ -27,7 +27,7 @@ import '../../provisioned/provisioned_status_page_test_helpers.dart';
 /// Reads its list on every build so a test can change what is unverified and
 /// invalidate, the way a completed ceremony does in production.
 class _MutableUnverifiedController extends MatrixUnverifiedController {
-  _MutableUnverifiedController(this.source);
+  new(this.source);
 
   final List<SyncDeviceInfo> Function() source;
 

@@ -242,7 +242,7 @@ final _channelRules = <(RegExp, CheckInInteractionType)>[
 ];
 
 class _GermanCheckInLexicon extends CheckInDictationLexicon {
-  const _GermanCheckInLexicon();
+  const new();
 
   @override
   CheckInDictationReading read(String text) {

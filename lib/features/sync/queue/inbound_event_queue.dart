@@ -29,7 +29,7 @@ const _depthStatusPredicate =
 /// Durable inbound queue for Matrix sync events. See §3 of
 /// `docs/sync/2026-04-21_inbound_event_queue_implementation_plan.md`.
 class InboundQueue {
-  InboundQueue({
+  new({
     required this._db,
     required this._logging,
     required this._trust,

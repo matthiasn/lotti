@@ -160,9 +160,10 @@ void main() {
 
   test('an edit replaces its item and keeps whether it was accepted', () {
     final setAside = personCaptureNext(review, const PersonCaptureToggled(1));
-    final edited =
-        personCaptureNext(setAside, const PersonCaptureEdited(1, task))
-            as PersonCaptureReview;
+    final edited = personCaptureNext(
+      setAside,
+      const PersonCaptureEdited(1, task),
+    ) as PersonCaptureReview;
 
     expect(edited.items[1].item, task);
     expect(edited.items[1].accepted, isFalse);

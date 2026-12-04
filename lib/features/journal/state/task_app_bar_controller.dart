@@ -11,7 +11,7 @@ taskAppBarControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class TaskAppBarController extends AsyncNotifier<double> {
-  TaskAppBarController([String _ = '']);
+  new([String _ = '']);
 
   @override
   Future<double> build() async {

@@ -26,17 +26,16 @@ CategoryDefinition _makeCategory({
 }) {
   final now = DateTime(2024, 3, 15);
   return EntityDefinition.categoryDefinition(
-        id: id,
-        createdAt: now,
-        updatedAt: now,
-        name: name,
-        vectorClock: null,
-        private: false,
-        active: true,
-        color: color,
-        icon: icon,
-      )
-      as CategoryDefinition;
+    id: id,
+    createdAt: now,
+    updatedAt: now,
+    name: name,
+    vectorClock: null,
+    private: false,
+    active: true,
+    color: color,
+    icon: icon,
+  ) as CategoryDefinition;
 }
 
 Task _makeTask({
@@ -50,32 +49,31 @@ Task _makeTask({
 }) {
   final createdAt = DateTime(2024, 3, 15, 10);
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: createdAt,
-          updatedAt: createdAt,
-          dateFrom: createdAt,
-          dateTo: createdAt.add(const Duration(minutes: 30)),
-          categoryId: categoryId,
-        ),
-        data: TaskData(
-          status:
-              status ??
-              TaskStatus.open(
-                id: 'open-1',
-                createdAt: createdAt,
-                utcOffset: 0,
-              ),
-          statusHistory: const [],
-          title: title,
-          dateFrom: createdAt,
-          dateTo: createdAt.add(const Duration(minutes: 30)),
-          due: due,
-          priority: priority,
-        ),
-        entryText: EntryText(plainText: description),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      dateFrom: createdAt,
+      dateTo: createdAt.add(const Duration(minutes: 30)),
+      categoryId: categoryId,
+    ),
+    data: TaskData(
+      status:
+          status ??
+          TaskStatus.open(
+            id: 'open-1',
+            createdAt: createdAt,
+            utcOffset: 0,
+          ),
+      statusHistory: const [],
+      title: title,
+      dateFrom: createdAt,
+      dateTo: createdAt.add(const Duration(minutes: 30)),
+      due: due,
+      priority: priority,
+    ),
+    entryText: EntryText(plainText: description),
+  ) as Task;
 }
 
 TaskRecord _makeRecord({

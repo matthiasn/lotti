@@ -28,9 +28,9 @@ import '../../ai_consumption/test_utils.dart';
 // ChatCompletionMessage is a sealed class and cannot be faked
 
 class FakeChatCompletionMessageToolCall extends Fake
-    implements ChatCompletionMessageToolCall {}
+    implements ChatCompletionMessageToolCall;
 
-class FakeConversationManager extends Fake implements ConversationManager {}
+class FakeConversationManager extends Fake implements ConversationManager;
 
 AiInteractionCaptureTestBench _registerInteractionCapture() {
   final bench = AiInteractionCaptureTestBench.create()..register();
@@ -84,7 +84,7 @@ class _PlainStrategy extends ConversationStrategy {
 
 /// A strategy that records what it is told the model has written.
 class _WatchingStrategy extends _PlainStrategy {
-  _WatchingStrategy(this.seen);
+  new(this.seen);
 
   final List<String> seen;
 

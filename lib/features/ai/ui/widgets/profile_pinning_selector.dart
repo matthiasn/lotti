@@ -42,7 +42,7 @@ final localVectorClockHostIdProvider = FutureProvider<String?>(
 /// Stateless — the parent form owns the pinned value and persists it on
 /// save. `setState` flows back through [onChanged].
 class ProfilePinningSelector extends ConsumerWidget {
-  const ProfilePinningSelector({
+  const new({
     required this.pinnedHostId,
     required this.referencedModelIds,
     required this.onChanged,

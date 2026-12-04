@@ -18,7 +18,7 @@ import 'package:url_launcher/url_launcher.dart';
 /// surfaces drop them because the AppBar leading-back arrow already
 /// expresses the same navigation intent.
 class CreateModeChrome extends StatelessWidget {
-  const CreateModeChrome({
+  const new({
     required this.providerType,
     required this.onChooseProvider,
     super.key,
@@ -75,7 +75,7 @@ class CreateModeChrome extends StatelessWidget {
 /// available width — the last (provider name) crumb is always visible
 /// because it's the most location-specific.
 class _AddProviderBreadcrumbs extends StatelessWidget {
-  const _AddProviderBreadcrumbs({required this.providerName});
+  const new({required this.providerName});
 
   final String providerName;
 
@@ -119,7 +119,7 @@ class _AddProviderBreadcrumbs extends StatelessWidget {
 /// the form state — mobile preserves the same back navigation via
 /// the AppBar's leading arrow.
 class _AddProviderStepIndicator extends StatelessWidget {
-  const _AddProviderStepIndicator({this.onChoosePressed});
+  const new({this.onChoosePressed});
 
   /// Tap callback for the first step. When `null` the step is
   /// rendered as plain text (mobile) — back navigation is handled by
@@ -183,7 +183,7 @@ class _AddProviderStepIndicator extends StatelessWidget {
 /// per-provider chrome the rest of the AI Settings surface uses is
 /// reproduced here without re-declaring colours.
 class _AddProviderHeaderCard extends StatelessWidget {
-  const _AddProviderHeaderCard({required this.providerType});
+  const new({required this.providerType});
 
   final InferenceProviderType providerType;
 
@@ -256,7 +256,7 @@ class _AddProviderHeaderCard extends StatelessWidget {
 /// Save as draft / Save & continue. The three buttons reflow onto
 /// multiple rows on narrow viewports via `Wrap`.
 class AddProviderFooterBar extends StatelessWidget {
-  const AddProviderFooterBar({
+  const new({
     required this.onBack,
     required this.onSaveDraft,
     required this.onSaveAndContinue,
@@ -352,7 +352,7 @@ enum FlatFieldHintTone { helper, link }
 /// connect form so the layout matches the reference screenshot
 /// (caption + right-hand hint + field, with no surrounding card).
 class FlatField extends StatelessWidget {
-  const FlatField({
+  const new({
     required this.label,
     required this.child,
     this.hintRight,

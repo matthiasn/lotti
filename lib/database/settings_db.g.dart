@@ -283,8 +283,8 @@ abstract class _$SettingsDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM settings WHERE config_key = ?1',
       variables: [Variable<String>(configKey)],
-      readsFrom: {settings},
-    ).asyncMap(settings.mapFromRow);
+      readsFrom: {this.settings},
+    ).asyncMap(this.settings.mapFromRow);
   }
 
   @override
@@ -294,20 +294,18 @@ abstract class _$SettingsDb extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [settings];
 }
 
-typedef $SettingsCreateCompanionBuilder =
-    SettingsCompanion Function({
-      required String configKey,
-      required String value,
-      required DateTime updatedAt,
-      Value<int> rowid,
-    });
-typedef $SettingsUpdateCompanionBuilder =
-    SettingsCompanion Function({
-      Value<String> configKey,
-      Value<String> value,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
+typedef $SettingsCreateCompanionBuilder = SettingsCompanion Function({
+  required String configKey,
+  required String value,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $SettingsUpdateCompanionBuilder = SettingsCompanion Function({
+  Value<String> configKey,
+  Value<String> value,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
 
 class $SettingsFilterComposer extends Composer<_$SettingsDb, Settings> {
   $SettingsFilterComposer({
@@ -426,7 +424,16 @@ class $SettingsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<Settings, SettingsItem>(table),
+                  BaseReferences<_$SettingsDb, Settings, SettingsItem>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

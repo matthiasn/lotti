@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// person page inside the same column. [onBack] and [showInternalsAction]
 /// are what differ between those hosts.
 class RelationshipChatPane extends ConsumerWidget {
-  const RelationshipChatPane({
+  const new({
     required this.relationshipId,
     this.onBack,
     this.onClose,
@@ -166,7 +166,7 @@ class RelationshipChatPane extends ConsumerWidget {
 /// and one line naming the boundary — it reads the check-ins, never the
 /// phone number or the email (ADR 0041 §5).
 class RelationshipChatHeader extends StatelessWidget {
-  const RelationshipChatHeader({
+  const new({
     required this.agentId,
     required this.agentName,
     required this.relationshipId,
@@ -296,7 +296,7 @@ class RelationshipChatHeader extends StatelessWidget {
 /// One action either way — a menu for a single item would be a click the
 /// user does not owe us.
 class _InternalsAction extends StatelessWidget {
-  const _InternalsAction({
+  const new({
     required this.agentId,
     required this.agentName,
     required this.relationshipId,

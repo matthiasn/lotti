@@ -18,7 +18,7 @@ import 'package:lotti/providers/service_providers.dart';
 /// path, preserving privacy metadata, sync notifications, and reminder
 /// scheduling instead of introducing a goal-specific completion record.
 class GoalHabitCompletionService {
-  const GoalHabitCompletionService({
+  const new({
     required this.agentRepository,
     required this.journalDb,
     required this.persistenceLogic,

@@ -11,7 +11,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// (capture → fold → assemble), as consumed by a workflow's prompt assembly.
 class WakeMemoryView {
   /// Wraps a pipeline result.
-  const WakeMemoryView({
+  const new({
     required this.compactedLog,
     required this.useCompactedLog,
     this.activeSummaryId,
@@ -47,7 +47,7 @@ class WakeMemoryView {
 /// never a correctness requirement for a wake.
 class AgentWakeMemory {
   /// Creates the pipeline.
-  AgentWakeMemory({
+  new({
     required this.syncService,
     required this.domainLogger,
     this.inputCaptureService,

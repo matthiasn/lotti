@@ -4,19 +4,17 @@ extension _ImageAnalysisTierCases on _SkillInferenceTestSetup {
   void registerImageAnalysisTiers() {
     group('tiered analysis', () {
       /// A vision model that can call tools — the condition for tiers.
-      AiConfigModel toolCapableVisionModel() =>
-          AiConfig.model(
-                id: 'vision-tools',
-                name: 'Vision with tools',
-                providerModelId: 'vision-model',
-                inferenceProviderId: 'p-vision',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text, Modality.image],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      AiConfigModel toolCapableVisionModel() => AiConfig.model(
+        id: 'vision-tools',
+        name: 'Vision with tools',
+        providerModelId: 'vision-model',
+        inferenceProviderId: 'p-vision',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text, Modality.image],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
 
       AutomationResult resultWithVisionModel({AiConfigModel? model}) =>
           AutomationResult(

@@ -118,7 +118,7 @@ bool watchTaskIsFirstRun(WidgetRef ref, Task task) =>
 /// an empty task shows one block instead of a card plus an orphaned CTA. When
 /// this block renders, `TaskForm` suppresses the standalone CTA.
 class TaskFirstRunActions extends ConsumerWidget {
-  const TaskFirstRunActions({required this.task, super.key});
+  const new({required this.task, super.key});
 
   final Task task;
 
@@ -290,7 +290,7 @@ class TaskFirstRunActions extends ConsumerWidget {
 /// the same anatomy the linked-tasks card's rows use, so the two cards read
 /// as one component family rather than two takes on the same idea.
 class _FirstRunRow extends StatefulWidget {
-  const _FirstRunRow({
+  const new({
     required this.icon,
     required this.label,
     required this.subtitle,

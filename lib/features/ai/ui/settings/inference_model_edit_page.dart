@@ -31,7 +31,7 @@ import 'package:material_ui/material_ui.dart';
 /// modality / provider selection modals, Cmd+S shortcut) is preserved
 /// verbatim — only the rendering layer changed.
 class InferenceModelEditPage extends ConsumerStatefulWidget {
-  const InferenceModelEditPage({
+  const new({
     this.configId,
     this.preselectedProviderId,
     super.key,

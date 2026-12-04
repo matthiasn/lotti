@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// tappable cards. The user reads both phrasings and taps "Choose" on the
 /// one they prefer — no surrounding text needed.
 class ABComparisonCard extends StatefulWidget {
-  const ABComparisonCard({
+  const new({
     required this.question,
     required this.optionA,
     required this.optionB,

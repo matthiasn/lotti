@@ -542,7 +542,7 @@ extension SyncEventProcessorApply on SyncEventProcessor {
 }
 
 class SyncApplyDiagnostics {
-  SyncApplyDiagnostics({
+  new({
     required this.eventId,
     required this.payloadType,
     required this.conflictStatus,
@@ -562,7 +562,7 @@ class SyncApplyDiagnostics {
 /// [SyncEventProcessor.apply] consumes this and runs the DB writes.
 class PreparedSyncEvent {
   @visibleForTesting
-  PreparedSyncEvent.forTesting({
+  new forTesting({
     required this.envelope,
     required this.syncMessage,
     this.journalEntity,
@@ -578,7 +578,7 @@ class PreparedSyncEvent {
     this.hasUndecodableParts = false,
   });
 
-  PreparedSyncEvent._({
+  new _({
     required this.envelope,
     required this.syncMessage,
     this.journalEntity,

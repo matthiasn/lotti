@@ -13,7 +13,7 @@ import 'package:lotti/features/journal/state/journal_page_controller.dart';
 /// expect(fakeController.toggledCategoryIds, contains('cat1'));
 /// ```
 class FakeJournalPageController extends JournalPageController {
-  FakeJournalPageController(this._initialState);
+  new(this._initialState);
 
   final JournalPageState _initialState;
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ai_attribution.dart';
@@ -9,6 +9,7 @@ part of 'ai_attribution.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AiActorSnapshotCopyWith<AiActorSnapshot> get copyWith => _$AiActorSnapshotCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiActorSnapshot&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.humanPrincipalId, humanPrincipalId) || other.humanPrincipalId == humanPrincipalId));
+  final _this = this as AiActorSnapshot;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiActorSnapshot&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.humanPrincipalId, _this.humanPrincipalId) || other.humanPrincipalId == _this.humanPrincipalId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,id,displayName,humanPrincipalId);
+int get hashCode {
+  final _this = this as AiActorSnapshot;
+  return Object.hash(runtimeType,_this.type,_this.id,_this.displayName,_this.humanPrincipalId);
+}
 
 @override
 String toString() {
-  return 'AiActorSnapshot(type: $type, id: $id, displayName: $displayName, humanPrincipalId: $humanPrincipalId)';
+  final _this = this as AiActorSnapshot;
+  return 'AiActorSnapshot(type: ${_this.type}, id: ${_this.id}, displayName: ${_this.displayName}, humanPrincipalId: ${_this.humanPrincipalId})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AiActorSnapshotCopyWithImpl<$Res>
 /// Create a copy of AiActorSnapshot
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? id = null,Object? displayName = null,Object? humanPrincipalId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AiActorSnapshot(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as AiActorType,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
@@ -233,16 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiActorSnapshot&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.humanPrincipalId, humanPrincipalId) || other.humanPrincipalId == humanPrincipalId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiActorSnapshot&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.humanPrincipalId, humanPrincipalId) || other.humanPrincipalId == humanPrincipalId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,id,displayName,humanPrincipalId);
+int get hashCode {
+    return Object.hash(runtimeType,type,id,displayName,humanPrincipalId);
+}
 
 @override
 String toString() {
-  return 'AiActorSnapshot(type: $type, id: $id, displayName: $displayName, humanPrincipalId: $humanPrincipalId)';
+    return 'AiActorSnapshot(type: $type, id: $id, displayName: $displayName, humanPrincipalId: $humanPrincipalId)';
 }
 
 
@@ -300,16 +308,21 @@ $AiTriggerSnapshotCopyWith<AiTriggerSnapshot> get copyWith => _$AiTriggerSnapsho
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiTriggerSnapshot&&(identical(other.type, type) || other.type == type)&&(identical(other.skillId, skillId) || other.skillId == skillId)&&(identical(other.promptId, promptId) || other.promptId == promptId)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.wakeRunKey, wakeRunKey) || other.wakeRunKey == wakeRunKey)&&(identical(other.automationRuleId, automationRuleId) || other.automationRuleId == automationRuleId)&&(identical(other.skillName, skillName) || other.skillName == skillName)&&(identical(other.profileName, profileName) || other.profileName == profileName)&&(identical(other.agentName, agentName) || other.agentName == agentName));
+  final _this = this as AiTriggerSnapshot;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiTriggerSnapshot&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.skillId, _this.skillId) || other.skillId == _this.skillId)&&(identical(other.promptId, _this.promptId) || other.promptId == _this.promptId)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.wakeRunKey, _this.wakeRunKey) || other.wakeRunKey == _this.wakeRunKey)&&(identical(other.automationRuleId, _this.automationRuleId) || other.automationRuleId == _this.automationRuleId)&&(identical(other.skillName, _this.skillName) || other.skillName == _this.skillName)&&(identical(other.profileName, _this.profileName) || other.profileName == _this.profileName)&&(identical(other.agentName, _this.agentName) || other.agentName == _this.agentName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,skillId,promptId,profileId,agentId,wakeRunKey,automationRuleId,skillName,profileName,agentName);
+int get hashCode {
+  final _this = this as AiTriggerSnapshot;
+  return Object.hash(runtimeType,_this.type,_this.skillId,_this.promptId,_this.profileId,_this.agentId,_this.wakeRunKey,_this.automationRuleId,_this.skillName,_this.profileName,_this.agentName);
+}
 
 @override
 String toString() {
-  return 'AiTriggerSnapshot(type: $type, skillId: $skillId, promptId: $promptId, profileId: $profileId, agentId: $agentId, wakeRunKey: $wakeRunKey, automationRuleId: $automationRuleId, skillName: $skillName, profileName: $profileName, agentName: $agentName)';
+  final _this = this as AiTriggerSnapshot;
+  return 'AiTriggerSnapshot(type: ${_this.type}, skillId: ${_this.skillId}, promptId: ${_this.promptId}, profileId: ${_this.profileId}, agentId: ${_this.agentId}, wakeRunKey: ${_this.wakeRunKey}, automationRuleId: ${_this.automationRuleId}, skillName: ${_this.skillName}, profileName: ${_this.profileName}, agentName: ${_this.agentName})';
 }
 
 
@@ -338,7 +351,7 @@ class _$AiTriggerSnapshotCopyWithImpl<$Res>
 /// Create a copy of AiTriggerSnapshot
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? skillId = freezed,Object? promptId = freezed,Object? profileId = freezed,Object? agentId = freezed,Object? wakeRunKey = freezed,Object? automationRuleId = freezed,Object? skillName = freezed,Object? profileName = freezed,Object? agentName = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AiTriggerSnapshot(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as AiTriggerType,skillId: freezed == skillId ? _self.skillId : skillId // ignore: cast_nullable_to_non_nullable
 as String?,promptId: freezed == promptId ? _self.promptId : promptId // ignore: cast_nullable_to_non_nullable
@@ -517,16 +530,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiTriggerSnapshot&&(identical(other.type, type) || other.type == type)&&(identical(other.skillId, skillId) || other.skillId == skillId)&&(identical(other.promptId, promptId) || other.promptId == promptId)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.wakeRunKey, wakeRunKey) || other.wakeRunKey == wakeRunKey)&&(identical(other.automationRuleId, automationRuleId) || other.automationRuleId == automationRuleId)&&(identical(other.skillName, skillName) || other.skillName == skillName)&&(identical(other.profileName, profileName) || other.profileName == profileName)&&(identical(other.agentName, agentName) || other.agentName == agentName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiTriggerSnapshot&&(identical(other.type, type) || other.type == type)&&(identical(other.skillId, skillId) || other.skillId == skillId)&&(identical(other.promptId, promptId) || other.promptId == promptId)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.wakeRunKey, wakeRunKey) || other.wakeRunKey == wakeRunKey)&&(identical(other.automationRuleId, automationRuleId) || other.automationRuleId == automationRuleId)&&(identical(other.skillName, skillName) || other.skillName == skillName)&&(identical(other.profileName, profileName) || other.profileName == profileName)&&(identical(other.agentName, agentName) || other.agentName == agentName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,skillId,promptId,profileId,agentId,wakeRunKey,automationRuleId,skillName,profileName,agentName);
+int get hashCode {
+    return Object.hash(runtimeType,type,skillId,promptId,profileId,agentId,wakeRunKey,automationRuleId,skillName,profileName,agentName);
+}
 
 @override
 String toString() {
-  return 'AiTriggerSnapshot(type: $type, skillId: $skillId, promptId: $promptId, profileId: $profileId, agentId: $agentId, wakeRunKey: $wakeRunKey, automationRuleId: $automationRuleId, skillName: $skillName, profileName: $profileName, agentName: $agentName)';
+    return 'AiTriggerSnapshot(type: $type, skillId: $skillId, promptId: $promptId, profileId: $profileId, agentId: $agentId, wakeRunKey: $wakeRunKey, automationRuleId: $automationRuleId, skillName: $skillName, profileName: $profileName, agentName: $agentName)';
 }
 
 
@@ -590,16 +605,21 @@ $AiArtifactReferenceCopyWith<AiArtifactReference> get copyWith => _$AiArtifactRe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiArtifactReference&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&(identical(other.subId, subId) || other.subId == subId));
+  final _this = this as AiArtifactReference;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiArtifactReference&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.subId, _this.subId) || other.subId == _this.subId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,id,subId);
+int get hashCode {
+  final _this = this as AiArtifactReference;
+  return Object.hash(runtimeType,_this.type,_this.id,_this.subId);
+}
 
 @override
 String toString() {
-  return 'AiArtifactReference(type: $type, id: $id, subId: $subId)';
+  final _this = this as AiArtifactReference;
+  return 'AiArtifactReference(type: ${_this.type}, id: ${_this.id}, subId: ${_this.subId})';
 }
 
 
@@ -628,7 +648,7 @@ class _$AiArtifactReferenceCopyWithImpl<$Res>
 /// Create a copy of AiArtifactReference
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? id = null,Object? subId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AiArtifactReference(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as AiArtifactType,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,subId: freezed == subId ? _self.subId : subId // ignore: cast_nullable_to_non_nullable
@@ -793,16 +813,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiArtifactReference&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&(identical(other.subId, subId) || other.subId == subId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiArtifactReference&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&(identical(other.subId, subId) || other.subId == subId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,id,subId);
+int get hashCode {
+    return Object.hash(runtimeType,type,id,subId);
+}
 
 @override
 String toString() {
-  return 'AiArtifactReference(type: $type, id: $id, subId: $subId)';
+    return 'AiArtifactReference(type: $type, id: $id, subId: $subId)';
 }
 
 
@@ -859,16 +881,21 @@ $AiWorkAttributionCopyWith<AiWorkAttribution> get copyWith => _$AiWorkAttributio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiWorkAttribution&&(identical(other.id, id) || other.id == id)&&(identical(other.workType, workType) || other.workType == workType)&&(identical(other.status, status) || other.status == status)&&(identical(other.initiator, initiator) || other.initiator == initiator)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.parentAttributionId, parentAttributionId) || other.parentAttributionId == parentAttributionId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.primaryOutput, primaryOutput) || other.primaryOutput == primaryOutput)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorSummary, errorSummary) || other.errorSummary == errorSummary)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+  final _this = this as AiWorkAttribution;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiWorkAttribution&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.workType, _this.workType) || other.workType == _this.workType)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.initiator, _this.initiator) || other.initiator == _this.initiator)&&(identical(other.trigger, _this.trigger) || other.trigger == _this.trigger)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.vectorClock, _this.vectorClock) || other.vectorClock == _this.vectorClock)&&(identical(other.parentAttributionId, _this.parentAttributionId) || other.parentAttributionId == _this.parentAttributionId)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.primaryOutput, _this.primaryOutput) || other.primaryOutput == _this.primaryOutput)&&(identical(other.errorCode, _this.errorCode) || other.errorCode == _this.errorCode)&&(identical(other.errorSummary, _this.errorSummary) || other.errorSummary == _this.errorSummary)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,workType,status,initiator,trigger,startedAt,completedAt,vectorClock,parentAttributionId,taskId,categoryId,primaryOutput,errorCode,errorSummary,schemaVersion);
+int get hashCode {
+  final _this = this as AiWorkAttribution;
+  return Object.hash(runtimeType,_this.id,_this.workType,_this.status,_this.initiator,_this.trigger,_this.startedAt,_this.completedAt,_this.vectorClock,_this.parentAttributionId,_this.taskId,_this.categoryId,_this.primaryOutput,_this.errorCode,_this.errorSummary,_this.schemaVersion);
+}
 
 @override
 String toString() {
-  return 'AiWorkAttribution(id: $id, workType: $workType, status: $status, initiator: $initiator, trigger: $trigger, startedAt: $startedAt, completedAt: $completedAt, vectorClock: $vectorClock, parentAttributionId: $parentAttributionId, taskId: $taskId, categoryId: $categoryId, primaryOutput: $primaryOutput, errorCode: $errorCode, errorSummary: $errorSummary, schemaVersion: $schemaVersion)';
+  final _this = this as AiWorkAttribution;
+  return 'AiWorkAttribution(id: ${_this.id}, workType: ${_this.workType}, status: ${_this.status}, initiator: ${_this.initiator}, trigger: ${_this.trigger}, startedAt: ${_this.startedAt}, completedAt: ${_this.completedAt}, vectorClock: ${_this.vectorClock}, parentAttributionId: ${_this.parentAttributionId}, taskId: ${_this.taskId}, categoryId: ${_this.categoryId}, primaryOutput: ${_this.primaryOutput}, errorCode: ${_this.errorCode}, errorSummary: ${_this.errorSummary}, schemaVersion: ${_this.schemaVersion})';
 }
 
 
@@ -897,7 +924,7 @@ class _$AiWorkAttributionCopyWithImpl<$Res>
 /// Create a copy of AiWorkAttribution
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? workType = null,Object? status = null,Object? initiator = null,Object? trigger = null,Object? startedAt = null,Object? completedAt = null,Object? vectorClock = freezed,Object? parentAttributionId = freezed,Object? taskId = freezed,Object? categoryId = freezed,Object? primaryOutput = freezed,Object? errorCode = freezed,Object? errorSummary = freezed,Object? schemaVersion = null,}) {
-  return _then(_self.copyWith(
+  return _then(AiWorkAttribution(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,workType: null == workType ? _self.workType : workType // ignore: cast_nullable_to_non_nullable
 as AiWorkType,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -1116,16 +1143,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiWorkAttribution&&(identical(other.id, id) || other.id == id)&&(identical(other.workType, workType) || other.workType == workType)&&(identical(other.status, status) || other.status == status)&&(identical(other.initiator, initiator) || other.initiator == initiator)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.parentAttributionId, parentAttributionId) || other.parentAttributionId == parentAttributionId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.primaryOutput, primaryOutput) || other.primaryOutput == primaryOutput)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorSummary, errorSummary) || other.errorSummary == errorSummary)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiWorkAttribution&&(identical(other.id, id) || other.id == id)&&(identical(other.workType, workType) || other.workType == workType)&&(identical(other.status, status) || other.status == status)&&(identical(other.initiator, initiator) || other.initiator == initiator)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.parentAttributionId, parentAttributionId) || other.parentAttributionId == parentAttributionId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.primaryOutput, primaryOutput) || other.primaryOutput == primaryOutput)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorSummary, errorSummary) || other.errorSummary == errorSummary)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,workType,status,initiator,trigger,startedAt,completedAt,vectorClock,parentAttributionId,taskId,categoryId,primaryOutput,errorCode,errorSummary,schemaVersion);
+int get hashCode {
+    return Object.hash(runtimeType,id,workType,status,initiator,trigger,startedAt,completedAt,vectorClock,parentAttributionId,taskId,categoryId,primaryOutput,errorCode,errorSummary,schemaVersion);
+}
 
 @override
 String toString() {
-  return 'AiWorkAttribution(id: $id, workType: $workType, status: $status, initiator: $initiator, trigger: $trigger, startedAt: $startedAt, completedAt: $completedAt, vectorClock: $vectorClock, parentAttributionId: $parentAttributionId, taskId: $taskId, categoryId: $categoryId, primaryOutput: $primaryOutput, errorCode: $errorCode, errorSummary: $errorSummary, schemaVersion: $schemaVersion)';
+    return 'AiWorkAttribution(id: $id, workType: $workType, status: $status, initiator: $initiator, trigger: $trigger, startedAt: $startedAt, completedAt: $completedAt, vectorClock: $vectorClock, parentAttributionId: $parentAttributionId, taskId: $taskId, categoryId: $categoryId, primaryOutput: $primaryOutput, errorCode: $errorCode, errorSummary: $errorSummary, schemaVersion: $schemaVersion)';
 }
 
 
@@ -1221,16 +1250,21 @@ $AiAttributionSessionCopyWith<AiAttributionSession> get copyWith => _$AiAttribut
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiAttributionSession&&(identical(other.id, id) || other.id == id)&&(identical(other.workType, workType) || other.workType == workType)&&(identical(other.initiator, initiator) || other.initiator == initiator)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&const DeepCollectionEquality().equals(other.intendedOutputs, intendedOutputs)&&(identical(other.parentAttributionId, parentAttributionId) || other.parentAttributionId == parentAttributionId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
+  final _this = this as AiAttributionSession;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiAttributionSession&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.workType, _this.workType) || other.workType == _this.workType)&&(identical(other.initiator, _this.initiator) || other.initiator == _this.initiator)&&(identical(other.trigger, _this.trigger) || other.trigger == _this.trigger)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&const DeepCollectionEquality().equals(other.intendedOutputs, _this.intendedOutputs)&&(identical(other.parentAttributionId, _this.parentAttributionId) || other.parentAttributionId == _this.parentAttributionId)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,workType,initiator,trigger,startedAt,const DeepCollectionEquality().hash(intendedOutputs),parentAttributionId,taskId,categoryId);
+int get hashCode {
+  final _this = this as AiAttributionSession;
+  return Object.hash(runtimeType,_this.id,_this.workType,_this.initiator,_this.trigger,_this.startedAt,const DeepCollectionEquality().hash(_this.intendedOutputs),_this.parentAttributionId,_this.taskId,_this.categoryId);
+}
 
 @override
 String toString() {
-  return 'AiAttributionSession(id: $id, workType: $workType, initiator: $initiator, trigger: $trigger, startedAt: $startedAt, intendedOutputs: $intendedOutputs, parentAttributionId: $parentAttributionId, taskId: $taskId, categoryId: $categoryId)';
+  final _this = this as AiAttributionSession;
+  return 'AiAttributionSession(id: ${_this.id}, workType: ${_this.workType}, initiator: ${_this.initiator}, trigger: ${_this.trigger}, startedAt: ${_this.startedAt}, intendedOutputs: ${_this.intendedOutputs}, parentAttributionId: ${_this.parentAttributionId}, taskId: ${_this.taskId}, categoryId: ${_this.categoryId})';
 }
 
 
@@ -1259,7 +1293,7 @@ class _$AiAttributionSessionCopyWithImpl<$Res>
 /// Create a copy of AiAttributionSession
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? workType = null,Object? initiator = null,Object? trigger = null,Object? startedAt = null,Object? intendedOutputs = null,Object? parentAttributionId = freezed,Object? taskId = freezed,Object? categoryId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AiAttributionSession(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,workType: null == workType ? _self.workType : workType // ignore: cast_nullable_to_non_nullable
 as AiWorkType,initiator: null == initiator ? _self.initiator : initiator // ignore: cast_nullable_to_non_nullable
@@ -1428,7 +1462,7 @@ return $default(_that.id,_that.workType,_that.initiator,_that.trigger,_that.star
 
 
 class _AiAttributionSession implements AiAttributionSession {
-  const _AiAttributionSession({required this.id, required this.workType, required this.initiator, required this.trigger, required this.startedAt, final  List<AiArtifactReference> intendedOutputs = const <AiArtifactReference>[], this.parentAttributionId, this.taskId, this.categoryId}): _intendedOutputs = intendedOutputs;
+  const _AiAttributionSession({required this.id, required this.workType, required this.initiator, required this.trigger, required this.startedAt,  List<AiArtifactReference> intendedOutputs = const <AiArtifactReference>[], this.parentAttributionId, this.taskId, this.categoryId}): _intendedOutputs = intendedOutputs;
   
 
 @override final  String id;
@@ -1457,16 +1491,18 @@ _$AiAttributionSessionCopyWith<_AiAttributionSession> get copyWith => __$AiAttri
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiAttributionSession&&(identical(other.id, id) || other.id == id)&&(identical(other.workType, workType) || other.workType == workType)&&(identical(other.initiator, initiator) || other.initiator == initiator)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&const DeepCollectionEquality().equals(other._intendedOutputs, _intendedOutputs)&&(identical(other.parentAttributionId, parentAttributionId) || other.parentAttributionId == parentAttributionId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiAttributionSession&&(identical(other.id, id) || other.id == id)&&(identical(other.workType, workType) || other.workType == workType)&&(identical(other.initiator, initiator) || other.initiator == initiator)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&const DeepCollectionEquality().equals(other.intendedOutputs, _intendedOutputs)&&(identical(other.parentAttributionId, parentAttributionId) || other.parentAttributionId == parentAttributionId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,workType,initiator,trigger,startedAt,const DeepCollectionEquality().hash(_intendedOutputs),parentAttributionId,taskId,categoryId);
+int get hashCode {
+    return Object.hash(runtimeType,id,workType,initiator,trigger,startedAt,const DeepCollectionEquality().hash(_intendedOutputs),parentAttributionId,taskId,categoryId);
+}
 
 @override
 String toString() {
-  return 'AiAttributionSession(id: $id, workType: $workType, initiator: $initiator, trigger: $trigger, startedAt: $startedAt, intendedOutputs: $intendedOutputs, parentAttributionId: $parentAttributionId, taskId: $taskId, categoryId: $categoryId)';
+    return 'AiAttributionSession(id: $id, workType: $workType, initiator: $initiator, trigger: $trigger, startedAt: $startedAt, intendedOutputs: $intendedOutputs, parentAttributionId: $parentAttributionId, taskId: $taskId, categoryId: $categoryId)';
 }
 
 

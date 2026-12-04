@@ -65,7 +65,7 @@ InstanceType? instanceTypeFromAgentKind(String kind) {
 /// The page adapts these into shared `AgentListRowData` instances at the
 /// boundary.
 class InstanceVm {
-  const InstanceVm({
+  const new({
     required this.id,
     required this.displayName,
     required this.type,

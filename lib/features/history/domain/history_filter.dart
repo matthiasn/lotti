@@ -9,7 +9,7 @@ enum HistoryTimeRange { last7Days, last30Days, last90Days, allTime, custom }
 /// without a database.
 @immutable
 class HistoryFilter {
-  const HistoryFilter({
+  const new({
     this.query = '',
     this.range = HistoryTimeRange.allTime,
     this.customStart,

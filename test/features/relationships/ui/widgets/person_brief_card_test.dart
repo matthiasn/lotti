@@ -39,20 +39,19 @@ void main() {
   final coffeeAt = DateTime(2026, 8, 16, 15);
   final coffee = TimelineMeeting(
     JournalEntity.event(
-          meta: Metadata(
-            id: 'meeting-1',
-            createdAt: at,
-            updatedAt: at,
-            dateFrom: coffeeAt,
-            dateTo: coffeeAt.add(const Duration(hours: 2)),
-          ),
-          data: const EventData(
-            title: 'Coffee at the ice garden',
-            stars: 0,
-            status: EventStatus.planned,
-          ),
-        )
-        as JournalEvent,
+      meta: Metadata(
+        id: 'meeting-1',
+        createdAt: at,
+        updatedAt: at,
+        dateFrom: coffeeAt,
+        dateTo: coffeeAt.add(const Duration(hours: 2)),
+      ),
+      data: const EventData(
+        title: 'Coffee at the ice garden',
+        stars: 0,
+        status: EventStatus.planned,
+      ),
+    ) as JournalEvent,
   );
 
   Future<void> pump(

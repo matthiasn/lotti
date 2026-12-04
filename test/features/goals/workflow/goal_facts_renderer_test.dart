@@ -24,26 +24,25 @@ void main() {
 
   GoalSpecVersionEntity version({GoalCriterion? criteria}) =>
       AgentDomainEntity.goalSpecVersion(
-            id: 'goal-1:spec-v1',
-            agentId: 'goal-1',
-            version: 1,
-            status: GoalSpecVersionStatus.active,
-            authoredBy: 'user',
-            title: 'Steps',
-            statement: 'Average 10,000 steps per day over a rolling week.',
-            criteria:
-                criteria ??
-                const GoalCriterion.metric(
-                  criterionId: 'steps',
-                  dataType: 'cumulative_step_count',
-                  window: GoalWindow.rollingDays(count: 7),
-                  aggregation: GoalAggregation.dailySumThenAverage,
-                  target: 10000,
-                ),
-            createdAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as GoalSpecVersionEntity;
+        id: 'goal-1:spec-v1',
+        agentId: 'goal-1',
+        version: 1,
+        status: GoalSpecVersionStatus.active,
+        authoredBy: 'user',
+        title: 'Steps',
+        statement: 'Average 10,000 steps per day over a rolling week.',
+        criteria:
+            criteria ??
+            const GoalCriterion.metric(
+              criterionId: 'steps',
+              dataType: 'cumulative_step_count',
+              window: GoalWindow.rollingDays(count: 7),
+              aggregation: GoalAggregation.dailySumThenAverage,
+              target: 10000,
+            ),
+        createdAt: DateTime(2026),
+        vectorClock: null,
+      ) as GoalSpecVersionEntity;
 
   GoalWakeFacts facts({
     GoalTrackStatus status = GoalTrackStatus.offTrack,
@@ -102,30 +101,28 @@ void main() {
     int activationCount = 1,
     List<NudgeSnooze> snoozeHistory = const [],
     List<NudgeDayDismissal> dismissalHistory = const [],
-  }) =>
-      AgentDomainEntity.goalNudge(
-            id: id,
-            agentId: 'goal-1',
-            status: status,
-            brief: const NudgeBrief(
-              headline: 'Your inner couch potato is winning.',
-              tagline: 'Six days of quiet shoes.',
-              tone: NudgeTone.nudge,
-              animation: NudgeBannerAnimation.pulse,
-            ),
-            briefDigest: 'digest-$id',
-            createdAt: DateTime(2026, 8, 8),
-            updatedAt: DateTime(2026, 8, 8),
-            vectorClock: null,
-            ratings: ratings,
-            activatedAt: activatedAt,
-            dismissedAt: dismissedAt,
-            staleAt: staleAt,
-            activationCount: activationCount,
-            snoozeHistory: snoozeHistory,
-            dismissalHistory: dismissalHistory,
-          )
-          as GoalNudgeEntity;
+  }) => AgentDomainEntity.goalNudge(
+    id: id,
+    agentId: 'goal-1',
+    status: status,
+    brief: const NudgeBrief(
+      headline: 'Your inner couch potato is winning.',
+      tagline: 'Six days of quiet shoes.',
+      tone: NudgeTone.nudge,
+      animation: NudgeBannerAnimation.pulse,
+    ),
+    briefDigest: 'digest-$id',
+    createdAt: DateTime(2026, 8, 8),
+    updatedAt: DateTime(2026, 8, 8),
+    vectorClock: null,
+    ratings: ratings,
+    activatedAt: activatedAt,
+    dismissedAt: dismissedAt,
+    staleAt: staleAt,
+    activationCount: activationCount,
+    snoozeHistory: snoozeHistory,
+    dismissalHistory: dismissalHistory,
+  ) as GoalNudgeEntity;
 
   Map<String, dynamic> renderedJson({
     List<GoalNudgeEntity> nudges = const [],

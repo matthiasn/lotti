@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// with the id and the new value so the modal can maintain the excluded set.
 /// All rows start ticked.
 class NewModelsSection extends StatelessWidget {
-  const NewModelsSection({
+  const new({
     required this.models,
     required this.excluded,
     required this.accent,
@@ -26,7 +26,6 @@ class NewModelsSection extends StatelessWidget {
   final List<KnownModel> models;
   final Set<String> excluded;
   final Color accent;
-  // ignore: avoid_positional_boolean_parameters
   final void Function(String providerModelId, bool? value) onToggle;
 
   @override
@@ -58,7 +57,7 @@ class NewModelsSection extends StatelessWidget {
 }
 
 class _ModelRow extends StatelessWidget {
-  const _ModelRow({
+  const new({
     required this.model,
     required this.ticked,
     required this.accent,
@@ -156,7 +155,7 @@ class _ModelRow extends StatelessWidget {
 /// understands the preset overlaps their existing setup. Hidden by the modal
 /// when [models] is empty.
 class AlreadyAddedSection extends StatelessWidget {
-  const AlreadyAddedSection({required this.models, super.key});
+  const new({required this.models, super.key});
 
   final List<AiConfigModel> models;
 
@@ -185,7 +184,7 @@ class AlreadyAddedSection extends StatelessWidget {
 }
 
 class _ReadOnlyModelRow extends StatelessWidget {
-  const _ReadOnlyModelRow({required this.model});
+  const new({required this.model});
 
   final AiConfigModel model;
 
@@ -238,7 +237,7 @@ class _ReadOnlyModelRow extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
+  const new({
     required this.label,
     required this.count,
     this.subdued = false,
@@ -275,7 +274,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _StoredModelCapabilityChips extends StatelessWidget {
-  const _StoredModelCapabilityChips({required this.model});
+  const new({required this.model});
 
   final AiConfigModel model;
 
@@ -293,7 +292,7 @@ class _StoredModelCapabilityChips extends StatelessWidget {
 }
 
 class _ChipRow extends StatelessWidget {
-  const _ChipRow({required this.labels});
+  const new({required this.labels});
 
   final List<String> labels;
 

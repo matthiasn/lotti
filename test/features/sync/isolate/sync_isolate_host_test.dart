@@ -286,7 +286,7 @@ class _ManualTimers {
 }
 
 class _ManualTimer implements Timer {
-  _ManualTimer(this._callback);
+  new(this._callback);
 
   final void Function() _callback;
   bool cancelled = false;

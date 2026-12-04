@@ -21,7 +21,7 @@ import 'package:lotti/database/agents/agent_repository.dart'
 /// [AgentAttentionProjection], which is injected lazily because the projection
 /// in turn reads source rows via [getEntitiesByIds] on this class.
 class AgentRepoCore {
-  AgentRepoCore(this._db);
+  new(this._db);
 
   final AgentDatabase _db;
 

@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// The list as a desktop settings panel: no header of its own — the detail
 /// pane's breadcrumb names it — and the add button beside the search.
 class SpeechDictionaryListBody extends StatelessWidget {
-  const SpeechDictionaryListBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -44,7 +44,7 @@ String speechDictionaryCreateUrl(String term) {
 /// match offers adding it as a term, and the create button carries the
 /// query along too, so the editor opens with it filled in.
 class SpeechDictionaryListPage extends ConsumerWidget {
-  const SpeechDictionaryListPage({this.showHeader = true, super.key});
+  const new({this.showHeader = true, super.key});
 
   /// See [DefinitionsListPage.showHeader].
   final bool showHeader;
@@ -106,7 +106,7 @@ String speechDictionaryScopeLabel(
 }
 
 class _EntryListItem extends StatelessWidget {
-  const _EntryListItem({
+  const new({
     required this.entry,
     required this.divider,
     required this.categories,

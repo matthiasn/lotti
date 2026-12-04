@@ -441,7 +441,7 @@ void main() {
 }
 
 class _GeneratedCountdownScenario {
-  const _GeneratedCountdownScenario({
+  const new({
     required this.initialOffsetSeconds,
     required this.elapsedSeconds,
     required this.updatedOffsetSeconds,
@@ -508,7 +508,7 @@ void _expectCountdownSeconds(int seconds, {required String reason}) {
 /// widgets. The build output deliberately shows raw seconds (or
 /// `expired`) so the tests can assert on plain text.
 class _CountdownProbe extends StatefulWidget {
-  const _CountdownProbe({
+  const new({
     required this.nextWakeAt,
     this.onExpired,
   });

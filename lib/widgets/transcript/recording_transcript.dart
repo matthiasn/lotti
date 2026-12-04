@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// The recording itself is never withheld for want of words: the host draws
 /// it (a player, a take's header) above this.
 class RecordingTranscript extends StatelessWidget {
-  const RecordingTranscript({
+  const new({
     required this.id,
     required this.status,
     this.transcript,

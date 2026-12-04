@@ -6,13 +6,15 @@ import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repo
 import 'package:lotti/utils/network_reachability.dart';
 
 typedef DayProcessingDrain = Future<int> Function();
-typedef DayProcessingSchedule =
-    void Function(Duration delay, void Function() callback);
+typedef DayProcessingSchedule = void Function(
+  Duration delay,
+  void Function() callback,
+);
 
 /// Long-lived cooperative runner that nudges the processing outbox at startup,
 /// after local mutations, and when connectivity returns.
 class DayProcessingRuntime {
-  DayProcessingRuntime({
+  new({
     required this.repository,
     required this.drain,
     this.connectivityChanges,

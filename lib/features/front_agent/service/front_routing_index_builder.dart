@@ -32,7 +32,7 @@ import 'package:lotti/utils/day_agent_capture_helpers.dart';
 /// listed whenever [includeGoals]; people are listed only when
 /// [includePeople], a separate opt-in.
 class FrontRoutingScope {
-  const FrontRoutingScope({
+  const new({
     this.allowedCategoryIds = const {},
     this.chosenCategoryIds = const {},
     this.includeGoals = true,
@@ -53,7 +53,7 @@ class FrontRoutingScope {
 /// entries: titles, statuses, due dates and the owner agents' one-liners
 /// and TL;DRs.
 class FrontRoutingIndexBuilder {
-  const FrontRoutingIndexBuilder({
+  const new({
     required this.journalDb,
     required this.agentRepository,
     this.fts5Db,

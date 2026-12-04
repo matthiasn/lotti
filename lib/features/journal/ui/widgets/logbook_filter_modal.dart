@@ -87,7 +87,7 @@ void showLogbookFilterModal(BuildContext context) {
 /// render as multi-select design-system choice pills — matching the entry-type
 /// and tasks filters — rather than a single-select segmented control.
 class JournalFilter extends ConsumerWidget {
-  const JournalFilter({
+  const new({
     super.key,
   });
 
@@ -157,7 +157,7 @@ class JournalFilter extends ConsumerWidget {
 /// the display toggles, entry types, and categories. Mirrors the sectioned
 /// structure of the tasks filter sheet so the two filters read as one system.
 class LogbookFilterSheet extends StatelessWidget {
-  const LogbookFilterSheet({required this.onCategoryPressed, super.key});
+  const new({required this.onCategoryPressed, super.key});
 
   final VoidCallback onCategoryPressed;
 
@@ -185,7 +185,7 @@ class LogbookFilterSheet extends StatelessWidget {
 }
 
 class _FilterSection extends StatelessWidget {
-  const _FilterSection({required this.label, required this.child});
+  const new({required this.label, required this.child});
 
   final String label;
   final Widget child;
@@ -210,7 +210,7 @@ class _FilterSection extends StatelessWidget {
 }
 
 class _LogbookCategoryActionBar extends StatelessWidget {
-  const _LogbookCategoryActionBar({required this.onDone});
+  const new({required this.onDone});
 
   final VoidCallback onDone;
 
@@ -233,7 +233,7 @@ class _LogbookCategoryActionBar extends StatelessWidget {
 /// Keeps the modal's category sub-page dismissible: back/escape first returns
 /// to the filter overview page, and only then pops the sheet itself.
 class _LogbookFilterBackHandler extends StatelessWidget {
-  const _LogbookFilterBackHandler({
+  const new({
     required this.pageIndex,
     required this.child,
   });

@@ -14,7 +14,7 @@ String _generatedSuppressionToken(_GeneratedSuppressionTokenSlot slot) =>
     'generated-suppression-token-${slot.name}';
 
 class _GeneratedSuppressionScenario {
-  const _GeneratedSuppressionScenario({
+  const new({
     required this.confirmedTokens,
     required this.preRegisteredTokens,
     required this.matchedTokens,

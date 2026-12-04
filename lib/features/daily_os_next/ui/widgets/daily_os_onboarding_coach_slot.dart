@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// already recorded as `Shown` by `DayCheckInSpotlightHost` when the spotlight
 /// surfaced.
 class DailyOsOnboardingCoachSlot extends ConsumerStatefulWidget {
-  const DailyOsOnboardingCoachSlot({
+  const new({
     required this.message,
     this.recordStage,
     super.key,

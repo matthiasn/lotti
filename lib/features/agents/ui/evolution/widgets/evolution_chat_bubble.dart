@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// - **system** — a quiet centred line. It reports on the session rather than
 ///   speaking in it, so it carries no container at all.
 class EvolutionChatBubble extends StatelessWidget {
-  const EvolutionChatBubble({
+  const new({
     required this.text,
     required this.role,
     this.animate = true,
@@ -53,7 +53,7 @@ class EvolutionChatBubble extends StatelessWidget {
 }
 
 class _UserTurn extends StatelessWidget {
-  const _UserTurn({required this.text, required this.animate});
+  const new({required this.text, required this.animate});
   final String text;
   final bool animate;
 
@@ -100,7 +100,7 @@ class _UserTurn extends StatelessWidget {
 }
 
 class _AssistantTurn extends StatelessWidget {
-  const _AssistantTurn({required this.text, required this.animate});
+  const new({required this.text, required this.animate});
   final String text;
   final bool animate;
 
@@ -134,7 +134,7 @@ class _AssistantTurn extends StatelessWidget {
 }
 
 class _SystemNote extends StatelessWidget {
-  const _SystemNote({required this.text, required this.animate});
+  const new({required this.text, required this.animate});
   final String text;
   final bool animate;
 
@@ -160,7 +160,7 @@ class _SystemNote extends StatelessWidget {
 
 /// Fade + slide up entry animation for chat turns.
 class _AnimatedEntry extends StatefulWidget {
-  const _AnimatedEntry({required this.child});
+  const new({required this.child});
   final Widget child;
 
   @override

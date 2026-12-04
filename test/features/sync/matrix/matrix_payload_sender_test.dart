@@ -971,13 +971,12 @@ void main() {
 
       final uploaded = await uploadedPathsFor(
         const SyncMessage.journalEntity(
-              id: 'resend',
-              jsonPath: '/entries/resend.json',
-              vectorClock: VectorClock({'hostA': 1}),
-              status: SyncEntryStatus.update,
-              includeAttachments: true,
-            )
-            as SyncJournalEntity,
+          id: 'resend',
+          jsonPath: '/entries/resend.json',
+          vectorClock: VectorClock({'hostA': 1}),
+          status: SyncEntryStatus.update,
+          includeAttachments: true,
+        ) as SyncJournalEntity,
       );
 
       expect(uploaded, ['/entries/resend.json', '/images/resend.jpg']);
@@ -990,12 +989,11 @@ void main() {
 
       final uploaded = await uploadedPathsFor(
         const SyncMessage.journalEntity(
-              id: 'edit',
-              jsonPath: '/entries/edit.json',
-              vectorClock: VectorClock({'hostA': 1}),
-              status: SyncEntryStatus.update,
-            )
-            as SyncJournalEntity,
+          id: 'edit',
+          jsonPath: '/entries/edit.json',
+          vectorClock: VectorClock({'hostA': 1}),
+          status: SyncEntryStatus.update,
+        ) as SyncJournalEntity,
       );
 
       expect(uploaded, ['/entries/edit.json']);
@@ -1052,11 +1050,9 @@ void main() {
 
       expect(result, isNotNull);
       expect(result!.attachmentEventId, 'manifest-event');
-      final manifest =
-          json.decode(
-                utf8.decode(gzip.decode(uploadedManifest!.bytes)),
-              )
-              as Map<String, dynamic>;
+      final manifest = json.decode(
+        utf8.decode(gzip.decode(uploadedManifest!.bytes)),
+      ) as Map<String, dynamic>;
       final record =
           (manifest['entries'] as List).single as Map<String, dynamic>;
       final payload = JournalEntity.fromJson(
@@ -1148,9 +1144,9 @@ void main() {
         final sent = [
           for (final entry in entries)
             (
-              (SyncMessage.fromJson(entry['envelope'] as Map<String, dynamic>)
-                      as SyncJournalEntity)
-                  .vectorClock,
+              (SyncMessage.fromJson(
+                entry['envelope'] as Map<String, dynamic>,
+              ) as SyncJournalEntity).vectorClock,
               JournalEntity.fromJson(
                 entry['payload'] as Map<String, dynamic>,
               ).entryText?.plainText,
@@ -1429,26 +1425,23 @@ void main() {
 
       SyncJournalEntity child(String id, String jsonPath) =>
           SyncMessage.journalEntity(
-                id: id,
-                jsonPath: jsonPath,
-                vectorClock: null,
-                status: SyncEntryStatus.update,
-                includeAttachments: includeAttachments ? true : null,
-              )
-              as SyncJournalEntity;
+            id: id,
+            jsonPath: jsonPath,
+            vectorClock: null,
+            status: SyncEntryStatus.update,
+            includeAttachments: includeAttachments ? true : null,
+          ) as SyncJournalEntity;
 
       final result = await payloadSender.sendOutboxBundlePayload(
         room: room,
-        message:
-            SyncMessage.outboxBundle(
-                  children: [
-                    child('img-child', '/entries/img-child.json'),
-                    child('audio-child', '/entries/audio-child.json'),
-                    child('text-child', '/entries/text-child.json'),
-                  ],
-                  jsonPath: '/outbox_bundles/bundle-1.json',
-                )
-                as SyncOutboxBundle,
+        message: SyncMessage.outboxBundle(
+          children: [
+            child('img-child', '/entries/img-child.json'),
+            child('audio-child', '/entries/audio-child.json'),
+            child('text-child', '/entries/text-child.json'),
+          ],
+          jsonPath: '/outbox_bundles/bundle-1.json',
+        ) as SyncOutboxBundle,
       );
       return (uploaded: uploaded, result: result);
     }
@@ -1735,12 +1728,10 @@ void main() {
         'it', () async {
       stubUpload('inventory-upload');
 
-      final result =
-          await payloadSender.sendDeepBackfillPayload(
-                room: room,
-                message: inventory,
-              )
-              as SyncDeepBackfillInventory?;
+      final result = await payloadSender.sendDeepBackfillPayload(
+        room: room,
+        message: inventory,
+      ) as SyncDeepBackfillInventory?;
 
       expect(result?.attachmentEventId, 'inventory-upload');
       expect(result?.jsonPath, startsWith(deepBackfillSegment));
@@ -1770,12 +1761,10 @@ void main() {
     test("moves a request's records into a gzipped attachment", () async {
       stubUpload('request-upload');
 
-      final result =
-          await payloadSender.sendDeepBackfillPayload(
-                room: room,
-                message: request,
-              )
-              as SyncDeepBackfillRequest?;
+      final result = await payloadSender.sendDeepBackfillPayload(
+        room: room,
+        message: request,
+      ) as SyncDeepBackfillRequest?;
 
       expect(result?.attachmentEventId, 'request-upload');
       expect(result?.records, isEmpty);

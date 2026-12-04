@@ -15,7 +15,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// monotonic and the writer transaction inside `runTranscription` doesn't
 /// contend with itself.
 class SyncedAudioInferenceListener {
-  SyncedAudioInferenceListener({
+  new({
     required this._updateNotifications,
     required this._dispatcher,
     this._domainLogger,

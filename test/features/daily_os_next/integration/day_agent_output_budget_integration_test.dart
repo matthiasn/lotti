@@ -90,8 +90,7 @@ void main() {
                                 15,
                                 10,
                               ).toIso8601String(),
-                              'reason':
-                                  'The provider marked this response truncated.',
+                              'reason': 'The provider marked this response truncated.',
                             },
                           ],
                         }),

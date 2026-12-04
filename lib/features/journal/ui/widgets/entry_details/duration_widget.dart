@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// `sessionEndedControllerProvider`. Tapping the duration opens the
 /// start/end date-time editor.
 class DurationWidget extends ConsumerStatefulWidget {
-  const DurationWidget({
+  const new({
     required this.item,
     required this.linkedFrom,
     super.key,
@@ -211,7 +211,7 @@ class _DurationWidgetState extends ConsumerState<DurationWidget> {
 }
 
 class FormattedTime extends StatelessWidget {
-  const FormattedTime({
+  const new({
     required this.labelColor,
     required this.displayed,
     this.isRecording = false,

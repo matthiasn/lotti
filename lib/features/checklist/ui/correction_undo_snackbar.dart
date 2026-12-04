@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// journal details page keeps the same undo affordance through the app-level
 /// messenger.
 class CorrectionCaptureToastListener extends ConsumerWidget {
-  const CorrectionCaptureToastListener({
+  const new({
     required this.child,
     super.key,
   });
@@ -68,7 +68,7 @@ class CorrectionCaptureToastListener extends ConsumerWidget {
 /// animation controller (started once with the initial remaining time) so
 /// the bar isn't stuttered by parent rebuilds.
 class CorrectionUndoSnackbarContent extends StatefulWidget {
-  const CorrectionUndoSnackbarContent({
+  const new({
     required this.pending,
     required this.onUndo,
     super.key,

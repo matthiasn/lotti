@@ -54,7 +54,7 @@ import 'package:material_ui/material_ui.dart';
 /// a goal row carries no habit rows, so the tabs never change what a goal
 /// row says.
 class UnifiedGoalsPage extends ConsumerStatefulWidget {
-  const UnifiedGoalsPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<UnifiedGoalsPage> createState() => _UnifiedGoalsPageState();
@@ -491,7 +491,7 @@ List<Widget> _paintedApart(List<Widget> children) => [
 /// pattern): says what a goal is for and offers the one action that starts
 /// one, in the design system's one empty-state grammar.
 class _NoGoalsYet extends StatelessWidget {
-  const _NoGoalsYet();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -514,7 +514,7 @@ class _NoGoalsYet extends StatelessWidget {
 }
 
 class _ArchivedGoalsSection extends StatelessWidget {
-  const _ArchivedGoalsSection({required this.identities});
+  const new({required this.identities});
 
   final List<AgentIdentityEntity> identities;
 
@@ -564,7 +564,7 @@ class _ArchivedGoalsSection extends StatelessWidget {
 /// Page header: the Goals title plus the reused due/later/done/all filter
 /// tabs. Folds to two lines on narrow widths, the Habits header's breakpoint.
 class _GoalsHeader extends StatelessWidget {
-  const _GoalsHeader({required this.filter, required this.onFilterChanged});
+  const new({required this.filter, required this.onFilterChanged});
 
   final HabitDisplayFilter filter;
   final ValueChanged<HabitDisplayFilter> onFilterChanged;

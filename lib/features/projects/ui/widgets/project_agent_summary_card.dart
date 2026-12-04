@@ -34,7 +34,7 @@ import 'package:material_ui/material_ui.dart';
 /// but they live inside this one intelligence surface rather than competing
 /// health, report, recommendation, and control cards.
 class ProjectAgentSummaryCard extends ConsumerStatefulWidget {
-  const ProjectAgentSummaryCard({
+  const new({
     required this.projectId,
     required this.record,
     required this.identity,
@@ -195,7 +195,7 @@ class _ProjectAgentSummaryCardState
 }
 
 class _ProjectReportSummary extends StatefulWidget {
-  const _ProjectReportSummary({
+  const new({
     required this.record,
     required this.now,
     required this.actions,
@@ -366,7 +366,7 @@ class _ProjectReportSummaryState extends State<_ProjectReportSummary> {
 /// agent is named by Agent details under the summary, so the line stays one
 /// line on a phone.
 class _BriefHeaderLine extends StatelessWidget {
-  const _BriefHeaderLine({
+  const new({
     required this.band,
     required this.updatedAt,
     required this.now,
@@ -414,7 +414,7 @@ class _BriefHeaderLine extends StatelessWidget {
 /// What the health verdict rests on, behind the brief's Read more: the
 /// model's confidence and its rationale.
 class _HealthReasoning extends StatelessWidget {
-  const _HealthReasoning({required this.rationale, required this.confidence});
+  const new({required this.rationale, required this.confidence});
 
   final String rationale;
   final double? confidence;
@@ -456,7 +456,7 @@ class _HealthReasoning extends StatelessWidget {
 /// The one thing to act on, named: "Blocked: _task_", opening that task.
 /// Without a title to show it falls back to the count.
 class _BlockedChip extends StatelessWidget {
-  const _BlockedChip({
+  const new({
     required this.count,
     required this.title,
     required this.status,
@@ -558,7 +558,7 @@ class _BlockedChip extends StatelessWidget {
 }
 
 class _ProjectEmptyAssessment extends StatelessWidget {
-  const _ProjectEmptyAssessment();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -586,7 +586,7 @@ class _ProjectEmptyAssessment extends StatelessWidget {
 }
 
 class _ProjectAssignAgentRow extends StatelessWidget {
-  const _ProjectAssignAgentRow({required this.onTap, required this.isBusy});
+  const new({required this.onTap, required this.isBusy});
 
   final VoidCallback? onTap;
   final bool isBusy;

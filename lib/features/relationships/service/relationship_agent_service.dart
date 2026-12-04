@@ -62,7 +62,7 @@ void ensureRelationshipAgentInBackground(
 /// two devices marking the same person important converge on one agent,
 /// and creation is idempotent: an existing identity is returned untouched.
 class RelationshipAgentService {
-  RelationshipAgentService({
+  new({
     required this._agentService,
     required this._repository,
     required this._syncService,

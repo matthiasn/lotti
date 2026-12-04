@@ -29,7 +29,7 @@ abstract class SeriesResolver {
 /// to before the [SeriesResolver] abstraction existed (each category keeps
 /// its user-picked color).
 class CategorySeriesResolver implements SeriesResolver {
-  const CategorySeriesResolver(this.inner);
+  const new(this.inner);
 
   final InsightsCategoryResolver inner;
 
@@ -55,7 +55,7 @@ class CategorySeriesResolver implements SeriesResolver {
 /// (up to [kSeriesPaletteSize] keys). Keys not in `orderedKeys` fall back to a
 /// deterministic hash slot.
 class PaletteSeriesResolver implements SeriesResolver {
-  PaletteSeriesResolver({
+  new({
     required List<String> orderedKeys,
     required this.unknownLabel,
     required this.otherLabel,

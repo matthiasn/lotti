@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// (so screen readers and hover tooltips still announce the right
 /// action).
 class AiSettingsFloatingActionButton extends StatelessWidget {
-  const AiSettingsFloatingActionButton({
+  const new({
     required this.activeTab,
     required this.onPressed,
     super.key,

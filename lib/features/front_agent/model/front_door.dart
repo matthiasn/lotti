@@ -54,7 +54,7 @@ enum FrontDoorSkipReason {
 
 /// What a door produced.
 sealed class FrontDoorOutcome {
-  const FrontDoorOutcome();
+  const new();
 
   Map<String, Object?> toJson();
 
@@ -179,7 +179,7 @@ sealed class FrontDoorOutcome {
 /// while a proposal filed again after an unfile gets a fresh entry rather
 /// than the soft-deleted one.
 class FrontDoorProposal extends FrontDoorOutcome {
-  const FrontDoorProposal({required this.ownerId, this.generation = 0});
+  const new({required this.ownerId, this.generation = 0});
 
   final String ownerId;
   final int generation;
@@ -202,7 +202,7 @@ class FrontDoorProposal extends FrontDoorOutcome {
 /// [newKind] is the inbox item's, kept so a take-back leads with the same
 /// chip again.
 class FrontDoorFiled extends FrontDoorOutcome {
-  const FrontDoorFiled({
+  const new({
     required this.entryId,
     this.ownerId,
     this.newKind,
@@ -228,7 +228,7 @@ class FrontDoorFiled extends FrontDoorOutcome {
 /// What it was before is kept — [ownerId] and [generation] of the proposal
 /// it came from, [newKind] of the inbox item — so an undo brings that back.
 class FrontDoorDeclined extends FrontDoorOutcome {
-  const FrontDoorDeclined({this.ownerId, this.newKind, this.generation = 0});
+  const new({this.ownerId, this.newKind, this.generation = 0});
 
   final String? ownerId;
   final FrontNewKind? newKind;
@@ -250,7 +250,7 @@ class FrontDoorDeclined extends FrontDoorOutcome {
 /// not to file it there, so the item asks where it should go *instead*;
 /// [generation] counts how often the item was written and taken back.
 class FrontDoorInbox extends FrontDoorOutcome {
-  const FrontDoorInbox({this.newKind, this.ownerId, this.generation = 0});
+  const new({this.newKind, this.ownerId, this.generation = 0});
 
   final FrontNewKind? newKind;
   final String? ownerId;
@@ -273,7 +273,7 @@ class FrontDoorInbox extends FrontDoorOutcome {
 /// prompt — so the card can say so; whether a generation finished is the
 /// task's to show.
 class FrontDoorTaskCreated extends FrontDoorOutcome {
-  const FrontDoorTaskCreated({
+  const new({
     required this.taskId,
     this.newKind,
     this.generation = 0,
@@ -305,7 +305,7 @@ class FrontDoorTaskCreated extends FrontDoorOutcome {
 /// The user made an event of the segment, titled with their words.
 /// [newKind] and [generation] are the inbox item's, kept for a take-back.
 class FrontDoorEventCreated extends FrontDoorOutcome {
-  const FrontDoorEventCreated({
+  const new({
     required this.eventId,
     this.newKind,
     this.generation = 0,
@@ -329,7 +329,7 @@ class FrontDoorEventCreated extends FrontDoorOutcome {
 /// today's plan, or planning the day when there is none yet — and the plan
 /// changes only when the user accepts there (decision 1).
 class FrontDoorDay extends FrontDoorOutcome {
-  const FrontDoorDay();
+  const new();
 
   @override
   Map<String, Object?> toJson() => {'type': 'day'};
@@ -339,7 +339,7 @@ class FrontDoorDay extends FrontDoorOutcome {
 /// and accepted a plan there. Undoing it is the Daily OS's own revert, on
 /// the day itself.
 class FrontDoorDayPlanned extends FrontDoorOutcome {
-  const FrontDoorDayPlanned({required this.day});
+  const new({required this.day});
 
   /// The calendar day that was planned, at local midnight.
   final DateTime day;
@@ -359,7 +359,7 @@ class FrontDoorDayPlanned extends FrontDoorOutcome {
 /// with their words as its title. The form wrote it, so the door only
 /// records it; removing it is the project's own business.
 class FrontDoorProjectCreated extends FrontDoorOutcome {
-  const FrontDoorProjectCreated({required this.projectId});
+  const new({required this.projectId});
 
   final String projectId;
 
@@ -382,7 +382,7 @@ bool frontDoorAwaitsUser(FrontDoorOutcome? outcome) =>
 /// question ([fromJournal]) to the front agent herself, with the passages it
 /// rests on.
 class FrontDoorAnswer extends FrontDoorOutcome {
-  const FrontDoorAnswer({
+  const new({
     required this.text,
     required this.summaryBased,
     required this.incomplete,
@@ -452,7 +452,7 @@ T? _tryDecode<T>(T Function() decode) {
 /// A goal or person agent received the segment as its own chat turn; its
 /// reply arrives in that agent's thread under this message id.
 class FrontDoorChatTurn extends FrontDoorOutcome {
-  const FrontDoorChatTurn({
+  const new({
     required this.specialistAgentId,
     required this.specialistMessageId,
   });
@@ -470,7 +470,7 @@ class FrontDoorChatTurn extends FrontDoorOutcome {
 
 /// The segment has no door in this slice, or its owner cannot take it.
 class FrontDoorSkipped extends FrontDoorOutcome {
-  const FrontDoorSkipped(this.reason);
+  const new(this.reason);
 
   final FrontDoorSkipReason reason;
 
@@ -480,7 +480,7 @@ class FrontDoorSkipped extends FrontDoorOutcome {
 
 /// The door threw; [errorType] is the exception's type, never its text.
 class FrontDoorFailed extends FrontDoorOutcome {
-  const FrontDoorFailed(this.errorType);
+  const new(this.errorType);
 
   final String errorType;
 
@@ -490,7 +490,7 @@ class FrontDoorFailed extends FrontDoorOutcome {
 
 /// One walked (or claimed) segment, as its record's payload stores it.
 class FrontDoorRecord {
-  const FrontDoorRecord({
+  const new({
     required this.segmentIndex,
     required this.text,
     required this.kind,

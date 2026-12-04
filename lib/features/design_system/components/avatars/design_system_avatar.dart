@@ -31,7 +31,7 @@ enum DesignSystemAvatarSize {
 /// (enabled/connected/away/busy). Exposes [semanticsLabel] as an image label;
 /// all dimensions and ring colors come from design tokens.
 class DesignSystemAvatar extends StatelessWidget {
-  const DesignSystemAvatar({
+  const new({
     required this.image,
     this.size = DesignSystemAvatarSize.l40,
     this.status = DesignSystemAvatarStatus.enabled,
@@ -74,13 +74,13 @@ class DesignSystemAvatar extends StatelessWidget {
 }
 
 class _AvatarSpec {
-  const _AvatarSpec({
+  const new({
     required this.dimension,
     required this.borderWidth,
     required this.borderColor,
   });
 
-  factory _AvatarSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemAvatarSize size,
     DesignSystemAvatarStatus status,

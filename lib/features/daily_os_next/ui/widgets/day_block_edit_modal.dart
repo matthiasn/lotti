@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// after the overview's primary action is pressed.
 @immutable
 class DayBlockEditResult {
-  const DayBlockEditResult({
+  const new({
     required this.title,
     required this.category,
     required this.start,
@@ -40,7 +40,7 @@ class DayBlockEditResult {
 /// before it runs; a null callback leaves its action out.
 @immutable
 class DayBlockEditActions {
-  const DayBlockEditActions({
+  const new({
     this.onOpenTask,
     this.onLinkTask,
     this.onUnlinkTask,
@@ -184,7 +184,7 @@ class DayBlockEditModal {
 }
 
 class _BlockEditSession {
-  _BlockEditSession({
+  new({
     required String title,
     required DayAgentCategory category,
     required EntryDateTimeRange range,
@@ -210,7 +210,7 @@ class _BlockEditSession {
 /// `finally` would be too early because Wolt still paints the outgoing page for
 /// that transition.
 class _BlockEditSessionHost extends StatefulWidget {
-  const _BlockEditSessionHost({required this.session, required this.child});
+  const new({required this.session, required this.child});
 
   final _BlockEditSession session;
   final Widget child;
@@ -231,7 +231,7 @@ class _BlockEditSessionHostState extends State<_BlockEditSessionHost> {
 }
 
 class _BlockEditOverview extends StatelessWidget {
-  const _BlockEditOverview({
+  const new({
     required this.block,
     required this.titleController,
     required this.categoryNotifier,
@@ -426,7 +426,7 @@ class _BlockEditOverview extends StatelessWidget {
 }
 
 class _ReadOnlyValue extends StatelessWidget {
-  const _ReadOnlyValue({
+  const new({
     required this.label,
     required this.value,
     this.leading,
@@ -472,7 +472,7 @@ class _ReadOnlyValue extends StatelessWidget {
 }
 
 class _CategoryDot extends StatelessWidget {
-  const _CategoryDot({required this.category});
+  const new({required this.category});
 
   final DayAgentCategory category;
 
@@ -491,7 +491,7 @@ class _CategoryDot extends StatelessWidget {
 }
 
 class _SaveActionBar extends StatelessWidget {
-  const _SaveActionBar({
+  const new({
     required this.block,
     required this.titleController,
     required this.categoryNotifier,

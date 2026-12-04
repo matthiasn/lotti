@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// A small coloured tag displaying a category icon and label.
 class CategoryTag extends StatelessWidget {
-  const CategoryTag({
+  const new({
     required this.label,
     required this.icon,
     required this.color,
@@ -50,7 +50,7 @@ class CategoryTag extends StatelessWidget {
 /// A compact filled pill with an icon and a single-line label, the shape
 /// every meta tag shares. Pass either [icon] or a custom [iconWidget].
 class MetaTag extends StatelessWidget {
-  const MetaTag({
+  const new({
     required this.label,
     required this.backgroundColor,
     required this.foregroundColor,
@@ -118,7 +118,7 @@ class MetaTag extends StatelessWidget {
 /// Makes a tag tappable: an ink-splash surface clipped to [borderRadius],
 /// announced as a button, with at least the minimum tap-target height.
 class InteractiveTagSurface extends StatelessWidget {
-  const InteractiveTagSurface({
+  const new({
     required this.borderRadius,
     required this.onTap,
     required this.child,

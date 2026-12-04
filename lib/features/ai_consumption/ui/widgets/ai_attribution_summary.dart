@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// that bills nothing still did the work, and the caption is the way to find
 /// out who.
 class AiAttributionSummary extends ConsumerWidget {
-  const AiAttributionSummary({
+  const new({
     required this.artifact,
     this.attribution,
     this.compact = false,
@@ -96,7 +96,7 @@ class AiAttributionSummary extends ConsumerWidget {
 /// The semantics node carries the tap itself, since [ExcludeSemantics] drops
 /// the [InkWell]'s action.
 class _AttributionCaption extends StatelessWidget {
-  const _AttributionCaption({
+  const new({
     required this.label,
     required this.semanticsLabel,
     this.onTap,
@@ -144,7 +144,7 @@ class _AttributionCaption extends StatelessWidget {
 /// included, so a caller hands the gap above it here rather than leaving it
 /// behind an empty caption.
 class AiAttributionSummaryGroup extends ConsumerWidget {
-  const AiAttributionSummaryGroup({
+  const new({
     required this.label,
     required this.attributions,
     this.topSpacing,
@@ -203,7 +203,7 @@ bool _hasKnownCost(Iterable<AiConsumptionEvent> interactions) =>
     interactions.any((event) => event.credits != null);
 
 class _AttributionAvailability extends StatelessWidget {
-  const _AttributionAvailability({
+  const new({
     required this.label,
     this.showProgress = false,
   });
@@ -242,7 +242,7 @@ class _AttributionAvailability extends StatelessWidget {
 }
 
 class _AttributionRow extends StatelessWidget {
-  const _AttributionRow({
+  const new({
     required this.attribution,
     required this.details,
     required this.compact,
@@ -389,7 +389,7 @@ Future<void> _showGroupDetails(
 );
 
 class _AttributionGroupDetailsBody extends StatelessWidget {
-  const _AttributionGroupDetailsBody({
+  const new({
     required this.label,
     required this.details,
   });
@@ -422,7 +422,7 @@ class _AttributionGroupDetailsBody extends StatelessWidget {
 }
 
 class _AttributionDetailsBody extends StatelessWidget {
-  const _AttributionDetailsBody({required this.details});
+  const new({required this.details});
 
   final AiAttributionDetails details;
 
@@ -509,7 +509,7 @@ class _AttributionDetailsBody extends StatelessWidget {
 /// when the work ran; ids are what the links navigate by. A row is left out
 /// when the attribution does not name it, and the section with them.
 class _AttributionSources extends ConsumerWidget {
-  const _AttributionSources({required this.attribution});
+  const new({required this.attribution});
 
   final AiWorkAttribution attribution;
 
@@ -568,7 +568,7 @@ class _AttributionSources extends ConsumerWidget {
 /// A [_Detail] whose value opens [route], closing the sheet on the way so
 /// the page it opens is not left behind it.
 class _LinkDetail extends StatelessWidget {
-  const _LinkDetail({
+  const new({
     required this.label,
     required this.value,
     required this.route,
@@ -637,7 +637,7 @@ class _LinkDetail extends StatelessWidget {
 }
 
 class _SectionHeading extends StatelessWidget {
-  const _SectionHeading(this.text);
+  const new(this.text);
 
   final String text;
 
@@ -649,7 +649,7 @@ class _SectionHeading extends StatelessWidget {
 }
 
 class _InteractionDetails extends StatelessWidget {
-  const _InteractionDetails({required this.interaction});
+  const new({required this.interaction});
 
   final AiConsumptionEvent interaction;
 
@@ -759,7 +759,7 @@ class _InteractionDetails extends StatelessWidget {
 }
 
 class _Detail extends StatelessWidget {
-  const _Detail({
+  const new({
     required this.label,
     required this.value,
     this.selectable = false,
@@ -806,7 +806,7 @@ class _Detail extends StatelessWidget {
 }
 
 class _FullWidthDetail extends StatelessWidget {
-  const _FullWidthDetail({required this.text});
+  const new({required this.text});
 
   final String text;
 

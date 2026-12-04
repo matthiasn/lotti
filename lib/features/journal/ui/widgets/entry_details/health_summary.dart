@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// chart plus the formatted `type: value unit` line. Pass `showChart: false`
 /// for the compact list-card variant.
 class HealthSummary extends StatelessWidget {
-  const HealthSummary(
+  const new(
     this.qe, {
     this.showChart = true,
     super.key,

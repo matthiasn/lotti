@@ -159,18 +159,16 @@ void main() {
           // defer-first policy and hydration never loaded it into the
           // coordinator. No notification arrives — an idle goal would show
           // the stale countdown row forever unless registration clears it.
-          final state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(),
-                    updatedAt: clock.now(),
-                    vectorClock: null,
-                    nextWakeAt: clock.now().add(
-                      WakeOrchestrator.throttleWindow,
-                    ),
-                  )
-                  as AgentStateEntity;
+          final state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(),
+            updatedAt: clock.now(),
+            vectorClock: null,
+            nextWakeAt: clock.now().add(
+              WakeOrchestrator.throttleWindow,
+            ),
+          ) as AgentStateEntity;
           when(
             () => mockRepository.getAgentState('agent-1'),
           ).thenAnswer((_) async => state);
@@ -237,15 +235,13 @@ void main() {
           'deadline for the immediate job it merged into', () {
         fakeAsync((async) {
           var executionCount = 0;
-          final state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(),
-                    updatedAt: clock.now(),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(),
+            updatedAt: clock.now(),
+            vectorClock: null,
+          ) as AgentStateEntity;
 
           // Immediate registered FIRST, deferred second; both match the
           // one batch. The deferred sibling's tokens merge into the
@@ -303,15 +299,13 @@ void main() {
           'the decision is order-independent', () {
         fakeAsync((async) {
           var executionCount = 0;
-          final state =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'agent-1',
-                    slots: const AgentSlots(),
-                    updatedAt: clock.now(),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final state = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'agent-1',
+            slots: const AgentSlots(),
+            updatedAt: clock.now(),
+            vectorClock: null,
+          ) as AgentStateEntity;
 
           orchestrator
             ..addSubscription(
@@ -2152,15 +2146,13 @@ void main() {
               when(
                 () => mockRepository.getAgentState('agent-1'),
               ).thenAnswer(
-                (_) async =>
-                    AgentDomainEntity.agentState(
-                          id: 'state-1',
-                          agentId: 'agent-1',
-                          slots: const AgentSlots(),
-                          updatedAt: now,
-                          vectorClock: null,
-                        )
-                        as AgentStateEntity,
+                (_) async => AgentDomainEntity.agentState(
+                  id: 'state-1',
+                  agentId: 'agent-1',
+                  slots: const AgentSlots(),
+                  updatedAt: now,
+                  vectorClock: null,
+                ) as AgentStateEntity,
               );
 
               final controller = StreamController<Set<String>>.broadcast();
@@ -2208,15 +2200,13 @@ void main() {
               when(
                 () => mockRepository.getAgentState('agent-1'),
               ).thenAnswer(
-                (_) async =>
-                    AgentDomainEntity.agentState(
-                          id: 'state-1',
-                          agentId: 'agent-1',
-                          slots: const AgentSlots(),
-                          updatedAt: now,
-                          vectorClock: null,
-                        )
-                        as AgentStateEntity,
+                (_) async => AgentDomainEntity.agentState(
+                  id: 'state-1',
+                  agentId: 'agent-1',
+                  slots: const AgentSlots(),
+                  updatedAt: now,
+                  vectorClock: null,
+                ) as AgentStateEntity,
               );
 
               final controller = StreamController<Set<String>>.broadcast();
@@ -2260,15 +2250,13 @@ void main() {
               when(
                 () => mockRepository.getAgentState('agent-1'),
               ).thenAnswer(
-                (_) async =>
-                    AgentDomainEntity.agentState(
-                          id: 'state-1',
-                          agentId: 'agent-1',
-                          slots: const AgentSlots(),
-                          updatedAt: now,
-                          vectorClock: null,
-                        )
-                        as AgentStateEntity,
+                (_) async => AgentDomainEntity.agentState(
+                  id: 'state-1',
+                  agentId: 'agent-1',
+                  slots: const AgentSlots(),
+                  updatedAt: now,
+                  vectorClock: null,
+                ) as AgentStateEntity,
               );
 
               final controller = StreamController<Set<String>>.broadcast();
@@ -2313,15 +2301,13 @@ void main() {
               when(
                 () => mockRepository.getAgentState('agent-1'),
               ).thenAnswer(
-                (_) async =>
-                    AgentDomainEntity.agentState(
-                          id: 'state-1',
-                          agentId: 'agent-1',
-                          slots: const AgentSlots(),
-                          updatedAt: now,
-                          vectorClock: null,
-                        )
-                        as AgentStateEntity,
+                (_) async => AgentDomainEntity.agentState(
+                  id: 'state-1',
+                  agentId: 'agent-1',
+                  slots: const AgentSlots(),
+                  updatedAt: now,
+                  vectorClock: null,
+                ) as AgentStateEntity,
               );
 
               final controller = StreamController<Set<String>>.broadcast();
@@ -2362,15 +2348,13 @@ void main() {
               when(
                 () => mockRepository.getAgentState('agent-1'),
               ).thenAnswer(
-                (_) async =>
-                    AgentDomainEntity.agentState(
-                          id: 'state-1',
-                          agentId: 'agent-1',
-                          slots: const AgentSlots(),
-                          updatedAt: now,
-                          vectorClock: null,
-                        )
-                        as AgentStateEntity,
+                (_) async => AgentDomainEntity.agentState(
+                  id: 'state-1',
+                  agentId: 'agent-1',
+                  slots: const AgentSlots(),
+                  updatedAt: now,
+                  vectorClock: null,
+                ) as AgentStateEntity,
               );
 
               final controller = StreamController<Set<String>>.broadcast();
@@ -2481,15 +2465,13 @@ void main() {
               when(
                 () => mockRepository.getAgentState('agent-1'),
               ).thenAnswer(
-                (_) async =>
-                    AgentDomainEntity.agentState(
-                          id: 'state-1',
-                          agentId: 'agent-1',
-                          slots: const AgentSlots(),
-                          updatedAt: now,
-                          vectorClock: null,
-                        )
-                        as AgentStateEntity,
+                (_) async => AgentDomainEntity.agentState(
+                  id: 'state-1',
+                  agentId: 'agent-1',
+                  slots: const AgentSlots(),
+                  updatedAt: now,
+                  vectorClock: null,
+                ) as AgentStateEntity,
               );
 
               // Drive the executor mid-flight by direct-enqueuing a job

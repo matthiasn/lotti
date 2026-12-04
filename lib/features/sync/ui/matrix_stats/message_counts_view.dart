@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Sent-messages panel for Matrix Stats. Listens to the controller manually to
 /// avoid page-level rebuilds while still reacting to debounced service emits.
 class MessageCountsView extends ConsumerStatefulWidget {
-  const MessageCountsView({super.key});
+  const new({super.key});
 
   @override
   MessageCountsViewState createState() => MessageCountsViewState();

@@ -564,7 +564,7 @@ void main() {
 }
 
 class _ClosingClient extends http.BaseClient {
-  _ClosingClient(this.onClose);
+  new(this.onClose);
 
   final void Function() onClose;
 

@@ -83,27 +83,26 @@ void main() {
   Task taskEntry(String id, {DateTime? dateFrom, DateTime? deletedAt}) {
     final date = dateFrom ?? testDate;
     return JournalEntity.task(
-          meta: Metadata(
-            id: id,
-            createdAt: date,
-            updatedAt: date,
-            dateFrom: date,
-            dateTo: date,
-            deletedAt: deletedAt,
-          ),
-          data: TaskData(
-            status: TaskStatus.open(
-              id: 'ts-$id',
-              createdAt: date,
-              utcOffset: 0,
-            ),
-            dateFrom: date,
-            dateTo: date,
-            statusHistory: const [],
-            title: 'Task $id',
-          ),
-        )
-        as Task;
+      meta: Metadata(
+        id: id,
+        createdAt: date,
+        updatedAt: date,
+        dateFrom: date,
+        dateTo: date,
+        deletedAt: deletedAt,
+      ),
+      data: TaskData(
+        status: TaskStatus.open(
+          id: 'ts-$id',
+          createdAt: date,
+          utcOffset: 0,
+        ),
+        dateFrom: date,
+        dateTo: date,
+        statusHistory: const [],
+        title: 'Task $id',
+      ),
+    ) as Task;
   }
 
   setUpAll(registerAllFallbackValues);
@@ -827,7 +826,6 @@ void main() {
       );
       // scale is spelled out even though 1 is the default: the point of the
       // assertion is that the out-of-range 0.1 was clamped up to it.
-      // ignore: avoid_redundant_argument_values
       expect(data.avatarCrop, const AvatarCrop(x: 1, y: 0, scale: 1));
     });
 

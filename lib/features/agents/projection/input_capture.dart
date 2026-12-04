@@ -13,7 +13,7 @@ import 'package:lotti/features/agents/projection/content_digest.dart';
 class RenderedSource extends Equatable {
   /// Creates a rendered source. [content] must be JSON-able (it is hashed by
   /// [ContentDigest]).
-  const RenderedSource({
+  const new({
     required this.contentEntryId,
     required this.sourceCreatedAt,
     required this.content,
@@ -39,7 +39,7 @@ class RenderedSource extends Equatable {
 /// identity — provenance lives on the [CaptureReference]).
 class CapturedPayload extends Equatable {
   /// Creates a payload. [contentDigest] is both its id and its address.
-  const CapturedPayload({required this.contentDigest, required this.content});
+  const new({required this.contentDigest, required this.content});
 
   /// The content-addressed digest — also the payload's id (ADR 0020 rule 2).
   final String contentDigest;
@@ -56,7 +56,7 @@ class CapturedPayload extends Equatable {
 /// point at one shared payload, each with its own provenance.
 class CaptureReference extends Equatable {
   /// Creates a reference to the payload addressed by [contentDigest].
-  const CaptureReference({
+  const new({
     required this.contentDigest,
     required this.contentEntryId,
     required this.sourceCreatedAt,
@@ -80,7 +80,7 @@ class CaptureReference extends Equatable {
 /// (source, content) pair in **canonical assembly order**.
 class CaptureResult extends Equatable {
   /// Wraps the capture output. Callers obtain instances from [captureSources].
-  const CaptureResult({required this.payloads, required this.references});
+  const new({required this.payloads, required this.references});
 
   /// Distinct content payloads, ordered by [CapturedPayload.contentDigest] for
   /// determinism. Storage grows with distinct content versions, not wakes.
@@ -167,7 +167,7 @@ int _canonicalOrder(CaptureReference a, CaptureReference b) {
 /// (ADR 0020). Produced by [reconcileCapture].
 class CaptureDelta extends Equatable {
   /// Wraps the delta. Callers obtain instances from [reconcileCapture].
-  const CaptureDelta({
+  const new({
     required this.newPayloads,
     required this.newReferences,
     required this.retractedEntryIds,

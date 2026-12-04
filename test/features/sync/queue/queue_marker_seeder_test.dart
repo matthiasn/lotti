@@ -15,7 +15,7 @@ enum _GeneratedLegacyEventMode { absent, serverAssigned, localPlaceholder }
 enum _GeneratedLegacyTsMode { absent, valid, malformed }
 
 class _GeneratedQueueMarkerSeedScenario {
-  const _GeneratedQueueMarkerSeedScenario({
+  const new({
     required this.existingMode,
     required this.legacyEventMode,
     required this.legacyTsMode,

@@ -4,7 +4,7 @@ import 'package:lotti/utils/color.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _GeneratedColorChannels {
-  const _GeneratedColorChannels({
+  const new({
     required this.red,
     required this.green,
     required this.blue,

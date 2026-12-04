@@ -47,7 +47,7 @@ part of 'agent_automation_row.dart';
 /// user-scaled, so no fixed breakpoint can tell whether "Automatische
 /// Aktualisierungen" fits beside a trigger at 1.3× text scale.
 class AgentAutomationRow extends StatefulWidget {
-  const AgentAutomationRow({
+  const new({
     required this.automaticUpdatesEnabled,
     required this.automationBusy,
     required this.inferenceAvailable,
@@ -86,7 +86,7 @@ class AgentAutomationRow extends StatefulWidget {
   /// [onSkipScheduledUpdate], when given, puts *Skip once* beside that
   /// countdown, so the run can be skipped where it is announced rather than
   /// only from the agent internals panel.
-  const AgentAutomationRow.compact({
+  const new compact({
     required this.inferenceAvailable,
     required this.isRunning,
     required this.hasReportContent,
@@ -204,7 +204,7 @@ class AgentAutomationRow extends StatefulWidget {
 /// What the schedule line should render, and how much room it has reserved.
 @immutable
 class _ScheduleSpec {
-  const _ScheduleSpec({
+  const new({
     required this.tier,
     required this.reservedWidth,
     required this.staticLabel,
@@ -233,7 +233,7 @@ class _ScheduleSpec {
 /// The word is not decoration: colour alone cannot carry state, and a lone
 /// alert-orange triangle reads as a problem the user caused.
 class _FreshnessCluster extends StatelessWidget {
-  const _FreshnessCluster({
+  const new({
     required this.label,
     required this.tooltip,
     required this.isStale,
@@ -305,7 +305,7 @@ class _FreshnessCluster extends StatelessWidget {
 /// deadline passes it is the plain trigger again, and [onExpired] tells the
 /// row, whose *Skip once* beside it has nothing left to skip.
 class _CountdownUpdateNowButton extends StatefulWidget {
-  const _CountdownUpdateNowButton({
+  const new({
     required this.nextWakeAt,
     required this.onRunNow,
     required this.onExpired,
@@ -352,7 +352,7 @@ class _CountdownUpdateNowButtonState extends State<_CountdownUpdateNowButton>
 /// Sizes to the widest width its child has had, so a label that only ever
 /// gets shorter never moves what is beside it. Height follows the child.
 class _WidestSoFar extends SingleChildRenderObjectWidget {
-  const _WidestSoFar({required super.child});
+  const new({required super.child});
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderWidestSoFar();
@@ -373,7 +373,7 @@ class _RenderWidestSoFar extends RenderProxyBox {
 /// "When does it update itself?" — the switch's own readout, plus the action
 /// that cancels just the pending run.
 class _ScheduleCluster extends StatelessWidget {
-  const _ScheduleCluster({
+  const new({
     required this.spec,
     required this.skipLabel,
     required this.skipTooltip,
@@ -426,7 +426,7 @@ class _ScheduleCluster extends StatelessWidget {
 /// The schedule wording, in a slot wide enough for the value it was mounted
 /// with. Ticks once a second when it describes a pending automatic update.
 class _ScheduleLabel extends StatefulWidget {
-  const _ScheduleLabel({required this.spec});
+  const new({required this.spec});
 
   final _ScheduleSpec spec;
 
@@ -511,7 +511,7 @@ TextStyle scheduleLabelStyle(DsTokens tokens) =>
 /// box matches the switch row's `step7`, so the scheduled state does not
 /// grow the band beyond the idle state's silhouette.
 class _SkipAction extends StatelessWidget {
-  const _SkipAction({
+  const new({
     required this.label,
     required this.tooltip,
     required this.onSkip,
@@ -566,7 +566,7 @@ class _SkipAction extends StatelessWidget {
 /// slot and swaps to a spinner plus the thinking label, so the row's
 /// silhouette never changes.
 class _UpdateNowButton extends StatelessWidget {
-  const _UpdateNowButton({
+  const new({
     required this.isRunning,
     required this.onRunNow,
     this.countdown,
@@ -615,7 +615,7 @@ class _UpdateNowButton extends StatelessWidget {
 
 /// The automatic-updates label and switch.
 class _AutomationSetting extends StatelessWidget {
-  const _AutomationSetting({
+  const new({
     required this.enabled,
     required this.value,
     required this.onChanged,
@@ -722,7 +722,7 @@ class _AutomationSetting extends StatelessWidget {
 /// The arrangement chosen for one build.
 @immutable
 class _AutomationLayout {
-  const _AutomationLayout({
+  const new({
     required this.tier,
     required this.rowStacked,
     required this.stateStacked,
@@ -750,7 +750,7 @@ class _AutomationLayout {
 /// hard-coded breakpoint.
 @immutable
 class _AutomationMetrics {
-  const _AutomationMetrics({
+  const new({
     required this.skipLabel,
     required this.freshnessWidth,
     required this.skipWidth,
@@ -761,7 +761,7 @@ class _AutomationMetrics {
     required this.groupGap,
   });
 
-  factory _AutomationMetrics.measure(
+  factory measure(
     BuildContext context, {
     required String? freshnessLabel,
     required List<String> scheduleLabels,

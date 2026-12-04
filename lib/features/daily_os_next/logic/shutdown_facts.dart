@@ -96,7 +96,7 @@ List<CarryoverItem> carryoverItems({
 /// A maximal run of recorded work on one thing: same work key, consecutive
 /// recordings at most [workRunMaxGap] apart.
 class _WorkRun {
-  _WorkRun(TimeBlock block) : key = _workKey(block), blocks = [block];
+  new(TimeBlock block) : key = _workKey(block), blocks = [block];
 
   final String key;
   final List<TimeBlock> blocks;

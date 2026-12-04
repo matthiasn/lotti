@@ -69,7 +69,7 @@ int? _generatedKnownModelMaxTokens(_GeneratedKnownModelTokens tokens) {
 }
 
 class _GeneratedKnownModelIdScenario {
-  const _GeneratedKnownModelIdScenario({
+  const new({
     required this.providerPart,
     required this.modelPart,
   });
@@ -93,7 +93,7 @@ class _GeneratedKnownModelIdScenario {
 }
 
 class _GeneratedKnownModelConversionScenario {
-  const _GeneratedKnownModelConversionScenario({
+  const new({
     required this.providerPart,
     required this.modelPart,
     required this.inputModalitiesKind,
@@ -1422,39 +1422,34 @@ void main() {
 
     group('chat capabilities', () {
       final createdAt = DateTime(2025);
-      final mistralProvider =
-          AiConfig.inferenceProvider(
-                id: 'mistral-provider',
-                baseUrl: 'https://api.mistral.ai/v1',
-                apiKey: 'test-key',
-                name: 'Mistral',
-                createdAt: createdAt,
-                inferenceProviderType: InferenceProviderType.mistral,
-              )
-              as AiConfigInferenceProvider;
-      final openAiProvider =
-          AiConfig.inferenceProvider(
-                id: 'openai-provider',
-                baseUrl: 'https://example.com/v1',
-                apiKey: 'test-key',
-                name: 'Compatible API',
-                createdAt: createdAt,
-                inferenceProviderType: InferenceProviderType.openAi,
-              )
-              as AiConfigInferenceProvider;
+      final mistralProvider = AiConfig.inferenceProvider(
+        id: 'mistral-provider',
+        baseUrl: 'https://api.mistral.ai/v1',
+        apiKey: 'test-key',
+        name: 'Mistral',
+        createdAt: createdAt,
+        inferenceProviderType: InferenceProviderType.mistral,
+      ) as AiConfigInferenceProvider;
+      final openAiProvider = AiConfig.inferenceProvider(
+        id: 'openai-provider',
+        baseUrl: 'https://example.com/v1',
+        apiKey: 'test-key',
+        name: 'Compatible API',
+        createdAt: createdAt,
+        inferenceProviderType: InferenceProviderType.openAi,
+      ) as AiConfigInferenceProvider;
 
       AiConfigModel model(String providerModelId, List<Modality> modalities) {
         return AiConfig.model(
-              id: providerModelId,
-              name: providerModelId,
-              providerModelId: providerModelId,
-              inferenceProviderId: mistralProvider.id,
-              createdAt: createdAt,
-              inputModalities: modalities,
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel;
+          id: providerModelId,
+          name: providerModelId,
+          providerModelId: providerModelId,
+          inferenceProviderId: mistralProvider.id,
+          createdAt: createdAt,
+          inputModalities: modalities,
+          outputModalities: const [Modality.text],
+          isReasoningModel: false,
+        ) as AiConfigModel;
       }
 
       test('dedicated Mistral OCR models are not chat-capable', () {

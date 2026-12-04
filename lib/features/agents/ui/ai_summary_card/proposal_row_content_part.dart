@@ -8,7 +8,7 @@ part of 'proposal_row_part.dart';
 /// users who want to be *told*, not just shown), and both live at the gesture
 /// rather than in a separate toast.
 class _ResolveBadge extends StatelessWidget {
-  const _ResolveBadge({required this.kind});
+  const new({required this.kind});
 
   final ProposalResolveKind kind;
 
@@ -64,7 +64,7 @@ class _ResolveBadge extends StatelessWidget {
 /// * **Comfortable viewports** keep the chip, text, and trailing actions
 ///   on a single row.
 class ProposalRowContent extends StatelessWidget {
-  const ProposalRowContent({
+  const new({
     required this.meta,
     required this.text,
     required this.lineThrough,
@@ -179,7 +179,7 @@ class ProposalRowContent extends StatelessWidget {
 /// Stateful only to own the link's [TapGestureRecognizer], which outlives a
 /// build and has to be disposed.
 class _SummaryText extends StatefulWidget {
-  const _SummaryText({
+  const new({
     required this.prefix,
     required this.text,
     required this.style,

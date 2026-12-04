@@ -7,33 +7,31 @@ void main() {
   group('DayAgentWorkflow', () {
     test('surfaces the baseline plan for refine-token wakes', () async {
       final planService = MockDayAgentPlanService();
-      final baselinePlan =
-          AgentDomainEntity.dayPlan(
-                id: 'day_agent_plan:$dayId',
-                agentId: agentId,
-                dayId: dayId,
-                planDate: DateTime(2026, 5, 25),
-                data: DayPlanData(
-                  planDate: DateTime(2026, 5, 25),
-                  status: const DayPlanStatus.draft(),
-                  plannedBlocks: [
-                    PlannedBlock(
-                      id: 'block-1',
-                      categoryId: 'work',
-                      startTime: DateTime(2026, 5, 25, 9),
-                      endTime: DateTime(2026, 5, 25, 10),
-                      title: 'Prep demo',
-                      reason: 'Morning focus.',
-                    ),
-                  ],
-                ),
-                capacityMinutes: 360,
-                scheduledMinutes: 60,
-                createdAt: DateTime(2026, 5, 25, 8),
-                updatedAt: DateTime(2026, 5, 25, 8),
-                vectorClock: null,
-              )
-              as DayPlanEntity;
+      final baselinePlan = AgentDomainEntity.dayPlan(
+        id: 'day_agent_plan:$dayId',
+        agentId: agentId,
+        dayId: dayId,
+        planDate: DateTime(2026, 5, 25),
+        data: DayPlanData(
+          planDate: DateTime(2026, 5, 25),
+          status: const DayPlanStatus.draft(),
+          plannedBlocks: [
+            PlannedBlock(
+              id: 'block-1',
+              categoryId: 'work',
+              startTime: DateTime(2026, 5, 25, 9),
+              endTime: DateTime(2026, 5, 25, 10),
+              title: 'Prep demo',
+              reason: 'Morning focus.',
+            ),
+          ],
+        ),
+        capacityMinutes: 360,
+        scheduledMinutes: 60,
+        createdAt: DateTime(2026, 5, 25, 8),
+        updatedAt: DateTime(2026, 5, 25, 8),
+        vectorClock: null,
+      ) as DayPlanEntity;
       when(
         () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
       ).thenAnswer((_) async => baselinePlan);
@@ -307,20 +305,18 @@ void main() {
       'injects the durable-knowledge hook index + scoped statements',
       () async {
         final knowledgeService = MockDayAgentKnowledgeService();
-        final globalEntry =
-            AgentDomainEntity.plannerKnowledge(
-                  id: 'k-global',
-                  agentId: agentId,
-                  key: 'deep-work',
-                  hook: 'no deep work before 10',
-                  statementText: 'Never schedule deep work before 10:00.',
-                  source: KnowledgeSource.userStated,
-                  status: KnowledgeStatus.confirmed,
-                  createdAt: DateTime(2026, 5, 20),
-                  updatedAt: DateTime(2026, 5, 20),
-                  vectorClock: null,
-                )
-                as PlannerKnowledgeEntity;
+        final globalEntry = AgentDomainEntity.plannerKnowledge(
+          id: 'k-global',
+          agentId: agentId,
+          key: 'deep-work',
+          hook: 'no deep work before 10',
+          statementText: 'Never schedule deep work before 10:00.',
+          source: KnowledgeSource.userStated,
+          status: KnowledgeStatus.confirmed,
+          createdAt: DateTime(2026, 5, 20),
+          updatedAt: DateTime(2026, 5, 20),
+          vectorClock: null,
+        ) as PlannerKnowledgeEntity;
         when(
           () => knowledgeService.activeFor(dailyOsPlannerAgentId),
         ).thenAnswer((_) async => [globalEntry]);
@@ -378,18 +374,17 @@ void main() {
       when(() => knowledgeService.activeFor(dailyOsPlannerAgentId)).thenAnswer(
         (_) async => [
           AgentDomainEntity.plannerKnowledge(
-                id: 'k1',
-                agentId: agentId,
-                key: 'deep-work',
-                hook: 'no deep work before 10',
-                statementText: statement,
-                source: KnowledgeSource.userStated,
-                status: KnowledgeStatus.confirmed,
-                createdAt: DateTime(2026, 5, 20),
-                updatedAt: DateTime(2026, 5, 20),
-                vectorClock: null,
-              )
-              as PlannerKnowledgeEntity,
+            id: 'k1',
+            agentId: agentId,
+            key: 'deep-work',
+            hook: 'no deep work before 10',
+            statementText: statement,
+            source: KnowledgeSource.userStated,
+            status: KnowledgeStatus.confirmed,
+            createdAt: DateTime(2026, 5, 20),
+            updatedAt: DateTime(2026, 5, 20),
+            vectorClock: null,
+          ) as PlannerKnowledgeEntity,
         ],
       );
 
@@ -410,19 +405,18 @@ void main() {
       when(() => knowledgeService.activeFor(dailyOsPlannerAgentId)).thenAnswer(
         (_) async => [
           AgentDomainEntity.plannerKnowledge(
-                id: 'k-fitness',
-                agentId: agentId,
-                key: 'gym',
-                hook: 'protect gym blocks',
-                statementText: 'Protect gym 3x/week.',
-                source: KnowledgeSource.userStated,
-                status: KnowledgeStatus.confirmed,
-                createdAt: DateTime(2026, 5, 20),
-                updatedAt: DateTime(2026, 5, 20),
-                vectorClock: null,
-                scope: 'category:fitness',
-              )
-              as PlannerKnowledgeEntity,
+            id: 'k-fitness',
+            agentId: agentId,
+            key: 'gym',
+            hook: 'protect gym blocks',
+            statementText: 'Protect gym 3x/week.',
+            source: KnowledgeSource.userStated,
+            status: KnowledgeStatus.confirmed,
+            createdAt: DateTime(2026, 5, 20),
+            updatedAt: DateTime(2026, 5, 20),
+            vectorClock: null,
+            scope: 'category:fitness',
+          ) as PlannerKnowledgeEntity,
         ],
       );
 
@@ -456,16 +450,14 @@ void main() {
         when(
           () => repository.getLinksFrom(agentId),
         ).thenAnswer((_) async => []);
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'cap-x',
-                  agentId: agentId,
-                  transcript: 'a folded capture transcript',
-                  capturedAt: DateTime.utc(2026, 5, 25, 7),
-                  createdAt: DateTime.utc(2026, 5, 25, 7, 1),
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'cap-x',
+          agentId: agentId,
+          transcript: 'a folded capture transcript',
+          capturedAt: DateTime.utc(2026, 5, 25, 7),
+          createdAt: DateTime.utc(2026, 5, 25, 7, 1),
+          vectorClock: null,
+        ) as CaptureEntity;
         when(
           () => repository.getCaptureEventMetaForDay(
             agentId: agentId,
@@ -491,18 +483,17 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.plannerKnowledge(
-                  id: 'k-global',
-                  agentId: agentId,
-                  key: 'deep-work',
-                  hook: 'no deep work before 10',
-                  statementText: 'Never schedule deep work before 10:00.',
-                  source: KnowledgeSource.userStated,
-                  status: KnowledgeStatus.confirmed,
-                  createdAt: DateTime(2026, 5, 20),
-                  updatedAt: DateTime(2026, 5, 20),
-                  vectorClock: null,
-                )
-                as PlannerKnowledgeEntity,
+              id: 'k-global',
+              agentId: agentId,
+              key: 'deep-work',
+              hook: 'no deep work before 10',
+              statementText: 'Never schedule deep work before 10:00.',
+              source: KnowledgeSource.userStated,
+              status: KnowledgeStatus.confirmed,
+              createdAt: DateTime(2026, 5, 20),
+              updatedAt: DateTime(2026, 5, 20),
+              vectorClock: null,
+            ) as PlannerKnowledgeEntity,
           ],
         );
         when(
@@ -514,20 +505,19 @@ void main() {
           (_) async => AttentionPlanningInputs(
             claims: [
               AgentDomainEntity.attentionRequest(
-                    id: 'attn-c1',
-                    agentId: 'task-agent',
-                    kind: AttentionRequestKind.task,
-                    title: 'Focus block',
-                    categoryId: 'work',
-                    requestedMinutes: 45,
-                    impact: 3,
-                    urgency: 3,
-                    energyFit: AttentionEnergyFit.high,
-                    evidenceRefs: const [],
-                    createdAt: DateTime(2026, 5, 24),
-                    vectorClock: null,
-                  )
-                  as AttentionRequestEntity,
+                id: 'attn-c1',
+                agentId: 'task-agent',
+                kind: AttentionRequestKind.task,
+                title: 'Focus block',
+                categoryId: 'work',
+                requestedMinutes: 45,
+                impact: 3,
+                urgency: 3,
+                energyFit: AttentionEnergyFit.high,
+                evidenceRefs: const [],
+                createdAt: DateTime(2026, 5, 24),
+                vectorClock: null,
+              ) as AttentionRequestEntity,
             ],
             standingAgreements: const [],
           ),

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// [ModernJournalCard] under a "linked from" label. Renders nothing when the
 /// checklist has no linked tasks.
 class LinkedFromTaskWidget extends ConsumerWidget {
-  const LinkedFromTaskWidget(
+  const new(
     this.item, {
     super.key,
   });

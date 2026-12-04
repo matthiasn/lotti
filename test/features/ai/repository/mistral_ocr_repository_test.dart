@@ -12,7 +12,7 @@ import '../../../mocks/mocks.dart' show MockDomainLogger;
 /// A non-timeout, non-format transport error to exercise the generic
 /// `Exception` branch.
 class _TransportFailure implements Exception {
-  const _TransportFailure();
+  const new();
 }
 
 /// Records whether the repository closes an injected caller-owned client.

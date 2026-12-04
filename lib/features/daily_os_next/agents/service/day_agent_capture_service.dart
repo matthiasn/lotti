@@ -37,15 +37,14 @@ const _uuid = Uuid();
 const _overdueLookbackDays = 7;
 
 /// Task creation seam for capture-derived NEW items.
-typedef DayAgentTaskFactory =
-    Future<Task?> Function({
-      required String title,
-      required String categoryId,
-      required DateTime now,
-      int? estimateMinutes,
-      DateTime? due,
-      String? profileId,
-    });
+typedef DayAgentTaskFactory = Future<Task?> Function({
+  required String title,
+  required String categoryId,
+  required DateTime now,
+  int? estimateMinutes,
+  DateTime? due,
+  String? profileId,
+});
 
 /// Backend implementation for Daily OS capture and reconcile tools.
 ///
@@ -56,7 +55,7 @@ typedef DayAgentTaskFactory =
 /// delegators so mocks of the service still intercept the surface.
 class DayAgentCaptureService {
   /// Creates a capture/reconcile service and wires its collaborators.
-  DayAgentCaptureService({
+  new({
     required this.agentRepository,
     required this.syncService,
     required this.journalDb,
@@ -192,21 +191,19 @@ class DayAgentCaptureService {
 
     final now = clock.now();
     final effectiveCapturedAt = capturedAt ?? now;
-    final capture =
-        AgentDomainEntity.capture(
-              id: 'capture_${_uuid.v4()}',
-              agentId: agentId,
-              transcript: trimmed,
-              capturedAt: effectiveCapturedAt,
-              createdAt: now,
-              vectorClock: null,
-              // Stamp the day workspace explicitly (ADR 0022) so the capture
-              // is queryable by day and a parse wake can resolve its day from
-              // the capture even when one planner owns many days.
-              dayId: dayId,
-              audioRef: blankToNull(audioRef),
-            )
-            as CaptureEntity;
+    final capture = AgentDomainEntity.capture(
+      id: 'capture_${_uuid.v4()}',
+      agentId: agentId,
+      transcript: trimmed,
+      capturedAt: effectiveCapturedAt,
+      createdAt: now,
+      vectorClock: null,
+      // Stamp the day workspace explicitly (ADR 0022) so the capture
+      // is queryable by day and a parse wake can resolve its day from
+      // the capture even when one planner owns many days.
+      dayId: dayId,
+      audioRef: blankToNull(audioRef),
+    ) as CaptureEntity;
 
     await syncService.runInTransaction(() async {
       await syncService.upsertEntity(capture);
@@ -637,13 +634,13 @@ String _captureParseCompletionLinkId(String captureId) =>
 
 /// JSON-string result for direct day-agent tools.
 class DayAgentDirectToolResult {
-  const DayAgentDirectToolResult._({
+  const new _({
     required this.success,
     required this.output,
   });
 
   /// Successful result.
-  factory DayAgentDirectToolResult.success(Map<String, Object?> data) {
+  factory success(Map<String, Object?> data) {
     return DayAgentDirectToolResult._(
       success: true,
       output: const JsonEncoder.withIndent('  ').convert(data),
@@ -651,7 +648,7 @@ class DayAgentDirectToolResult {
   }
 
   /// Failed result.
-  factory DayAgentDirectToolResult.failure(String error) {
+  factory failure(String error) {
     return DayAgentDirectToolResult._(
       success: false,
       output: 'Error: $error',
@@ -668,14 +665,14 @@ class DayAgentDirectToolResult {
 /// Validation failure for capture/reconcile tools.
 class DayAgentCaptureException implements Exception {
   /// Creates a capture/reconcile validation failure.
-  const DayAgentCaptureException(this.message);
+  const new(this.message);
 
   /// User/model-visible message.
   final String message;
 }
 
 class _ParsedItemWithLink {
-  const _ParsedItemWithLink({
+  const new({
     required this.entity,
     required this.taskLink,
   });

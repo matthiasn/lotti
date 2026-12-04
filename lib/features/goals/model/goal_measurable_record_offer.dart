@@ -6,7 +6,7 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 
 @immutable
 class GoalMeasurableRecordItem {
-  const GoalMeasurableRecordItem({
+  const new({
     required this.day,
     required this.value,
     required this.estimated,
@@ -25,7 +25,7 @@ class GoalMeasurableRecordItem {
 
 @immutable
 class GoalMeasurableRecordOffer {
-  const GoalMeasurableRecordOffer({
+  const new({
     required this.sourceMessageId,
     required this.dataTypeId,
     required this.measurableName,

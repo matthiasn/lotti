@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Management page listing all inference profiles with create/edit/delete.
 class InferenceProfilePage extends ConsumerWidget {
-  const InferenceProfilePage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

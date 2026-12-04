@@ -13,7 +13,7 @@ export 'package:lotti/features/projects/ui/widgets/project_list_row.dart';
 
 /// Shared category header row using the same quiet section grammar as Tasks.
 class ProjectGroupHeader extends StatelessWidget {
-  const ProjectGroupHeader({
+  const new({
     required this.group,
     super.key,
   });
@@ -59,7 +59,7 @@ class ProjectGroupHeader extends StatelessWidget {
 
 /// A category-labelled section containing grouped project rows.
 class ProjectGroupSection extends StatefulWidget {
-  const ProjectGroupSection({
+  const new({
     required this.group,
     required this.selectedProjectId,
     required this.onProjectSelected,

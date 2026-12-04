@@ -125,22 +125,20 @@ void main() {
     String id, {
     String title = 'Prepare the call',
     String? categoryId,
-  }) =>
-      JournalEntity.task(
-            meta: meta(id, categoryId: categoryId),
-            data: TaskData(
-              status: TaskStatus.open(
-                id: 'ts-$id',
-                createdAt: testDate,
-                utcOffset: 0,
-              ),
-              dateFrom: testDate,
-              dateTo: testDate,
-              statusHistory: const [],
-              title: title,
-            ),
-          )
-          as Task;
+  }) => JournalEntity.task(
+    meta: meta(id, categoryId: categoryId),
+    data: TaskData(
+      status: TaskStatus.open(
+        id: 'ts-$id',
+        createdAt: testDate,
+        utcOffset: 0,
+      ),
+      dateFrom: testDate,
+      dateTo: testDate,
+      statusHistory: const [],
+      title: title,
+    ),
+  ) as Task;
 
   CheckInEntry checkIn(
     String id, {
@@ -540,20 +538,18 @@ void main() {
   testWidgets('a standing briefing shows the band on the card that can date '
       'it, and nowhere else', (tester) async {
     final agentId = relationshipAgentIdFor('rel-1');
-    final report =
-        AgentDomainEntity.agentReport(
-              id: 'report-1',
-              agentId: agentId,
-              scope: AgentReportScopes.current,
-              createdAt: testDate,
-              vectorClock: null,
-              content: 'Anna is in good spirits.',
-              provenance: {
-                RelationshipReportProvenanceKeys.healthBand: 'thriving',
-                RelationshipReportProvenanceKeys.healthRationale: 'Two calls.',
-              },
-            )
-            as AgentReportEntity;
+    final report = AgentDomainEntity.agentReport(
+      id: 'report-1',
+      agentId: agentId,
+      scope: AgentReportScopes.current,
+      createdAt: testDate,
+      vectorClock: null,
+      content: 'Anna is in good spirits.',
+      provenance: {
+        RelationshipReportProvenanceKeys.healthBand: 'thriving',
+        RelationshipReportProvenanceKeys.healthRationale: 'Two calls.',
+      },
+    ) as AgentReportEntity;
     when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
       (_) async => relationship(important: true),
     );
@@ -1242,18 +1238,16 @@ void main() {
 
     testWidgets('Retry on a voice note nothing transcribed asks for its words '
         "again, with the person's names and a summary", (tester) async {
-      final stale =
-          JournalEntity.journalAudio(
-                meta: at('voice-stale', DateTime(2026, 8, 1, 9)),
-                data: AudioData(
-                  dateFrom: DateTime(2026, 8, 1, 9),
-                  dateTo: DateTime(2026, 8, 1, 9, 1),
-                  audioFile: 'voice-stale.aac',
-                  audioDirectory: '/audio/',
-                  duration: const Duration(minutes: 1),
-                ),
-              )
-              as JournalAudio;
+      final stale = JournalEntity.journalAudio(
+        meta: at('voice-stale', DateTime(2026, 8, 1, 9)),
+        data: AudioData(
+          dateFrom: DateTime(2026, 8, 1, 9),
+          dateTo: DateTime(2026, 8, 1, 9, 1),
+          audioFile: 'voice-stale.aac',
+          audioDirectory: '/audio/',
+          duration: const Duration(minutes: 1),
+        ),
+      ) as JournalAudio;
       when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
         (_) async => relationship(),
       );
@@ -1285,19 +1279,17 @@ void main() {
 
     testWidgets('Sort this on a voice note opens Speak about the person on '
         'its words, not on the recorder', (tester) async {
-      final voiceNote =
-          JournalEntity.journalAudio(
-                meta: at('voice-1', DateTime(2026, 8, 13, 9)),
-                data: AudioData(
-                  dateFrom: DateTime(2026, 8, 13, 9),
-                  dateTo: DateTime(2026, 8, 13, 9, 1),
-                  audioFile: 'voice-1.aac',
-                  audioDirectory: '/audio/',
-                  duration: const Duration(minutes: 1),
-                ),
-                entryText: const EntryText(plainText: 'Coffee on Sunday.'),
-              )
-              as JournalAudio;
+      final voiceNote = JournalEntity.journalAudio(
+        meta: at('voice-1', DateTime(2026, 8, 13, 9)),
+        data: AudioData(
+          dateFrom: DateTime(2026, 8, 13, 9),
+          dateTo: DateTime(2026, 8, 13, 9, 1),
+          audioFile: 'voice-1.aac',
+          audioDirectory: '/audio/',
+          duration: const Duration(minutes: 1),
+        ),
+        entryText: const EntryText(plainText: 'Coffee on Sunday.'),
+      ) as JournalAudio;
       when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
         (_) async => relationship(),
       );
@@ -1313,13 +1305,12 @@ void main() {
           personCaptureSorterProvider.overrideWithValue(
             PersonCaptureSorter(
               modelFor: (_) async => null,
-              generate:
-                  ({
-                    required prompt,
-                    required systemMessage,
-                    required model,
-                    required categoryId,
-                  }) async => const [],
+              generate: ({
+                required prompt,
+                required systemMessage,
+                required model,
+                required categoryId,
+              }) async => const [],
             ),
           ),
         ],
@@ -1599,20 +1590,19 @@ void main() {
 
   AgentIdentityEntity relationshipAgentIdentity(AgentLifecycle lifecycle) =>
       AgentDomainEntity.agent(
-            id: relationshipAgentIdFor('rel-1'),
-            agentId: relationshipAgentIdFor('rel-1'),
-            kind: AgentKinds.relationshipAgent,
-            displayName: 'Anna',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: 'state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+        id: relationshipAgentIdFor('rel-1'),
+        agentId: relationshipAgentIdFor('rel-1'),
+        kind: AgentKinds.relationshipAgent,
+        displayName: 'Anna',
+        lifecycle: lifecycle,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: 'state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity;
 
   testWidgets(
     'Talk to agent is hidden for a destroyed agent of an unenrolled person',

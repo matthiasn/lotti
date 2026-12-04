@@ -97,7 +97,7 @@ class _ManualRunningInferenceController extends InferenceStatusController {
 /// Serves a fixed link list so the task's below-card entries render without a
 /// Drift-level link graph behind them.
 class _ManualLinkedEntriesController extends LinkedEntriesController {
-  _ManualLinkedEntriesController(this._links);
+  new(this._links);
 
   final List<EntryLink> _links;
 
@@ -215,17 +215,16 @@ final _manualResolvedAgentSetup = ResolvedAgentSetup(
 );
 final AgentTemplateEntity _manualTaskAgentTemplate =
     AgentDomainEntity.agentTemplate(
-          id: 'template-habitat-watcher',
-          agentId: 'template-habitat-watcher',
-          displayName: _manualTaskAgentName,
-          kind: AgentTemplateKind.taskAgent,
-          modelId: manualWaddleCommandModelId,
-          categoryIds: const {manualDemoCategoryId},
-          createdAt: manualDemoNow.subtract(const Duration(days: 14)),
-          updatedAt: manualDemoNow.subtract(const Duration(days: 2)),
-          vectorClock: null,
-        )
-        as AgentTemplateEntity;
+      id: 'template-habitat-watcher',
+      agentId: 'template-habitat-watcher',
+      displayName: _manualTaskAgentName,
+      kind: AgentTemplateKind.taskAgent,
+      modelId: manualWaddleCommandModelId,
+      categoryIds: const {manualDemoCategoryId},
+      createdAt: manualDemoNow.subtract(const Duration(days: 14)),
+      updatedAt: manualDemoNow.subtract(const Duration(days: 2)),
+      vectorClock: null,
+    ) as AgentTemplateEntity;
 
 /// The fixture report as the agent now writes it: one section per heading,
 /// a list as points and a paragraph as text. Derived from the localized

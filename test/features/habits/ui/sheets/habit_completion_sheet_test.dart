@@ -49,7 +49,7 @@ import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 
 class _FixedSuggestions extends MeasurableSuggestionsController {
-  _FixedSuggestions() : super('water');
+  new() : super('water');
   @override
   Future<List<num>?> build() async => [250, 500];
 }
@@ -57,7 +57,7 @@ class _FixedSuggestions extends MeasurableSuggestionsController {
 /// A status controller fed from a mutable window so a chip tap can be
 /// observed to flip the verdict.
 class _FakeStatus extends HabitSignalStatusController {
-  _FakeStatus(super.habitId, this.windowOf);
+  new(super.habitId, this.windowOf);
   final SignalWindow Function() windowOf;
 
   static const rule = AutoCompleteRule.measurable(
@@ -88,7 +88,7 @@ class _FakeStatus extends HabitSignalStatusController {
 
 /// Like [_FakeStatus], for the hydration habit's any-entry choice rule.
 class _ChoiceStatus extends HabitSignalStatusController {
-  _ChoiceStatus(super.habitId, this.windowOf);
+  new(super.habitId, this.windowOf);
   final SignalWindow Function() windowOf;
 
   static const rule = AutoCompleteRule.measurable(dataTypeId: 'hydration');
@@ -117,7 +117,7 @@ class _ChoiceStatus extends HabitSignalStatusController {
 /// A status for a three-leaf rule — the handover's threshold for the
 /// desktop sheet to lay its signal rows out two abreast.
 class _TripleStatus extends HabitSignalStatusController {
-  _TripleStatus(super.habitId, this.windowOf);
+  new(super.habitId, this.windowOf);
   final SignalWindow Function() windowOf;
 
   static const rule = AutoCompleteRule.and(
@@ -234,16 +234,15 @@ void main() {
       // Bucket like the reader does: one total per calendar day.
       waterToday[todayKey] = (waterToday[todayKey] ?? 0) + data.value;
       return JournalEntity.measurement(
-            meta: Metadata(
-              id: 'm-${data.value}',
-              createdAt: data.dateFrom,
-              updatedAt: data.dateFrom,
-              dateFrom: data.dateFrom,
-              dateTo: data.dateTo,
-            ),
-            data: data,
-          )
-          as MeasurementEntry;
+        meta: Metadata(
+          id: 'm-${data.value}',
+          createdAt: data.dateFrom,
+          updatedAt: data.dateFrom,
+          dateFrom: data.dateFrom,
+          dateTo: data.dateTo,
+        ),
+        data: data,
+      ) as MeasurementEntry;
     });
     await setUpTestGetIt(
       additionalSetup: () {
@@ -869,41 +868,37 @@ void main() {
   });
   group('reflecting in a watching goal', () {
     GoalHabitWatcher watcher(String agentId) => (
-      identity:
-          AgentDomainEntity.agent(
-                id: agentId,
-                agentId: agentId,
-                kind: AgentKinds.goalAgent,
-                displayName: 'Fitness',
-                lifecycle: AgentLifecycle.active,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: '$agentId:state',
-                config: const AgentConfig(),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity,
-      spec:
-          AgentDomainEntity.goalSpecVersion(
-                id: '$agentId:spec',
-                agentId: agentId,
-                version: 1,
-                status: GoalSpecVersionStatus.active,
-                authoredBy: 'user',
-                title: 'Fitness',
-                statement: 'Floss daily.',
-                criteria: GoalCriterion.habit(
-                  criterionId: 'c-floss',
-                  habitId: habitFlossing.id,
-                  window: const GoalWindow.rollingDays(count: 7),
-                  targetCount: 4,
-                ),
-                createdAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as GoalSpecVersionEntity,
+      identity: AgentDomainEntity.agent(
+        id: agentId,
+        agentId: agentId,
+        kind: AgentKinds.goalAgent,
+        displayName: 'Fitness',
+        lifecycle: AgentLifecycle.active,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: '$agentId:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity,
+      spec: AgentDomainEntity.goalSpecVersion(
+        id: '$agentId:spec',
+        agentId: agentId,
+        version: 1,
+        status: GoalSpecVersionStatus.active,
+        authoredBy: 'user',
+        title: 'Fitness',
+        statement: 'Floss daily.',
+        criteria: GoalCriterion.habit(
+          criterionId: 'c-floss',
+          habitId: habitFlossing.id,
+          window: const GoalWindow.rollingDays(count: 7),
+          targetCount: 4,
+        ),
+        createdAt: DateTime(2026),
+        vectorClock: null,
+      ) as GoalSpecVersionEntity,
       criterionId: 'c-floss',
     );
 

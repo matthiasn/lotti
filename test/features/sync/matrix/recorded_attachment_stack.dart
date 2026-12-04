@@ -16,7 +16,7 @@ import 'package:matrix/matrix.dart';
 /// event the test never recorded — one production recovered into the index
 /// itself — goes to `fallback`, the room mocks the test built for recovery.
 class RecordedAttachmentStack implements SyncDescriptorFetcher {
-  RecordedAttachmentStack({
+  new({
     DomainLogger? logging,
     bool verboseLogging = true,
     this._fallback,

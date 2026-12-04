@@ -208,7 +208,7 @@ void main() {
 }
 
 class _RecordingProcessRunner {
-  _RecordingProcessRunner({this.exitCodes, this.exceptions});
+  new({this.exitCodes, this.exceptions});
 
   final List<int>? exitCodes;
   final List<Exception?>? exceptions;
@@ -238,7 +238,7 @@ class _RecordingProcessRunner {
 
 @immutable
 class _ProcessCall {
-  const _ProcessCall(this.executable, this.arguments);
+  const new(this.executable, this.arguments);
 
   final String executable;
   final List<String> arguments;

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'nudge_models.dart';
@@ -9,6 +9,7 @@ part of 'nudge_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $NudgeBriefCopyWith<NudgeBrief> get copyWith => _$NudgeBriefCopyWithImpl<NudgeBr
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeBrief&&(identical(other.headline, headline) || other.headline == headline)&&(identical(other.tone, tone) || other.tone == tone)&&(identical(other.animation, animation) || other.animation == animation)&&(identical(other.accent, accent) || other.accent == accent)&&(identical(other.tagline, tagline) || other.tagline == tagline)&&(identical(other.cta, cta) || other.cta == cta));
+  final _this = this as NudgeBrief;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeBrief&&(identical(other.headline, _this.headline) || other.headline == _this.headline)&&(identical(other.tone, _this.tone) || other.tone == _this.tone)&&(identical(other.animation, _this.animation) || other.animation == _this.animation)&&(identical(other.accent, _this.accent) || other.accent == _this.accent)&&(identical(other.tagline, _this.tagline) || other.tagline == _this.tagline)&&(identical(other.cta, _this.cta) || other.cta == _this.cta));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,headline,tone,animation,accent,tagline,cta);
+int get hashCode {
+  final _this = this as NudgeBrief;
+  return Object.hash(runtimeType,_this.headline,_this.tone,_this.animation,_this.accent,_this.tagline,_this.cta);
+}
 
 @override
 String toString() {
-  return 'NudgeBrief(headline: $headline, tone: $tone, animation: $animation, accent: $accent, tagline: $tagline, cta: $cta)';
+  final _this = this as NudgeBrief;
+  return 'NudgeBrief(headline: ${_this.headline}, tone: ${_this.tone}, animation: ${_this.animation}, accent: ${_this.accent}, tagline: ${_this.tagline}, cta: ${_this.cta})';
 }
 
 
@@ -66,7 +72,7 @@ class _$NudgeBriefCopyWithImpl<$Res>
 /// Create a copy of NudgeBrief
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? headline = null,Object? tone = null,Object? animation = null,Object? accent = null,Object? tagline = freezed,Object? cta = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(NudgeBrief(
 headline: null == headline ? _self.headline : headline // ignore: cast_nullable_to_non_nullable
 as String,tone: null == tone ? _self.tone : tone // ignore: cast_nullable_to_non_nullable
 as NudgeTone,animation: null == animation ? _self.animation : animation // ignore: cast_nullable_to_non_nullable
@@ -237,16 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeBrief&&(identical(other.headline, headline) || other.headline == headline)&&(identical(other.tone, tone) || other.tone == tone)&&(identical(other.animation, animation) || other.animation == animation)&&(identical(other.accent, accent) || other.accent == accent)&&(identical(other.tagline, tagline) || other.tagline == tagline)&&(identical(other.cta, cta) || other.cta == cta));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeBrief&&(identical(other.headline, headline) || other.headline == headline)&&(identical(other.tone, tone) || other.tone == tone)&&(identical(other.animation, animation) || other.animation == animation)&&(identical(other.accent, accent) || other.accent == accent)&&(identical(other.tagline, tagline) || other.tagline == tagline)&&(identical(other.cta, cta) || other.cta == cta));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,headline,tone,animation,accent,tagline,cta);
+int get hashCode {
+    return Object.hash(runtimeType,headline,tone,animation,accent,tagline,cta);
+}
 
 @override
 String toString() {
-  return 'NudgeBrief(headline: $headline, tone: $tone, animation: $animation, accent: $accent, tagline: $tagline, cta: $cta)';
+    return 'NudgeBrief(headline: $headline, tone: $tone, animation: $animation, accent: $accent, tagline: $tagline, cta: $cta)';
 }
 
 
@@ -308,16 +316,21 @@ $NudgeRatingCopyWith<NudgeRating> get copyWith => _$NudgeRatingCopyWithImpl<Nudg
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeRating&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.ratedAt, ratedAt) || other.ratedAt == ratedAt)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.skipped, skipped) || other.skipped == skipped));
+  final _this = this as NudgeRating;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeRating&&(identical(other.activation, _this.activation) || other.activation == _this.activation)&&(identical(other.ratedAt, _this.ratedAt) || other.ratedAt == _this.ratedAt)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.skipped, _this.skipped) || other.skipped == _this.skipped));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,activation,ratedAt,rating,skipped);
+int get hashCode {
+  final _this = this as NudgeRating;
+  return Object.hash(runtimeType,_this.activation,_this.ratedAt,_this.rating,_this.skipped);
+}
 
 @override
 String toString() {
-  return 'NudgeRating(activation: $activation, ratedAt: $ratedAt, rating: $rating, skipped: $skipped)';
+  final _this = this as NudgeRating;
+  return 'NudgeRating(activation: ${_this.activation}, ratedAt: ${_this.ratedAt}, rating: ${_this.rating}, skipped: ${_this.skipped})';
 }
 
 
@@ -346,7 +359,7 @@ class _$NudgeRatingCopyWithImpl<$Res>
 /// Create a copy of NudgeRating
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? activation = null,Object? ratedAt = null,Object? rating = freezed,Object? skipped = null,}) {
-  return _then(_self.copyWith(
+  return _then(NudgeRating(
 activation: null == activation ? _self.activation : activation // ignore: cast_nullable_to_non_nullable
 as int,ratedAt: null == ratedAt ? _self.ratedAt : ratedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
@@ -515,16 +528,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeRating&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.ratedAt, ratedAt) || other.ratedAt == ratedAt)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.skipped, skipped) || other.skipped == skipped));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeRating&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.ratedAt, ratedAt) || other.ratedAt == ratedAt)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.skipped, skipped) || other.skipped == skipped));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,activation,ratedAt,rating,skipped);
+int get hashCode {
+    return Object.hash(runtimeType,activation,ratedAt,rating,skipped);
+}
 
 @override
 String toString() {
-  return 'NudgeRating(activation: $activation, ratedAt: $ratedAt, rating: $rating, skipped: $skipped)';
+    return 'NudgeRating(activation: $activation, ratedAt: $ratedAt, rating: $rating, skipped: $skipped)';
 }
 
 
@@ -589,16 +604,21 @@ $NudgeSnoozeCopyWith<NudgeSnooze> get copyWith => _$NudgeSnoozeCopyWithImpl<Nudg
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeSnooze&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.snoozedAt, snoozedAt) || other.snoozedAt == snoozedAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.returnUtcOffsetMinutes, returnUtcOffsetMinutes) || other.returnUtcOffsetMinutes == returnUtcOffsetMinutes)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.order, order) || other.order == order));
+  final _this = this as NudgeSnooze;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeSnooze&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.activation, _this.activation) || other.activation == _this.activation)&&(identical(other.snoozedAt, _this.snoozedAt) || other.snoozedAt == _this.snoozedAt)&&(identical(other.snoozedUntil, _this.snoozedUntil) || other.snoozedUntil == _this.snoozedUntil)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.durationMinutes, _this.durationMinutes) || other.durationMinutes == _this.durationMinutes)&&(identical(other.utcOffsetMinutes, _this.utcOffsetMinutes) || other.utcOffsetMinutes == _this.utcOffsetMinutes)&&(identical(other.returnUtcOffsetMinutes, _this.returnUtcOffsetMinutes) || other.returnUtcOffsetMinutes == _this.returnUtcOffsetMinutes)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.order, _this.order) || other.order == _this.order));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activation,snoozedAt,snoozedUntil,duration,durationMinutes,utcOffsetMinutes,returnUtcOffsetMinutes,reason,order);
+int get hashCode {
+  final _this = this as NudgeSnooze;
+  return Object.hash(runtimeType,_this.id,_this.activation,_this.snoozedAt,_this.snoozedUntil,_this.duration,_this.durationMinutes,_this.utcOffsetMinutes,_this.returnUtcOffsetMinutes,_this.reason,_this.order);
+}
 
 @override
 String toString() {
-  return 'NudgeSnooze(id: $id, activation: $activation, snoozedAt: $snoozedAt, snoozedUntil: $snoozedUntil, duration: $duration, durationMinutes: $durationMinutes, utcOffsetMinutes: $utcOffsetMinutes, returnUtcOffsetMinutes: $returnUtcOffsetMinutes, reason: $reason, order: $order)';
+  final _this = this as NudgeSnooze;
+  return 'NudgeSnooze(id: ${_this.id}, activation: ${_this.activation}, snoozedAt: ${_this.snoozedAt}, snoozedUntil: ${_this.snoozedUntil}, duration: ${_this.duration}, durationMinutes: ${_this.durationMinutes}, utcOffsetMinutes: ${_this.utcOffsetMinutes}, returnUtcOffsetMinutes: ${_this.returnUtcOffsetMinutes}, reason: ${_this.reason}, order: ${_this.order})';
 }
 
 
@@ -627,7 +647,7 @@ class _$NudgeSnoozeCopyWithImpl<$Res>
 /// Create a copy of NudgeSnooze
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? activation = null,Object? snoozedAt = null,Object? snoozedUntil = null,Object? duration = null,Object? durationMinutes = null,Object? utcOffsetMinutes = null,Object? returnUtcOffsetMinutes = freezed,Object? reason = freezed,Object? order = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(NudgeSnooze(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,activation: null == activation ? _self.activation : activation // ignore: cast_nullable_to_non_nullable
 as int,snoozedAt: null == snoozedAt ? _self.snoozedAt : snoozedAt // ignore: cast_nullable_to_non_nullable
@@ -813,16 +833,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeSnooze&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.snoozedAt, snoozedAt) || other.snoozedAt == snoozedAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.returnUtcOffsetMinutes, returnUtcOffsetMinutes) || other.returnUtcOffsetMinutes == returnUtcOffsetMinutes)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.order, order) || other.order == order));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeSnooze&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.snoozedAt, snoozedAt) || other.snoozedAt == snoozedAt)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.returnUtcOffsetMinutes, returnUtcOffsetMinutes) || other.returnUtcOffsetMinutes == returnUtcOffsetMinutes)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.order, order) || other.order == order));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activation,snoozedAt,snoozedUntil,duration,durationMinutes,utcOffsetMinutes,returnUtcOffsetMinutes,reason,order);
+int get hashCode {
+    return Object.hash(runtimeType,id,activation,snoozedAt,snoozedUntil,duration,durationMinutes,utcOffsetMinutes,returnUtcOffsetMinutes,reason,order);
+}
 
 @override
 String toString() {
-  return 'NudgeSnooze(id: $id, activation: $activation, snoozedAt: $snoozedAt, snoozedUntil: $snoozedUntil, duration: $duration, durationMinutes: $durationMinutes, utcOffsetMinutes: $utcOffsetMinutes, returnUtcOffsetMinutes: $returnUtcOffsetMinutes, reason: $reason, order: $order)';
+    return 'NudgeSnooze(id: $id, activation: $activation, snoozedAt: $snoozedAt, snoozedUntil: $snoozedUntil, duration: $duration, durationMinutes: $durationMinutes, utcOffsetMinutes: $utcOffsetMinutes, returnUtcOffsetMinutes: $returnUtcOffsetMinutes, reason: $reason, order: $order)';
 }
 
 
@@ -887,16 +909,21 @@ $NudgeDayDismissalCopyWith<NudgeDayDismissal> get copyWith => _$NudgeDayDismissa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeDayDismissal&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.dismissedUntil, dismissedUntil) || other.dismissedUntil == dismissedUntil)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.order, order) || other.order == order));
+  final _this = this as NudgeDayDismissal;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NudgeDayDismissal&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.activation, _this.activation) || other.activation == _this.activation)&&(identical(other.dismissedAt, _this.dismissedAt) || other.dismissedAt == _this.dismissedAt)&&(identical(other.dismissedUntil, _this.dismissedUntil) || other.dismissedUntil == _this.dismissedUntil)&&(identical(other.utcOffsetMinutes, _this.utcOffsetMinutes) || other.utcOffsetMinutes == _this.utcOffsetMinutes)&&(identical(other.order, _this.order) || other.order == _this.order));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activation,dismissedAt,dismissedUntil,utcOffsetMinutes,order);
+int get hashCode {
+  final _this = this as NudgeDayDismissal;
+  return Object.hash(runtimeType,_this.id,_this.activation,_this.dismissedAt,_this.dismissedUntil,_this.utcOffsetMinutes,_this.order);
+}
 
 @override
 String toString() {
-  return 'NudgeDayDismissal(id: $id, activation: $activation, dismissedAt: $dismissedAt, dismissedUntil: $dismissedUntil, utcOffsetMinutes: $utcOffsetMinutes, order: $order)';
+  final _this = this as NudgeDayDismissal;
+  return 'NudgeDayDismissal(id: ${_this.id}, activation: ${_this.activation}, dismissedAt: ${_this.dismissedAt}, dismissedUntil: ${_this.dismissedUntil}, utcOffsetMinutes: ${_this.utcOffsetMinutes}, order: ${_this.order})';
 }
 
 
@@ -925,7 +952,7 @@ class _$NudgeDayDismissalCopyWithImpl<$Res>
 /// Create a copy of NudgeDayDismissal
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? activation = null,Object? dismissedAt = null,Object? dismissedUntil = null,Object? utcOffsetMinutes = null,Object? order = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(NudgeDayDismissal(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,activation: null == activation ? _self.activation : activation // ignore: cast_nullable_to_non_nullable
 as int,dismissedAt: null == dismissedAt ? _self.dismissedAt : dismissedAt // ignore: cast_nullable_to_non_nullable
@@ -1097,16 +1124,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeDayDismissal&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.dismissedUntil, dismissedUntil) || other.dismissedUntil == dismissedUntil)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.order, order) || other.order == order));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NudgeDayDismissal&&(identical(other.id, id) || other.id == id)&&(identical(other.activation, activation) || other.activation == activation)&&(identical(other.dismissedAt, dismissedAt) || other.dismissedAt == dismissedAt)&&(identical(other.dismissedUntil, dismissedUntil) || other.dismissedUntil == dismissedUntil)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.order, order) || other.order == order));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activation,dismissedAt,dismissedUntil,utcOffsetMinutes,order);
+int get hashCode {
+    return Object.hash(runtimeType,id,activation,dismissedAt,dismissedUntil,utcOffsetMinutes,order);
+}
 
 @override
 String toString() {
-  return 'NudgeDayDismissal(id: $id, activation: $activation, dismissedAt: $dismissedAt, dismissedUntil: $dismissedUntil, utcOffsetMinutes: $utcOffsetMinutes, order: $order)';
+    return 'NudgeDayDismissal(id: $id, activation: $activation, dismissedAt: $dismissedAt, dismissedUntil: $dismissedUntil, utcOffsetMinutes: $utcOffsetMinutes, order: $order)';
 }
 
 

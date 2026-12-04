@@ -654,7 +654,7 @@ void main() {
       when(() => mockNav.index).thenReturn(0);
       when(() => mockNav.settingsIndex).thenReturn(6);
       if (getIt.isRegistered<NavService>()) {
-        getIt.unregister<NavService>();
+        await getIt.unregister<NavService>();
       }
       getIt.registerSingleton<NavService>(mockNav);
       addTearDown(() {
@@ -710,7 +710,7 @@ void main() {
       ).thenAnswer((_) async {});
 
       if (getIt.isRegistered<NavService>()) {
-        getIt.unregister<NavService>();
+        await getIt.unregister<NavService>();
       }
       getIt.registerSingleton<NavService>(mockNav);
       addTearDown(() {
@@ -759,7 +759,7 @@ void main() {
       ).thenAnswer((_) async {});
 
       if (getIt.isRegistered<NavService>()) {
-        getIt.unregister<NavService>();
+        await getIt.unregister<NavService>();
       }
       getIt.registerSingleton<NavService>(mockNav);
       addTearDown(() {
@@ -1300,7 +1300,7 @@ void main() {
 /// router. Used to verify the production navigation paths in
 /// `_navigateToAgentRoute` without standing up the full Lotti router.
 class _RecordingBeamerDelegate extends BeamerDelegate {
-  _RecordingBeamerDelegate()
+  new()
     : super(
         locationBuilder: RoutesLocationBuilder(
           routes: {'*': (_, _, _) => const SizedBox.shrink()},

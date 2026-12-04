@@ -58,7 +58,7 @@ bool _isIpv4Loopback(String? host) {
 /// Setup facts used by the Daily OS surface to make missing configuration
 /// discoverable without replacing already rendered day content during reloads.
 class DailyOsSetupStatus {
-  const DailyOsSetupStatus({
+  const new({
     required this.hasInferenceRoute,
     required this.hasPreferredName,
   });

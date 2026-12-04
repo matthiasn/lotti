@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// A reusable widget for displaying empty states with icon, title, and description
 class EmptyStateWidget extends StatelessWidget {
-  const EmptyStateWidget({
+  const new({
     required this.icon,
     required this.title,
     super.key,

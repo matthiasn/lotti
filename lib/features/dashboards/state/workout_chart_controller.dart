@@ -38,7 +38,7 @@ workoutChartDataControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class WorkoutChartDataController extends AsyncNotifier<List<JournalEntity>> {
-  WorkoutChartDataController(this._providerArgs) {
+  new(this._providerArgs) {
     // Guest/demo worlds never register `HealthImport` (device health data
     // must not bleed into a play world) — skip the device delta fetch and
     // chart whatever the world's database holds.
@@ -120,7 +120,7 @@ workoutObservationsControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class WorkoutObservationsController extends AsyncNotifier<List<Observation>> {
-  WorkoutObservationsController(this._providerArgs);
+  new(this._providerArgs);
 
   final ({DashboardItem chartConfig, DateTime rangeStart, DateTime rangeEnd})
   _providerArgs;

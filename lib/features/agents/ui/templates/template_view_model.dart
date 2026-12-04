@@ -23,7 +23,7 @@ String agentTemplateKindLabel(AppLocalizations messages, AgentTemplateKind k) {
 /// Hydrated up-front in [agentTemplateRowVmsProvider] so the page can
 /// filter / sort / group on plain values without per-row async lookups.
 class TemplateVm {
-  const TemplateVm({
+  const new({
     required this.id,
     required this.displayName,
     required this.kind,

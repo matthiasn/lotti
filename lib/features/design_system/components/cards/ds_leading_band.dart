@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// AI summary. The band is decoration — whatever it colours is also said in
 /// the card's content.
 class DsLeadingBand extends StatelessWidget {
-  const DsLeadingBand({
+  const new({
     required this.color,
     required this.child,
     this.bandKey = defaultBandKey,

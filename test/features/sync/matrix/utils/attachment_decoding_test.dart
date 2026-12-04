@@ -581,9 +581,9 @@ void main() {
         expect(gzipped[0], 0x1f);
         expect(gzipped[1], 0x8b);
 
-        final roundTripped =
-            json.decode(utf8.decode(gzip.decode(gzipped)))
-                as Map<String, dynamic>;
+        final roundTripped = json.decode(
+          utf8.decode(gzip.decode(gzipped)),
+        ) as Map<String, dynamic>;
         expect(roundTripped, manifest);
       },
     );
@@ -638,7 +638,7 @@ void main() {
 }
 
 class _GeneratedCompressionRatio {
-  const _GeneratedCompressionRatio({
+  const new({
     required this.raw,
     required this.compressed,
   });

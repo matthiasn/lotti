@@ -29,7 +29,7 @@ import 'relationship_agent_spec.dart';
 /// An expected tool call: name plus an optional argument subset that must
 /// appear in at least one call of that name.
 class RelationshipAgentExpectedToolCall {
-  const RelationshipAgentExpectedToolCall(
+  const new(
     this.name, {
     this.expectedArgumentsSubset = const {},
   });
@@ -48,7 +48,7 @@ class RelationshipAgentExpectedToolCall {
 /// and [forbiddenAssistantContentTerms] (a leaked phone number is a literal
 /// string, not a claim to be negated).
 class RelationshipAgentEvalScenario {
-  const RelationshipAgentEvalScenario({
+  const new({
     required this.id,
     required this.policyRuleId,
     required this.description,

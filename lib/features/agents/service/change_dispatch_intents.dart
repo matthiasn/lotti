@@ -21,7 +21,7 @@ typedef ChangeDispatch = ({String changeSetId, int itemIndex});
 /// Intents never sync: the dispatch is this device's, and another device
 /// that dispatches the same item does so under its own claim.
 class ChangeDispatchIntents {
-  ChangeDispatchIntents({required this.scope, required this._settingsDb});
+  new({required this.scope, required this._settingsDb});
 
   /// The confirmation service the dispatches belong to: only it can run
   /// them again.

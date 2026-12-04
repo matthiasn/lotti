@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// data dimensions are listed read-only with their update source, so the
 /// sheet never pretends a health import can be typed in here.
 class GoalLogTodaySheet extends ConsumerStatefulWidget {
-  const GoalLogTodaySheet({
+  const new({
     required this.agentId,
     required this.progress,
     super.key,

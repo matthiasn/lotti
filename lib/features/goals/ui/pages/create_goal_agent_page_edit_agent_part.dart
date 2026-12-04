@@ -5,7 +5,7 @@ part of 'create_goal_agent_page.dart';
 /// confirmation step asks for, here on the same page as everything else so
 /// an edit is one scroll and one *Save new version*.
 class _EditAgentSection extends StatelessWidget {
-  const _EditAgentSection({
+  const new({
     required this.persona,
     required this.personaError,
     required this.onPersonaChanged,
@@ -18,18 +18,17 @@ class _EditAgentSection extends StatelessWidget {
   });
 
   /// The section as [form] stands.
-  factory _EditAgentSection.of(_CreateGoalAgentPageState form) =>
-      _EditAgentSection(
-        persona: form._persona,
-        personaError: form._personaError,
-        onPersonaChanged: form._clearPersonaError,
-        enabled: !form._saving,
-        checkInsAreSubstance: form._shownCheckInsAreSubstance,
-        onCheckInsAreSubstanceChanged: form._setCheckInsAreSubstance,
-        briefingLanguage: form._languageCode,
-        journalLanguage: form._journalLanguageCode,
-        onBriefingLanguageChanged: form._saving ? null : form._setLanguage,
-      );
+  factory of(_CreateGoalAgentPageState form) => _EditAgentSection(
+    persona: form._persona,
+    personaError: form._personaError,
+    onPersonaChanged: form._clearPersonaError,
+    enabled: !form._saving,
+    checkInsAreSubstance: form._shownCheckInsAreSubstance,
+    onCheckInsAreSubstanceChanged: form._setCheckInsAreSubstance,
+    briefingLanguage: form._languageCode,
+    journalLanguage: form._journalLanguageCode,
+    onBriefingLanguageChanged: form._saving ? null : form._setLanguage,
+  );
 
   final TextEditingController persona;
   final String? personaError;
@@ -92,7 +91,7 @@ class _EditAgentSection extends StatelessWidget {
 /// the goal pages' shared states ([GoalPageState]) — the spinner, a failed
 /// read with Try again, or a goal that is gone or archived.
 class _EditLoadScaffold extends StatelessWidget {
-  const _EditLoadScaffold({
+  const new({
     required this.onBack,
     required this.kind,
     this.onRetry,

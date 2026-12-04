@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'goal_window.dart';
@@ -9,6 +9,7 @@ part of 'goal_window.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 GoalWindow _$GoalWindowFromJson(
@@ -54,7 +55,7 @@ mixin _$GoalWindow {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindow);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindow);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -63,7 +64,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'GoalWindow()';
+    return 'GoalWindow()';
 }
 
 
@@ -221,7 +222,7 @@ return calendarMonth();case _:
 @JsonSerializable()
 
 class GoalWindowDay extends GoalWindow {
-  const GoalWindowDay({final  String? $type}): $type = $type ?? 'day',super._();
+  const GoalWindowDay({ String? $type}): $type = $type ?? 'day',super._();
   factory GoalWindowDay.fromJson(Map<String, dynamic> json) => _$GoalWindowDayFromJson(json);
 
 
@@ -238,7 +239,7 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindowDay);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindowDay);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -247,7 +248,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'GoalWindow.day()';
+    return 'GoalWindow.day()';
 }
 
 
@@ -260,7 +261,7 @@ String toString() {
 @JsonSerializable()
 
 class GoalWindowRollingDays extends GoalWindow {
-  const GoalWindowRollingDays({required this.count, final  String? $type}): $type = $type ?? 'rollingDays',super._();
+  const GoalWindowRollingDays({required this.count,  String? $type}): $type = $type ?? 'rollingDays',super._();
   factory GoalWindowRollingDays.fromJson(Map<String, dynamic> json) => _$GoalWindowRollingDaysFromJson(json);
 
  final  int count;
@@ -282,16 +283,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindowRollingDays&&(identical(other.count, count) || other.count == count));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindowRollingDays&&(identical(other.count, count) || other.count == count));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,count);
+int get hashCode {
+    return Object.hash(runtimeType,count);
+}
 
 @override
 String toString() {
-  return 'GoalWindow.rollingDays(count: $count)';
+    return 'GoalWindow.rollingDays(count: $count)';
 }
 
 
@@ -333,7 +336,7 @@ as int,
 @JsonSerializable()
 
 class GoalWindowCalendarWeek extends GoalWindow {
-  const GoalWindowCalendarWeek({final  String? $type}): $type = $type ?? 'calendarWeek',super._();
+  const GoalWindowCalendarWeek({ String? $type}): $type = $type ?? 'calendarWeek',super._();
   factory GoalWindowCalendarWeek.fromJson(Map<String, dynamic> json) => _$GoalWindowCalendarWeekFromJson(json);
 
 
@@ -350,7 +353,7 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindowCalendarWeek);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindowCalendarWeek);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -359,7 +362,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'GoalWindow.calendarWeek()';
+    return 'GoalWindow.calendarWeek()';
 }
 
 
@@ -372,7 +375,7 @@ String toString() {
 @JsonSerializable()
 
 class GoalWindowCalendarMonth extends GoalWindow {
-  const GoalWindowCalendarMonth({final  String? $type}): $type = $type ?? 'calendarMonth',super._();
+  const GoalWindowCalendarMonth({ String? $type}): $type = $type ?? 'calendarMonth',super._();
   factory GoalWindowCalendarMonth.fromJson(Map<String, dynamic> json) => _$GoalWindowCalendarMonthFromJson(json);
 
 
@@ -389,7 +392,7 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindowCalendarMonth);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalWindowCalendarMonth);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -398,7 +401,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'GoalWindow.calendarMonth()';
+    return 'GoalWindow.calendarMonth()';
 }
 
 

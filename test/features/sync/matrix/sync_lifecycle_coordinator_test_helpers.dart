@@ -9,9 +9,9 @@ import 'package:mocktail/mocktail.dart';
 // MockMatrixSyncGateway / MockMatrixSessionManager / MockSyncRoomManager come
 // from the centralized test/mocks/mocks.dart. SyncPipeline has no centralized
 // mock, so MockPipeline is declared locally.
-class MockPipeline extends Mock implements SyncPipeline {}
+class MockPipeline extends Mock implements SyncPipeline;
 
-class FakeClient extends Fake implements Client {}
+class FakeClient extends Fake implements Client;
 
 class ManualLoginStateStream extends Stream<LoginState> {
   void Function(LoginState)? handler;
@@ -64,7 +64,7 @@ enum GeneratedLifecycleOperationKind {
 }
 
 class GeneratedLifecycleOperation {
-  const GeneratedLifecycleOperation(this.kind);
+  const new(this.kind);
 
   final GeneratedLifecycleOperationKind kind;
 
@@ -73,7 +73,7 @@ class GeneratedLifecycleOperation {
 }
 
 class GeneratedLifecycleExpected {
-  const GeneratedLifecycleExpected({
+  const new({
     required this.pipelineStarts,
     required this.pipelineDisposes,
     required this.finalActive,
@@ -85,7 +85,7 @@ class GeneratedLifecycleExpected {
 }
 
 class GeneratedLifecycleScenario {
-  const GeneratedLifecycleScenario({
+  const new({
     required this.initiallyLoggedIn,
     required this.operations,
   });

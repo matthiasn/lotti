@@ -59,7 +59,7 @@ import '../../test_utils.dart';
 
 /// Test controller that allows direct state manipulation without a repository.
 class _TestProjectDetailController extends ProjectDetailController {
-  _TestProjectDetailController(this._initialState) : super(_projectId);
+  new(this._initialState) : super(_projectId);
 
   final ProjectDetailState _initialState;
 
@@ -83,7 +83,7 @@ class _TestProjectDetailController extends ProjectDetailController {
 }
 
 class _TestInferenceProfileController extends InferenceProfileController {
-  _TestInferenceProfileController(this.profiles);
+  new(this.profiles);
 
   final List<AiConfig> profiles;
 
@@ -94,8 +94,7 @@ class _TestInferenceProfileController extends InferenceProfileController {
 /// A tracking variant that records calls to [updateCategoryId],
 /// [updateTargetDate], and [saveChanges] for assertion.
 class _TrackingProjectDetailController extends ProjectDetailController {
-  _TrackingProjectDetailController(this._initialState, String projectId)
-    : super(projectId);
+  new(this._initialState, String projectId) : super(projectId);
 
   final ProjectDetailState _initialState;
 
@@ -132,7 +131,7 @@ class _TrackingProjectDetailController extends ProjectDetailController {
 }
 
 class _FailingProjectDetailController extends ProjectDetailController {
-  _FailingProjectDetailController(this._initialState) : super(_projectId);
+  new(this._initialState) : super(_projectId);
 
   final ProjectDetailState _initialState;
   int discardCalls = 0;
@@ -1209,6 +1208,8 @@ void main() {
             find.byType(ProjectMobileDetailContent),
           );
           expect(content.hasProjectAgent, isTrue);
+          // The delete dialog stays open until the test answers it.
+          // ignore: unawaited_futures
           content.onDelete!();
           await tester.pumpAndSettle();
           await tester.tap(find.text('Delete').last);
@@ -1298,11 +1299,9 @@ void main() {
           expect((panel as ProjectRecommendationsPanel).enabled, isTrue);
           expect(
             (content.agentActionsBuilder!(
-                      enabled: false,
-                      focusTask: focusTask,
-                    )
-                    as ProjectRecommendationsPanel)
-                .enabled,
+              enabled: false,
+              focusTask: focusTask,
+            ) as ProjectRecommendationsPanel).enabled,
             isFalse,
           );
           // "Added → title" brings the task into view in the list below
@@ -1584,6 +1583,8 @@ void main() {
               projectLifecycleServiceProvider.overrideWithValue(lifecycle),
             ],
           );
+          // The delete dialog stays open until the test answers it.
+          // ignore: unawaited_futures
           tester
               .widget<ProjectMobileDetailContent>(
                 find.byType(ProjectMobileDetailContent),
@@ -1623,6 +1624,8 @@ void main() {
             projectLifecycleServiceProvider.overrideWithValue(lifecycle),
           ],
         );
+        // The delete dialog stays open until the test answers it.
+        // ignore: unawaited_futures
         tester
             .widget<ProjectMobileDetailContent>(
               find.byType(ProjectMobileDetailContent),
@@ -1657,6 +1660,8 @@ void main() {
             projectLifecycleServiceProvider.overrideWithValue(lifecycle),
           ],
         );
+        // The delete dialog stays open until the test answers it.
+        // ignore: unawaited_futures
         tester
             .widget<ProjectMobileDetailContent>(
               find.byType(ProjectMobileDetailContent),

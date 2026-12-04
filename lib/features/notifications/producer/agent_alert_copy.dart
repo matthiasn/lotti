@@ -17,7 +17,7 @@ import 'package:lotti/utils/consts.dart';
 /// alert gets none, and an alert that already fired keeps the words it fired
 /// with. Best-effort, like every sink call: the wake has committed by now.
 class AgentAlertCopy {
-  AgentAlertCopy({
+  new({
     required this._alerts,
     required this._isAllowed,
     required this._logger,
@@ -25,7 +25,7 @@ class AgentAlertCopy {
 
   /// The production shape: the user's say is the `notify_agent_copy` flag
   /// in [journalDb], read at the moment of the wake.
-  AgentAlertCopy.fromFlags({
+  new fromFlags({
     required NotificationEpisodeRestater alerts,
     required JournalDb journalDb,
     required DomainLogger logger,

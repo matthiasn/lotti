@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'classified_feedback.dart';
@@ -9,6 +9,7 @@ part of 'classified_feedback.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -35,16 +36,21 @@ $ClassifiedFeedbackItemCopyWith<ClassifiedFeedbackItem> get copyWith => _$Classi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClassifiedFeedbackItem&&(identical(other.sentiment, sentiment) || other.sentiment == sentiment)&&(identical(other.category, category) || other.category == category)&&(identical(other.source, source) || other.source == source)&&(identical(other.detail, detail) || other.detail == detail)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.sourceEntityId, sourceEntityId) || other.sourceEntityId == sourceEntityId)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&(identical(other.observationPriority, observationPriority) || other.observationPriority == observationPriority));
+  final _this = this as ClassifiedFeedbackItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClassifiedFeedbackItem&&(identical(other.sentiment, _this.sentiment) || other.sentiment == _this.sentiment)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.detail, _this.detail) || other.detail == _this.detail)&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.sourceEntityId, _this.sourceEntityId) || other.sourceEntityId == _this.sourceEntityId)&&(identical(other.confidence, _this.confidence) || other.confidence == _this.confidence)&&(identical(other.observationPriority, _this.observationPriority) || other.observationPriority == _this.observationPriority));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,sentiment,category,source,detail,agentId,sourceEntityId,confidence,observationPriority);
+int get hashCode {
+  final _this = this as ClassifiedFeedbackItem;
+  return Object.hash(runtimeType,_this.sentiment,_this.category,_this.source,_this.detail,_this.agentId,_this.sourceEntityId,_this.confidence,_this.observationPriority);
+}
 
 @override
 String toString() {
-  return 'ClassifiedFeedbackItem(sentiment: $sentiment, category: $category, source: $source, detail: $detail, agentId: $agentId, sourceEntityId: $sourceEntityId, confidence: $confidence, observationPriority: $observationPriority)';
+  final _this = this as ClassifiedFeedbackItem;
+  return 'ClassifiedFeedbackItem(sentiment: ${_this.sentiment}, category: ${_this.category}, source: ${_this.source}, detail: ${_this.detail}, agentId: ${_this.agentId}, sourceEntityId: ${_this.sourceEntityId}, confidence: ${_this.confidence}, observationPriority: ${_this.observationPriority})';
 }
 
 
@@ -73,7 +79,7 @@ class _$ClassifiedFeedbackItemCopyWithImpl<$Res>
 /// Create a copy of ClassifiedFeedbackItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? sentiment = null,Object? category = null,Object? source = null,Object? detail = null,Object? agentId = null,Object? sourceEntityId = freezed,Object? confidence = freezed,Object? observationPriority = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ClassifiedFeedbackItem(
 sentiment: null == sentiment ? _self.sentiment : sentiment // ignore: cast_nullable_to_non_nullable
 as FeedbackSentiment,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as FeedbackCategory,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
@@ -256,16 +262,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClassifiedFeedbackItem&&(identical(other.sentiment, sentiment) || other.sentiment == sentiment)&&(identical(other.category, category) || other.category == category)&&(identical(other.source, source) || other.source == source)&&(identical(other.detail, detail) || other.detail == detail)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.sourceEntityId, sourceEntityId) || other.sourceEntityId == sourceEntityId)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&(identical(other.observationPriority, observationPriority) || other.observationPriority == observationPriority));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClassifiedFeedbackItem&&(identical(other.sentiment, sentiment) || other.sentiment == sentiment)&&(identical(other.category, category) || other.category == category)&&(identical(other.source, source) || other.source == source)&&(identical(other.detail, detail) || other.detail == detail)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.sourceEntityId, sourceEntityId) || other.sourceEntityId == sourceEntityId)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&(identical(other.observationPriority, observationPriority) || other.observationPriority == observationPriority));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,sentiment,category,source,detail,agentId,sourceEntityId,confidence,observationPriority);
+int get hashCode {
+    return Object.hash(runtimeType,sentiment,category,source,detail,agentId,sourceEntityId,confidence,observationPriority);
+}
 
 @override
 String toString() {
-  return 'ClassifiedFeedbackItem(sentiment: $sentiment, category: $category, source: $source, detail: $detail, agentId: $agentId, sourceEntityId: $sourceEntityId, confidence: $confidence, observationPriority: $observationPriority)';
+    return 'ClassifiedFeedbackItem(sentiment: $sentiment, category: $category, source: $source, detail: $detail, agentId: $agentId, sourceEntityId: $sourceEntityId, confidence: $confidence, observationPriority: $observationPriority)';
 }
 
 
@@ -324,16 +332,21 @@ $ClassifiedFeedbackCopyWith<ClassifiedFeedback> get copyWith => _$ClassifiedFeed
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClassifiedFeedback&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.windowStart, windowStart) || other.windowStart == windowStart)&&(identical(other.windowEnd, windowEnd) || other.windowEnd == windowEnd)&&(identical(other.totalObservationsScanned, totalObservationsScanned) || other.totalObservationsScanned == totalObservationsScanned)&&(identical(other.totalDecisionsScanned, totalDecisionsScanned) || other.totalDecisionsScanned == totalDecisionsScanned));
+  final _this = this as ClassifiedFeedback;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClassifiedFeedback&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.windowStart, _this.windowStart) || other.windowStart == _this.windowStart)&&(identical(other.windowEnd, _this.windowEnd) || other.windowEnd == _this.windowEnd)&&(identical(other.totalObservationsScanned, _this.totalObservationsScanned) || other.totalObservationsScanned == _this.totalObservationsScanned)&&(identical(other.totalDecisionsScanned, _this.totalDecisionsScanned) || other.totalDecisionsScanned == _this.totalDecisionsScanned));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),windowStart,windowEnd,totalObservationsScanned,totalDecisionsScanned);
+int get hashCode {
+  final _this = this as ClassifiedFeedback;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.windowStart,_this.windowEnd,_this.totalObservationsScanned,_this.totalDecisionsScanned);
+}
 
 @override
 String toString() {
-  return 'ClassifiedFeedback(items: $items, windowStart: $windowStart, windowEnd: $windowEnd, totalObservationsScanned: $totalObservationsScanned, totalDecisionsScanned: $totalDecisionsScanned)';
+  final _this = this as ClassifiedFeedback;
+  return 'ClassifiedFeedback(items: ${_this.items}, windowStart: ${_this.windowStart}, windowEnd: ${_this.windowEnd}, totalObservationsScanned: ${_this.totalObservationsScanned}, totalDecisionsScanned: ${_this.totalDecisionsScanned})';
 }
 
 
@@ -362,7 +375,7 @@ class _$ClassifiedFeedbackCopyWithImpl<$Res>
 /// Create a copy of ClassifiedFeedback
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? windowStart = null,Object? windowEnd = null,Object? totalObservationsScanned = null,Object? totalDecisionsScanned = null,}) {
-  return _then(_self.copyWith(
+  return _then(ClassifiedFeedback(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<ClassifiedFeedbackItem>,windowStart: null == windowStart ? _self.windowStart : windowStart // ignore: cast_nullable_to_non_nullable
 as DateTime,windowEnd: null == windowEnd ? _self.windowEnd : windowEnd // ignore: cast_nullable_to_non_nullable
@@ -509,7 +522,7 @@ return $default(_that.items,_that.windowStart,_that.windowEnd,_that.totalObserva
 
 
 class _ClassifiedFeedback implements ClassifiedFeedback {
-  const _ClassifiedFeedback({required final  List<ClassifiedFeedbackItem> items, required this.windowStart, required this.windowEnd, required this.totalObservationsScanned, required this.totalDecisionsScanned}): _items = items;
+  const _ClassifiedFeedback({required  List<ClassifiedFeedbackItem> items, required this.windowStart, required this.windowEnd, required this.totalObservationsScanned, required this.totalDecisionsScanned}): _items = items;
   
 
  final  List<ClassifiedFeedbackItem> _items;
@@ -534,16 +547,18 @@ _$ClassifiedFeedbackCopyWith<_ClassifiedFeedback> get copyWith => __$ClassifiedF
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClassifiedFeedback&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.windowStart, windowStart) || other.windowStart == windowStart)&&(identical(other.windowEnd, windowEnd) || other.windowEnd == windowEnd)&&(identical(other.totalObservationsScanned, totalObservationsScanned) || other.totalObservationsScanned == totalObservationsScanned)&&(identical(other.totalDecisionsScanned, totalDecisionsScanned) || other.totalDecisionsScanned == totalDecisionsScanned));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClassifiedFeedback&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.windowStart, windowStart) || other.windowStart == windowStart)&&(identical(other.windowEnd, windowEnd) || other.windowEnd == windowEnd)&&(identical(other.totalObservationsScanned, totalObservationsScanned) || other.totalObservationsScanned == totalObservationsScanned)&&(identical(other.totalDecisionsScanned, totalDecisionsScanned) || other.totalDecisionsScanned == totalDecisionsScanned));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),windowStart,windowEnd,totalObservationsScanned,totalDecisionsScanned);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),windowStart,windowEnd,totalObservationsScanned,totalDecisionsScanned);
+}
 
 @override
 String toString() {
-  return 'ClassifiedFeedback(items: $items, windowStart: $windowStart, windowEnd: $windowEnd, totalObservationsScanned: $totalObservationsScanned, totalDecisionsScanned: $totalDecisionsScanned)';
+    return 'ClassifiedFeedback(items: $items, windowStart: $windowStart, windowEnd: $windowEnd, totalObservationsScanned: $totalObservationsScanned, totalDecisionsScanned: $totalDecisionsScanned)';
 }
 
 

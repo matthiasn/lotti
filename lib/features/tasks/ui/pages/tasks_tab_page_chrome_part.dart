@@ -12,7 +12,7 @@ part of 'tasks_tab_page.dart';
 /// content's bottom edge.
 class _ActionBarAlignedFabLocation extends StandardFabLocation
     with FabEndOffsetX, FabFloatOffsetY {
-  const _ActionBarAlignedFabLocation({required this.bottomMargin});
+  const new({required this.bottomMargin});
 
   final double bottomMargin;
 
@@ -57,7 +57,7 @@ class _ActionBarAlignedFabLocation extends StandardFabLocation
 /// (see `TaskBrowseListItem.sectionHeaderTrailing`), so the line's overall
 /// height barely moves.
 class _TaskListDensityToggle extends ConsumerWidget {
-  const _TaskListDensityToggle();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,7 +94,7 @@ class _TaskListDensityToggle extends ConsumerWidget {
 /// (the Overdue / Due today views) are, so the three share one height and
 /// one label size. Selected while any clause narrows the list.
 class _TasksFiltersPill extends StatelessWidget {
-  const _TasksFiltersPill({required this.active, required this.onTap});
+  const new({required this.active, required this.onTap});
 
   final bool active;
   final VoidCallback onTap;

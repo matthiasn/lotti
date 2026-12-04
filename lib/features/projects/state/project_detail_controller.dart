@@ -23,7 +23,7 @@ enum ProjectDetailError {
 
 @freezed
 abstract class ProjectDetailState with _$ProjectDetailState {
-  const factory ProjectDetailState({
+  const factory({
     required ProjectEntry? project,
     required List<Task> linkedTasks,
     required bool isLoading,
@@ -32,7 +32,7 @@ abstract class ProjectDetailState with _$ProjectDetailState {
     ProjectDetailError? error,
   }) = _ProjectDetailState;
 
-  factory ProjectDetailState.initial() => const ProjectDetailState(
+  factory initial() => const ProjectDetailState(
     project: null,
     linkedTasks: [],
     isLoading: true,
@@ -62,7 +62,7 @@ final projectDetailControllerProvider = NotifierProvider.autoDispose
 /// later save cannot recreate it. Reload completions are generation-guarded,
 /// preventing an older in-flight read from overwriting a newer sync result.
 class ProjectDetailController extends Notifier<ProjectDetailState> {
-  ProjectDetailController(this._projectId);
+  new(this._projectId);
 
   final String _projectId;
   late final ProjectRepository _repository;

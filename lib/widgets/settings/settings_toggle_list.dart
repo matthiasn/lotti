@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// One row of a [SettingsToggleList]: an icon, a title, a wrapping
 /// description and the switch that writes the setting.
 class SettingsToggleRow {
-  const SettingsToggleRow({
+  const new({
     required this.title,
     required this.subtitle,
     required this.icon,
@@ -41,7 +41,7 @@ class SettingsToggleRow {
 /// A tap anywhere on a row flips it, the same as its switch. The divider
 /// under a hovered row fades so the row is never bisected by a hairline.
 class SettingsToggleList extends StatefulWidget {
-  const SettingsToggleList({required this.rows, super.key});
+  const new({required this.rows, super.key});
 
   final List<SettingsToggleRow> rows;
 

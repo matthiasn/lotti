@@ -451,7 +451,7 @@ void main() {
 /// A `StatefulWidget` (not an inline `Builder`) so it spawns exactly once,
 /// rather than re-firing every time the overlay rebuilds.
 class _BurstOnMount extends StatefulWidget {
-  const _BurstOnMount();
+  const new();
 
   @override
   State<_BurstOnMount> createState() => _BurstOnMountState();

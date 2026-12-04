@@ -98,20 +98,18 @@ void main() {
         container.listen(cloudInferenceRepositoryProvider, (_, _) {}).close,
       );
 
-      final model =
-          AiConfig.model(
-                id: 'penguin-wake-model',
-                name: modelId,
-                providerModelId: modelId,
-                inferenceProviderId: provider.id,
-                createdAt: DateTime(2026, 8, 5),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: true,
-                supportsFunctionCalling: true,
-                description: 'Model under penguin-wake eval.',
-              )
-              as AiConfigModel;
+      final model = AiConfig.model(
+        id: 'penguin-wake-model',
+        name: modelId,
+        providerModelId: modelId,
+        inferenceProviderId: provider.id,
+        createdAt: DateTime(2026, 8, 5),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+        supportsFunctionCalling: true,
+        description: 'Model under penguin-wake eval.',
+      ) as AiConfigModel;
       final profile = AiConfigInferenceProfile(
         id: 'penguin-wake-profile',
         name: 'Penguin wake eval',
@@ -290,9 +288,9 @@ void main() {
         for (final changeSet in proposals)
           '${changeSet.runKey}:${changeSet.items.map((i) => i.toolName).join(",")}',
       ];
-      final storedTask =
-          await harness.journalDb.journalEntityById(harness.world.taskId)
-              as Task?;
+      final storedTask = await harness.journalDb.journalEntityById(
+        harness.world.taskId,
+      ) as Task?;
       final agentReport = await harness.agentRepository.getLatestReport(
         harness.agentId,
         AgentReportScopes.current,

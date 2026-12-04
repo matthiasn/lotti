@@ -10,14 +10,13 @@ void main() {
     String baseUrl = 'http://localhost:11434',
   }) {
     return AiConfig.inferenceProvider(
-          id: 'p-1',
-          name: 'Provider',
-          inferenceProviderType: type,
-          apiKey: apiKey,
-          baseUrl: baseUrl,
-          createdAt: DateTime(2024, 3, 15),
-        )
-        as AiConfigInferenceProvider;
+      id: 'p-1',
+      name: 'Provider',
+      inferenceProviderType: type,
+      apiKey: apiKey,
+      baseUrl: baseUrl,
+      createdAt: DateTime(2024, 3, 15),
+    ) as AiConfigInferenceProvider;
   }
 
   group('aiProviderCardStatusFor', () {

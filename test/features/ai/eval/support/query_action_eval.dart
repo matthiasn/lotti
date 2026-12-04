@@ -24,7 +24,7 @@ abstract final class ActionEvalIds {
 /// empty one, creating a document is what a case can ask for. Nothing is
 /// ever applied in an eval.
 class ActionEvalDocuments implements TaskDocumentSource {
-  const ActionEvalDocuments();
+  const new();
 
   @override
   Future<List<TaskDocumentSummary>> documentsOf(String taskId) async => [];
@@ -56,7 +56,7 @@ class ActionEvalDocuments implements TaskDocumentSource {
 /// An independently specified action. Unrequested argument keys fail grading;
 /// only explicitly harmless defaults and stated text variations are accepted.
 class ExpectedQueryAction {
-  const ExpectedQueryAction(
+  const new(
     this.tool,
     this.args, {
     this.defaults = const {},
@@ -144,7 +144,7 @@ class ExpectedQueryAction {
 }
 
 class QueryActionEvalCase {
-  const QueryActionEvalCase(
+  const new(
     this.id,
     this.question,
     this.expected, {

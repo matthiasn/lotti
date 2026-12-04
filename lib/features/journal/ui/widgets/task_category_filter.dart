@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// The row summarizes the active category selection and navigates within the
 /// owning Wolt route. It deliberately does not open another modal.
 class TaskCategoryFilterOverviewRow extends ConsumerWidget {
-  const TaskCategoryFilterOverviewRow({required this.onPressed, super.key});
+  const new({required this.onPressed, super.key});
 
   final VoidCallback onPressed;
 
@@ -71,7 +71,7 @@ class TaskCategoryFilterOverviewRow extends ConsumerWidget {
 /// while the page itself is prebuilt with the overview so navigation never
 /// waits on data or opens a nested route.
 class TaskCategoryFilter extends ConsumerStatefulWidget {
-  const TaskCategoryFilter({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<TaskCategoryFilter> createState() => _TaskCategoryFilterState();
@@ -150,7 +150,7 @@ class _TaskCategoryFilterState extends ConsumerState<TaskCategoryFilter> {
 }
 
 class _CategoryDot extends StatelessWidget {
-  const _CategoryDot({required this.color});
+  const new({required this.color});
 
   final Color color;
 

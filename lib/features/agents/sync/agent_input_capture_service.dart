@@ -19,8 +19,7 @@ import 'package:uuid/uuid.dart';
 class AgentInputCaptureService {
   /// Creates the service over an [AgentSyncService] (used for both its
   /// sync-aware writes and its underlying repository reads).
-  AgentInputCaptureService({required AgentSyncService syncService})
-    : _sync = syncService;
+  new({required AgentSyncService syncService}) : _sync = syncService;
 
   final AgentSyncService _sync;
 

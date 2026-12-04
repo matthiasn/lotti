@@ -58,7 +58,7 @@ final StreamProvider<int> heldEmbeddingVersionsCountProvider =
 /// return; a tick that finds the previous count still running is skipped,
 /// so slow counts never pile up.
 class _RecordCountsPoller {
-  _RecordCountsPoller(this._service) {
+  new(this._service) {
     _lifecycle = AppLifecycleListener(
       onShow: () => _setActive(appVisible: true),
       onHide: () => _setActive(appVisible: false),
@@ -183,7 +183,7 @@ final deepBackfillControllerProvider =
 /// advertised out of the round's [total], whether it is still running, and
 /// the error that stopped it.
 class DeepBackfillState {
-  const DeepBackfillState({
+  const new({
     this.isRunning = false,
     this.isDone = false,
     this.advertised = 0,

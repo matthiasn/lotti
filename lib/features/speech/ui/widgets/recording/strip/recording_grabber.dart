@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// top edge, where the strip opens into its tray, and on the tray's, where
 /// it folds back. The tap is the host's; this only draws.
 class RecordingGrabber extends StatelessWidget {
-  const RecordingGrabber({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

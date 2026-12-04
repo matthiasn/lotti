@@ -25,7 +25,7 @@ import 'package:lotti/utils/entry_tools.dart';
 /// come from.
 class RecordedTimeInputs {
   /// Creates the inputs. Load them with [loadRecordedTimeInputs].
-  const RecordedTimeInputs({
+  const new({
     required this.entries,
     required this.links,
     required this.linkedFromById,
@@ -91,7 +91,7 @@ Future<RecordedTimeInputs> loadRecordedTimeInputs(
 /// recorded against (if any).
 class ResolvedTimeEntry {
   /// Creates a resolved pair. Instances come from [resolveTimeEntries].
-  const ResolvedTimeEntry({
+  const new({
     required this.entry,
     required this.linkedFrom,
     required this.duration,

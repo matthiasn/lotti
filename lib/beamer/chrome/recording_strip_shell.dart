@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// [omitAudio] leaves it out altogether, on a build with no recorder
 /// (Flatpak).
 class RecordingStripShell extends ConsumerWidget {
-  const RecordingStripShell({
+  const new({
     required this.omitAudio,
     required this.child,
     this.showsTake = true,

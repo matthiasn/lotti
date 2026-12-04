@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// const ConfigLoadingState()
 /// ```
 class ConfigLoadingState extends StatelessWidget {
-  const ConfigLoadingState({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

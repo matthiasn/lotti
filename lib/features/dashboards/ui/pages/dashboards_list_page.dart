@@ -25,7 +25,7 @@ const double _kBottomListClearance = 120;
 /// `NavService.desktopSelectedDashboardId`) or an empty-state prompt when none
 /// is selected.
 class DashboardsListPage extends ConsumerStatefulWidget {
-  const DashboardsListPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<DashboardsListPage> createState() => _DashboardsListPageState();

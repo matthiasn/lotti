@@ -32,20 +32,19 @@ AgentIdentityEntity makeTestIdentity({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.agent(
-        id: id,
-        agentId: agentId,
-        kind: kind,
-        displayName: displayName,
-        lifecycle: lifecycle,
-        mode: mode,
-        allowedCategoryIds: allowedCategoryIds,
-        currentStateId: currentStateId,
-        config: config,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as AgentIdentityEntity;
+    id: id,
+    agentId: agentId,
+    kind: kind,
+    displayName: displayName,
+    lifecycle: lifecycle,
+    mode: mode,
+    allowedCategoryIds: allowedCategoryIds,
+    currentStateId: currentStateId,
+    config: config,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as AgentIdentityEntity;
 }
 
 /// A goal's spec version. [criteria] defaults to an empty composite, which no
@@ -66,19 +65,18 @@ GoalSpecVersionEntity makeTestGoalSpecVersion({
   DateTime? createdAt,
 }) {
   return AgentDomainEntity.goalSpecVersion(
-        id: id,
-        agentId: agentId,
-        version: version,
-        status: status,
-        authoredBy: authoredBy,
-        title: title,
-        statement: statement,
-        criteria: criteria,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: null,
-        checkInsAreSubstance: checkInsAreSubstance,
-      )
-      as GoalSpecVersionEntity;
+    id: id,
+    agentId: agentId,
+    version: version,
+    status: status,
+    authoredBy: authoredBy,
+    title: title,
+    statement: statement,
+    criteria: criteria,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: null,
+    checkInsAreSubstance: checkInsAreSubstance,
+  ) as GoalSpecVersionEntity;
 }
 
 AgentStateEntity makeTestState({
@@ -104,36 +102,35 @@ AgentStateEntity makeTestState({
   DateTime? unmetRequestClearedAt,
 }) {
   return AgentDomainEntity.agentState(
-        id: id,
-        agentId: agentId,
-        revision: revision,
-        // The unmet-request watermarks live in the slots; the named
-        // parameters are a convenience over `slots.copyWith`.
-        slots:
-            unmetRequestAt == null &&
-                unmetRequestReason == null &&
-                unmetRequestClearedAt == null
-            ? slots
-            : slots.copyWith(
-                unmetRequestAt: unmetRequestAt,
-                unmetRequestReason: unmetRequestReason,
-                unmetRequestClearedAt: unmetRequestClearedAt,
-              ),
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        wakeCounter: wakeCounter == 0
-            ? const GCounter.empty()
-            : GCounter({'test-host': wakeCounter}),
-        awaitingContent: awaitingContent,
-        consecutiveFailureCount: consecutiveFailureCount,
-        toolCounterByKey: toolCounterByKey,
-        lastWakeAt: lastWakeAt,
-        lastWakeFailedAt: lastWakeFailedAt,
-        nextWakeAt: nextWakeAt,
-        sleepUntil: sleepUntil,
-        scheduledWakeAt: scheduledWakeAt,
-      )
-      as AgentStateEntity;
+    id: id,
+    agentId: agentId,
+    revision: revision,
+    // The unmet-request watermarks live in the slots; the named
+    // parameters are a convenience over `slots.copyWith`.
+    slots:
+        unmetRequestAt == null &&
+            unmetRequestReason == null &&
+            unmetRequestClearedAt == null
+        ? slots
+        : slots.copyWith(
+            unmetRequestAt: unmetRequestAt,
+            unmetRequestReason: unmetRequestReason,
+            unmetRequestClearedAt: unmetRequestClearedAt,
+          ),
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    wakeCounter: wakeCounter == 0
+        ? const GCounter.empty()
+        : GCounter({'test-host': wakeCounter}),
+    awaitingContent: awaitingContent,
+    consecutiveFailureCount: consecutiveFailureCount,
+    toolCounterByKey: toolCounterByKey,
+    lastWakeAt: lastWakeAt,
+    lastWakeFailedAt: lastWakeFailedAt,
+    nextWakeAt: nextWakeAt,
+    sleepUntil: sleepUntil,
+    scheduledWakeAt: scheduledWakeAt,
+  ) as AgentStateEntity;
 }
 
 AgentMessageEntity makeTestMessage({
@@ -152,23 +149,22 @@ AgentMessageEntity makeTestMessage({
   String? runKey,
 }) {
   return AgentDomainEntity.agentMessage(
-        id: id,
-        agentId: agentId,
-        threadId: threadId,
-        kind: kind,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        metadata:
-            metadata ??
-            AgentMessageMetadata(
-              toolName: toolName,
-              errorMessage: errorMessage,
-              runKey: runKey,
-            ),
-        contentEntryId: contentEntryId,
-        prevMessageId: prevMessageId,
-      )
-      as AgentMessageEntity;
+    id: id,
+    agentId: agentId,
+    threadId: threadId,
+    kind: kind,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    metadata:
+        metadata ??
+        AgentMessageMetadata(
+          toolName: toolName,
+          errorMessage: errorMessage,
+          runKey: runKey,
+        ),
+    contentEntryId: contentEntryId,
+    prevMessageId: prevMessageId,
+  ) as AgentMessageEntity;
 }
 
 AgentMessagePayloadEntity makeTestMessagePayload({
@@ -179,13 +175,12 @@ AgentMessagePayloadEntity makeTestMessagePayload({
   Map<String, Object?> content = const {'text': 'Payload content'},
 }) {
   return AgentDomainEntity.agentMessagePayload(
-        id: id,
-        agentId: agentId,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        content: content,
-      )
-      as AgentMessagePayloadEntity;
+    id: id,
+    agentId: agentId,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    content: content,
+  ) as AgentMessagePayloadEntity;
 }
 
 /// One recalled observation, as `recallAgentObservations` returns it.
@@ -217,19 +212,18 @@ AgentReportEntity makeTestReport({
   List<AgentReportSection> sections = const [],
 }) {
   return AgentDomainEntity.agentReport(
-        id: id,
-        agentId: agentId,
-        scope: scope,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        content: content,
-        tldr: tldr,
-        oneLiner: oneLiner,
-        sections: sections,
-        confidence: confidence,
-        provenance: provenance,
-      )
-      as AgentReportEntity;
+    id: id,
+    agentId: agentId,
+    scope: scope,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    content: content,
+    tldr: tldr,
+    oneLiner: oneLiner,
+    sections: sections,
+    confidence: confidence,
+    provenance: provenance,
+  ) as AgentReportEntity;
 }
 
 AgentReportHeadEntity makeTestReportHead({
@@ -241,14 +235,13 @@ AgentReportHeadEntity makeTestReportHead({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.agentReportHead(
-        id: id,
-        agentId: agentId,
-        scope: scope,
-        reportId: reportId,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as AgentReportHeadEntity;
+    id: id,
+    agentId: agentId,
+    scope: scope,
+    reportId: reportId,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as AgentReportHeadEntity;
 }
 
 CaptureEntity makeTestCapture({
@@ -262,16 +255,15 @@ CaptureEntity makeTestCapture({
   String? audioRef,
 }) {
   return AgentDomainEntity.capture(
-        id: id,
-        agentId: agentId,
-        transcript: transcript,
-        capturedAt: capturedAt ?? kAgentTestDate,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        dayId: dayId,
-        audioRef: audioRef,
-      )
-      as CaptureEntity;
+    id: id,
+    agentId: agentId,
+    transcript: transcript,
+    capturedAt: capturedAt ?? kAgentTestDate,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    dayId: dayId,
+    audioRef: audioRef,
+  ) as CaptureEntity;
 }
 
 ParsedItemEntity makeTestParsedItem({
@@ -291,22 +283,21 @@ ParsedItemEntity makeTestParsedItem({
   int? estimateMinutes,
 }) {
   return AgentDomainEntity.parsedItem(
-        id: id,
-        agentId: agentId,
-        captureId: captureId,
-        kind: kind,
-        title: title,
-        categoryId: categoryId,
-        confidence: confidence,
-        confidenceScore: confidenceScore,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        lowConfidence: lowConfidence,
-        spokenPhrase: spokenPhrase,
-        matchedTaskId: matchedTaskId,
-        estimateMinutes: estimateMinutes,
-      )
-      as ParsedItemEntity;
+    id: id,
+    agentId: agentId,
+    captureId: captureId,
+    kind: kind,
+    title: title,
+    categoryId: categoryId,
+    confidence: confidence,
+    confidenceScore: confidenceScore,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    lowConfidence: lowConfidence,
+    spokenPhrase: spokenPhrase,
+    matchedTaskId: matchedTaskId,
+    estimateMinutes: estimateMinutes,
+  ) as ParsedItemEntity;
 }
 
 DayPlanEntity makeTestDayPlan({
@@ -324,24 +315,23 @@ DayPlanEntity makeTestDayPlan({
 }) {
   final resolvedPlanDate = planDate ?? kAgentTestDate;
   return AgentDomainEntity.dayPlan(
-        id: id ?? 'day_agent_plan:$dayId',
-        agentId: agentId,
-        dayId: dayId,
-        planDate: resolvedPlanDate,
-        data:
-            data ??
-            DayPlanData(
-              planDate: resolvedPlanDate,
-              status: const DayPlanStatus.draft(),
-            ),
-        energyBands: energyBands,
-        capacityMinutes: capacityMinutes,
-        scheduledMinutes: scheduledMinutes,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as DayPlanEntity;
+    id: id ?? 'day_agent_plan:$dayId',
+    agentId: agentId,
+    dayId: dayId,
+    planDate: resolvedPlanDate,
+    data:
+        data ??
+        DayPlanData(
+          planDate: resolvedPlanDate,
+          status: const DayPlanStatus.draft(),
+        ),
+    energyBands: energyBands,
+    capacityMinutes: capacityMinutes,
+    scheduledMinutes: scheduledMinutes,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as DayPlanEntity;
 }
 
 DaySummaryEntity makeTestDaySummary({
@@ -354,16 +344,15 @@ DaySummaryEntity makeTestDaySummary({
   DateTime? deletedAt,
 }) {
   return AgentDomainEntity.daySummary(
-        id: id ?? 'day_agent_summary:$dayId',
-        agentId: agentId,
-        dayId: dayId,
-        text: text,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: null,
-        deletedAt: deletedAt,
-      )
-      as DaySummaryEntity;
+    id: id ?? 'day_agent_summary:$dayId',
+    agentId: agentId,
+    dayId: dayId,
+    text: text,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: null,
+    deletedAt: deletedAt,
+  ) as DaySummaryEntity;
 }
 
 TomorrowNoteEntity makeTestTomorrowNote({
@@ -377,17 +366,16 @@ TomorrowNoteEntity makeTestTomorrowNote({
   DateTime? deletedAt,
 }) {
   return AgentDomainEntity.tomorrowNote(
-        id: id ?? 'day_agent_tomorrow_note:$dayId',
-        agentId: agentId,
-        dayId: dayId,
-        text: text,
-        inputFingerprint: inputFingerprint,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: null,
-        deletedAt: deletedAt,
-      )
-      as TomorrowNoteEntity;
+    id: id ?? 'day_agent_tomorrow_note:$dayId',
+    agentId: agentId,
+    dayId: dayId,
+    text: text,
+    inputFingerprint: inputFingerprint,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: null,
+    deletedAt: deletedAt,
+  ) as TomorrowNoteEntity;
 }
 
 DayDirectiveEntity makeTestDayDirective({
@@ -408,23 +396,22 @@ DayDirectiveEntity makeTestDayDirective({
   DateTime? deletedAt,
 }) {
   return AgentDomainEntity.dayDirective(
-        id: id ?? 'day_directive:$dayId',
-        agentId: agentId,
-        dayId: dayId,
-        planDate: planDate ?? DateTime(2026, 5, 25),
-        directiveRevisionId: directiveRevisionId,
-        issuedAt: issuedAt ?? kAgentTestDate,
-        commitments: commitments,
-        capacityBudget: capacityBudget,
-        carryOver: carryOver,
-        constraints: constraints,
-        attentionNotes: attentionNotes,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        deletedAt: deletedAt,
-      )
-      as DayDirectiveEntity;
+    id: id ?? 'day_directive:$dayId',
+    agentId: agentId,
+    dayId: dayId,
+    planDate: planDate ?? DateTime(2026, 5, 25),
+    directiveRevisionId: directiveRevisionId,
+    issuedAt: issuedAt ?? kAgentTestDate,
+    commitments: commitments,
+    capacityBudget: capacityBudget,
+    carryOver: carryOver,
+    constraints: constraints,
+    attentionNotes: attentionNotes,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    deletedAt: deletedAt,
+  ) as DayDirectiveEntity;
 }
 
 DayStatusEventEntity makeTestDayStatusEvent({
@@ -440,18 +427,17 @@ DayStatusEventEntity makeTestDayStatusEvent({
   DateTime? deletedAt,
 }) {
   return AgentDomainEntity.dayStatusEvent(
-        id: id ?? 'day_status:$dayId:event-1',
-        agentId: agentId,
-        dayId: dayId,
-        status: status,
-        reasons: reasons,
-        note: note,
-        raisedAt: raisedAt ?? kAgentTestDate,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        deletedAt: deletedAt,
-      )
-      as DayStatusEventEntity;
+    id: id ?? 'day_status:$dayId:event-1',
+    agentId: agentId,
+    dayId: dayId,
+    status: status,
+    reasons: reasons,
+    note: note,
+    raisedAt: raisedAt ?? kAgentTestDate,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    deletedAt: deletedAt,
+  ) as DayStatusEventEntity;
 }
 
 WeekRollupEntity makeTestWeekRollup({
@@ -469,19 +455,18 @@ WeekRollupEntity makeTestWeekRollup({
 }) {
   final start = weekStart ?? DateTime.utc(2026, 5, 18);
   return AgentDomainEntity.weekRollup(
-        id: id ?? 'week_rollup_v2:2026-05-18',
-        agentId: agentId,
-        weekStart: start,
-        plannedMinutesByCategory: plannedMinutesByCategory,
-        recordedMinutesByCategory: recordedMinutesByCategory,
-        daysWithPlans: daysWithPlans,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        deletedAt: deletedAt,
-        bucketingRule: bucketingRule,
-      )
-      as WeekRollupEntity;
+    id: id ?? 'week_rollup_v2:2026-05-18',
+    agentId: agentId,
+    weekStart: start,
+    plannedMinutesByCategory: plannedMinutesByCategory,
+    recordedMinutesByCategory: recordedMinutesByCategory,
+    daysWithPlans: daysWithPlans,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    deletedAt: deletedAt,
+    bucketingRule: bucketingRule,
+  ) as WeekRollupEntity;
 }
 
 AttentionRequestEntity makeTestAttentionRequest({
@@ -492,21 +477,20 @@ AttentionRequestEntity makeTestAttentionRequest({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.attentionRequest(
-        id: id,
-        agentId: agentId,
-        kind: AttentionRequestKind.task,
-        title: 'Focus block',
-        categoryId: 'work',
-        requestedMinutes: 45,
-        impact: 4,
-        urgency: 3,
-        energyFit: AttentionEnergyFit.high,
-        evidenceRefs: const [],
-        scopeKind: AttentionClaimScopeKind.dateRange,
-        targetId: targetId,
-        targetKind: targetKind,
-        createdAt: kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as AttentionRequestEntity;
+    id: id,
+    agentId: agentId,
+    kind: AttentionRequestKind.task,
+    title: 'Focus block',
+    categoryId: 'work',
+    requestedMinutes: 45,
+    impact: 4,
+    urgency: 3,
+    energyFit: AttentionEnergyFit.high,
+    evidenceRefs: const [],
+    scopeKind: AttentionClaimScopeKind.dateRange,
+    targetId: targetId,
+    targetKind: targetKind,
+    createdAt: kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as AttentionRequestEntity;
 }

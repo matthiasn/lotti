@@ -14,7 +14,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// Entity/dashboard definition and config-flag operations of
 /// [PersistenceLogic].
 class PersistenceDefinitionOps extends PersistenceCollaboratorBase {
-  PersistenceDefinitionOps(super.logic, super.services);
+  new(super.logic, super.services);
 
   Future<int> upsertEntityDefinitionImpl(
     EntityDefinition definition,

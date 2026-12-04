@@ -559,7 +559,7 @@ void main() {
 /// throws — used to exercise both the retry-rename-failure path and the nested
 /// `cleanup.tmpDelete.failed` log branch on the tmp file at once.
 class _UndeletableAlwaysFailRenameFile implements File {
-  _UndeletableAlwaysFailRenameFile(this._real);
+  new(this._real);
   final File _real;
 
   @override

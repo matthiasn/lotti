@@ -251,7 +251,7 @@ void main() {
 /// The real repository, except that every version write ends with [status]
 /// — what a document deleted, or a store that fails, mid-write returns.
 class _WritesWith extends TaskDocumentRepository {
-  _WritesWith(
+  new(
     this.status, {
     required super.journalDb,
     required super.persistenceLogic,

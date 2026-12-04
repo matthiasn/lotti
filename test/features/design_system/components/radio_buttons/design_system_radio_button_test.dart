@@ -332,7 +332,7 @@ void main() {
 }
 
 class _RadioEnabledHarness extends StatelessWidget {
-  const _RadioEnabledHarness({
+  const new({
     required this.enabled,
   });
 

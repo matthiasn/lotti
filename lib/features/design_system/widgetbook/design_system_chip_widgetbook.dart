@@ -18,7 +18,7 @@ WidgetbookComponent buildDesignSystemChipWidgetbookComponent() {
 }
 
 class _ChipOverviewPage extends StatelessWidget {
-  const _ChipOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +43,7 @@ class _ChipOverviewPage extends StatelessWidget {
 }
 
 class _ChipSection extends StatelessWidget {
-  const _ChipSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -68,7 +68,7 @@ class _ChipSection extends StatelessWidget {
 }
 
 class _ChipCombinationScale extends StatelessWidget {
-  const _ChipCombinationScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +121,7 @@ class _ChipCombinationScale extends StatelessWidget {
 /// The size scale under the sections above it, set off by the page's gap
 /// between sections, from the spacing tokens.
 class _ChipSizeSection extends StatelessWidget {
-  const _ChipSizeSection();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +138,7 @@ class _ChipSizeSection extends StatelessWidget {
 /// One outlined chip per [DesignSystemChipSize], named after it, on one
 /// line: the touch sizes show how much of their target each draws.
 class _ChipSizeScale extends StatelessWidget {
-  const _ChipSizeScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +160,7 @@ class _ChipSizeScale extends StatelessWidget {
 }
 
 class _ChipStateMatrix extends StatelessWidget {
-  const _ChipStateMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +199,7 @@ class _ChipStateMatrix extends StatelessWidget {
 }
 
 class _ChipStateRow extends StatelessWidget {
-  const _ChipStateRow({
+  const new({
     required this.label,
     required this.config,
   });
@@ -287,7 +287,7 @@ enum _ChipLeadingKind {
 }
 
 class _ChipRowConfig {
-  const _ChipRowConfig({
+  const new({
     this.state,
     this.enabled = true,
   });
@@ -297,7 +297,7 @@ class _ChipRowConfig {
 }
 
 class _ChipPreviewConfig {
-  const _ChipPreviewConfig({
+  const new({
     required this.label,
     this.leading = _ChipLeadingKind.none,
     this.showRemove = false,
@@ -313,7 +313,7 @@ class _ChipPreviewConfig {
 }
 
 class _ChipPreviewTile extends StatelessWidget {
-  const _ChipPreviewTile({
+  const new({
     required this.config,
   });
 
@@ -339,7 +339,7 @@ class _ChipPreviewTile extends StatelessWidget {
 }
 
 class _ChipAvatarSample extends StatelessWidget {
-  const _ChipAvatarSample();
+  const new();
 
   @override
   Widget build(BuildContext context) {

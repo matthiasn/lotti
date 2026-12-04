@@ -53,7 +53,7 @@ InferenceStatus generatedInferenceStatus(
 }
 
 class GeneratedInferenceOperation {
-  const GeneratedInferenceOperation({
+  const new({
     required this.idSlot,
     required this.responseSlot,
     required this.statusSlot,
@@ -80,7 +80,7 @@ class GeneratedInferenceOperation {
 }
 
 class GeneratedInferenceScenario {
-  const GeneratedInferenceScenario({
+  const new({
     required this.responseSetKind,
     required this.operations,
   });

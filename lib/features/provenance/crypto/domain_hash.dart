@@ -19,7 +19,7 @@ enum ProvenanceDomain {
   /// A device's id: the fingerprint of its public signing key.
   deviceId('lotti/device-id/v1');
 
-  const ProvenanceDomain(this.tag);
+  new(this.tag);
 
   /// ASCII, and never contains a NUL, so the framing below is unambiguous.
   final String tag;

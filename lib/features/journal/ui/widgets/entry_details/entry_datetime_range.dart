@@ -15,7 +15,7 @@ import 'package:timezone/timezone.dart' as tz;
 /// fall on an arbitrary [endDateOverride] day.
 @immutable
 class EntryDateTimeRange {
-  const EntryDateTimeRange({
+  const new({
     required this.startDate,
     required this.startTime,
     required this.endTime,
@@ -29,7 +29,7 @@ class EntryDateTimeRange {
   /// that case is reproduced exactly by the auto-roll. Anything else (e.g. an
   /// inverted range, exactly-24h same-clock next-day entry, or multi-day span)
   /// opens in different-dates mode so both absolute endpoints round-trip.
-  factory EntryDateTimeRange.fromBounds(DateTime dateFrom, DateTime dateTo) {
+  factory fromBounds(DateTime dateFrom, DateTime dateTo) {
     final startDate = dateFrom.dateOnly;
     final startTime = TimeOfDay(hour: dateFrom.hour, minute: dateFrom.minute);
     final endTime = TimeOfDay(hour: dateTo.hour, minute: dateTo.minute);

@@ -39,7 +39,7 @@ String _generatedConversationSignature(
 ) => 'generated-signature-${slot.name}-$index';
 
 class _GeneratedConversationOperation {
-  const _GeneratedConversationOperation({
+  const new({
     required this.kind,
     required this.textSlot,
     required this.toolSlot,
@@ -61,7 +61,7 @@ class _GeneratedConversationOperation {
 }
 
 class _GeneratedConversationScenario {
-  const _GeneratedConversationScenario({
+  const new({
     required this.maxTurns,
     required this.maxHistorySize,
     required this.operations,
@@ -80,7 +80,7 @@ class _GeneratedConversationScenario {
 }
 
 class _GeneratedConversationHistoryScenario {
-  const _GeneratedConversationHistoryScenario({
+  const new({
     required this.hasSystemMessage,
     required this.maxHistorySize,
     required this.userMessageCount,
@@ -107,7 +107,7 @@ class _GeneratedConversationHistoryScenario {
 }
 
 class _GeneratedConversationModel {
-  _GeneratedConversationModel({
+  new({
     required this.maxTurns,
     required this.maxHistorySize,
   });

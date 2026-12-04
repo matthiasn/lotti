@@ -11,7 +11,7 @@ const String hGeneratedSoulTargetTemplateId = 'generated-soul-template-target';
 const String hGeneratedSoulOtherTemplateId = 'generated-soul-template-other';
 
 class GeneratedSoulDocumentSpec {
-  const GeneratedSoulDocumentSpec({
+  const new({
     required this.slot,
     required this.deleted,
     required this.updatedMinuteOffset,
@@ -51,7 +51,7 @@ class GeneratedSoulDocumentSpec {
 }
 
 class GeneratedSoulVersionSpec {
-  const GeneratedSoulVersionSpec({
+  const new({
     required this.slot,
     required this.version,
     required this.status,
@@ -94,7 +94,7 @@ class GeneratedSoulVersionSpec {
 }
 
 class GeneratedSoulHeadSpec {
-  const GeneratedSoulHeadSpec({
+  const new({
     required this.slot,
     required this.pointsToExisting,
     required this.versionOrdinal,
@@ -147,7 +147,7 @@ class GeneratedSoulHeadSpec {
 }
 
 class GeneratedSoulAssignmentSpec {
-  const GeneratedSoulAssignmentSpec({
+  const new({
     required this.templateSlot,
     required this.soulSlot,
     required this.deleted,
@@ -192,7 +192,7 @@ class GeneratedSoulAssignmentSpec {
 }
 
 class GeneratedSoulResolutionScenario {
-  const GeneratedSoulResolutionScenario({
+  const new({
     required this.documents,
     required this.versions,
     required this.heads,

@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// selector, and the optional zero-baseline toggle (only meaningful once the
 /// lowest day clears the 20% floor).
 class HabitsChartCard extends ConsumerWidget {
-  const HabitsChartCard({
+  const new({
     this.habitIds,
     this.title,
     this.showTimeSpanPicker = true,

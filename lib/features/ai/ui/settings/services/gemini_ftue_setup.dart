@@ -2,7 +2,7 @@ part of 'provider_prompt_setup_service.dart';
 
 /// Result of the Gemini FTUE setup process.
 class GeminiFtueResult extends AiFtueResult {
-  const GeminiFtueResult({
+  const new({
     required super.modelsCreated,
     required super.modelsVerified,
     required super.categoryCreated,

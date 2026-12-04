@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// that floats above the bottom navigation, so every glass row in the app has
 /// one silhouette and one treatment instead of a per-widget dialect.
 class DsGlassChipSurface extends StatelessWidget {
-  const DsGlassChipSurface({
+  const new({
     required this.radius,
     required this.blurred,
     required this.child,

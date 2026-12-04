@@ -140,7 +140,7 @@ enum _GeneratedInvalidLanguageCodeKind {
 }
 
 class _GeneratedInvalidLanguageCode {
-  const _GeneratedInvalidLanguageCode({
+  const new({
     required this.language,
     required this.kind,
   });

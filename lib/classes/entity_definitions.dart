@@ -13,7 +13,7 @@ part 'entity_definitions.g.dart';
 /// Captured when users manually edit titles to fix transcription/spelling errors.
 @freezed
 abstract class ChecklistCorrectionExample with _$ChecklistCorrectionExample {
-  const factory ChecklistCorrectionExample({
+  const factory({
     /// The original (incorrect) text before correction.
     required String before,
 
@@ -24,7 +24,7 @@ abstract class ChecklistCorrectionExample with _$ChecklistCorrectionExample {
     DateTime? capturedAt,
   }) = _ChecklistCorrectionExample;
 
-  factory ChecklistCorrectionExample.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$ChecklistCorrectionExampleFromJson(json);
 }
 
@@ -33,7 +33,7 @@ abstract class ChecklistCorrectionExample with _$ChecklistCorrectionExample {
 /// Handles serialization and deserialization of CategoryIcon values to/from JSON strings.
 /// Returns null for invalid inputs and logs warnings in debug mode for troubleshooting.
 class CategoryIconConverter implements JsonConverter<CategoryIcon?, String?> {
-  const CategoryIconConverter();
+  const new();
 
   @override
   CategoryIcon? fromJson(String? json) => CategoryIconExtension.fromJson(json);
@@ -72,13 +72,13 @@ enum MeasurableValueKind {
 /// deserialize unchanged.
 @freezed
 abstract class MeasurableChoice with _$MeasurableChoice {
-  const factory MeasurableChoice({
+  const factory({
     required String id,
     required String title,
     @JsonKey(includeIfNull: false) bool? archived,
   }) = _MeasurableChoice;
 
-  factory MeasurableChoice.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$MeasurableChoiceFromJson(json);
 }
 
@@ -110,27 +110,26 @@ enum HabitCompletionSource {
 
 @freezed
 sealed class HabitSchedule with _$HabitSchedule {
-  const factory HabitSchedule.daily({
+  const factory daily({
     required int requiredCompletions,
     DateTime? showFrom,
     DateTime? alertAtTime,
   }) = DailyHabitSchedule;
 
-  const factory HabitSchedule.weekly({
+  const factory weekly({
     required int requiredCompletions,
   }) = WeeklyHabitSchedule;
 
-  const factory HabitSchedule.monthly({
+  const factory monthly({
     required int requiredCompletions,
   }) = MonthlyHabitSchedule;
 
-  factory HabitSchedule.fromJson(Map<String, dynamic> json) =>
-      _$HabitScheduleFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$HabitScheduleFromJson(json);
 }
 
 @freezed
 sealed class AutoCompleteRule with _$AutoCompleteRule {
-  const factory AutoCompleteRule.health({
+  const factory health({
     required String dataType,
     num? minimum,
     num? maximum,
@@ -144,7 +143,7 @@ sealed class AutoCompleteRule with _$AutoCompleteRule {
   /// Apple Health / Health Connect). With [valueType] set, [minimum] and
   /// [maximum] apply to that value of the day's workouts (minutes, km, kcal);
   /// with [valueType] null the rule is satisfied by any workout of that type.
-  const factory AutoCompleteRule.workout({
+  const factory workout({
     required String dataType,
     num? minimum,
     num? maximum,
@@ -156,7 +155,7 @@ sealed class AutoCompleteRule with _$AutoCompleteRule {
     String? title,
   }) = AutoCompleteRuleWorkout;
 
-  const factory AutoCompleteRule.measurable({
+  const factory measurable({
     required String dataTypeId,
     num? minimum,
     num? maximum,
@@ -166,34 +165,34 @@ sealed class AutoCompleteRule with _$AutoCompleteRule {
     String? title,
   }) = AutoCompleteRuleMeasurable;
 
-  const factory AutoCompleteRule.habit({
+  const factory habit({
     required String habitId,
     String? title,
   }) = AutoCompleteRuleHabit;
 
-  const factory AutoCompleteRule.and({
+  const factory and({
     required List<AutoCompleteRule> rules,
     String? title,
   }) = AutoCompleteRuleAnd;
 
-  const factory AutoCompleteRule.or({
+  const factory or({
     required List<AutoCompleteRule> rules,
     String? title,
   }) = AutoCompleteRuleOr;
 
-  const factory AutoCompleteRule.multiple({
+  const factory multiple({
     required List<AutoCompleteRule> rules,
     required int successes,
     String? title,
   }) = AutoCompleteRuleMultiple;
 
-  factory AutoCompleteRule.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AutoCompleteRuleFromJson(json);
 }
 
 @freezed
 sealed class EntityDefinition with _$EntityDefinition {
-  const factory EntityDefinition.measurableDataType({
+  const factory measurableDataType({
     required String id,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -219,7 +218,7 @@ sealed class EntityDefinition with _$EntityDefinition {
     List<MeasurableChoice>? choices,
   }) = MeasurableDataType;
 
-  const factory EntityDefinition.categoryDefinition({
+  const factory categoryDefinition({
     required String id,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -306,7 +305,7 @@ sealed class EntityDefinition with _$EntityDefinition {
     bool? isAvailableForDayPlan,
   }) = CategoryDefinition;
 
-  const factory EntityDefinition.labelDefinition({
+  const factory labelDefinition({
     required String id,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -320,7 +319,7 @@ sealed class EntityDefinition with _$EntityDefinition {
     bool? private,
   }) = LabelDefinition;
 
-  const factory EntityDefinition.habit({
+  const factory habit({
     required String id,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -346,7 +345,7 @@ sealed class EntityDefinition with _$EntityDefinition {
     @Default(true) bool autoCompleteNotify,
   }) = HabitDefinition;
 
-  const factory EntityDefinition.dashboard({
+  const factory dashboard({
     required String id,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -377,7 +376,7 @@ sealed class EntityDefinition with _$EntityDefinition {
   /// from the corrections a model made. They are evidence for the correction
   /// step, never replaced blindly — "Cuban Eddies" may be the place the speaker
   /// meant, which only the surrounding text can tell.
-  const factory EntityDefinition.speechDictionaryEntry({
+  const factory speechDictionaryEntry({
     required String id,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -388,7 +387,7 @@ sealed class EntityDefinition with _$EntityDefinition {
     DateTime? deletedAt,
   }) = SpeechDictionaryEntry;
 
-  factory EntityDefinition.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$EntityDefinitionFromJson(json);
 }
 
@@ -409,7 +408,7 @@ extension CategoryAutomation on CategoryDefinition {
 
 @freezed
 abstract class MeasurementData with _$MeasurementData {
-  const factory MeasurementData({
+  const factory({
     required DateTime dateFrom,
     required DateTime dateTo,
     required num value,
@@ -422,13 +421,13 @@ abstract class MeasurementData with _$MeasurementData {
     @JsonKey(includeIfNull: false) String? choiceId,
   }) = _MeasurementData;
 
-  factory MeasurementData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$MeasurementDataFromJson(json);
 }
 
 @freezed
 abstract class AiResponseData with _$AiResponseData {
-  const factory AiResponseData({
+  const factory({
     required String model,
     required String systemMessage,
     required String prompt,
@@ -468,13 +467,12 @@ abstract class AiResponseData with _$AiResponseData {
     AiWorkAttribution? aiAttribution,
   }) = _AiResponseData;
 
-  factory AiResponseData.fromJson(Map<String, dynamic> json) =>
-      _$AiResponseDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AiResponseDataFromJson(json);
 }
 
 @freezed
 abstract class WorkoutData with _$WorkoutData {
-  const factory WorkoutData({
+  const factory({
     required DateTime dateFrom,
     required DateTime dateTo,
     required String id,
@@ -484,13 +482,12 @@ abstract class WorkoutData with _$WorkoutData {
     required String? source,
   }) = _WorkoutData;
 
-  factory WorkoutData.fromJson(Map<String, dynamic> json) =>
-      _$WorkoutDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$WorkoutDataFromJson(json);
 }
 
 @freezed
 abstract class HabitCompletionData with _$HabitCompletionData {
-  const factory HabitCompletionData({
+  const factory({
     required DateTime dateFrom,
     required DateTime dateTo,
     required String habitId,
@@ -507,7 +504,7 @@ abstract class HabitCompletionData with _$HabitCompletionData {
     String? autoCompleteReason,
   }) = _HabitCompletionData;
 
-  factory HabitCompletionData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$HabitCompletionDataFromJson(json);
 }
 
@@ -519,35 +516,34 @@ enum WorkoutValueType {
 
 @freezed
 sealed class DashboardItem with _$DashboardItem {
-  const factory DashboardItem.measurement({
+  const factory measurement({
     required String id,
     AggregationType? aggregationType,
   }) = DashboardMeasurementItem;
 
-  const factory DashboardItem.healthChart({
+  const factory healthChart({
     required String color,
     required String healthType,
   }) = DashboardHealthItem;
 
-  const factory DashboardItem.workoutChart({
+  const factory workoutChart({
     required String workoutType,
     required String displayName,
     required String color,
     required WorkoutValueType valueType,
   }) = DashboardWorkoutItem;
 
-  const factory DashboardItem.habitChart({
+  const factory habitChart({
     required String habitId,
   }) = DashboardHabitItem;
 
-  const factory DashboardItem.surveyChart({
+  const factory surveyChart({
     required Map<String, String> colorsByScoreKey,
     required String surveyType,
     required String surveyName,
   }) = DashboardSurveyItem;
 
-  factory DashboardItem.fromJson(Map<String, dynamic> json) =>
-      _$DashboardItemFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$DashboardItemFromJson(json);
 }
 
 /// Choice-kind helpers on a [MeasurableDataType].

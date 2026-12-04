@@ -56,7 +56,7 @@ enum ProposalResolveKind { accept, reject }
 /// Single swipeable proposal row: swipe right to confirm, left to
 /// dismiss, with wiggle hint + busy spinner state handling.
 class ProposalRow extends ConsumerStatefulWidget {
-  const ProposalRow({
+  const new({
     required PendingSuggestion this.suggestion,
     this.isFirst = false,
     this.confirmAllPulse = 0,
@@ -72,7 +72,7 @@ class ProposalRow extends ConsumerStatefulWidget {
     super.key,
   }) : entry = null;
 
-  const ProposalRow.fromLedger({
+  const new fromLedger({
     required LedgerEntry this.entry,
     this.details,
     super.key,

@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// `Scaffold.floatingActionButton` slot — same FAB pattern the
 /// inference profile / habit / measurable list pages already use.
 class AiSettingsHeaderBar extends StatelessWidget {
-  const AiSettingsHeaderBar({
+  const new({
     required this.searchController,
     required this.onSearchClear,
     required this.agentWakeConcurrency,

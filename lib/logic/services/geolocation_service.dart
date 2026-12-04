@@ -11,11 +11,10 @@ import 'package:lotti/utils/location.dart';
 ///
 /// This allows GeolocationService to delegate persistence to the caller,
 /// avoiding circular dependencies with PersistenceLogic.
-typedef EntityChange =
-    Future<bool> Function(
-      String journalEntityId,
-      JournalEntity? Function(JournalEntity stored) change,
-    );
+typedef EntityChange = Future<bool> Function(
+  String journalEntityId,
+  JournalEntity? Function(JournalEntity stored) change,
+);
 
 /// Service responsible for adding geolocation data to journal entries.
 ///
@@ -27,7 +26,7 @@ typedef EntityChange =
 /// Persistence is delegated to a callback to avoid circular dependencies
 /// with PersistenceLogic.
 class GeolocationService {
-  GeolocationService({
+  new({
     required this._loggingService,
     this.deviceLocation,
   });
