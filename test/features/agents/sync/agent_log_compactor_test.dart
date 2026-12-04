@@ -5,10 +5,12 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/agents/memory/memory_links.dart';
 import 'package:lotti/features/agents/projection/compaction_summary.dart';
+import 'package:lotti/features/agents/projection/content_digest.dart';
 import 'package:lotti/features/agents/projection/decision_events.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/projection/input_events.dart';
@@ -94,6 +96,34 @@ void main() {
         sourceCreatedAt: DateTime.utc(2024, 3, day),
         content: {'text': text},
       );
+
+  /// A capture another device wrote at [day] and this one receives by sync:
+  /// stamped by that device's clock, not after this device's log.
+  Future<void> arrivesFromPeer(RenderedSource source, int day) async {
+    final at = DateTime.utc(2024, 3, day);
+    final digest = ContentDigest.of(source.content);
+    await repo.upsertEntity(
+      AgentDomainEntity.agentMessagePayload(
+        id: digest,
+        agentId: AgentInputCaptureService.sharedContentAgentId,
+        createdAt: at,
+        vectorClock: null,
+        content: source.content,
+      ),
+    );
+    await repo.upsertLink(
+      AgentLink.messagePayload(
+        id: 'peer-${source.contentEntryId}-$day',
+        fromId: _agentId,
+        toId: digest,
+        createdAt: at,
+        updatedAt: at,
+        vectorClock: null,
+        contentEntryId: source.contentEntryId,
+        sourceCreatedAt: source.sourceCreatedAt,
+      ),
+    );
+  }
 
   Future<void> captureAll(List<RenderedSource> sources, int day) =>
       capture.captureWakeInputs(
@@ -494,16 +524,7 @@ void main() {
     // Another device captured e-late BEFORE this device folded (capture time
     // day 8 < cutoff day 10) and it syncs in now: it is in neither the prose
     // nor the post-cutoff tail, so the checkpoint must die.
-    await capture.captureWakeInputs(
-      agentId: _agentId,
-      sources: [
-        src('e1', 'alpha', day: 1),
-        src('e2', 'beta', day: 2),
-        src('e3', 'gamma', day: 3),
-        src('e-late', 'late from other device', day: 4),
-      ],
-      at: DateTime.utc(2024, 3, 8),
-    );
+    await arrivesFromPeer(src('e-late', 'late from other device', day: 4), 8);
 
     final reExpanded = await compactor.assembleContext(_agentId);
     expect(reExpanded, isNot(contains('SUMMARY(2)')));
@@ -539,15 +560,7 @@ void main() {
 
     // The other device edited e1 at day 8 — after the folded version (day 1),
     // before the cutoff — and it syncs in now.
-    await capture.captureWakeInputs(
-      agentId: _agentId,
-      sources: [
-        src('e1', 'alpha edited elsewhere', day: 1),
-        src('e2', 'beta', day: 2),
-        src('e3', 'gamma', day: 3),
-      ],
-      at: DateTime.utc(2024, 3, 8),
-    );
+    await arrivesFromPeer(src('e1', 'alpha edited elsewhere', day: 1), 8);
 
     final reExpanded = await compactor.assembleContext(_agentId);
     expect(reExpanded, isNot(contains('SUMMARY(2)')));

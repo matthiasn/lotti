@@ -124,6 +124,21 @@ it forward to 01:00; probed under `America/Santiago`, `America/Asuncion`,
 
 The glados mirror is in `test/features/insights/logic/time_bucketing_test.dart`.
 
+### `LottiMerge/InputFrontier.lean` — `projectInputFrontier`
+
+An agent's input frontier (ADR 0020): per source, the latest capture or
+retraction by `(createdAt, id)`, written by wakes on any device.
+
+| Theorem | Claim |
+|---|---|
+| `later_comm`, `later_assoc` | the later of two operations is a semilattice join |
+| `frontier_perm` | the frontier depends on the operations a device holds, not their arrival order |
+| `latest_ge` | the operation the frontier reads ranks at or above every other on its source |
+| `stamped_successor_wins` | an operation stamped by `inputFrontierStamp` outranks every operation its wake read, in any log that holds it |
+| `unclamped_keeps_source`, `stamped_retracts` | a retraction stamped by a clock behind the capturing device's sorts first and the source stays; stamped, it takes the source out (`decide`) |
+
+The glados mirrors are in `test/features/agents/projection/input_frontier_test.dart`.
+
 ## How the bugs were found
 
 The proofs say what must hold; finding where the code broke it took a
@@ -157,7 +172,8 @@ A proof covers the Lean model, not the Dart. Each law is also a glados
 property test against the Dart function (`test/classes/task_document_merge_test.dart`,
 `test/classes/github/pull_request_order_test.dart`,
 `test/utils/time_range_utils_test.dart`,
-`test/features/insights/logic/time_bucketing_test.dart`), so a change to the Dart
+`test/features/insights/logic/time_bucketing_test.dart`,
+`test/features/agents/projection/input_frontier_test.dart`), so a change to the Dart
 that breaks a law fails a test even when nobody touches the proof. A change
 to modelled code updates the model in the same pull request, as for TLA+.
 

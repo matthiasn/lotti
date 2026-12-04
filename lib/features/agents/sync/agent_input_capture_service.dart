@@ -78,6 +78,12 @@ class AgentInputCaptureService {
     );
     if (delta.isEmpty) return delta;
 
+    // After every capture and retraction read above, whatever this clock says.
+    final stamp = inputFrontierStamp(
+      at,
+      messages: messages,
+      links: agentLinks,
+    );
     final existingPayloads = await _repository.getEntitiesByIds(
       delta.newPayloads.map((payload) => payload.contentDigest),
     );
@@ -107,8 +113,8 @@ class AgentInputCaptureService {
             id: _uuid.v4(),
             fromId: agentId,
             toId: reference.contentDigest,
-            createdAt: at,
-            updatedAt: at,
+            createdAt: stamp,
+            updatedAt: stamp,
             vectorClock: null,
             contentEntryId: reference.contentEntryId,
             sourceCreatedAt: reference.sourceCreatedAt,
@@ -123,7 +129,7 @@ class AgentInputCaptureService {
             agentId: agentId,
             threadId: threadId ?? id,
             kind: AgentMessageKind.system,
-            createdAt: at,
+            createdAt: stamp,
             vectorClock: null,
             metadata: AgentMessageMetadata(
               runKey: runKey,

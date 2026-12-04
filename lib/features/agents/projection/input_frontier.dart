@@ -27,6 +27,53 @@ Map<String, CaptureReference> projectInputFrontier({
   required Iterable<AgentMessageEntity> messages,
   required Iterable<AgentLink> links,
 }) {
+  final ops = _frontierOps(messages, links)
+    ..sort((a, b) {
+      final byTime = a.at.compareTo(b.at);
+      if (byTime != 0) return byTime;
+      return a.tiebreak.compareTo(b.tiebreak);
+    });
+
+  final frontier = <String, CaptureReference>{};
+  for (final op in ops) {
+    if (op.reference == null) {
+      frontier.remove(op.entryId);
+    } else {
+      frontier[op.entryId] = op.reference!;
+    }
+  }
+  return frontier;
+}
+
+/// The time to stamp a capture or retraction a wake writes at [at], having
+/// read [messages] and [links]: [at], or one microsecond after the latest
+/// capture or retraction among them when [at] is not later.
+///
+/// The frontier orders operations by `createdAt`, so an operation must be
+/// stamped after every one it saw, as an edit is stamped after what it edits
+/// (`MetadataService.updateMetadata`). A device whose clock is behind the one
+/// that captured a source would otherwise stamp the retraction first, and the
+/// fold would keep the source on every device
+/// (`specs/lean/LottiMerge/InputFrontier.lean`).
+DateTime inputFrontierStamp(
+  DateTime at, {
+  required Iterable<AgentMessageEntity> messages,
+  required Iterable<AgentLink> links,
+}) {
+  var stamp = at;
+  for (final op in _frontierOps(messages, links)) {
+    if (!op.at.isBefore(stamp)) {
+      stamp = op.at.add(const Duration(microseconds: 1));
+    }
+  }
+  return stamp;
+}
+
+/// The captures and retractions [projectInputFrontier] folds, unordered.
+List<_FrontierOp> _frontierOps(
+  Iterable<AgentMessageEntity> messages,
+  Iterable<AgentLink> links,
+) {
   final ops = <_FrontierOp>[];
 
   for (final link in links) {
@@ -61,22 +108,7 @@ Map<String, CaptureReference> projectInputFrontier({
       ),
     );
   }
-
-  ops.sort((a, b) {
-    final byTime = a.at.compareTo(b.at);
-    if (byTime != 0) return byTime;
-    return a.tiebreak.compareTo(b.tiebreak);
-  });
-
-  final frontier = <String, CaptureReference>{};
-  for (final op in ops) {
-    if (op.reference == null) {
-      frontier.remove(op.entryId);
-    } else {
-      frontier[op.entryId] = op.reference!;
-    }
-  }
-  return frontier;
+  return ops;
 }
 
 /// The `activeDigestByEntry` view of a [projectInputFrontier] result — each

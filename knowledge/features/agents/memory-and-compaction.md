@@ -162,7 +162,13 @@ natural-key uniqueness on `(from_id, to_id, type)` **deliberately exempts**
 `message_payload` via a partial unique index (schema v11).
 
 `projectInputFrontier` folds links plus retractions to the latest non-retracted
-content per source — the **write-side** view. The **read side** uses
+content per source, by `(createdAt, id)` — the **write-side** view. A wake
+stamps what it writes with `inputFrontierStamp`: its clock, or just after the
+latest capture or retraction it read. Without that, a device whose clock was
+behind the capturing one stamped its retraction first, and the fold kept the
+source on every device. `specs/lean/LottiMerge/InputFrontier.lean` proves the
+fold independent of arrival order and that a stamped operation outranks
+everything its wake read. The **read side** uses
 `projectInputEvents`: the same links and retractions plus the agent's
 `observation` messages, as an ordered **event stream**, never folded into
 per-source state.

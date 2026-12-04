@@ -17,6 +17,7 @@ on:
       - "lib/logic/services/metadata_service.dart"
       - "lib/utils/time_range_utils.dart"
       - "lib/features/insights/logic/time_bucketing.dart"
+      - "lib/features/agents/projection/input_frontier.dart"
       - ".github/workflows/lean-check.yml"
   # A fork's pushes run in the fork; its pull request runs here.
   pull_request:
@@ -31,6 +32,7 @@ on:
       - "lib/logic/services/metadata_service.dart"
       - "lib/utils/time_range_utils.dart"
       - "lib/features/insights/logic/time_bucketing.dart"
+      - "lib/features/agents/projection/input_frontier.dart"
       - ".github/workflows/lean-check.yml"
   workflow_dispatch:
 
