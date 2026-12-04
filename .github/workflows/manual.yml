@@ -654,6 +654,10 @@ jobs:
   # chain (a `needs` edge delays a job even when the needed job ends up
   # skipped), while a release deploy strictly follows its snapshot publish.
   # The shared github-pages concurrency group serializes them.
+  #
+  # Both get 25 minutes: mirroring the kept snapshots from R2 (about 14,000
+  # files, 195 MB) takes four to seven, and the Pages sync up to a few more.
+  # Ten cancelled both deploys of 1.1.119 while Pages was still syncing.
   deploy:
     name: Publish GitHub Pages
     needs: [metadata, build]
@@ -663,7 +667,7 @@ jobs:
        (github.event_name == 'workflow_dispatch' && inputs.deploy &&
         needs.metadata.outputs.version == 'development'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       pages: write
@@ -726,12 +730,18 @@ jobs:
         if: steps.mirror.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
+          # Named per attempt: deploy-pages refuses a run that holds two
+          # artifacts of one name, so a re-run after a deploy that died past
+          # its upload could never succeed under the default name.
+          name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lotti-manual-pages
 
       - name: Deploy artifact to GitHub Pages
         if: steps.mirror.outputs.ready == 'true'
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # A release whose manual sources match the snapshot that serves the
   # previous release publishes only a marker naming that snapshot; the Pages
@@ -774,7 +784,7 @@ jobs:
        github.ref_type == 'tag') &&
       needs.metadata.outputs.version != 'development'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       pages: write
@@ -832,12 +842,18 @@ jobs:
         if: steps.mirror.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
+          # Named per attempt: deploy-pages refuses a run that holds two
+          # artifacts of one name, so a re-run after a deploy that died past
+          # its upload could never succeed under the default name.
+          name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lotti-manual-pages
 
       - name: Deploy artifact to GitHub Pages
         if: steps.mirror.outputs.ready == 'true'
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # Nobody watches a nightly or a release-tag run, and a red one used to go
   # unseen for weeks (the screenshot capture failed every night from
