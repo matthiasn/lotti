@@ -223,7 +223,14 @@ abstract final class GeminiUtils {
         thoughtSignatures: thoughtSignatures,
         toolCallIdToName: toolCallIdToName,
       );
-      if (converted != null) {
+      if (converted == null) continue;
+      // The results of one model turn's calls answer it together, in one
+      // user turn, as many as it made.
+      if (_isFunctionResponseTurn(converted) &&
+          contents.isNotEmpty &&
+          _isFunctionResponseTurn(contents.last)) {
+        (contents.last['parts'] as List).addAll(converted['parts'] as List);
+      } else {
         contents.add(converted);
       }
     }
@@ -430,8 +437,10 @@ abstract final class GeminiUtils {
         // if not found (shouldn't happen in well-formed conversations)
         final functionName =
             toolCallIdToName?[tool.toolCallId] ?? tool.toolCallId;
+        // Function responses travel as `user`: Gemini 4 refuses the `function`
+        // role ("Please use a valid role: user, model") with HTTP 400.
         return {
-          'role': 'function',
+          'role': 'user',
           'parts': [
             {
               'functionResponse': {
@@ -445,7 +454,7 @@ abstract final class GeminiUtils {
       function: (func) {
         // Legacy function message format - convert to tool format
         return {
-          'role': 'function',
+          'role': 'user',
           'parts': [
             {
               'functionResponse': {
@@ -459,6 +468,13 @@ abstract final class GeminiUtils {
       developer: (_) => null, // Not supported by Gemini
     );
   }
+
+  /// Whether [content] is a user turn carrying only function responses.
+  static bool _isFunctionResponseTurn(Map<String, dynamic> content) =>
+      content['role'] == 'user' &&
+      (content['parts'] as List).every(
+        (part) => part is Map && part.containsKey('functionResponse'),
+      );
 
   /// Converts OpenAI-style [ChatCompletionTool] objects to Gemini
   /// `functionDeclarations`, stripping JSON Schema keywords that Gemini's

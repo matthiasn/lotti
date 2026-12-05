@@ -661,7 +661,7 @@ void main() {
       final contents = (body['contents'] as List).cast<Map<String, dynamic>>();
       expect(contents.length, 2);
       // Second content is the tool response
-      expect(contents[1]['role'], 'function');
+      expect(contents[1]['role'], 'user');
       final parts = (contents[1]['parts'] as List).cast<Map<String, dynamic>>();
       final funcResponse = parts.first['functionResponse'] as Map;
       // Should use function name from the assistant's tool call, not the ID
@@ -686,12 +686,72 @@ void main() {
 
       final contents = (body['contents'] as List).cast<Map<String, dynamic>>();
       expect(contents.length, 1);
-      expect(contents.first['role'], 'function');
+      expect(contents.first['role'], 'user');
       final parts = (contents.first['parts'] as List)
           .cast<Map<String, dynamic>>();
       final funcResponse = parts.first['functionResponse'] as Map;
       expect(funcResponse['name'], 'my_function');
       expect((funcResponse['response'] as Map)['result'], 'Function result');
+    });
+
+    // Gemini 4 refuses `role: function` with HTTP 400 and wants a model turn's
+    // calls answered together: the read_document → write_document_version
+    // flow failed on its second request until this held.
+    test('answers parallel calls in one user turn, never role function', () {
+      ChatCompletionMessageToolCall call(String id, String name) =>
+          ChatCompletionMessageToolCall(
+            id: id,
+            type: ChatCompletionMessageToolCallType.function,
+            function: ChatCompletionMessageFunctionCall(
+              name: name,
+              arguments: '{"documentId":"doc-42"}',
+            ),
+          );
+      final messages = [
+        const ChatCompletionMessage.user(
+          content: ChatCompletionUserMessageContent.string('Update the plan'),
+        ),
+        ChatCompletionMessage.assistant(
+          toolCalls: [
+            call('tool_turn0_0', 'read_document'),
+            call('tool_turn0_1', 'update_task_status'),
+          ],
+        ),
+        const ChatCompletionMessage.tool(
+          toolCallId: 'tool_turn0_0',
+          content: '# Release plan',
+        ),
+        const ChatCompletionMessage.tool(
+          toolCallId: 'tool_turn0_1',
+          content: 'Status proposed.',
+        ),
+      ];
+
+      final body = GeminiUtils.buildMultiTurnRequestBody(
+        domainLogger: MockDomainLogger(),
+        messages: messages,
+        temperature: 0.7,
+        thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 1024),
+        thoughtSignatures: {'tool_turn0_0': 'sig'},
+      );
+
+      final contents = (body['contents'] as List).cast<Map<String, dynamic>>();
+      expect(contents.map((c) => c['role']), ['user', 'model', 'user']);
+      final responses = (contents[2]['parts'] as List)
+          .map((p) => (p as Map)['functionResponse'] as Map)
+          .toList();
+      expect(responses.map((r) => r['name']), [
+        'read_document',
+        'update_task_status',
+      ]);
+      expect(
+        responses.map((r) => (r['response'] as Map)['result']),
+        ['# Release plan', 'Status proposed.'],
+      );
+      // The user's own text turn is never merged with a response turn.
+      expect(contents[0]['parts'], [
+        {'text': 'Update the plan'},
+      ]);
     });
 
     test('skips system messages (handled separately)', () {
