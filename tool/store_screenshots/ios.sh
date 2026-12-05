@@ -13,8 +13,8 @@
 # to Apple's marketing convention (9:41, full battery, full signal) for the
 # run and cleared afterwards. It shows up because this script, not the
 # device, takes the PNGs: the device-side plugin renders the Flutter view
-# alone, so the test announces each capture point on stdout
-# ("LOTTI_STORE_CAPTURE <name> <ack-dir>") and holds the screen until this
+# alone, so the test announces each capture point
+# (a <name>.request file in <ack-dir>) and holds the screen until this
 # script has taken the whole screen with `simctl io screenshot`, flattened it
 # to opaque RGB with strip_alpha.py (App Store Connect rejects an alpha
 # channel) and acknowledged by touching <ack-dir>/<name>.done — a directory
@@ -80,36 +80,54 @@ for name in "${device_names[@]}"; do
   rm -f "$OUT/$(slug_for "$name")"/*.png
 done
 
+# Serves the test's capture requests on simulator $1: the test leaves
+# <name>.request in its handoff directory (inside the app's sandbox, a plain
+# host directory) and waits; this takes the whole screen with `simctl io
+# screenshot`, flattens it, and acknowledges with <name>.done. Polled rather
+# than read off the drive output, which Flutter 3.50's `flutter drive` no
+# longer relays for a simulator app. Runs until it is killed with its drive.
+serve_capture_requests() {
+  local udid=$1 device_out=$2 root req shot ack_dir
+  root="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Data/Application"
+  # A request left by an earlier drive must not be answered with this one's
+  # screen.
+  rm -f "$root"/*/tmp/lotti-store-capture/*.request
+  while :; do
+    for req in "$root"/*/tmp/lotti-store-capture/*.request; do
+      [ -e "$req" ] || continue
+      shot=$(basename "$req" .request)
+      ack_dir=$(dirname "$req")
+      rm -f "$req"
+      if xcrun simctl io "$udid" screenshot --type=png \
+        "$device_out/$shot.png" >/dev/null &&
+        # simctl writes RGBA; App Store Connect rejects any alpha channel
+        # (with its wrong-dimensions message, confusingly).
+        python3 "$SCRIPT_DIR/strip_alpha.py" "$device_out/$shot.png" >/dev/null; then
+        # Only now may the test move on to the next screen.
+        touch "$ack_dir/$shot.done"
+        echo "captured $device_out/$shot.png"
+      else
+        echo "::error::capturing $shot failed; the test will time out" >&2
+      fi
+    done
+    sleep 0.2
+  done
+}
+
 # One drive of the prebuilt app on simulator $1, taking each PNG the test
-# announces into $2.
+# asks for into $2.
 drive_once() {
-  local udid=$1 device_out=$2 line marker shot ack_dir
+  local udid=$1 device_out=$2 poller status=0
+  serve_capture_requests "$udid" "$device_out" &
+  poller=$!
   LOTTI_SCREENSHOT_DIR="$device_out" LOTTI_SIMULATOR_UDID="$udid" $FLUTTER drive \
     --driver=test_driver/manual_screenshots_driver.dart \
     --target="$TARGET" \
     --use-application-binary="$APP" \
-    -d "$udid" 2>&1 |
-    while IFS= read -r line; do
-      printf '%s\n' "$line"
-      case "$line" in
-        *'LOTTI_STORE_CAPTURE '*)
-          marker="${line##*LOTTI_STORE_CAPTURE }"
-          marker="${marker%$'\r'}"
-          shot="${marker%% *}"
-          ack_dir="${marker#* }"
-          # Explicit exits: set -e does not reach this loop, which runs under
-          # drive_bounded's `|| status=$?`.
-          xcrun simctl io "$udid" screenshot --type=png \
-            "$device_out/$shot.png" >/dev/null || exit 1
-          # simctl writes RGBA; App Store Connect rejects any alpha channel
-          # (with its wrong-dimensions message, confusingly).
-          python3 "$SCRIPT_DIR/strip_alpha.py" "$device_out/$shot.png" >/dev/null || exit 1
-          # Only now may the test move on to the next screen.
-          touch "$ack_dir/$shot.done"
-          echo "captured $device_out/$shot.png"
-          ;;
-      esac
-    done
+    -d "$udid" || status=$?
+  kill "$poller" >/dev/null 2>&1 || true
+  wait "$poller" 2>/dev/null || true
+  return "$status"
 }
 
 # drive_once, killed together with everything it started (flutter, simctl,

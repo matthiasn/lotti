@@ -182,11 +182,14 @@ Device facts that shape the two scripts:
 - **The iOS plugin's screenshot is the Flutter view alone** — no status bar,
   a blank band under the notch — and its bytes reach the driver only after the
   run, in a batch, so nothing host-side can be timed off them. On a simulator
-  the test therefore announces each capture point on stdout
-  (`LOTTI_STORE_CAPTURE <name> <ack-dir>`) and **waits** — the script streams
-  the drive output, takes the whole screen with `simctl io screenshot` on the
-  marker (status bar and its override included), flattens it, then touches
-  `<ack-dir>/<name>.done`, and only then does the test move on. The ack
+  the test therefore announces each capture point by writing
+  `<ack-dir>/<name>.request` and **waits** — the script polls the simulator's
+  app containers for requests, takes the whole screen with `simctl io
+  screenshot` (status bar and its override included), flattens it, then
+  touches `<ack-dir>/<name>.done`, and only then does the test move on. It
+  polls because Flutter 3.50's `flutter drive` stopped relaying a simulator
+  app's output, so the `LOTTI_STORE_CAPTURE` line the test still prints never
+  reaches the script (`ios_preview.sh` still reads it). The ack
   directory is inside the app's sandbox, which on a simulator is a plain host
   directory. A handshake rather than a fixed hold, because a cold CI runner
   took over ten seconds per frame and every capture drifted one screen late.
