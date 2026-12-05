@@ -54,6 +54,23 @@ void main() {
     }, tags: 'glados');
   });
 
+  group('eveningPlanEntityId', () {
+    test('locks the id format: one evening plan register per planned day', () {
+      expect(
+        eveningPlanEntityId('dayplan-2026-05-26'),
+        'evening_plan:dayplan-2026-05-26',
+      );
+      expect(
+        eveningPlanEntityId(dayAgentIdForDate(DateTime(2026, 5, 26, 23, 59))),
+        eveningPlanEntityId(dayAgentIdForDate(DateTime(2026, 5, 26))),
+      );
+      expect(
+        eveningPlanEntityId(dayAgentIdForDate(DateTime(2026, 5, 27))),
+        isNot(eveningPlanEntityId(dayAgentIdForDate(DateTime(2026, 5, 26)))),
+      );
+    });
+  });
+
   group('dayDirectiveEntityId', () {
     test('locks the per-day directive register id format', () {
       // The literal prefix is the PK the coordinator writes and every day

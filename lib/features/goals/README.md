@@ -59,6 +59,13 @@ reflection, past days included, and a recorded verdict decides that day's
 colour in place of the measured state. The sheet arrives on a verdict derived
 from the day's evidence, which the user can override.
 
+A goal can follow another goal: the day the followed goal's part is done wakes
+the follower's agent, which acts only while its own day is still open. The
+follow is a synced link, and what the follower does is registered by the
+feature that wants it — today the evening plan, which offers "Plan tomorrow"
+once the journal goal is done. The mechanism is in the
+[concept](../../../knowledge/features/goals.md#goals-that-follow-goals).
+
 The LLM tier (Phase B) runs too: `workflow/` holds the lease-elected
 escalation workflow, its code-owned contract, the tool dispatcher, and the
 revision flow that turns an approved `propose_goal_revision_v2` change set

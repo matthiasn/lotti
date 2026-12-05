@@ -181,6 +181,38 @@ void main() {
     );
   });
 
+  test('a goal reports on its own unless it is created not to', () async {
+    Future<bool?> createdWith({bool? automaticUpdates}) async {
+      clearInteractions(agentService);
+      await (automaticUpdates == null
+          ? service.createGoalAgent(
+              title: 'Journal',
+              statement: 'x',
+              criteria: criteria,
+            )
+          : service.createGoalAgent(
+              title: 'Journal',
+              statement: 'x',
+              criteria: criteria,
+              automaticUpdatesEnabled: automaticUpdates,
+            ));
+      final config =
+          verify(
+                () => agentService.createAgent(
+                  kind: any(named: 'kind'),
+                  displayName: any(named: 'displayName'),
+                  config: captureAny(named: 'config'),
+                  agentId: any(named: 'agentId'),
+                ),
+              ).captured.single
+              as AgentConfig;
+      return config.automaticUpdatesEnabled;
+    }
+
+    expect(await createdWith(), isTrue);
+    expect(await createdWith(automaticUpdates: false), isFalse);
+  });
+
   test('creation writes spec v1 + head + first cadence tick, then '
       'subscribes to the goal signals', () async {
     final identity = await service.createGoalAgent(

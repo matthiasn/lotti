@@ -99,7 +99,22 @@ class GoalAgentPhaseA {
     this._onReportRefreshNeeded,
     this._offTrackAlerts,
     this._goalEntryIdFor,
+    this._onTodayPortionMet,
+    this._onFollowedGoalDone,
   });
+
+  /// Runs after a tick persisted a day whose part is done — what wakes the
+  /// goals that follow this one (`AgentLink.goalFollows`). It runs on every
+  /// such tick, not only the first, so what it starts must be idempotent,
+  /// and it must not throw: the tick has already committed.
+  final Future<void> Function(String agentId)? _onTodayPortionMet;
+
+  /// Runs when the wake names a followed goal as done for the day
+  /// ([goalFollowedDoneFromTriggerTokens]) while this goal's own part of
+  /// today is still open. Idempotent and non-throwing, like
+  /// [_onTodayPortionMet].
+  final Future<void> Function(String agentId, String followedAgentId)?
+  _onFollowedGoalDone;
 
   /// The journal row of the goal coached by an agent — where check-in time
   /// leaves find the goal's check-ins. Optional like the journal mirror:
@@ -338,6 +353,19 @@ class GoalAgentPhaseA {
         derivation: derivation,
         slipped: replacementEligible,
       );
+    }
+
+    // One goal's day done is a wake for the goals that follow it, and a
+    // follower woken that way acts only while its own day is still open.
+    // A tick woken by a followed goal passes nothing on: follows closing a
+    // circle — two devices can each write half of one — would otherwise wake
+    // each other without end.
+    final followedDone = goalFollowedDoneFromTriggerTokens(triggerTokens);
+    if (persisted && facts.todayPortionMet && followedDone == null) {
+      await _onTodayPortionMet?.call(agentId);
+    }
+    if (followedDone != null && !facts.todayPortionMet) {
+      await _onFollowedGoalDone?.call(agentId, followedDone);
     }
 
     return const WakeResult(success: true);

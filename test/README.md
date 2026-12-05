@@ -286,6 +286,30 @@ test can miss broken asynchronous error handling. Stub async failures with
 future the way an async implementation does
 (`test/features/system_health/state/system_health_controller_test.dart`).
 
+## A whole page does not fit `makeTestableWidget`
+
+`makeTestableWidget` puts its child in a scroll view, so the child gets an
+unbounded height. A page with a `Scaffold` then fails layout ("was given an
+infinite size") before any expectation runs. Host a full page with
+`makeTestableWidget2`, which gives it the surface's bounds
+(`test/features/daily_os_next/ui/pages/evening_plan_page_test.dart`).
+
+## `DsSegmentedToggle` lays each label out twice
+
+Each segment holds its label in both weights so the selected one does not
+change the segment's width. `find.text(label)` therefore finds two widgets, and
+the first is the hidden sizing copy: a tap on it lands on the segment but logs
+a hit-test warning. Tap `find.text(label).last`
+(`test/features/daily_os_next/ui/widgets/evening_plan_settings_section_test.dart`).
+
+## A one-shot model call is stubbed at `generate`
+
+`generateToolCalls` and its siblings in `one_shot_text_generation.dart` are
+extension methods on `CloudInferenceRepository`, which a mock cannot
+intercept. Stub `inference.generate(...)` with a stream that carries the tool
+call chunk, and verify the arguments there
+(`test/features/daily_os_next/state/evening_plan_providers_test.dart`).
+
 ## A failing provider reads as loading until its retries run out
 
 Riverpod retries a provider that throws, and reports it as loading while a

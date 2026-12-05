@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-04T22:00:00Z }
 stale_after: 2027-02-22
 sources:
   - id: goals-src
@@ -264,6 +264,10 @@ sources:
     resource: ../../specs/tla/VersionHeads.tla
     title: TLA+ model of version rows and their head
     last_modified: 2026-09-24
+  - id: goal-follow
+    resource: ../../lib/features/goals/service/goal_follow_service.dart
+    title: GoalFollowService — one goal's done day wakes the goals that follow it
+    last_modified: 2026-12-04
 ---
 
 # Goal Agents — Runtime
@@ -2827,6 +2831,63 @@ goal on this device:
 Every other switch treats the leaf as unreadable rather than failed — no
 samples, no attainment, no validation issue — and FACTS render it as
 `{"criterionId", "unsupported": true}`.
+
+## Goals that follow goals
+
+One goal can follow another: the day the followed goal's part is done is a wake
+for the follower's agent, which then decides what that means for it.
+
+- **The follow is a link**, `AgentLink.goalFollows`, from the follower's agent
+  to the followed goal's agent, with an id derived from the pair
+  (`goalFollowsLinkId`) so two devices that set the same follow write the same
+  row. `GoalFollowService.follow` keeps a goal following at most one other:
+  setting a follow soft-deletes any other, and null ends it.
+- **Phase A announces a done day after its transaction commits.** When a tick
+  persisted and `facts.todayPortionMet` holds, it calls `onTodayPortionMet`,
+  which the provider wires to `GoalFollowService.wakeFollowers`.
+- **The follower is woken beside its own pending wakes**, never in their place
+  (`supersede: false`), with the trigger token
+  `goal-followed-done:<followedAgentId>`.
+- **The follower reacts only while its own day is still open.** Its Phase A
+  reads the token (`goalFollowedDoneFromTriggerTokens`) and, when its own
+  `todayPortionMet` is false, calls `onFollowedGoalDone`, which reads
+  `goalFollowedDoneHandlerProvider`.
+- **Goals do not know who reacts.** That provider is null by default; the
+  composition root registers the handler. Today there is one: the
+  [evening plan](daily_os_next/evening-plan.md), which raises its prompt.
+
+```mermaid
+sequenceDiagram
+    participant A as followed goal — Phase A
+    participant S as GoalFollowService
+    participant O as WakeOrchestrator
+    participant B as follower — Phase A
+    participant H as goalFollowedDoneHandlerProvider
+    A->>A: tick persisted, todayPortionMet
+    A->>S: wakeFollowers(agentId)
+    S->>O: enqueueManualWake per goalFollows link
+    O->>B: wake with goal-followed-done token
+    B->>H: own day still open: handler(agentId, followedAgentId)
+```
+
+Both hooks sit at the end of the tick, after its persist step, so the provider
+wraps each in a guard that logs a failure under `goalFollow` and lets the wake
+succeed. Their conditions differ:
+
+- `onTodayPortionMet` needs a tick that **persisted** a done day and was
+  **not** itself woken by a followed goal. It runs on every such tick, not
+  only the first, so whatever a handler starts must be idempotent.
+- `onFollowedGoalDone` needs the `goal-followed-done` trigger token and an own
+  day that is still open (`!todayPortionMet`). It does not ask whether this
+  tick persisted anything.
+- `GoalFollowService.follow` refuses a follow that would close a circle — a
+  goal following itself, or one that already follows it directly or through
+  others — with an `ArgumentError`, inside the transaction and before any
+  write. That check sees this device's links only: two devices can each
+  write half of a circle, and sync keeps both links. The tick is what holds
+  then — one woken by a followed goal passes nothing on, so a circle wakes
+  each goal once and stops. The price: a goal whose own day becomes done in
+  the very tick a followed goal woke announces it on its next tick instead.
 
 ## Gotchas
 

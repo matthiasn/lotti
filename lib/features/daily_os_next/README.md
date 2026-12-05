@@ -56,6 +56,15 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   rated energy, a reflection saved to the journal (typed or spoken), and a short
   note for tomorrow that tomorrow's plan reads. Anything not measured shows a
   dash, not a guess.
+- **Plans tomorrow in a three-minute chat.** In the evening a banner offers
+  "Plan tomorrow". The chat asks one short question at a time — what is left
+  from today, the one thing that must happen, what else fits, how long each
+  takes, when to start — and every question can be answered by tapping a card,
+  by speaking or by typing. Taps cost nothing; only spoken or typed answers ask
+  a model, and the running cost shows in the header. Nothing changes a task
+  until "Save plan". A session left early is kept and offered again; the next
+  morning a banner shows the first step, and items are checked off on the plan.
+  The prompt, its time and the goal it follows are set in Daily OS settings.
 - **Remembers across days.** The planner keeps durable notes about how the user
   works, reviews the past week each morning, and carries commitments forward.
 
@@ -63,12 +72,15 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 
 The Day surface and its Agenda / Day / Activity views; the planning modal and its
 voice capture; the day-agent workflow, prompt assembly and planning tools; the
-day-plan store; the device-local processing outbox for transcription, parsing,
-drafting and refining; and Daily OS settings and personalization.
+day-plan store; the evening plan, its chat and its banners; the device-local
+processing outbox for transcription, parsing, drafting and refining; and Daily
+OS settings and personalization.
 
 It does not own the agent runtime itself — wake scheduling, memory and the review
 gates live in [agents](../agents/README.md) — nor transcription and model routing,
-which belong to [ai](../ai/README.md).
+which belong to [ai](../ai/README.md). The banner dock the evening plan's
+prompts show in belongs to [nudges](../nudges/README.md), and "one goal's done
+day wakes another goal" belongs to [goals](../goals/README.md).
 
 ## Where the code lives
 
@@ -77,7 +89,8 @@ lib/features/daily_os_next/
 ├── agents/     # day-agent workflow, services, prompt building
 ├── database/   # day_processing.sqlite (device-local job outbox)
 ├── logic/      # pure predicates (availability, recorded time)
-├── services/   # processing jobs, outbox repository, job executor
+├── services/   # processing jobs, outbox repository, job executor,
+│               # evening plan service and its banners
 ├── state/      # providers, selected date, runtime wiring
 ├── ui/         # Day page, planning modal, timeline, editors
 └── util/
