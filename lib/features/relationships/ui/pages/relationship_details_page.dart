@@ -10,6 +10,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
+import 'package:lotti/features/design_system/components/layout/detail_split_view.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -497,19 +498,38 @@ class _RelationshipDetailsPageState
       body: LayoutBuilder(
         builder: (context, constraints) {
           final bottomInset = MediaQuery.paddingOf(context).bottom;
-          // A pane as wide as a desktop window gets a rail: what to know
-          // before you talk stays beside the history, scrolling on its own,
-          // instead of above it and gone once the reader scrolls (design
-          // panel 2026-10-15). Flex shares of the pane, so no width of its
-          // own is invented.
-          final wide = constraints.maxWidth >= kDesktopBreakpoint;
+          // A wide pane is split as a goal's page is: the person — header,
+          // what to know before you talk, About — on the left, and the
+          // history beside it on the right, each scrolling on its own, so
+          // what to know never scrolls away with the history (design panel
+          // 2026-10-15).
+          final wide = DetailSplitView.fits(constraints.maxWidth);
+          final rowInset = tokens.spacing.step3;
+          // The timeline grows without bound and renders lazily in its own
+          // sliver. It is outdented by its rows' own inset, so a row's tile
+          // sits on the column's text edge and its hover fill reaches into
+          // the gutter.
+          Widget timelineSliver(EdgeInsets insets) => SliverPadding(
+            padding: insets.copyWith(
+              left: math.max(0, insets.left - rowInset),
+              right: math.max(0, insets.right - rowInset),
+            ),
+            sliver: PersonTimelineSliver(
+              timeline: timeline,
+              summaries: detail.recordingSummaries,
+              personName: personName,
+              filter: _filter,
+              onFilter: (filter) => setState(() => _filter = filter),
+              actions: actions,
+              now: now,
+            ),
+          );
           Widget pageBody(BuildContext context, BoxConstraints constraints) {
             final bottomInset = MediaQuery.paddingOf(context).bottom;
             final insets = detailContentInsets(
               context,
               availableWidth: constraints.maxWidth,
             );
-            final rowInset = tokens.spacing.step3;
             return CustomScrollView(
               // A couple of screens either way, as the chat keeps: at the
               // default 250 a row was dropped as soon as it left the screen
@@ -553,30 +573,12 @@ class _RelationshipDetailsPageState
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         ...whoBlock,
-                        if (!wide) ...briefing(compact: true),
+                        ...briefing(compact: !wide),
                       ],
                     ),
                   ),
                 ),
-                // The timeline grows without bound and renders lazily in its
-                // own sliver. It is outdented by its rows' own inset, so a
-                // row's tile sits on the page's text edge and its hover fill
-                // reaches into the gutter.
-                SliverPadding(
-                  padding: insets.copyWith(
-                    left: math.max(0, insets.left - rowInset),
-                    right: math.max(0, insets.right - rowInset),
-                  ),
-                  sliver: PersonTimelineSliver(
-                    timeline: timeline,
-                    summaries: detail.recordingSummaries,
-                    personName: personName,
-                    filter: _filter,
-                    onFilter: (filter) => setState(() => _filter = filter),
-                    actions: actions,
-                    now: now,
-                  ),
-                ),
+                if (!wide) timelineSliver(insets),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: bottomInset + tokens.spacing.sectionGap,
@@ -586,13 +588,13 @@ class _RelationshipDetailsPageState
             );
           }
 
-          // The page — hero, header, timeline — with the capture bar docked
-          // under it: its own Scaffold, so on a wide pane the bar sits on the
-          // timeline's column, centred over the history it adds to, and
-          // never covers the rail. extendBody so the glass strip's
-          // BackdropFilter has content underneath to blur; the Scaffold
-          // reserves the bar's height as the body's bottom inset, which the
-          // trailing spacer consumes.
+          // The person's column — hero, header, briefing and, on a phone,
+          // the timeline — with the capture bar docked under it: its own
+          // Scaffold, so on a wide pane the bar sits on the person's column,
+          // as a goal's sits on the goal's, and never covers the timeline.
+          // extendBody so the glass strip's BackdropFilter has content
+          // underneath to blur; the Scaffold reserves the bar's height as the
+          // body's bottom inset, which the trailing spacer consumes.
           Widget page(BoxConstraints constraints) => Scaffold(
             backgroundColor: tokens.colors.background.level01,
             extendBody: true,
@@ -606,41 +608,38 @@ class _RelationshipDetailsPageState
           );
 
           if (!wide) return page(constraints);
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                flex: 3,
-                child: LayoutBuilder(
-                  builder: (context, constraints) => page(constraints),
-                ),
-              ),
-              Expanded(
-                flex: 2,
-                child: DecoratedBox(
-                  key: const ValueKey('person-rail'),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      left: BorderSide(color: tokens.colors.decorative.level01),
+          return DetailSplitView(
+            details: LayoutBuilder(
+              builder: (context, constraints) => page(constraints),
+            ),
+            timeline: LayoutBuilder(
+              builder: (context, constraints) {
+                final insets = detailContentInsets(
+                  context,
+                  availableWidth: constraints.maxWidth,
+                );
+                return CustomScrollView(
+                  // As the person's column keeps, so photos in rows a little
+                  // off screen are not decoded again on the way back.
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(2000),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height:
+                            MediaQuery.paddingOf(context).top +
+                            tokens.spacing.step5,
+                      ),
                     ),
-                  ),
-                  child: SingleChildScrollView(
-                    // The page column's own gutter, so the two columns
-                    // share one rhythm.
-                    padding: EdgeInsets.fromLTRB(
-                      tokens.spacing.step5,
-                      MediaQuery.paddingOf(context).top + tokens.spacing.step5,
-                      tokens.spacing.step5,
-                      bottomInset + tokens.spacing.sectionGap,
+                    timelineSliver(insets),
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: bottomInset + tokens.spacing.sectionGap,
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: briefing(compact: false),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+                  ],
+                );
+              },
+            ),
           );
         },
       ),

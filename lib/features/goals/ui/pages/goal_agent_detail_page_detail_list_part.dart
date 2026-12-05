@@ -138,14 +138,6 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
             SizedBox(height: tokens.spacing.cardItemSpacing),
             thisWeek,
           ],
-          // Directly after the week: the reflect row and the check-in list
-          // are the two halves of "what I've said about this goal", so they
-          // belong adjacent. On desktop this same section is hoisted into
-          // the rail instead.
-          if (!showRail) ...[
-            SizedBox(height: tokens.spacing.sectionGap),
-            checkInsCard(maxBeats: 3),
-          ],
         ],
       ),
       // What the goal is FOR, in the user's words (ADR 0140) — under the
@@ -272,6 +264,14 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       // Daily reflections deliberately do NOT get a main-column card:
       // they live in the check-ins rail (the flyout on desktop, the
       // check-ins section on phones), where each one is a tight single row.
+      //
+      // The history comes last, after everything about the goal — the order
+      // a person's page keeps, and on a wide pane the same section is the
+      // split's timeline column instead.
+      if (!showRail) ...[
+        SizedBox(height: tokens.spacing.sectionGap),
+        checkInsCard(maxBeats: 3),
+      ],
     ];
     // Eager, not lazy: the section count is small and bounded, and the
     // lazily mounted ListView made scrolling janky — heavy cards laid out

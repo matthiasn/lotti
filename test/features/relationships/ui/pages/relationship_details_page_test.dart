@@ -1757,8 +1757,8 @@ void main() {
     expect(beamedTo, ['/people']);
   });
 
-  testWidgets('on a desktop-wide window the timeline holds the page column '
-      'and the briefing sits in the rail beside it', (tester) async {
+  testWidgets('on a desktop-wide window the person sits on the left half '
+      'and the timeline on the right, as on a goal page', (tester) async {
     when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
       (_) async => relationship(),
     );
@@ -1772,26 +1772,27 @@ void main() {
       mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
     );
 
-    // Three fifths for the page, two for the rail.
-    final rail = find.byKey(const ValueKey('person-rail'));
-    expect(tester.getTopLeft(rail).dx, 1280 * 3 / 5);
-    expect(
-      tester
-          .getTopRight(find.byKey(const ValueKey('person-timeline-heading')))
-          .dx,
-      lessThan(tester.getTopLeft(rail).dx),
-    );
+    // Half and half.
+    final timeline = find.byKey(const ValueKey('detail-split-timeline'));
+    expect(tester.getTopLeft(timeline).dx, 1280 / 2);
+    expect(tester.getSize(timeline).width, 1280 / 2);
     expect(
       find.descendant(
-        of: rail,
-        matching: find.byKey(const ValueKey('relationship-briefing-card')),
+        of: timeline,
+        matching: find.byKey(const ValueKey('person-timeline-heading')),
       ),
       findsOneWidget,
     );
-    // The bar docks under the page column, never over the rail.
+    // What to know about the person stays in their own column.
+    final briefing = find.byKey(const ValueKey('relationship-briefing-card'));
+    expect(briefing, findsOneWidget);
+    expect(find.descendant(of: timeline, matching: briefing), findsNothing);
+    expect(tester.getTopRight(briefing).dx, lessThan(1280 / 2));
+    // The bar docks under the person's column, as a goal's does under the
+    // goal's, never over the timeline.
     expect(
       tester.getTopRight(find.byKey(const ValueKey('person-action-add'))).dx,
-      lessThan(tester.getTopLeft(rail).dx),
+      lessThan(1280 / 2),
     );
   });
 
