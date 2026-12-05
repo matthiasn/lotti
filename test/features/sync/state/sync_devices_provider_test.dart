@@ -79,7 +79,7 @@ void main() {
         calls++;
         // First call: the (stale) initial build. Later calls: fresh state.
         if (calls == 1) return initialFetch.future;
-        return Future.value(const [deviceA]);
+        return Future.syncValue(const [deviceA]);
       });
 
       final sub = container.listen(
@@ -119,9 +119,9 @@ void main() {
       var calls = 0;
       when(() => matrixService.getSyncDevices()).thenAnswer((_) {
         calls++;
-        if (calls == 1) return Future.value(const [deviceA, deviceB]);
+        if (calls == 1) return Future.syncValue(const [deviceA, deviceB]);
         if (calls == 2) return slowManualFetch.future;
-        return Future.value(const [deviceA]);
+        return Future.syncValue(const [deviceA]);
       });
 
       final sub = container.listen(

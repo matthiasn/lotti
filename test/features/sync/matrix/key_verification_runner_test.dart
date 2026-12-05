@@ -389,7 +389,7 @@ void main() {
       final request = MockKeyVerification();
       when(() => request.lastStep).thenReturn(null);
       when(() => request.sasEmojis).thenReturn([]);
-      when(() => request.deviceId).thenReturn('device-123');
+      when(() => request.deviceId).thenReturn(const DeviceId('device-123'));
       when(() => request.isDone).thenReturn(false);
 
       requestCachedController.add(request);
@@ -437,7 +437,7 @@ void main() {
       when(() => request.lastStep).thenReturn('m.key.verification.done');
       when(() => request.canceled).thenReturn(false);
       when(() => request.sasEmojis).thenReturn([]);
-      when(() => request.deviceId).thenReturn('device-123');
+      when(() => request.deviceId).thenReturn(const DeviceId('device-123'));
       when(() => request.isDone).thenReturn(true);
 
       // The request controller is synchronous, so the listener has run by
@@ -806,8 +806,9 @@ void main() {
       () {
         final verification = MockKeyVerification();
         when(() => verification.transactionId).thenReturn('txn-1');
-        when(() => verification.userId).thenReturn('@alice:example.com');
-        when(() => verification.deviceId).thenReturn('PHONE');
+        when(() => verification.userId)
+            .thenReturn(const UserId('@alice:example.com'));
+        when(() => verification.deviceId).thenReturn(const DeviceId('PHONE'));
         when(
           () => verification.lastStep,
         ).thenReturn('m.key.verification.key');
@@ -845,7 +846,8 @@ void main() {
         'the ceremony ends', () {
       final verification = MockKeyVerification();
       when(() => verification.transactionId).thenReturn('txn-2');
-      when(() => verification.userId).thenReturn('@bob:example.com');
+      when(() => verification.userId)
+          .thenReturn(const UserId('@bob:example.com'));
       when(() => verification.deviceId).thenReturn(null);
       when(() => verification.canceled).thenReturn(true);
       when(() => verification.state).thenReturn(KeyVerificationState.error);

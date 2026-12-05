@@ -53,7 +53,7 @@ SyncUpdate _roomKeySyncFor(String roomId) {
       BasicEventWithSender(
         type: EventTypes.RoomKey,
         content: <String, Object?>{'room_id': roomId},
-        senderId: '@alice:example.org',
+        senderId: const UserId('@alice:example.org'),
       ),
     ],
   );
@@ -435,7 +435,7 @@ void main() {
     'marker the post-gap slice had already moved past the gap)',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final claims = <String>[];
       final runner = _RecordingRunner();
       final firstPass = Completer<bool>();
@@ -447,7 +447,7 @@ void main() {
         );
         return runner.calls.length == 1
             ? firstPass.future
-            : Future<bool>.value(true);
+            : Future<bool>.syncValue(true);
       };
       final coordinator = buildCoordinator(
         resolveRoom: () async => room,
@@ -478,7 +478,7 @@ void main() {
 
   test('a claim that throws is logged and the pass still runs', () async {
     final room = MockRoom();
-    when(() => room.id).thenReturn(roomId);
+    when(() => room.id).thenReturn(const RoomId(roomId));
     final runner = _RecordingRunner();
     final coordinator = buildCoordinator(
       resolveRoom: () async => room,
@@ -520,7 +520,7 @@ void main() {
     'has processed the late decryption key',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final runner = _RecordingRunner();
       final coordinator = buildCoordinator(
         markerTs: 5000,
@@ -544,7 +544,7 @@ void main() {
     'a failed to-device marker read is contained and a later key retries',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final runner = _RecordingRunner();
       var markerReadFails = true;
       final coordinator = buildCoordinator(
@@ -590,7 +590,7 @@ void main() {
 
   test('to-device traffic is ignored when no resume floor exists', () async {
     final room = MockRoom();
-    when(() => room.id).thenReturn(roomId);
+    when(() => room.id).thenReturn(const RoomId(roomId));
     final runner = _RecordingRunner();
     final coordinator = buildCoordinator(
       resolveRoom: () async => room,
@@ -627,7 +627,7 @@ void main() {
     'fresh client case walks the full visible history',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final runner = _RecordingRunner();
       final coordinator = buildCoordinator(
         markerTs: null,
@@ -650,7 +650,7 @@ void main() {
 
   test('each catch-up walk is timed in the sync cost summary', () async {
     final room = MockRoom();
-    when(() => room.id).thenReturn(roomId);
+    when(() => room.id).thenReturn(const RoomId(roomId));
     final runner = _RecordingRunner();
     final meterLogger = MockDomainLogger();
     when(() => meterLogger.enabledDomains).thenReturn({LogDomain.sync});
@@ -679,7 +679,7 @@ void main() {
     'reconnect path prefers forward-walk anchored on last applied event',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final runner = _RecordingRunner();
       final coordinator = BridgeCoordinator(
         client: client,
@@ -713,7 +713,7 @@ void main() {
     'cannot forward-walk without an event id to anchor on',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final runner = _RecordingRunner();
       final coordinator = buildCoordinator(
         resolveRoom: () async => room,
@@ -740,7 +740,7 @@ void main() {
     'the retry machinery still kicks in',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final retried = Completer<void>();
       var callCount = 0;
       final runner = _RecordingRunner()
@@ -776,7 +776,7 @@ void main() {
     'runs catch-up',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final runner = _RecordingRunner();
       var resolveFails = true;
       final coordinator = buildCoordinator(
@@ -851,7 +851,7 @@ void main() {
     'into exactly one rerun and both explicit callers await the full cascade',
     () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
       final firstCallGate = Completer<void>();
       final firstCallStarted = Completer<void>();
       final rerunGate = Completer<void>();
@@ -901,7 +901,8 @@ void main() {
     'queue.bridge.skip reason=roomChanged — no cross-room catch-up',
     () async {
       final otherRoom = MockRoom();
-      when(() => otherRoom.id).thenReturn('!otherRoom:example.org');
+      when(() => otherRoom.id)
+          .thenReturn(const RoomId('!otherRoom:example.org'));
       final runner = _RecordingRunner();
       final coordinator = buildCoordinator(
         resolveRoom: () async => otherRoom,
@@ -933,7 +934,7 @@ void main() {
       final generatedRoom = MockRoom();
       final runner = _RecordingRunner();
       when(() => generatedClient.onSync).thenReturn(generatedSyncCtl);
-      when(() => generatedRoom.id).thenReturn(scenario.actualRoomId);
+      when(() => generatedRoom.id).thenReturn(RoomId(scenario.actualRoomId));
 
       final coordinator = BridgeCoordinator(
         client: generatedClient,
@@ -999,7 +1000,7 @@ void main() {
 
     setUp(() {
       room = MockRoom();
-      when(() => room.id).thenReturn(roomId);
+      when(() => room.id).thenReturn(const RoomId(roomId));
     });
 
     test(

@@ -1,5 +1,6 @@
 import 'package:lotti/features/sync/gateway/matrix_sdk_gateway.dart';
 import 'package:lotti/features/sync/matrix/matrix_service.dart';
+import 'package:matrix/matrix.dart' show UserId;
 
 /// Room setup for the two-device Matrix integration tests.
 ///
@@ -28,5 +29,5 @@ Future<void> inviteToTestSyncRoom(
       'inviteToTestSyncRoom: no sync room configured on ${service.client.userID}',
     );
   }
-  await room.invite(userId);
+  await room.invite(UserId(userId));
 }

@@ -540,7 +540,7 @@ void main() {
       when(() => mockRepository.getRelationshipsByRecency()).thenAnswer((_) {
         calls++;
         if (calls == 1) {
-          return Future.value([item('rel-1', title: 'Anna')]);
+          return Future.syncValue([item('rel-1', title: 'Anna')]);
         }
         return second.future;
       });

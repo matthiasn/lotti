@@ -78,14 +78,14 @@ void main() {
           goalCaptureTargetProvider('agent-1').overrideWith(
             (ref) => captureTargetRead != null
                 ? captureTargetRead()
-                : Future.value(captureTarget),
+                : Future.syncValue(captureTarget),
           ),
           goalCategoryIdProvider(
             'agent-1',
           ).overrideWith(
             (ref) => goalRowCategoryRead != null
                 ? goalRowCategoryRead()
-                : Future.value(goalRowCategory),
+                : Future.syncValue(goalRowCategory),
           ),
         ],
       ),

@@ -91,7 +91,7 @@ Widget wrapDayPage(
       dailyOsSetupStatusProvider.overrideWith(
         (ref) => setupStatus == null
             ? Completer<DailyOsSetupStatus>().future
-            : Future.value(setupStatus),
+            : Future.syncValue(setupStatus),
       ),
       ...overrides,
     ],

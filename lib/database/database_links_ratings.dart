@@ -193,7 +193,7 @@ mixin _JournalDbLinksRatings
   /// set before the coalesced wave fires.
   Future<List<EntryLink>> basicLinksForEntryIds(Set<String> ids) {
     final snapshot = Set<String>.unmodifiable(ids);
-    if (snapshot.isEmpty) return Future.value(const <EntryLink>[]);
+    if (snapshot.isEmpty) return Future.syncValue(const <EntryLink>[]);
     return _coalesceBasicLinks(snapshot);
   }
 

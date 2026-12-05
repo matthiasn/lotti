@@ -77,7 +77,7 @@ void main() {
         subDomain: any<String>(named: 'subDomain'),
       ),
     ).thenAnswer((_) async {});
-    when(() => room.id).thenReturn('!room:test');
+    when(() => room.id).thenReturn(const RoomId('!room:test'));
   });
 
   tearDown(() {
@@ -138,9 +138,11 @@ void main() {
               : fault == 'wrongType'
               ? EventTypes.RoomName
               : EventTypes.Message,
-          eventId: fault == 'wrongId' ? 'another-event' : 'verified-event',
-          roomId: fault == 'wrongRoom' ? '!other:test' : '!room:test',
-          senderId: '@sender:example.test',
+          eventId: EventId(
+            fault == 'wrongId' ? 'another-event' : 'verified-event',
+          ),
+          roomId: RoomId(fault == 'wrongRoom' ? '!other:test' : '!room:test'),
+          senderId: const UserId('@sender:example.test'),
           originServerTs: DateTime.utc(2026, 9, 26),
         );
         when(
@@ -164,8 +166,8 @@ void main() {
                       'file': MatrixUploadTestStub.encryptedFileDescriptor(),
                     },
               type: EventTypes.Message,
-              eventId: 'verified-event',
-              senderId: '@sender:example.test',
+              eventId: const EventId('verified-event'),
+              senderId: const UserId('@sender:example.test'),
               originServerTs: DateTime.utc(2026, 9, 26),
               room: room,
             );
@@ -258,8 +260,8 @@ void main() {
                     'url': scenario.key,
                 },
                 type: EventTypes.Message,
-                eventId: 'mxc-event',
-                senderId: '@sender:example.test',
+                eventId: const EventId('mxc-event'),
+                senderId: const UserId('@sender:example.test'),
                 originServerTs: DateTime.utc(2026, 9, 26),
               ),
             );
@@ -388,8 +390,8 @@ void main() {
                   : file,
             },
             type: EventTypes.Message,
-            eventId: 'encrypted-file',
-            senderId: '@sender:example.test',
+            eventId: const EventId('encrypted-file'),
+            senderId: const UserId('@sender:example.test'),
             originServerTs: DateTime.utc(2026, 9, 26),
           ),
         );
@@ -467,8 +469,8 @@ void main() {
         (_) async => MatrixEvent(
           content: {},
           type: EventTypes.Message,
-          eventId: 'attempt-1',
-          senderId: '@sender:example.test',
+          eventId: const EventId('attempt-1'),
+          senderId: const UserId('@sender:example.test'),
           originServerTs: DateTime.utc(2026, 9, 26),
         ),
       );

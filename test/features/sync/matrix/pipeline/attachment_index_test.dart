@@ -216,7 +216,7 @@ void main() {
     String mime = 'image/jpeg',
   }) {
     final e = MockEvent();
-    when(() => e.eventId).thenReturn(eventId);
+    when(() => e.eventId).thenReturn(EventId(eventId));
     when(() => e.attachmentMimetype).thenReturn(mime);
     when(() => e.content).thenReturn({'relativePath': relativePath});
     return e;
@@ -364,7 +364,7 @@ void main() {
     final e = MockEvent();
     when(() => e.attachmentMimetype).thenReturn('image/jpeg');
     when(() => e.content).thenReturn({'relativePath': 'images/a.jpg'});
-    when(() => e.eventId).thenReturn('ev1');
+    when(() => e.eventId).thenReturn(const EventId('ev1'));
 
     index.record(e);
 
@@ -400,7 +400,7 @@ void main() {
       final e1 = MockEvent();
       when(() => e1.attachmentMimetype).thenReturn('image/jpeg');
       when(() => e1.content).thenReturn({'relativePath': 'images/a.jpg'});
-      when(() => e1.eventId).thenReturn('ev1');
+      when(() => e1.eventId).thenReturn(const EventId('ev1'));
       index.record(e1);
 
       // Even when the caller passes a path without a leading slash,
@@ -417,7 +417,7 @@ void main() {
       final e2 = MockEvent();
       when(() => e2.attachmentMimetype).thenReturn('image/jpeg');
       when(() => e2.content).thenReturn({'relativePath': 'images/a.jpg'});
-      when(() => e2.eventId).thenReturn('ev2');
+      when(() => e2.eventId).thenReturn(const EventId('ev2'));
       index.record(e2);
 
       await pumpEventQueue();
@@ -439,7 +439,7 @@ void main() {
 
       MockEvent event(String id, Map<String, Object?> content) {
         final e = MockEvent();
-        when(() => e.eventId).thenReturn(id);
+        when(() => e.eventId).thenReturn(EventId(id));
         when(() => e.attachmentMimetype).thenReturn('image/jpeg');
         when(() => e.content).thenReturn(content);
         return e;
@@ -505,9 +505,9 @@ void main() {
         when(() => event.attachmentMimetype).thenReturn('application/json');
         switch (operation.eventIdMode) {
           case _GeneratedAttachmentEventIdMode.valid:
-            when(() => event.eventId).thenReturn(operation.eventId);
+            when(() => event.eventId).thenReturn(EventId(operation.eventId));
           case _GeneratedAttachmentEventIdMode.empty:
-            when(() => event.eventId).thenReturn('');
+            when(() => event.eventId).thenReturn(const EventId(''));
           case _GeneratedAttachmentEventIdMode.throws:
             when(() => event.eventId).thenThrow(StateError('missing event id'));
         }

@@ -210,7 +210,7 @@ class _ModelDownloadState extends ConsumerState<_ModelDownload> {
       );
       if (mounted) {
         setState(() {
-          _installed = Future.value(true);
+          _installed = Future.syncValue(true);
         });
       }
       await _modelsChanged(container);
@@ -303,7 +303,7 @@ class _ModelDownloadState extends ConsumerState<_ModelDownload> {
       await _modelsChanged(container);
       if (mounted) {
         setState(() {
-          _installed = Future.value(false);
+          _installed = Future.syncValue(false);
           _configurationFailed = false;
           _configurationMissing = false;
         });

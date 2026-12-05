@@ -115,7 +115,7 @@ int _min(int a, int b) => a < b ? a : b;
 
 Event _generatedEvent(String id, int timestampMs) {
   final event = MockEvent();
-  when(() => event.eventId).thenReturn(id);
+  when(() => event.eventId).thenReturn(EventId(id));
   when(
     () => event.originServerTs,
   ).thenReturn(DateTime.fromMillisecondsSinceEpoch(timestampMs));
@@ -130,7 +130,7 @@ void main() {
   group('collectHistoryForBootstrap', () {
     Event buildEvent(String id, int tsMs) {
       final e = MockEvent();
-      when(() => e.eventId).thenReturn(id);
+      when(() => e.eventId).thenReturn(EventId(id));
       when(
         () => e.originServerTs,
       ).thenReturn(DateTime.fromMillisecondsSinceEpoch(tsMs));
@@ -775,7 +775,7 @@ void main() {
   group('collectForwardForBootstrap — reconnect forward-walk', () {
     Event buildEvent(String id, int ts) {
       final e = MockEvent();
-      when(() => e.eventId).thenReturn(id);
+      when(() => e.eventId).thenReturn(EventId(id));
       when(
         () => e.originServerTs,
       ).thenReturn(DateTime.fromMillisecondsSinceEpoch(ts));
@@ -860,7 +860,7 @@ void main() {
         final anchor = buildEvent(r'$anchor', 100);
         when(
           () => room.getTimeline(
-            eventContextId: r'$anchor',
+            eventContextId: const EventId(r'$anchor'),
             limit: 0,
           ),
         ).thenAnswer((_) async => timeline);
@@ -878,7 +878,7 @@ void main() {
         expect(result.stopReason, BootstrapStopReason.serverExhausted);
         verify(
           () => room.getTimeline(
-            eventContextId: r'$anchor',
+            eventContextId: const EventId(r'$anchor'),
             limit: 0,
           ),
         ).called(1);
@@ -936,11 +936,15 @@ void main() {
         final log = MockDomainLogger();
         final tl = MockTimeline();
         when(
-          () => room.getTimeline(eventContextId: r'$anchor', limit: 0),
+          () => room.getTimeline(
+            eventContextId: const EventId(r'$anchor'),
+            limit: 0,
+          ),
         ).thenAnswer((_) async => tl);
         final failure = StateError('context lookup failed');
         when(
-          () => room.getTimeline(eventContextId: r'$e1', limit: 0),
+          () =>
+              room.getTimeline(eventContextId: const EventId(r'$e1'), limit: 0),
         ).thenAnswer((_) async => throw failure);
         final events = [buildEvent(r'$anchor', 100), buildEvent(r'$e1', 110)];
         when(() => tl.events).thenReturn(events);
@@ -1153,13 +1157,22 @@ void main() {
           [r'$first', r'$second'],
         );
         verify(
-          () => room.getTimeline(eventContextId: r'$anchor', limit: 0),
+          () => room.getTimeline(
+            eventContextId: const EventId(r'$anchor'),
+            limit: 0,
+          ),
         ).called(1);
         verify(
-          () => room.getTimeline(eventContextId: r'$first', limit: 0),
+          () => room.getTimeline(
+            eventContextId: const EventId(r'$first'),
+            limit: 0,
+          ),
         ).called(1);
         verify(
-          () => room.getTimeline(eventContextId: r'$second', limit: 0),
+          () => room.getTimeline(
+            eventContextId: const EventId(r'$second'),
+            limit: 0,
+          ),
         ).called(1);
         verify(firstWindow.cancelSubscriptions).called(1);
         verify(secondWindow.cancelSubscriptions).called(1);
@@ -1226,13 +1239,22 @@ void main() {
           [r'$first', r'$second'],
         );
         verify(
-          () => room.getTimeline(eventContextId: r'$anchor', limit: 0),
+          () => room.getTimeline(
+            eventContextId: const EventId(r'$anchor'),
+            limit: 0,
+          ),
         ).called(1);
         verify(
-          () => room.getTimeline(eventContextId: r'$first', limit: 0),
+          () => room.getTimeline(
+            eventContextId: const EventId(r'$first'),
+            limit: 0,
+          ),
         ).called(1);
         verify(
-          () => room.getTimeline(eventContextId: r'$second', limit: 0),
+          () => room.getTimeline(
+            eventContextId: const EventId(r'$second'),
+            limit: 0,
+          ),
         ).called(1);
         verify(initialWindow.cancelSubscriptions).called(1);
         verify(secondWindow.cancelSubscriptions).called(1);

@@ -45,7 +45,7 @@ class _RecordingInnerSink implements BootstrapSink {
 
 Event _buildEvent(String id) {
   final event = MockEvent();
-  when(() => event.eventId).thenReturn(id);
+  when(() => event.eventId).thenReturn(EventId(id));
   when(() => event.type).thenReturn(EventTypes.Message);
   return event;
 }

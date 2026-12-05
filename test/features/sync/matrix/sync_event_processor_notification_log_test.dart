@@ -505,7 +505,7 @@ void main() {
             required NotificationEntity payload,
           }) {
             final result = MockEvent();
-            when(() => result.eventId).thenReturn(eventId);
+            when(() => result.eventId).thenReturn(EventId(eventId));
             when(
               () => result.attachmentMimetype,
             ).thenReturn('application/json');

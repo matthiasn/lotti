@@ -2390,7 +2390,7 @@ void main() {
           );
           when(() => repository.getAgentState(any())).thenAnswer((invocation) {
             final agentId = invocation.positionalArguments.single as String;
-            return Future.value(
+            return Future.syncValue(
               agentId == dormantId ? dormantState : activeState,
             );
           });
@@ -2660,7 +2660,7 @@ void main() {
           );
           when(() => repository.getAgentState(any())).thenAnswer((invocation) {
             final agentId = invocation.positionalArguments.single as String;
-            return Future.value(
+            return Future.syncValue(
               agentId == failingId ? failingState : succeedingState,
             );
           });

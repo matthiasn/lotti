@@ -89,7 +89,7 @@ Future<BootstrapResult> collectForwardForBootstrapImpl({
   late Timeline timeline;
   try {
     timeline = await room.getTimeline(
-      eventContextId: anchorEventId,
+      eventContextId: EventId(anchorEventId),
       limit: 0,
     );
   } catch (error, stackTrace) {
@@ -292,7 +292,7 @@ Future<BootstrapResult> collectForwardForBootstrapImpl({
           final nextContextAnchorEventId = newestEventIdSoFar;
           roundTrips++;
           timeline = await room.getTimeline(
-            eventContextId: nextContextAnchorEventId,
+            eventContextId: EventId(nextContextAnchorEventId),
             limit: 0,
           );
           contextAnchorEventId = nextContextAnchorEventId;

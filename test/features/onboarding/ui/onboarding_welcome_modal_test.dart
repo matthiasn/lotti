@@ -665,7 +665,7 @@ void main() {
     when(
       catRepo.getAllCategoriesIncludingHidden,
     ).thenAnswer(
-      (_) => categoriesGate?.future ?? Future.value(existingCategories),
+      (_) => categoriesGate?.future ?? Future.syncValue(existingCategories),
     );
     // Reused categories are resurrected/rebound through updateCategory;
     // echo back the updated definition like the real repository does.

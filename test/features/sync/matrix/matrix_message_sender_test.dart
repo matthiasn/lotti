@@ -537,7 +537,7 @@ void main() {
     when(
       () => journalDb.getConfigFlag(any<String>()),
     ).thenAnswer((_) async => false);
-    when(() => room.id).thenReturn('!room:test');
+    when(() => room.id).thenReturn(RoomId('!room:test'));
     when(
       () => room.sendFileEvent(
         any<MatrixFile>(),
@@ -719,7 +719,7 @@ void main() {
       final vectorClockService = MockVectorClockService();
       final localRoom = MockRoom();
       when(vectorClockService.getHost).thenAnswer((_) async => 'host-A');
-      when(() => localRoom.id).thenReturn('!room:test');
+      when(() => localRoom.id).thenReturn(RoomId('!room:test'));
       final localRegistry = SentEventRegistry();
       final localSender = MatrixMessageSender(
         loggingService: loggingService,
@@ -3489,8 +3489,8 @@ void main() {
                     }
                   : {},
               type: EventTypes.Message,
-              eventId: 'file-id',
-              senderId: '@sender:example.test',
+              eventId: EventId('file-id'),
+              senderId: UserId('@sender:example.test'),
               originServerTs: DateTime.utc(2026, 9, 26),
             ),
           );

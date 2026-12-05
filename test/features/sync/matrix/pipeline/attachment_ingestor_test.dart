@@ -27,7 +27,7 @@ Event _makeEvent({
   Map<String, dynamic>? content,
 }) {
   final e = MockEvent();
-  when(() => e.eventId).thenReturn(eventId);
+  when(() => e.eventId).thenReturn(EventId(eventId));
   when(() => e.attachmentMimetype).thenReturn(mime);
   when(() => e.content).thenReturn(
     content ??

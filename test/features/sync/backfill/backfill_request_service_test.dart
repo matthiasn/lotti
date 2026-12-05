@@ -2548,7 +2548,7 @@ void main() {
             ).thenAnswer((_) {
               queryCount++;
               if (queryCount == 1) return firstQuery.future;
-              return Future.value(<SyncSequenceLogItem>[]);
+              return Future.syncValue(<SyncSequenceLogItem>[]);
             });
 
             final service = buildService(

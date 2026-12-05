@@ -246,7 +246,7 @@ extension AnyMatrixStreamHelperScenario on glados.Any {
 
 Event hBuildGeneratedEvent(GeneratedStreamEvent generated) {
   final event = MockEvent();
-  when(() => event.eventId).thenReturn(generated.eventId);
+  when(() => event.eventId).thenReturn(EventId(generated.eventId));
   when(
     () => event.originServerTs,
   ).thenReturn(DateTime.fromMillisecondsSinceEpoch(generated.timestampMs));

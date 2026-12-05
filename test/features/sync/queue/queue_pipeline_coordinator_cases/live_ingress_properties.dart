@@ -390,8 +390,9 @@ extension _LiveIngressPropertyCases on _QueueCoordinatorTestSetup {
               roomId: scenario.eventRoomIdAt(i),
               originTsMs: i,
             );
-            when(() => event.eventId).thenReturn(eventId);
-            when(() => event.roomId).thenReturn(scenario.eventRoomIdAt(i));
+            when(() => event.eventId).thenReturn(EventId(eventId));
+            when(() => event.roomId)
+                .thenReturn(RoomId(scenario.eventRoomIdAt(i)));
             when(() => event.type).thenReturn(operation.type);
             when(() => event.status).thenReturn(operation.status);
             when(

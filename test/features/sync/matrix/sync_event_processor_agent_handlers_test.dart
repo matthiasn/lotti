@@ -6394,7 +6394,8 @@ void main() {
           processorWithIndex.agentRepository = device.repository;
 
           descriptorEvent = MockEvent();
-          when(() => descriptorEvent.eventId).thenReturn('desc-event-id');
+          when(() => descriptorEvent.eventId)
+              .thenReturn(const EventId('desc-event-id'));
           when(
             () => descriptorEvent.attachmentMimetype,
           ).thenReturn('application/json');
@@ -6506,7 +6507,7 @@ void main() {
               required AgentDomainEntity entity,
             }) {
               final result = MockEvent();
-              when(() => result.eventId).thenReturn(eventId);
+              when(() => result.eventId).thenReturn(EventId(eventId));
               when(
                 () => result.attachmentMimetype,
               ).thenReturn('application/json');
@@ -6616,7 +6617,7 @@ void main() {
             final linkDescriptorEvent = MockEvent();
             when(
               () => linkDescriptorEvent.eventId,
-            ).thenReturn('link-desc-event-id');
+            ).thenReturn(const EventId('link-desc-event-id'));
             when(
               () => linkDescriptorEvent.attachmentMimetype,
             ).thenReturn('application/json');
@@ -6974,7 +6975,9 @@ void main() {
             );
             when(() => event.text).thenReturn(encodeMessage(message));
             when(
-              () => indexRoom.getEventById('agent-payload-not-yet-indexed'),
+              () => indexRoom.getEventById(
+                const EventId('agent-payload-not-yet-indexed'),
+              ),
             ).thenAnswer((_) async => null);
 
             final before = await device.storedRows();

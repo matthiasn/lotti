@@ -50,7 +50,7 @@ void main() {
           invocation,
         ) {
           final name = invocation.positionalArguments.single as String;
-          return Future.value(
+          return Future.syncValue(
             ConfigFlag(
               name: name,
               description: 'Description for $name',

@@ -128,7 +128,7 @@ void main() {
       projectNextStepsProvider(projectId).overrideWith(
         (ref) => withoutSnapshot
             ? Completer<ProjectNextStepsSnapshot>().future
-            : Future.value(
+            : Future.syncValue(
                 ProjectNextStepsSnapshot(
                   steps: items ?? steps,
                   runCreatedAt: legacyRun ? null : (run ?? runCreatedAt),

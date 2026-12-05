@@ -37,7 +37,7 @@ MatrixEvent _stateEvent({
 /// Registers a [MockRoom] for [roomId] on the shared [client] and returns it.
 MockRoom _stubRoom(MockMatrixClient client, String roomId) {
   final room = MockRoom();
-  when(() => client.getRoomById(roomId)).thenReturn(room);
+  when(() => client.getRoomById(RoomId(roomId))).thenReturn(room);
   return room;
 }
 
@@ -275,8 +275,8 @@ void main() {
           MatrixEvent(
             type: 'm.room.message',
             content: const <String, Object?>{},
-            senderId: '@user:server',
-            eventId: '\$e$millis',
+            senderId: const UserId('@user:server'),
+            eventId: EventId('\$e$millis'),
             originServerTs: DateTime.fromMillisecondsSinceEpoch(millis),
           ),
       ],
@@ -434,7 +434,7 @@ void main() {
   });
 
   test('currentDeviceId reflects the client session', () {
-    when(() => client.deviceID).thenReturn('DEVICE_A');
+    when(() => client.deviceID).thenReturn(const DeviceId('DEVICE_A'));
     expect(gateway.currentDeviceId, 'DEVICE_A');
   });
 
@@ -480,7 +480,7 @@ void main() {
     );
 
     expect(roomId, '!room:server');
-    verifyNever(() => client.getRoomById(any<String>()));
+    verifyNever(() => client.getRoomById(RoomId(any<String>())));
     verify(() => client.getRoomState('!room:server')).called(1);
   });
 
@@ -676,7 +676,8 @@ void main() {
 
   test('sendText returns event id when successful', () async {
     final room = _stubRoom(client, '!room:server');
-    when(() => room.sendEvent(any())).thenAnswer((_) async => 'event');
+    when(() => room.sendEvent(any()))
+        .thenAnswer((_) async => const EventId('event'));
 
     final eventId = await gateway.sendText(
       roomId: '!room:server',
@@ -688,7 +689,8 @@ void main() {
 
   test('sendText registers event ID in sent registry', () async {
     final room = _stubRoom(client, '!room:server');
-    when(() => room.sendEvent(any())).thenAnswer((_) async => r'$text-evt');
+    when(() => room.sendEvent(any()))
+        .thenAnswer((_) async => const EventId(r'$text-evt'));
 
     await gateway.sendText(roomId: '!room:server', message: 'hi');
 
@@ -712,7 +714,7 @@ void main() {
     final room = _stubRoom(client, '!room:server');
     when(
       () => room.sendFileEvent(any(), extraContent: any(named: 'extraContent')),
-    ).thenAnswer((_) async => 'file');
+    ).thenAnswer((_) async => const EventId('file'));
 
     final eventId = await gateway.sendFile(
       roomId: '!room:server',
@@ -729,7 +731,8 @@ void main() {
       final room = _stubRoom(client, '!room:server');
       // Stub only the no-extraContent overload; the impl must call this form
       // (and not pass `extraContent:`) when the named param is null.
-      when(() => room.sendFileEvent(any())).thenAnswer((_) async => r'$plain');
+      when(() => room.sendFileEvent(any()))
+          .thenAnswer((_) async => const EventId(r'$plain'));
 
       final eventId = await gateway.sendFile(
         roomId: '!room:server',
@@ -750,7 +753,7 @@ void main() {
     final room = _stubRoom(client, '!room:server');
     when(
       () => room.sendFileEvent(any(), extraContent: any(named: 'extraContent')),
-    ).thenAnswer((_) async => r'$file-evt');
+    ).thenAnswer((_) async => const EventId(r'$file-evt'));
 
     await gateway.sendFile(
       roomId: '!room:server',

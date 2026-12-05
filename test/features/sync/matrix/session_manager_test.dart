@@ -341,11 +341,12 @@ void main() {
                 ? null
                 : persistedRoomId;
           });
-          when(() => client.getRoomById(persistedRoomId)).thenAnswer((_) {
-            return scenario.roomKind == _GeneratedSessionRoomKind.cached
-                ? room
-                : null;
-          });
+          when(() => client.getRoomById(const RoomId(persistedRoomId)))
+              .thenAnswer((_) {
+                return scenario.roomKind == _GeneratedSessionRoomKind.cached
+                    ? room
+                    : null;
+              });
           when(() => roomManager.joinRoom(persistedRoomId)).thenAnswer((
             _,
           ) async {

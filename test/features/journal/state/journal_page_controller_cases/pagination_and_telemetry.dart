@@ -121,7 +121,7 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
         settle(async);
 
         expect(
-          read().pagingController?.value.items?.map((t) => t.meta.id),
+          read().pagingController?.value.items.map((t) => t.meta.id),
           ['krill', 'feeder-rota', 'fish-census'],
         );
         expect(read().relatedByMeaningIds, {'fish-census'});
@@ -216,7 +216,7 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
         settle(async);
 
         expect(
-          read().pagingController?.value.items?.map((t) => t.meta.id),
+          read().pagingController?.value.items.map((t) => t.meta.id),
           ['krill'],
         );
         expect(read().relatedByMeaningIds, isEmpty);
@@ -239,7 +239,7 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
         controller.setSearchString('colony');
         settle(async);
         expect(
-          read().pagingController?.value.items?.map((t) => t.meta.id),
+          read().pagingController?.value.items.map((t) => t.meta.id),
           ['first'],
         );
 
@@ -248,7 +248,7 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
         settle(async);
 
         expect(
-          read().pagingController?.value.items?.map((t) => t.meta.id),
+          read().pagingController?.value.items.map((t) => t.meta.id),
           ['first'],
         );
         expect(read().relatedByMeaningIds, {'first'});
@@ -258,7 +258,7 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
         settle(async);
 
         expect(
-          read().pagingController?.value.items?.map((t) => t.meta.id),
+          read().pagingController?.value.items.map((t) => t.meta.id),
           ['second'],
         );
         expect(read().relatedByMeaningIds, {'second'});
@@ -287,7 +287,7 @@ void _registerPaginationAndTelemetry(JournalControllerTestSetup setup) {
         settle(async);
 
         expect(
-          read().pagingController?.value.items?.map((t) => t.meta.id),
+          read().pagingController?.value.items.map((t) => t.meta.id),
           ['newer'],
         );
         expect(read().relatedByMeaningIds, {'newer'});

@@ -94,7 +94,7 @@ void main() {
                 mockCloudRepository,
               ),
               aiConfigByIdProvider(testPromptId).overrideWith(
-                (ref) => Future.value(testPromptConfig),
+                (ref) => Future.syncValue(testPromptConfig),
               ),
             ]),
           )

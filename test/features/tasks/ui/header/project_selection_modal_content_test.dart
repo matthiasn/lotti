@@ -257,7 +257,7 @@ void main() {
             ref.watch(dependency);
             loads++;
             return loads == 1
-                ? Future.value([alpha, beta])
+                ? Future.syncValue([alpha, beta])
                 : Completer<List<ProjectEntry>>().future;
           }),
           configFlagProvider(

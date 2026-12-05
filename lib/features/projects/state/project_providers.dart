@@ -353,7 +353,7 @@ Future<ProjectsOverviewSnapshot> _attachProjectAgentSidecars(
     ),
     agentRepository.getAgentStatesByAgentIds(agentIds),
     aiConfigRepository == null
-        ? Future.value(const <String, String?>{})
+        ? Future.syncValue(const <String, String?>{})
         : _assignedProfileNamesByAgentId(
             agentIds,
             agentRepository,

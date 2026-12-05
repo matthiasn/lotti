@@ -1,6 +1,6 @@
 // `legacy` is Flutter's own material library, kept on purpose: dependencies
 // such as flutter_quill still take its types, and the bridge maps to them.
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use, migrate_design_widgets
 
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter/services.dart';

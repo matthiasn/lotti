@@ -36,7 +36,8 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
           when(() => event.content).thenReturn({
             'relativePath': 'audio/2026-04-21/foo.m4a.json',
           });
-          when(() => event.eventId).thenReturn(r'$attachmentEvent');
+          when(() => event.eventId)
+              .thenReturn(const EventId(r'$attachmentEvent'));
           attachmentIndex.record(event);
 
           await pumpEventQueue();
@@ -89,7 +90,8 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
             final event = MockEvent();
             when(() => event.attachmentMimetype).thenReturn('audio/m4a');
             when(() => event.content).thenReturn({'relativePath': path});
-            when(() => event.eventId).thenReturn('\$ev-${path.hashCode}');
+            when(() => event.eventId)
+                .thenReturn(EventId('\$ev-${path.hashCode}'));
             attachmentIndex.record(event);
           }
           // Flush all queued microtasks first, then drain the timer.
@@ -162,7 +164,7 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
           when(() => event.content).thenReturn({
             'relativePath': 'audio/2026-04-21/foo.m4a.json',
           });
-          when(() => event.eventId).thenReturn(r'$ev');
+          when(() => event.eventId).thenReturn(const EventId(r'$ev'));
           attachmentIndex.record(event);
           await pumpEventQueue();
           // Trigger the debounce window so the flush kicks off.
@@ -334,7 +336,7 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
           when(() => event.content).thenReturn({
             'relativePath': 'audio/2026-04-21/foo.m4a.json',
           });
-          when(() => event.eventId).thenReturn(r'$attachment');
+          when(() => event.eventId).thenReturn(const EventId(r'$attachment'));
           attachmentIndex.record(event);
           await pumpEventQueue();
           await coordinator.flushPendingPathResurrectionsForTest();

@@ -238,7 +238,7 @@ void main() {
           ),
           overrides: [
             aiConfigByIdProvider(testPromptId).overrideWith(
-              (ref) => Future.value(invalidConfig),
+              (ref) => Future.syncValue(invalidConfig),
             ),
           ],
         ),
@@ -281,7 +281,7 @@ void main() {
           ),
           overrides: [
             aiConfigByIdProvider(testPromptId).overrideWith(
-              (ref) => Future.value(testPromptConfig),
+              (ref) => Future.syncValue(testPromptConfig),
             ),
           ],
         ),

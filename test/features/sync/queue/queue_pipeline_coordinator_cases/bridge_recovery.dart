@@ -23,7 +23,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           when(() => queue.resumeFloorTs(roomId)).thenAnswer((_) async => 3000);
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => room.partial).thenReturn(false);
           when(() => roomManager.currentRoom).thenReturn(room);
           final timeline = MockTimeline();
@@ -86,12 +86,13 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           );
           addTearDown(realQueue.dispose);
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => roomManager.currentRoom).thenReturn(room);
 
           final ciphertext = MockEvent();
-          when(() => ciphertext.eventId).thenReturn(r'$ciphertext');
-          when(() => ciphertext.roomId).thenReturn(roomId);
+          when(() => ciphertext.eventId)
+              .thenReturn(const EventId(r'$ciphertext'));
+          when(() => ciphertext.roomId).thenReturn(RoomId(roomId));
           when(() => ciphertext.type).thenReturn(EventTypes.Encrypted);
           when(
             () => ciphertext.originServerTs,
@@ -116,7 +117,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
             if (backwardTimelineCalls == 1) {
               return manualTimelineGate.future;
             }
-            return Future<Timeline>.value(bridgeTimeline);
+            return Future<Timeline>.syncValue(bridgeTimeline);
           });
 
           final coordinator = QueuePipelineCoordinator(
@@ -180,7 +181,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
         'a failed floor-reconciling walk releases the room lane for its retry',
         () async {
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => roomManager.currentRoom).thenReturn(room);
           final timeline = MockTimeline();
           when(() => timeline.events).thenReturn(<Event>[]);
@@ -242,7 +243,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           );
           addTearDown(secondQueue.dispose);
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => roomManager.currentRoom).thenReturn(room);
 
           final backwardTimeline = MockTimeline();
@@ -306,7 +307,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(realQueue.dispose);
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = MockTimeline();
           when(() => timeline.events).thenReturn(<Event>[]);
           when(() => timeline.canRequestHistory).thenReturn(false);
@@ -318,7 +319,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           // _resolveRoom tries currentRoom first, falls back to
           // client.getRoomById — exercise the fallback.
           when(() => roomManager.currentRoom).thenReturn(null);
-          when(() => client.getRoomById(roomId)).thenReturn(room);
+          when(() => client.getRoomById(RoomId(roomId))).thenReturn(room);
 
           final coordinator = QueuePipelineCoordinator(
             syncEventTrust: AdmittingSyncEventTrust(),
@@ -335,7 +336,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
 
           // The bridge should have resolved the room via client.getRoomById
           // and called getTimeline.
-          verify(() => client.getRoomById(roomId)).called(1);
+          verify(() => client.getRoomById(RoomId(roomId))).called(1);
           verify(() => room.getTimeline(limit: any(named: 'limit'))).called(1);
         },
       );
@@ -355,7 +356,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(realQueue.dispose);
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = MockTimeline();
           when(() => timeline.events).thenReturn(<Event>[]);
           when(() => timeline.canRequestHistory).thenReturn(false);
@@ -415,7 +416,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(realQueue.dispose);
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = MockTimeline();
           when(() => timeline.events).thenReturn(<Event>[]);
           when(() => timeline.canRequestHistory).thenReturn(false);
@@ -489,10 +490,11 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(realQueue.dispose);
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final forwardTimeline = MockTimeline();
           final anchor = MockEvent();
-          when(() => anchor.eventId).thenReturn(r'$server-anchor');
+          when(() => anchor.eventId)
+              .thenReturn(const EventId(r'$server-anchor'));
           when(
             () => anchor.originServerTs,
           ).thenReturn(DateTime.fromMillisecondsSinceEpoch(5000));
@@ -524,7 +526,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           // backward (no eventContextId) walk must NOT run.
           verify(
             () => room.getTimeline(
-              eventContextId: r'$server-anchor',
+              eventContextId: const EventId(r'$server-anchor'),
               limit: any(named: 'limit'),
             ),
           ).called(1);
@@ -561,7 +563,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(realQueue.dispose);
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = MockTimeline();
           when(() => timeline.events).thenReturn(<Event>[]);
           when(() => timeline.canRequestHistory).thenReturn(false);

@@ -42,7 +42,7 @@ class GatedSettings {
       if (!held) {
         durable[invocation.positionalArguments[0] as String] =
             invocation.positionalArguments[1] as String;
-        return Future.value(1);
+        return Future.syncValue(1);
       }
       final done = Completer<void>();
       _inFlight.add((
@@ -209,7 +209,7 @@ class WakeDevice {
       syncService: replica.syncService,
       requiresLease: requiresLease,
       localHostId: () {
-        if (!holdSteps) return Future.value(host);
+        if (!holdSteps) return Future.syncValue(host);
         final lookup = Completer<String?>();
         _hostLookups.add(lookup);
         return lookup.future;

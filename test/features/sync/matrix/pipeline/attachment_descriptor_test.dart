@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/sync/matrix/consts.dart';
 import 'package:lotti/features/sync/matrix/pipeline/attachment_descriptor.dart';
+import 'package:matrix/matrix.dart' show EventId, RoomId;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
@@ -13,8 +14,8 @@ void main() {
     String mimetype = 'image/jpeg',
   }) {
     final e = MockEvent();
-    when(() => e.eventId).thenReturn(eventId);
-    when(() => e.roomId).thenReturn(roomId);
+    when(() => e.eventId).thenReturn(EventId(eventId));
+    when(() => e.roomId).thenReturn(RoomId(roomId));
     when(() => e.attachmentMimetype).thenReturn(mimetype);
     when(() => e.content).thenReturn(content);
     return e;

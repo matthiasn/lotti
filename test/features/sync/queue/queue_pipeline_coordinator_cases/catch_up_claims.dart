@@ -8,8 +8,8 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
     Event syncPayload(String id, int tsMs) {
       final event = MockEvent();
       final content = <String, dynamic>{'msgtype': syncMessageType};
-      when(() => event.eventId).thenReturn(id);
-      when(() => event.roomId).thenReturn(roomId);
+      when(() => event.eventId).thenReturn(EventId(id));
+      when(() => event.roomId).thenReturn(RoomId(roomId));
       when(() => event.type).thenReturn(EventTypes.Message);
       when(() => event.status).thenReturn(EventStatus.synced);
       when(() => event.content).thenReturn(content);
@@ -74,7 +74,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
           httpClient: httpClient,
         );
         addTearDown(() => sdk.dispose(closeDatabase: false));
-        final room = Room(id: roomId, client: sdk)..partial = false;
+        final room = Room(id: RoomId(roomId), client: sdk)..partial = false;
         sdk.rooms.add(room);
         when(() => sessionManager.client).thenReturn(sdk);
         when(
@@ -83,8 +83,8 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
         when(() => roomManager.currentRoom).thenReturn(room);
         final payload = MatrixEvent(
           type: EventTypes.Message,
-          eventId: r'$sdk-payload',
-          senderId: '@peer:example.org',
+          eventId: const EventId(r'$sdk-payload'),
+          senderId: const UserId('@peer:example.org'),
           originServerTs: DateTime.fromMillisecondsSinceEpoch(9000),
           content: {'msgtype': syncMessageType},
         );
@@ -96,14 +96,14 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
           ),
         );
         when(
-          () => sdkDb.deleteTimelineForRoom(roomId),
+          () => sdkDb.deleteTimelineForRoom(RoomId(roomId)),
         ).thenAnswer((_) async {});
         when(
           () => sdkDb.getUser(payload.senderId, room),
         ).thenAnswer((_) async => null);
         when(
           () => sdkDb.storeEventUpdate(
-            roomId,
+            RoomId(roomId),
             payload,
             EventUpdateType.timeline,
             sdk,
@@ -112,7 +112,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
         final reachedStore = Completer<void>();
         final releaseStore = Completer<void>();
         when(
-          () => sdkDb.storeRoomUpdate(roomId, update, any(), sdk),
+          () => sdkDb.storeRoomUpdate(RoomId(roomId), update, any(), sdk),
         ).thenAnswer((_) async {
           reachedStore.complete();
           await releaseStore.future;
@@ -173,7 +173,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
       () async {
         await seedMarker(ts: 5000, eventId: r'$anchor');
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         when(() => room.partial).thenReturn(false);
         when(() => room.client).thenReturn(client);
         when(() => roomManager.currentRoom).thenReturn(room);
@@ -297,7 +297,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
       () async {
         await seedMarker(ts: 5000, eventId: r'$anchor');
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         when(() => room.partial).thenReturn(false);
         when(() => room.client).thenReturn(client);
         when(() => roomManager.currentRoom).thenReturn(room);
@@ -501,7 +501,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
       'a limited sync claims the gap through the real bridge before its '
       'pass runs (ClaimOnGap)',
       () async {
-        when(() => client.getRoomById(roomId)).thenReturn(null);
+        when(() => client.getRoomById(RoomId(roomId))).thenReturn(null);
         final coordinator = QueuePipelineCoordinator(
           syncEventTrust: AdmittingSyncEventTrust(),
           syncDb: syncDb,
@@ -585,7 +585,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
         final coordinator = buildReal(realQueue);
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         final tip = syncPayload(r'$tip', 300);
         final timeline = MockTimeline();
         when(() => timeline.events).thenReturn(<Event>[tip]);
@@ -646,7 +646,7 @@ extension _CatchUpClaimCases on _QueueCoordinatorTestSetup {
         final coordinator = buildReal(realQueue);
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         final anchor = syncPayload(r'$anchor', 100);
         final e1 = syncPayload(r'$e1', 110);
         final timeline = MockTimeline();

@@ -344,7 +344,7 @@ void main() {
           makeTaskBrowseWidget(originalTask),
           overrides: [
             taskLiveDataProvider.overrideWith(
-              (ref, id) => Future.value(updatedTask),
+              (ref, id) => Future.syncValue(updatedTask),
             ),
           ],
         ),
@@ -402,7 +402,7 @@ void main() {
           makeTaskBrowseWidget(task),
           overrides: [
             taskOneLinerProvider.overrideWith(
-              (ref, id) => Future.value('Implementing OAuth2 flow'),
+              (ref, id) => Future.syncValue('Implementing OAuth2 flow'),
             ),
           ],
         ),
@@ -433,7 +433,7 @@ void main() {
           makeTaskBrowseWidget(task),
           overrides: [
             taskOneLinerProvider.overrideWith(
-              (ref, id) => Future.value(null),
+              (ref, id) => Future.syncValue(null),
             ),
           ],
         ),

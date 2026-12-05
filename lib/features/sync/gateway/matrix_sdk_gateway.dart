@@ -219,7 +219,7 @@ class MatrixSdkGateway implements MatrixSyncGateway {
   }
 
   @override
-  Room? getRoomById(String roomId) => _client.getRoomById(roomId);
+  Room? getRoomById(String roomId) => _client.getRoomById(RoomId(roomId));
 
   @override
   Future<String> sendText({
@@ -230,7 +230,7 @@ class MatrixSdkGateway implements MatrixSyncGateway {
     bool parseMarkdown = false,
     bool displayPendingEvent = true,
   }) async {
-    final room = _client.getRoomById(roomId);
+    final room = _client.getRoomById(RoomId(roomId));
     final content = <String, dynamic>{
       'msgtype': messageType ?? MessageTypes.Text,
       'body': message,
@@ -253,7 +253,7 @@ class MatrixSdkGateway implements MatrixSyncGateway {
     required MatrixFile file,
     Map<String, dynamic>? extraContent,
   }) async {
-    final room = _client.getRoomById(roomId);
+    final room = _client.getRoomById(RoomId(roomId));
     final eventId = extraContent == null
         ? await room?.sendFileEvent(file)
         : await room?.sendFileEvent(

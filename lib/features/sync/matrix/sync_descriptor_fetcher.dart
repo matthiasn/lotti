@@ -52,7 +52,8 @@ class MatrixDescriptorFetcher implements SyncDescriptorFetcher {
   });
 
   /// Builds the fetcher on a [client], answering from the rooms it holds.
-  new forClient(Client client) : this(resolveRoom: client.getRoomById);
+  new forClient(Client client)
+    : this(resolveRoom: (id) => client.getRoomById(RoomId(id)));
 
   final Room? Function(String roomId) _resolveRoom;
 
@@ -74,7 +75,7 @@ class MatrixDescriptorFetcher implements SyncDescriptorFetcher {
     final room = _resolveRoom(roomId);
     if (room == null) return SyncDescriptorLookup.none;
     var descriptor = await room
-        .getEventById(eventId)
+        .getEventById(EventId(eventId))
         .timeout(SyncTuning.attachmentDownloadTimeout);
     descriptor = await _decrypt(descriptor, room);
     var source = 'cacheOrServer';

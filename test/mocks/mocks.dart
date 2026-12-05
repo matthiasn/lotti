@@ -357,7 +357,7 @@ class MockJournalDb extends Mock implements JournalDb {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<bool>.value(false);
+    return Future<bool>.syncValue(false);
   }
 
   /// Unstubbed, no version of the link is stored — so every
@@ -380,7 +380,7 @@ class MockJournalDb extends Mock implements JournalDb {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<List<EntryLink>>.value(const <EntryLink>[]);
+    return Future<List<EntryLink>>.syncValue(const <EntryLink>[]);
   }
 
   /// Unstubbed, no link has the id — so a link created behind a mocked
@@ -442,8 +442,9 @@ class MockRoom extends Mock implements Room;
 
 class MockTimeline extends Mock implements Timeline;
 
-/// The SDK event carries every member of [SyncEnvelope], so one mock serves
-/// the live ingestion paths and the Room-free apply path alike.
+/// One mock serves the live ingestion paths and the Room-free apply path
+/// alike. The SDK types `roomId` as `RoomId?` and [SyncEnvelope] as
+/// `String`, so the mock narrows it to `RoomId`, which satisfies both.
 class MockEvent extends Mock implements Event, SyncEnvelope {
   new() {
     // Default stub so tests that don't care about originServerTs still get a
@@ -452,8 +453,11 @@ class MockEvent extends Mock implements Event, SyncEnvelope {
     when(() => originServerTs).thenReturn(DateTime(2026, 4, 20));
     // Likewise a room id: `AttachmentDescriptor.fromEvent` reads it for every
     // descriptor a test records, and the combined signature is non-nullable.
-    when(() => roomId).thenReturn('!mock-room:example.org');
+    when(() => roomId).thenReturn(const RoomId('!mock-room:example.org'));
   }
+
+  @override
+  RoomId get roomId;
 }
 
 class MockSyncAttachmentFetcher extends Mock implements SyncAttachmentFetcher;
@@ -490,7 +494,7 @@ class MockMatrixSyncGateway extends Mock implements MatrixSyncGateway {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<bool>.value(false);
+    return Future<bool>.syncValue(false);
   }
 }
 

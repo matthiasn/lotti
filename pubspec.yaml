@@ -19,9 +19,9 @@ environment:
   flutter: '>=3.50.0'
 
 dependencies:
-  a2ui_agent: ^0.3.0
-  a2ui_core: ^0.7.0
-  a2ui_flutter: ^0.3.0
+  a2ui_agent: ^0.6.0
+  a2ui_core: ^0.10.0
+  a2ui_flutter: ^0.6.0
   async: ^2.13.1
   audio_decoder: ^0.8.1
   audio_session: ^0.1.25
@@ -62,9 +62,7 @@ dependencies:
   flutter_image_compress: ^2.5.1
   flutter_lame: 1.0.3
   flutter_linkify: ^6.0.0
-  # flutter_local_notifications 23.x hard-codes Android compileSdk 37, like
-  # permission_handler 13.x below; both move once android/build.gradle does.
-  flutter_local_notifications: ^22.3.3
+  flutter_local_notifications: ^23.0.4
   flutter_localizations:
     sdk: flutter
   flutter_map: ^8.3.2
@@ -75,7 +73,7 @@ dependencies:
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
   flutter_svg: ^2.5.1
-  flutter_vodozemac: ^0.9.2
+  flutter_vodozemac: ^0.10.0
   form_builder_validators: ^11.3.0
   formz: ^0.8.1
   freezed_annotation: ^3.1.0
@@ -91,7 +89,7 @@ dependencies:
   health: ^13.3.1
   http: ^1.6.0
   image: ^4.13.1
-  infinite_scroll_pagination: ^5.2.0
+  infinite_scroll_pagination: ^6.0.0
   intersperse: ^2.0.0
   intl: ^0.20.3
   json_annotation: ^4.12.0
@@ -100,7 +98,7 @@ dependencies:
   latlong2: ^0.10.1
   lucide_icons_flutter: ^4.0.5
   material_ui: ^1.11.1
-  matrix: ^16.0.4
+  matrix: ^19.0.0
   media_kit: ^1.2.6
   media_kit_libs_audio: ^1.0.7
   meta: ^1.19.0
@@ -113,9 +111,7 @@ dependencies:
   package_info_plus: ^10.2.2
   path: ^1.9.1
   path_provider: ^2.1.6
-  # permission_handler 13.x hard-codes Android compileSdk 37 in its plugin
-  # module; android/build.gradle pins 36 (targetSdk follows it).
-  permission_handler: ^12.0.3
+  permission_handler: ^13.0.2
   photo_view: ^0.15.0
   pointycastle: ^4.0.0
   qr_flutter: ^4.1.0
@@ -129,6 +125,8 @@ dependencies:
   rxdart: ^0.28.0
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
+  # 2.x ships ONNX Runtime 1.28.2, which has no onnxruntime-android Maven
+  # artifact; see the sherpa_onnx_* overrides below.
   sherpa_onnx: 1.13.4
   sliver_tools: ^0.2.12
   sodium: ^4.1.2+1
@@ -143,9 +141,11 @@ dependencies:
   vector_math: ^2.4.4
   wechat_assets_picker: ^10.1.3
   widgetbook: ^3.25.0
-  # window_manager 0.6 rebuilds every desktop platform on the nativeapi C++
-  # core and moves the 0.5 API (windowManager, WindowListener) to a
-  # deprecated bridge; lib/services/window_service.dart is built on 0.5.
+  # window_manager 0.6+ runs on the nativeapi C++ core and moves the 0.5 API
+  # (windowManager, WindowListener) to a deprecated bridge;
+  # lib/services/window_service.dart is built on 0.5. Its cnativeapi build
+  # hook also needs GTK, X11 and Xi headers for every Linux `flutter test`
+  # and `dart run`, which CI's test and tool jobs do not install.
   window_manager: ^0.5.2
   wolt_modal_sheet: ^0.12.0
   zxing2: ^0.2.4
@@ -207,7 +207,7 @@ dev_dependencies:
   # them resolves (and pubspec.lock pins); a bound here would only force a
   # second edit on every plugin major bump.
   # Parses Dart directives in test/architecture/feature_import_direction_test.dart.
-  analyzer: ^13.0.0
+  analyzer: ^14.7.0
   arb_utils: ^0.11.1
   archive: ^4.7.1
   build_runner: ^2.15.1

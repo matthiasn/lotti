@@ -37,7 +37,7 @@ void main() {
             (ref, taskId) async => taskTitle,
           ),
           aiAttributionDetailsProvider.overrideWith(
-            (ref, id) => loadDetails?.call() ?? Future.value(details),
+            (ref, id) => loadDetails?.call() ?? Future.syncValue(details),
           ),
           aiAttributionForArtifactProvider.overrideWith(
             (ref, artifact) async => details,

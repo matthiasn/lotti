@@ -10,14 +10,14 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
     ]) {
       test('encrypted response admission: $outcome', () async {
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         when(() => room.partial).thenReturn(false);
         when(() => room.client).thenReturn(client);
         when(() => roomManager.currentRoom).thenReturn(room);
         final raw = MatrixEvent(
           type: EventTypes.Encrypted,
-          eventId: r'$encrypted-response',
-          senderId: '@peer:example.org',
+          eventId: const EventId(r'$encrypted-response'),
+          senderId: const UserId('@peer:example.org'),
           originServerTs: DateTime.fromMillisecondsSinceEpoch(6000),
           content: {'ciphertext': 'opaque'},
           unsigned: outcome == 'localEcho'
@@ -115,7 +115,7 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
       'response recovery failures leave later admissions usable',
       () async {
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         when(() => room.partial).thenReturn(false);
         when(() => room.client).thenReturn(client);
         when(() => roomManager.currentRoom).thenReturn(room);
@@ -143,8 +143,8 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
                     events: [
                       MatrixEvent(
                         type: EventTypes.Encrypted,
-                        eventId: r'$failed-response',
-                        senderId: '@peer:example.org',
+                        eventId: const EventId(r'$failed-response'),
+                        senderId: const UserId('@peer:example.org'),
                         originServerTs: DateTime.fromMillisecondsSinceEpoch(
                           6000,
                         ),
@@ -185,7 +185,7 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
       'pending response claim leaves descriptors live and snapshots payloads',
       () async {
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         when(() => room.partial).thenReturn(false);
         when(() => room.client).thenReturn(client);
         when(() => roomManager.currentRoom).thenReturn(room);
@@ -202,8 +202,8 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
         ).thenAnswer((_) => claim.future);
         final raw = MatrixEvent(
           type: EventTypes.Message,
-          eventId: r'$payload',
-          senderId: '@peer:example.org',
+          eventId: const EventId(r'$payload'),
+          senderId: const UserId('@peer:example.org'),
           originServerTs: DateTime.utc(2026),
           content: {
             'msgtype': syncMessageType,
@@ -226,8 +226,8 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
         verifyNever(() => queue.enqueueLive(any()));
         final descriptor = Event(
           type: EventTypes.Message,
-          eventId: r'$descriptor',
-          senderId: '@peer:example.org',
+          eventId: const EventId(r'$descriptor'),
+          senderId: const UserId('@peer:example.org'),
           originServerTs: DateTime.utc(2026),
           room: room,
           content: {
@@ -384,8 +384,9 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
         verifyStartClaim();
 
         final foreign = MockEvent();
-        when(() => foreign.eventId).thenReturn(r'$other');
-        when(() => foreign.roomId).thenReturn('!someOtherRoom:example.org');
+        when(() => foreign.eventId).thenReturn(const EventId(r'$other'));
+        when(() => foreign.roomId)
+            .thenReturn(const RoomId('!someOtherRoom:example.org'));
         when(() => foreign.type).thenReturn(EventTypes.Message);
         timelineCtl.add(foreign);
         await pumpEventQueue();
@@ -437,8 +438,8 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
             roomId: roomId,
             originTsMs: 1234,
           );
-          when(() => e.eventId).thenReturn(id);
-          when(() => e.roomId).thenReturn(roomId);
+          when(() => e.eventId).thenReturn(EventId(id));
+          when(() => e.roomId).thenReturn(RoomId(roomId));
           when(() => e.type).thenReturn(EventTypes.Message);
           when(() => e.status).thenReturn(EventStatus.synced);
           bench.sentEventRegistry.register(id);
@@ -572,7 +573,7 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
         'downloaded, so it cannot stand in for a payload JSON',
         () async {
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => room.partial).thenReturn(false);
           when(() => room.client).thenReturn(client);
           when(() => roomManager.currentRoom).thenReturn(room);
@@ -586,8 +587,8 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
 
           Event descriptor(String eventId) => Event(
             type: EventTypes.Message,
-            eventId: eventId,
-            senderId: '@peer:example.org',
+            eventId: EventId(eventId),
+            senderId: const UserId('@peer:example.org'),
             originServerTs: DateTime.utc(2026),
             room: room,
             content: {
@@ -715,8 +716,8 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
             roomId: roomId,
             originTsMs: 1234,
           );
-          when(() => echoed.eventId).thenReturn(r'$self-echo');
-          when(() => echoed.roomId).thenReturn(roomId);
+          when(() => echoed.eventId).thenReturn(const EventId(r'$self-echo'));
+          when(() => echoed.roomId).thenReturn(RoomId(roomId));
           when(() => echoed.type).thenReturn(EventTypes.Message);
           when(() => echoed.status).thenReturn(EventStatus.synced);
           registry.register(r'$self-echo');
@@ -757,8 +758,8 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
             roomId: roomId,
             originTsMs: 1234,
           );
-          when(() => peer.eventId).thenReturn(r'$peer-event');
-          when(() => peer.roomId).thenReturn(roomId);
+          when(() => peer.eventId).thenReturn(const EventId(r'$peer-event'));
+          when(() => peer.roomId).thenReturn(RoomId(roomId));
           when(() => peer.type).thenReturn(EventTypes.Message);
           when(() => peer.status).thenReturn(EventStatus.synced);
           final enqueued = Completer<void>();
@@ -826,8 +827,9 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
           // status=sending — would otherwise bypass the registry entirely
           // because the registry never learns the transaction id.
           final pending = MockEvent();
-          when(() => pending.eventId).thenReturn('m1761234567890-txn-id');
-          when(() => pending.roomId).thenReturn(roomId);
+          when(() => pending.eventId)
+              .thenReturn(const EventId('m1761234567890-txn-id'));
+          when(() => pending.roomId).thenReturn(RoomId(roomId));
           when(() => pending.type).thenReturn(EventTypes.Message);
           when(() => pending.status).thenReturn(EventStatus.sending);
 
@@ -836,15 +838,17 @@ extension _LiveIngressCases on _QueueCoordinatorTestSetup {
           // register() call has not run yet (it runs after sendEvent
           // returns, which is after this fake-sync fires).
           final optimistic = MockEvent();
-          when(() => optimistic.eventId).thenReturn(r'$server-assigned-id');
-          when(() => optimistic.roomId).thenReturn(roomId);
+          when(() => optimistic.eventId)
+              .thenReturn(const EventId(r'$server-assigned-id'));
+          when(() => optimistic.roomId).thenReturn(RoomId(roomId));
           when(() => optimistic.type).thenReturn(EventTypes.Message);
           when(() => optimistic.status).thenReturn(EventStatus.sent);
 
           // Error fake-sync: send failed mid-flight.
           final errored = MockEvent();
-          when(() => errored.eventId).thenReturn('m-errored-txn');
-          when(() => errored.roomId).thenReturn(roomId);
+          when(() => errored.eventId)
+              .thenReturn(const EventId('m-errored-txn'));
+          when(() => errored.roomId).thenReturn(RoomId(roomId));
           when(() => errored.type).thenReturn(EventTypes.Message);
           when(() => errored.status).thenReturn(EventStatus.error);
 

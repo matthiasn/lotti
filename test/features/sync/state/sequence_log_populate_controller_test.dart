@@ -360,7 +360,7 @@ void main() {
           if (scenario.failurePhase == phase) {
             return Future<int>.error(failure);
           }
-          return Future<int>.value(scenario.countFor(phase));
+          return Future<int>.syncValue(scenario.countFor(phase));
         }
 
         when(

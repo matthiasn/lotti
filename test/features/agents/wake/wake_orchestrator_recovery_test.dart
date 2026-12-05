@@ -698,7 +698,7 @@ void main() {
           );
           when(() => mockRepository.getAgentState(any())).thenAnswer((call) {
             final agentId = call.positionalArguments.first as String;
-            return Future.value(
+            return Future.syncValue(
               agentId == 'content-cancel-agent' ? contentState : null,
             );
           });
@@ -753,7 +753,7 @@ void main() {
           );
           when(() => mockRepository.getAgentState(any())).thenAnswer((call) {
             final agentId = call.positionalArguments.first as String;
-            return Future.value(
+            return Future.syncValue(
               agentId == 'acquisition-agent' ? contentState : null,
             );
           });
@@ -826,7 +826,7 @@ void main() {
           );
           when(() => mockRepository.getAgentState(any())).thenAnswer((call) {
             final agentId = call.positionalArguments.first as String;
-            return Future.value(
+            return Future.syncValue(
               agentId == 'content-agent' ? contentState : null,
             );
           });
@@ -1206,7 +1206,7 @@ void main() {
             if (agentId != 'persisted-policy-agent') return Future.value();
             policyReads++;
             if (policyReads == 2) return finalPolicyGate.future;
-            return Future.value(
+            return Future.syncValue(
               policyReads < 3 ? enabledIdentity : disabledIdentity,
             );
           });

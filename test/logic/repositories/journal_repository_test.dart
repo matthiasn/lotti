@@ -458,7 +458,7 @@ void main() {
       // intents keep the operation for the next start, and the page stays
       // open (`specs/tla/ChecklistMembership.tla`, DeleteReportsFailure).
       for (final (name, outcome) in [
-        ('refused', Future<bool?>.value(false)),
+        ('refused', Future<bool?>.syncValue(false)),
         ('fails', Future<bool?>.value()),
       ]) {
         test('a tombstone write that is $name is reported as not deleted, '

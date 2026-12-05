@@ -74,7 +74,7 @@ class _LifecycleBench {
     when(() => repository.getEntity(any())).thenAnswer((_) {
       // Inside a transaction nothing else can write, so the read is
       // immediate; outside one, the trace decides when it returns.
-      if (Zone.current[_inTransaction] == true) return Future.value(stored);
+      if (Zone.current[_inTransaction] == true) return Future.syncValue(stored);
       final read = _PendingRead(stored);
       reads.add(read);
       return read.completer.future;

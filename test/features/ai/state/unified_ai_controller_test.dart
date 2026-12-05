@@ -205,7 +205,7 @@ void main() {
               mockRepository,
             ),
             aiConfigByIdProvider('prompt-join').overrideWith(
-              (ref) => Future.value(promptConfig),
+              (ref) => Future.syncValue(promptConfig),
             ),
           ]),
         );
@@ -289,7 +289,7 @@ void main() {
               mockRepository,
             ),
             aiConfigByIdProvider('prompt-1').overrideWith(
-              (ref) => Future.value(promptConfig),
+              (ref) => Future.syncValue(promptConfig),
             ),
           ]),
         );
@@ -397,7 +397,7 @@ void main() {
             mockRepository,
           ),
           aiConfigByIdProvider('prompt-1').overrideWith(
-            (ref) => Future.value(promptConfig),
+            (ref) => Future.syncValue(promptConfig),
           ),
         ]),
       );
@@ -472,7 +472,7 @@ void main() {
               mockRepository,
             ),
             aiConfigByIdProvider('prompt-1').overrideWith(
-              (ref) => Future.value(promptConfig),
+              (ref) => Future.syncValue(promptConfig),
             ),
           ]),
         );

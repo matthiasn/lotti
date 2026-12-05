@@ -642,7 +642,7 @@ void main() {
       ).thenAnswer((_) async => 1);
       when(() => persistence.updateMetadata(any())).thenAnswer((invocation) {
         final meta = invocation.positionalArguments.first as Metadata;
-        return Future.value(
+        return Future.syncValue(
           meta.copyWith(vectorClock: const VectorClock({'real-host': 7})),
         );
       });

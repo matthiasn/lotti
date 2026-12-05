@@ -101,7 +101,7 @@ void main() {
           (ref) =>
               taskAgentLookups?.removeAt(0) ??
               taskAgentLookup ??
-              Future.value(taskAgent),
+              Future.syncValue(taskAgent),
         ),
         // The internals panel resolves the identity; keeping it in flight
         // renders the panel shell without the tab bodies' providers.

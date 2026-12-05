@@ -4237,7 +4237,7 @@ void main() {
         ...overrides(editSpec: current),
         selfTargetedPendingChangeSetsProvider('goal-1').overrideWith((ref) {
           pendingReads++;
-          return Future.value([]);
+          return Future.syncValue([]);
         }),
       ],
     );
@@ -6484,7 +6484,7 @@ void main() {
         await pumpEditWith(
           tester,
           measurables: measurables.stream,
-          category: Future.value('cat-1'),
+          category: Future.syncValue('cat-1'),
         );
 
         await tester.enterText(

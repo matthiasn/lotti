@@ -40,7 +40,7 @@ class MatrixUploadTestStub {
   final client = MockMatrixClient();
   final descriptors = <String, MatrixEvent>{};
 
-  Future<String?> Function(Invocation) record(
+  Future<EventId?> Function(Invocation) record(
     Future<String?> Function(Invocation) upload,
   ) => (invocation) async {
     final file = invocation.positionalArguments.first as MatrixFile;
@@ -56,11 +56,11 @@ class MatrixUploadTestStub {
           ...extra,
         },
         type: EventTypes.Message,
-        eventId: id,
-        senderId: '@sender:example.test',
+        eventId: EventId(id),
+        senderId: const UserId('@sender:example.test'),
         originServerTs: DateTime.utc(2026, 9, 26),
       );
     }
-    return id;
+    return id == null ? null : EventId(id);
   };
 }

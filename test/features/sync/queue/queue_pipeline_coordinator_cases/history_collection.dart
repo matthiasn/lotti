@@ -16,7 +16,7 @@ extension _HistoryCollectionCases on _QueueCoordinatorTestSetup {
         'exits immediately when the server has no history',
         () async {
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = MockTimeline();
           when(() => roomManager.currentRoom).thenReturn(room);
           when(
@@ -62,7 +62,7 @@ extension _HistoryCollectionCases on _QueueCoordinatorTestSetup {
           );
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = MockTimeline();
           when(() => roomManager.currentRoom).thenReturn(room);
           when(
@@ -126,7 +126,7 @@ extension _HistoryCollectionCases on _QueueCoordinatorTestSetup {
           );
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = MockTimeline();
           when(() => roomManager.currentRoom).thenReturn(room);
           when(
@@ -135,8 +135,9 @@ extension _HistoryCollectionCases on _QueueCoordinatorTestSetup {
 
           final encrypted = buildEvent(EventTypes.Encrypted);
           final decrypted = MockEvent();
-          when(() => decrypted.eventId).thenReturn(r'$decrypted-bootstrap');
-          when(() => decrypted.roomId).thenReturn(roomId);
+          when(() => decrypted.eventId)
+              .thenReturn(const EventId(r'$decrypted-bootstrap'));
+          when(() => decrypted.roomId).thenReturn(RoomId(roomId));
           when(() => decrypted.type).thenReturn(EventTypes.Message);
           when(
             () => decrypted.originServerTs,
@@ -190,7 +191,7 @@ extension _HistoryCollectionCases on _QueueCoordinatorTestSetup {
           );
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = MockTimeline();
           when(() => roomManager.currentRoom).thenReturn(room);
           when(

@@ -111,7 +111,7 @@ void main() {
   group('room operations', () {
     test('joinRoom returns the joined room id', () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn('!joined:server');
+      when(() => room.id).thenReturn(const RoomId('!joined:server'));
       when(() => roomManager.joinRoom(any())).thenAnswer((_) async => room);
 
       expect(await buildOps().joinRoom('!req:server'), '!joined:server');
@@ -212,8 +212,8 @@ void main() {
   group('device operations', () {
     test('getUnverifiedDevices maps the gateway list to plain device rows', () {
       final keys = MockDeviceKeys();
-      when(() => keys.deviceId).thenReturn('PHONE');
-      when(() => keys.userId).thenReturn('@alice:example.com');
+      when(() => keys.deviceId).thenReturn(const DeviceId('PHONE'));
+      when(() => keys.userId).thenReturn(const UserId('@alice:example.com'));
       when(() => keys.deviceDisplayName).thenReturn('Pixel 7');
       when(gateway.unverifiedDevices).thenReturn([keys]);
 
@@ -268,7 +268,7 @@ void main() {
 
         verify(
           () => keyManager.clearOrUseOutboundGroupSession(
-            '!room:server',
+            const RoomId('!room:server'),
             wipe: true,
             use: false,
           ),
@@ -334,7 +334,7 @@ void main() {
 
         verify(
           () => keyManager.clearOrUseOutboundGroupSession(
-            '!room-b:server',
+            const RoomId('!room-b:server'),
             wipe: true,
             use: false,
           ),
@@ -398,7 +398,7 @@ void main() {
           password: 'secret',
         ),
       );
-      when(() => client.userID).thenReturn(userId);
+      when(() => client.userID).thenReturn(const UserId(userId));
       when(() => gateway.currentDeviceId).thenReturn('THIS_DEVICE');
       when(
         () => gateway.deleteDevice(any(), auth: any(named: 'auth')),
@@ -414,7 +414,8 @@ void main() {
       when(() => svc.incomingKeyVerificationRunner).thenReturn(null);
       when(() => queue.readmitUntrusted(any())).thenAnswer((_) async => 0);
       when(() => roomManager.currentRoomId).thenReturn('!room:server');
-      when(() => client.getRoomById('!room:server')).thenReturn(null);
+      when(() => client.getRoomById(const RoomId('!room:server')))
+          .thenReturn(null);
     });
 
     test(
@@ -470,7 +471,8 @@ void main() {
       'and leaves runners for other devices alone',
       () async {
         final matchingVerification = MockKeyVerification();
-        when(() => matchingVerification.deviceId).thenReturn('DEV1');
+        when(() => matchingVerification.deviceId)
+            .thenReturn(const DeviceId('DEV1'));
         final matchingRunner = MockKeyVerificationRunner();
         when(
           () => matchingRunner.keyVerification,
@@ -478,7 +480,8 @@ void main() {
         when(matchingRunner.cancelVerification).thenAnswer((_) async {});
 
         final otherVerification = MockKeyVerification();
-        when(() => otherVerification.deviceId).thenReturn('OTHER');
+        when(() => otherVerification.deviceId)
+            .thenReturn(const DeviceId('OTHER'));
         final otherRunner = MockKeyVerificationRunner();
         when(() => otherRunner.keyVerification).thenReturn(otherVerification);
 
@@ -500,7 +503,7 @@ void main() {
       'deletion',
       () async {
         final verification = MockKeyVerification();
-        when(() => verification.deviceId).thenReturn('DEV1');
+        when(() => verification.deviceId).thenReturn(const DeviceId('DEV1'));
         final runner = MockKeyVerificationRunner();
         when(() => runner.keyVerification).thenReturn(verification);
         when(runner.cancelVerification).thenThrow(Exception('gone'));
@@ -892,14 +895,14 @@ void main() {
     setUp(() {
       client = MockMatrixClient();
       when(() => sessionManager.client).thenReturn(client);
-      when(() => client.userID).thenReturn(userId);
+      when(() => client.userID).thenReturn(const UserId(userId));
       when(() => client.userDeviceKeysLoading).thenReturn(null);
       when(() => gateway.currentDeviceId).thenReturn('THIS_DEVICE');
     });
 
     DeviceKeys keysFor(String deviceId, {required bool verified}) {
       final keys = MockDeviceKeys();
-      when(() => keys.deviceId).thenReturn(deviceId);
+      when(() => keys.deviceId).thenReturn(DeviceId(deviceId));
       when(() => keys.deviceDisplayName).thenReturn(null);
       when(() => keys.verified).thenReturn(verified);
       return keys;

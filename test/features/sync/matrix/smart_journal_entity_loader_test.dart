@@ -207,7 +207,7 @@ void main() {
           required JournalEntry payload,
         }) {
           final result = MockEvent();
-          when(() => result.eventId).thenReturn(eventId);
+          when(() => result.eventId).thenReturn(EventId(eventId));
           when(() => result.attachmentMimetype).thenReturn('application/json');
           when(() => result.content).thenReturn({'relativePath': relJson});
           when(result.downloadAndDecryptAttachment).thenAnswer(
@@ -298,7 +298,7 @@ void main() {
           required JournalEntry payload,
         }) {
           final result = MockEvent();
-          when(() => result.eventId).thenReturn(eventId);
+          when(() => result.eventId).thenReturn(EventId(eventId));
           when(() => result.attachmentMimetype).thenReturn('application/json');
           when(() => result.content).thenReturn({'relativePath': relJson});
           when(result.downloadAndDecryptAttachment).thenAnswer(
@@ -367,7 +367,8 @@ void main() {
       () async {
         const relJson = '/text_entries/2024-01-01/mismatch.text.json';
         final descriptor = MockEvent();
-        when(() => descriptor.eventId).thenReturn('mismatched-event');
+        when(() => descriptor.eventId)
+            .thenReturn(const EventId('mismatched-event'));
         when(
           () => descriptor.attachmentMimetype,
         ).thenReturn('application/json');
@@ -407,7 +408,8 @@ void main() {
           entryText: const EntryText(plainText: 'exact without clock'),
         );
         final descriptor = MockEvent();
-        when(() => descriptor.eventId).thenReturn('exact-no-vc-event');
+        when(() => descriptor.eventId)
+            .thenReturn(const EventId('exact-no-vc-event'));
         when(
           () => descriptor.attachmentMimetype,
         ).thenReturn('application/json');
@@ -438,7 +440,8 @@ void main() {
     test('exact attachment rejects empty downloaded bytes', () async {
       const relJson = '/text_entries/2024-01-01/exact-empty.text.json';
       final descriptor = MockEvent();
-      when(() => descriptor.eventId).thenReturn('exact-empty-event');
+      when(() => descriptor.eventId)
+          .thenReturn(const EventId('exact-empty-event'));
       when(() => descriptor.attachmentMimetype).thenReturn('application/json');
       when(() => descriptor.content).thenReturn({'relativePath': relJson});
       when(descriptor.downloadAndDecryptAttachment).thenAnswer(
@@ -493,7 +496,7 @@ void main() {
 
       final index = RecordedAttachmentStack();
       final ev = MockEvent();
-      when(() => ev.eventId).thenReturn('evt-img-empty');
+      when(() => ev.eventId).thenReturn(const EventId('evt-img-empty'));
       when(() => ev.attachmentMimetype).thenReturn('image/jpeg');
       when(() => ev.content).thenReturn({'relativePath': relMedia});
       when(ev.downloadAndDecryptAttachment).thenAnswer(
@@ -551,7 +554,7 @@ void main() {
         await mediaFile.writeAsBytes(List.filled(existing, 7));
 
         final ev = MockEvent();
-        when(() => ev.eventId).thenReturn('evt-img-trunc');
+        when(() => ev.eventId).thenReturn(const EventId('evt-img-trunc'));
         when(() => ev.attachmentMimetype).thenReturn('image/jpeg');
         when(() => ev.content).thenReturn({
           'relativePath': relMedia,
@@ -679,7 +682,7 @@ void main() {
       final index = RecordedAttachmentStack();
       final ev = MockEvent();
       final mediaUri = Uri.parse('mxc://server/img-empty-retry');
-      when(() => ev.eventId).thenReturn('evt-img-empty-retry');
+      when(() => ev.eventId).thenReturn(const EventId('evt-img-empty-retry'));
       when(() => ev.attachmentMimetype).thenReturn('image/jpeg');
       when(() => ev.content).thenReturn({'relativePath': relMedia});
       final database = _buildPurgeChain(ev);
@@ -751,7 +754,8 @@ void main() {
         final index = RecordedAttachmentStack();
         final ev = MockEvent();
         final mediaUri = Uri.parse('mxc://server/img-delete-throws');
-        when(() => ev.eventId).thenReturn('evt-img-delete-throws');
+        when(() => ev.eventId)
+            .thenReturn(const EventId('evt-img-delete-throws'));
         when(() => ev.attachmentMimetype).thenReturn('image/jpeg');
         when(() => ev.content).thenReturn({'relativePath': relMedia});
         final database = _buildPurgeChain(ev);
@@ -830,7 +834,7 @@ void main() {
         final index = RecordedAttachmentStack();
         final ev = MockEvent();
         final mediaUri = Uri.parse('mxc://server/img-empty-twice');
-        when(() => ev.eventId).thenReturn('evt-img-empty-twice');
+        when(() => ev.eventId).thenReturn(const EventId('evt-img-empty-twice'));
         when(() => ev.attachmentMimetype).thenReturn('image/jpeg');
         when(() => ev.content).thenReturn({'relativePath': relMedia});
         final database = _buildPurgeChain(ev);
@@ -895,7 +899,7 @@ void main() {
       const relJson = '/text_entries/2024-02-01/empty.text.json';
       final index = RecordedAttachmentStack();
       final ev = MockEvent();
-      when(() => ev.eventId).thenReturn('evt-json-empty');
+      when(() => ev.eventId).thenReturn(const EventId('evt-json-empty'));
       when(() => ev.attachmentMimetype).thenReturn('application/json');
       when(() => ev.content).thenReturn({'relativePath': relJson});
       when(
@@ -1211,7 +1215,7 @@ void main() {
 
         final index = RecordedAttachmentStack();
         final ev = MockEvent();
-        when(() => ev.eventId).thenReturn('evt-img-present');
+        when(() => ev.eventId).thenReturn(const EventId('evt-img-present'));
         when(() => ev.attachmentMimetype).thenReturn('image/jpeg');
         when(() => ev.content).thenReturn({'relativePath': relMedia});
         when(ev.downloadAndDecryptAttachment).thenAnswer(
@@ -1366,7 +1370,7 @@ void main() {
       const relJson = '/text_entries/2024-01-01/stale.text.json';
       final index = RecordedAttachmentStack(logging: loggingService);
       final ev = MockEvent();
-      when(() => ev.eventId).thenReturn('evt-stale');
+      when(() => ev.eventId).thenReturn(const EventId('evt-stale'));
       when(() => ev.attachmentMimetype).thenReturn('application/json');
       when(() => ev.content).thenReturn({'relativePath': relJson});
       final database = _buildPurgeChain(ev);
@@ -1460,7 +1464,7 @@ void main() {
       const relJson = '/text_entries/2024-01-01/empty_first.text.json';
       final index = RecordedAttachmentStack(logging: loggingService);
       final ev = MockEvent();
-      when(() => ev.eventId).thenReturn('evt-empty-first');
+      when(() => ev.eventId).thenReturn(const EventId('evt-empty-first'));
       when(() => ev.attachmentMimetype).thenReturn('application/json');
       when(() => ev.content).thenReturn({'relativePath': relJson});
       final descriptorUri = Uri.parse('mxc://server/empty-first');
@@ -1525,7 +1529,7 @@ void main() {
       const relJson = '/text_entries/2024-01-01/staler.text.json';
       final index = RecordedAttachmentStack(logging: loggingService);
       final ev = MockEvent();
-      when(() => ev.eventId).thenReturn('evt-staler');
+      when(() => ev.eventId).thenReturn(const EventId('evt-staler'));
       when(() => ev.attachmentMimetype).thenReturn('application/json');
       when(() => ev.content).thenReturn({'relativePath': relJson});
       final database = _buildPurgeChain(ev);
@@ -1594,7 +1598,7 @@ void main() {
       const relJson = '/text_entries/2024-01-01/always_stale.text.json';
       final index = RecordedAttachmentStack(logging: loggingService);
       final ev = MockEvent();
-      when(() => ev.eventId).thenReturn('evt-stale-loop');
+      when(() => ev.eventId).thenReturn(const EventId('evt-stale-loop'));
       when(() => ev.attachmentMimetype).thenReturn('application/json');
       when(() => ev.content).thenReturn({'relativePath': relJson});
       final database = _buildPurgeChain(ev);
@@ -1682,7 +1686,7 @@ void main() {
           const relJson = '/text_entries/2024-01-01/reset.text.json';
           final index = RecordedAttachmentStack(logging: loggingService);
           final ev = MockEvent();
-          when(() => ev.eventId).thenReturn('evt-reset');
+          when(() => ev.eventId).thenReturn(const EventId('evt-reset'));
           when(() => ev.attachmentMimetype).thenReturn('application/json');
           when(() => ev.content).thenReturn({'relativePath': relJson});
           final database = _buildPurgeChain(ev);
@@ -1780,8 +1784,8 @@ void main() {
         final index = RecordedAttachmentStack(logging: loggingService);
         final evA = MockEvent();
         final evB = MockEvent();
-        when(() => evA.eventId).thenReturn('evt-a');
-        when(() => evB.eventId).thenReturn('evt-b');
+        when(() => evA.eventId).thenReturn(const EventId('evt-a'));
+        when(() => evB.eventId).thenReturn(const EventId('evt-b'));
         when(() => evA.attachmentMimetype).thenReturn('application/json');
         when(() => evB.attachmentMimetype).thenReturn('application/json');
         when(() => evA.content).thenReturn({'relativePath': relJsonA});
@@ -1883,7 +1887,7 @@ void main() {
         const relJson = '/text_entries/2024-01-01/no_mxc.text.json';
         final index = RecordedAttachmentStack(logging: loggingService);
         final ev = MockEvent();
-        when(() => ev.eventId).thenReturn('evt-no-mxc');
+        when(() => ev.eventId).thenReturn(const EventId('evt-no-mxc'));
         when(() => ev.attachmentMimetype).thenReturn('application/json');
         when(() => ev.content).thenReturn({'relativePath': relJson});
         final database = _buildPurgeChain(ev);
@@ -1947,7 +1951,7 @@ void main() {
         const relJson = '/text_entries/2024-01-01/delete_error.text.json';
         final index = RecordedAttachmentStack(logging: loggingService);
         final ev = MockEvent();
-        when(() => ev.eventId).thenReturn('evt-delete-error');
+        when(() => ev.eventId).thenReturn(const EventId('evt-delete-error'));
         when(() => ev.attachmentMimetype).thenReturn('application/json');
         when(() => ev.content).thenReturn({'relativePath': relJson});
         final database = _buildPurgeChain(ev);
@@ -2035,7 +2039,7 @@ void main() {
           const relJson = '/text_entries/2024-01-02/vc_present.text.json';
           final index = RecordedAttachmentStack(logging: loggingService);
           final ev = MockEvent();
-          when(() => ev.eventId).thenReturn('evt-vc-present');
+          when(() => ev.eventId).thenReturn(const EventId('evt-vc-present'));
           when(() => ev.attachmentMimetype).thenReturn('application/json');
           when(() => ev.content).thenReturn({'relativePath': relJson});
           final entry = JournalEntry(
@@ -2075,7 +2079,7 @@ void main() {
           const relJson = '/text_entries/2024-01-03/missing_vc.text.json';
           final index = RecordedAttachmentStack(logging: loggingService);
           final ev = MockEvent();
-          when(() => ev.eventId).thenReturn('evt-missing-vc');
+          when(() => ev.eventId).thenReturn(const EventId('evt-missing-vc'));
           when(() => ev.attachmentMimetype).thenReturn('application/json');
           when(() => ev.content).thenReturn({'relativePath': relJson});
           final entry = JournalEntry(
@@ -2122,7 +2126,7 @@ void main() {
         const relJson = '/text_entries/2024-01-04/both_null.text.json';
         final index = RecordedAttachmentStack(logging: loggingService);
         final ev = MockEvent();
-        when(() => ev.eventId).thenReturn('evt-both-null');
+        when(() => ev.eventId).thenReturn(const EventId('evt-both-null'));
         when(() => ev.attachmentMimetype).thenReturn('application/json');
         when(() => ev.content).thenReturn({'relativePath': relJson});
         final entry = JournalEntry(
@@ -2160,7 +2164,7 @@ void main() {
         const relJson = '/text_entries/2024-01-05/empty_second.text.json';
         final index = RecordedAttachmentStack(logging: loggingService);
         final ev = MockEvent();
-        when(() => ev.eventId).thenReturn('evt-empty-second');
+        when(() => ev.eventId).thenReturn(const EventId('evt-empty-second'));
         when(() => ev.attachmentMimetype).thenReturn('application/json');
         when(() => ev.content).thenReturn({'relativePath': relJson});
         final database = _buildPurgeChain(ev);
@@ -2229,7 +2233,7 @@ void main() {
         const relJson = '/text_entries/2024-01-06/invalid_json.text.json';
         final index = RecordedAttachmentStack(logging: loggingService);
         final ev = MockEvent();
-        when(() => ev.eventId).thenReturn('evt-invalid-json');
+        when(() => ev.eventId).thenReturn(const EventId('evt-invalid-json'));
         when(() => ev.attachmentMimetype).thenReturn('application/json');
         when(() => ev.content).thenReturn({'relativePath': relJson});
         final database = _buildPurgeChain(ev);
@@ -2290,7 +2294,7 @@ void main() {
       var downloads = 0;
       final index = RecordedAttachmentStack();
       final ev = MockEvent();
-      when(() => ev.eventId).thenReturn('evt-present');
+      when(() => ev.eventId).thenReturn(const EventId('evt-present'));
       when(ev.downloadAndDecryptAttachment).thenAnswer((_) async {
         downloads++;
         return MatrixFile(bytes: Uint8List.fromList(const []), name: 'x');

@@ -392,7 +392,7 @@ void main() {
             any(),
           ),
         ).thenAnswer(
-          (_) => writes++ == 0 ? firstWrite.future : Future.value(1),
+          (_) => writes++ == 0 ? firstWrite.future : Future.syncValue(1),
         );
         final notifier = container.read(
           dailyOsPreferencesControllerProvider.notifier,

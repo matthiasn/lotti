@@ -34,8 +34,8 @@ void main() {
   }) {
     final event = MockEvent();
     when(() => event.type).thenReturn(EventTypes.Message);
-    when(() => event.eventId).thenReturn(id);
-    when(() => event.roomId).thenReturn(room);
+    when(() => event.eventId).thenReturn(EventId(id));
+    when(() => event.roomId).thenReturn(RoomId(room));
     when(() => event.content).thenReturn(content);
     when(() => event.attachmentMimetype).thenReturn('image/jpeg');
     return event;

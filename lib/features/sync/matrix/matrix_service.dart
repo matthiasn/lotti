@@ -579,7 +579,7 @@ class MatrixService implements SyncService {
 
     if (myRoomId != null) {
       targetRoomId = myRoomId;
-      targetRoom = client.getRoomById(myRoomId) ?? targetRoom;
+      targetRoom = client.getRoomById(RoomId(myRoomId)) ?? targetRoom;
     }
 
     // Track a coarse-grained sent type for stats
@@ -733,7 +733,7 @@ class MatrixService implements SyncService {
   /// one it handed over or the one [setConfig] last set.
   @override
   Future<MatrixConfig?> loadConfig() =>
-      Future.value(_sessionManager.matrixConfig);
+      Future.syncValue(_sessionManager.matrixConfig);
 
   @override
   Future<void> deleteConfig() async {

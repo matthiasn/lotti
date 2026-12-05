@@ -1116,7 +1116,7 @@ void main() {
           // key until this test makes Bob eligible again.
           await bobDevice.setVerified(false, false);
           await alice.client.encryption!.keyManager
-              .clearOrUseOutboundGroupSession(roomId, wipe: true);
+              .clearOrUseOutboundGroupSession(RoomId(roomId), wipe: true);
 
           await _stageMediaEntity(
             entity: image,
@@ -1191,11 +1191,14 @@ void main() {
 
           await bobDevice.setVerified(true, false);
           final outboundSession = alice.client.encryption!.keyManager
-              .getOutboundGroupSession(roomId)
+              .getOutboundGroupSession(RoomId(roomId))
               ?.outboundGroupSession;
           expect(outboundSession, isNotNull);
           final aliceInboundSession = await alice.client.encryption!.keyManager
-              .loadInboundGroupSession(roomId, outboundSession!.sessionId);
+              .loadInboundGroupSession(
+                RoomId(roomId),
+                outboundSession!.sessionId,
+              );
           final originalSessionKey =
               aliceInboundSession?.content['session_key'];
           expect(originalSessionKey, isA<String>());
@@ -1232,7 +1235,7 @@ void main() {
           }
           expect(
             await bob.client.encryption!.keyManager.loadInboundGroupSession(
-              roomId,
+              RoomId(roomId),
               outboundSession.sessionId,
             ),
             isNotNull,
@@ -1311,7 +1314,7 @@ void main() {
             await bobDevice.setVerified(true, false);
           }
           await alice.client.encryption!.keyManager
-              .clearOrUseOutboundGroupSession(roomId, wipe: true);
+              .clearOrUseOutboundGroupSession(RoomId(roomId), wipe: true);
         }
       },
       // Four sequential operations use lateKeyTimeout. Keep the harness

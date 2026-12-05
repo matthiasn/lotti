@@ -7,8 +7,8 @@
 /// to hold the room, and the same values travel by value between isolates
 /// once the receive side moves into the sync isolate.
 ///
-/// The members are named as on `Event`, so an SDK event carries every one of
-/// them.
+/// The members are named as on `Event`, whose typed ids (`EventId`, `RoomId`,
+/// `UserId`) are Strings; only `Event.roomId` is nullable there.
 abstract interface class SyncEnvelope {
   /// The Matrix event id.
   String get eventId;

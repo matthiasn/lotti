@@ -7,7 +7,7 @@ SyncUpdate _roomKeySyncFor(String roomId) {
       BasicEventWithSender(
         type: EventTypes.RoomKey,
         content: <String, Object?>{'room_id': roomId},
-        senderId: '@alice:example.org',
+        senderId: const UserId('@alice:example.org'),
       ),
     ],
   );
@@ -21,8 +21,8 @@ Event _buildLiveSyncEvent({
 }) {
   final event = MockEvent();
   final content = <String, dynamic>{'msgtype': syncMessageType};
-  when(() => event.eventId).thenReturn(eventId);
-  when(() => event.roomId).thenReturn(roomId);
+  when(() => event.eventId).thenReturn(EventId(eventId));
+  when(() => event.roomId).thenReturn(RoomId(roomId));
   when(() => event.type).thenReturn(EventTypes.Message);
   // Integration tests inject events via the coordinator's live timeline;
   // `_handleLiveEvent` drops non-`synced` emissions as SDK fake-sync
@@ -272,8 +272,8 @@ class _QueueCoordinatorTestSetup {
       roomId: roomId,
       originTsMs: 1234,
     );
-    when(() => e.eventId).thenReturn(r'$a');
-    when(() => e.roomId).thenReturn(roomId);
+    when(() => e.eventId).thenReturn(const EventId(r'$a'));
+    when(() => e.roomId).thenReturn(RoomId(roomId));
     when(() => e.type).thenReturn(type);
     // `_handleLiveEvent` drops non-synced fake-sync emissions from
     // the Matrix SDK; every test building a "real" live event needs

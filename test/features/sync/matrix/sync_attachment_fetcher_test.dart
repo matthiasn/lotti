@@ -33,7 +33,7 @@ void main() {
   setUp(() {
     events = MockSyncDescriptorFetcher();
     event = MockEvent();
-    when(() => event.eventId).thenReturn(descriptor.eventId);
+    when(() => event.eventId).thenReturn(EventId(descriptor.eventId));
     fetcher = MatrixAttachmentFetcher(events: events);
   });
 
