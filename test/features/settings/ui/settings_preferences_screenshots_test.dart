@@ -280,7 +280,7 @@ void main() {
         ttsVoiceIdKey: 'M3',
         ttsSpeedKey: '1.25',
       };
-      return Future.value(<String, String?>{
+      return Future.syncValue(<String, String?>{
         for (final key in keys) key: values[key],
       });
     });

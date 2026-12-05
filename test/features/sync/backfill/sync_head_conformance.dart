@@ -22,6 +22,7 @@ import 'package:lotti/features/sync/queue/queue_apply_adapter.dart';
 import 'package:lotti/features/sync/sequence/sync_sequence_log_service.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/file_utils.dart';
+import 'package:matrix/matrix.dart' show RoomId;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../database/sync_db_test_utils.dart';
@@ -120,7 +121,8 @@ class _HeadReplica {
       logging: logging,
       hasOlderActiveEntry: (_) async => false,
     ).bind();
-    when(() => room.id).thenReturn('!head-conformance:example.org');
+    when(() => room.id)
+        .thenReturn(const RoomId('!head-conformance:example.org'));
   }
 
   final String host;

@@ -21,8 +21,8 @@ Event _buildEvent({
 }) {
   final event = MockEvent();
   final content = <String, dynamic>{'msgtype': syncMessageType};
-  when(() => event.eventId).thenReturn(eventId);
-  when(() => event.roomId).thenReturn(roomId);
+  when(() => event.eventId).thenReturn(EventId(eventId));
+  when(() => event.roomId).thenReturn(RoomId(roomId));
   when(() => event.type).thenReturn(type);
   when(() => event.content).thenReturn(content);
   when(() => event.text).thenReturn('stub');

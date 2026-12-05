@@ -504,7 +504,9 @@ void main() {
       ).thenAnswer((call) {
         final category = call.namedArguments[#categoryId] as String?;
         writes.add('entry:$category');
-        return writes.length == 2 ? firstFollower.future : Future.value(true);
+        return writes.length == 2
+            ? firstFollower.future
+            : Future.syncValue(true);
       });
 
       final first = categoryMove.move(testTask.meta.id, otherCategoryId);

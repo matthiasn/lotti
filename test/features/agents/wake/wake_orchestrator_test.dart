@@ -121,7 +121,8 @@ void main() {
           when(
             () => mockRepository.getEntity('agent-b'),
           ).thenAnswer((_) => policyB.future);
-          orchestrator.wakeExecutor = (_, _, _, _) => Future.value(const {});
+          orchestrator.wakeExecutor = (_, _, _, _) =>
+              Future.syncValue(const {});
           final sub = orchestrator.runCompletions.listen(completions.add);
           queue
             ..enqueue(makeJob(runKey: 'rk-a', agentId: 'agent-a'))
@@ -188,7 +189,7 @@ void main() {
           ).thenAnswer((_) => policyLookupGate.future);
           orchestrator.wakeExecutor = (_, runKey, _, _) {
             executed.add(runKey);
-            return Future.value(const {});
+            return Future.syncValue(const {});
           };
           final sub = orchestrator.runCompletions.listen(completions.add);
           queue.enqueue(makeJob(runKey: 'taken'));

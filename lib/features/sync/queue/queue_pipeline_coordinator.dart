@@ -671,7 +671,7 @@ class QueuePipelineCoordinator implements SyncQueueControl {
     if (cached != null) return cached;
     final roomId = _roomManager.currentRoomId;
     if (roomId == null) return null;
-    return _sessionManager.client.getRoomById(roomId);
+    return _sessionManager.client.getRoomById(RoomId(roomId));
   }
 
   /// Collect full history through the bootstrap sink; see [QueueGapRecovery].

@@ -44,7 +44,7 @@ class HistoryService {
   /// The record most recently queued, so two visits reported in the same
   /// frame — the route and the desktop selection both moving — compare
   /// against each other instead of both against the same older row.
-  Future<bool> _recordTail = Future<bool>.value(false);
+  Future<bool> _recordTail = Future<bool>.syncValue(false);
 
   /// Appends a visit to [target], stamped now, unless the newest row already
   /// is a visit to the same entity: re-opening what is on screen, or

@@ -2727,7 +2727,7 @@ void main() {
     when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer((_) {
       calls++;
       if (calls == 1) {
-        return Future.value(relationship());
+        return Future.syncValue(relationship());
       }
       return second.future;
     });

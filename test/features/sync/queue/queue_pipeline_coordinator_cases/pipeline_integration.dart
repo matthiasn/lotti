@@ -23,7 +23,7 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
         );
         room = MockRoom();
         when(() => roomManager.currentRoom).thenReturn(room);
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         // Non-partial so the coordinator's _maybePostLoadCurrentRoom
         // short-circuits instead of trying to call room.postLoad() on a
         // bare mock.
@@ -234,8 +234,9 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
             'msgtype': syncMessageType,
             'jsonPath': path,
           };
-          when(() => event.eventId).thenReturn(r'$pendingAttach');
-          when(() => event.roomId).thenReturn(roomId);
+          when(() => event.eventId)
+              .thenReturn(const EventId(r'$pendingAttach'));
+          when(() => event.roomId).thenReturn(RoomId(roomId));
           when(() => event.type).thenReturn(EventTypes.Message);
           when(() => event.status).thenReturn(EventStatus.synced);
           when(() => event.content).thenReturn(content);
@@ -301,7 +302,8 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
           when(() => attachmentEvent.content).thenReturn(<String, dynamic>{
             'relativePath': path,
           });
-          when(() => attachmentEvent.eventId).thenReturn(r'$attachmentLanded');
+          when(() => attachmentEvent.eventId)
+              .thenReturn(const EventId(r'$attachmentLanded'));
           when(
             () => attachmentEvent.attachmentMimetype,
           ).thenReturn('application/json');
@@ -391,8 +393,9 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
             'msgtype': syncMessageType,
             'jsonPath': path,
           };
-          when(() => syncEvent.eventId).thenReturn(r'$liveSyncAwaiting');
-          when(() => syncEvent.roomId).thenReturn(roomId);
+          when(() => syncEvent.eventId)
+              .thenReturn(const EventId(r'$liveSyncAwaiting'));
+          when(() => syncEvent.roomId).thenReturn(RoomId(roomId));
           when(() => syncEvent.type).thenReturn(EventTypes.Message);
           when(() => syncEvent.status).thenReturn(EventStatus.synced);
           when(() => syncEvent.content).thenReturn(syncContent);
@@ -449,8 +452,9 @@ extension _PipelineIntegrationCases on _QueueCoordinatorTestSetup {
           final attachmentContent = <String, dynamic>{
             'relativePath': path,
           };
-          when(() => attachmentEvent.eventId).thenReturn(r'$descriptorLanded');
-          when(() => attachmentEvent.roomId).thenReturn(roomId);
+          when(() => attachmentEvent.eventId)
+              .thenReturn(const EventId(r'$descriptorLanded'));
+          when(() => attachmentEvent.roomId).thenReturn(RoomId(roomId));
           when(() => attachmentEvent.type).thenReturn(EventTypes.Message);
           when(() => attachmentEvent.status).thenReturn(EventStatus.synced);
           when(() => attachmentEvent.content).thenReturn(attachmentContent);

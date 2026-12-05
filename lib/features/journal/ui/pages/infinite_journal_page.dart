@@ -101,8 +101,8 @@ class InfiniteJournalPage extends ConsumerWidget {
                   valueListenable: state.pagingController!,
                   builder: (context, paging, _) {
                     final loadedEmpty =
-                        paging.pages != null &&
-                        (paging.items?.isEmpty ?? false) &&
+                        paging.hasFetched &&
+                        paging.items.isEmpty &&
                         !paging.isLoading;
                     final firstRun = loadedEmpty && !_feedNarrowedByUser(state);
                     return firstRun

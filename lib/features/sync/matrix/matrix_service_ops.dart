@@ -213,7 +213,7 @@ class MatrixServiceOps {
       }
 
       await keyManager.clearOrUseOutboundGroupSession(
-        roomId,
+        RoomId(roomId),
         wipe: true,
         use: false,
       );
@@ -267,7 +267,7 @@ class MatrixServiceOps {
     try {
       final roomId = roomManager.currentRoomId;
       await queueCoordinator.queue.readmitUntrusted(
-        roomId == null ? null : _client.getRoomById(roomId),
+        roomId == null ? null : _client.getRoomById(RoomId(roomId)),
       );
     } catch (error, stackTrace) {
       loggingService.error(

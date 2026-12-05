@@ -80,7 +80,7 @@ class PullRequestImageFetcher {
     if (hit != null) {
       // Most recently used, so it is the last to be evicted.
       _cache[url] = hit;
-      return Future.value(hit);
+      return Future.syncValue(hit);
     }
     return _inFlight.putIfAbsent(url, () => _fetchOnce(url));
   }

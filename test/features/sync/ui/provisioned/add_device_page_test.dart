@@ -108,7 +108,7 @@ class _FakeProvisioningController extends ProvisioningController {
   Future<String?> regenerateHandover() {
     calls.regenerate++;
     if (throws) return Future.error(Exception('secure storage unavailable'));
-    return completer?.future ?? Future.value(handover);
+    return completer?.future ?? Future.syncValue(handover);
   }
 }
 

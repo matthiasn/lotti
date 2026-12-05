@@ -452,7 +452,7 @@ extension _QueueLifecycleCases on _QueueCoordinatorTestSetup {
         ).thenAnswer((_) async => '7000');
         // Keep the fire-and-forget startup bridge a clean no-op (noRoom)
         // rather than letting it attempt a real /messages walk.
-        when(() => client.getRoomById(roomId)).thenReturn(null);
+        when(() => client.getRoomById(RoomId(roomId))).thenReturn(null);
 
         final coordinator = QueuePipelineCoordinator(
           syncEventTrust: AdmittingSyncEventTrust(),

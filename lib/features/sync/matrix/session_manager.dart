@@ -68,7 +68,8 @@ class MatrixSessionManager {
       if (client.isLogged()) {
         await _roomManager.hydrateRoomSnapshot(client: client);
         final savedRoomId = await _roomManager.loadPersistedRoomId();
-        if (savedRoomId != null && client.getRoomById(savedRoomId) == null) {
+        if (savedRoomId != null &&
+            client.getRoomById(RoomId(savedRoomId)) == null) {
           try {
             await _roomManager.joinRoom(savedRoomId);
           } catch (error, stackTrace) {

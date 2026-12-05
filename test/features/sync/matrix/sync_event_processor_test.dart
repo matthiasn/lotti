@@ -355,7 +355,7 @@ void main() {
       status: SyncEntryStatus.initial,
     );
     when(() => event.text).thenReturn(encodeMessage(message));
-    when(() => event.eventId).thenReturn('event-id');
+    when(() => event.eventId).thenReturn(const EventId('event-id'));
     when(() => event.originServerTs).thenReturn(DateTime(2024, 3, 15));
     when(
       () => journalEntityLoader.load(
@@ -405,7 +405,7 @@ void main() {
         SyncOutboxBundle(children: [child], originatingHostId: 'host-peer'),
       ),
     );
-    when(() => event.eventId).thenReturn('bundle-event');
+    when(() => event.eventId).thenReturn(const EventId('bundle-event'));
     when(() => event.originServerTs).thenReturn(DateTime(2024, 3, 15));
     when(
       () => journalEntityLoader.load(
@@ -465,7 +465,7 @@ void main() {
         originatingHostId: 'originator-host',
       );
       when(() => event.text).thenReturn(encodeMessage(message));
-      when(() => event.eventId).thenReturn('event-id');
+      when(() => event.eventId).thenReturn(const EventId('event-id'));
       when(() => event.originServerTs).thenReturn(DateTime(2024));
       when(
         () => journalEntityLoader.load(
@@ -2148,7 +2148,7 @@ void main() {
           "VALUES ('missing-parent'); END",
         );
         final room = MockRoom();
-        when(() => room.id).thenReturn('!flags:example.org');
+        when(() => room.id).thenReturn(const RoomId('!flags:example.org'));
         final entry = InboundQueueEntry(
           queueId: 1,
           eventId: r'$flag',
@@ -2416,7 +2416,7 @@ void main() {
           final realJournal = JournalDb(inMemoryDatabase: true);
           addTearDown(realJournal.close);
           final room = MockRoom();
-          when(() => room.id).thenReturn('!settings:example.org');
+          when(() => room.id).thenReturn(const RoomId('!settings:example.org'));
           final entry = InboundQueueEntry(
             queueId: 1,
             eventId: r'$settings',
@@ -2951,7 +2951,8 @@ void main() {
         // Event timestamp is in the past (before startup)
         when(() => event.originServerTs).thenReturn(DateTime(2024));
         when(() => event.text).thenReturn(encodeMessage(message));
-        when(() => event.eventId).thenReturn('old-backfill-event');
+        when(() => event.eventId)
+            .thenReturn(const EventId('old-backfill-event'));
 
         await processorWithStartup.process(
           envelope: event,
@@ -2991,7 +2992,8 @@ void main() {
 
         when(() => event.originServerTs).thenReturn(DateTime(2024));
         when(() => event.text).thenReturn(encodeMessage(message));
-        when(() => event.eventId).thenReturn('old-response-event');
+        when(() => event.eventId)
+            .thenReturn(const EventId('old-response-event'));
 
         await processorWithStartup.process(
           envelope: event,
@@ -3029,7 +3031,7 @@ void main() {
 
       when(() => event.originServerTs).thenReturn(DateTime(2024));
       when(() => event.text).thenReturn(encodeMessage(message));
-      when(() => event.eventId).thenReturn('old-response-event');
+      when(() => event.eventId).thenReturn(const EventId('old-response-event'));
 
       await processorWithStartup.process(envelope: event, journalDb: journalDb);
 
@@ -3062,7 +3064,8 @@ void main() {
 
         when(() => event.originServerTs).thenReturn(DateTime(2024));
         when(() => event.text).thenReturn(encodeMessage(message));
-        when(() => event.eventId).thenReturn('old-response-event');
+        when(() => event.eventId)
+            .thenReturn(const EventId('old-response-event'));
 
         await processorWithStartup.process(
           envelope: event,
@@ -3101,7 +3104,8 @@ void main() {
 
         when(() => event.originServerTs).thenReturn(DateTime(2024));
         when(() => event.text).thenReturn(encodeMessage(message));
-        when(() => event.eventId).thenReturn('old-response-event');
+        when(() => event.eventId)
+            .thenReturn(const EventId('old-response-event'));
 
         await processorWithStartup.process(
           envelope: event,
@@ -3143,7 +3147,8 @@ void main() {
           () => event.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(1500000000000));
         when(() => event.text).thenReturn(encodeMessage(message));
-        when(() => event.eventId).thenReturn('new-backfill-event');
+        when(() => event.eventId)
+            .thenReturn(const EventId('new-backfill-event'));
 
         await processorWithStartup.process(
           envelope: event,
@@ -3634,7 +3639,7 @@ void main() {
       const relJson = '/text_entries/2024-01-01/purge.text.json';
       final index = RecordedAttachmentStack(logging: loggingService);
       final ev = MockEvent();
-      when(() => ev.eventId).thenReturn('evt-purge');
+      when(() => ev.eventId).thenReturn(const EventId('evt-purge'));
       when(() => ev.attachmentMimetype).thenReturn('application/json');
       when(() => ev.content).thenReturn({'relativePath': relJson});
       final room = MockRoom();

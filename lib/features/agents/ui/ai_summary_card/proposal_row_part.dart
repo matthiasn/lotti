@@ -552,7 +552,7 @@ class _ProposalRowState extends ConsumerState<ProposalRow>
       final result =
           await (widget.onConfirm?.call() ??
               (suggestion.backfill != null
-                  ? Future.value(confirmBackfillSuggestion(ref, suggestion))
+                  ? Future.syncValue(confirmBackfillSuggestion(ref, suggestion))
                   : ref
                         .read(changeSetConfirmationServiceProvider)
                         .confirmItem(
@@ -930,7 +930,6 @@ class _ProposalRowState extends ConsumerState<ProposalRow>
   // Stays nullable so the cache hit branch is naturally guarded by
   // the input-key compare; promoting to `late` would make the cold
   // path indistinguishable from a hit on first build.
-  // ignore: use_late_for_private_fields_and_variables
   String? _cachedCleanText;
   String? _cachedCleanInputKey;
 

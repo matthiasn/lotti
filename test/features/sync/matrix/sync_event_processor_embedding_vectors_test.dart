@@ -91,7 +91,7 @@ void main() {
 
   void indexUpload() {
     final descriptor = MockEvent();
-    when(() => descriptor.eventId).thenReturn(r'$upload-1');
+    when(() => descriptor.eventId).thenReturn(const EventId(r'$upload-1'));
     when(() => descriptor.attachmentMimetype).thenReturn('application/json');
     when(() => descriptor.content).thenReturn({'relativePath': _path});
     when(descriptor.downloadAndDecryptAttachment).thenAnswer(

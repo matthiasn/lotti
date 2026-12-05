@@ -626,7 +626,7 @@ void main() {
             if (callCount > 1) {
               return Future<String?>.error(Exception('Reload error'));
             }
-            return Future<String?>.value('system');
+            return Future<String?>.syncValue('system');
           };
 
           final states = <ThemingState>[];

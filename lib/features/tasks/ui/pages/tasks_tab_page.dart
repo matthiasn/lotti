@@ -527,9 +527,7 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
                             controller: pagingController,
                             builder: (context, pagingState, fetchNextPage) {
                               final entries = buildTaskBrowseEntries(
-                                items:
-                                    pagingState.items ??
-                                    const <JournalEntity>[],
+                                items: pagingState.items,
                                 sortOption: state.sortOption,
                                 now: clock.now(),
                                 hasNextPage: pagingState.hasNextPage,
@@ -556,11 +554,11 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
                                           const TaskListSpinner(inline: true),
                                       // Retrying re-requests the page that
                                       // failed, first or later.
-                                      firstPageErrorIndicatorBuilder: (_) =>
+                                      firstPageErrorIndicatorBuilder: (_, _) =>
                                           TaskListErrorState(
                                             onRetry: fetchNextPage,
                                           ),
-                                      newPageErrorIndicatorBuilder: (_) =>
+                                      newPageErrorIndicatorBuilder: (_, _) =>
                                           TaskListErrorState(
                                             onRetry: fetchNextPage,
                                           ),

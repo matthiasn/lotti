@@ -144,8 +144,8 @@ void main() {
         );
 
         expect(controller.value.pages, hasLength(2));
-        expect(controller.value.pages![0], contains(entry1));
-        expect(controller.value.pages![1], contains(entry2));
+        expect(controller.value.pages[0], contains(entry1));
+        expect(controller.value.pages[1], contains(entry2));
       });
 
       test('updates keys to provided values', () {
@@ -276,7 +276,7 @@ void main() {
           // fetchNextPage(), so we just verify the method didn't throw and
           // completed normally (the fallback path was taken).
           // The controller should have called refresh() which resets state.
-          expect(ctrl.value.pages, isNull);
+          expect(ctrl.value.pages, isEmpty);
 
           ctrl.dispose();
         },

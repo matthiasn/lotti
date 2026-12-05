@@ -252,12 +252,10 @@ class JournalPageController extends Notifier<JournalPageState>
     bool consumePostFilterOffset = true,
   }) {
     final currentKeys = pagingState.keys;
-    if (currentKeys == null || currentKeys.isEmpty) return 0;
+    if (currentKeys.isEmpty) return 0;
     if (!pagingState.hasNextPage) return null;
     final currentPages = pagingState.pages;
-    if (currentPages != null &&
-        currentPages.isNotEmpty &&
-        currentPages.last.length < pageSize) {
+    if (currentPages.isNotEmpty && currentPages.last.length < pageSize) {
       return null;
     }
     if (_postFilterNextRawOffset != null) {
@@ -269,7 +267,7 @@ class JournalPageController extends Notifier<JournalPageState>
     // page. (`currentKeys` is non-empty here, so equal lengths imply a last
     // page exists.)
     return currentKeys.last +
-        (currentPages != null && currentPages.length == currentKeys.length
+        (currentPages.length == currentKeys.length
             ? currentPages.last.length
             : 0);
   }
@@ -317,7 +315,7 @@ class JournalPageController extends Notifier<JournalPageState>
     if (_isVisible) {
       String idMapper(JournalEntity entity) => entity.meta.id;
       final displayedIds =
-          state.pagingController?.value.items?.map(idMapper).toSet() ??
+          state.pagingController?.value.items.map(idMapper).toSet() ??
           <String>{};
       final affectsDisplayedItems = displayedIds
           .intersection(affectedIds)

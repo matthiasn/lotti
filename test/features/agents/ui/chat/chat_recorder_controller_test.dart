@@ -63,7 +63,7 @@ class _ThrowingCancelSubscription<T> implements StreamSubscription<T> {
   void resume() {}
 
   @override
-  Future<E> asFuture<E>([E? futureValue]) => Future.value(futureValue as E);
+  Future<E> asFuture<E>([E? futureValue]) => Future.syncValue(futureValue as E);
 }
 
 /// A [Stream] that emits a single [sample] then completes, but whose

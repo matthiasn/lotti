@@ -30,8 +30,8 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
         required int tsMs,
       }) {
         final e = MockEvent();
-        when(() => e.eventId).thenReturn(id);
-        when(() => e.roomId).thenReturn(roomId);
+        when(() => e.eventId).thenReturn(EventId(id));
+        when(() => e.roomId).thenReturn(RoomId(roomId));
         when(() => e.type).thenReturn(EventTypes.Message);
         when(
           () => e.originServerTs,
@@ -86,7 +86,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           // producing boundary-crossing, 0-accepted pages. That is the
           // "barren" shape we want to detect.
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           // `maybeStartGapRecovery` resolves the room via
           // `_resolveRoom`, which consults the room manager first and
           // then falls back to `client.getRoomById`. Wire the cache so
@@ -168,7 +168,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           // the SDK has no more history. That is a different stopReason
           // and must also clear the barren flag.
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final events = <Event>[buildSyncPayload(id: r'$e-prod', tsMs: 50)];
           final timeline = stubTimeline(
             events: events,
@@ -209,7 +209,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(() async => coordinator.stop());
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           final timeline = stubTimeline(
             events: <Event>[],
             canRequestHistory: () => false,
@@ -240,7 +240,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(() async => coordinator.stop());
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           // Forward walk: the anchor context fetch throws, producing
           // totalPages == 0 + error == _BootstrapOutcome.errorNoProgress.
           final anchorFailure = Exception('anchor context fetch failed');
@@ -316,7 +316,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           final baseTime = DateTime(2026, 4, 21, 10);
           await withClock(Clock.fixed(baseTime), () async {
             final room = MockRoom();
-            when(() => room.id).thenReturn(roomId);
+            when(() => room.id).thenReturn(RoomId(roomId));
             var historyCalls = 0;
             final events = <Event>[buildSyncPayload(id: r'$e-0', tsMs: 50)];
             final timeline = stubTimeline(
@@ -369,7 +369,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
 
           // First: record the barren bridge.
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => roomManager.currentRoom).thenReturn(room);
           var historyCalls = 0;
           final events = <Event>[buildSyncPayload(id: r'$e-0', tsMs: 50)];
@@ -443,7 +443,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
 
           // Record the barren bridge against a resolvable room.
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => roomManager.currentRoom).thenReturn(room);
           var historyCalls = 0;
           final events = <Event>[buildSyncPayload(id: r'$e-0', tsMs: 50)];
@@ -509,7 +509,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(() async => coordinator.stop());
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => roomManager.currentRoom).thenReturn(room);
           var historyCalls = 0;
           final events = <Event>[buildSyncPayload(id: r'$e-0', tsMs: 50)];
@@ -542,7 +542,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           when(() => roomManager.currentRoom).thenReturn(null);
           when(() => roomManager.currentRoomId).thenReturn(roomId);
           when(
-            () => client.getRoomById(roomId),
+            () => client.getRoomById(RoomId(roomId)),
           ).thenThrow(StateError('gateway down'));
 
           coordinator.maybeStartGapRecovery();
@@ -573,7 +573,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
           addTearDown(() async => coordinator.stop());
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           // First page has one event (so the walk does not immediately
           // serverExhaust), the SDK still claims more history, and the
           // follow-up `requestHistory` throws — that is the exact shape
@@ -623,7 +623,7 @@ extension _GapRecoveryCases on _QueueCoordinatorTestSetup {
 
           // Record the barren bridge so a gap signal can launch recovery.
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
           when(() => roomManager.currentRoom).thenReturn(room);
           var historyCalls = 0;
           final events = <Event>[buildSyncPayload(id: r'$e-0', tsMs: 50)];

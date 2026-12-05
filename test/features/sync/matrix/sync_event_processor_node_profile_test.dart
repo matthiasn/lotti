@@ -11,6 +11,7 @@ import 'package:lotti/classes/sync/sync_node_profile.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
 import 'package:lotti/features/sync/repository/sync_node_profile_repository.dart';
+import 'package:matrix/matrix.dart' show EventId;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
@@ -43,7 +44,7 @@ void main() {
       syncNodeProfileRepository: repo,
     );
     event2 = MockEvent();
-    when(() => event2.eventId).thenReturn('event-node-profile');
+    when(() => event2.eventId).thenReturn(const EventId('event-node-profile'));
     when(() => event2.originServerTs).thenReturn(DateTime(2024));
   });
 

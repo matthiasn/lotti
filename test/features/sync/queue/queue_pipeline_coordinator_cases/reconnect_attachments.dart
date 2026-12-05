@@ -37,28 +37,28 @@ extension _ReconnectAttachmentCases on _QueueCoordinatorTestSetup {
         addTearDown(() async => coordinator.stop());
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         final anchor = MockEvent();
-        when(() => anchor.eventId).thenReturn(r'$anchor');
+        when(() => anchor.eventId).thenReturn(const EventId(r'$anchor'));
         when(
           () => anchor.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(100));
         final encrypted = MockEvent();
-        when(() => encrypted.eventId).thenReturn(r'$descriptor');
+        when(() => encrypted.eventId).thenReturn(const EventId(r'$descriptor'));
         when(
           () => encrypted.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(110));
-        when(() => encrypted.roomId).thenReturn(roomId);
+        when(() => encrypted.roomId).thenReturn(RoomId(roomId));
         when(() => encrypted.type).thenReturn(EventTypes.Encrypted);
         when(() => encrypted.content).thenReturn(<String, dynamic>{
           'ciphertext': <String, dynamic>{},
         });
         final decrypted = MockEvent();
-        when(() => decrypted.eventId).thenReturn(r'$descriptor');
+        when(() => decrypted.eventId).thenReturn(const EventId(r'$descriptor'));
         when(
           () => decrypted.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(110));
-        when(() => decrypted.roomId).thenReturn(roomId);
+        when(() => decrypted.roomId).thenReturn(RoomId(roomId));
         when(() => decrypted.type).thenReturn(EventTypes.Message);
         when(() => decrypted.content).thenReturn(<String, dynamic>{
           'msgtype': 'm.file',
@@ -155,23 +155,23 @@ extension _ReconnectAttachmentCases on _QueueCoordinatorTestSetup {
         addTearDown(() async => coordinator.stop());
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         final encrypted = MockEvent();
-        when(() => encrypted.eventId).thenReturn(r'$descriptor');
+        when(() => encrypted.eventId).thenReturn(const EventId(r'$descriptor'));
         when(
           () => encrypted.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(200));
-        when(() => encrypted.roomId).thenReturn(roomId);
+        when(() => encrypted.roomId).thenReturn(RoomId(roomId));
         when(() => encrypted.type).thenReturn(EventTypes.Encrypted);
         when(() => encrypted.content).thenReturn(<String, dynamic>{
           'ciphertext': <String, dynamic>{},
         });
         final decrypted = MockEvent();
-        when(() => decrypted.eventId).thenReturn(r'$descriptor');
+        when(() => decrypted.eventId).thenReturn(const EventId(r'$descriptor'));
         when(
           () => decrypted.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(200));
-        when(() => decrypted.roomId).thenReturn(roomId);
+        when(() => decrypted.roomId).thenReturn(RoomId(roomId));
         when(() => decrypted.type).thenReturn(EventTypes.Message);
         when(() => decrypted.content).thenReturn(<String, dynamic>{
           'msgtype': 'm.file',

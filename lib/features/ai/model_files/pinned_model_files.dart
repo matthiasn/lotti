@@ -158,7 +158,7 @@ class PinnedModelFiles {
       // Installation already checked the digest; routine discovery can reuse it.
       _verifiedFiles[file.path] = (
         stat: file.statSync(),
-        result: Future.value(true),
+        result: Future.syncValue(true),
       );
       completed += artifact.bytes;
       onProgress?.call(completed / total);

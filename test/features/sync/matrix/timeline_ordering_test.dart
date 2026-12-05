@@ -75,7 +75,7 @@ Event _generatedEvent(_GeneratedOrderingEvent generated) {
   when(
     () => event.originServerTs,
   ).thenReturn(DateTime.fromMillisecondsSinceEpoch(generated.timestampMs));
-  when(() => event.eventId).thenReturn(generated.eventId);
+  when(() => event.eventId).thenReturn(EventId(generated.eventId));
   return event;
 }
 
@@ -90,12 +90,12 @@ void main() {
     when(
       () => older.originServerTs,
     ).thenReturn(DateTime.fromMillisecondsSinceEpoch(1000));
-    when(() => older.eventId).thenReturn(r'$0001');
+    when(() => older.eventId).thenReturn(const EventId(r'$0001'));
 
     when(
       () => newer.originServerTs,
     ).thenReturn(DateTime.fromMillisecondsSinceEpoch(2000));
-    when(() => newer.eventId).thenReturn(r'$0002');
+    when(() => newer.eventId).thenReturn(const EventId(r'$0002'));
   });
 
   group('TimelineEventOrdering.timestamp', () {
@@ -120,9 +120,9 @@ void main() {
         () => later.originServerTs,
       ).thenReturn(DateTime.fromMillisecondsSinceEpoch(2000));
 
-      when(() => first.eventId).thenReturn(r'$0002');
-      when(() => second.eventId).thenReturn(r'$0001');
-      when(() => later.eventId).thenReturn(r'$0003');
+      when(() => first.eventId).thenReturn(const EventId(r'$0002'));
+      when(() => second.eventId).thenReturn(const EventId(r'$0001'));
+      when(() => later.eventId).thenReturn(const EventId(r'$0003'));
 
       final ordered = TimelineEventOrdering.sortStableByTimestamp([
         first,

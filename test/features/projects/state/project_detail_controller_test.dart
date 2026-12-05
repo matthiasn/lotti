@@ -694,7 +694,7 @@ void main() {
           firstReloadStarted.complete();
           return staleTasks.future;
         }
-        return Future.value([]);
+        return Future.syncValue([]);
       });
 
       updateStreamController.add({projectId});

@@ -19,6 +19,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/journal_update_result.dart';
 import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
+import 'package:matrix/matrix.dart' show EventId;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -169,7 +170,7 @@ void setUpProcessorMocks() {
     ),
   ).thenAnswer((_) async {});
 
-  when(() => event.eventId).thenReturn('event-id');
+  when(() => event.eventId).thenReturn(const EventId('event-id'));
   when(() => event.originServerTs).thenReturn(DateTime(2024));
 
   when(

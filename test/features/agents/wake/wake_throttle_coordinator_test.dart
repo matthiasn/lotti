@@ -642,7 +642,7 @@ void main() {
           bulkReads++;
           if (bulkReads == 1) return read.future;
           final ids = invocation.positionalArguments.single as List<String>;
-          return Future.value({
+          return Future.syncValue({
             for (final id in ids)
               id: makeTestState(agentId: id, nextWakeAt: now),
           });

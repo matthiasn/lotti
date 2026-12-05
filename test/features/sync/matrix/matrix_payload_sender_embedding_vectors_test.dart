@@ -56,7 +56,7 @@ void main() {
       ),
     ).thenAnswer((_) {});
     room = MockRoom();
-    when(() => room.id).thenReturn('!room:test');
+    when(() => room.id).thenReturn(const RoomId('!room:test'));
     uploadStub = MatrixUploadTestStub(room);
     uploaded = [];
     when(

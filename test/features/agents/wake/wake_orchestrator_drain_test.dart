@@ -2359,7 +2359,7 @@ void main() {
             readInputs: (_) {
               final held = heldInputs;
               heldInputs = null;
-              return held?.future ?? Future.value(inputsAt(counter));
+              return held?.future ?? Future.syncValue(inputsAt(counter));
             },
             readWatermark: (_) async => {'this-device': counter},
             send: (message) async =>

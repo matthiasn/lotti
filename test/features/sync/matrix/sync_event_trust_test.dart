@@ -38,8 +38,8 @@ void main() {
           'sender_key': _peerCurveKey,
           'device_id': 'PEER',
         },
-        senderId: _me,
-        eventId: r'$cipher',
+        senderId: const UserId(_me),
+        eventId: const EventId(r'$cipher'),
         originServerTs: DateTime(2026, 10, 3),
       );
 
@@ -54,8 +54,8 @@ void main() {
     when(
       () => event.originalSource,
     ).thenReturn(withOriginal ? original ?? ciphertext() : null);
-    when(() => event.senderId).thenReturn(sender);
-    when(() => event.eventId).thenReturn(r'$payload');
+    when(() => event.senderId).thenReturn(UserId(sender));
+    when(() => event.eventId).thenReturn(const EventId(r'$payload'));
     when(() => event.room).thenReturn(room);
     return event;
   }
@@ -72,9 +72,9 @@ void main() {
     peer = MockDeviceKeys();
 
     when(() => room.client).thenReturn(client);
-    when(() => room.id).thenReturn(_roomId);
+    when(() => room.id).thenReturn(const RoomId(_roomId));
     when(() => client.encryption).thenReturn(encryption);
-    when(() => client.userID).thenReturn(_me);
+    when(() => client.userID).thenReturn(const UserId(_me));
     when(
       () => client.userDeviceKeys,
     ).thenReturn(<String, DeviceKeysList>{_me: ownDevices});
@@ -82,10 +82,11 @@ void main() {
     when(() => encryption.keyManager).thenReturn(keyManager);
     when(() => encryption.identityKey).thenReturn(_ownCurveKey);
     when(
-      () => keyManager.getInboundGroupSession(_roomId, _sessionId),
+      () =>
+          keyManager.getInboundGroupSession(const RoomId(_roomId), _sessionId),
     ).thenReturn(session);
     when(() => session.isValid).thenReturn(true);
-    when(() => session.roomId).thenReturn(_roomId);
+    when(() => session.roomId).thenReturn(const RoomId(_roomId));
     when(() => session.forwardingCurve25519KeyChain).thenReturn(const []);
     when(() => session.senderKey).thenReturn(_peerCurveKey);
     when(
@@ -93,7 +94,7 @@ void main() {
     ).thenReturn(<String, String>{'ed25519': _peerSigningKey});
     when(() => peer.curve25519Key).thenReturn(_peerCurveKey);
     when(() => peer.ed25519Key).thenReturn(_peerSigningKey);
-    when(() => peer.deviceId).thenReturn('PEER');
+    when(() => peer.deviceId).thenReturn(const DeviceId('PEER'));
     when(() => peer.encryptToDevice).thenReturn(true);
 
     trust = SyncEventTrust(syncDb: syncDb, logging: logger);
@@ -126,8 +127,8 @@ void main() {
       final forged = MatrixEvent(
         type: EventTypes.Message,
         content: const {'msgtype': 'com.lotti.sync.message'},
-        senderId: _me,
-        eventId: r'$forged',
+        senderId: const UserId(_me),
+        eventId: const EventId(r'$forged'),
         originServerTs: DateTime(2026, 10, 3),
       );
       expect(
@@ -161,10 +162,16 @@ void main() {
 
     test('a session evicted from memory is loaded from the store', () async {
       when(
-        () => keyManager.getInboundGroupSession(_roomId, _sessionId),
+        () => keyManager.getInboundGroupSession(
+          const RoomId(_roomId),
+          _sessionId,
+        ),
       ).thenReturn(null);
       when(
-        () => keyManager.loadInboundGroupSession(_roomId, _sessionId),
+        () => keyManager.loadInboundGroupSession(
+          const RoomId(_roomId),
+          _sessionId,
+        ),
       ).thenAnswer((_) async => session);
       expect(
         await trust.evaluate(decrypted()),
@@ -174,10 +181,16 @@ void main() {
 
     test('an unknown session is rejected', () async {
       when(
-        () => keyManager.getInboundGroupSession(_roomId, _sessionId),
+        () => keyManager.getInboundGroupSession(
+          const RoomId(_roomId),
+          _sessionId,
+        ),
       ).thenReturn(null);
       when(
-        () => keyManager.loadInboundGroupSession(_roomId, _sessionId),
+        () => keyManager.loadInboundGroupSession(
+          const RoomId(_roomId),
+          _sessionId,
+        ),
       ).thenAnswer((_) async => null);
       expect(
         await trust.evaluate(decrypted()),
@@ -194,7 +207,7 @@ void main() {
     });
 
     test('a session bound to another room is rejected', () async {
-      when(() => session.roomId).thenReturn('!other:example.org');
+      when(() => session.roomId).thenReturn(const RoomId('!other:example.org'));
       expect(
         await trust.evaluate(decrypted()),
         SyncEventTrustVerdict.unknownSession,

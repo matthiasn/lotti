@@ -51,7 +51,7 @@ void main() {
     journalDb = JournalDb(inMemoryDatabase: true);
     logging = MockDomainLogger();
     room = MockRoom();
-    when(() => room.id).thenReturn('!r:example.org');
+    when(() => room.id).thenReturn(const RoomId('!r:example.org'));
   });
 
   tearDown(() async {
@@ -132,8 +132,10 @@ void main() {
           const path = '/outbox_bundles/aged.json';
           final descriptor = MockEvent();
           when(() => descriptor.type).thenReturn(EventTypes.Message);
-          when(() => descriptor.eventId).thenReturn(r'$aged-file');
-          when(() => descriptor.roomId).thenReturn('!r:example.org');
+          when(() => descriptor.eventId)
+              .thenReturn(const EventId(r'$aged-file'));
+          when(() => descriptor.roomId)
+              .thenReturn(const RoomId('!r:example.org'));
           when(() => descriptor.content).thenReturn({'relativePath': path});
           when(
             () => descriptor.attachmentMimetype,
@@ -164,8 +166,10 @@ void main() {
           });
           final ciphertext = MockEvent();
           when(() => ciphertext.type).thenReturn(EventTypes.Encrypted);
-          when(() => ciphertext.eventId).thenReturn(r'$aged-file');
-          when(() => ciphertext.roomId).thenReturn('!r:example.org');
+          when(() => ciphertext.eventId)
+              .thenReturn(const EventId(r'$aged-file'));
+          when(() => ciphertext.roomId)
+              .thenReturn(const RoomId('!r:example.org'));
           when(() => ciphertext.content).thenReturn(<String, dynamic>{});
           when(() => ciphertext.attachmentMimetype).thenReturn('');
           final client = MockMatrixClient();
@@ -177,12 +181,13 @@ void main() {
             (_) async => ++decryptions <= 5 ? ciphertext : descriptor,
           );
           var lookups = 0;
-          when(() => room.getEventById(r'$aged-file')).thenAnswer((_) async {
-            if (++lookups <= 5 && failure == 'lookup') {
-              throw const SocketException('offline');
-            }
-            return failure == 'decrypt' ? ciphertext : descriptor;
-          });
+          when(() => room.getEventById(const EventId(r'$aged-file')))
+              .thenAnswer((_) async {
+                if (++lookups <= 5 && failure == 'lookup') {
+                  throw const SocketException('offline');
+                }
+                return failure == 'decrypt' ? ciphertext : descriptor;
+              });
           final adapter = QueueApplyAdapter(
             processor: receiver,
             journalDb: journalDb,

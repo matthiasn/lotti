@@ -41,7 +41,7 @@ final projectDetailRecordProvider = FutureProvider.autoDispose
         ..sort(compareTasksByActionability);
       final agentRepository = ref.watch(agentRepositoryProvider);
       final taskReportsFuture = linkedTasks.isEmpty
-          ? Future.value(const <String, AgentReportEntity>{})
+          ? Future.syncValue(const <String, AgentReportEntity>{})
           : agentRepository.getLatestTaskReportsForTaskIds(
               linkedTasks.map((task) => task.id).toList(growable: false),
             );

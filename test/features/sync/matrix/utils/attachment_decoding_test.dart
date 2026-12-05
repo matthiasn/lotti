@@ -390,7 +390,7 @@ void main() {
         var downloadCalls = 0;
         final completer = Completer<MatrixFile>();
         final event = MockEvent();
-        when(() => event.eventId).thenReturn(r'$same-event-id');
+        when(() => event.eventId).thenReturn(const EventId(r'$same-event-id'));
         when(() => event.downloadAndDecryptAttachment()).thenAnswer((_) {
           downloadCalls++;
           return completer.future;
@@ -427,7 +427,7 @@ void main() {
       () async {
         var downloadCalls = 0;
         final event = MockEvent();
-        when(() => event.eventId).thenReturn(r'$release-test');
+        when(() => event.eventId).thenReturn(const EventId(r'$release-test'));
         when(() => event.downloadAndDecryptAttachment()).thenAnswer((_) async {
           downloadCalls++;
           return MatrixFile(
@@ -455,7 +455,7 @@ void main() {
         // call independently rather than stacking them on a shared key.
         var downloadCalls = 0;
         final event = MockEvent();
-        when(() => event.eventId).thenReturn('');
+        when(() => event.eventId).thenReturn(const EventId(''));
         when(() => event.downloadAndDecryptAttachment()).thenAnswer((_) async {
           downloadCalls++;
           return MatrixFile(
@@ -507,7 +507,7 @@ void main() {
         // configured timeout rather than awaiting a real Duration.
         fakeAsync((async) {
           final event = MockEvent();
-          when(() => event.eventId).thenReturn(r'$timeout-test');
+          when(() => event.eventId).thenReturn(const EventId(r'$timeout-test'));
           when(
             () => event.downloadAndDecryptAttachment(),
           ).thenAnswer((_) => Completer<MatrixFile>().future);

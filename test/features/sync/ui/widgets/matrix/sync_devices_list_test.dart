@@ -301,7 +301,7 @@ void main() {
     when(() => mockMatrixService.getSyncDevices()).thenAnswer((_) {
       fetchCount++;
       if (fetchCount == 1) return firstFetch.future;
-      return Future.value(const [currentDevice]);
+      return Future.syncValue(const [currentDevice]);
     });
     when(
       () => mockMatrixService.deleteDeviceById(any()),

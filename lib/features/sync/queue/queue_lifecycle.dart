@@ -111,7 +111,9 @@ extension QueueLifecycle on QueuePipelineCoordinator {
       try {
         final roomId = _roomManager.currentRoomId;
         await _queue.readmitUntrusted(
-          roomId == null ? null : _sessionManager.client.getRoomById(roomId),
+          roomId == null
+              ? null
+              : _sessionManager.client.getRoomById(RoomId(roomId)),
         );
       } catch (error, stackTrace) {
         _logging.error(

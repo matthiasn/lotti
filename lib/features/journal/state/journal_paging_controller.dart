@@ -20,8 +20,7 @@ class JournalPagingController extends PagingController<int, JournalEntity> {
 
   final DomainLogger _domainLogger;
 
-  bool get hasVisibleItems =>
-      value.pages?.any((page) => page.isNotEmpty) ?? false;
+  bool get hasVisibleItems => value.pages.any((page) => page.isNotEmpty);
 
   void startRetainedRefresh(Object refreshToken) {
     operation = refreshToken;
@@ -179,8 +178,6 @@ class JournalPagingController extends PagingController<int, JournalEntity> {
   List<int> _loadedVisiblePageKeys() {
     final pages = value.pages;
     final keys = value.keys;
-    if (pages == null || keys == null) return const [];
-
     final sharedLength = pages.length < keys.length
         ? pages.length
         : keys.length;

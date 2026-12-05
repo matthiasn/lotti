@@ -196,7 +196,7 @@ void main() {
             required Map<String, dynamic> payload,
           }) {
             final result = MockEvent();
-            when(() => result.eventId).thenReturn(eventId);
+            when(() => result.eventId).thenReturn(EventId(eventId));
             when(
               () => result.attachmentMimetype,
             ).thenReturn('application/json');
@@ -303,9 +303,11 @@ void main() {
             final descriptor = MockEvent();
             when(() => descriptor.type).thenReturn(EventTypes.Message);
             when(() => descriptor.eventId).thenReturn(
-              lookup == 'wrongId' || lookup == 'serverWrongId'
-                  ? 'other-event'
-                  : 'exact-process-event',
+              EventId(
+                lookup == 'wrongId' || lookup == 'serverWrongId'
+                    ? 'other-event'
+                    : 'exact-process-event',
+              ),
             );
             when(
               () => descriptor.attachmentMimetype,
@@ -332,18 +334,24 @@ void main() {
             final index = RecordedAttachmentStack(fallback: roomDescriptors);
             addTearDown(index.dispose);
             if (indexed) index.record(descriptor);
-            when(() => room.id).thenReturn('!retained:example.org');
+            when(() => room.id)
+                .thenReturn(const RoomId('!retained:example.org'));
             when(() => event.room).thenReturn(room);
-            when(() => event.roomId).thenReturn('!retained:example.org');
+            when(() => event.roomId)
+                .thenReturn(const RoomId('!retained:example.org'));
             when(() => descriptor.roomId).thenReturn(
-              lookup == 'wrongRoom' || lookup == 'serverWrongRoom'
-                  ? '!other:example.org'
-                  : '!retained:example.org',
+              RoomId(
+                lookup == 'wrongRoom' || lookup == 'serverWrongRoom'
+                    ? '!other:example.org'
+                    : '!retained:example.org',
+              ),
             );
             final ciphertext = MockEvent();
             when(() => ciphertext.type).thenReturn(EventTypes.Encrypted);
-            when(() => ciphertext.eventId).thenReturn('exact-process-event');
-            when(() => ciphertext.roomId).thenReturn('!retained:example.org');
+            when(() => ciphertext.eventId)
+                .thenReturn(const EventId('exact-process-event'));
+            when(() => ciphertext.roomId)
+                .thenReturn(const RoomId('!retained:example.org'));
             final client = MockMatrixClient();
             final encryption = MockEncryption();
             when(() => room.client).thenReturn(client);
@@ -353,8 +361,10 @@ void main() {
             );
             final incomplete = MockEvent();
             when(() => incomplete.type).thenReturn(EventTypes.Message);
-            when(() => incomplete.eventId).thenReturn('exact-process-event');
-            when(() => incomplete.roomId).thenReturn('!retained:example.org');
+            when(() => incomplete.eventId)
+                .thenReturn(const EventId('exact-process-event'));
+            when(() => incomplete.roomId)
+                .thenReturn(const RoomId('!retained:example.org'));
             when(() => incomplete.content).thenReturn({});
             when(() => incomplete.attachmentMimetype).thenReturn('');
             when(
@@ -375,23 +385,24 @@ void main() {
                 return MatrixEvent(
                   content: descriptor.content,
                   type: EventTypes.Message,
-                  eventId: 'exact-process-event',
-                  senderId: '@sender:example.org',
+                  eventId: const EventId('exact-process-event'),
+                  senderId: const UserId('@sender:example.org'),
                   originServerTs: DateTime(2026),
-                  roomId: '!other:example.org',
+                  roomId: const RoomId('!other:example.org'),
                 );
               }
               return lookup == 'serverCiphertext' ? ciphertext : descriptor;
             });
-            when(() => room.getEventById('exact-process-event')).thenAnswer((
-              _,
-            ) async {
-              if (lookup == 'error') throw const SocketException('offline');
-              if (lookup == 'timeout') return Completer<Event?>().future;
-              if (serverLookup) return incomplete;
-              if (lookup == 'cachedCiphertext') return ciphertext;
-              return lookup == 'missing' ? null : descriptor;
-            });
+            when(() => room.getEventById(const EventId('exact-process-event')))
+                .thenAnswer((
+                  _,
+                ) async {
+                  if (lookup == 'error') throw const SocketException('offline');
+                  if (lookup == 'timeout') return Completer<Event?>().future;
+                  if (serverLookup) return incomplete;
+                  if (lookup == 'cachedCiphertext') return ciphertext;
+                  return lookup == 'missing' ? null : descriptor;
+                });
             final trust = MockSyncEventTrust();
             when(
               () => trust.admits(
@@ -527,7 +538,9 @@ void main() {
             if (indexed || lookup == 'noPolicy') {
               verifyNever(() => room.getEventById(any()));
             } else {
-              verify(() => room.getEventById('exact-process-event')).called(1);
+              verify(
+                () => room.getEventById(const EventId('exact-process-event')),
+              ).called(1);
             }
           },
         );
@@ -551,7 +564,7 @@ void main() {
           final newerDescriptor = MockEvent();
           when(
             () => newerDescriptor.eventId,
-          ).thenReturn('manifest-event-newer-only');
+          ).thenReturn(const EventId('manifest-event-newer-only'));
           when(
             () => newerDescriptor.attachmentMimetype,
           ).thenReturn('application/json');

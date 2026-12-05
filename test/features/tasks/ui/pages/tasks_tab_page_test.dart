@@ -2406,11 +2406,11 @@ void main() {
       expect(firstPage.inline, isFalse);
       expect(newPage.inline, isTrue);
       expect(
-        delegate.firstPageErrorIndicatorBuilder!(ctx),
+        delegate.firstPageErrorIndicatorBuilder!(ctx, Exception()),
         isA<TaskListErrorState>(),
       );
       expect(
-        delegate.newPageErrorIndicatorBuilder!(ctx),
+        delegate.newPageErrorIndicatorBuilder!(ctx, Exception()),
         isA<TaskListErrorState>(),
       );
     },

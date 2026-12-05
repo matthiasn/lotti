@@ -529,7 +529,8 @@ void main() {
       final slow = Completer<List<PaletteJumpTarget>>();
       await pumpPalette(
         tester,
-        search: (query) => query == 'chi' ? slow.future : Future.value([pip]),
+        search: (query) =>
+            query == 'chi' ? slow.future : Future.syncValue([pip]),
       );
 
       await typeAndSettle(tester, 'chi');

@@ -24,8 +24,8 @@ void main() {
   }) {
     final event = MockEvent();
     when(() => event.type).thenReturn(type);
-    when(() => event.eventId).thenReturn(eventId);
-    when(() => event.roomId).thenReturn(roomId);
+    when(() => event.eventId).thenReturn(const EventId(eventId));
+    when(() => event.roomId).thenReturn(const RoomId(roomId));
     when(() => event.content).thenReturn(content);
     return event;
   }
@@ -35,17 +35,17 @@ void main() {
       MatrixEvent(
         content: {'relativePath': '/images/a.json'},
         type: EventTypes.Message,
-        eventId: id,
-        senderId: '@alice:example.org',
+        eventId: EventId(id),
+        senderId: const UserId('@alice:example.org'),
         originServerTs: DateTime(2026),
-        roomId: wireRoomId,
+        roomId: wireRoomId == null ? null : RoomId(wireRoomId),
       );
 
   setUp(() {
     room = MockRoom();
     client = MockMatrixClient();
     encryption = MockEncryption();
-    when(() => room.id).thenReturn(roomId);
+    when(() => room.id).thenReturn(const RoomId(roomId));
     when(() => room.client).thenReturn(client);
     when(() => client.encryption).thenReturn(encryption);
     fetcher = MatrixDescriptorFetcher(
@@ -67,7 +67,8 @@ void main() {
   test('a complete cached descriptor is returned without a server '
       'round trip', () async {
     final cached = descriptor();
-    when(() => room.getEventById(eventId)).thenAnswer((_) async => cached);
+    when(() => room.getEventById(const EventId(eventId)))
+        .thenAnswer((_) async => cached);
 
     final lookup = await fetcher.fetch(roomId: roomId, eventId: eventId);
 
@@ -79,7 +80,8 @@ void main() {
 
   test('a cache miss stays a miss: a null from the SDK is not followed by '
       'a server fetch', () async {
-    when(() => room.getEventById(eventId)).thenAnswer((_) async => null);
+    when(() => room.getEventById(const EventId(eventId)))
+        .thenAnswer((_) async => null);
 
     final lookup = await fetcher.fetch(roomId: roomId, eventId: eventId);
 
@@ -91,7 +93,7 @@ void main() {
   group('a cached plaintext descriptor without relativePath', () {
     setUp(() {
       when(
-        () => room.getEventById(eventId),
+        () => room.getEventById(const EventId(eventId)),
       ).thenAnswer((_) async => descriptor(content: const {}));
     });
 
@@ -150,7 +152,7 @@ void main() {
       ciphertext = descriptor(type: EventTypes.Encrypted, content: const {});
       plaintext = descriptor();
       when(
-        () => room.getEventById(eventId),
+        () => room.getEventById(const EventId(eventId)),
       ).thenAnswer((_) async => ciphertext);
     });
 
@@ -189,7 +191,7 @@ void main() {
 
     test('from the server is decrypted too', () async {
       when(
-        () => room.getEventById(eventId),
+        () => room.getEventById(const EventId(eventId)),
       ).thenAnswer((_) async => descriptor(content: const {}));
       when(
         () => client.getOneRoomEvent(roomId, eventId),
@@ -216,7 +218,8 @@ void main() {
     test('a descriptor that decrypted is served from memory next time, so '
         'a download after recovery costs no second lookup', () async {
       final cached = descriptor();
-      when(() => room.getEventById(eventId)).thenAnswer((_) async => cached);
+      when(() => room.getEventById(const EventId(eventId)))
+          .thenAnswer((_) async => cached);
 
       final first = await fetcher.fetch(roomId: roomId, eventId: eventId);
       final second = await fetcher.fetch(roomId: roomId, eventId: eventId);
@@ -224,7 +227,7 @@ void main() {
       expect(first.source, 'cacheOrServer');
       expect(second.source, 'memo');
       expect(second.descriptor, same(cached));
-      verify(() => room.getEventById(eventId)).called(1);
+      verify(() => room.getEventById(const EventId(eventId))).called(1);
     });
 
     test('ciphertext is never remembered: its key may arrive later', () async {
@@ -233,7 +236,7 @@ void main() {
         content: const {},
       );
       when(
-        () => room.getEventById(eventId),
+        () => room.getEventById(const EventId(eventId)),
       ).thenAnswer((_) async => ciphertext);
       when(
         () => encryption.decryptRoomEvent(ciphertext),
@@ -243,16 +246,17 @@ void main() {
       final again = await fetcher.fetch(roomId: roomId, eventId: eventId);
 
       expect(again.source, 'cacheOrServer');
-      verify(() => room.getEventById(eventId)).called(2);
+      verify(() => room.getEventById(const EventId(eventId))).called(2);
     });
 
     test('a miss is not remembered either', () async {
-      when(() => room.getEventById(eventId)).thenAnswer((_) async => null);
+      when(() => room.getEventById(const EventId(eventId)))
+          .thenAnswer((_) async => null);
 
       await fetcher.fetch(roomId: roomId, eventId: eventId);
       await fetcher.fetch(roomId: roomId, eventId: eventId);
 
-      verify(() => room.getEventById(eventId)).called(2);
+      verify(() => room.getEventById(const EventId(eventId))).called(2);
     });
 
     test(
@@ -263,14 +267,15 @@ void main() {
           memoCapacity: 1,
         );
         const other = r'$other';
-        when(() => room.getEventById(eventId)).thenAnswer(
+        when(() => room.getEventById(const EventId(eventId))).thenAnswer(
           (_) async => descriptor(),
         );
-        when(() => room.getEventById(other)).thenAnswer((_) async {
-          final e = descriptor();
-          when(() => e.eventId).thenReturn(other);
-          return e;
-        });
+        when(() => room.getEventById(const EventId(other)))
+            .thenAnswer((_) async {
+              final e = descriptor();
+              when(() => e.eventId).thenReturn(const EventId(other));
+              return e;
+            });
 
         await small.fetch(roomId: roomId, eventId: eventId);
         await small.fetch(roomId: roomId, eventId: other);
@@ -281,17 +286,19 @@ void main() {
 
         expect(evicted.source, 'cacheOrServer');
         expect(remembered.source, 'memo');
-        verify(() => room.getEventById(eventId)).called(2);
-        verify(() => room.getEventById(other)).called(1);
+        verify(() => room.getEventById(const EventId(eventId))).called(2);
+        verify(() => room.getEventById(const EventId(other))).called(1);
       },
     );
   });
 
   test('forClient resolves rooms through the client', () async {
-    when(() => client.getRoomById(roomId)).thenReturn(room);
-    when(() => client.getRoomById('!elsewhere:example.org')).thenReturn(null);
+    when(() => client.getRoomById(const RoomId(roomId))).thenReturn(room);
+    when(() => client.getRoomById(const RoomId('!elsewhere:example.org')))
+        .thenReturn(null);
     final cached = descriptor();
-    when(() => room.getEventById(eventId)).thenAnswer((_) async => cached);
+    when(() => room.getEventById(const EventId(eventId)))
+        .thenAnswer((_) async => cached);
     final onClient = MatrixDescriptorFetcher.forClient(client);
 
     final found = await onClient.fetch(roomId: roomId, eventId: eventId);

@@ -825,7 +825,7 @@ void main() {
                 : SyncEventTrustVerdict.untrustedDevice;
           });
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomA);
+          when(() => room.id).thenReturn(const RoomId(roomA));
 
           expect(await guarded.readmitUntrusted(room), 2);
           final ready = await guarded.peekBatchReady(maxBatch: 10);
@@ -885,14 +885,14 @@ void main() {
                 : SyncEventTrustVerdict.unknownDevice;
           });
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomA);
+          when(() => room.id).thenReturn(const RoomId(roomA));
 
           // Without a current room nothing is re-checked; another room's
           // rows stay held, since the worker applies against the current
           // room only.
           expect(await guarded.readmitUntrusted(null), 0);
           final otherRoom = MockRoom();
-          when(() => otherRoom.id).thenReturn('!other:server');
+          when(() => otherRoom.id).thenReturn(const RoomId('!other:server'));
           expect(await guarded.readmitUntrusted(otherRoom), 0);
           expect(await guarded.readmitUntrusted(room), 1);
           final ready = await guarded.peekBatchReady(maxBatch: 10);
@@ -927,7 +927,7 @@ void main() {
             return SyncEventTrustVerdict.trusted;
           });
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomA);
+          when(() => room.id).thenReturn(const RoomId(roomA));
 
           expect(await guarded.readmitUntrusted(room), 0);
           expect(await guarded.peekBatchReady(maxBatch: 10), isEmpty);
@@ -1939,11 +1939,11 @@ void main() {
       'room so the worker-side apply path has the SDK object it needs',
       () async {
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomA);
+        when(() => room.id).thenReturn(const RoomId(roomA));
         final original = MockEvent();
         final content = <String, dynamic>{'msgtype': syncMessageType};
-        when(() => original.eventId).thenReturn(r'$mat');
-        when(() => original.roomId).thenReturn(roomA);
+        when(() => original.eventId).thenReturn(const EventId(r'$mat'));
+        when(() => original.roomId).thenReturn(const RoomId(roomA));
         when(() => original.type).thenReturn(EventTypes.Message);
         when(() => original.content).thenReturn(content);
         when(() => original.text).thenReturn('stub');

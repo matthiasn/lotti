@@ -26,7 +26,8 @@ import 'package:lotti/features/sync/tuning.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/platform.dart' as platform;
 import 'package:matrix/encryption/utils/key_verification.dart';
-import 'package:matrix/matrix.dart' show Device, LoginState, MatrixException;
+import 'package:matrix/matrix.dart'
+    show Device, DeviceId, LoginState, MatrixException, RoomId, UserId;
 import 'package:matrix/src/utils/cached_stream_controller.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -134,8 +135,8 @@ void main() {
     });
 
     test("own identity is the client session's user and device", () {
-      when(() => client.userID).thenReturn('@alice:example.com');
-      when(() => client.deviceID).thenReturn('DEVICE1');
+      when(() => client.userID).thenReturn(const UserId('@alice:example.com'));
+      when(() => client.deviceID).thenReturn(const DeviceId('DEVICE1'));
       final service = createService();
 
       expect(service.ownUserId, '@alice:example.com');
@@ -478,9 +479,9 @@ void main() {
           shouldAttemptLogin: any(named: 'shouldAttemptLogin'),
         ),
       ).thenAnswer((_) async => true);
-      when(() => client.deviceID).thenReturn('DEVICE1');
+      when(() => client.deviceID).thenReturn(const DeviceId('DEVICE1'));
       when(() => client.deviceName).thenReturn('Lotti');
-      when(() => client.userID).thenReturn('@me:server');
+      when(() => client.userID).thenReturn(const UserId('@me:server'));
 
       final service = createService();
       await service.init();
@@ -515,9 +516,9 @@ void main() {
           shouldAttemptLogin: any(named: 'shouldAttemptLogin'),
         ),
       ).thenAnswer((_) async => true);
-      when(() => client.deviceID).thenReturn('DEVICE1');
+      when(() => client.deviceID).thenReturn(const DeviceId('DEVICE1'));
       when(() => client.deviceName).thenReturn('Lotti');
-      when(() => client.userID).thenReturn('@me:server');
+      when(() => client.userID).thenReturn(const UserId('@me:server'));
 
       final service = createService();
       await service.init();
@@ -656,7 +657,7 @@ void main() {
       () async {
         final failure = Exception('device key update boom');
         when(() => sessionManager.isLoggedIn()).thenReturn(true);
-        when(() => client.userID).thenReturn('@me:server');
+        when(() => client.userID).thenReturn(const UserId('@me:server'));
         when(
           () => client.updateUserDeviceKeys(
             additionalUsers: any(named: 'additionalUsers'),
@@ -688,7 +689,7 @@ void main() {
       () async {
         final failure = Exception('reconcile boom');
         when(() => sessionManager.isLoggedIn()).thenReturn(true);
-        when(() => client.userID).thenReturn('@me:server');
+        when(() => client.userID).thenReturn(const UserId('@me:server'));
         when(
           () => client.updateUserDeviceKeys(
             additionalUsers: any(named: 'additionalUsers'),
@@ -991,7 +992,7 @@ void main() {
 
         verify(
           () => keyManager.clearOrUseOutboundGroupSession(
-            '!room:server',
+            const RoomId('!room:server'),
             wipe: true,
             use: false,
           ),
@@ -1029,9 +1030,9 @@ void main() {
       () async {
         when(() => sessionManager.client).thenReturn(client);
         when(() => client.encryption).thenReturn(null);
-        when(() => client.deviceID).thenReturn('DEVICE1');
+        when(() => client.deviceID).thenReturn(const DeviceId('DEVICE1'));
         when(() => client.deviceName).thenReturn('Lotti');
-        when(() => client.userID).thenReturn('@me:server');
+        when(() => client.userID).thenReturn(const UserId('@me:server'));
         when(() => roomManager.currentRoomId).thenReturn('!room:server');
         when(() => settingsDb.itemByKey(any())).thenAnswer((_) async => null);
         when(
@@ -1359,7 +1360,7 @@ void main() {
     // Covers line 413: joinRoom returns room.id when room is non-null.
     test('joinRoom returns room id when room manager returns a room', () async {
       final room = MockRoom();
-      when(() => room.id).thenReturn('!joined:server');
+      when(() => room.id).thenReturn(const RoomId('!joined:server'));
       when(
         () => roomManager.joinRoom(any()),
       ).thenAnswer((_) async => room);
@@ -1401,7 +1402,7 @@ void main() {
 
   group('MatrixService deleteDevice', () {
     test('deleteDeviceById delegates through ops to the gateway', () async {
-      when(() => client.userID).thenReturn('@me:server');
+      when(() => client.userID).thenReturn(const UserId('@me:server'));
       when(() => gateway.currentDeviceId).thenReturn('THIS_DEVICE');
       when(() => sessionManager.matrixConfig).thenReturn(
         const MatrixConfig(
@@ -1428,7 +1429,7 @@ void main() {
     });
 
     test('getSyncDevices returns the merged, ordered inventory', () async {
-      when(() => client.userID).thenReturn('@me:server');
+      when(() => client.userID).thenReturn(const UserId('@me:server'));
       when(() => client.userDeviceKeysLoading).thenReturn(null);
       when(() => client.userDeviceKeys).thenReturn({});
       when(() => gateway.currentDeviceId).thenReturn('THIS_DEVICE');
@@ -1929,8 +1930,8 @@ void main() {
     }) {
       final kv = MockKeyVerification();
       when(() => kv.transactionId).thenReturn(transactionId);
-      when(() => kv.userId).thenReturn(userId);
-      when(() => kv.deviceId).thenReturn(deviceId);
+      when(() => kv.userId).thenReturn(UserId(userId));
+      when(() => kv.deviceId).thenReturn(DeviceId(deviceId));
       when(() => kv.lastStep).thenReturn(lastStep);
       when(() => kv.isDone).thenReturn(false);
       when(() => kv.sasEmojis).thenReturn([]);
@@ -2358,7 +2359,7 @@ void main() {
 
     group('deleteDeviceById error mapping', () {
       setUp(() {
-        when(() => client.userID).thenReturn('@me:server');
+        when(() => client.userID).thenReturn(const UserId('@me:server'));
         when(() => gateway.currentDeviceId).thenReturn('THIS_DEVICE');
         when(() => sessionManager.matrixConfig).thenReturn(
           const MatrixConfig(

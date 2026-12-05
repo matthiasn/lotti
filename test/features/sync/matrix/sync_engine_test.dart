@@ -141,11 +141,11 @@ void main() {
     when(() => roomManager.currentRoomId).thenReturn('!current:server');
     when(() => roomManager.currentRoom).thenReturn(room);
     when(() => lifecycleCoordinator.isActive).thenReturn(true);
-    when(() => client.deviceID).thenReturn('device');
+    when(() => client.deviceID).thenReturn(const DeviceId('device'));
     when(() => client.deviceName).thenReturn('Device Name');
-    when(() => client.userID).thenReturn('@user:server');
+    when(() => client.userID).thenReturn(const UserId('@user:server'));
     when(() => client.rooms).thenReturn([room]);
-    when(() => room.id).thenReturn('!room:server');
+    when(() => room.id).thenReturn(const RoomId('!room:server'));
     when(() => room.name).thenReturn('Room');
     when(() => room.encrypted).thenReturn(true);
     when(() => room.summary).thenReturn(summary);

@@ -176,10 +176,10 @@ void main() {
       over(
             MockClient.streaming(
               (_, _) async => http.StreamedResponse(
-                Stream.fromFutures([
-                  Future.value([1, 2]),
-                  Future.error(http.ClientException('Connection closed')),
-                ]),
+                () async* {
+                  yield [1, 2];
+                  throw http.ClientException('Connection closed');
+                }(),
                 200,
               ),
             ),

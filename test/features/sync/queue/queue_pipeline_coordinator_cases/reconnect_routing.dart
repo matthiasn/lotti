@@ -27,11 +27,11 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         addTearDown(() async => coordinator.stop());
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
 
         final forwardTimeline = MockTimeline();
         final anchor = MockEvent();
-        when(() => anchor.eventId).thenReturn(r'$anchor');
+        when(() => anchor.eventId).thenReturn(const EventId(r'$anchor'));
         when(
           () => anchor.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(5000));
@@ -99,10 +99,10 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         addTearDown(() async => coordinator.stop());
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         final timeline = MockTimeline();
         final anchor = MockEvent();
-        when(() => anchor.eventId).thenReturn(r'$anchor');
+        when(() => anchor.eventId).thenReturn(const EventId(r'$anchor'));
         when(
           () => anchor.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(100));
@@ -127,7 +127,7 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         // because the anchor resolved successfully.
         verify(
           () => room.getTimeline(
-            eventContextId: r'$anchor',
+            eventContextId: const EventId(r'$anchor'),
             limit: any(named: 'limit'),
           ),
         ).called(1);
@@ -163,7 +163,7 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         addTearDown(() async => coordinator.stop());
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         // Forward-walk timeline: empty events (anchor unresolvable).
         final forwardTl = MockTimeline();
         when(() => forwardTl.events).thenReturn(<Event>[]);
@@ -194,7 +194,7 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         expect(completed, isTrue);
         verify(
           () => room.getTimeline(
-            eventContextId: r'$compacted',
+            eventContextId: const EventId(r'$compacted'),
             limit: any(named: 'limit'),
           ),
         ).called(1);
@@ -238,11 +238,11 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         // only thing that can stop it is the budget.
         Event buildEvent(int index) {
           final event = MockEvent();
-          when(() => event.eventId).thenReturn('\$e$index');
+          when(() => event.eventId).thenReturn(EventId('\$e$index'));
           when(
             () => event.originServerTs,
           ).thenReturn(DateTime.fromMillisecondsSinceEpoch(100 + index));
-          when(() => event.roomId).thenReturn(roomId);
+          when(() => event.roomId).thenReturn(RoomId(roomId));
           when(() => event.type).thenReturn(EventTypes.Message);
           when(() => event.content).thenReturn(<String, dynamic>{});
           when(event.toJson).thenReturn(<String, dynamic>{
@@ -256,10 +256,10 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         }
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         final timeline = MockTimeline();
         final anchor = MockEvent();
-        when(() => anchor.eventId).thenReturn(r'$anchor');
+        when(() => anchor.eventId).thenReturn(const EventId(r'$anchor'));
         when(
           () => anchor.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(100));
@@ -328,19 +328,19 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         addTearDown(() async => coordinator.stop());
 
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         final timeline = MockTimeline();
         final anchor = MockEvent();
-        when(() => anchor.eventId).thenReturn(r'$anchor');
+        when(() => anchor.eventId).thenReturn(const EventId(r'$anchor'));
         when(
           () => anchor.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(100));
         final e1 = MockEvent();
-        when(() => e1.eventId).thenReturn(r'$e1');
+        when(() => e1.eventId).thenReturn(const EventId(r'$e1'));
         when(
           () => e1.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(110));
-        when(() => e1.roomId).thenReturn(roomId);
+        when(() => e1.roomId).thenReturn(RoomId(roomId));
         when(() => e1.type).thenReturn(EventTypes.Message);
         when(() => e1.content).thenReturn(<String, dynamic>{});
         when(e1.toJson).thenReturn(<String, dynamic>{
@@ -376,7 +376,7 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         expect(completed, isFalse);
         verify(
           () => room.getTimeline(
-            eventContextId: r'$anchor',
+            eventContextId: const EventId(r'$anchor'),
             limit: any(named: 'limit'),
           ),
         ).called(1);
@@ -414,13 +414,13 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         // Phase 1 — prime the barren-bridge flag with a backward walk
         // that ends boundaryReached + 0 accepted.
         final room = MockRoom();
-        when(() => room.id).thenReturn(roomId);
+        when(() => room.id).thenReturn(RoomId(roomId));
         final barrenEvent = MockEvent();
-        when(() => barrenEvent.eventId).thenReturn(r'$e-0');
+        when(() => barrenEvent.eventId).thenReturn(const EventId(r'$e-0'));
         when(
           () => barrenEvent.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(50));
-        when(() => barrenEvent.roomId).thenReturn(roomId);
+        when(() => barrenEvent.roomId).thenReturn(RoomId(roomId));
         when(() => barrenEvent.type).thenReturn(EventTypes.Message);
         when(() => barrenEvent.content).thenReturn(<String, dynamic>{});
         when(barrenEvent.toJson).thenReturn(<String, dynamic>{
@@ -444,11 +444,11 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         ).thenAnswer((_) async {
           historyCalls++;
           final e = MockEvent();
-          when(() => e.eventId).thenReturn(r'$e-$historyCalls');
+          when(() => e.eventId).thenReturn(const EventId(r'$e-$historyCalls'));
           when(
             () => e.originServerTs,
           ).thenReturn(DateTime.fromMillisecondsSinceEpoch(50 - historyCalls));
-          when(() => e.roomId).thenReturn(roomId);
+          when(() => e.roomId).thenReturn(RoomId(roomId));
           when(() => e.type).thenReturn(EventTypes.Message);
           when(() => e.content).thenReturn(<String, dynamic>{});
           when(e.toJson).thenReturn(<String, dynamic>{
@@ -475,7 +475,7 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
         // Phase 2 — forward walk completes successfully.
         final forwardTl = MockTimeline();
         final anchor = MockEvent();
-        when(() => anchor.eventId).thenReturn(r'$anchor');
+        when(() => anchor.eventId).thenReturn(const EventId(r'$anchor'));
         when(
           () => anchor.originServerTs,
         ).thenReturn(DateTime.fromMillisecondsSinceEpoch(100));
@@ -574,7 +574,7 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
           await coordinator.start();
 
           final room = MockRoom();
-          when(() => room.id).thenReturn(roomId);
+          when(() => room.id).thenReturn(RoomId(roomId));
 
           // Forward-walk timeline stub shaped by the scenario outcome.
           final forwardTl = MockTimeline();
@@ -583,7 +583,7 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
             case 'completed':
               // Anchor resolves, no future pages -> boundary reached.
               final anchor = MockEvent();
-              when(() => anchor.eventId).thenReturn(r'$anchor');
+              when(() => anchor.eventId).thenReturn(const EventId(r'$anchor'));
               when(
                 () => anchor.originServerTs,
               ).thenReturn(DateTime.fromMillisecondsSinceEpoch(100));
@@ -594,16 +594,16 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
               // pagination throws -> error with totalPages > 0 ->
               // incomplete (no fallback).
               final anchor = MockEvent();
-              when(() => anchor.eventId).thenReturn(r'$anchor');
+              when(() => anchor.eventId).thenReturn(const EventId(r'$anchor'));
               when(
                 () => anchor.originServerTs,
               ).thenReturn(DateTime.fromMillisecondsSinceEpoch(100));
               final newer = MockEvent();
-              when(() => newer.eventId).thenReturn(r'$newer');
+              when(() => newer.eventId).thenReturn(const EventId(r'$newer'));
               when(
                 () => newer.originServerTs,
               ).thenReturn(DateTime.fromMillisecondsSinceEpoch(110));
-              when(() => newer.roomId).thenReturn(roomId);
+              when(() => newer.roomId).thenReturn(RoomId(roomId));
               when(() => newer.type).thenReturn(EventTypes.Message);
               when(() => newer.content).thenReturn(<String, dynamic>{});
               when(newer.toJson).thenReturn(<String, dynamic>{
@@ -652,7 +652,7 @@ extension _ReconnectRoutingCases on _QueueCoordinatorTestSetup {
           if (scenario.expectForward) {
             verify(
               () => room.getTimeline(
-                eventContextId: r'$anchor',
+                eventContextId: const EventId(r'$anchor'),
                 limit: any(named: 'limit'),
               ),
             ).called(1);

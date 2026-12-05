@@ -1,7 +1,11 @@
 buildscript {
     ext {
         kotlin_version = '2.4.20'
-        compileSdkVersion = 36
+        // flutter_local_notifications 23 and permission_handler 13 compile
+        // against API 37 (CINNAMON_BUN); the target stays at 36 so Android 17
+        // runtime behaviour changes are a separate decision.
+        compileSdkVersion = 37
+        targetSdkVersion = 36
         // NDK r28 is the first release that aligns shared libraries to 16 KB by
         // default, which Google Play requires of apps targeting Android 15+.
         // Plugins that do not pin an NDK fall back to the Android Gradle Plugin
