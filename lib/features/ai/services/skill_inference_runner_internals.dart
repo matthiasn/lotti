@@ -6,38 +6,29 @@ part of 'skill_inference_runner.dart';
 /// private extension because they use the runner's private deps and are
 /// driven by its public run* methods (which stay for the mock interface).
 extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
-  /// Updates the [InferenceStatusController] for an entity (and optionally
-  /// its linked task) so the Siri waveform animation reflects the current
+  /// Applies [update] to the [InferenceStatusController] of an entity (and
+  /// optionally its linked task) so the running bars reflect the current
   /// skill inference state.
-  void _setStatus(
-    InferenceStatus status, {
+  void _updateStatus(
+    void Function(InferenceStatusController status) update, {
     required String entityId,
     required AiResponseType responseType,
     String? linkedTaskId,
   }) {
-    _ref
-        .read(
+    for (final id in [entityId, ?linkedTaskId]) {
+      update(
+        _ref.read(
           inferenceStatusControllerProvider((
-            id: entityId,
+            id: id,
             aiResponseType: responseType,
           )).notifier,
-        )
-        .setStatus(status);
-
-    if (linkedTaskId != null) {
-      _ref
-          .read(
-            inferenceStatusControllerProvider((
-              id: linkedTaskId,
-              aiResponseType: responseType,
-            )).notifier,
-          )
-          .setStatus(status);
+        ),
+      );
     }
   }
 
   /// Stores or clears the diagnostic failure for an entity and its linked
-  /// task, matching the ids updated by [_setStatus].
+  /// task, matching the ids updated by [_updateStatus].
   void _setInferenceError(
     String? error, {
     required String entityId,
@@ -85,9 +76,12 @@ extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
 
   /// Wraps a skill inference body with status tracking.
   ///
-  /// Sets status to [InferenceStatus.running] before [body], then
-  /// [InferenceStatus.idle] on success or [InferenceStatus.error] on failure.
-  /// This guarantees the status is always reset, even on early returns.
+  /// Begins a run on the status before [body] and ends it afterwards —
+  /// [InferenceStatus.idle] on success, [InferenceStatus.error] on failure —
+  /// in a `finally`, so a run always ends, even when reporting its failure
+  /// throws. Runs are counted ([InferenceStatusController.begin]): a short
+  /// recording finishing beside a long one on the same task leaves the task
+  /// running until the long one ends too.
   Future<void> _withStatusTracking({
     required String entityId,
     required AiResponseType responseType,
@@ -102,20 +96,16 @@ extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
       responseType: responseType,
       linkedTaskId: linkedTaskId,
     );
-    _setStatus(
-      InferenceStatus.running,
+    _updateStatus(
+      (status) => status.begin(),
       entityId: entityId,
       responseType: responseType,
       linkedTaskId: linkedTaskId,
     );
+    var outcome = InferenceStatus.error;
     try {
       await body();
-      _setStatus(
-        InferenceStatus.idle,
-        entityId: entityId,
-        responseType: responseType,
-        linkedTaskId: linkedTaskId,
-      );
+      outcome = InferenceStatus.idle;
     } catch (e, stack) {
       final errorDetail = switch (e) {
         TranscriptionException(
@@ -137,12 +127,6 @@ extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
         responseType: responseType,
         linkedTaskId: linkedTaskId,
       );
-      _setStatus(
-        InferenceStatus.error,
-        entityId: entityId,
-        responseType: responseType,
-        linkedTaskId: linkedTaskId,
-      );
       _loggingService.error(
         LogDomain.ai,
         e,
@@ -150,6 +134,13 @@ extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
         subDomain: subDomain,
       );
       onError?.call(e);
+    } finally {
+      _updateStatus(
+        (status) => status.end(outcome),
+        entityId: entityId,
+        responseType: responseType,
+        linkedTaskId: linkedTaskId,
+      );
     }
   }
 

@@ -14,7 +14,10 @@ enum InferenceStatus {
 ///
 /// Defaults to [InferenceStatus.idle] and is briefly kept alive after disposal
 /// ([inferenceStateCacheDuration]) so a status set just before teardown isn't
-/// lost. Updated via setStatus by the inference runners.
+/// lost. Runs report through [InferenceStatusController.begin] and
+/// [InferenceStatusController.end], which count them: a task's two recordings
+/// transcribing at once share the task's key, and the first to finish must not
+/// turn off the other's progress.
 final NotifierProviderFamily<
   InferenceStatusController,
   InferenceStatus,
@@ -44,9 +47,35 @@ class InferenceStatusController extends Notifier<InferenceStatus> {
     return InferenceStatus.idle;
   }
 
+  /// Runs started through [begin] that have not reached [end].
+  var _inFlight = 0;
+
+  /// Holds this status alive while a run is in flight: a long run outlasts
+  /// [inferenceStateCacheDuration], and an unwatched status dropped then
+  /// would read idle for a recording that is still transcribing.
+  KeepAliveLink? _hold;
+
   // ignore: use_setters_to_change_properties
   void setStatus(InferenceStatus status) {
     state = status;
+  }
+
+  /// Marks one more run in flight: the status is running until every run
+  /// begun here has ended.
+  void begin() {
+    _inFlight++;
+    _hold ??= ref.keepAlive();
+    state = InferenceStatus.running;
+  }
+
+  /// Ends one run with [outcome]. While another run is still in flight the
+  /// status stays running; the last run to end sets its outcome.
+  void end(InferenceStatus outcome) {
+    if (_inFlight > 0) _inFlight--;
+    if (_inFlight > 0) return;
+    _hold?.close();
+    _hold = null;
+    state = outcome;
   }
 }
 
