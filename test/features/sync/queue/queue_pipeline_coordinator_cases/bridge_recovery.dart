@@ -116,7 +116,7 @@ extension _BridgeRecoveryCases on _QueueCoordinatorTestSetup {
             if (backwardTimelineCalls == 1) {
               return manualTimelineGate.future;
             }
-            return Future<Timeline>.value(bridgeTimeline);
+            return Future<Timeline>.syncValue(bridgeTimeline);
           });
 
           final coordinator = QueuePipelineCoordinator(

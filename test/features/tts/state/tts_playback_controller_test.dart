@@ -431,7 +431,7 @@ void main() {
       var hold = false;
       final questions = <Completer<bool>>[];
       Future<bool> canPlay() {
-        if (!hold) return Future.value(true);
+        if (!hold) return Future.syncValue(true);
         final question = Completer<bool>();
         questions.add(question);
         return question.future;
@@ -1603,7 +1603,7 @@ void main() {
       await controllerOf(h.container).speak(
         sourceId: 'chat',
         text: 'Private answer',
-        canPlay: () => ++asked == 1 ? Future.value(true) : never.future,
+        canPlay: () => ++asked == 1 ? Future.syncValue(true) : never.future,
       );
       player.complete();
       await pumpEventQueue();

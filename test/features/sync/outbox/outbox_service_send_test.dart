@@ -234,7 +234,7 @@ void main() {
           firstClaimed.complete();
           return firstSend.future.whenComplete(() => events.add('sent1'));
         }
-        return Future.value(OutboxProcessingResult.none);
+        return Future.syncValue(OutboxProcessingResult.none);
       });
 
       final svc = buildService(activityGate: createGate());

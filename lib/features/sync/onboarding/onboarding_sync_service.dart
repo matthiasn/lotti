@@ -144,7 +144,7 @@ class OnboardingSyncService {
 
   Future<bool> hasActiveInboundPreflight() {
     final recipientUserId = _getLocalUserId();
-    if (recipientUserId == null) return Future.value(false);
+    if (recipientUserId == null) return Future.syncValue(false);
     return _syncDatabase.hasActiveInboundOnboardingSyncPreflight(
       now: _clock.now(),
       recipientUserId: recipientUserId,

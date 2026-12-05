@@ -215,7 +215,7 @@ void main() {
       ).thenAnswer(
         (invocation) =>
             write?.call(invocation.namedArguments[#questionId] as String) ??
-            Future.value(const <ToolExecutionResult>[]),
+            Future.syncValue(const <ToolExecutionResult>[]),
       );
       container.dispose();
       container = buildContainer(key);

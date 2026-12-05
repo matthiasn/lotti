@@ -77,7 +77,7 @@ void main() {
             agentIdentityProvider('agent-1').overrideWith(
               (ref) => identityRead != null
                   ? identityRead()
-                  : Future.value(identity(lifecycle)),
+                  : Future.syncValue(identity(lifecycle)),
             ),
             goalTimelineItemsProvider('agent-1').overrideWithValue(const []),
             goalCheckInsLoadProvider(

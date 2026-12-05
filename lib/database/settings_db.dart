@@ -76,7 +76,7 @@ class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
   Future<List<SettingsItem>> loadSettingsItems(Iterable<String> configKeys) {
     final keyList = configKeys.toSet().toList(growable: false);
     if (keyList.isEmpty) {
-      return Future<List<SettingsItem>>.value(const <SettingsItem>[]);
+      return Future<List<SettingsItem>>.syncValue(const <SettingsItem>[]);
     }
 
     return (select(
@@ -344,7 +344,7 @@ class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
   @override
   Future<String?> itemByKey(String configKey) {
     if (_cache.containsKey(configKey)) {
-      return Future<String?>.value(_cache[configKey]);
+      return Future<String?>.syncValue(_cache[configKey]);
     }
 
     // A queued read is always registered in [_inFlightReads] alongside its

@@ -56,7 +56,7 @@ class TableDeepBackfillStore extends DeepBackfillStore {
 
   @override
   Future<Set<String>> prunedAmong(Iterable<String> ids) =>
-      pruned?.call(ids) ?? Future.value(const {});
+      pruned?.call(ids) ?? Future.syncValue(const {});
 
   /// The destroyed-identity resend of the agent entity store; null elsewhere.
   final Future<int> Function(Map<String, VectorClock?> advertised)?
@@ -64,11 +64,11 @@ class TableDeepBackfillStore extends DeepBackfillStore {
 
   @override
   Future<Set<String>> deletedAgentsAmong(Iterable<String> agentIds) =>
-      deletedAgents?.call(agentIds) ?? Future.value(const {});
+      deletedAgents?.call(agentIds) ?? Future.syncValue(const {});
 
   @override
   Future<int> resendDestroyedAgents(Map<String, VectorClock?> advertised) =>
-      destroyedAgents?.call(advertised) ?? Future.value(0);
+      destroyedAgents?.call(advertised) ?? Future.syncValue(0);
 
   @override
   Future<int> count() => queries.count();

@@ -141,7 +141,7 @@ class RefreshBlockingAgent extends MockDayAgent {
     if (pendingCalls == 1) {
       return super.surfacePendingDecisions(forDate: forDate);
     }
-    return Future.value(const <PendingItem>[]);
+    return Future.syncValue(const <PendingItem>[]);
   }
 }
 

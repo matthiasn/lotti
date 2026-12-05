@@ -4613,8 +4613,9 @@ class _RecordingProbe implements ConnectionProbe {
     required http.Client client,
   }) {
     calls++;
-    if (fixedResult != null) {
-      return Future.value(fixedResult);
+    final fixed = fixedResult;
+    if (fixed != null) {
+      return Future.syncValue(fixed);
     }
     _pending = Completer<ConnectionCheckState>();
     return _pending!.future;

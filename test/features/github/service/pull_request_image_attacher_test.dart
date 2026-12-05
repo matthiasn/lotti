@@ -68,7 +68,7 @@ void main() {
               linkCollapsed: linkCollapsed,
             ));
             return result?.call() ??
-                Future.value((id: 'image-1', created: true));
+                Future.syncValue((id: 'image-1', created: true));
           },
     );
 

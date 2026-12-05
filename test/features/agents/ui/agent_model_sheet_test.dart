@@ -143,7 +143,7 @@ void main() {
       agentIdentityProvider.overrideWith((ref, id) async => identity),
       taskAgentResolvedSetupProvider.overrideWith(
         (ref, id) =>
-            resolveSetup?.call() ?? Future.value(resolvedSetup ?? resolved),
+            resolveSetup?.call() ?? Future.syncValue(resolvedSetup ?? resolved),
       ),
       taskAgentSetupOptionsProvider.overrideWith(
         (ref) async => setupOptions ?? options,
@@ -431,7 +431,7 @@ void main() {
         kind: AgentKinds.relationshipAgent,
         config: const AgentConfig(),
         resolveSetup: () => resolutions++ == 0
-            ? Future.value(resolvedOn(profile.id))
+            ? Future.syncValue(resolvedOn(profile.id))
             : pending.future,
       );
       await openProfilePage(tester);

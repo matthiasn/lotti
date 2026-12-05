@@ -111,7 +111,7 @@ Future<void> _loadSystemEmojiFont() async {
     final bytes = await file.readAsBytes();
     await (FontLoader(
       entry.value,
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    )..addFont(Future.syncValue(ByteData.sublistView(bytes)))).load();
     return;
   }
 }

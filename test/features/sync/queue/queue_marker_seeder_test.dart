@@ -224,7 +224,7 @@ void main() {
     var legacyIdCalls = 0;
     when(() => settingsDb.itemByKey(lastReadMatrixEventId)).thenAnswer((_) {
       legacyIdCalls++;
-      return Future.value(legacyIdCalls == 1 ? null : r'$late-anchor');
+      return Future.syncValue(legacyIdCalls == 1 ? null : r'$late-anchor');
     });
     when(
       () => settingsDb.itemByKey(lastReadMatrixEventTs),

@@ -474,7 +474,7 @@ void main() {
         var requests = 0;
         qrCameraFactoryOverride = () {
           requests++;
-          return requests == 1 ? pending.future : Future.value(fresh);
+          return requests == 1 ? pending.future : Future.syncValue(fresh);
         };
         await pumpScanner(tester);
 
@@ -498,7 +498,7 @@ void main() {
         var requests = 0;
         qrCameraFactoryOverride = () {
           requests++;
-          return requests == 1 ? pending.future : Future.value(fresh);
+          return requests == 1 ? pending.future : Future.syncValue(fresh);
         };
         await pumpScanner(tester);
 

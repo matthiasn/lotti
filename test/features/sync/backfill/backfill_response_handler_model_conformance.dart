@@ -106,7 +106,7 @@ class _ConformanceBench {
     ).thenAnswer((call) {
       final id = call.positionalArguments.first as String;
       final counter = bench.payloads[id] ?? 0;
-      return Future.value(
+      return Future.syncValue(
         counter == 0
             ? null
             : _createJournalEntry(

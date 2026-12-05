@@ -850,7 +850,7 @@ void main() {
               runCompletions: completions.stream,
               resolveAgentId: (_) {
                 if (++lookups == 1) return firstLookup.future;
-                return Future.value(agentId);
+                return Future.syncValue(agentId);
               },
               hasCompletedCaptureParse: (_) async => parsed,
               enqueueWake: (_) {

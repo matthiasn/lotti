@@ -62,7 +62,7 @@ void main() {
           openPullRequestsProvider(repository).overrideWith(
             (ref) =>
                 listing?.call() ??
-                Future.value(const OpenPullRequestsListed([])),
+                Future.syncValue(const OpenPullRequestsListed([])),
           ),
           openPullRequestSizesProvider(
             repository,

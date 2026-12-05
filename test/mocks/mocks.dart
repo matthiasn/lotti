@@ -360,7 +360,7 @@ class MockJournalDb extends Mock implements JournalDb {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<bool>.value(false);
+    return Future<bool>.syncValue(false);
   }
 
   /// Unstubbed, no version of the link is stored — so every
@@ -383,7 +383,7 @@ class MockJournalDb extends Mock implements JournalDb {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<List<EntryLink>>.value(const <EntryLink>[]);
+    return Future<List<EntryLink>>.syncValue(const <EntryLink>[]);
   }
 
   /// Unstubbed, no link has the id — so a link created behind a mocked
@@ -493,7 +493,7 @@ class MockMatrixSyncGateway extends Mock implements MatrixSyncGateway {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<bool>.value(false);
+    return Future<bool>.syncValue(false);
   }
 }
 

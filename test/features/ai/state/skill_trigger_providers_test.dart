@@ -306,7 +306,7 @@ void main() {
             mockRepository,
           ),
           aiConfigByIdProvider('prompt-1').overrideWith(
-            (ref) => Future.value(promptConfig),
+            (ref) => Future.syncValue(promptConfig),
           ),
         ]),
       );
@@ -360,7 +360,7 @@ void main() {
               mockRepository,
             ),
             aiConfigByIdProvider('prompt-1').overrideWith(
-              (ref) => Future.value(promptConfig),
+              (ref) => Future.syncValue(promptConfig),
             ),
           ]),
         );
@@ -445,7 +445,7 @@ void main() {
               mockRepository,
             ),
             aiConfigByIdProvider('prompt-1').overrideWith(
-              (ref) => Future.value(promptConfig),
+              (ref) => Future.syncValue(promptConfig),
             ),
           ]),
         );
@@ -4212,7 +4212,7 @@ void main() {
                 mockRepositoryLinked,
               ),
               aiConfigByIdProvider(asrPromptId).overrideWith(
-                (ref) => Future.value(asrPromptConfig),
+                (ref) => Future.syncValue(asrPromptConfig),
               ),
             ]),
           );
@@ -4308,7 +4308,7 @@ void main() {
                 mockRepositoryLinked,
               ),
               aiConfigByIdProvider(asrPromptId).overrideWith(
-                (ref) => Future.value(asrPromptConfig),
+                (ref) => Future.syncValue(asrPromptConfig),
               ),
             ]),
           );
@@ -4403,7 +4403,7 @@ void main() {
                 mockRepositoryLinked,
               ),
               aiConfigByIdProvider(asrPromptId).overrideWith(
-                (ref) => Future.value(asrPromptConfig),
+                (ref) => Future.syncValue(asrPromptConfig),
               ),
             ]),
           );
@@ -4481,10 +4481,10 @@ void main() {
                 mockRepositoryLinked,
               ),
               aiConfigByIdProvider(asrPromptId).overrideWith(
-                (ref) => Future.value(asrPromptConfig),
+                (ref) => Future.syncValue(asrPromptConfig),
               ),
               aiConfigByIdProvider(taskSummaryPromptId).overrideWith(
-                (ref) => Future.value(taskSummaryPromptConfig),
+                (ref) => Future.syncValue(taskSummaryPromptConfig),
               ),
             ]),
           );
@@ -4586,10 +4586,10 @@ void main() {
                 mockRepositoryLinked,
               ),
               aiConfigByIdProvider(asrPromptId).overrideWith(
-                (ref) => Future.value(asrPromptConfig),
+                (ref) => Future.syncValue(asrPromptConfig),
               ),
               aiConfigByIdProvider(taskSummaryPromptId).overrideWith(
-                (ref) => Future.value(taskSummaryPromptConfig),
+                (ref) => Future.syncValue(taskSummaryPromptConfig),
               ),
             ]),
           );
@@ -4694,10 +4694,10 @@ void main() {
                 mockRepositoryLinked,
               ),
               aiConfigByIdProvider(asrPromptId).overrideWith(
-                (ref) => Future.value(asrPromptConfig),
+                (ref) => Future.syncValue(asrPromptConfig),
               ),
               aiConfigByIdProvider(taskSummaryPromptId).overrideWith(
-                (ref) => Future.value(taskSummaryPromptConfig),
+                (ref) => Future.syncValue(taskSummaryPromptConfig),
               ),
             ]),
           );

@@ -1180,9 +1180,9 @@ void main() {
         Future<ui.Image> loader(String path, int targetExtent) {
           decodeCount++;
           return switch (decodeCount) {
-            1 => Future.value(firstDecode),
+            1 => Future.syncValue(firstDecode),
             2 => secondDecodeReady.future,
-            _ => Future.value(thirdDecode),
+            _ => Future.syncValue(thirdDecode),
           };
         }
 

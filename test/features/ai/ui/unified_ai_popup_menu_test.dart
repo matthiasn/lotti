@@ -216,11 +216,11 @@ void main() {
             hasAvailableSkillsProvider((
               entityId: testTaskEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value(true)),
+            )).overrideWith((ref) => Future.syncValue(true)),
             availableSkillsForEntityProvider((
               entityId: testTaskEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value(testSkills)),
+            )).overrideWith((ref) => Future.syncValue(testSkills)),
           ],
         ),
       );
@@ -246,7 +246,7 @@ void main() {
             hasAvailableSkillsProvider((
               entityId: testTaskEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value(false)),
+            )).overrideWith((ref) => Future.syncValue(false)),
           ],
         ),
       );
@@ -332,11 +332,11 @@ void main() {
             hasAvailableSkillsProvider((
               entityId: testTaskEntity.id,
               linkedFromId: 'linked-from-1',
-            )).overrideWith((ref) => Future.value(true)),
+            )).overrideWith((ref) => Future.syncValue(true)),
             availableSkillsForEntityProvider((
               entityId: testTaskEntity.id,
               linkedFromId: 'linked-from-1',
-            )).overrideWith((ref) => Future.value(testSkills)),
+            )).overrideWith((ref) => Future.syncValue(testSkills)),
           ],
         ),
       );
@@ -372,11 +372,11 @@ void main() {
               hasAvailableSkillsProvider((
                 entityId: testTaskEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(true)),
+              )).overrideWith((ref) => Future.syncValue(true)),
               availableSkillsForEntityProvider((
                 entityId: testTaskEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(testSkills)),
+              )).overrideWith((ref) => Future.syncValue(testSkills)),
             ],
           ),
         );
@@ -439,11 +439,11 @@ void main() {
           hasAvailableSkillsProvider((
             entityId: testTaskEntity.id,
             linkedFromId: null,
-          )).overrideWith((ref) => Future.value(true)),
+          )).overrideWith((ref) => Future.syncValue(true)),
           availableSkillsForEntityProvider((
             entityId: testTaskEntity.id,
             linkedFromId: null,
-          )).overrideWith((ref) => Future.value(testSkills)),
+          )).overrideWith((ref) => Future.syncValue(testSkills)),
         ]);
       }
 
@@ -587,11 +587,11 @@ void main() {
               hasAvailableSkillsProvider((
                 entityId: testTaskEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(true)),
+              )).overrideWith((ref) => Future.syncValue(true)),
               availableSkillsForEntityProvider((
                 entityId: testTaskEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(testSkills)),
+              )).overrideWith((ref) => Future.syncValue(testSkills)),
             ],
           ),
         );

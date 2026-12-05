@@ -4,6 +4,8 @@
 
 import 'dart:math' as math;
 
+// Deliberately the legacy library: see lib/themes/legacy_material_bridge.dart.
+// ignore: migrate_design_widgets
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_quill/flutter_quill.dart';

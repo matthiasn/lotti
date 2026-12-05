@@ -1368,12 +1368,12 @@ Future<void> _pumpTaskSurface(
             hasAvailableSkillsProvider((
               entityId: manualHabitatCoverImageId,
               linkedFromId: world.orbitalHabitatTask.id,
-            )).overrideWith((ref) => Future.value(true)),
+            )).overrideWith((ref) => Future.syncValue(true)),
             availableSkillsForEntityProvider((
               entityId: manualHabitatCoverImageId,
               linkedFromId: world.orbitalHabitatTask.id,
             )).overrideWith(
-              (ref) => Future.value([manualDemoAiSkills[1]]),
+              (ref) => Future.syncValue([manualDemoAiSkills[1]]),
             ),
             agentUpdateStreamProvider.overrideWith(
               (ref, agentId) => const Stream<Set<String>>.empty(),

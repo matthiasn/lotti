@@ -100,7 +100,7 @@ void main() {
             agentIdentityProvider.overrideWith(
               (ref, agentId) => identity == null
                   ? Completer<AgentDomainEntity?>().future
-                  : Future.value(identity),
+                  : Future.syncValue(identity),
             ),
             ...extra,
             agentStateProvider.overrideWith((ref, agentId) async => null),

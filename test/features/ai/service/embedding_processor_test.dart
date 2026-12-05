@@ -478,7 +478,7 @@ Completer<Float32List> _pauseFirstEmbed(MockOnDeviceEmbeddingRepository repo) {
   when(
     () => repo.embedDocument(any()),
   ).thenAnswer(
-    (_) => calls++ == 0 ? first.future : Future.value(_fakeEmbedding()),
+    (_) => calls++ == 0 ? first.future : Future.syncValue(_fakeEmbedding()),
   );
   return first;
 }

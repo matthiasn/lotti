@@ -66,12 +66,12 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
           ).thenAnswer((_) {
             getTasksCallCount++;
             if (getTasksCallCount == 1) {
-              return Future.value([initialTask]);
+              return Future.syncValue([initialTask]);
             }
             if (getTasksCallCount == 2) {
               return refreshCompleter.future;
             }
-            return Future.value([refreshedTask]);
+            return Future.syncValue([refreshedTask]);
           });
 
           final state = setup.container.read(
@@ -174,7 +174,7 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
           ).thenAnswer((_) {
             getTasksCallCount++;
             if (getTasksCallCount == 1) {
-              return Future.value([initialTask]);
+              return Future.syncValue([initialTask]);
             }
             return refreshCompleter.future;
           });
@@ -256,7 +256,7 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
           ).thenAnswer((_) {
             getTasksCallCount++;
             if (getTasksCallCount == 1) {
-              return Future.value([initialTask]);
+              return Future.syncValue([initialTask]);
             }
             return Future<List<JournalEntity>>.error(Exception('DB error'));
           });
@@ -334,7 +334,7 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
           ).thenAnswer((_) {
             getTasksCallCount++;
             if (getTasksCallCount == 1) {
-              return Future.value([initialTask]);
+              return Future.syncValue([initialTask]);
             }
             if (getTasksCallCount == 2) {
               return firstRefreshCompleter.future;
@@ -483,7 +483,7 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
             if (offset == JournalPageController.pageSize) {
               return secondPageCompleter.future;
             }
-            return Future.value(<JournalEntity>[]);
+            return Future.syncValue(<JournalEntity>[]);
           });
 
           unawaited(
@@ -654,7 +654,7 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
             if (offset == JournalPageController.pageSize) {
               return secondPageCompleter.future;
             }
-            return Future.value(<JournalEntity>[]);
+            return Future.syncValue(<JournalEntity>[]);
           });
 
           unawaited(
@@ -815,7 +815,7 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
             final offset = invocation.namedArguments[#offset] as int;
             if (offset == 0) {
               offset0CallCount++;
-              return Future.value(
+              return Future.syncValue(
                 offset0CallCount == 1
                     ? firstRefreshChunk0
                     : secondRefreshChunk0,
@@ -825,12 +825,12 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
               offset50CallCount++;
               return offset50CallCount == 1
                   ? firstRefreshSecondChunkCompleter.future
-                  : Future.value(secondRefreshChunk50);
+                  : Future.syncValue(secondRefreshChunk50);
             }
             if (offset == 90) {
               return nextPageCompleter.future;
             }
-            return Future.value(<JournalEntity>[]);
+            return Future.syncValue(<JournalEntity>[]);
           });
 
           unawaited(
@@ -964,7 +964,7 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
               return firstRefreshPage0Completer.future;
             }
             // All subsequent calls (second refresh): resolve instantly.
-            return Future.value([winnerTask]);
+            return Future.syncValue([winnerTask]);
           });
 
           // Start first sequential retained refresh (page 0 will block).
@@ -1022,7 +1022,7 @@ void _registerRefreshScheduling(JournalControllerTestSetup setup) {
           ).thenAnswer((_) {
             getTasksCallCount++;
             if (getTasksCallCount == 1) {
-              return Future.value([initialTask]);
+              return Future.syncValue([initialTask]);
             }
             // Throw a non-Exception (Error) to trigger the rethrow path.
             return Future<List<JournalEntity>>.error(

@@ -736,7 +736,7 @@ void main() {
         final id = invocation.positionalArguments.single as String;
         final initial = initialSets.where((set) => set.id == id).firstOrNull;
         if (initial == null) return Future<AgentDomainEntity?>.value();
-        return Future<AgentDomainEntity?>.value(
+        return Future<AgentDomainEntity?>.syncValue(
           rereadEntity(initial, actualLatestById),
         );
       });

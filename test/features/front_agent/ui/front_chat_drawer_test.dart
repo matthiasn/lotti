@@ -114,7 +114,7 @@ void main() {
             agentIdentityProvider.overrideWith(
               (ref, agentId) => identity == null
                   ? Completer<AgentDomainEntity?>().future
-                  : Future.value(identity),
+                  : Future.syncValue(identity),
             ),
             agentStateProvider.overrideWith((ref, agentId) async => null),
             frontConversationsProvider.overrideWith(

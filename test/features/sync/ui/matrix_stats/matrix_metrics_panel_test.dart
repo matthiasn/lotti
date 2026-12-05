@@ -157,7 +157,7 @@ void main() {
       calls++;
       return calls == 1
           ? pending.future
-          : Future.value(SyncMetrics.fromMap({'dbApplied': 11}));
+          : Future.syncValue(SyncMetrics.fromMap({'dbApplied': 11}));
     });
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(

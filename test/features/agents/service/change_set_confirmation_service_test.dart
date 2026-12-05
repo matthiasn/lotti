@@ -899,7 +899,7 @@ void main() {
                 return firstDispatch.future;
               }
               applied++;
-              return Future.value(
+              return Future.syncValue(
                 const ToolExecutionResult(success: true, output: 'ok'),
               );
             });

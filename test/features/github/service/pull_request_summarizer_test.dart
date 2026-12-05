@@ -98,7 +98,7 @@ void main() {
               'manual': manual,
             });
             return answers.isEmpty
-                ? Future.value([summaryToolCall()])
+                ? Future.syncValue([summaryToolCall()])
                 : answers.removeAt(0)();
           },
       logger: logger,
