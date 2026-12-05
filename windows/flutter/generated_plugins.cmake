@@ -6,17 +6,17 @@ list(APPEND FLUTTER_PLUGIN_LIST
   audio_decoder
   camera_desktop
   connectivity_plus
+  desktop_drop
   file_selector_windows
   flutter_onnxruntime
   flutter_secure_storage_windows
   gal
-  irondash_engine_context
   media_kit_libs_windows_audio
   objectbox_flutter_libs
+  pasteboard
   permission_handler_windows
   record_windows
   screen_retriever_windows
-  super_native_extensions
   url_launcher_windows
   share_plus
   window_manager

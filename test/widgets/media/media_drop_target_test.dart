@@ -1,107 +1,107 @@
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart' show XFile;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/widgets/media/media_drop_target.dart';
-import 'package:path/path.dart' as p;
-import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 import '../../widget_test_utils.dart';
 
 void main() {
-  // NOTE: The actual drop path (`onPerformDrop`) cannot be exercised in a
-  // widget test — it requires a real `super_drag_and_drop` DropEvent backed by
-  // the native `super_native_extensions` plumbing, which is not mockable under
-  // the test binding. Coverage here focuses on the extracted pure
-  // `sanitizeDropFileName` / `isUsableLocalFileUri` helpers and the widget's
-  // `build` path.
-  group('sanitizeDropFileName', () {
-    test('passes a plain file name through unchanged', () {
-      expect(sanitizeDropFileName('photo.jpg'), 'photo.jpg');
-    });
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    test('reduces a POSIX path to its basename', () {
-      expect(sanitizeDropFileName('a/b/c.png'), 'c.png');
+  /// Records desktop_drop's channel calls; bookmarks always open.
+  List<String> recordDropChannel() {
+    const channel = MethodChannel('desktop_drop');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      return true;
     });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    return calls;
+  }
 
-    test('strips POSIX traversal tokens, keeping only the basename', () {
-      expect(sanitizeDropFileName('../../etc/passwd'), 'passwd');
-    });
+  group('importDroppedFiles', () {
+    test('hands over the dropped files and skips directories', () async {
+      final calls = recordDropChannel();
+      List<XFile>? received;
 
-    test('normalizes Windows-style backslash separators on every platform', () {
-      // `package:path`'s POSIX context (Linux/macOS) does not treat `\` as a
-      // separator, so the helper normalizes backslashes to `/` first — a
-      // Windows-style or malicious backslash payload is reduced to its basename
-      // here too, not passed through verbatim.
-      expect(sanitizeDropFileName(r'..\x.png'), 'x.png');
-      expect(sanitizeDropFileName(r'..\..\evil.png'), 'evil.png');
-      expect(sanitizeDropFileName(r'C:\Users\me\secret.png'), 'secret.png');
-      // Mixed separators collapse and resolve the same way.
-      expect(sanitizeDropFileName(r'a\b/../x.png'), 'x.png');
-      expect(sanitizeDropFileName('a/b/../x.png'), 'x.png');
-    });
-
-    test('falls back to dropped_file for null', () {
-      expect(sanitizeDropFileName(null), 'dropped_file');
-    });
-
-    test('falls back to dropped_file for an empty string', () {
-      // The empty basename is the only case that triggers the fallback, since
-      // `p.basename` strips trailing separators rather than returning empty.
-      expect(sanitizeDropFileName(''), 'dropped_file');
-      expect(p.basename('some/dir/'), 'dir');
-    });
-  });
-
-  group('isUsableLocalFileUri', () {
-    test('accepts a file-scheme URI', () {
-      expect(
-        isUsableLocalFileUri(Uri.file('/Users/me/Desktop/screenshot.png')),
-        isTrue,
+      await importDroppedFiles(
+        [
+          DropItemFile('/drops/a.png'),
+          DropItemDirectory('/drops/dir', const []),
+        ],
+        (files) async => received = files,
       );
+
+      expect(received!.map((f) => f.path), ['/drops/a.png']);
+      expect(calls, isEmpty, reason: 'no bookmark, no sandbox call');
     });
 
-    test('rejects a null URI (no local path exposed for this item)', () {
-      expect(isUsableLocalFileUri(null), isFalse);
-    });
-
-    test('rejects non-file schemes', () {
-      expect(
-        isUsableLocalFileUri(Uri.parse('https://example.com/a.png')),
-        isFalse,
-      );
-      expect(isUsableLocalFileUri(Uri.parse('content://media/a.png')), isFalse);
-    });
-  });
-
-  group('MediaDropTarget widget', () {
-    testWidgets('builds a DropRegion that renders its child', (tester) async {
+    test('a drop of only directories imports nothing', () async {
       var called = false;
-      Future<void> onFiles(List<XFile> files) async {
-        called = true;
-      }
-
-      await tester.pumpWidget(
-        makeTestableWidget(
-          MediaDropTarget(
-            onFiles: onFiles,
-            child: const Text('child'),
-          ),
-        ),
+      await importDroppedFiles(
+        [DropItemDirectory('/drops/dir', const [])],
+        (_) async => called = true,
       );
-
-      // build() path: the child is rendered and wrapped in a DropRegion from
-      // package:super_drag_and_drop.
-      expect(find.text('child'), findsOneWidget);
-      expect(find.byType(DropRegion), findsOneWidget);
-
-      // The widget exposes the typed onFiles callback unchanged; reading it
-      // back confirms the field type without invoking the drop path.
-      final widget = tester.widget<MediaDropTarget>(
-        find.byType(MediaDropTarget),
-      );
-      expect(widget.onFiles, isA<Future<void> Function(List<XFile>)>());
-      expect(widget.onFiles, same(onFiles));
       expect(called, isFalse);
     });
+
+    test('holds macOS sandbox access for the import, then releases it even '
+        'when the import fails', () async {
+      final calls = recordDropChannel();
+      final file = DropItemFile(
+        '/Users/penguin/a.png',
+        extraAppleBookmark: Uint8List.fromList([1, 2, 3]),
+      );
+
+      await expectLater(
+        importDroppedFiles([file], (files) async {
+          expect(calls, ['startAccessingSecurityScopedResource']);
+          throw StateError('import failed');
+        }),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(calls, [
+        'startAccessingSecurityScopedResource',
+        'stopAccessingSecurityScopedResource',
+      ]);
+    });
+  });
+
+  testWidgets('MediaDropTarget renders its child inside a DropTarget and '
+      'hands a drop to onFiles', (tester) async {
+    List<XFile>? received;
+    await tester.pumpWidget(
+      makeTestableWidget(
+        MediaDropTarget(
+          onFiles: (files) async => received = files,
+          child: const Text('child'),
+        ),
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(DropTarget),
+        matching: find.text('child'),
+      ),
+      findsOneWidget,
+    );
+
+    tester.widget<DropTarget>(find.byType(DropTarget)).onDragDone!(
+      DropDoneDetails(
+        files: [DropItemFile('/drops/a.png')],
+        localPosition: Offset.zero,
+        globalPosition: Offset.zero,
+      ),
+    );
+    await tester.pump();
+
+    expect(received!.map((f) => f.path), ['/drops/a.png']);
   });
 }

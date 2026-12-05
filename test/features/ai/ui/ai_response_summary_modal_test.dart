@@ -63,22 +63,14 @@ void main() {
           ),
         );
 
-        // Reset the shared clipboard recorder so we observe only this test's
-        // write, then invoke the production double-tap handler directly; the
-        // gesture target is wrapped in a SelectionArea, so simulating a raw
-        // double tap is unreliable.
-        resetClipboardTestRecorder();
+        // Invoke the production double-tap handler directly; the gesture
+        // target is wrapped in a SelectionArea, so simulating a raw double
+        // tap is unreliable.
+        final written = recordClipboardText();
         gestureDetector.onDoubleTap!();
-        // Let the unawaited clipboard write complete through the mock channel.
-        await tester.pump(const Duration(milliseconds: 10));
+        await tester.pump();
 
-        // The handler must have written the prompt (and only the prompt) as
-        // plain text, then committed it to the clipboard as a single item. The
-        // provider id is an opaque, process-monotonic handle (shared across the
-        // run), so assert that exactly one item was written, not its value.
-        expect(clipboardWrittenPlainText, [testAiResponse.data.prompt]);
-        expect(clipboardWrittenProviderIds, hasLength(1));
-        expect(clipboardWrittenProviderIds.single, hasLength(1));
+        expect(written, [testAiResponse.data.prompt]);
       },
     );
 

@@ -1,7 +1,8 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/journal/repository/clipboard_images.dart';
 import 'package:lotti/features/journal/repository/clipboard_repository.dart';
@@ -9,155 +10,105 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/riverpod.dart';
-import 'package:super_clipboard/super_clipboard.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/test_get_it.dart';
 import '../../../mocks/mocks.dart';
 
+final _png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A]);
+final _jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0]);
+final _bmp = Uint8List.fromList(img.encodeBmp(img.Image(width: 2, height: 2)));
+
+/// An ISO base media file header with major [brand], as HEIC/HEIF carry.
+Uint8List _isoMedia(String brand) =>
+    Uint8List.fromList([0, 0, 0, 24, ...'ftyp'.codeUnits, ...brand.codeUnits]);
+
+ClipboardImageReader _holding(Uint8List? bytes) =>
+    () async => bytes;
+
 void main() {
-  setUpAll(() {
-    registerAllFallbackValues();
-    registerFallbackValue(Formats.png);
-  });
-
-  late MockSystemClipboard clipboard;
-  late MockClipboardReader reader;
-
-  /// An item offering exactly [formats]; any other format is refused.
-  MockClipboardDataReader itemOffering(Set<DataFormat> formats) {
-    final item = MockClipboardDataReader();
-    when(() => item.canProvide(any())).thenAnswer(
-      (invocation) => formats.contains(invocation.positionalArguments.first),
-    );
-    return item;
-  }
-
-  /// Makes [item] deliver [bytes] for [format] — synchronously, as the
-  /// platform may, returning no progress.
-  void deliver(
-    MockClipboardDataReader item,
-    FileFormat format,
-    List<int> bytes,
-  ) {
-    final file = MockDataReaderFile();
-    when(file.readAll).thenAnswer((_) async => Uint8List.fromList(bytes));
-    when(
-      () => item.getFile(format, any(), onError: any(named: 'onError')),
-    ).thenAnswer((invocation) {
-      final onFile =
-          invocation.positionalArguments[1]
-              as Future<void> Function(
-                DataReaderFile,
-              );
-      onFile(file);
-      return null;
-    });
-  }
-
-  setUp(() {
-    clipboard = MockSystemClipboard();
-    reader = MockClipboardReader();
-    when(clipboard.read).thenAnswer((_) async => reader);
-  });
+  setUpAll(registerAllFallbackValues);
 
   group('clipboardImageFormatOf', () {
-    test('prefers PNG over JPEG when an item offers both', () {
-      final format = clipboardImageFormatOf(
-        itemOffering({Formats.png, Formats.jpeg}),
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('reads PNG, JPEG and BMP from their magic bytes', () {
+      expect(clipboardImageFormatOf(_png), 'png');
+      expect(clipboardImageFormatOf(_jpeg), 'jpg');
+      expect(clipboardImageFormatOf(_bmp), 'bmp');
+    });
+
+    test('rejects bytes that are no image the import accepts', () {
+      expect(clipboardImageFormatOf(Uint8List(0)), isNull);
+      expect(
+        clipboardImageFormatOf(Uint8List.fromList('GIF89a'.codeUnits)),
+        isNull,
       );
-      expect(format?.format, Formats.png);
-      expect(format?.extension, 'png');
     });
 
-    test('reads a JPEG-only item as jpg', () {
-      final format = clipboardImageFormatOf(itemOffering({Formats.jpeg}));
-      expect(format?.format, Formats.jpeg);
-      expect(format?.extension, 'jpg');
+    test('reads HEIC and HEIF brands where the platform converts them', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(clipboardImageFormatOf(_isoMedia('heic')), 'heic');
+      expect(clipboardImageFormatOf(_isoMedia('mif1')), 'heif');
+      expect(clipboardImageFormatOf(_isoMedia('mp42')), isNull);
     });
 
-    test('an item with no image format yields nothing', () {
-      expect(clipboardImageFormatOf(itemOffering({Formats.plainText})), isNull);
+    test('refuses HEIC where the platform cannot convert it', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      expect(clipboardImageFormatOf(_isoMedia('heic')), isNull);
     });
   });
 
   group('readClipboardImage', () {
-    test(
-      'returns the bytes of a file the platform delivers synchronously',
-      () async {
-        final item = itemOffering({Formats.png});
-        deliver(item, Formats.png, [1, 2, 3]);
+    test('hands PNG and JPEG bytes through unchanged', () async {
+      expect(await readClipboardImage(_holding(_png)), (
+        data: _png,
+        extension: 'png',
+      ));
+      expect(await readClipboardImage(_holding(_jpeg)), (
+        data: _jpeg,
+        extension: 'jpg',
+      ));
+    });
 
-        expect(await readClipboardImage(item, Formats.png), [1, 2, 3]);
-      },
-    );
+    test('re-encodes a Windows BMP as PNG', () async {
+      final image = await readClipboardImage(_holding(_bmp));
+      expect(image?.extension, 'png');
+      expect(clipboardImageFormatOf(image!.data), 'png');
+      expect(img.decodePng(image.data)?.width, 2);
+    });
 
-    test(
-      'completes with null when the platform will deliver no file',
-      () async {
-        final item = itemOffering({Formats.png});
-        when(
-          () =>
-              item.getFile(Formats.png, any(), onError: any(named: 'onError')),
-        ).thenReturn(null);
-
-        expect(await readClipboardImage(item, Formats.png), isNull);
-      },
-    );
-
-    test('fails with the error the platform reports', () async {
-      final item = itemOffering({Formats.png});
-      final progress = MockReadProgress();
-      when(
-        () => item.getFile(Formats.png, any(), onError: any(named: 'onError')),
-      ).thenAnswer((invocation) {
-        final onError =
-            invocation.namedArguments[#onError] as void Function(Object);
-        onError(StateError('clipboard gone'));
-        return progress;
-      });
-
-      await expectLater(
-        readClipboardImage(item, Formats.png),
-        throwsA(isA<StateError>()),
+    test('is null for an empty clipboard or an unaccepted format', () async {
+      expect(await readClipboardImage(_holding(null)), isNull);
+      expect(
+        await readClipboardImage(_holding(Uint8List.fromList([1, 2, 3]))),
+        isNull,
       );
     });
   });
 
   group('clipboardHasImageProvider', () {
-    Future<bool> read(SystemClipboard? systemClipboard) {
+    Future<bool> hasImage(Uint8List? bytes) {
       final container = ProviderContainer(
         overrides: [
-          clipboardRepositoryProvider.overrideWithValue(systemClipboard),
+          clipboardImageReaderProvider.overrideWithValue(_holding(bytes)),
         ],
       );
       addTearDown(container.dispose);
       return container.read(clipboardHasImageProvider.future);
     }
 
-    test('is false where the platform has no clipboard', () async {
-      expect(await read(null), isFalse);
+    test('is true for an image the import accepts', () async {
+      expect(await hasImage(_jpeg), isTrue);
     });
 
-    test('is false when no item carries an image', () async {
-      final items = [
-        itemOffering({Formats.plainText}),
-      ];
-      when(() => reader.items).thenReturn(items);
-      expect(await read(clipboard), isFalse);
-    });
-
-    test('is true when any item carries an image', () async {
-      final items = [
-        itemOffering({Formats.plainText}),
-        itemOffering({Formats.jpeg}),
-      ];
-      when(() => reader.items).thenReturn(items);
-      expect(await read(clipboard), isTrue);
+    test('is false for an empty clipboard or other bytes', () async {
+      expect(await hasImage(null), isFalse);
+      expect(await hasImage(Uint8List.fromList([1, 2, 3])), isFalse);
     });
   });
 
-  group('importFirstClipboardImage', () {
+  group('importClipboardImage', () {
     late Directory documents;
     late MockPersistenceLogic persistenceLogic;
 
@@ -205,17 +156,10 @@ void main() {
       documents.deleteSync(recursive: true);
     });
 
-    test('imports the first image, linked collapsed in the given category, '
+    test('imports the image, linked collapsed in the given category, '
         'and returns the new entry', () async {
-      final text = itemOffering({Formats.plainText});
-      final first = itemOffering({Formats.png});
-      final second = itemOffering({Formats.jpeg});
-      deliver(first, Formats.png, [1, 2, 3]);
-      deliver(second, Formats.jpeg, [4, 5, 6]);
-      when(() => reader.items).thenReturn([text, first, second]);
-
-      final imported = await importFirstClipboardImage(
-        clipboard,
+      final imported = await importClipboardImage(
+        _holding(_png),
         linkedId: 'task-1',
         categoryId: 'cat-1',
         linkCollapsed: true,
@@ -234,20 +178,12 @@ void main() {
               as JournalImage;
       expect(written.meta.categoryId, 'cat-1');
       expect(written.data.imageFile, endsWith('.png'));
-      verifyNever(
-        () => second.getFile(any(), any(), onError: any(named: 'onError')),
-      );
     });
 
     test('returns null without importing when the clipboard holds no '
         'image', () async {
-      final items = [
-        itemOffering({Formats.plainText}),
-      ];
-      when(() => reader.items).thenReturn(items);
-
       expect(
-        await importFirstClipboardImage(clipboard, linkedId: 'task-1'),
+        await importClipboardImage(_holding(null), linkedId: 'task-1'),
         isNull,
       );
       verifyNever(
@@ -258,10 +194,6 @@ void main() {
           linkCollapsed: any(named: 'linkCollapsed'),
         ),
       );
-    });
-
-    test('returns null where the platform has no clipboard', () async {
-      expect(await importFirstClipboardImage(null, linkedId: 'task-1'), isNull);
     });
   });
 }

@@ -212,13 +212,16 @@ An event's page docks this very bar, since an event is an entry
 ([events](../events.md#adding-to-an-event)).
 
 Clipboard images are read in one place,
-[`clipboard_images.dart`](../../../lib/features/journal/repository/clipboard_images.dart):
-the format order (PNG, JPEG, then HEIC/HEIF where the platform converts them),
-the read of one item's bytes, `clipboardHasImageProvider` for surfaces that
-offer a paste only while there is something to paste, and
-`importFirstClipboardImage` for a paste that makes *one* picture something's
-cover or banner and needs its id back (`importPastedImages` returns the entry
-it created). `ImagePasteController` attaches every image on the clipboard; the
+[`clipboard_images.dart`](../../../lib/features/journal/repository/clipboard_images.dart),
+through `pasteboard` behind `clipboardImageReaderProvider`. The platform hands
+over one image: PNG on macOS, iOS and Linux, a BMP on Windows (re-encoded as
+PNG) and the copied file's own bytes on Android, so the format is read from the
+leading magic bytes (PNG, JPEG, then HEIC/HEIF where the platform converts
+them). `clipboardHasImageProvider` serves surfaces that offer a paste only while
+there is something to paste, and `importClipboardImage` a paste that makes the
+picture something's cover or banner and needs its id back (`importPastedImages`
+returns the entry it created). `ImagePasteController` attaches the clipboard's
+image; the
 task's `•••` menu offers *Paste as cover* (`EntryController.pasteCoverArt`),
 and the person form's Photo card offers *Paste* for the banner.
 

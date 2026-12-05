@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:delta_markdown/delta_markdown.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_quill/flutter_quill.dart' hide ChangeSource;
@@ -41,7 +42,7 @@ import 'package:lotti/utils/cache_extension.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_clipboard/super_clipboard.dart';
+import 'package:pasteboard/pasteboard.dart';
 
 /// Delay before stopping the time service after save.
 /// Overridable in tests to avoid real delays.
@@ -770,16 +771,13 @@ class EntryController extends AsyncNotifier<EntryState?> {
     if (entry is JournalImage) {
       final fullPath = getFullImagePath(entry);
 
-      final clipboard = SystemClipboard.instance;
-
-      if (clipboard == null) {
+      // pasteboard cannot put image data on the Linux clipboard; the file
+      // pastes into file managers and most editors there.
+      if (defaultTargetPlatform == TargetPlatform.linux) {
+        await Pasteboard.writeFiles([fullPath]);
         return;
       }
-
-      final item = DataWriterItem();
-      final imageData = await File(fullPath).readAsBytes();
-      item.add(Formats.png(imageData));
-      await clipboard.write([item]);
+      await Pasteboard.writeImage(await File(fullPath).readAsBytes());
     }
   }
 
@@ -840,8 +838,8 @@ class EntryController extends AsyncNotifier<EntryState?> {
     final logger = ref.read(domainLoggerProvider);
     ImportedImage? imported;
     try {
-      imported = await importFirstClipboardImage(
-        ref.read(clipboardRepositoryProvider),
+      imported = await importClipboardImage(
+        ref.read(clipboardImageReaderProvider),
         linkedId: id,
         categoryId: entry.meta.categoryId,
         linkCollapsed: true,

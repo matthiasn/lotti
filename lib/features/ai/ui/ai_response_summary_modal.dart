@@ -1,8 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/widgets/markdown_link_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_clipboard/super_clipboard.dart';
 
 class AiResponseSummaryModalContent extends StatelessWidget {
   const new(
@@ -198,13 +198,9 @@ class AiResponseSummaryModalContent extends StatelessWidget {
                 child: Padding(
                   padding: padding,
                   child: GestureDetector(
-                    onDoubleTap: () {
-                      final clipboard = SystemClipboard.instance;
-                      final item = DataWriterItem();
-                      final data = aiResponse.data.prompt;
-                      item.add(Formats.plainText(data));
-                      clipboard?.write([item]);
-                    },
+                    onDoubleTap: () => Clipboard.setData(
+                      ClipboardData(text: aiResponse.data.prompt),
+                    ),
                     child: SelectionArea(
                       child: GptMarkdown(
                         aiResponse.data.prompt,

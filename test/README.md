@@ -366,14 +366,6 @@ on that method directly. A journal enqueue or send reads the stored row, never
 a JSON file, so stage its payload as a row: `OutboxServiceTestHarness.stageRow`
 for the outbox, a `journalEntityMapForIdsIncludingDeleted` stub for the sender.
 
-## Native drag-and-drop wrappers
-
-Production pages may include `MediaDropTarget`, which registers
-`super_drag_and_drop` native channels even when a widget test never performs a
-drop. `test/flutter_test_config.dart` installs the shared engine, `DropManager`,
-and `DragManager` handlers before tests run. Keep production drop wrappers in
-page tests and screenshot harnesses; do not replace them with test-only UI.
-
 For broader test conventions — centralized mocks/fallbacks (`test/mocks/mocks.dart`, `test/helpers/fallbacks.dart`), `setUpTestGetIt()` / `makeTestableWidget()`, the "every test must assert something meaningful" rule, and one-test-file-per-source-file — see the **Testing Guidelines** section of `AGENTS.md`.
 
 ## Hover-divider tests: `test_utils/hover_divider_harness.dart`

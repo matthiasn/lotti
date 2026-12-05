@@ -10,6 +10,7 @@ import 'package:lotti/features/tasks/state/checklist_completion_controller.dart'
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card.dart';
+import 'package:lotti/features/tasks/ui/checklists/drag_utils.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/app_prefs_service.dart';
@@ -19,7 +20,6 @@ import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/platform.dart';
 import 'package:lotti/widgets/cards/task_detail_section_card.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 /// Wires a checklist entity to its [ChecklistCard] and handles all
 /// side-effects: provider subscriptions, export/share, and the drop-zone for
@@ -104,17 +104,10 @@ class ChecklistCardWrapper extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    return DropRegion(
-      formats: Formats.standardFormats,
-      onDropOver: (_) => DropOperation.move,
-      onPerformDrop: (event) async {
-        if (event.session.items.isEmpty) return;
-        final localData = event.session.items.first.localData;
-        if (localData != null) {
-          await notifier.dropChecklistItem(localData, categoryId: categoryId);
-        }
-      },
-      child: TaskDetailSectionCard(
+    return DragTarget<ChecklistItemDragData>(
+      onAcceptWithDetails: (details) async =>
+          notifier.dropChecklistItem(details.data, categoryId: categoryId),
+      builder: (context, candidates, rejected) => TaskDetailSectionCard(
         margin: const EdgeInsets.only(bottom: AppTheme.cardSpacing),
         padding: EdgeInsets.zero,
         child: ChecklistCard(

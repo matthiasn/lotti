@@ -17,7 +17,7 @@ const kChecklistDeleteDuration = Duration(seconds: 5);
 /// Features:
 /// - Watches its own [checklistItemControllerProvider] for live updates.
 /// - Swipe right → archive/unarchive; swipe left → delete with undo.
-/// - Long-press anywhere on the row to drag via `super_drag_and_drop` —
+/// - Drag the row (a long press on touch) via `checklistItemDraggable` —
 ///   handles BOTH within-list reorder (routed through the controller's
 ///   same-list branch) and cross-checklist moves. The drag-handle icon is
 ///   a visual affordance only; wiring a [ReorderableDragStartListener] there

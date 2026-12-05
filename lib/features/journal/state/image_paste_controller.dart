@@ -33,35 +33,21 @@ class ImagePasteController extends AsyncNotifier<bool> {
   @override
   Future<bool> build() => ref.watch(clipboardHasImageProvider.future);
 
-  /// Imports every image on the clipboard, linked to [linkedFromId]. Each is
-  /// handed to [analysisTrigger], or to the automatic image analysis when
-  /// none is given.
+  /// Imports the clipboard's image, linked to [linkedFromId], and hands it
+  /// to [analysisTrigger], or to the automatic image analysis when none is
+  /// given.
   Future<void> paste({ImageAnalysisTrigger? analysisTrigger}) async {
-    final clipboard = ref.read(clipboardRepositoryProvider);
-    if (clipboard == null) {
-      return;
-    }
-    final reader = await clipboard.read();
-
-    // Process all clipboard items (supports multiple photos)
-    final trigger =
-        analysisTrigger ?? ref.read(automaticImageAnalysisTriggerProvider);
-    final futures = <Future<void>>[];
-    for (final item in reader.items) {
-      final format = clipboardImageFormatOf(item);
-      if (format == null) continue;
-      futures.add(() async {
-        final data = await readClipboardImage(item, format.format);
-        if (data == null) return;
-        await importPastedImages(
-          data: data,
-          fileExtension: format.extension,
-          linkedId: linkedFromId,
-          categoryId: categoryId,
-          analysisTrigger: trigger,
-        );
-      }());
-    }
-    await Future.wait(futures);
+    final image = await readClipboardImage(
+      ref.read(clipboardImageReaderProvider),
+    );
+    if (image == null) return;
+    await importPastedImages(
+      data: image.data,
+      fileExtension: image.extension,
+      linkedId: linkedFromId,
+      categoryId: categoryId,
+      analysisTrigger:
+          analysisTrigger ?? ref.read(automaticImageAnalysisTriggerProvider),
+    );
   }
 }

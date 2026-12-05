@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -21,15 +22,14 @@ import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_chat_approval_caption.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
 import 'package:lotti/features/tasks/ui/checklists/consts.dart';
+import 'package:lotti/features/tasks/ui/checklists/drag_utils.dart';
 import 'package:lotti/features/tasks/ui/title_text_field.dart';
 import 'package:lotti/widgets/celebration/celebration_preferences_controller.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 import '../../../../helpers/service_overrides.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_utils.dart' show makeTestChecklistApproval;
-import 'drag_test_fakes.dart';
 
 // ---------------------------------------------------------------------------
 // Test data
@@ -173,8 +173,6 @@ class FakeChecklistController extends ChecklistController {
   }
 }
 
-/// Minimal [DropSession] fake holding a fixed item list (avoids Mock +
-/// Diagnosticable inheritance issues).
 class FakeChecklistCompletionService extends ChecklistCompletionService {
   new([this._suggestions = const []]);
 
@@ -1814,72 +1812,40 @@ void main() {
       },
     );
 
-    // ── super_drag_and_drop wiring ──────────────────────────────────────────
+    // ── Drag-and-drop wiring ───────────────────────────────────────────
     //
-    // The DropRegion / DragItemWidget callbacks only fire on a real native
-    // drag/drop, which the test environment can't dispatch. We extract those
-    // public widgets from the tree and invoke their closures directly,
-    // asserting on the values they forward (operation, drag item contents,
-    // and the target index/itemId passed through to the controller).
+    // The gestures themselves are covered in drag_utils_test; here we take
+    // the row's DragTarget and Draggable from the tree and assert on what
+    // they forward and carry.
     group('drag-and-drop wiring', () {
       testWidgets(
-        'onDropOver returns DropOperation.move',
-        (tester) async {
-          await _pumpWithControllers(tester);
-          await tester.pump();
-
-          final dropRegion = tester.widget<DropRegion>(
-            find.byType(DropRegion),
-          );
-          final operation = await dropRegion.onDropOver(
-            DropOverEvent(
-              session: FakeDndDropSession(itemList: const []),
-              position: DropPosition(local: Offset.zero, global: Offset.zero),
-            ),
-          );
-
-          expect(operation, DropOperation.move);
-        },
-      );
-
-      testWidgets(
-        'onPerformDrop forwards target index/itemId to dropChecklistItem',
+        'a drop on the row forwards its index and item id to '
+        'dropChecklistItem',
         (tester) async {
           final ctrls = await _pumpWithControllers(tester);
           await tester.pump();
 
-          // Local data that routes through to dropChecklistItem (non-empty
-          // map without a checklistItemTitle key).
-          final localData = <String, String>{
-            'checklistItemId': 'dragged-item',
-            'checklistId': 'other-checklist',
-          };
-          final session = FakeDndDropSession(
-            itemList: [FakeDndDropItem(testLocalData: localData)],
+          final dragged = checklistItemDragData(
+            itemId: 'dragged-item',
+            checklistId: 'other-checklist',
           );
+          tester
+              .widget<DragTarget<ChecklistItemDragData>>(
+                find.byType(DragTarget<ChecklistItemDragData>),
+              )
+              .onAcceptWithDetails!(
+            DragTargetDetails(data: dragged, offset: Offset.zero),
+          );
+          await tester.pump();
 
-          final dropRegion = tester.widget<DropRegion>(
-            find.byType(DropRegion),
-          );
-          await dropRegion.onPerformDrop(
-            PerformDropEvent(
-              session: session,
-              position: DropPosition(local: Offset.zero, global: Offset.zero),
-              acceptedOperation: DropOperation.move,
-            ),
-          );
-
-          // The closure passes widget.index (0) and widget.itemId ('item-1')
-          // straight through to handleChecklistItemDrop -> dropChecklistItem.
-          expect(ctrls.checklistTracker.droppedLocalData, localData);
+          expect(ctrls.checklistTracker.droppedLocalData, dragged);
           expect(ctrls.checklistTracker.droppedTargetIndex, 0);
           expect(ctrls.checklistTracker.droppedTargetItemId, 'item-1');
         },
       );
 
       testWidgets(
-        'dragItemProvider builds a DragItem carrying the item id and '
-        'checklist id as local data',
+        'the row drags its item id and checklist id, previewed by its title',
         (tester) async {
           await _pumpWithControllers(
             tester,
@@ -1887,33 +1853,33 @@ void main() {
           );
           await tester.pump();
 
-          final dragItemWidget = tester.widget<DragItemWidget>(
-            find.byType(DragItemWidget),
-          );
-          final dragItem = await dragItemWidget.dragItemProvider(
-            DragItemRequest(
-              location: Offset.zero,
-              session: FakeDndDragSession(),
-            ),
+          final draggable = tester.widget<Draggable<ChecklistItemDragData>>(
+            // A mouse layer inside a touch layer, both carrying the item.
+            find
+                .byWidgetPredicate(
+                  (widget) => widget is Draggable<ChecklistItemDragData>,
+                )
+                .first,
           );
 
-          final data = dragItem!.localData! as Map<String, String>;
-          expect(data['checklistItemId'], 'item-1');
-          expect(data['checklistId'], 'checklist-1');
-        },
-      );
+          expect(
+            draggable.data,
+            checklistItemDragData(itemId: 'item-1', checklistId: 'checklist-1'),
+          );
 
-      testWidgets(
-        'allowedOperations returns [DropOperation.move]',
-        (tester) async {
-          await _pumpWithControllers(tester);
+          // A long press lifts the row: its title shows a second time, in the
+          // preview under the finger.
+          final gesture = await tester.startGesture(
+            tester.getCenter(find.text('Drag me')),
+          );
+          await tester.pump(
+            kLongPressTimeout + const Duration(milliseconds: 50),
+          );
+          await gesture.moveBy(const Offset(0, 40));
           await tester.pump();
-
-          final dragItemWidget = tester.widget<DragItemWidget>(
-            find.byType(DragItemWidget),
-          );
-
-          expect(dragItemWidget.allowedOperations(), [DropOperation.move]);
+          expect(find.text('Drag me'), findsNWidgets(2));
+          await gesture.up();
+          await tester.pump();
         },
       );
     });

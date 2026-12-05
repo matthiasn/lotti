@@ -28,7 +28,6 @@ import 'package:lotti/features/tasks/ui/title_text_field.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/celebration/celebration_preferences_controller.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 /// State for [ChecklistItemRow]. Manages inline title editing, the delayed
 /// hide/cross-fade when an item is checked off under the Open/Done filter
@@ -407,12 +406,11 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
               constraints: const BoxConstraints(minHeight: 44),
               child: Row(
                 children: [
-                  // Drag handle — purely visual affordance. Long-press
-                  // anywhere on the row engages the DraggableWidget below,
-                  // which routes through super_drag_and_drop for BOTH
-                  // within-list reorder (via dropChecklistItem ->
-                  // _reorderItem) and cross-checklist moves (via
-                  // moveToChecklist). A ReorderableDragStartListener here
+                  // Drag handle — purely visual affordance. Dragging the row
+                  // (a long press on touch) engages the Draggable below,
+                  // which serves BOTH within-list reorder (via
+                  // dropChecklistItem -> _reorderItem) and cross-checklist
+                  // moves (via moveToChecklist). A ReorderableDragStartListener here
                   // would win the gesture race and trap drags inside the
                   // source list.
                   // The drag handle is a quiet hint only — a long-press
@@ -736,25 +734,23 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
         child: rowContent,
       );
 
-      // Wrap in super_drag_and_drop for cross-checklist moves.
-      child = DropRegion(
-        formats: Formats.standardFormats,
-        onDropOver: (_) => DropOperation.move,
-        onPerformDrop: (event) => handleChecklistItemDrop(
-          event: event,
-          checklistNotifier: checklistNotifier,
-          targetIndex: widget.index,
-          targetItemId: widget.itemId,
-        ),
-        child: DragItemWidget(
-          dragItemProvider: (request) async => createChecklistItemDragItem(
+      // The row is both a drop target (dropping here places the item at
+      // this row) and draggable, for reorders and cross-checklist moves.
+      final swipeable = child;
+      child = DragTarget<ChecklistItemDragData>(
+        onAcceptWithDetails: (details) async =>
+            checklistNotifier.dropChecklistItem(
+              details.data,
+              targetIndex: widget.index,
+              targetItemId: widget.itemId,
+            ),
+        builder: (context, candidates, rejected) => checklistItemDraggable(
+          data: checklistItemDragData(
             itemId: item.id,
             checklistId: widget.checklistId,
-            title: item.data.title,
           ),
-          allowedOperations: () => [DropOperation.move],
-          dragBuilder: buildDragDecorator,
-          child: DraggableWidget(child: child),
+          title: item.data.title,
+          child: swipeable,
         ),
       );
 

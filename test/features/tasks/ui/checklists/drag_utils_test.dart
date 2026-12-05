@@ -1,17 +1,12 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/ui/checklists/drag_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
-import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
-import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
-import 'drag_test_fakes.dart';
 
-class MockPerformDropEvent extends Mock implements PerformDropEvent;
-
-/// Fake DropSession that avoids Mock inheritance issues with Diagnosticable
 void main() {
   group('buildDragDecorator', () {
     testWidgets('renders Material with elevation, rounded corners, and the '
@@ -70,154 +65,93 @@ void main() {
     });
   });
 
-  group('createChecklistItemDragItem', () {
-    test('creates DragItem with correct local data', () {
-      final dragItem = createChecklistItemDragItem(
-        itemId: 'item-123',
-        checklistId: 'checklist-456',
-        title: 'Test Item Title',
-      );
-
-      expect(dragItem.localData, isA<Map<String, String>>());
-      final localData = dragItem.localData! as Map<String, String>;
-      expect(localData['checklistItemId'], 'item-123');
-      expect(localData['checklistId'], 'checklist-456');
-    });
-
-    test('handles special characters in title', () {
-      final dragItem = createChecklistItemDragItem(
-        itemId: 'item-1',
-        checklistId: 'checklist-1',
-        title: 'Item with "quotes" & <special> chars',
-      );
-
-      expect(dragItem.localData, isNotNull);
-      final localData = dragItem.localData! as Map;
-      expect(localData['checklistItemId'], 'item-1');
-    });
-
-    test('handles empty title', () {
-      final dragItem = createChecklistItemDragItem(
-        itemId: 'item-1',
-        checklistId: 'checklist-1',
-        title: '',
-      );
-
-      expect(dragItem.localData, {
-        'checklistItemId': 'item-1',
-        'checklistId': 'checklist-1',
-      });
-    });
+  test('checklistItemDragData carries the item and its checklist', () {
+    expect(
+      checklistItemDragData(itemId: 'item-123', checklistId: 'checklist-456'),
+      {'checklistItemId': 'item-123', 'checklistId': 'checklist-456'},
+    );
   });
 
-  group('handleChecklistItemDrop', () {
-    late MockChecklistController mockController;
-    late MockPerformDropEvent mockEvent;
+  group('checklistItemDraggable', () {
+    final payload = checklistItemDragData(
+      itemId: 'item-1',
+      checklistId: 'list-1',
+    );
 
-    setUp(() {
-      mockController = MockChecklistController();
-      mockEvent = MockPerformDropEvent();
+    /// A draggable row above a drop target; returns what the target got.
+    Future<List<ChecklistItemDragData>> pumpRowAndTarget(
+      WidgetTester tester,
+    ) async {
+      final dropped = <ChecklistItemDragData>[];
+      await tester.pumpWidget(
+        makeTestableWidget(
+          Column(
+            children: [
+              checklistItemDraggable(
+                data: payload,
+                title: 'Buy milk',
+                child: const SizedBox(height: 48, child: Text('row')),
+              ),
+              DragTarget<ChecklistItemDragData>(
+                onAcceptWithDetails: (details) => dropped.add(details.data),
+                builder: (context, candidates, rejected) =>
+                    const SizedBox(height: 200, child: Text('target')),
+              ),
+            ],
+          ),
+        ),
+      );
+      return dropped;
+    }
+
+    // The default test platform is Android: the pointer, not the platform,
+    // decides how a drag starts.
+    testWidgets('a mouse drag drops the payload at once, showing the title '
+        'under the pointer', (tester) async {
+      final dropped = await pumpRowAndTarget(tester);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('row')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveTo(tester.getCenter(find.text('target')));
+      await tester.pump();
+      expect(find.text('Buy milk'), findsOneWidget);
+      await gesture.up();
+      await tester.pump();
+
+      expect(dropped, [payload]);
     });
 
-    test('returns false when session items is empty', () async {
-      final emptySession = FakeDndDropSession(itemList: []);
-      when(() => mockEvent.session).thenReturn(emptySession);
+    testWidgets('a plain finger swipe does not drag, on a desktop touchscreen '
+        'too', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final dropped = await pumpRowAndTarget(tester);
 
-      final result = await handleChecklistItemDrop(
-        event: mockEvent,
-        checklistNotifier: mockController,
-        targetIndex: 0,
-        targetItemId: 'target-item',
+      await tester.dragFrom(
+        tester.getCenter(find.text('row')),
+        tester.getCenter(find.text('target')) -
+            tester.getCenter(find.text('row')),
       );
+      await tester.pump();
 
-      expect(result, isFalse);
-      verifyNever(
-        () => mockController.dropChecklistItem(
-          any(),
-          targetIndex: any(named: 'targetIndex'),
-          targetItemId: any(named: 'targetItemId'),
-        ),
-      );
+      expect(dropped, isEmpty);
     });
 
-    test('returns false when localData is null', () async {
-      final dropItem = FakeDndDropItem();
-      final session = FakeDndDropSession(itemList: [dropItem]);
-      when(() => mockEvent.session).thenReturn(session);
+    testWidgets('on touch a long press starts the drag', (tester) async {
+      final dropped = await pumpRowAndTarget(tester);
 
-      final result = await handleChecklistItemDrop(
-        event: mockEvent,
-        checklistNotifier: mockController,
-        targetIndex: 1,
-        targetItemId: 'target-item',
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('row')),
       );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await gesture.moveTo(tester.getCenter(find.text('target')));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
 
-      expect(result, isFalse);
-      verifyNever(
-        () => mockController.dropChecklistItem(
-          any(),
-          targetIndex: any(named: 'targetIndex'),
-          targetItemId: any(named: 'targetItemId'),
-        ),
-      );
-    });
-
-    test('calls dropChecklistItem with correct parameters', () async {
-      final localData = <String, String>{
-        'checklistItemId': 'dragged-item',
-        'checklistId': 'source-checklist',
-      };
-
-      final dropItem = FakeDndDropItem(testLocalData: localData);
-      final session = FakeDndDropSession(itemList: [dropItem]);
-      when(() => mockEvent.session).thenReturn(session);
-      when(
-        () => mockController.dropChecklistItem(
-          any(),
-          targetIndex: any(named: 'targetIndex'),
-          targetItemId: any(named: 'targetItemId'),
-        ),
-      ).thenAnswer((_) async {});
-
-      final result = await handleChecklistItemDrop(
-        event: mockEvent,
-        checklistNotifier: mockController,
-        targetIndex: 2,
-        targetItemId: 'target-item-id',
-      );
-
-      expect(result, isTrue);
-      verify(
-        () => mockController.dropChecklistItem(
-          localData,
-          targetIndex: 2,
-          targetItemId: 'target-item-id',
-        ),
-      ).called(1);
-    });
-
-    test('returns true after successful drop', () async {
-      final dropItem = FakeDndDropItem(
-        testLocalData: <String, String>{'key': 'value'},
-      );
-      final session = FakeDndDropSession(itemList: [dropItem]);
-      when(() => mockEvent.session).thenReturn(session);
-      when(
-        () => mockController.dropChecklistItem(
-          any(),
-          targetIndex: any(named: 'targetIndex'),
-          targetItemId: any(named: 'targetItemId'),
-        ),
-      ).thenAnswer((_) async {});
-
-      final result = await handleChecklistItemDrop(
-        event: mockEvent,
-        checklistNotifier: mockController,
-        targetIndex: 0,
-        targetItemId: 'item',
-      );
-
-      expect(result, isTrue);
+      expect(dropped, [payload]);
     });
   });
 }

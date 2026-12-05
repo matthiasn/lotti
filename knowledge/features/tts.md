@@ -408,8 +408,9 @@ on macOS, iOS, Linux and Android.
 On Apple platforms onnxruntime ships as a **statically linked binary**, which
 CocoaPods rejects under the project's dynamic `use_frameworks!`.
 
-The global fix — `use_frameworks! :linkage => :static` — **breaks
-`super_native_extensions`' Rust FFI**. So both `macos/Podfile` and `ios/Podfile`
+The global fix — `use_frameworks! :linkage => :static` — **broke the Rust FFI
+of `super_native_extensions`**, a dependency until 2026-12, and would make every
+plugin static. So both `macos/Podfile` and `ios/Podfile`
 instead use a **targeted `pre_install` hook** that forces static linkage for only
 the `flutter_onnxruntime` plugin and its `onnxruntime-*` dependencies.
 
