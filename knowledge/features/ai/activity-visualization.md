@@ -20,6 +20,10 @@ sources:
     resource: ../../../lib/features/ai/ui/animation/ai_running_animation.dart
     title: AiRunningDecoderBars, AiThinkingShaderPresence and AiRunningHold
     last_modified: 2026-11-29
+  - id: status
+    resource: ../../../lib/features/ai/state/inference_status_controller.dart
+    title: InferenceStatusController — counted runs per entity and response type
+    last_modified: 2026-12-05
 ---
 
 # One shader, registered in pubspec
@@ -54,6 +58,18 @@ flowchart LR
   Presence --> Shader["AiThinkingLineShader<br/>decoderBars route"]
   Decoder -->|"interactive tap + active prompt"| Progress["UnifiedAiProgressContent modal"]
 ```
+
+**The status counts runs.** A skill run reports through the status of its
+entry *and* of its linked task, so two recordings of one task transcribing at
+once share the task's key. `SkillInferenceRunner` therefore calls
+`InferenceStatusController.begin` before a run and `end(outcome)` in a
+`finally` after it: the status stays running until every run begun on it has
+ended, and the last to end sets idle or error. A short recording finishing
+beside a long one no longer takes the task's bars down. While a run is in
+flight the status also holds itself alive past its two-minute cache, so a long
+recording nobody is watching does not read idle halfway through — the backfill
+queue would otherwise take it for missing. A failure's detail still reaches the
+toast through its own error provider, whatever the shared status shows.
 
 **`AiRunningDecoderBars`** is the provider-driven adapter. It watches
 `inferenceRunningControllerProvider` for one entity and a set of response types,

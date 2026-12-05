@@ -431,6 +431,79 @@ extension _TranscriptionSaveCases on _SkillInferenceTestSetup {
         },
       );
 
+      test(
+        'a short recording finishing beside a long one on the same task: '
+        'both complete, the task runs until the long one ends, and the next '
+        'recording transcribes',
+        () async {
+          final long = makeAudioEntity(id: 'audio-long');
+          await stubRun(first: long, writeLands: (_) => true);
+          for (final id in ['audio-short', 'audio-next']) {
+            when(
+              () => mockAiInputRepo.getEntity(id),
+            ).thenAnswer((_) async => makeAudioEntity(id: id));
+          }
+          when(
+            () => mockAiInputRepo.buildTaskDetailsJson(id: 'task-1'),
+          ).thenAnswer((_) async => '{}');
+          final longInference =
+              StreamController<CreateChatCompletionStreamResponse>();
+          addTearDown(longInference.close);
+          final longStarted = Completer<void>();
+          var calls = 0;
+          stubInference(() {
+            if (++calls > 1) {
+              return Stream.fromIterable([makeStreamChunk(transcriptText)]);
+            }
+            longStarted.complete();
+            return longInference.stream;
+          });
+          final errors = <Object>[];
+
+          final longRun = runner.runTranscription(
+            audioEntryId: 'audio-long',
+            automationResult: makeTranscriptionResult(),
+            linkedTaskId: 'task-1',
+            onError: errors.add,
+          );
+          await longStarted.future;
+
+          await runner.runTranscription(
+            audioEntryId: 'audio-short',
+            automationResult: makeTranscriptionResult(),
+            linkedTaskId: 'task-1',
+            onError: errors.add,
+          );
+
+          expect(statusOf('audio-short'), InferenceStatus.idle);
+          expect(statusOf('audio-long'), InferenceStatus.running);
+          // The task's bars stay up while the long recording transcribes.
+          expect(statusOf('task-1'), InferenceStatus.running);
+
+          longInference.add(makeStreamChunk(transcriptText));
+          await longInference.close();
+          await longRun;
+
+          expect(statusOf('audio-long'), InferenceStatus.idle);
+          expect(statusOf('task-1'), InferenceStatus.idle);
+
+          await runner.runTranscription(
+            audioEntryId: 'audio-next',
+            automationResult: makeTranscriptionResult(),
+            linkedTaskId: 'task-1',
+            onError: errors.add,
+          );
+
+          verify(inferenceCall()).called(3);
+          expect(
+            writes().map((audio) => audio.meta.id),
+            unorderedEquals(['audio-short', 'audio-long', 'audio-next']),
+          );
+          expect(errors, isEmpty);
+          expect(statusOf('task-1'), InferenceStatus.idle);
+        },
+      );
+
       test('a request after the run finished transcribes again', () async {
         await stubRun(first: makeAudioEntity(), writeLands: (_) => true);
 

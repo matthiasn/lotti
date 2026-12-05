@@ -1,8 +1,10 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
+import 'package:lotti/utils/cache_extension.dart';
 
 import 'inference_status_controller_test_helpers.dart';
 
@@ -160,6 +162,78 @@ void main() {
           InferenceStatus.idle,
         ]),
       );
+    });
+
+    group('counted runs', () {
+      const key = (
+        id: testId,
+        aiResponseType: AiResponseType.audioTranscription,
+      );
+
+      test('a short run ending beside a long one keeps the status running', () {
+        final status =
+            container.read(inferenceStatusControllerProvider(key).notifier)
+              ..begin() // long recording
+              ..begin() // short recording
+              ..end(InferenceStatus.idle); // short one finishes first
+        expect(
+          container.read(inferenceStatusControllerProvider(key)),
+          InferenceStatus.running,
+        );
+
+        status.end(InferenceStatus.idle); // long one finishes
+        expect(
+          container.read(inferenceStatusControllerProvider(key)),
+          InferenceStatus.idle,
+        );
+      });
+
+      test('the last run to end sets its outcome', () {
+        container.read(inferenceStatusControllerProvider(key).notifier)
+          ..begin()
+          ..begin()
+          ..end(InferenceStatus.idle)
+          ..end(InferenceStatus.error);
+        expect(
+          container.read(inferenceStatusControllerProvider(key)),
+          InferenceStatus.error,
+        );
+      });
+
+      test('an end without a begin still settles the status', () {
+        container.read(inferenceStatusControllerProvider(key).notifier)
+          ..setStatus(InferenceStatus.running)
+          ..end(InferenceStatus.idle);
+        expect(
+          container.read(inferenceStatusControllerProvider(key)),
+          InferenceStatus.idle,
+        );
+      });
+
+      test('a run in flight outlives the cache with nobody watching', () {
+        fakeAsync((async) {
+          final fake = ProviderContainer();
+          fake.read(inferenceStatusControllerProvider(key).notifier).begin();
+
+          // Past the two-minute cache, with no listener at all.
+          async
+            ..elapse(inferenceStateCacheDuration * 3)
+            ..flushMicrotasks();
+          expect(
+            fake.read(inferenceStatusControllerProvider(key)),
+            InferenceStatus.running,
+          );
+
+          fake
+              .read(inferenceStatusControllerProvider(key).notifier)
+              .end(InferenceStatus.idle);
+          expect(
+            fake.read(inferenceStatusControllerProvider(key)),
+            InferenceStatus.idle,
+          );
+          fake.dispose();
+        });
+      });
     });
   });
 
