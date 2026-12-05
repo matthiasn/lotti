@@ -1104,6 +1104,39 @@ void main() {
       expect(result.softDeleted(updatedAt).deletedAt, updatedAt);
     });
 
+    test('fromLinkRow roundtrips goalFollows link', () {
+      final link = model.AgentLink.goalFollows(
+        id: 'goal_follows:planning-goal:journal-goal',
+        fromId: 'planning-goal',
+        toId: 'journal-goal',
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        vectorClock: null,
+      );
+      final companion = AgentDbConversions.toLinkCompanion(link);
+
+      // `getLinksTo(followed, type:)` finds the followers by this column.
+      expect(companion.type.value, AgentLinkTypes.goalFollows);
+
+      final result = AgentDbConversions.fromLinkRow(
+        AgentLink(
+          id: link.id,
+          fromId: link.fromId,
+          toId: link.toId,
+          type: AgentLinkTypes.goalFollows,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          serialized: companion.serialized.value,
+          schemaVersion: 1,
+        ),
+      );
+
+      expect(result, isA<model.GoalFollowsLink>());
+      expect(result.fromId, 'planning-goal');
+      expect(result.toId, 'journal-goal');
+      expect(result.softDeleted(updatedAt).deletedAt, updatedAt);
+    });
+
     test('fromLinkRow roundtrips captureToPlan link', () {
       final link = model.AgentLink.captureToPlan(
         id: 'link-capture-plan',

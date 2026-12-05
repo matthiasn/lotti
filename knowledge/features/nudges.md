@@ -5,7 +5,7 @@ description: The kind-agnostic banner channel — one view over two entity varia
 resource: ../../lib/features/nudges
 tags: [nudges, banners, agents, sync, crdt, attention]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-08-16T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-04T22:00:00Z }
 stale_after: 2027-03-01
 sources:
   - id: src
@@ -87,9 +87,11 @@ flowchart LR
   subgraph producers["producing features (never imported here)"]
     G["goals:<br/>activeGoalNudgesProvider"]
     R["relationships:<br/>activeRelationshipNudgesProvider"]
+    E["daily_os_next:<br/>activeEveningPlanNudgesProvider"]
   end
   G --> REG
   R --> REG
+  E --> REG
   REG["nudgeBannerSourcesProvider<br/>(overridden in app_bootstrap)"] --> MERGE
   MERGE["activeNudgeBannersProvider<br/>merged, newest-first"] --> VIS
   VIS{"visibleNudgeBannerEntries<br/>surface · stale · snoozed ·<br/>dismissed-for-day · local suppression"}
@@ -485,6 +487,9 @@ into it.
 - [Relationships](relationships.md) — the second subject kind; its agent
   workflow produces `relationshipNudge` rows and registers
   `activeRelationshipNudgesProvider`.
+- [Evening plan](daily_os_next/evening-plan.md) — a third source that is not
+  an agent kind of its own: `goalNudge` rows owned by the Daily OS planner,
+  shown as goal-kind banners, whose tap opens the planning chat.
 - [Agents](agents/) — the runtime that writes these rows and the sync layer
   that replicates them.
 - [ADR 0060](../../docs/adr/0060-banner-dock-as-app-shell-structural-band.md) —

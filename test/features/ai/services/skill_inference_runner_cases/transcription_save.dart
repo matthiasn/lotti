@@ -444,8 +444,7 @@ extension _TranscriptionSaveCases on _SkillInferenceTestSetup {
           when(
             () => mockAiInputRepo.buildTaskDetailsJson(id: 'task-1'),
           ).thenAnswer((_) async => '{}');
-          final longInference =
-              StreamController<CreateChatCompletionStreamResponse>();
+          final longInference = StreamController<ChatStreamEvent>();
           addTearDown(longInference.close);
           final longStarted = Completer<void>();
           var calls = 0;

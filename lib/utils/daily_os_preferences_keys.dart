@@ -30,3 +30,12 @@ const dailyOsTimelineGesturesLearnedSettingsKey =
 /// (`DayAgentInferenceTimeoutPolicy.defaultDraft`); device-local, since it
 /// follows the hardware this device runs inference on.
 const dailyOsDraftTimeoutSecondsSettingsKey = 'DAILY_OS_DRAFT_TIMEOUT_SECONDS';
+
+/// Whether the evening plan prompts on this device: `true` once the user
+/// turned it on, which also set up the planning goal.
+const dailyOsEveningPlanEnabledSettingsKey = 'DAILY_OS_EVENING_PLAN_ENABLED';
+
+/// The evening plan reminder's time of day, in minutes since midnight.
+/// Absent means the default; device-local, like the prompt itself.
+const dailyOsEveningPlanReminderMinutesSettingsKey =
+    'DAILY_OS_EVENING_PLAN_REMINDER_MINUTES';

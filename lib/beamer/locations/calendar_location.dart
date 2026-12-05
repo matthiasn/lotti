@@ -6,6 +6,7 @@ import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/capture_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
+import 'package:lotti/features/daily_os_next/ui/pages/evening_plan_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/refine_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/shutdown_page.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -24,6 +25,7 @@ class CalendarLocation extends BeamLocation<BeamState> {
     '/calendar/time',
     '/calendar/refine/:date',
     '/calendar/shutdown/:date',
+    '/calendar/plan/:date',
   ];
 
   @override
@@ -111,6 +113,10 @@ class _DailyOsNextRoutePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The evening plan is its own record: it needs no drafted day plan.
+    if (target == DailyOsNextRouteTarget.plan) {
+      return EveningPlanPage(planDate: date);
+    }
     final asyncPlan = ref.watch(currentDraftPlanProvider(date));
     if (asyncPlan.hasValue) return _buildSurface(asyncPlan.requireValue);
     if (asyncPlan.hasError) {
@@ -126,6 +132,7 @@ class _DailyOsNextRoutePage extends ConsumerWidget {
     return switch (target) {
       DailyOsNextRouteTarget.refine => RefinePage(draft: plan),
       DailyOsNextRouteTarget.shutdown => ShutdownPage(forDate: date),
+      DailyOsNextRouteTarget.plan => EveningPlanPage(planDate: date),
     };
   }
 }

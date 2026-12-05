@@ -480,6 +480,28 @@ void main() {
       });
     });
 
+    group('GoalFollowsLink (goalFollows variant)', () {
+      test('roundtrips all fields and soft-deletes like its siblings', () {
+        final original = AgentLink.goalFollows(
+          id: 'goal_follows:planning-goal:journal-goal',
+          fromId: 'planning-goal',
+          toId: 'journal-goal',
+          createdAt: DateTime(2026, 12, 4),
+          updatedAt: DateTime(2026, 12, 4),
+          vectorClock: null,
+        );
+        final decoded = AgentLink.fromJson(original.toJson());
+        expect(decoded, equals(original));
+        expect(decoded, isA<GoalFollowsLink>());
+        expect(original.toJson()['runtimeType'], equals('goalFollows'));
+
+        final deleted = original.softDeleted(DateTime(2026, 12, 5));
+        expect(deleted.deletedAt, DateTime(2026, 12, 5));
+        expect(deleted.updatedAt, DateTime(2026, 12, 5));
+        expect(deleted.toId, 'journal-goal');
+      });
+    });
+
     group('BasicAgentLink fallback for unknown runtimeType', () {
       test('deserializes unknown runtimeType to BasicAgentLink', () {
         // AgentLink uses fallbackUnion: 'basic', so unknown types map to BasicAgentLink.

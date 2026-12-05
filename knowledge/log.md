@@ -1,5 +1,15 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-04
+* **Creation**: [Evening plan](features/daily_os_next/evening-plan.md) — the
+  evening planning chat: the per-day plan register, the session as a function
+  of it, the one model call a spoken answer costs, the three banners and the
+  planning goal (ADR 0180).
+* **Update**: [Goal agents](features/goals.md) — goals that follow goals: the
+  `goalFollows` link, the two post-commit Phase A hooks and the handler the
+  composition root registers. [Nudges](features/nudges.md) — the evening plan
+  as a third banner source.
+
 ## 2026-12-03
 * **Update**: [Task documents](features/documents.md) and
   [Vector clocks and conflicts](features/sync/vector-clocks-and-conflicts.md)

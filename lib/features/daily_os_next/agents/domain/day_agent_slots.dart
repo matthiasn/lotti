@@ -37,6 +37,10 @@ String dayAgentSummaryEntityId(String dayId) => 'day_agent_summary:$dayId';
 String dayAgentTomorrowNoteEntityId(String dayId) =>
     'day_agent_tomorrow_note:$dayId';
 
+/// Deterministic agent-entity ID for the evening plan made for [dayId] — one
+/// register per planned day.
+String eveningPlanEntityId(String dayId) => 'evening_plan:$dayId';
+
 /// Deterministic agent-entity ID for the coordinator-issued day directive
 /// keyed by [dayId] (ADR 0032 phase 3).
 ///

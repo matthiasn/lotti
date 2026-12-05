@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
@@ -21,6 +22,7 @@ import 'package:lotti/features/design_system/components/context_menus/design_sys
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -424,6 +426,37 @@ void main() {
       );
     });
   });
+  group('DayHeader evening plan', () {
+    tearDown(() => nav_service.beamToNamedOverride = null);
+
+    testWidgets('the menu starts the planning chat for tomorrow by hand', (
+      tester,
+    ) async {
+      setTestSurfaceSize(tester, const Size(1024, 900));
+      final routes = <String>[];
+      nav_service.beamToNamedOverride = routes.add;
+      await tester.pumpWidget(
+        wrapDayPage(
+          DayPage(draft: draftedPlan()),
+          mediaQueryData: phoneMediaQueryData.copyWith(
+            size: const Size(1024, 900),
+          ),
+        ),
+      );
+      await tester.pump();
+      final messages = tester.element(find.byType(DayPage)).messages;
+
+      await withClock(Clock.fixed(DateTime(2026, 5, 26, 18)), () async {
+        await tester.tap(find.byIcon(LottiIcons.moreVertical));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(messages.dailyOsEveningPlanStartNow));
+        await tester.pumpAndSettle();
+      });
+
+      expect(routes, ['/calendar/plan/2026-05-27']);
+    });
+  });
+
   group('DayHeader companion', () {
     testWidgets('she leads the actions, level with the agent chip', (
       tester,

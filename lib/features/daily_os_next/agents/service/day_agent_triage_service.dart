@@ -112,6 +112,7 @@ class DayAgentTriageService {
             (throw const DayAgentCaptureException(
               'deferTo is required for defer',
             )),
+        () => status(TaskStatus.open),
       ),
       'done' => (stored) => stored.withStatus(status(TaskStatus.done)),
       'drop' => (stored) => stored.withStatus(status(TaskStatus.rejected)),
@@ -119,8 +120,15 @@ class DayAgentTriageService {
     };
   }
 
-  TaskData Function(TaskData stored) _deferTo(DateTime day) =>
-      (stored) => stored.copyWith(due: endOfDay(day));
+  /// Moves the task to [day]. One that was dropped is wanted again and is
+  /// opened: a date on a closed task would put it on no list.
+  TaskData Function(TaskData stored) _deferTo(
+    DateTime day,
+    TaskStatus Function() open,
+  ) => (stored) {
+    final moved = stored.copyWith(due: endOfDay(day));
+    return stored.status is TaskRejected ? moved.withStatus(open()) : moved;
+  };
 
   TaskData _withDueToday(TaskData stored, DateTime now) {
     final updated = stored.copyWith(due: endOfDay(now));
