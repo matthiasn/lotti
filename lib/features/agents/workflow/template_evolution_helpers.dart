@@ -102,7 +102,7 @@ extension TemplateEvolutionHelpers on TemplateEvolutionWorkflow {
     if (manager == null) return null;
 
     for (final message in manager.messages.reversed) {
-      if (message case ChatCompletionAssistantMessage(
+      if (message case AssistantMessage(
         content: final content?,
       )) {
         if (content.isNotEmpty) return content;
@@ -149,19 +149,19 @@ extension TemplateEvolutionHelpers on TemplateEvolutionWorkflow {
   }
 
   List<Map<String, String>> _snapshotTranscript(
-    List<ChatCompletionMessage> messages,
+    List<ChatMessage> messages,
   ) {
     final transcript = <Map<String, String>>[];
     for (final message in messages) {
       switch (message) {
-        case ChatCompletionUserMessage(:final content):
+        case UserMessage(:final content):
           final text = ContentExtractionHelper.extractTextFromUserContent(
             content,
           ).trim();
           if (text.isNotEmpty) {
             transcript.add({'role': 'user', 'text': text});
           }
-        case ChatCompletionAssistantMessage(content: final content?)
+        case AssistantMessage(content: final content?)
             when content.trim().isNotEmpty:
           transcript.add({'role': 'assistant', 'text': content.trim()});
         default:
@@ -198,8 +198,8 @@ extension TemplateEvolutionHelpers on TemplateEvolutionWorkflow {
   }
 
   /// Converts [AgentToolRegistry.evolutionAgentTools] to OpenAI-compatible
-  /// [ChatCompletionTool] objects, including the GenUI render_surface tool.
-  List<ChatCompletionTool> _buildToolDefinitions({GenUiBridge? bridge}) {
+  /// [Tool] objects, including the GenUI render_surface tool.
+  List<Tool> _buildToolDefinitions({GenUiBridge? bridge}) {
     final tools = AgentToolRegistry.evolutionAgentTools
         .map((tool) => tool.toChatCompletionTool())
         .toList();
@@ -212,7 +212,7 @@ extension TemplateEvolutionHelpers on TemplateEvolutionWorkflow {
   }
 
   /// Soul session tool definitions — excludes `propose_directives`.
-  List<ChatCompletionTool> _buildSoulToolDefinitions({GenUiBridge? bridge}) {
+  List<Tool> _buildSoulToolDefinitions({GenUiBridge? bridge}) {
     final tools = AgentToolRegistry.soulEvolutionAgentTools
         .map((tool) => tool.toChatCompletionTool())
         .toList();

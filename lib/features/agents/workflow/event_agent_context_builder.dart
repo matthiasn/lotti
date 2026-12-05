@@ -200,7 +200,7 @@ persist across recaps but are not shown to the user.''';
     return name == null ? code : '$code ($name)';
   }
 
-  List<ChatCompletionTool> buildToolDefinitions() {
+  List<Tool> buildToolDefinitions() {
     return eventAgentTools.map((tool) => tool.toChatCompletionTool()).toList();
   }
 

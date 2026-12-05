@@ -269,7 +269,7 @@ class FrontAgentWorkflow with AgentErrorLogging {
           return _conversationRepository
               .getConversation(id)
               ?.messages
-              .whereType<ChatCompletionAssistantMessage>()
+              .whereType<AssistantMessage>()
               .lastOrNull
               ?.content;
         } finally {
@@ -779,7 +779,7 @@ void frontTakeAnswer(
   ConversationManager? manager,
 ) {
   final last = manager?.messages.reversed
-      .whereType<ChatCompletionAssistantMessage>()
+      .whereType<AssistantMessage>()
       .firstOrNull;
   final content = last?.content;
   if (last == null || content == null || content.trim().isEmpty) return;

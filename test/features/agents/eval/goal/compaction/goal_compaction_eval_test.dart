@@ -14,6 +14,7 @@ import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_workflow.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../../../helpers/chat_message_text.dart';
 import 'support/goal_compaction_eval.dart';
 import 'support/goal_compaction_facts.dart';
 import 'support/goal_compaction_fixtures.dart';
@@ -68,7 +69,7 @@ class _ScriptedInference extends InferenceRepositoryInterface {
 
   /// The tool names and tool choice offered on each user turn, in order.
   final offeredTools = <List<String>>[];
-  final toolChoices = <ChatCompletionToolChoiceOption?>[];
+  final toolChoices = <ToolChoice?>[];
 
   /// A substring of a user message that makes the call throw.
   final String? failOn;
@@ -79,28 +80,27 @@ class _ScriptedInference extends InferenceRepositoryInterface {
   final prompts = <String>[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
     InferenceImpactCollector? impactCollector,
   }) {
     final last = messages.last;
-    if (last.role == ChatCompletionMessageRole.tool) {
+    if (last.role == 'tool') {
       return Stream.value(_text('done', promptTokens: 10));
     }
-    final user = last.mapOrNull(user: (m) => m.content.value)?.toString() ?? '';
+    final user = last.text ?? '';
     prompts.add(user);
     offeredTools.add([
-      for (final tool in tools ?? const <ChatCompletionTool>[])
-        tool.function.name,
+      for (final tool in tools ?? const <Tool>[]) tool.function.name,
     ]);
     toolChoices.add(toolChoice);
     if (failOn != null && user.contains(failOn!)) {
@@ -190,42 +190,42 @@ class _ScriptedInference extends InferenceRepositoryInterface {
     );
   }
 
-  CreateChatCompletionStreamResponse _text(
+  ChatStreamEvent _text(
     String text, {
     required int promptTokens,
-  }) => CreateChatCompletionStreamResponse(
+  }) => ChatStreamEvent(
     id: 'r',
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(content: text),
+        delta: ChatDelta(content: text),
       ),
     ],
     object: 'chat.completion.chunk',
     created: 1,
-    usage: CompletionUsage(
+    usage: Usage(
       promptTokens: promptTokens,
       completionTokens: 20,
       totalTokens: promptTokens + 20,
     ),
   );
 
-  CreateChatCompletionStreamResponse _tools(
+  ChatStreamEvent _tools(
     List<(String, String)> calls, {
     required int promptTokens,
-  }) => CreateChatCompletionStreamResponse(
+  }) => ChatStreamEvent(
     id: 'r',
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(
+        delta: ChatDelta(
           toolCalls: [
             for (final (i, call) in calls.indexed)
-              ChatCompletionStreamMessageToolCallChunk(
+              ToolCallDelta(
                 index: i,
                 id: 'call-$i',
-                type: ChatCompletionStreamMessageToolCallChunkType.function,
-                function: ChatCompletionStreamMessageFunctionCall(
+                type: 'function',
+                function: FunctionCallDelta(
                   name: call.$1,
                   arguments: call.$2,
                 ),
@@ -236,7 +236,7 @@ class _ScriptedInference extends InferenceRepositoryInterface {
     ],
     object: 'chat.completion.chunk',
     created: 1,
-    usage: CompletionUsage(
+    usage: Usage(
       promptTokens: promptTokens,
       completionTokens: 40,
       totalTokens: promptTokens + 40,

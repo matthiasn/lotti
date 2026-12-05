@@ -23,39 +23,39 @@ void main() {
 
   final provider = testInferenceProvider(apiKey: 'k-123');
 
-  Stream<CreateChatCompletionStreamResponse> streamOf(
+  Stream<ChatStreamEvent> streamOf(
     List<String> parts, {
     bool cutOff = false,
   }) => Stream.fromIterable([
     if (cutOff)
-      const CreateChatCompletionStreamResponse(
+      const ChatStreamEvent(
         id: 'cut',
         object: 'chat.completion.chunk',
         created: 0,
         choices: [
-          ChatCompletionStreamResponseChoice(
+          ChatStreamChoice(
             index: 0,
-            delta: ChatCompletionStreamResponseDelta(),
-            finishReason: ChatCompletionFinishReason.length,
+            delta: ChatDelta(),
+            finishReason: FinishReason.length,
           ),
         ],
       ),
     // An empty-choices chunk first — the collector must tolerate it.
-    const CreateChatCompletionStreamResponse(
+    const ChatStreamEvent(
       id: 'keepalive',
       object: 'chat.completion.chunk',
       created: 0,
       choices: [],
     ),
     for (final part in parts)
-      CreateChatCompletionStreamResponse(
+      ChatStreamEvent(
         id: 'chunk',
         object: 'chat.completion.chunk',
         created: 0,
         choices: [
-          ChatCompletionStreamResponseChoice(
+          ChatStreamChoice(
             index: 0,
-            delta: ChatCompletionStreamResponseDelta(content: part),
+            delta: ChatDelta(content: part),
           ),
         ],
       ),
@@ -190,25 +190,25 @@ void main() {
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
-          const CreateChatCompletionStreamResponse(
+          const ChatStreamEvent(
             id: 'content',
             object: 'chat.completion.chunk',
             created: 0,
             choices: [
-              ChatCompletionStreamResponseChoice(
+              ChatStreamChoice(
                 index: 0,
-                delta: ChatCompletionStreamResponseDelta(
+                delta: ChatDelta(
                   content: 'Compacted memory',
                 ),
               ),
             ],
           ),
-          const CreateChatCompletionStreamResponse(
+          const ChatStreamEvent(
             id: 'usage',
             object: 'chat.completion.chunk',
             created: 0,
             choices: [],
-            usage: CompletionUsage(
+            usage: Usage(
               promptTokens: 60,
               completionTokens: 15,
               totalTokens: 75,

@@ -71,18 +71,18 @@ AiConfig _audioModel({
   );
 }
 
-CreateChatCompletionStreamResponse _contentChunk(
+ChatStreamEvent _contentChunk(
   String content, {
-  CompletionUsage? usage,
+  Usage? usage,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: '0',
     object: 'chat.completion.chunk',
     created: 0,
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(content: content),
+        delta: ChatDelta(content: content),
       ),
     ],
     usage: usage,
@@ -92,7 +92,7 @@ CreateChatCompletionStreamResponse _contentChunk(
 /// Stubs `generateWithAudio` with a freshly built stream per invocation.
 void _stubGenerateWithAudioStream(
   MockCloudInferenceRepository mock,
-  Stream<CreateChatCompletionStreamResponse> Function() stream,
+  Stream<ChatStreamEvent> Function() stream,
 ) {
   when(
     () => mock.generateWithAudio(
@@ -358,7 +358,7 @@ void main() {
       () => Stream.value(
         _contentChunk(
           'attributed transcript',
-          usage: const CompletionUsage(
+          usage: const Usage(
             promptTokens: 21,
             completionTokens: 8,
             totalTokens: 29,
@@ -788,27 +788,27 @@ void main() {
       mockCloud,
       () => Stream.fromIterable([
         // Chunk with null choices
-        const CreateChatCompletionStreamResponse(
+        const ChatStreamEvent(
           id: '1',
           object: 'chat.completion.chunk',
           created: 0,
         ),
         // Chunk with empty choices list
-        const CreateChatCompletionStreamResponse(
+        const ChatStreamEvent(
           id: '2',
           object: 'chat.completion.chunk',
           created: 0,
           choices: [],
         ),
         // Chunk with null delta content
-        const CreateChatCompletionStreamResponse(
+        const ChatStreamEvent(
           id: '3',
           object: 'chat.completion.chunk',
           created: 0,
           choices: [
-            ChatCompletionStreamResponseChoice(
+            ChatStreamChoice(
               index: 0,
-              delta: ChatCompletionStreamResponseDelta(),
+              delta: ChatDelta(),
             ),
           ],
         ),
@@ -1245,22 +1245,22 @@ void main() {
           TranscriptNameCorrectionToolArgs.corrections: corrections,
         });
         final half = arguments.length ~/ 2;
-        CreateChatCompletionStreamResponse fragment(
+        ChatStreamEvent fragment(
           String text, {
           bool first = false,
-        }) => CreateChatCompletionStreamResponse(
+        }) => ChatStreamEvent(
           id: 'resp',
           object: 'chat.completion.chunk',
           created: 0,
           choices: [
-            ChatCompletionStreamResponseChoice(
+            ChatStreamChoice(
               index: 0,
-              delta: ChatCompletionStreamResponseDelta(
+              delta: ChatDelta(
                 toolCalls: [
-                  ChatCompletionStreamMessageToolCallChunk(
+                  ToolCallDelta(
                     index: 0,
                     id: first ? 'call-1' : null,
-                    function: ChatCompletionStreamMessageFunctionCall(
+                    function: FunctionCallDelta(
                       name: first ? toolName : null,
                       arguments: text,
                     ),
@@ -1271,7 +1271,7 @@ void main() {
           ],
           usage: first
               ? null
-              : const CompletionUsage(
+              : const Usage(
                   promptTokens: 30,
                   completionTokens: 6,
                   totalTokens: 36,

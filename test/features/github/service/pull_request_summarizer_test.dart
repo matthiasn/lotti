@@ -38,7 +38,7 @@ void main() {
   late Map<String, PullRequestSummaryTask> tasks;
   late Map<String, PullRequestSummaryModel> models;
   late List<Map<String, Object?>> asked;
-  late List<Future<List<ChatCompletionMessageToolCall>> Function()> answers;
+  late List<Future<List<ToolCall>> Function()> answers;
   late PullRequestSummarizer summarizer;
 
   setUpAll(() {
@@ -403,7 +403,7 @@ void main() {
   test(
     'a second request while one runs for the same pull request is busy',
     () async {
-      final gate = Completer<List<ChatCompletionMessageToolCall>>();
+      final gate = Completer<List<ToolCall>>();
       answers = [() => gate.future];
 
       final first = summarizer.summarize(entryId);
@@ -421,7 +421,7 @@ void main() {
   group('summarizeAfterRunning', () {
     test('waits for the attempt a refresh started, then finds its summary '
         'stored, asking no model twice', () async {
-      final gate = Completer<List<ChatCompletionMessageToolCall>>();
+      final gate = Completer<List<ToolCall>>();
       answers = [() => gate.future];
       var storedYet = false;
       when(

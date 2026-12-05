@@ -10,8 +10,8 @@ void main() {
     final chunk = createLengthFinishChunk(id: 'i', created: 1, model: 'm');
 
     final choice = chunk.choices!.single;
-    expect(choice.finishReason, ChatCompletionFinishReason.length);
-    expect(choice.delta?.content, isNull);
+    expect(choice.finishReason, FinishReason.length);
+    expect(choice.delta.content, isNull);
   });
 
   test('only MAX_TOKENS on the first candidate is a cut at the limit', () {
@@ -54,7 +54,7 @@ void main() {
       expect(chunk.created, 123);
       expect(chunk.model, 'gemini-test');
       expect(
-        chunk.choices!.single.delta?.content,
+        chunk.choices!.single.delta.content,
         '<think>\npondering\n</think>\n',
       );
     });
@@ -67,7 +67,7 @@ void main() {
         text: 'visible',
       );
 
-      expect(chunk.choices!.single.delta?.content, 'visible');
+      expect(chunk.choices!.single.delta.content, 'visible');
     });
 
     test('createToolCallChunk emits one tool call with the given identity', () {
@@ -81,7 +81,7 @@ void main() {
         arguments: '{"title":"A"}',
       );
 
-      final call = chunk.choices!.single.delta!.toolCalls!.single;
+      final call = chunk.choices!.single.delta.toolCalls!.single;
       expect(call.index, 2);
       expect(call.id, 'tool_turn0_2');
       expect(call.function?.name, 'set_title');

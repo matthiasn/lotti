@@ -9,6 +9,7 @@ import 'package:lotti/features/agents/workflow/evolution_strategy.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../helpers/chat_message_text.dart';
 import '../../../helpers/fallbacks.dart';
 import 'evolution_strategy_test_helpers.dart';
 
@@ -24,15 +25,15 @@ void main() {
       ..initialize(systemMessage: 'You are an evolution agent.');
   });
 
-  ChatCompletionMessageToolCall makeToolCall({
+  ToolCall makeToolCall({
     required String name,
     required Map<String, dynamic> args,
     String id = 'call-1',
   }) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: id,
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: name,
         arguments: jsonEncode(args),
       ),
@@ -419,7 +420,7 @@ void main() {
       );
 
       expect(
-        manager.messages.last.content,
+        manager.messages.last.text,
         allOf(
           startsWith('Error: surface not drawn — '),
           contains('Required property "totalWakes" is missing'),

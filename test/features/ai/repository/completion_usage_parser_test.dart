@@ -265,7 +265,7 @@ extension _AnyUsage on glados.Any {
   glados.Generator<int?> get _count =>
       glados.IntAnys(this).intInRange(-1, 500).map((n) => n < 0 ? null : n);
 
-  glados.Generator<CompletionUsage?> get completionUsage =>
+  glados.Generator<Usage?> get completionUsage =>
       glados.CombinableAny(this).combine6(
         glados.IntAnys(this).intInRange(0, 5),
         _count,
@@ -282,10 +282,10 @@ extension _AnyUsage on glados.Any {
           int? reasoning,
         ) => shape == 0
             ? null
-            : CompletionUsage(
-                promptTokens: prompt,
+            : Usage(
+                promptTokens: prompt ?? 0,
                 completionTokens: completion,
-                totalTokens: total,
+                totalTokens: total ?? 0,
                 promptTokensDetails: shape.isOdd
                     ? PromptTokensDetails(cachedTokens: cached)
                     : null,

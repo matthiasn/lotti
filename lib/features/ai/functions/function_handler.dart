@@ -6,7 +6,7 @@ abstract class FunctionHandler {
   String get functionName;
 
   /// Process a function call and return the result
-  FunctionCallResult processFunctionCall(ChatCompletionMessageToolCall call);
+  FunctionCallResult processFunctionCall(ToolCall call);
 
   /// Check if this result would be a duplicate
   bool isDuplicate(FunctionCallResult result);

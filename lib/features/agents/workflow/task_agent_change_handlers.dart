@@ -878,7 +878,7 @@ extension TaskAgentChangeHandlers on TaskAgentStrategy {
   /// Records an assistant message (with or without tool calls) to the agent
   /// message log.
   Future<void> _recordAssistantMessage({
-    List<ChatCompletionMessageToolCall>? toolCalls,
+    List<ToolCall>? toolCalls,
   }) async {
     final now = clock.now();
     final toolNames =

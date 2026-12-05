@@ -206,15 +206,15 @@ void main() {
   }
 
   /// Creates a tool call for update_task_estimate.
-  ChatCompletionMessageToolCall createEstimateToolCall({
+  ToolCall createEstimateToolCall({
     required int minutes,
     String? reason,
     String? confidence,
   }) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: 'call_estimate_123',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: 'update_task_estimate',
         arguments: jsonEncode({
           'minutes': minutes,
@@ -225,13 +225,13 @@ void main() {
     );
   }
 
-  ChatCompletionMessageToolCall createEstimateToolCallFromArgs(
+  ToolCall createEstimateToolCallFromArgs(
     Map<String, Object?> args,
   ) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: 'call_estimate_generated',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: 'update_task_estimate',
         arguments: jsonEncode(args),
       ),
@@ -430,10 +430,10 @@ void main() {
     group('validation errors', () {
       test('should reject null minutes', () async {
         final task = createTask();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_estimate_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_estimate',
             arguments: '{"reason": "Some reason"}',
           ),
@@ -496,10 +496,10 @@ void main() {
       test('should reject minutes exceeding max bound', () async {
         final task = createTask();
         // Create tool call with minutes > maxEstimateMinutes (1440)
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_estimate_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_estimate',
             arguments: '{"minutes": 999999}',
           ),
@@ -522,10 +522,10 @@ void main() {
 
       test('should handle malformed JSON', () async {
         final task = createTask();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_estimate_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_estimate',
             arguments: 'not valid json',
           ),
@@ -885,10 +885,10 @@ void main() {
       test('should accept double minutes (rounded)', () async {
         final task = createTask();
         // AI might send 120.0 instead of 120
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_estimate_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_estimate',
             arguments: '{"minutes": 120.5}',
           ),
@@ -918,10 +918,10 @@ void main() {
       test('should accept string minutes', () async {
         final task = createTask();
         // AI might send "90" as a string
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_estimate_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_estimate',
             arguments: '{"minutes": "90"}',
           ),
@@ -944,10 +944,10 @@ void main() {
 
       test('should reject non-numeric string minutes', () async {
         final task = createTask();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_estimate_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_estimate',
             arguments: '{"minutes": "two hours"}',
           ),

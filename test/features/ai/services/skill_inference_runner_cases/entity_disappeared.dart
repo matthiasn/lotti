@@ -275,16 +275,16 @@ extension _EntityDisappearedCases on _SkillInferenceTestSetup {
             ),
           ).thenAnswer(
             (_) => Stream.value(
-              CreateChatCompletionStreamResponse(
+              ChatStreamEvent(
                 id: 'resp-tool',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(
+                  ChatStreamChoice(
+                    delta: ChatDelta(
                       toolCalls: [
-                        ChatCompletionStreamMessageToolCallChunk(
+                        ToolCallDelta(
                           index: 0,
                           id: 'call-1',
-                          function: ChatCompletionStreamMessageFunctionCall(
+                          function: FunctionCallDelta(
                             name: recordingSummaryToolName,
                             arguments: jsonEncode({
                               EntrySummaryToolArgs.oneLiner: 'Herring shipped.',

@@ -8,7 +8,7 @@ import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:openai_dart/openai_dart.dart';
 
-typedef ScriptedToolCallBuilder = List<ChatCompletionMessageToolCall> Function(
+typedef ScriptedToolCallBuilder = List<ToolCall> Function(
   String message,
 );
 
@@ -16,16 +16,16 @@ class ScriptedModelTurn {
   const new({this.content, this.toolCalls = const []});
 
   final String? content;
-  final List<ChatCompletionMessageToolCall> toolCalls;
+  final List<ToolCall> toolCalls;
 }
 
 typedef ScriptedModelTurnBuilder = ScriptedModelTurn Function(String message);
 
 typedef ScriptedSendObserver = InferenceUsage? Function(
   String systemMessage,
-  List<ChatCompletionMessage> requestMessages,
+  List<ChatMessage> requestMessages,
   ScriptedModelTurn turn,
-  List<ChatCompletionTool> tools,
+  List<Tool> tools,
 );
 
 /// Fake, in-process [ConversationRepository]: replays scripted tool calls
@@ -75,7 +75,7 @@ class ScriptedConversationRepository extends ConversationRepository {
   int get pendingTurns => _turns.length;
 
   /// Queues one model turn. Call once per expected `sendMessage`.
-  void script(List<ChatCompletionMessageToolCall> toolCalls) =>
+  void script(List<ToolCall> toolCalls) =>
       _turns.add((_) => ScriptedModelTurn(toolCalls: toolCalls));
 
   /// Queues a terminal prose-only model turn.
@@ -113,8 +113,8 @@ class ScriptedConversationRepository extends ConversationRepository {
     required String model,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     double temperature = 0.7,
     ConversationStrategy? strategy,
     String? consumptionAgentId,
@@ -126,7 +126,7 @@ class ScriptedConversationRepository extends ConversationRepository {
     int? turnBudget,
   }) async {
     final manager = _managers[conversationId]!..addUserMessage(message);
-    final offeredTools = tools ?? const <ChatCompletionTool>[];
+    final offeredTools = tools ?? const <Tool>[];
     var currentMessage = message;
     InferenceUsage? accumulated;
     var shouldContinue = true;
@@ -181,14 +181,14 @@ class ScriptedConversationRepository extends ConversationRepository {
 }
 
 /// Builds one scripted tool call with JSON-encoded [args].
-ChatCompletionMessageToolCall scriptedToolCall({
+ToolCall scriptedToolCall({
   required String id,
   required String name,
   required Map<String, Object?> args,
-}) => ChatCompletionMessageToolCall(
+}) => ToolCall(
   id: id,
-  type: ChatCompletionMessageToolCallType.function,
-  function: ChatCompletionMessageFunctionCall(
+  type: 'function',
+  function: FunctionCall(
     name: name,
     arguments: jsonEncode(args),
   ),

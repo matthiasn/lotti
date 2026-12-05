@@ -51,20 +51,19 @@ void main() {
     category: ObservationCategory.operational,
   );
 
-  Stream<CreateChatCompletionStreamResponse> streamOf(String body) =>
-      Stream.value(
-        CreateChatCompletionStreamResponse(
-          id: 'chunk',
-          object: 'chat.completion.chunk',
-          created: 0,
-          choices: [
-            ChatCompletionStreamResponseChoice(
-              index: 0,
-              delta: ChatCompletionStreamResponseDelta(content: body),
-            ),
-          ],
+  Stream<ChatStreamEvent> streamOf(String body) => Stream.value(
+    ChatStreamEvent(
+      id: 'chunk',
+      object: 'chat.completion.chunk',
+      created: 0,
+      choices: [
+        ChatStreamChoice(
+          index: 0,
+          delta: ChatDelta(content: body),
         ),
-      );
+      ],
+    ),
+  );
 
   setUp(() {
     inference = MockCloudInferenceRepository();

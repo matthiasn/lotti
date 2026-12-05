@@ -498,14 +498,14 @@ void main() {
               expect(input['currentTime'], isA<Map<String, dynamic>>());
               expect(input.keys, unorderedEquals(['source', 'currentTime']));
               return Stream.value(
-                const CreateChatCompletionStreamResponse(
+                const ChatStreamEvent(
                   id: 'response',
                   object: 'chat.completion.chunk',
                   created: 0,
                   choices: [
-                    ChatCompletionStreamResponseChoice(
+                    ChatStreamChoice(
                       index: 0,
-                      delta: ChatCompletionStreamResponseDelta(
+                      delta: ChatDelta(
                         content: '{"passages":[]}',
                       ),
                     ),

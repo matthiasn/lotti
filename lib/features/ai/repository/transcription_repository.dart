@@ -38,7 +38,7 @@ class TranscriptionRepository {
   /// Shared transcription template.
   ///
   /// Handles timeout calculation, logging, response parsing,
-  /// `CreateChatCompletionStreamResponse` wrapping, and the full error
+  /// `ChatStreamEvent` wrapping, and the full error
   /// catch cascade.
   ///
   /// [providerName] is used for logging and exception diagnostics.
@@ -55,7 +55,7 @@ class TranscriptionRepository {
   /// into an impact collector. The raw response is passed alongside the decoded
   /// map because recovering a provider's unmodified decimal digits requires the
   /// body text, which `jsonDecode` has already lost.
-  Stream<CreateChatCompletionStreamResponse> executeTranscription({
+  Stream<ChatStreamEvent> executeTranscription({
     required String providerName,
     required String responseIdPrefix,
     required Future<http.Response> Function(
@@ -139,11 +139,11 @@ class TranscriptionRepository {
             subDomain: providerName,
           );
 
-          return CreateChatCompletionStreamResponse(
+          return ChatStreamEvent(
             id: '$responseIdPrefix${_uuid.v4()}',
             choices: [
-              ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(
+              ChatStreamChoice(
+                delta: ChatDelta(
                   content: text,
                 ),
                 index: 0,

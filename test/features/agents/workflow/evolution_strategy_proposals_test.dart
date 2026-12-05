@@ -20,15 +20,15 @@ void main() {
       ..initialize(systemMessage: 'You are an evolution agent.');
   });
 
-  ChatCompletionMessageToolCall makeToolCall({
+  ToolCall makeToolCall({
     required String name,
     required Map<String, dynamic> args,
     String id = 'call-1',
   }) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: id,
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: name,
         arguments: jsonEncode(args),
       ),
@@ -91,7 +91,7 @@ void main() {
       expect(action, ConversationAction.wait);
       expect(
         bridgeManager.messages.last,
-        const ChatCompletionMessage.tool(
+        const ToolMessage(
           toolCallId: 'call-1',
           content: 'Error rendering surface (FormatException)',
         ),
@@ -120,7 +120,7 @@ void main() {
       expect(action, ConversationAction.wait);
       expect(
         bridgeManager.messages.last,
-        const ChatCompletionMessage.tool(
+        const ToolMessage(
           toolCallId: 'call-1',
           content:
               'Error: surface not drawn — rootType "Hologram" is not a widget '
@@ -197,10 +197,10 @@ void main() {
 
   group('malformed arguments', () {
     test('handles invalid JSON gracefully', () async {
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-bad',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_directives',
           arguments: 'not valid json',
         ),

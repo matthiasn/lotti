@@ -14,7 +14,7 @@ ProcessedGeminiPayload processGeminiPayload(
 }) {
   final tb = StringBuffer();
   final cb = StringBuffer();
-  final toolChunks = <ChatCompletionStreamMessageToolCallChunk>[];
+  final toolChunks = <ToolCallDelta>[];
   final signatures = <String, String>{};
   var toolIndex = 0;
 
@@ -49,10 +49,10 @@ ProcessedGeminiPayload processGeminiPayload(
             }
 
             toolChunks.add(
-              ChatCompletionStreamMessageToolCallChunk(
+              ToolCallDelta(
                 index: idx,
                 id: toolCallId,
-                function: ChatCompletionStreamMessageFunctionCall(
+                function: FunctionCallDelta(
                   name: name,
                   arguments: args,
                 ),
@@ -65,7 +65,7 @@ ProcessedGeminiPayload processGeminiPayload(
   }
 
   // Parse usage metadata
-  CompletionUsage? usage;
+  Usage? usage;
   final usageMetadata = decoded['usageMetadata'];
   if (usageMetadata is Map<String, dynamic>) {
     final promptTokens = usageMetadata['promptTokenCount'] as int?;
@@ -73,8 +73,8 @@ ProcessedGeminiPayload processGeminiPayload(
     final thoughtsTokens = usageMetadata['thoughtsTokenCount'] as int?;
 
     if (promptTokens != null || candidatesTokens != null) {
-      usage = CompletionUsage(
-        promptTokens: promptTokens,
+      usage = Usage(
+        promptTokens: promptTokens ?? 0,
         completionTokens: candidatesTokens,
         totalTokens: (promptTokens ?? 0) + (candidatesTokens ?? 0),
         completionTokensDetails: thoughtsTokens != null

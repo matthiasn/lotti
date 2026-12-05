@@ -141,9 +141,9 @@ class DayAgentWakeBenchmark {
 
   InferenceUsage _observeSend(
     String systemMessage,
-    List<ChatCompletionMessage> requestMessages,
+    List<ChatMessage> requestMessages,
     ScriptedModelTurn turn,
-    List<ChatCompletionTool> tools,
+    List<Tool> tools,
   ) {
     final wake = _activeWake;
     if (wake == null) {

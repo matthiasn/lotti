@@ -18,7 +18,7 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:meta/meta.dart';
-import 'package:openai_dart/openai_dart.dart' hide Error;
+import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
 
 /// Repository for managing AI conversations.
@@ -29,7 +29,7 @@ import 'package:uuid/uuid.dart';
 /// - Providers emitting OpenAI‑style deltas should keep id/index stable across chunks.
 /// - In tests, you can bypass stream chunking complexity by stubbing `sendMessage` and directly
 ///   invoking the provided `ConversationStrategy` with predefined
-///   `ChatCompletionMessageToolCall` objects. This preserves the strategy/handler execution path
+///   `ToolCall` objects. This preserves the strategy/handler execution path
 ///   while avoiding brittle mock setups.
 final NotifierProvider<ConversationRepository, void>
 conversationRepositoryProvider =
@@ -80,16 +80,17 @@ class ConversationRepository extends Notifier<void> {
 
   /// True when a streamed delta looks like Gemini's style of sending
   /// multiple *complete* tool calls in a single chunk: more than one entry,
-  /// all with empty/absent ids, null indices, and non-empty arguments.
+  /// all with empty/absent ids, a name and non-empty arguments. The index
+  /// cannot tell: openai_dart fills a missing one with the call's position.
   @visibleForTesting
   static bool isGeminiStyleToolCallDelta(
-    List<ChatCompletionStreamMessageToolCallChunk> chunks,
+    List<ToolCallDelta> chunks,
   ) {
     return chunks.length > 1 &&
         chunks.every(
           (tc) =>
               (tc.id == null || tc.id!.isEmpty) &&
-              tc.index == null &&
+              (tc.function?.name?.isNotEmpty ?? false) &&
               tc.function?.arguments != null &&
               tc.function!.arguments!.isNotEmpty,
         );
@@ -105,18 +106,18 @@ class ConversationRepository extends Notifier<void> {
   /// ([_turnScopedToolCallId]).
   @visibleForTesting
   static void appendGeminiToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
-    required List<ChatCompletionStreamMessageToolCallChunk> chunks,
+    required List<ToolCall> toolCalls,
+    required List<ToolCallDelta> chunks,
     required int turn,
   }) {
     for (final toolCallChunk in chunks) {
       if (toolCallChunk.function != null) {
         final toolCallId = _turnScopedToolCallId(turn, toolCalls.length);
         toolCalls.add(
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: toolCallId,
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: toolCallChunk.function!.name ?? '',
               arguments: toolCallChunk.function!.arguments ?? '',
             ),
@@ -137,9 +138,9 @@ class ConversationRepository extends Notifier<void> {
   /// [_turnScopedToolCallId] for [turn].
   @visibleForTesting
   static void accumulateOpenAiToolCallChunks({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required Map<String, StringBuffer> argumentBuffers,
-    required List<ChatCompletionStreamMessageToolCallChunk> chunks,
+    required List<ToolCallDelta> chunks,
     required int turn,
   }) {
     for (final toolCallChunk in chunks) {
@@ -149,11 +150,8 @@ class ConversationRepository extends Notifier<void> {
 
       if (hasId) {
         existingIndex = toolCalls.indexWhere((tc) => tc.id == chunkId);
-      } else if (toolCallChunk.index != null) {
-        final chunkIndex = toolCallChunk.index!;
-        if (chunkIndex < toolCalls.length) {
-          existingIndex = chunkIndex;
-        }
+      } else if (toolCallChunk.index < toolCalls.length) {
+        existingIndex = toolCallChunk.index;
       }
 
       if (existingIndex >= 0) {
@@ -171,10 +169,10 @@ class ConversationRepository extends Notifier<void> {
         buffer.write(toolCallChunk.function?.arguments ?? '');
 
         // Update the tool call with buffered arguments
-        toolCalls[existingIndex] = ChatCompletionMessageToolCall(
+        toolCalls[existingIndex] = ToolCall(
           id: existing.id,
           type: existing.type,
-          function: ChatCompletionMessageFunctionCall(
+          function: FunctionCall(
             name: existing.function.name,
             arguments: buffer.toString(),
           ),
@@ -185,7 +183,7 @@ class ConversationRepository extends Notifier<void> {
             ? chunkId
             : _turnScopedToolCallId(
                 turn,
-                toolCallChunk.index ?? toolCalls.length,
+                toolCallChunk.index,
               );
 
         // Initialize buffer for new tool call
@@ -193,10 +191,10 @@ class ConversationRepository extends Notifier<void> {
         argumentBuffers[toolCallId] = StringBuffer(initialArgs);
 
         toolCalls.add(
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: toolCallId,
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: toolCallChunk.function!.name ?? '',
               arguments: initialArgs,
             ),
@@ -246,8 +244,8 @@ class ConversationRepository extends Notifier<void> {
     required String model,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     double temperature = 0.7,
     ConversationStrategy? strategy,
     // Owner ids for per-turn consumption recording. When [consumptionAgentId]
@@ -361,12 +359,9 @@ class ConversationRepository extends Notifier<void> {
         // retry does exactly that. A staging strategy must not widen it back,
         // or a provider that ignores `toolChoice` could reach a mutation tool
         // during report recovery.
-        // `ChatCompletionToolChoiceOption` is a union: `.mode(auto|none|...)`
-        // or `.tool(named)`. Only the named-tool variant means the caller
-        // pinned this call to one tool.
-        final callerConstrainedTools =
-            toolChoice
-                is ChatCompletionToolChoiceOptionChatCompletionNamedToolChoice;
+        // Only a named-function choice means the caller pinned this call to
+        // one tool; auto/none/required leave the turn's tools open.
+        final callerConstrainedTools = toolChoice is ToolChoiceFunction;
         final turnTools =
             (callerConstrainedTools
                 ? null
@@ -377,7 +372,7 @@ class ConversationRepository extends Notifier<void> {
             tools;
 
         // Collect response
-        final toolCalls = <ChatCompletionMessageToolCall>[];
+        final toolCalls = <ToolCall>[];
         final contentBuffer = StringBuffer();
         // Use StringBuffer for each tool call to safely accumulate arguments
         // This prevents JSON corruption when chunks are split mid-character or arrive out of order
@@ -388,7 +383,7 @@ class ConversationRepository extends Notifier<void> {
           // Make the provider call with full conversation history. The
           // rethrow contract is intentionally scoped to this stream only;
           // post-inference telemetry and tool handling degrade gracefully.
-          Stream<CreateChatCompletionStreamResponse> invoke() =>
+          Stream<ChatStreamEvent> invoke() =>
               inferenceRepo.generateTextWithMessages(
                 messages: messages,
                 model: model,
@@ -415,8 +410,7 @@ class ConversationRepository extends Notifier<void> {
                   modelId: model,
                   requestText: messages.toString(),
                   invoke: invoke,
-                  responseText: (chunk) =>
-                      chunk.choices?.firstOrNull?.delta?.content ?? '',
+                  responseText: (chunk) => chunk.textDelta ?? '',
                   usageForChunk: (chunk) {
                     final chunkUsage = chunk.usage;
                     if (chunkUsage == null) return null;
@@ -463,18 +457,15 @@ class ConversationRepository extends Notifier<void> {
                 cachedInputTokens: u.promptTokensDetails?.cachedTokens,
               );
             }
-            if (response.choices?.isNotEmpty ?? false) {
-              final delta = response.choices!.first.delta;
-
+            if (response.firstChoice?.delta case final delta?) {
               // Collect content
-              if (delta?.content != null) {
-                contentBuffer.write(delta!.content);
+              if (delta.content case final content?) {
+                contentBuffer.write(content);
                 strategy?.onContent(contentBuffer.toString());
               }
 
               // Collect tool calls
-              if (delta?.toolCalls != null) {
-                final chunks = delta!.toolCalls!;
+              if (delta.toolCalls case final chunks?) {
                 if (isGeminiStyleToolCallDelta(chunks)) {
                   appendGeminiToolCalls(
                     toolCalls: toolCalls,

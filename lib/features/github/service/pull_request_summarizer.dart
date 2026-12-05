@@ -33,15 +33,14 @@ typedef PullRequestSummaryTask = ({
 /// offered only the summary tool, for task [taskId]'s pull request — its
 /// cost attributed to [categoryId], as [manual] or automatic work — and
 /// returns the tool calls it made.
-typedef PullRequestSummaryGenerate =
-    Future<List<ChatCompletionMessageToolCall>> Function({
-      required String prompt,
-      required String systemMessage,
-      required PullRequestSummaryModel model,
-      required String taskId,
-      required String? categoryId,
-      required bool manual,
-    });
+typedef PullRequestSummaryGenerate = Future<List<ToolCall>> Function({
+  required String prompt,
+  required String systemMessage,
+  required PullRequestSummaryModel model,
+  required String taskId,
+  required String? categoryId,
+  required bool manual,
+});
 
 /// What a request for a summary came to.
 enum PullRequestSummaryOutcome {
@@ -356,15 +355,14 @@ class PullRequestSummarizer {
     required String? categoryId,
     required bool manual,
   }) async {
-    Future<List<ChatCompletionMessageToolCall>> call(String prompt) =>
-        _generate(
-          prompt: prompt,
-          systemMessage: systemMessage,
-          model: model,
-          taskId: taskId,
-          categoryId: categoryId,
-          manual: manual,
-        );
+    Future<List<ToolCall>> call(String prompt) => _generate(
+      prompt: prompt,
+      systemMessage: systemMessage,
+      model: model,
+      taskId: taskId,
+      categoryId: categoryId,
+      manual: manual,
+    );
     try {
       return parsePullRequestSummaryToolCall(await call(input));
     } on PullRequestSummaryToolException catch (first) {

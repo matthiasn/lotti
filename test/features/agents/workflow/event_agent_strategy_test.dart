@@ -18,30 +18,30 @@ const _agentId = 'agent-001';
 const _threadId = 'thread-001';
 const _runKey = 'run-key-001';
 
-ChatCompletionMessageToolCall _makeToolCall({
+ToolCall _makeToolCall({
   required String name,
   required Map<String, dynamic> args,
   String id = 'call-1',
 }) {
-  return ChatCompletionMessageToolCall(
+  return ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: jsonEncode(args),
     ),
   );
 }
 
-ChatCompletionMessageToolCall _makeRawToolCall({
+ToolCall _makeRawToolCall({
   required String name,
   required String rawArguments,
   String id = 'call-1',
 }) {
-  return ChatCompletionMessageToolCall(
+  return ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: rawArguments,
     ),

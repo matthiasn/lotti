@@ -133,7 +133,7 @@ class TaskPriorityHandler {
   /// 4. **Success**: Updates task and returns success result
   /// 5. **Repository error**: Returns error result, logs exception
   Future<TaskPriorityResult> processToolCall(
-    ChatCompletionMessageToolCall call, [
+    ToolCall call, [
     ConversationManager? manager,
   ]) async {
     try {

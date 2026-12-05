@@ -42,7 +42,7 @@ class CloudInferenceGenerate {
 
   static const _logTag = 'CloudInferenceRepository';
 
-  Stream<CreateChatCompletionStreamResponse> generate(
+  Stream<ChatStreamEvent> generate(
     String prompt, {
     required String model,
     required double? temperature,
@@ -52,8 +52,8 @@ class CloudInferenceGenerate {
     int? maxCompletionTokens,
     OpenAIClient? overrideClient,
     AiConfigInferenceProvider? provider,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     GeminiThinkingMode? geminiThinkingMode,
     ReasoningEffort? reasoningEffort,
     InferenceImpactCollector? impactCollector,
@@ -143,10 +143,7 @@ class CloudInferenceGenerate {
 
     final client =
         overrideClient ??
-        OpenAIClient(
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-        );
+        _helpers.createClient(baseUrl: baseUrl, apiKey: apiKey);
 
     if (tools != null && tools.isNotEmpty) {
       _domainLogger.log(
@@ -157,13 +154,12 @@ class CloudInferenceGenerate {
       );
     }
 
-    final res = client.createChatCompletionStream(
-      request: _helpers.createBaseRequest(
+    final res = client.chat.completions.createStream(
+      _helpers.createBaseRequest(
         messages: [
-          if (systemMessage != null)
-            ChatCompletionMessage.system(content: systemMessage),
-          ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string(prompt),
+          if (systemMessage != null) ChatMessage.system(systemMessage),
+          ChatMessage.user(
+            prompt,
           ),
         ],
         model: model,
@@ -178,14 +174,14 @@ class CloudInferenceGenerate {
     return _helpers
         .filterAnthropicPings(
           res,
-          onClose: overrideClient == null ? client.endSession : null,
+          onClose: overrideClient == null ? client.close : null,
         )
         .asBroadcastStream(
           onCancel: (subscription) => unawaited(subscription.cancel()),
         );
   }
 
-  Stream<CreateChatCompletionStreamResponse> generateWithImages(
+  Stream<ChatStreamEvent> generateWithImages(
     String prompt, {
     required String baseUrl,
     required String apiKey,
@@ -195,8 +191,8 @@ class CloudInferenceGenerate {
     int? maxCompletionTokens,
     OpenAIClient? overrideClient,
     AiConfigInferenceProvider? provider,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     String? systemMessage,
     GeminiThinkingMode? geminiThinkingMode,
     InferenceImpactCollector? impactCollector,
@@ -290,26 +286,18 @@ class CloudInferenceGenerate {
 
     final client =
         overrideClient ??
-        OpenAIClient(
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-        );
-    final res = client.createChatCompletionStream(
-      request: _helpers.createBaseRequest(
+        _helpers.createClient(baseUrl: baseUrl, apiKey: apiKey);
+    final res = client.chat.completions.createStream(
+      _helpers.createBaseRequest(
         messages: [
-          if (systemMessage != null)
-            ChatCompletionMessage.system(content: systemMessage),
-          ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.parts(
+          if (systemMessage != null) ChatMessage.system(systemMessage),
+          ChatMessage.user(
+            UserMessageContent.parts(
               [
-                ChatCompletionMessageContentPart.text(text: prompt),
+                ContentPart.text(prompt),
                 ...images.map(
                   (image) {
-                    return ChatCompletionMessageContentPart.image(
-                      imageUrl: ChatCompletionMessageImageUrl(
-                        url: imageDataUri(image),
-                      ),
-                    );
+                    return ContentPart.imageUrl(imageDataUri(image));
                   },
                 ),
               ],

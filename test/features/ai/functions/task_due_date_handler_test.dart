@@ -215,15 +215,15 @@ void main() {
   }
 
   /// Creates a tool call for update_task_due_date.
-  ChatCompletionMessageToolCall createDueDateToolCall({
+  ToolCall createDueDateToolCall({
     required String dueDate,
     String? reason,
     String? confidence,
   }) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: 'call_due_date_456',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: 'update_task_due_date',
         arguments: jsonEncode({
           'dueDate': dueDate,
@@ -234,13 +234,13 @@ void main() {
     );
   }
 
-  ChatCompletionMessageToolCall createDueDateToolCallFromArgs(
+  ToolCall createDueDateToolCallFromArgs(
     Map<String, Object?> args,
   ) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: 'call_due_date_generated',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: 'update_task_due_date',
         arguments: jsonEncode(args),
       ),
@@ -452,10 +452,10 @@ void main() {
     group('validation errors', () {
       test('should reject null dueDate', () async {
         final task = createTask();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_due_date_456',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_due_date',
             arguments: '{"reason": "Some reason"}',
           ),
@@ -547,10 +547,10 @@ void main() {
 
       test('should handle malformed JSON', () async {
         final task = createTask();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_due_date_456',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_due_date',
             arguments: 'not valid json',
           ),

@@ -52,9 +52,9 @@ const Map<String, Object> transcriptCorrectionsProperty = {
 /// The correction-only tool: the corrections of [recordingSummaryTool]
 /// without the summary, for a transcript nothing summarizes. Code applies
 /// them ([applyRecordingCorrections]); the model never rewrites the text.
-const ChatCompletionTool transcriptCorrectionTool = ChatCompletionTool(
-  type: ChatCompletionToolType.function,
-  function: FunctionObject(
+const Tool transcriptCorrectionTool = Tool(
+  type: 'function',
+  function: FunctionDefinition(
     name: transcriptCorrectionToolName,
     description:
         'Report the speech dictionary terms this transcript misheard. You '
@@ -74,7 +74,7 @@ const ChatCompletionTool transcriptCorrectionTool = ChatCompletionTool(
 
 /// Pins the model to [transcriptCorrectionTool]; null for the models that
 /// answer a pinned choice with prose anyway (see [forcedToolChoiceFor]).
-ChatCompletionToolChoiceOption? transcriptCorrectionToolChoiceFor(
+ToolChoice? transcriptCorrectionToolChoiceFor(
   String modelId,
 ) => forcedToolChoiceFor(
   modelId: modelId,

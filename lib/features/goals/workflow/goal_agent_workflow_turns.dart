@@ -47,7 +47,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
     })
     resolved,
     required CloudInferenceWrapper inferenceRepo,
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required GoalAgentStrategy strategy,
     required String? agentId,
     required String? runKey,
@@ -390,7 +390,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
     })
     resolved,
     required CloudInferenceWrapper inferenceRepo,
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required GoalAgentStrategy strategy,
     required String? agentId,
     required String? runKey,
@@ -439,7 +439,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
     })
     resolved,
     required CloudInferenceWrapper inferenceRepo,
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required GoalAgentStrategy strategy,
     required String? agentId,
     required String? runKey,
@@ -461,13 +461,8 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
           for (final tool in tools)
             if (tool.function.name == GoalAgentToolNames.replyToUser) tool,
         ],
-        toolChoice: const ChatCompletionToolChoiceOption.tool(
-          ChatCompletionNamedToolChoice(
-            type: ChatCompletionNamedToolChoiceType.function,
-            function: ChatCompletionFunctionCallOption(
-              name: GoalAgentToolNames.replyToUser,
-            ),
-          ),
+        toolChoice: const ToolChoiceFunction(
+          name: GoalAgentToolNames.replyToUser,
         ),
         temperature: 0,
         strategy: strategy,

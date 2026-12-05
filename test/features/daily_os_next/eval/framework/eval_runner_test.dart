@@ -54,7 +54,7 @@ void main() {
   /// consumption ledger — the only place a test can stand in for a provider
   /// reporting usage.
   EvalModelTarget scriptedTarget({
-    required List<List<ChatCompletionMessageToolCall>> turns,
+    required List<List<ToolCall>> turns,
     String id = 'scripted',
     void Function()? onOpen,
     Future<void> Function()? onClose,
@@ -101,7 +101,7 @@ void main() {
     'taskId': ?taskId,
   };
 
-  ChatCompletionMessageToolCall draftCall({
+  ToolCall draftCall({
     required DateTime planDate,
     required List<Map<String, Object?>> blocks,
     String id = 'draft-call',

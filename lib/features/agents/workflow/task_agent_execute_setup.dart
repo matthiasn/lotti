@@ -196,7 +196,7 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
   /// The conversation strategy for this wake, with the task's tool
   /// dispatcher and the journal lookups its proposal validation needs.
   TaskAgentStrategy _buildStrategy({
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required AgentToolExecutor executor,
     required String agentId,
     required String threadId,

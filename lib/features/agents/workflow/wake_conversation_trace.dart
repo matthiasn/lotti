@@ -8,20 +8,11 @@ import 'package:openai_dart/openai_dart.dart';
 /// trace that ends on tool names stopped while the model was still calling
 /// tools (after `update_report`, or at the turn limit). `no reply` means the
 /// model never answered. Tool names only: no arguments, no text.
-String wakeConversationTrace(Iterable<ChatCompletionMessage> messages) {
+String wakeConversationTrace(Iterable<ChatMessage> messages) {
   final turns = [
     for (final message in messages)
-      ?message.mapOrNull(
-        assistant: (assistant) {
-          final names = [
-            for (final call
-                in assistant.toolCalls ??
-                    const <ChatCompletionMessageToolCall>[])
-              call.function.name,
-          ];
-          return '[${names.isEmpty ? 'text' : names.join(',')}]';
-        },
-      ),
+      if (message case AssistantMessage(:final toolCalls))
+        '[${toolCalls == null || toolCalls.isEmpty ? 'text' : toolCalls.map((call) => call.function.name).join(',')}]',
   ];
   return turns.isEmpty ? 'no reply' : turns.join(' → ');
 }

@@ -147,7 +147,7 @@ void main() {
 
       final chunk = chunks.single;
       expect(chunk.id, 'response-id');
-      expect(chunk.choices?.single.delta?.content, 'the transcript');
+      expect(chunk.choices?.single.delta.content, 'the transcript');
       expect(chunk.usage?.promptTokens, 7);
       expect(chunk.usage?.completionTokens, 3);
       expect(chunk.usage?.totalTokens, 10);
@@ -186,7 +186,7 @@ void main() {
       audioToTemporaryMp3Encoder: (_) async => temporaryMp3(),
     ).toList();
 
-    expect(chunks.single.choices?.single.delta?.content, 'first second');
+    expect(chunks.single.choices?.single.delta.content, 'first second');
   });
 
   test('provider failures preserve detail and remove the MP3', () async {
@@ -319,7 +319,7 @@ void main() {
       },
     ).toList();
 
-    expect(chunks.single.choices?.single.delta?.content, 'the transcript');
+    expect(chunks.single.choices?.single.delta.content, 'the transcript');
     expect(encodedFile.existsSync(), isTrue);
     verify(
       () => domainLogger.error(

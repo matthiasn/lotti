@@ -26,7 +26,7 @@ class SherpaTranscriptionRepository {
   final Future<Uint8List> Function(Uint8List) convert;
   final Directory temporaryDirectory;
 
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
   }) async* {
@@ -59,15 +59,15 @@ class SherpaTranscriptionRepository {
         ),
       )) {
         if (text.trim().isEmpty) continue;
-        yield CreateChatCompletionStreamResponse(
+        yield ChatStreamEvent(
           id: id,
           model: model,
           object: 'chat.completion.chunk',
           created: 0,
           choices: [
-            ChatCompletionStreamResponseChoice(
+            ChatStreamChoice(
               index: 0,
-              delta: ChatCompletionStreamResponseDelta(
+              delta: ChatDelta(
                 content: '${hasText ? ' ' : ''}${text.trim()}',
               ),
             ),

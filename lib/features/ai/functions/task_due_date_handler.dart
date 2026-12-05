@@ -165,7 +165,7 @@ class TaskDueDateHandler {
   /// 5. **Success**: Updates task and returns success result
   /// 6. **Repository error**: Returns error result, logs exception
   Future<TaskDueDateResult> processToolCall(
-    ChatCompletionMessageToolCall call, [
+    ToolCall call, [
     ConversationManager? manager,
   ]) async {
     try {

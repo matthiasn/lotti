@@ -10,16 +10,16 @@ void main() {
 
   /// Parses against [tool].
   List<TranscriptNameProposal> parse(
-    List<ChatCompletionMessageToolCall> calls,
+    List<ToolCall> calls,
   ) => parseTranscriptNameCorrections(calls, toolName: tool);
 
-  ChatCompletionMessageToolCall call(
+  ToolCall call(
     Object? arguments, {
     String name = tool,
-  }) => ChatCompletionMessageToolCall(
+  }) => ToolCall(
     id: 'call-1',
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: arguments is String ? arguments : jsonEncode(arguments),
     ),
@@ -194,10 +194,10 @@ void main() {
   group('reading and applying for another tool', () {
     test('parses the proposals another tool carries', () {
       final calls = [
-        ChatCompletionMessageToolCall(
+        ToolCall(
           id: 'call-1',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'publish_recording_summary',
             arguments: jsonEncode({
               TranscriptNameCorrectionToolArgs.corrections: [

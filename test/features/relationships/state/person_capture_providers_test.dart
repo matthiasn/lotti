@@ -69,22 +69,21 @@ void main() {
   late MockEntitiesCacheService cache;
   late TestGetItMocks services;
 
-  Stream<CreateChatCompletionStreamResponse> generateCall() =>
-      inference.generate(
-        any(),
-        model: any(named: 'model'),
-        temperature: any(named: 'temperature'),
-        baseUrl: any(named: 'baseUrl'),
-        apiKey: any(named: 'apiKey'),
-        systemMessage: any(named: 'systemMessage'),
-        maxCompletionTokens: any(named: 'maxCompletionTokens'),
-        provider: any(named: 'provider'),
-        tools: any(named: 'tools'),
-        toolChoice: any(named: 'toolChoice'),
-        geminiThinkingMode: any(named: 'geminiThinkingMode'),
-        reasoningEffort: any(named: 'reasoningEffort'),
-        impactCollector: any(named: 'impactCollector'),
-      );
+  Stream<ChatStreamEvent> generateCall() => inference.generate(
+    any(),
+    model: any(named: 'model'),
+    temperature: any(named: 'temperature'),
+    baseUrl: any(named: 'baseUrl'),
+    apiKey: any(named: 'apiKey'),
+    systemMessage: any(named: 'systemMessage'),
+    maxCompletionTokens: any(named: 'maxCompletionTokens'),
+    provider: any(named: 'provider'),
+    tools: any(named: 'tools'),
+    toolChoice: any(named: 'toolChoice'),
+    geminiThinkingMode: any(named: 'geminiThinkingMode'),
+    reasoningEffort: any(named: 'reasoningEffort'),
+    impactCollector: any(named: 'impactCollector'),
+  );
 
   setUpAll(registerAllFallbackValues);
 
@@ -121,20 +120,20 @@ void main() {
     ).thenAnswer((_) async => melious);
     when(generateCall).thenAnswer(
       (_) => Stream.value(
-        CreateChatCompletionStreamResponse(
+        ChatStreamEvent(
           id: 'chunk',
           object: 'chat.completion.chunk',
           created: 0,
           choices: [
-            ChatCompletionStreamResponseChoice(
+            ChatStreamChoice(
               index: 0,
-              delta: ChatCompletionStreamResponseDelta(
+              delta: ChatDelta(
                 toolCalls: [
-                  ChatCompletionStreamMessageToolCallChunk(
+                  ToolCallDelta(
                     index: 0,
                     id: 'call-1',
-                    type: ChatCompletionStreamMessageToolCallChunkType.function,
-                    function: ChatCompletionStreamMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCallDelta(
                       name: personCaptureSortToolName,
                       arguments: jsonEncode({
                         'items': [
@@ -226,20 +225,20 @@ void main() {
     );
     when(generateCall).thenAnswer(
       (_) => Stream.value(
-        CreateChatCompletionStreamResponse(
+        ChatStreamEvent(
           id: 'chunk',
           object: 'chat.completion.chunk',
           created: 0,
           choices: [
-            ChatCompletionStreamResponseChoice(
+            ChatStreamChoice(
               index: 0,
-              delta: ChatCompletionStreamResponseDelta(
+              delta: ChatDelta(
                 toolCalls: [
-                  ChatCompletionStreamMessageToolCallChunk(
+                  ToolCallDelta(
                     index: 0,
                     id: 'call-1',
-                    type: ChatCompletionStreamMessageToolCallChunkType.function,
-                    function: ChatCompletionStreamMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCallDelta(
                       name: personRecordingSummaryToolName,
                       arguments: jsonEncode({'oneLiner': 'Pip is calm.'}),
                     ),

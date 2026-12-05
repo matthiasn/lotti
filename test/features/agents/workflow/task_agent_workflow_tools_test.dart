@@ -117,10 +117,10 @@ void main() {
               if (strategy is TaskAgentStrategy) {
                 await strategy.processToolCalls(
                   toolCalls: [
-                    ChatCompletionMessageToolCall(
+                    ToolCall(
                       id: 'tool-call-1',
-                      type: ChatCompletionMessageToolCallType.function,
-                      function: ChatCompletionMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCall(
                         name: toolName,
                         arguments: arguments,
                       ),
@@ -280,7 +280,7 @@ void main() {
         ).thenAnswer((_) async => null);
         when(() => bench.mockConversationManager.messages).thenReturn([]);
 
-        List<ChatCompletionTool>? exposedTools;
+        List<Tool>? exposedTools;
         bench.mockConversationRepository.sendMessageDelegate =
             ({
               required conversationId,
@@ -470,10 +470,10 @@ void main() {
               if (strategy is TaskAgentStrategy) {
                 await strategy.processToolCalls(
                   toolCalls: [
-                    ChatCompletionMessageToolCall(
+                    ToolCall(
                       id: 'tc-1',
-                      type: ChatCompletionMessageToolCallType.function,
-                      function: ChatCompletionMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCall(
                         name: toolName,
                         arguments: arguments,
                       ),
@@ -1671,10 +1671,10 @@ void main() {
                   await strategy.processToolCalls(
                     toolCalls: [
                       for (final (index, (name, arguments)) in calls.indexed)
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'tc-$index',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: name,
                             arguments: arguments,
                           ),
@@ -1922,10 +1922,10 @@ void main() {
                 if (strategy is TaskAgentStrategy) {
                   await strategy.processToolCalls(
                     toolCalls: [
-                      const ChatCompletionMessageToolCall(
+                      const ToolCall(
                         id: 'tc-2',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: 'set_task_title',
                           arguments: '{"title":"Test"}',
                         ),

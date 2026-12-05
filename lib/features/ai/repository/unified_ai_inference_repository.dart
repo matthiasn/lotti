@@ -38,7 +38,7 @@ import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
-import 'package:openai_dart/openai_dart.dart' hide Error;
+import 'package:openai_dart/openai_dart.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
@@ -55,7 +55,7 @@ class PreparedAudio {
   });
 
   final String base64;
-  final ChatCompletionMessageInputAudioFormat format;
+  final AudioFormat format;
 }
 
 /// Repository for unified AI inference handling
@@ -320,7 +320,7 @@ class UnifiedAiInferenceRepository {
       // Process the stream and accumulate tool calls
       final toolCallAccumulator = ToolCallAccumulator();
       String? pendingProgress;
-      CompletionUsage? usage;
+      Usage? usage;
 
       await for (final chunk in stream) {
         // Capture usage metadata from the final chunk
@@ -353,7 +353,7 @@ class UnifiedAiInferenceRepository {
       }
 
       // Process accumulated tool calls
-      List<ChatCompletionMessageToolCall>? toolCalls;
+      List<ToolCall>? toolCalls;
       if (toolCallAccumulator.hasToolCalls) {
         toolCalls = toolCallAccumulator.toToolCalls();
         _log(
@@ -422,7 +422,7 @@ class UnifiedAiInferenceRepository {
   }
 
   /// Run cloud inference
-  Future<Stream<CreateChatCompletionStreamResponse>> _runCloudInference({
+  Future<Stream<ChatStreamEvent>> _runCloudInference({
     required String prompt,
     required String systemMessage,
     required AiConfigModel model,
@@ -505,7 +505,7 @@ class UnifiedAiInferenceRepository {
       // No tools attached — checklist updates and task summaries are
       // handled by the agent system. Other response types (image analysis,
       // audio transcription, prompt generation) don't use function calling.
-      const List<ChatCompletionTool>? _ = null;
+      const List<Tool>? _ = null;
 
       return cloudRepo.generate(
         prompt,
@@ -526,8 +526,7 @@ class UnifiedAiInferenceRepository {
   ///
   /// Anthropic-compatible streams may omit `choices` or the delta's content;
   /// every access is null-aware, so a missing field yields an empty string.
-  String _extractTextFromChunk(CreateChatCompletionStreamResponse chunk) =>
-      chunk.choices?.firstOrNull?.delta?.content ?? '';
+  String _extractTextFromChunk(ChatStreamEvent chunk) => chunk.textDelta ?? '';
 
   // ===========================================================================
   // Completed-response handling: persisting results and post-processing.
@@ -547,8 +546,8 @@ class UnifiedAiInferenceRepository {
     required void Function(InferenceStatus) onStatusChange,
     required String outputId,
     required String effectiveSystemMessage,
-    List<ChatCompletionMessageToolCall>? toolCalls,
-    CompletionUsage? usage,
+    List<ToolCall>? toolCalls,
+    Usage? usage,
     int? durationMs,
     double? temperature,
     AiAttributionSession? attributionSession,
@@ -923,7 +922,7 @@ class UnifiedAiInferenceRepository {
   /// detection. Returns true if language was detected and set.
   @visibleForTesting
   Future<bool> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required Task task,
   }) => _toolCallProcessor.process(toolCalls: toolCalls, task: task);
 

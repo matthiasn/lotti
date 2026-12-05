@@ -110,7 +110,7 @@ void main() {
           .transcribeAudio(model: 'tiny', audioBase64: base64Encode(wav))
           .toList();
       expect(
-        responses.map((r) => r.choices!.single.delta!.content).join(),
+        responses.map((r) => r.choices!.single.delta.content).join(),
         'First second',
       );
       expect(responses.every((r) => r.usage == null), isTrue);
@@ -137,7 +137,7 @@ void main() {
     final responses = await repo
         .transcribeAudio(model: 'tiny', audioBase64: base64Encode(source))
         .toList();
-    expect(responses.single.choices!.single.delta!.content, 'transcribed');
+    expect(responses.single.choices!.single.delta.content, 'transcribed');
     expect(conversions, 1);
     expect(source, [1, 2, 3]);
   });
@@ -181,7 +181,7 @@ void main() {
         .transcribeAudio(model: 'tiny', audioBase64: base64Encode(wav))
         .take(1)
         .toList();
-    expect(result.single.choices!.single.delta!.content, 'first');
+    expect(result.single.choices!.single.delta.content, 'first');
     expect(cleaned, isTrue);
     expect(File(scratch).existsSync(), isFalse);
   });

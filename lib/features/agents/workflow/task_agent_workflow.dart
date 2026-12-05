@@ -326,7 +326,7 @@ class TaskAgentWorkflow with AgentErrorLogging {
     required String modelId,
     required AiConfigInferenceProvider provider,
     required CloudInferenceWrapper inferenceRepo,
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required TaskAgentStrategy strategy,
     required double temperature,
     String? consumptionAgentId,

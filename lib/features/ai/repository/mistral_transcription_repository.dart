@@ -56,7 +56,7 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
   /// [onSegments] receives validated recording-relative timings when requested
   /// by an evidence caller. Ordinary transcription remains text-only and also
   /// accepts responses without usable timestamps.
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -241,11 +241,11 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
             subDomain: _providerName,
           );
 
-          return CreateChatCompletionStreamResponse(
+          return ChatStreamEvent(
             id: 'mistral-transcription-${_uuid.v4()}',
             choices: [
-              ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(
+              ChatStreamChoice(
+                delta: ChatDelta(
                   content: text,
                 ),
                 index: 0,

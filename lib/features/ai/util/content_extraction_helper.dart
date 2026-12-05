@@ -10,16 +10,12 @@ class ContentExtractionHelper {
   /// parts keep their original, untrimmed text). Non-text parts (images,
   /// audio, refusals) contribute nothing.
   static String extractTextFromUserContent(
-    ChatCompletionUserMessageContent content,
+    UserMessageContent content,
   ) => switch (content) {
-    ChatCompletionUserMessageContentString(:final value) => value,
-    ChatCompletionMessageContentParts(:final value) => [
-      for (final part in value)
-        if (part
-            case ChatCompletionMessageContentPartText(
-              :final text,
-            )
-            when text.trim().isNotEmpty)
+    UserTextContent(:final text) => text,
+    UserPartsContent(:final parts) => [
+      for (final part in parts)
+        if (part case TextContentPart(:final text) when text.trim().isNotEmpty)
           text,
     ].join(),
   };

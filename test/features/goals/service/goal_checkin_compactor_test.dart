@@ -41,37 +41,36 @@ void main() {
   final provider = testInferenceProvider(apiKey: 'k-123');
   final recordedAt = DateTime.utc(2026, 8, 18, 14, 20);
 
-  Stream<CreateChatCompletionStreamResponse> streamOf(String body) =>
-      Stream.fromIterable([
-        CreateChatCompletionStreamResponse(
-          id: 'chunk',
-          object: 'chat.completion.chunk',
-          created: 0,
-          choices: [
-            ChatCompletionStreamResponseChoice(
-              index: 0,
-              delta: ChatCompletionStreamResponseDelta(content: body),
-            ),
-          ],
+  Stream<ChatStreamEvent> streamOf(String body) => Stream.fromIterable([
+    ChatStreamEvent(
+      id: 'chunk',
+      object: 'chat.completion.chunk',
+      created: 0,
+      choices: [
+        ChatStreamChoice(
+          index: 0,
+          delta: ChatDelta(content: body),
         ),
-        // A usage chunk, so the token accounting the pills read is exercised
-        // rather than assumed.
-        const CreateChatCompletionStreamResponse(
-          id: 'usage',
-          object: 'chat.completion.chunk',
-          created: 0,
-          choices: [],
-          usage: CompletionUsage(
-            promptTokens: 120,
-            completionTokens: 40,
-            totalTokens: 160,
-            promptTokensDetails: PromptTokensDetails(cachedTokens: 20),
-            completionTokensDetails: CompletionTokensDetails(
-              reasoningTokens: 8,
-            ),
-          ),
+      ],
+    ),
+    // A usage chunk, so the token accounting the pills read is exercised
+    // rather than assumed.
+    const ChatStreamEvent(
+      id: 'usage',
+      object: 'chat.completion.chunk',
+      created: 0,
+      choices: [],
+      usage: Usage(
+        promptTokens: 120,
+        completionTokens: 40,
+        totalTokens: 160,
+        promptTokensDetails: PromptTokensDetails(cachedTokens: 20),
+        completionTokensDetails: CompletionTokensDetails(
+          reasoningTokens: 8,
         ),
-      ]);
+      ),
+    ),
+  ]);
 
   setUp(() {
     inference = MockCloudInferenceRepository();

@@ -247,7 +247,7 @@ void main() {
           mockCloudInferenceRepo,
           stream: createMockTextStream(
             ['done'],
-            usage: const CompletionUsage(
+            usage: const Usage(
               promptTokens: 150,
               completionTokens: 60,
               totalTokens: 210,
@@ -1899,11 +1899,11 @@ void main() {
         final statusChanges = <InferenceStatus>[];
 
         final mockStream = Stream.fromIterable([
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-1',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(),
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(),
                 index: 0,
               ),
             ],
@@ -1911,12 +1911,12 @@ void main() {
             created:
                 DateTime(2024, 3, 15, 10, 30).millisecondsSinceEpoch ~/ 1000,
           ),
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-2',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(content: 'Hello'),
-                finishReason: ChatCompletionFinishReason.stop,
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(content: 'Hello'),
+                finishReason: FinishReason.stop,
                 index: 0,
               ),
             ],
@@ -2100,14 +2100,14 @@ void main() {
           const transcriptText = 'This is the transcribed audio content.';
 
           final mockStream = Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'response-1',
-              choices: [
-                const ChatCompletionStreamResponseChoice(
-                  delta: ChatCompletionStreamResponseDelta(
+              choices: const [
+                ChatStreamChoice(
+                  delta: ChatDelta(
                     content: transcriptText,
                   ),
-                  finishReason: ChatCompletionFinishReason.stop,
+                  finishReason: FinishReason.stop,
                   index: 0,
                 ),
               ],
@@ -2421,14 +2421,14 @@ void main() {
           const newTranscriptText = 'This is the new AI transcription.';
 
           final mockStream = Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'response-1',
-              choices: [
-                const ChatCompletionStreamResponseChoice(
-                  delta: ChatCompletionStreamResponseDelta(
+              choices: const [
+                ChatStreamChoice(
+                  delta: ChatDelta(
                     content: newTranscriptText,
                   ),
-                  finishReason: ChatCompletionFinishReason.stop,
+                  finishReason: FinishReason.stop,
                   index: 0,
                 ),
               ],
@@ -2562,12 +2562,12 @@ void main() {
             'This image shows a beautiful landscape with mountains.';
 
         final mockStream = Stream.fromIterable([
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-1',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(content: analysisText),
-                finishReason: ChatCompletionFinishReason.stop,
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(content: analysisText),
+                finishReason: FinishReason.stop,
                 index: 0,
               ),
             ],
@@ -2687,12 +2687,12 @@ void main() {
             'This image shows a beautiful landscape with mountains.';
 
         final mockStream = Stream.fromIterable([
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-1',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(content: analysisText),
-                finishReason: ChatCompletionFinishReason.stop,
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(content: analysisText),
+                finishReason: FinishReason.stop,
                 index: 0,
               ),
             ],

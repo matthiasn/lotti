@@ -639,15 +639,14 @@ class _FieldBench {
   }
 }
 
-ChatCompletionMessageToolCall _priorityCall(String priority) =>
-    ChatCompletionMessageToolCall(
-      id: 'call_priority',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
-        name: 'update_task_priority',
-        arguments: jsonEncode({'priority': priority}),
-      ),
-    );
+ToolCall _priorityCall(String priority) => ToolCall(
+  id: 'call_priority',
+  type: 'function',
+  function: FunctionCall(
+    name: 'update_task_priority',
+    arguments: jsonEncode({'priority': priority}),
+  ),
+);
 
 /// Registers the TaskFieldWrites conformance group.
 void registerTaskFieldWritesConformance() {

@@ -19,7 +19,7 @@ class _TestPriorityHandler extends FunctionHandler {
   String get functionName => 'set_priority';
 
   @override
-  FunctionCallResult processFunctionCall(ChatCompletionMessageToolCall call) {
+  FunctionCallResult processFunctionCall(ToolCall call) {
     try {
       final args = jsonDecode(call.function.arguments) as Map<String, dynamic>;
       final priority = args['priority'] as String?;
@@ -91,15 +91,15 @@ class _TestPriorityHandler extends FunctionHandler {
   }
 }
 
-ChatCompletionMessageToolCall _makeToolCall({
+ToolCall _makeToolCall({
   required String arguments,
   String name = 'set_priority',
   String id = 'call-1',
 }) {
-  return ChatCompletionMessageToolCall(
+  return ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: arguments,
     ),

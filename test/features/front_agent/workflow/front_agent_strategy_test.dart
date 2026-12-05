@@ -32,28 +32,27 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../front_pull_request_test_data.dart';
 
-ChatCompletionMessageToolCall _call(
+ToolCall _call(
   String name,
   Map<String, dynamic> args, {
   String id = 'call-1',
-}) => ChatCompletionMessageToolCall(
+}) => ToolCall(
   id: id,
-  type: ChatCompletionMessageToolCallType.function,
-  function: ChatCompletionMessageFunctionCall(
+  type: 'function',
+  function: FunctionCall(
     name: name,
     arguments: jsonEncode(args),
   ),
 );
 
-ChatCompletionMessageToolCall _rawCall(String name, String arguments) =>
-    ChatCompletionMessageToolCall(
-      id: 'call-raw',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
-        name: name,
-        arguments: arguments,
-      ),
-    );
+ToolCall _rawCall(String name, String arguments) => ToolCall(
+  id: 'call-raw',
+  type: 'function',
+  function: FunctionCall(
+    name: name,
+    arguments: arguments,
+  ),
+);
 
 void main() {
   setUpAll(registerAllFallbackValues);

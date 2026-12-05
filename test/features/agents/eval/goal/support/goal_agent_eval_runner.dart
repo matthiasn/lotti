@@ -303,7 +303,7 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
 
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
     for (final call in toolCalls) {
@@ -884,9 +884,9 @@ class GoalAgentInferenceEvalRunner {
                       tool.name != GoalAgentToolNames.replyToUser) &&
                   (scenario.questionToolOffered ||
                       tool.name != GoalAgentToolNames.askGoalQuestion))
-                ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(
+                Tool(
+                  type: 'function',
+                  function: FunctionDefinition(
                     name: tool.name,
                     description: tool.description,
                     parameters: tool.parameters,
@@ -951,7 +951,8 @@ class GoalAgentInferenceEvalRunner {
     if (manager == null) return '';
     return manager.messages
         .map(
-          (message) => message.mapOrNull(assistant: (m) => m.content) ?? '',
+          (message) =>
+              (message is AssistantMessage ? message.content : null) ?? '',
         )
         .where((content) => content.isNotEmpty)
         .join('\n');

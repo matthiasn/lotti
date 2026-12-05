@@ -129,7 +129,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
 
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
     _recalledThisBatch = false;
@@ -217,7 +217,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleTaskProposal(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -267,7 +267,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleUpdateReport(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -330,7 +330,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleReplyToUser(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -356,7 +356,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleCreateAd(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -425,7 +425,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleSnoozeAd(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -486,7 +486,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleRecordObservations(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -534,7 +534,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
   String _trimmed(Object? value) => value is String ? value.trim() : '';
 
   Future<void> _accept(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     ConversationManager manager,
     String response,
   ) async {
@@ -543,7 +543,7 @@ class RelationshipAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _reject({
-    required ChatCompletionMessageToolCall call,
+    required ToolCall call,
     required ConversationManager manager,
     required String error,
   }) async {

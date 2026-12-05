@@ -21,14 +21,14 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../helpers/chat_message_text.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
 
-// ChatCompletionMessage is a sealed class and cannot be faked
+// ChatMessage is a sealed class and cannot be faked
 
-class FakeChatCompletionMessageToolCall extends Fake
-    implements ChatCompletionMessageToolCall;
+class FakeChatCompletionMessageToolCall extends Fake implements ToolCall;
 
 class FakeConversationManager extends Fake implements ConversationManager;
 
@@ -49,7 +49,7 @@ List<AiConsumptionEvent> _capturedEvents(
 
 /// Shared 8-argument stub for `generateTextWithMessages`;
 /// chain `.thenAnswer(...)` with the stream (or function) the test needs.
-When<Stream<CreateChatCompletionStreamResponse>> _stubGenerateText(
+When<Stream<ChatStreamEvent>> _stubGenerateText(
   MockOllamaInferenceRepository mock,
 ) {
   return when(
@@ -71,7 +71,7 @@ When<Stream<CreateChatCompletionStreamResponse>> _stubGenerateText(
 class _PlainStrategy extends ConversationStrategy {
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async => ConversationAction.complete;
 
@@ -92,36 +92,37 @@ class _WatchingStrategy extends _PlainStrategy {
   void onContent(String content) => seen.add(content);
 }
 
-CreateChatCompletionStreamResponse _deltaResponse(
-  ChatCompletionStreamResponseDelta delta,
-) => CreateChatCompletionStreamResponse(
+ChatStreamEvent _deltaResponse(
+  ChatDelta delta,
+) => ChatStreamEvent(
   id: 'loop-response',
-  choices: [ChatCompletionStreamResponseChoice(index: 0, delta: delta)],
+  choices: [ChatStreamChoice(index: 0, delta: delta)],
   object: 'chat.completion.chunk',
   created: 1710500000,
 );
 
-CreateChatCompletionStreamResponse _contentResponse(String content) =>
-    _deltaResponse(ChatCompletionStreamResponseDelta(content: content));
+ChatStreamEvent _contentResponse(String content) =>
+    _deltaResponse(ChatDelta(content: content));
 
-/// [count] complete tool calls in one delta without ids or indices: Gemini's
-/// style for two or more, one OpenAI-style call without an id for one. Either
-/// way the repository synthesizes the ids.
-CreateChatCompletionStreamResponse _idlessToolCallsResponse(int count) =>
-    _deltaResponse(
-      ChatCompletionStreamResponseDelta(
-        toolCalls: [
-          for (var i = 0; i < count; i++)
-            ChatCompletionStreamMessageToolCallChunk(
-              type: ChatCompletionStreamMessageToolCallChunkType.function,
-              function: ChatCompletionStreamMessageFunctionCall(
-                name: 'tool_$i',
-                arguments: '{"n":$i}',
-              ),
-            ),
-        ],
-      ),
-    );
+/// [count] complete tool calls in one delta without ids, indexed by position
+/// as openai_dart fills a missing index: Gemini's style for two or more, one
+/// OpenAI-style call without an id for one. Either way the repository
+/// synthesizes the ids.
+ChatStreamEvent _idlessToolCallsResponse(int count) => _deltaResponse(
+  ChatDelta(
+    toolCalls: [
+      for (var i = 0; i < count; i++)
+        ToolCallDelta(
+          index: i,
+          type: 'function',
+          function: FunctionCallDelta(
+            name: 'tool_$i',
+            arguments: '{"n":$i}',
+          ),
+        ),
+    ],
+  ),
+);
 
 /// The history of a send whose one tool round nobody ran (no strategy, or
 /// one that did not answer): the user turn, the assistant's [calls] as
@@ -132,20 +133,20 @@ void _expectToolRoundNotRun(
 ) {
   final messages = manager!.messages;
   expect(messages.map((m) => m.role), [
-    ChatCompletionMessageRole.user,
-    ChatCompletionMessageRole.assistant,
-    for (final _ in calls) ChatCompletionMessageRole.tool,
+    'user',
+    'assistant',
+    for (final _ in calls) 'tool',
   ]);
   expect(
-    messages[1]
-        .mapOrNull(assistant: (assistant) => assistant.toolCalls)
-        ?.map((c) => (c.id, c.function.name, c.function.arguments)),
+    (messages[1] as AssistantMessage).toolCalls?.map(
+      (c) => (c.id, c.function.name, c.function.arguments),
+    ),
     calls,
   );
   expect(
     messages
         .skip(2)
-        .map((m) => m.mapOrNull(tool: (t) => (t.toolCallId, t.content))),
+        .map((m) => (m is ToolMessage ? (m.toolCallId, m.content) : null)),
     [for (final call in calls) (call.$1, unansweredToolCallResult)],
   );
 }
@@ -153,18 +154,16 @@ void _expectToolRoundNotRun(
 /// What a strict provider rejects in a request's history: the request-time
 /// invariants of `specs/tla/ConversationLoop.tla` (`OpensWithUserTurn`,
 /// `NoOrphanResult`, `EveryCallAnswered`).
-List<String> _protocolFaults(List<ChatCompletionMessage> messages) {
+List<String> _protocolFaults(List<ChatMessage> messages) {
   final faults = <String>[];
-  final turns = messages
-      .where((message) => message.role != ChatCompletionMessageRole.system)
-      .toList();
-  if (turns.isNotEmpty && turns.first.role != ChatCompletionMessageRole.user) {
-    faults.add('opens with ${turns.first.role.name}');
+  final turns = messages.where((message) => message.role != 'system').toList();
+  if (turns.isNotEmpty && turns.first.role != 'user') {
+    faults.add('opens with ${turns.first.role}');
   }
   var roundIds = <String>{};
   var open = <String>{};
   for (final message in turns) {
-    final result = message.mapOrNull(tool: (tool) => tool.toolCallId);
+    final result = (message is ToolMessage ? message.toolCallId : null);
     if (result != null) {
       if (!roundIds.contains(result)) faults.add('orphan result $result');
       open.remove(result);
@@ -172,9 +171,9 @@ List<String> _protocolFaults(List<ChatCompletionMessage> messages) {
     }
     if (open.isNotEmpty) faults.add('unanswered $open');
     roundIds = {
-      ...?message
-          .mapOrNull(assistant: (assistant) => assistant.toolCalls)
-          ?.map((call) => call.id),
+      ...?(message is AssistantMessage ? message.toolCalls : null)?.map(
+        (call) => call.id,
+      ),
     };
     open = {...roundIds};
   }
@@ -186,7 +185,7 @@ List<String> _protocolFaults(List<ChatCompletionMessage> messages) {
 /// (cycling), and the strategy answers every call and always continues, like
 /// a task agent that never calls `update_report`. The provider fails every
 /// request past [requestCap], so a loop without a working limit ends too.
-Future<({List<List<ChatCompletionMessage>> requests, List<String> ids})>
+Future<({List<List<ChatMessage>> requests, List<String> ids})>
 _runAdversarialWake({
   required ConversationRepository repository,
   required AiConfigInferenceProvider provider,
@@ -194,13 +193,13 @@ _runAdversarialWake({
   required List<int> callsPerRound,
   int requestCap = 60,
 }) async {
-  final requests = <List<ChatCompletionMessage>>[];
+  final requests = <List<ChatMessage>>[];
   final ids = <String>[];
   final inference = MockOllamaInferenceRepository();
   final strategy = MockConversationStrategy();
   _stubGenerateText(inference).thenAnswer((invocation) {
     requests.add(
-      invocation.namedArguments[#messages] as List<ChatCompletionMessage>,
+      invocation.namedArguments[#messages] as List<ChatMessage>,
     );
     if (requests.length > requestCap) {
       return Stream.error(StateError('runaway loop'));
@@ -219,8 +218,7 @@ _runAdversarialWake({
   ).thenAnswer((invocation) async {
     final manager = invocation.namedArguments[#manager] as ConversationManager;
     for (final call
-        in invocation.namedArguments[#toolCalls]
-            as List<ChatCompletionMessageToolCall>) {
+        in invocation.namedArguments[#toolCalls] as List<ToolCall>) {
       ids.add(call.id);
       manager.addToolResponse(toolCallId: call.id, response: 'ok');
     }
@@ -251,7 +249,7 @@ void main() {
 
   setUpAll(() {
     registerAllFallbackValues();
-    // registerFallbackValue(FakeChatCompletionMessage()); // Not needed as ChatCompletionMessage is sealed
+    // registerFallbackValue(FakeChatCompletionMessage()); // Not needed as ChatMessage is sealed
     registerFallbackValue(FakeChatCompletionMessageToolCall());
     registerFallbackValue(FakeAiConfigInferenceProvider());
     registerFallbackValue(FakeConversationManager());
@@ -298,8 +296,8 @@ void main() {
 
       expect(manager, isNotNull);
       expect(manager!.messages.length, 1);
-      expect(manager.messages.first.role, ChatCompletionMessageRole.system);
-      expect(manager.messages.first.content, systemMessage);
+      expect(manager.messages.first.role, 'system');
+      expect(manager.messages.first.text, systemMessage);
     });
 
     test('createConversation with custom maxTurns', () {
@@ -377,12 +375,12 @@ void main() {
       test('adds user message and gets response', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     content: 'Hello, human!',
                   ),
                 ),
@@ -404,9 +402,9 @@ void main() {
 
         final manager = repository.getConversation(conversationId)!;
         expect(manager.messages.length, 2);
-        expect(manager.messages[0].role, ChatCompletionMessageRole.user);
-        expect(manager.messages[1].role, ChatCompletionMessageRole.assistant);
-        expect(manager.messages[1].content, 'Hello, human!');
+        expect(manager.messages[0].role, 'user');
+        expect(manager.messages[1].role, 'assistant');
+        expect(manager.messages[1].text, 'Hello, human!');
       });
 
       test('the strategy is told what the model has written so far, each '
@@ -446,12 +444,12 @@ void main() {
         );
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'r',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'ok'),
+                  delta: ChatDelta(content: 'ok'),
                 ),
               ],
               object: 'chat.completion.chunk',
@@ -490,12 +488,12 @@ void main() {
         () async {
           _stubGenerateText(mockOllamaRepo).thenAnswer(
             (_) => Stream.fromIterable([
-              const CreateChatCompletionStreamResponse(
+              const ChatStreamEvent(
                 id: 'r',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(content: 'ok'),
+                    delta: ChatDelta(content: 'ok'),
                   ),
                 ],
                 object: 'chat.completion.chunk',
@@ -531,12 +529,7 @@ void main() {
       );
 
       test('forwards toolChoice to generateTextWithMessages', () async {
-        const toolChoice = ChatCompletionToolChoiceOption.tool(
-          ChatCompletionNamedToolChoice(
-            type: ChatCompletionNamedToolChoiceType.function,
-            function: ChatCompletionFunctionCallOption(name: 'update_report'),
-          ),
-        );
+        const toolChoice = ToolChoiceFunction(name: 'update_report');
 
         when(
           () => mockOllamaRepo.generateTextWithMessages(
@@ -553,12 +546,12 @@ void main() {
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'r',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'done'),
+                  delta: ChatDelta(content: 'done'),
                 ),
               ],
               object: 'chat.completion.chunk',
@@ -596,8 +589,7 @@ void main() {
       test(
         'strips <think> blocks from assistant content before persisting',
         () async {
-          final streamController =
-              StreamController<CreateChatCompletionStreamResponse>();
+          final streamController = StreamController<ChatStreamEvent>();
 
           _stubGenerateText(
             mockOllamaRepo,
@@ -620,12 +612,12 @@ void main() {
             'The sky is blue because of Rayleigh scattering.',
           ]) {
             streamController.add(
-              CreateChatCompletionStreamResponse(
+              ChatStreamEvent(
                 id: 'chunk',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(content: chunk),
+                    delta: ChatDelta(content: chunk),
                   ),
                 ],
                 object: 'chat.completion.chunk',
@@ -637,7 +629,7 @@ void main() {
           await sendFuture;
 
           final manager = repository.getConversation(conversationId)!;
-          final assistantContent = manager.messages.last.content;
+          final assistantContent = manager.messages.last.text;
           expect(assistantContent, isNotNull);
           expect(assistantContent, isNot(contains('<think>')));
           expect(assistantContent, isNot(contains('</think>')));
@@ -652,12 +644,12 @@ void main() {
       test('drops assistant content that is only a <think> block', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'chunk',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     content: '<think>private reasoning</think>',
                   ),
                 ),
@@ -680,26 +672,25 @@ void main() {
         // The assistant turn is still recorded so turn accounting stays
         // accurate, but its persisted content is null instead of a stale
         // `<think>` payload.
-        expect(manager.messages.last.role, ChatCompletionMessageRole.assistant);
-        expect(manager.messages.last.content, isNull);
+        expect(manager.messages.last.role, 'assistant');
+        expect(manager.messages.last.text, isNull);
       });
 
       test('handles tool calls', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{"arg": "value"}',
                         ),
@@ -722,9 +713,9 @@ void main() {
           provider: provider,
           inferenceRepo: mockOllamaRepo,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'test_function',
                 description: 'A test function',
               ),
@@ -739,8 +730,7 @@ void main() {
       });
 
       test('handles strategy with continue action', () async {
-        final streamController =
-            StreamController<CreateChatCompletionStreamResponse>();
+        final streamController = StreamController<ChatStreamEvent>();
 
         _stubGenerateText(
           mockOllamaRepo,
@@ -766,9 +756,9 @@ void main() {
           inferenceRepo: mockOllamaRepo,
           strategy: mockStrategy,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'test_function',
                 description: 'A test function',
               ),
@@ -779,19 +769,18 @@ void main() {
         // First response with tool call
         streamController
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response-1',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{"arg": "value"}',
                         ),
@@ -806,12 +795,12 @@ void main() {
           )
           // Second response after continuation
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response-2',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     content: 'Final response',
                   ),
                 ),
@@ -841,19 +830,18 @@ void main() {
         _stubGenerateText(mockOllamaRepo).thenAnswer((_) {
           modelCalls++;
           return Stream.value(
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'turn-$modelCalls',
               choices: const [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{}',
                         ),
@@ -899,8 +887,7 @@ void main() {
         () async {
           // The provider streams a tool call and then never closes — the
           // hung inference the stop button exists for.
-          final streamController =
-              StreamController<CreateChatCompletionStreamResponse>();
+          final streamController = StreamController<ChatStreamEvent>();
           var streamCancelled = false;
           streamController.onCancel = () => streamCancelled = true;
           _stubGenerateText(
@@ -920,26 +907,24 @@ void main() {
             zoneValues: {agentWakeAbortedZoneKey: () => aborted},
           );
 
-          ChatCompletionStreamResponseChoice toolCallChoice(String args) =>
-              ChatCompletionStreamResponseChoice(
-                index: 0,
-                delta: ChatCompletionStreamResponseDelta(
-                  toolCalls: [
-                    ChatCompletionStreamMessageToolCallChunk(
-                      index: 0,
-                      id: 'tool-1',
-                      type:
-                          ChatCompletionStreamMessageToolCallChunkType.function,
-                      function: ChatCompletionStreamMessageFunctionCall(
-                        name: 'test_function',
-                        arguments: args,
-                      ),
-                    ),
-                  ],
+          ChatStreamChoice toolCallChoice(String args) => ChatStreamChoice(
+            index: 0,
+            delta: ChatDelta(
+              toolCalls: [
+                ToolCallDelta(
+                  index: 0,
+                  id: 'tool-1',
+                  type: 'function',
+                  function: FunctionCallDelta(
+                    name: 'test_function',
+                    arguments: args,
+                  ),
                 ),
-              );
+              ],
+            ),
+          );
           streamController.add(
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'chunk-1',
               choices: [toolCallChoice('{"arg": ')],
               object: 'chat.completion.chunk',
@@ -949,7 +934,7 @@ void main() {
           await pumpEventQueue();
           aborted = true;
           streamController.add(
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'chunk-2',
               choices: [toolCallChoice('"value"}')],
               object: 'chat.completion.chunk',
@@ -976,8 +961,7 @@ void main() {
         'a stop after the last chunk but before the stream closes still runs '
         "none of the turn's tool calls",
         () async {
-          final streamController =
-              StreamController<CreateChatCompletionStreamResponse>();
+          final streamController = StreamController<ChatStreamEvent>();
           _stubGenerateText(
             mockOllamaRepo,
           ).thenAnswer((_) => streamController.stream);
@@ -998,19 +982,18 @@ void main() {
           // The whole tool call arrives, then the stop, then the close — so
           // the per-chunk check never sees the abort.
           streamController.add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'chunk-1',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{"arg": "value"}',
                         ),
@@ -1040,19 +1023,18 @@ void main() {
       test('handles strategy with complete action', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{"arg": "value"}',
                         ),
@@ -1083,9 +1065,9 @@ void main() {
           inferenceRepo: mockOllamaRepo,
           strategy: mockStrategy,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'test_function',
                 description: 'A test function',
               ),
@@ -1111,12 +1093,12 @@ void main() {
         _stubGenerateText(mockOllamaRepo).thenAnswer((_) {
           callCount++;
           return Stream.value(
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'response-$callCount',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     content: 'Response $callCount',
                   ),
                 ),
@@ -1188,8 +1170,7 @@ void main() {
             final manager =
                 invocation.namedArguments[#manager] as ConversationManager;
             for (final call
-                in invocation.namedArguments[#toolCalls]
-                    as List<ChatCompletionMessageToolCall>) {
+                in invocation.namedArguments[#toolCalls] as List<ToolCall>) {
               manager.addToolResponse(toolCallId: call.id, response: 'ok');
             }
             return ConversationAction.continueConversation;
@@ -1265,8 +1246,7 @@ void main() {
       test(
         'handles tool call arguments accumulation with StringBuffer',
         () async {
-          final streamController =
-              StreamController<CreateChatCompletionStreamResponse>();
+          final streamController = StreamController<ChatStreamEvent>();
 
           _stubGenerateText(
             mockOllamaRepo,
@@ -1279,9 +1259,9 @@ void main() {
             provider: provider,
             inferenceRepo: mockOllamaRepo,
             tools: [
-              const ChatCompletionTool(
-                type: ChatCompletionToolType.function,
-                function: FunctionObject(
+              const Tool(
+                type: 'function',
+                function: FunctionDefinition(
                   name: 'test_function',
                   description: 'A test function',
                 ),
@@ -1292,19 +1272,18 @@ void main() {
           // First chunk with tool call name and partial arguments
           streamController
             ..add(
-              const CreateChatCompletionStreamResponse(
+              const ChatStreamEvent(
                 id: 'test-response',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(
+                    delta: ChatDelta(
                       toolCalls: [
-                        ChatCompletionStreamMessageToolCallChunk(
+                        ToolCallDelta(
                           index: 0,
                           id: 'tool-1',
-                          type: ChatCompletionStreamMessageToolCallChunkType
-                              .function,
-                          function: ChatCompletionStreamMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCallDelta(
                             name: 'test_function',
                             arguments: '{"arg',
                           ),
@@ -1319,19 +1298,18 @@ void main() {
             )
             // Second chunk with more arguments
             ..add(
-              const CreateChatCompletionStreamResponse(
+              const ChatStreamEvent(
                 id: 'test-response',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(
+                    delta: ChatDelta(
                       toolCalls: [
-                        ChatCompletionStreamMessageToolCallChunk(
+                        ToolCallDelta(
                           index: 0,
                           id: 'tool-1',
-                          type: ChatCompletionStreamMessageToolCallChunkType
-                              .function,
-                          function: ChatCompletionStreamMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCallDelta(
                             arguments: '": "value"}',
                           ),
                         ),
@@ -1355,8 +1333,7 @@ void main() {
       );
 
       test('handles split UTF-8 characters in tool call arguments', () async {
-        final streamController =
-            StreamController<CreateChatCompletionStreamResponse>();
+        final streamController = StreamController<ChatStreamEvent>();
 
         _stubGenerateText(
           mockOllamaRepo,
@@ -1369,9 +1346,9 @@ void main() {
           provider: provider,
           inferenceRepo: mockOllamaRepo,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'test_function',
                 description: 'A test function',
               ),
@@ -1382,19 +1359,18 @@ void main() {
         // First chunk ending mid-UTF8 character (emoji 😀 = F0 9F 98 80)
         streamController
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{"emoji": "',
                         ),
@@ -1409,19 +1385,18 @@ void main() {
           )
           // Second chunk with emoji and rest
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           arguments: '😀"}',
                         ),
                       ),
@@ -1448,19 +1423,18 @@ void main() {
       test('handles invalid tool call with missing function name', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           arguments: '{"arg": "value"}',
                         ),
                       ),
@@ -1481,9 +1455,9 @@ void main() {
           provider: provider,
           inferenceRepo: mockOllamaRepo,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'test_function',
                 description: 'A test function',
               ),
@@ -1498,8 +1472,7 @@ void main() {
       });
 
       test('handles empty tool call IDs', () async {
-        final streamController =
-            StreamController<CreateChatCompletionStreamResponse>();
+        final streamController = StreamController<ChatStreamEvent>();
 
         _stubGenerateText(
           mockOllamaRepo,
@@ -1512,9 +1485,9 @@ void main() {
           provider: provider,
           inferenceRepo: mockOllamaRepo,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'test_function',
                 description: 'A test function',
               ),
@@ -1525,19 +1498,18 @@ void main() {
         // First chunk with empty tool call ID
         streamController
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: '', // Empty ID
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{"arg": ',
                         ),
@@ -1552,19 +1524,18 @@ void main() {
           )
           // Second chunk completing the arguments
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: '', // Still empty
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           arguments: '"value"}',
                         ),
                       ),
@@ -1589,8 +1560,7 @@ void main() {
       });
 
       test('handles multiple tool calls with separate buffers', () async {
-        final streamController =
-            StreamController<CreateChatCompletionStreamResponse>();
+        final streamController = StreamController<ChatStreamEvent>();
 
         _stubGenerateText(
           mockOllamaRepo,
@@ -1603,16 +1573,16 @@ void main() {
           provider: provider,
           inferenceRepo: mockOllamaRepo,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'function_a',
                 description: 'Function A',
               ),
             ),
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'function_b',
                 description: 'Function B',
               ),
@@ -1623,29 +1593,27 @@ void main() {
         // First chunk with two tool calls
         streamController
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'function_a',
                           arguments: '{"a": ',
                         ),
                       ),
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 1,
                         id: 'tool-2',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'function_b',
                           arguments: '{"b": ',
                         ),
@@ -1660,28 +1628,26 @@ void main() {
           )
           // Second chunk completing both
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           arguments: '1}',
                         ),
                       ),
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 1,
                         id: 'tool-2',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           arguments: '2}',
                         ),
                       ),
@@ -1711,31 +1677,31 @@ void main() {
         () async {
           _stubGenerateText(mockOllamaRepo).thenAnswer(
             (_) => Stream.fromIterable([
-              const CreateChatCompletionStreamResponse(
+              const ChatStreamEvent(
                 id: 'gemini-response',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(
+                    delta: ChatDelta(
                       toolCalls: [
-                        // First tool call - empty ID, null index, complete arguments
-                        ChatCompletionStreamMessageToolCallChunk(
+                        // First tool call - empty ID, positional index,
+                        // complete arguments
+                        ToolCallDelta(
                           id: '', // Empty ID
-                          // index is null (not specified)
-                          type: ChatCompletionStreamMessageToolCallChunkType
-                              .function,
-                          function: ChatCompletionStreamMessageFunctionCall(
+                          index: 0,
+                          type: 'function',
+                          function: FunctionCallDelta(
                             name: 'function_a',
                             arguments: '{"param": "value1"}',
                           ),
                         ),
-                        // Second tool call - empty ID, null index, complete arguments
-                        ChatCompletionStreamMessageToolCallChunk(
+                        // Second tool call - empty ID, positional index,
+                        // complete arguments
+                        ToolCallDelta(
                           id: '', // Empty ID
-                          // index is null (not specified)
-                          type: ChatCompletionStreamMessageToolCallChunkType
-                              .function,
-                          function: ChatCompletionStreamMessageFunctionCall(
+                          index: 1,
+                          type: 'function',
+                          function: FunctionCallDelta(
                             name: 'function_b',
                             arguments: '{"param": "value2"}',
                           ),
@@ -1757,16 +1723,16 @@ void main() {
             provider: provider,
             inferenceRepo: mockOllamaRepo,
             tools: [
-              const ChatCompletionTool(
-                type: ChatCompletionToolType.function,
-                function: FunctionObject(
+              const Tool(
+                type: 'function',
+                function: FunctionDefinition(
                   name: 'function_a',
                   description: 'First function',
                 ),
               ),
-              const ChatCompletionTool(
-                type: ChatCompletionToolType.function,
-                function: FunctionObject(
+              const Tool(
+                type: 'function',
+                function: FunctionDefinition(
                   name: 'function_b',
                   description: 'Second function',
                 ),
@@ -1787,19 +1753,18 @@ void main() {
       test('handles strategy with wait action', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{}',
                         ),
@@ -1829,9 +1794,9 @@ void main() {
           inferenceRepo: mockOllamaRepo,
           strategy: mockStrategy,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'test_function',
                 description: 'A test function',
               ),
@@ -1854,19 +1819,18 @@ void main() {
       test('handles strategy with null continuation prompt', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'test-response',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'test_function',
                           arguments: '{}',
                         ),
@@ -1899,9 +1863,9 @@ void main() {
           inferenceRepo: mockOllamaRepo,
           strategy: mockStrategy,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'test_function',
                 description: 'A test function',
               ),
@@ -1923,8 +1887,7 @@ void main() {
         _expectToolRoundNotRun(manager, [('tool-1', 'test_function', '{}')]);
       });
       test('returns accumulated usage from single-turn response', () async {
-        final streamController =
-            StreamController<CreateChatCompletionStreamResponse>();
+        final streamController = StreamController<ChatStreamEvent>();
 
         _stubGenerateText(
           mockOllamaRepo,
@@ -1940,12 +1903,12 @@ void main() {
 
         streamController
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'resp',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'Hi'),
+                  delta: ChatDelta(content: 'Hi'),
                 ),
               ],
               object: 'chat.completion.chunk',
@@ -1953,12 +1916,12 @@ void main() {
             ),
           )
           ..add(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'resp',
               choices: [],
               object: 'chat.completion.chunk',
               created: 1700000000,
-              usage: CompletionUsage(
+              usage: Usage(
                 promptTokens: 100,
                 completionTokens: 50,
                 totalTokens: 150,
@@ -1984,19 +1947,18 @@ void main() {
             if (callCount == 1) {
               // First turn: tool call with usage
               return Stream.fromIterable([
-                const CreateChatCompletionStreamResponse(
+                const ChatStreamEvent(
                   id: 'resp-1',
                   choices: [
-                    ChatCompletionStreamResponseChoice(
+                    ChatStreamChoice(
                       index: 0,
-                      delta: ChatCompletionStreamResponseDelta(
+                      delta: ChatDelta(
                         toolCalls: [
-                          ChatCompletionStreamMessageToolCallChunk(
+                          ToolCallDelta(
                             index: 0,
                             id: 'tool-1',
-                            type: ChatCompletionStreamMessageToolCallChunkType
-                                .function,
-                            function: ChatCompletionStreamMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCallDelta(
                               name: 'test_function',
                               arguments: '{}',
                             ),
@@ -2007,7 +1969,7 @@ void main() {
                   ],
                   object: 'chat.completion.chunk',
                   created: 1700000000,
-                  usage: CompletionUsage(
+                  usage: Usage(
                     promptTokens: 80,
                     completionTokens: 20,
                     totalTokens: 100,
@@ -2017,17 +1979,17 @@ void main() {
             } else {
               // Second turn: final response with usage
               return Stream.fromIterable([
-                const CreateChatCompletionStreamResponse(
+                const ChatStreamEvent(
                   id: 'resp-2',
                   choices: [
-                    ChatCompletionStreamResponseChoice(
+                    ChatStreamChoice(
                       index: 0,
-                      delta: ChatCompletionStreamResponseDelta(content: 'Done'),
+                      delta: ChatDelta(content: 'Done'),
                     ),
                   ],
                   object: 'chat.completion.chunk',
                   created: 1700000000,
-                  usage: CompletionUsage(
+                  usage: Usage(
                     promptTokens: 120,
                     completionTokens: 30,
                     totalTokens: 150,
@@ -2056,9 +2018,9 @@ void main() {
             inferenceRepo: mockOllamaRepo,
             strategy: mockStrategy,
             tools: [
-              const ChatCompletionTool(
-                type: ChatCompletionToolType.function,
-                function: FunctionObject(
+              const Tool(
+                type: 'function',
+                function: FunctionDefinition(
                   name: 'test_function',
                   description: 'A test function',
                 ),
@@ -2076,12 +2038,12 @@ void main() {
       test('returns null when no usage data in response', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'resp',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'Hi'),
+                  delta: ChatDelta(content: 'Hi'),
                 ),
               ],
               object: 'chat.completion.chunk',
@@ -2112,12 +2074,12 @@ void main() {
                     as ThoughtSignatureCollector?)
                 ?.addSignature('tool-1', 'sig-abc');
             return Stream.fromIterable([
-              const CreateChatCompletionStreamResponse(
+              const ChatStreamEvent(
                 id: 'resp',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(content: 'Hi'),
+                    delta: ChatDelta(content: 'Hi'),
                   ),
                 ],
                 object: 'chat.completion.chunk',
@@ -2145,17 +2107,17 @@ void main() {
       test('captures reasoning and cached tokens from usage details', () async {
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'resp',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'Hi'),
+                  delta: ChatDelta(content: 'Hi'),
                 ),
               ],
               object: 'chat.completion.chunk',
               created: 1700000000,
-              usage: CompletionUsage(
+              usage: Usage(
                 promptTokens: 200,
                 completionTokens: 100,
                 totalTokens: 300,
@@ -2219,12 +2181,12 @@ void main() {
               return Stream.error(StateError('temporary provider error'));
             }
             return Stream.value(
-              const CreateChatCompletionStreamResponse(
+              const ChatStreamEvent(
                 id: 'recovered',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(content: 'Done'),
+                    delta: ChatDelta(content: 'Done'),
                   ),
                 ],
                 object: 'chat.completion.chunk',
@@ -2252,7 +2214,7 @@ void main() {
           );
 
           expect(manager.lastError, isNull);
-          expect(manager.messages.last.content, 'Done');
+          expect(manager.messages.last.text, 'Done');
         },
       );
 
@@ -2261,19 +2223,18 @@ void main() {
         () async {
           _stubGenerateText(mockOllamaRepo).thenAnswer(
             (_) => Stream.value(
-              const CreateChatCompletionStreamResponse(
+              const ChatStreamEvent(
                 id: 'tool-response',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(
+                    delta: ChatDelta(
                       toolCalls: [
-                        ChatCompletionStreamMessageToolCallChunk(
+                        ToolCallDelta(
                           index: 0,
                           id: 'tool-1',
-                          type: ChatCompletionStreamMessageToolCallChunkType
-                              .function,
-                          function: ChatCompletionStreamMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCallDelta(
                             name: 'test_function',
                             arguments: '{}',
                           ),
@@ -2284,7 +2245,7 @@ void main() {
                 ],
                 object: 'chat.completion.chunk',
                 created: 1710500000,
-                usage: CompletionUsage(
+                usage: Usage(
                   promptTokens: 30,
                   completionTokens: 10,
                   totalTokens: 40,
@@ -2324,7 +2285,7 @@ void main() {
         /// the `InferenceImpactCollector` that `sendMessage` passes down —
         /// mirroring how the Melious adapter reports cost/energy out of band.
         void stubTurnWithUsage({
-          CompletionUsage? usage,
+          Usage? usage,
           MeliousCallImpact? impact,
         }) {
           _stubGenerateText(mockOllamaRepo).thenAnswer((invocation) {
@@ -2335,12 +2296,12 @@ void main() {
                   impact;
             }
             return Stream.fromIterable([
-              CreateChatCompletionStreamResponse(
+              ChatStreamEvent(
                 id: 'resp',
                 choices: const [
-                  ChatCompletionStreamResponseChoice(
+                  ChatStreamChoice(
                     index: 0,
-                    delta: ChatCompletionStreamResponseDelta(content: 'Hi'),
+                    delta: ChatDelta(content: 'Hi'),
                   ),
                 ],
                 object: 'chat.completion.chunk',
@@ -2376,7 +2337,7 @@ void main() {
           () async {
             final bench = _registerInteractionCapture();
             stubTurnWithUsage(
-              usage: const CompletionUsage(
+              usage: const Usage(
                 promptTokens: 100,
                 completionTokens: 40,
                 totalTokens: 140,
@@ -2454,17 +2415,17 @@ void main() {
                 energyKwh: isEditor ? 0.001 : 0.003,
               );
               return Stream.fromIterable([
-                CreateChatCompletionStreamResponse(
+                ChatStreamEvent(
                   id: 'response-$model',
                   choices: const [
-                    ChatCompletionStreamResponseChoice(
+                    ChatStreamChoice(
                       index: 0,
-                      delta: ChatCompletionStreamResponseDelta(content: 'Hi'),
+                      delta: ChatDelta(content: 'Hi'),
                     ),
                   ],
                   object: 'chat.completion.chunk',
                   created: 1710500000,
-                  usage: CompletionUsage(
+                  usage: Usage(
                     promptTokens: isEditor ? 40 : 100,
                     completionTokens: isEditor ? 10 : 20,
                     totalTokens: isEditor ? 50 : 120,
@@ -2527,19 +2488,18 @@ void main() {
               callCount++;
               if (callCount == 1) {
                 return Stream.fromIterable([
-                  const CreateChatCompletionStreamResponse(
+                  const ChatStreamEvent(
                     id: 'resp-1',
                     choices: [
-                      ChatCompletionStreamResponseChoice(
+                      ChatStreamChoice(
                         index: 0,
-                        delta: ChatCompletionStreamResponseDelta(
+                        delta: ChatDelta(
                           toolCalls: [
-                            ChatCompletionStreamMessageToolCallChunk(
+                            ToolCallDelta(
                               index: 0,
                               id: 'tool-1',
-                              type: ChatCompletionStreamMessageToolCallChunkType
-                                  .function,
-                              function: ChatCompletionStreamMessageFunctionCall(
+                              type: 'function',
+                              function: FunctionCallDelta(
                                 name: 'test_function',
                                 arguments: '{}',
                               ),
@@ -2550,7 +2510,7 @@ void main() {
                     ],
                     object: 'chat.completion.chunk',
                     created: 1710500000,
-                    usage: CompletionUsage(
+                    usage: Usage(
                       promptTokens: 80,
                       completionTokens: 20,
                       totalTokens: 100,
@@ -2559,19 +2519,19 @@ void main() {
                 ]);
               }
               return Stream.fromIterable([
-                const CreateChatCompletionStreamResponse(
+                const ChatStreamEvent(
                   id: 'resp-2',
                   choices: [
-                    ChatCompletionStreamResponseChoice(
+                    ChatStreamChoice(
                       index: 0,
-                      delta: ChatCompletionStreamResponseDelta(
+                      delta: ChatDelta(
                         content: 'Done',
                       ),
                     ),
                   ],
                   object: 'chat.completion.chunk',
                   created: 1710500000,
-                  usage: CompletionUsage(
+                  usage: Usage(
                     promptTokens: 120,
                     completionTokens: 30,
                     totalTokens: 150,
@@ -2603,9 +2563,9 @@ void main() {
               consumptionWakeRunKey: 'wake-1',
               consumptionThreadId: 'thread-1',
               tools: [
-                const ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(
+                const Tool(
+                  type: 'function',
+                  function: FunctionDefinition(
                     name: 'test_function',
                     description: 'A test function',
                   ),
@@ -2637,7 +2597,7 @@ void main() {
           () async {
             final bench = _registerInteractionCapture();
             stubTurnWithUsage(
-              usage: const CompletionUsage(
+              usage: const Usage(
                 promptTokens: 10,
                 completionTokens: 5,
                 totalTokens: 15,
@@ -2681,7 +2641,7 @@ void main() {
           () async {
             AiInteractionCaptureTestBench.create().unregister();
             stubTurnWithUsage(
-              usage: const CompletionUsage(
+              usage: const Usage(
                 promptTokens: 100,
                 completionTokens: 40,
                 totalTokens: 140,
@@ -2697,7 +2657,7 @@ void main() {
             final manager = repository.getConversation(conversationId)!;
             expect(
               manager.messages.last.role,
-              ChatCompletionMessageRole.assistant,
+              'assistant',
             );
           },
         );
@@ -2713,7 +2673,7 @@ void main() {
               ),
             ).thenThrow(StateError('telemetry write failed'));
             stubTurnWithUsage(
-              usage: const CompletionUsage(
+              usage: const Usage(
                 promptTokens: 100,
                 completionTokens: 40,
                 totalTokens: 140,
@@ -2742,17 +2702,17 @@ void main() {
     });
 
     group('tool-call stream helpers', () {
-      ChatCompletionStreamMessageToolCallChunk chunk({
+      ToolCallDelta chunk({
         String? id,
-        int? index,
+        int index = 0,
         String? name,
         String? arguments,
       }) {
-        return ChatCompletionStreamMessageToolCallChunk(
+        return ToolCallDelta(
           id: id,
           index: index,
-          type: ChatCompletionStreamMessageToolCallChunkType.function,
-          function: ChatCompletionStreamMessageFunctionCall(
+          type: 'function',
+          function: FunctionCallDelta(
             name: name,
             arguments: arguments,
           ),
@@ -2760,7 +2720,7 @@ void main() {
       }
 
       test('isGeminiStyleToolCallDelta detects complete multi-call chunks', () {
-        // Two complete calls, no ids/indices → Gemini style.
+        // Two complete named calls without ids → Gemini style.
         expect(
           ConversationRepository.isGeminiStyleToolCallDelta([
             chunk(name: 'a', arguments: '{"x":1}'),
@@ -2794,7 +2754,7 @@ void main() {
       });
 
       test('appendGeminiToolCalls synthesizes turn-scoped unique ids', () {
-        final toolCalls = <ChatCompletionMessageToolCall>[];
+        final toolCalls = <ToolCall>[];
         ConversationRepository.appendGeminiToolCalls(
           toolCalls: toolCalls,
           chunks: [
@@ -2816,7 +2776,7 @@ void main() {
       test(
         'accumulateOpenAiToolCallChunks stitches split arguments by id',
         () {
-          final toolCalls = <ChatCompletionMessageToolCall>[];
+          final toolCalls = <ToolCall>[];
           final buffers = <String, StringBuffer>{};
 
           ConversationRepository.accumulateOpenAiToolCallChunks(
@@ -2824,14 +2784,14 @@ void main() {
             argumentBuffers: buffers,
             turn: 1,
             chunks: [
-              chunk(id: 'tool-1', index: 0, name: 'fn', arguments: '{"arg'),
+              chunk(id: 'tool-1', name: 'fn', arguments: '{"arg'),
             ],
           );
           ConversationRepository.accumulateOpenAiToolCallChunks(
             toolCalls: toolCalls,
             argumentBuffers: buffers,
             turn: 1,
-            chunks: [chunk(id: 'tool-1', index: 0, arguments: '": "value"}')],
+            chunks: [chunk(id: 'tool-1', arguments: '": "value"}')],
           );
 
           expect(toolCalls, hasLength(1));
@@ -2848,11 +2808,11 @@ void main() {
           // A tool call can enter the list without a buffer (e.g. appended by
           // the Gemini path); a later OpenAI-style continuation must seed the
           // buffer from the already-accumulated arguments, not drop them.
-          final toolCalls = <ChatCompletionMessageToolCall>[
-            const ChatCompletionMessageToolCall(
+          final toolCalls = <ToolCall>[
+            const ToolCall(
               id: 'tool-pre',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'fn',
                 arguments: '{"start":',
               ),
@@ -2876,7 +2836,7 @@ void main() {
         'accumulateOpenAiToolCallChunks matches by index when id is absent '
         'and synthesizes turn-scoped ids for new calls',
         () {
-          final toolCalls = <ChatCompletionMessageToolCall>[];
+          final toolCalls = <ToolCall>[];
           final buffers = <String, StringBuffer>{};
 
           // New call without id → synthesized from index.
@@ -2884,7 +2844,7 @@ void main() {
             toolCalls: toolCalls,
             argumentBuffers: buffers,
             turn: 1,
-            chunks: [chunk(index: 0, name: 'fn', arguments: '{"k')],
+            chunks: [chunk(name: 'fn', arguments: '{"k')],
           );
           expect(toolCalls.single.id, 'tool_turn1_0');
 
@@ -2893,7 +2853,7 @@ void main() {
             toolCalls: toolCalls,
             argumentBuffers: buffers,
             turn: 1,
-            chunks: [chunk(index: 0, arguments: '":true}')],
+            chunks: [chunk(arguments: '":true}')],
           );
           expect(toolCalls.single.function.arguments, '{"k":true}');
         },
@@ -2903,7 +2863,7 @@ void main() {
         'accumulateOpenAiToolCallChunks starts a new call for a new id even '
         'when its index is taken',
         () {
-          final toolCalls = <ChatCompletionMessageToolCall>[];
+          final toolCalls = <ToolCall>[];
           final buffers = <String, StringBuffer>{};
 
           // A provider that numbers every call 0 but names each one.
@@ -2913,7 +2873,7 @@ void main() {
               argumentBuffers: buffers,
               turn: 1,
               chunks: [
-                chunk(id: id, index: 0, name: 'fn_$id', arguments: args),
+                chunk(id: id, name: 'fn_$id', arguments: args),
               ],
             );
           }
@@ -2929,7 +2889,7 @@ void main() {
         'accumulateOpenAiToolCallChunks treats an empty id as none, so two '
         'calls share neither an id nor an argument buffer',
         () {
-          final toolCalls = <ChatCompletionMessageToolCall>[];
+          final toolCalls = <ToolCall>[];
           final buffers = <String, StringBuffer>{};
 
           ConversationRepository.accumulateOpenAiToolCallChunks(
@@ -2937,7 +2897,7 @@ void main() {
             argumentBuffers: buffers,
             turn: 4,
             chunks: [
-              chunk(id: '', index: 0, name: 'first', arguments: '{"a"'),
+              chunk(id: '', name: 'first', arguments: '{"a"'),
               chunk(id: '', index: 1, name: 'second', arguments: '{"b"'),
             ],
           );
@@ -2946,7 +2906,7 @@ void main() {
             argumentBuffers: buffers,
             turn: 4,
             chunks: [
-              chunk(id: '', index: 0, arguments: ':1}'),
+              chunk(id: '', arguments: ':1}'),
               chunk(id: '', index: 1, arguments: ':2}'),
             ],
           );
@@ -2975,7 +2935,7 @@ void main() {
           // call 0 only when it names each one.
           final idKinds = [for (final seed in seeds) seed % 3];
           final numbersAllZero = zeroIndices && idKinds.every((k) => k == 0);
-          final toolCalls = <ChatCompletionMessageToolCall>[];
+          final toolCalls = <ToolCall>[];
           final buffers = <String, StringBuffer>{};
           final expected = <(String, String, String)>[];
 
@@ -3045,13 +3005,13 @@ void main() {
           systemMessage: 'system',
         );
 
-        const wide = ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(name: 'wide_tool'),
+        const wide = Tool(
+          type: 'function',
+          function: FunctionDefinition(name: 'wide_tool'),
         );
-        const narrow = ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(name: 'narrow_tool'),
+        const narrow = Tool(
+          type: 'function',
+          function: FunctionDefinition(name: 'narrow_tool'),
         );
 
         when(
@@ -3064,12 +3024,12 @@ void main() {
 
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.value(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'r1',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'done'),
+                  delta: ChatDelta(content: 'done'),
                 ),
               ],
               object: 'chat.completion.chunk',
@@ -3103,7 +3063,7 @@ void main() {
                     toolChoice: any(named: 'toolChoice'),
                   ),
                 ).captured.single
-                as List<ChatCompletionTool>?;
+                as List<Tool>?;
 
         // The list passed to sendMessage must NOT be what the provider saw.
         expect(
@@ -3123,9 +3083,9 @@ void main() {
         systemMessage: 'system',
       );
 
-      const wide = ChatCompletionTool(
-        type: ChatCompletionToolType.function,
-        function: FunctionObject(name: 'wide_tool'),
+      const wide = Tool(
+        type: 'function',
+        function: FunctionDefinition(name: 'wide_tool'),
       );
 
       final seenTurnIndexes = <int>[];
@@ -3144,12 +3104,12 @@ void main() {
 
       _stubGenerateText(mockOllamaRepo).thenAnswer(
         (_) => Stream.value(
-          const CreateChatCompletionStreamResponse(
+          const ChatStreamEvent(
             id: 'r1',
             choices: [
-              ChatCompletionStreamResponseChoice(
+              ChatStreamChoice(
                 index: 0,
-                delta: ChatCompletionStreamResponseDelta(content: 'done'),
+                delta: ChatDelta(content: 'done'),
               ),
             ],
             object: 'chat.completion.chunk',
@@ -3185,13 +3145,13 @@ void main() {
           systemMessage: 'system',
         );
 
-        const reportOnly = ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(name: 'update_report'),
+        const reportOnly = Tool(
+          type: 'function',
+          function: FunctionDefinition(name: 'update_report'),
         );
-        const mutation = ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(name: 'set_task_status'),
+        const mutation = Tool(
+          type: 'function',
+          function: FunctionDefinition(name: 'set_task_status'),
         );
 
         when(
@@ -3204,12 +3164,12 @@ void main() {
 
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.value(
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'r1',
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'done'),
+                  delta: ChatDelta(content: 'done'),
                 ),
               ],
               object: 'chat.completion.chunk',
@@ -3227,12 +3187,7 @@ void main() {
           strategy: mockStrategy,
           tools: [reportOnly],
           // What the forced report-only retry passes.
-          toolChoice: const ChatCompletionToolChoiceOption.tool(
-            ChatCompletionNamedToolChoice(
-              type: ChatCompletionNamedToolChoiceType.function,
-              function: ChatCompletionFunctionCallOption(name: 'update_report'),
-            ),
-          ),
+          toolChoice: const ToolChoiceFunction(name: 'update_report'),
         );
 
         final captured =
@@ -3250,7 +3205,7 @@ void main() {
                     toolChoice: any(named: 'toolChoice'),
                   ),
                 ).captured.single
-                as List<ChatCompletionTool>?;
+                as List<Tool>?;
 
         expect(
           captured?.map((tool) => tool.function.name),
@@ -3265,9 +3220,9 @@ void main() {
         systemMessage: 'system',
       );
 
-      const wide = ChatCompletionTool(
-        type: ChatCompletionToolType.function,
-        function: FunctionObject(name: 'wide_tool'),
+      const wide = Tool(
+        type: 'function',
+        function: FunctionDefinition(name: 'wide_tool'),
       );
 
       // Unstubbed toolsForTurn returns null, which is the shipped behaviour.
@@ -3281,12 +3236,12 @@ void main() {
 
       _stubGenerateText(mockOllamaRepo).thenAnswer(
         (_) => Stream.value(
-          const CreateChatCompletionStreamResponse(
+          const ChatStreamEvent(
             id: 'r1',
             choices: [
-              ChatCompletionStreamResponseChoice(
+              ChatStreamChoice(
                 index: 0,
-                delta: ChatCompletionStreamResponseDelta(content: 'done'),
+                delta: ChatDelta(content: 'done'),
               ),
             ],
             object: 'chat.completion.chunk',
@@ -3320,7 +3275,7 @@ void main() {
                   toolChoice: any(named: 'toolChoice'),
                 ),
               ).captured.single
-              as List<ChatCompletionTool>?;
+              as List<Tool>?;
 
       expect(captured?.map((tool) => tool.function.name), ['wide_tool']);
     });
@@ -3382,7 +3337,7 @@ void main() {
           reason: run.ids.join(' '),
         );
         expect(
-          run.requests.last[1].content,
+          run.requests.last[1].text,
           contains('truncated'),
           reason: 'seven messages a round outgrow the 100-message history',
         );
@@ -3432,10 +3387,10 @@ void main() {
           systemMessage: 'system',
         );
         final toolsRun = Completer<void>();
-        final requests = <List<ChatCompletionMessage>>[];
+        final requests = <List<ChatMessage>>[];
         _stubGenerateText(mockOllamaRepo).thenAnswer((invocation) {
           requests.add(
-            invocation.namedArguments[#messages] as List<ChatCompletionMessage>,
+            invocation.namedArguments[#messages] as List<ChatMessage>,
           );
           return Stream.value(
             requests.length == 1
@@ -3453,8 +3408,7 @@ void main() {
           final manager =
               invocation.namedArguments[#manager] as ConversationManager;
           for (final call
-              in invocation.namedArguments[#toolCalls]
-                  as List<ChatCompletionMessageToolCall>) {
+              in invocation.namedArguments[#toolCalls] as List<ToolCall>) {
             manager.addToolResponse(toolCallId: call.id, response: 'ok');
           }
           return ConversationAction.wait;
@@ -3479,7 +3433,7 @@ void main() {
         );
         expect(
           repository.getConversation(conversationId)!.messages.last.role,
-          ChatCompletionMessageRole.assistant,
+          'assistant',
         );
 
         toolsRun.complete();
@@ -3493,13 +3447,13 @@ void main() {
               .messages
               .map((m) => m.role),
           [
-            ChatCompletionMessageRole.system,
-            ChatCompletionMessageRole.user,
-            ChatCompletionMessageRole.assistant,
-            ChatCompletionMessageRole.tool,
-            ChatCompletionMessageRole.tool,
-            ChatCompletionMessageRole.user,
-            ChatCompletionMessageRole.assistant,
+            'system',
+            'user',
+            'assistant',
+            'tool',
+            'tool',
+            'user',
+            'assistant',
           ],
         );
       },
@@ -3512,10 +3466,10 @@ void main() {
         final conversationId = repository.createConversation(
           systemMessage: 'system',
         );
-        final requests = <List<ChatCompletionMessage>>[];
+        final requests = <List<ChatMessage>>[];
         _stubGenerateText(mockOllamaRepo).thenAnswer((invocation) {
           requests.add(
-            invocation.namedArguments[#messages] as List<ChatCompletionMessage>,
+            invocation.namedArguments[#messages] as List<ChatMessage>,
           );
           return Stream.value(
             requests.length == 1
@@ -3529,9 +3483,7 @@ void main() {
             manager: any(named: 'manager'),
           ),
         ).thenAnswer((invocation) async {
-          final calls =
-              invocation.namedArguments[#toolCalls]
-                  as List<ChatCompletionMessageToolCall>;
+          final calls = invocation.namedArguments[#toolCalls] as List<ToolCall>;
           (invocation.namedArguments[#manager] as ConversationManager)
               .addToolResponse(toolCallId: calls.first.id, response: 'ok');
           throw StateError('writing the action log failed');
@@ -3555,7 +3507,7 @@ void main() {
         expect(_protocolFaults(requests.last), isEmpty);
         expect(
           requests.last
-              .map((m) => m.mapOrNull(tool: (tool) => tool.content))
+              .map((m) => (m is ToolMessage ? m.content : null))
               .nonNulls,
           ['ok', unansweredToolCallResult],
         );

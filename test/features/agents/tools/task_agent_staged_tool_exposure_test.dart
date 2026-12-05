@@ -3,9 +3,9 @@ import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/task_agent_staged_tool_exposure.dart';
 import 'package:openai_dart/openai_dart.dart';
 
-ChatCompletionTool _tool(String name) => ChatCompletionTool(
-  type: ChatCompletionToolType.function,
-  function: FunctionObject(name: name, parameters: const {}),
+Tool _tool(String name) => Tool(
+  type: 'function',
+  function: FunctionDefinition(name: name, parameters: const {}),
 );
 
 void main() {

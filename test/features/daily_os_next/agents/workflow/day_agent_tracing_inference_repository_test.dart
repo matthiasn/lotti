@@ -13,14 +13,13 @@ import '../../../../mocks/mocks.dart';
 
 const _dayId = 'dayplan-2026-11-04';
 
-CreateChatCompletionStreamResponse _chunk({CompletionUsage? usage}) =>
-    CreateChatCompletionStreamResponse(
-      id: 'c',
-      created: 0,
-      object: 'chat.completion.chunk',
-      choices: const [],
-      usage: usage,
-    );
+ChatStreamEvent _chunk({Usage? usage}) => ChatStreamEvent(
+  id: 'c',
+  created: 0,
+  object: 'chat.completion.chunk',
+  choices: const [],
+  usage: usage,
+);
 
 void main() {
   setUpAll(registerAllFallbackValues);
@@ -46,7 +45,7 @@ void main() {
   });
   tearDown(() => bus.dispose());
 
-  void stubMessages(Stream<CreateChatCompletionStreamResponse> stream) => when(
+  void stubMessages(Stream<ChatStreamEvent> stream) => when(
     () => delegate.generateTextWithMessages(
       messages: any(named: 'messages'),
       model: any(named: 'model'),
@@ -62,22 +61,21 @@ void main() {
     ),
   ).thenAnswer((_) => stream);
 
-  Stream<CreateChatCompletionStreamResponse> send() =>
-      repo.generateTextWithMessages(
-        messages: const [],
-        model: 'deepseek-v4-1-flash-1017',
-        temperature: 0.3,
-        provider: provider,
-        maxCompletionTokens: 8192,
-        turnIndex: 2,
-      );
+  Stream<ChatStreamEvent> send() => repo.generateTextWithMessages(
+    messages: const [],
+    model: 'deepseek-v4-1-flash-1017',
+    temperature: 0.3,
+    provider: provider,
+    maxCompletionTokens: 8192,
+    turnIndex: 2,
+  );
 
   test('forwards every chunk and records the turn with its usage', () async {
     stubMessages(
       Stream.fromIterable([
         _chunk(),
         _chunk(
-          usage: const CompletionUsage(
+          usage: const Usage(
             promptTokens: 4926,
             completionTokens: 1217,
             totalTokens: 6143,

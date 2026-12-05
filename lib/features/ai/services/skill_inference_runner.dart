@@ -58,7 +58,7 @@ import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/transcript_term_corrector.dart';
-import 'package:openai_dart/openai_dart.dart' hide Error;
+import 'package:openai_dart/openai_dart.dart';
 
 part 'skill_inference_runner_internals.dart';
 part 'skill_inference_runner_media_runs.dart';
@@ -472,8 +472,7 @@ class SkillInferenceRunner {
   /// needed prompting twice — exactly the model whose cost the user most needs
   /// to see. Null operands pass through so a provider that reports usage on
   /// only one attempt still contributes what it did report.
-  static CompletionUsage? _mergeUsage(CompletionUsage? a, CompletionUsage? b) =>
-      combineCompletionUsage(a, b);
+  static Usage? _mergeUsage(Usage? a, Usage? b) => combineCompletionUsage(a, b);
 
   /// Marks every parent task of [sourceEntryId] stale after an
   /// [AiResponseEntry] was linked beneath it.
@@ -544,7 +543,7 @@ class SkillInferenceRunner {
 
   /// Drains a chat-completion stream, concatenating content deltas (minus any
   /// `<think>` reasoning blocks, see [stripThinkBlocks]), capturing the last
-  /// reported [CompletionUsage] (providers emit usage on the final chunk),
+  /// reported [Usage] (providers emit usage on the final chunk),
   /// and reassembling any streamed tool calls. Shared by the
   /// transcription, image-analysis, prompt-generation and audio-summary paths
   /// so the accumulation logic lives in one place.
@@ -558,19 +557,19 @@ class SkillInferenceRunner {
   Future<
     ({
       String content,
-      CompletionUsage? usage,
-      List<ChatCompletionMessageToolCall> toolCalls,
+      Usage? usage,
+      List<ToolCall> toolCalls,
     })
   >
   _collectStream(
-    Stream<CreateChatCompletionStreamResponse> stream,
+    Stream<ChatStreamEvent> stream,
   ) async {
     final buffer = StringBuffer();
     final toolCallAccumulator = ToolCallAccumulator();
-    CompletionUsage? usage;
+    Usage? usage;
     await for (final chunk in stream) {
       if (chunk.usage != null) usage = chunk.usage;
-      final delta = chunk.choices?.firstOrNull?.delta;
+      final delta = chunk.firstChoice?.delta;
       final content = delta?.content;
       if (content != null) {
         buffer.write(content);
@@ -641,7 +640,7 @@ class SkillInferenceRunner {
     required AiConfigInferenceProvider provider,
     required String modelId,
     required AiResponseType responseType,
-    required CompletionUsage? usage,
+    required Usage? usage,
     required MeliousCallImpact? impact,
     required DateTime start,
     required AiInteractionKind interactionKind,
@@ -707,7 +706,7 @@ class SkillInferenceRunner {
     required AiConfigInferenceProvider provider,
     required String modelId,
     required AiResponseType responseType,
-    required CompletionUsage? usage,
+    required Usage? usage,
     required MeliousCallImpact? impact,
     required DateTime start,
     required DateTime completedAt,

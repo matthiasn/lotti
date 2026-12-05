@@ -98,21 +98,19 @@ void main() {
     description: 'flash',
   ) as AiConfigModel;
 
-  ChatCompletionMessageToolCall call(String name, Map<String, dynamic> args) =>
-      ChatCompletionMessageToolCall(
-        id: 'call-$name',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
-          name: name,
-          arguments: jsonEncode(args),
-        ),
-      );
+  ToolCall call(String name, Map<String, dynamic> args) => ToolCall(
+    id: 'call-$name',
+    type: 'function',
+    function: FunctionCall(
+      name: name,
+      arguments: jsonEncode(args),
+    ),
+  );
 
   /// The message she ends a model call on — her answer — for [stubModel],
   /// which hands it to the workflow as the conversation's last message.
   const answerMarker = '__answer__';
-  ChatCompletionMessageToolCall answer(String content) =>
-      call(answerMarker, {'content': content});
+  ToolCall answer(String content) => call(answerMarker, {'content': content});
 
   Map<String, dynamic> dispatchArgs() => {
     'segments': [
@@ -155,7 +153,7 @@ void main() {
 
   /// The model's one turn: it calls [toolCalls] through the strategy.
   void stubModel(
-    List<ChatCompletionMessageToolCall> Function(int call) toolCalls, {
+    List<ToolCall> Function(int call) toolCalls, {
     int maxCalls = 1,
     void Function(String message)? onMessage,
   }) {
@@ -180,7 +178,7 @@ void main() {
             when(() => manager.turnCount).thenReturn(calls);
             final all = pendingAnswer == null
                 ? toolCalls(calls)
-                : const <ChatCompletionMessageToolCall>[];
+                : const <ToolCall>[];
             var real = [
               for (final c in all)
                 if (c.function.name != answerMarker) c,
@@ -212,7 +210,7 @@ void main() {
             }
             // What the model's call left as the conversation's last message.
             when(() => manager.messages).thenReturn([
-              ChatCompletionMessage.assistant(
+              AssistantMessage(
                 content: said.isEmpty ? null : said,
                 toolCalls: real.isEmpty ? null : real,
               ),
@@ -1837,7 +1835,7 @@ void main() {
                 expect(tools, isNull);
                 filterPrompts.add(message);
                 when(() => manager.messages).thenReturn([
-                  const ChatCompletionMessage.assistant(
+                  const AssistantMessage(
                     content: 'matthiasn/lotti#7',
                   ),
                 ]);
@@ -1855,11 +1853,11 @@ void main() {
                   manager: manager,
                 );
                 when(() => manager.messages).thenReturn([
-                  ChatCompletionMessage.assistant(toolCalls: [find]),
+                  AssistantMessage(toolCalls: [find]),
                 ]);
               } else {
                 when(() => manager.messages).thenReturn([
-                  const ChatCompletionMessage.assistant(
+                  const AssistantMessage(
                     content: 'That was the Garden task.',
                   ),
                 ]);
@@ -2001,14 +1999,14 @@ Here is the garden task.'''),
                   manager: manager,
                 );
                 when(() => manager.messages).thenReturn([
-                  ChatCompletionMessage.assistant(
+                  AssistantMessage(
                     content: 'Let me check.',
                     toolCalls: [lookup],
                   ),
                 ]);
               } else {
                 when(() => manager.messages).thenReturn([
-                  const ChatCompletionMessage.assistant(
+                  const AssistantMessage(
                     content: 'Nothing is due today.',
                   ),
                 ]);
@@ -2046,7 +2044,7 @@ Here is the garden task.'''),
             }
             if (thenThrow) throw Exception('connection lost');
             when(() => manager.messages).thenReturn([
-              ChatCompletionMessage.assistant(content: written.toString()),
+              AssistantMessage(content: written.toString()),
             ]);
             return null;
           };
@@ -2117,7 +2115,7 @@ Here is the garden task.'''),
                 );
               }
               when(() => manager.messages).thenReturn([
-                ChatCompletionMessage.assistant(
+                AssistantMessage(
                   content: said,
                   toolCalls: turn == 1 ? [lookup] : null,
                 ),
@@ -2205,7 +2203,7 @@ Here is the garden task.'''),
                 manager: manager,
               );
               when(() => manager.messages).thenReturn([
-                ChatCompletionMessage.assistant(
+                AssistantMessage(
                   content: 'Filed under the made-up task.',
                   toolCalls: [refused],
                 ),
@@ -2558,7 +2556,7 @@ Here is the garden task.'''),
               sentThrough = inferenceRepo;
               when(() => manager.turnCount).thenReturn(1);
               when(() => manager.messages).thenReturn([
-                const ChatCompletionMessage.assistant(content: 'Hi.'),
+                const AssistantMessage(content: 'Hi.'),
               ]);
               return null;
             };

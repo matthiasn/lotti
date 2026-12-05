@@ -2987,7 +2987,7 @@ void main() {
 Future<LocalTaskAgentEvalFailureCategory> _runSingleFailureScenario({
   required AiConfigInferenceProvider provider,
   required LocalTaskAgentEvalProfile profile,
-  required List<CreateChatCompletionStreamResponse> responses,
+  required List<ChatStreamEvent> responses,
 }) async {
   final runner = _createRunner(
     provider: provider,
@@ -3110,7 +3110,7 @@ class _RecordedRequest {
     required this.temperature,
   });
 
-  final List<ChatCompletionMessage> messages;
+  final List<ChatMessage> messages;
   final List<String> toolNames;
   final String model;
   final double temperature;
@@ -3146,8 +3146,8 @@ class _ThrowingConversationRepository extends ConversationRepository {
     required String model,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     double temperature = 0.7,
     ConversationStrategy? strategy,
     String? consumptionAgentId,
@@ -3172,19 +3172,19 @@ class _QueuedInferenceRepository extends InferenceRepositoryInterface {
 
   final int? failedRequest;
 
-  final List<List<CreateChatCompletionStreamResponse>> responsesByRequest;
+  final List<List<ChatStreamEvent>> responsesByRequest;
   final requests = <_RecordedRequest>[];
   var _requestIndex = 0;
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     InferenceImpactCollector? impactCollector,
@@ -3203,7 +3203,7 @@ class _QueuedInferenceRepository extends InferenceRepositoryInterface {
     }
     final responses = _requestIndex < responsesByRequest.length
         ? responsesByRequest[_requestIndex]
-        : const <CreateChatCompletionStreamResponse>[];
+        : const <ChatStreamEvent>[];
     _requestIndex++;
     return Stream.fromIterable(responses);
   }
@@ -3213,14 +3213,14 @@ class _FailThenSucceedInferenceRepository extends InferenceRepositoryInterface {
   final requests = <_RecordedRequest>[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     InferenceImpactCollector? impactCollector,
@@ -3268,12 +3268,12 @@ class _FailThenSucceedInferenceRepository extends InferenceRepositoryInterface {
   }
 }
 
-CreateChatCompletionStreamResponse _content(String text) {
-  return CreateChatCompletionStreamResponse(
+ChatStreamEvent _content(String text) {
+  return ChatStreamEvent(
     id: 'content',
     choices: [
-      ChatCompletionStreamResponseChoice(
-        delta: ChatCompletionStreamResponseDelta(content: text),
+      ChatStreamChoice(
+        delta: ChatDelta(content: text),
         index: 0,
       ),
     ],
@@ -3282,18 +3282,18 @@ CreateChatCompletionStreamResponse _content(String text) {
   );
 }
 
-CreateChatCompletionStreamResponse _usage({
+ChatStreamEvent _usage({
   required int inputTokens,
   required int outputTokens,
   int? thoughtsTokens,
   int? cachedInputTokens,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: 'usage',
     choices: const [],
     object: 'chat.completion.chunk',
     created: 0,
-    usage: CompletionUsage(
+    usage: Usage(
       promptTokens: inputTokens,
       completionTokens: outputTokens,
       totalTokens: inputTokens + outputTokens,
@@ -3307,14 +3307,14 @@ CreateChatCompletionStreamResponse _usage({
   );
 }
 
-CreateChatCompletionStreamResponse _toolCalls(
+ChatStreamEvent _toolCalls(
   List<({String name, String argumentsJson})> calls,
 ) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: 'tool',
     choices: [
-      ChatCompletionStreamResponseChoice(
-        delta: ChatCompletionStreamResponseDelta.fromJson({
+      ChatStreamChoice(
+        delta: ChatDelta.fromJson({
           'tool_calls': [
             for (var i = 0; i < calls.length; i++)
               {

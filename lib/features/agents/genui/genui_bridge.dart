@@ -32,9 +32,9 @@ class GenUiBridge {
   bool isGenUiTool(String name) => name == toolName;
 
   /// OpenAI-compatible tool definition for the `render_surface` tool.
-  ChatCompletionTool get toolDefinition => const ChatCompletionTool(
-    type: ChatCompletionToolType.function,
-    function: FunctionObject(
+  Tool get toolDefinition => const Tool(
+    type: 'function',
+    function: FunctionDefinition(
       name: toolName,
       description:
           'Render rich UI content inline in the chat. Available widget '

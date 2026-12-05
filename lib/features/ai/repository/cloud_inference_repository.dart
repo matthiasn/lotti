@@ -24,7 +24,7 @@ import 'package:lotti/features/ai/repository/whisper_inference_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
 import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:lotti/providers/service_providers.dart';
-import 'package:openai_dart/openai_dart.dart';
+import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 
 /// Facade over the cloud-inference generate collaborators.
 ///
@@ -107,7 +107,7 @@ class CloudInferenceRepository {
   late final CloudInferenceGenerateMore _generateMore;
   late final MistralOcrRepository _mistralOcrRepository;
 
-  Stream<CreateChatCompletionStreamResponse> generate(
+  Stream<ChatStreamEvent> generate(
     String prompt, {
     required String model,
     required double? temperature,
@@ -117,8 +117,8 @@ class CloudInferenceRepository {
     int? maxCompletionTokens,
     OpenAIClient? overrideClient,
     AiConfigInferenceProvider? provider,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     GeminiThinkingMode? geminiThinkingMode,
     ReasoningEffort? reasoningEffort,
     InferenceImpactCollector? impactCollector,
@@ -141,7 +141,7 @@ class CloudInferenceRepository {
     preferStreaming: preferStreaming,
   );
 
-  Stream<CreateChatCompletionStreamResponse> generateWithImages(
+  Stream<ChatStreamEvent> generateWithImages(
     String prompt, {
     required String baseUrl,
     required String apiKey,
@@ -151,8 +151,8 @@ class CloudInferenceRepository {
     int? maxCompletionTokens,
     OpenAIClient? overrideClient,
     AiConfigInferenceProvider? provider,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     String? systemMessage,
     GeminiThinkingMode? geminiThinkingMode,
     InferenceImpactCollector? impactCollector,
@@ -173,7 +173,7 @@ class CloudInferenceRepository {
     impactCollector: impactCollector,
   );
 
-  Stream<CreateChatCompletionStreamResponse> generateWithAudio(
+  Stream<ChatStreamEvent> generateWithAudio(
     String prompt, {
     required String model,
     required String audioBase64,
@@ -182,10 +182,9 @@ class CloudInferenceRepository {
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
     OpenAIClient? overrideClient,
-    List<ChatCompletionTool>? tools,
+    List<Tool>? tools,
     bool stream = true,
-    ChatCompletionMessageInputAudioFormat audioFormat =
-        ChatCompletionMessageInputAudioFormat.mp3,
+    AudioFormat audioFormat = AudioFormat.mp3,
     List<String>? speechDictionaryTerms,
     String? systemMessage,
     GeminiThinkingMode? geminiThinkingMode,
@@ -208,14 +207,14 @@ class CloudInferenceRepository {
     impactCollector: impactCollector,
   );
 
-  Stream<CreateChatCompletionStreamResponse> generateWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double? temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,

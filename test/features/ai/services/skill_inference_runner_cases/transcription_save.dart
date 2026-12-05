@@ -17,7 +17,7 @@ extension _TranscriptionSaveCases on _SkillInferenceTestSetup {
       );
 
       void stubInference(
-        Stream<CreateChatCompletionStreamResponse> Function() stream,
+        Stream<ChatStreamEvent> Function() stream,
       ) {
         when(
           () => mockCloudRepo.generateWithAudio(
@@ -355,8 +355,7 @@ extension _TranscriptionSaveCases on _SkillInferenceTestSetup {
         'one transcript, and both callers see the outcome',
         () async {
           await stubRun(first: makeAudioEntity(), writeLands: (_) => true);
-          final inference =
-              StreamController<CreateChatCompletionStreamResponse>();
+          final inference = StreamController<ChatStreamEvent>();
           addTearDown(inference.close);
           // The run reads the audio file first, which is real IO: wait for
           // the provider call itself rather than a number of event-loop turns.
@@ -402,8 +401,7 @@ extension _TranscriptionSaveCases on _SkillInferenceTestSetup {
         'a joined request receives the run failure through onError',
         () async {
           await stubRun(first: makeAudioEntity(), writeLands: (_) => true);
-          final inference =
-              StreamController<CreateChatCompletionStreamResponse>();
+          final inference = StreamController<ChatStreamEvent>();
           addTearDown(inference.close);
           stubInference(() => inference.stream);
           final firstErrors = <Object>[];

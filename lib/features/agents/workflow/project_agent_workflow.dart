@@ -286,7 +286,7 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     }
   }
 
-  List<ChatCompletionTool> _buildToolDefinitions({
+  List<Tool> _buildToolDefinitions({
     required bool hasOpenProposals,
     required bool hasFoldedHistory,
   }) => _contextBuilder.buildToolDefinitions(

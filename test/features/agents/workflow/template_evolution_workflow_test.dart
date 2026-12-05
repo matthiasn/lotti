@@ -88,8 +88,8 @@ class _TestConversationRepository extends ConversationRepository {
     required String model,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     double temperature = 0.7,
     ConversationStrategy? strategy,
     String? consumptionAgentId,
@@ -167,10 +167,10 @@ _strategyWithProposal({
 }) async {
   final strategy = EvolutionStrategy();
   final manager = ConversationManager()..initialize();
-  final toolCall = ChatCompletionMessageToolCall(
+  final toolCall = ToolCall(
     id: 'call-1',
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: 'propose_directives',
       arguments: jsonEncode({
         'general_directive': generalDirective,
@@ -671,10 +671,10 @@ void main() {
       final strategy2 = EvolutionStrategy();
 
       final manager = ConversationManager()..initialize();
-      const call1 = ChatCompletionMessageToolCall(
+      const call1 = ToolCall(
         id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_directives',
           arguments: '{"general_directive":"Proposal A","report_directive":"","rationale":"Reason A"}',
         ),
@@ -759,10 +759,10 @@ void main() {
 
         // Manually add a proposal by processing a tool call.
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-1',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_directives',
             arguments: '{"general_directive":"Improved directives","report_directive":"","rationale":"Based on data"}',
           ),
@@ -774,10 +774,10 @@ void main() {
         );
 
         // Also add a structured recap.
-        const recapCall = ChatCompletionMessageToolCall(
+        const recapCall = ToolCall(
           id: 'call-recap',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'publish_ritual_recap',
             arguments: r'{"tldr":"Tightened the prompt around brevity.","content":"## Session recap\n\nWe tightened the opening prompt and removed repeated self-congratulation."}',
           ),
@@ -789,10 +789,10 @@ void main() {
         );
 
         // Also add a pending note.
-        const noteCall = ChatCompletionMessageToolCall(
+        const noteCall = ToolCall(
           id: 'call-2',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'record_evolution_note',
             arguments: '{"kind":"reflection","content":"Users prefer brevity"}',
           ),
@@ -1082,10 +1082,10 @@ void main() {
 
       // Add a proposal.
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_directives',
           arguments: '{"general_directive":"Improved directives","report_directive":"","rationale":"Based on data"}',
         ),
@@ -1139,10 +1139,10 @@ void main() {
       // (must happen before approveSummaryWith, which creates its own
       // ConversationManager for the proposal).
       final manager = ConversationManager()..initialize();
-      const recapCall = ChatCompletionMessageToolCall(
+      const recapCall = ToolCall(
         id: 'call-recap',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'publish_ritual_recap',
           arguments: r'{"tldr":"Tightened the prompt around brevity.","content":"## Session recap\n\nDetails here."}',
         ),
@@ -1205,10 +1205,10 @@ void main() {
         ).thenAnswer((_) async => makeTestEvolutionSession());
 
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-1',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_directives',
             arguments:
                 // ignore: missing_whitespace_between_adjacent_strings
@@ -1270,10 +1270,10 @@ void main() {
 
       // Add a proposal.
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_directives',
           arguments: '{"general_directive":"New text","report_directive":"","rationale":"Reason"}',
         ),
@@ -1358,10 +1358,10 @@ void main() {
 
       // Add a note.
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'record_evolution_note',
           arguments: '{"kind":"decision","content":"Decided to keep tone"}',
         ),
@@ -1451,10 +1451,10 @@ void main() {
 
       final strategy = EvolutionStrategy();
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'record_evolution_note',
           arguments: '{"kind":"decision","content":"A note"}',
         ),
@@ -1809,10 +1809,10 @@ void main() {
         final manager = ConversationManager()..initialize();
 
         // First proposal.
-        const firstProposal = ChatCompletionMessageToolCall(
+        const firstProposal = ToolCall(
           id: 'call-1',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_directives',
             arguments: '{"general_directive":"Old proposal","report_directive":"","rationale":"First attempt"}',
           ),
@@ -1849,10 +1849,10 @@ void main() {
         workflow.rejectProposal(sessionId: 'session-1');
 
         // New proposal arrives.
-        const secondProposal = ChatCompletionMessageToolCall(
+        const secondProposal = ToolCall(
           id: 'call-2',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_directives',
             arguments: '{"general_directive":"New proposal","report_directive":"","rationale":"Revised attempt"}',
           ),
@@ -1898,10 +1898,10 @@ void main() {
         final manager = ConversationManager()..initialize();
 
         // Add proposal.
-        const proposalCall = ChatCompletionMessageToolCall(
+        const proposalCall = ToolCall(
           id: 'call-1',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_directives',
             arguments: '{"general_directive":"Good directives","report_directive":"","rationale":"Evidence"}',
           ),
@@ -1913,10 +1913,10 @@ void main() {
         );
 
         // Add first note.
-        const noteCall1 = ChatCompletionMessageToolCall(
+        const noteCall1 = ToolCall(
           id: 'call-2',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'record_evolution_note',
             arguments: '{"kind":"reflection","content":"Note A"}',
           ),
@@ -1961,10 +1961,10 @@ void main() {
         expect(strategy.pendingNotes, isEmpty);
 
         // New note added between retries.
-        const noteCall2 = ChatCompletionMessageToolCall(
+        const noteCall2 = ToolCall(
           id: 'call-3',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'record_evolution_note',
             arguments: '{"kind":"decision","content":"Note B"}',
           ),
@@ -2014,10 +2014,10 @@ void main() {
         final manager = ConversationManager()..initialize();
 
         // Add proposal.
-        const proposalCall = ChatCompletionMessageToolCall(
+        const proposalCall = ToolCall(
           id: 'call-1',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_directives',
             arguments: '{"general_directive":"Some directives","report_directive":"","rationale":"Reason"}',
           ),
@@ -2030,10 +2030,10 @@ void main() {
 
         // Add two notes.
         for (var i = 0; i < 2; i++) {
-          final noteCall = ChatCompletionMessageToolCall(
+          final noteCall = ToolCall(
             id: 'note-$i',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_evolution_note',
               arguments: '{"kind":"reflection","content":"Note $i"}',
             ),
@@ -2478,10 +2478,10 @@ void main() {
 
       final strategy = EvolutionStrategy();
       final manager = ConversationManager()..initialize();
-      const proposalCall = ChatCompletionMessageToolCall(
+      const proposalCall = ToolCall(
         id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_directives',
           arguments: '{"general_directive":"Improved","report_directive":"","rationale":"Better"}',
         ),
@@ -3027,10 +3027,10 @@ void main() {
       final strategy = EvolutionStrategy();
       final manager = ConversationManager()..initialize();
       // Publish a ritual recap so latestRecap is non-null.
-      const recapCall = ChatCompletionMessageToolCall(
+      const recapCall = ToolCall(
         id: 'call-recap',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'publish_ritual_recap',
           arguments:
               r'{"tldr":"Good session.","content":"## Recap\n\nWent well."}',
@@ -3301,10 +3301,10 @@ void main() {
             ),
           );
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-no-recap',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_directives',
             // rationale must be empty; at least one directive non-empty.
             arguments:
@@ -3415,10 +3415,10 @@ void main() {
 
         final strategy = EvolutionStrategy();
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-trans',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_directives',
             arguments:
                 '{"general_directive":"Better directives", '
@@ -3517,8 +3517,8 @@ class _ConversationRepositoryWithManager extends ConversationRepository {
     required String model,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     double temperature = 0.7,
     ConversationStrategy? strategy,
     String? consumptionAgentId,

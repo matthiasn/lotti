@@ -17,13 +17,13 @@ import 'package:openai_dart/openai_dart.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
-ChatCompletionMessageToolCall _call(
+ToolCall _call(
   String arguments, {
   String name = personRecordingSummaryToolName,
-}) => ChatCompletionMessageToolCall(
+}) => ToolCall(
   id: 'call-1',
-  type: ChatCompletionMessageToolCallType.function,
-  function: ChatCompletionMessageFunctionCall(
+  type: 'function',
+  function: FunctionCall(
     name: name,
     arguments: arguments,
   ),
@@ -73,7 +73,7 @@ void main() {
   ].join(' ');
 
   late List<String> prompts;
-  late List<FutureOr<List<ChatCompletionMessageToolCall>> Function()> answers;
+  late List<FutureOr<List<ToolCall>> Function()> answers;
   late List<({String audioId, String summary, String modelId, String? cat})>
   saved;
   late MockDomainLogger logger;
@@ -257,12 +257,12 @@ void main() {
     fakeAsync((async) {
       answers
         ..add(
-          () => Future<List<ChatCompletionMessageToolCall>>.delayed(
+          () => Future<List<ToolCall>>.delayed(
             const Duration(seconds: 90),
             () => [_call('not json')],
           ),
         )
-        ..add(() => Completer<List<ChatCompletionMessageToolCall>>().future);
+        ..add(() => Completer<List<ToolCall>>().future);
       bool? result;
       unawaited(
         summarizer(withModel: model)
@@ -280,7 +280,7 @@ void main() {
   test('a call that does not come back in time saves nothing', () {
     fakeAsync((async) {
       answers.add(
-        () => Completer<List<ChatCompletionMessageToolCall>>().future,
+        () => Completer<List<ToolCall>>().future,
       );
       bool? result;
       unawaited(
@@ -301,7 +301,7 @@ void main() {
       personCaptureOneLinerMaxChars,
     );
     for (final (calls, reason) in [
-      (<ChatCompletionMessageToolCall>[], 'no'),
+      (<ToolCall>[], 'no'),
       ([_call(line('x'), name: 'other')], 'no'),
       ([_call('[1]')], 'oneLiner'),
       (

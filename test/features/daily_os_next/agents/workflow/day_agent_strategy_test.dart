@@ -29,16 +29,16 @@ extension _AnyObservationStrings on glados.Any {
       );
 }
 
-ChatCompletionMessageToolCall _toolCall({
+ToolCall _toolCall({
   required String name,
   required Map<String, dynamic> args,
   String id = 'call-1',
   String? rawArguments,
 }) {
-  return ChatCompletionMessageToolCall(
+  return ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: rawArguments ?? jsonEncode(args),
     ),

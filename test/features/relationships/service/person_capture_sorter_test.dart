@@ -17,15 +17,14 @@ import 'package:openai_dart/openai_dart.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
-ChatCompletionMessageToolCall _call(String arguments) =>
-    ChatCompletionMessageToolCall(
-      id: 'call-1',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
-        name: personCaptureSortToolName,
-        arguments: arguments,
-      ),
-    );
+ToolCall _call(String arguments) => ToolCall(
+  id: 'call-1',
+  type: 'function',
+  function: FunctionCall(
+    name: personCaptureSortToolName,
+    arguments: arguments,
+  ),
+);
 
 void main() {
   final now = DateTime(2026, 8, 13, 14, 5);
@@ -69,7 +68,7 @@ void main() {
   );
 
   late List<({String prompt, String system, String? categoryId})> asked;
-  late List<FutureOr<List<ChatCompletionMessageToolCall>> Function()> answers;
+  late List<FutureOr<List<ToolCall>> Function()> answers;
   late MockDomainLogger logger;
 
   setUpAll(registerAllFallbackValues);
@@ -223,7 +222,7 @@ void main() {
   test('a call that does not come back in time is a failed sort', () {
     fakeAsync((async) {
       answers.add(
-        () => Completer<List<ChatCompletionMessageToolCall>>().future,
+        () => Completer<List<ToolCall>>().future,
       );
       PersonCaptureSort? result;
       unawaited(

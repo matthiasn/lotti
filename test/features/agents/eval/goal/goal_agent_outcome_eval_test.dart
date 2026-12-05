@@ -55,11 +55,11 @@ void main() {
   >
   drive(
     GoalOutcomeEvalScenario scenario, {
-    List<ChatCompletionMessageToolCall> Function(int call)? toolCalls,
+    List<ToolCall> Function(int call)? toolCalls,
     int maxDelegateCalls = 1,
   }) async {
     final manager = MockConversationManager();
-    when(() => manager.messages).thenReturn(const <ChatCompletionMessage>[]);
+    when(() => manager.messages).thenReturn(const <ChatMessage>[]);
     final conversationRepository = MockConversationRepository(manager)
       ..maxDelegateCalls = maxDelegateCalls;
     Map<String, Object?>? facts;
@@ -113,14 +113,14 @@ void main() {
     );
   }
 
-  ChatCompletionMessageToolCall toolCall(
+  ToolCall toolCall(
     String name,
     Map<String, dynamic> args, {
     String id = 'call-1',
-  }) => ChatCompletionMessageToolCall(
+  }) => ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: jsonEncode(args),
     ),

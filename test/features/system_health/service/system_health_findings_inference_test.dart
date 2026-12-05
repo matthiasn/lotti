@@ -20,29 +20,28 @@ void main() {
   final provider = testInferenceProvider(apiKey: 'k-123');
   final model = testAiModel(inferenceProviderId: provider.id);
 
-  List<CreateChatCompletionStreamResponse> streamOfList(List<String?> parts) =>
-      [
-        const CreateChatCompletionStreamResponse(
-          id: 'keepalive',
-          object: 'chat.completion.chunk',
-          created: 0,
-          choices: [],
-        ),
-        for (final part in parts)
-          CreateChatCompletionStreamResponse(
-            id: 'chunk',
-            object: 'chat.completion.chunk',
-            created: 0,
-            choices: [
-              ChatCompletionStreamResponseChoice(
-                index: 0,
-                delta: ChatCompletionStreamResponseDelta(content: part),
-              ),
-            ],
+  List<ChatStreamEvent> streamOfList(List<String?> parts) => [
+    const ChatStreamEvent(
+      id: 'keepalive',
+      object: 'chat.completion.chunk',
+      created: 0,
+      choices: [],
+    ),
+    for (final part in parts)
+      ChatStreamEvent(
+        id: 'chunk',
+        object: 'chat.completion.chunk',
+        created: 0,
+        choices: [
+          ChatStreamChoice(
+            index: 0,
+            delta: ChatDelta(content: part),
           ),
-      ];
+        ],
+      ),
+  ];
 
-  Stream<CreateChatCompletionStreamResponse> streamOf(List<String?> parts) =>
+  Stream<ChatStreamEvent> streamOf(List<String?> parts) =>
       Stream.fromIterable(streamOfList(parts));
 
   setUpAll(() {
@@ -114,12 +113,12 @@ void main() {
     when(
       () => configs.getConfigById(provider.id),
     ).thenAnswer((_) async => provider);
-    const usageChunk = CreateChatCompletionStreamResponse(
+    const usageChunk = ChatStreamEvent(
       id: 'usage',
       object: 'chat.completion.chunk',
       created: 0,
       choices: [],
-      usage: CompletionUsage(
+      usage: Usage(
         promptTokens: 120,
         completionTokens: 30,
         totalTokens: 150,
@@ -146,7 +145,7 @@ void main() {
     );
     Invocation? captured;
     when(
-      () => capture.captureStream<CreateChatCompletionStreamResponse>(
+      () => capture.captureStream<ChatStreamEvent>(
         workType: any(named: 'workType'),
         interactionKind: any(named: 'interactionKind'),
         responseType: any(named: 'responseType'),
@@ -162,7 +161,7 @@ void main() {
       captured = invocation;
       final invoke =
           invocation.namedArguments[#invoke]
-              as Stream<CreateChatCompletionStreamResponse> Function();
+              as Stream<ChatStreamEvent> Function();
       return invoke();
     });
 
@@ -181,13 +180,11 @@ void main() {
     expect(named[#modelId], model.providerModelId);
     expect(named[#requestText], 'digest');
     final responseText =
-        named[#responseText]
-            as String Function(CreateChatCompletionStreamResponse);
+        named[#responseText] as String Function(ChatStreamEvent);
     expect(responseText(usageChunk), '');
     expect(responseText(streamOfList(['x']).last), 'x');
     final usageFor =
-        named[#usageForChunk]
-            as AiCapturedUsage? Function(CreateChatCompletionStreamResponse);
+        named[#usageForChunk] as AiCapturedUsage? Function(ChatStreamEvent);
     expect(usageFor(streamOfList(['x']).first), isNull);
     final usage = usageFor(usageChunk)!;
     expect(usage.inputTokens, 120);

@@ -33,7 +33,7 @@ class OmlxTranscriptionRepository extends TranscriptionRepository {
 
   /// Transcribes audio through oMLX's OpenAI-compatible
   /// `/audio/transcriptions` endpoint.
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,

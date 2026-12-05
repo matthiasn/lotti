@@ -19,20 +19,20 @@ abstract class InferenceRepositoryInterface {
   /// - [tools]: Optional function declarations
   /// - [toolChoice]: Optional override of tool selection policy. When `null`
   ///   the provider defaults to `auto` (or `none` when no tools are provided).
-  ///   Pass `ChatCompletionToolChoiceOption.tool(...)` to force the model to
+  ///   Pass `ToolChoice.function(name)` to force the model to
   ///   call a specific function — currently honored only on the
   ///   OpenAI-compatible path.
   /// - [thoughtSignatures]: Previous thought signatures for multi-turn (Gemini 3)
   /// - [signatureCollector]: Collector for capturing new signatures from response
   /// - [turnIndex]: Current turn number for unique tool call ID generation
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
@@ -40,24 +40,24 @@ abstract class InferenceRepositoryInterface {
   });
 
   /// Optional: Generate text with a simple prompt (for backwards compatibility)
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
     required String? systemMessage,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) {
     // Default implementation converts simple prompt to messages format
-    final messages = <ChatCompletionMessage>[];
+    final messages = <ChatMessage>[];
     if (systemMessage != null) {
-      messages.add(ChatCompletionMessage.system(content: systemMessage));
+      messages.add(ChatMessage.system(systemMessage));
     }
     messages.add(
-      ChatCompletionMessage.user(
-        content: ChatCompletionUserMessageContent.string(prompt),
+      ChatMessage.user(
+        prompt,
       ),
     );
 

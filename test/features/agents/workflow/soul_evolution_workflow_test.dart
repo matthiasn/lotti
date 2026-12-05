@@ -86,8 +86,8 @@ class _TestConversationRepository extends ConversationRepository {
     required String model,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     double temperature = 0.7,
     ConversationStrategy? strategy,
     String? consumptionAgentId,
@@ -189,10 +189,10 @@ void main() {
 
       final strategy = EvolutionStrategy();
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-soul',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_soul_directives',
           arguments:
               '{"voice_directive":"Updated voice.","rationale":"Reason"}',
@@ -274,10 +274,10 @@ void main() {
         currentAntiSycophancyPolicy: 'Old policy.',
       );
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-refresh',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_soul_directives',
           arguments:
               '{"voice_directive":"New voice.",'
@@ -351,10 +351,10 @@ void main() {
       // Propose only voice — other fields are empty.
       final strategy = EvolutionStrategy();
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-merge',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_soul_directives',
           arguments: '{"voice_directive":"New voice.","rationale":"Reason"}',
         ),
@@ -448,10 +448,10 @@ void main() {
         // must fall back to the current soul version's voiceDirective.
         final strategy = EvolutionStrategy();
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-empty-voice',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_soul_directives',
             arguments:
                 '{"tone_bounds":"Updated bounds.","rationale":"Tone only."}',
@@ -555,10 +555,10 @@ void main() {
 
       final strategy = EvolutionStrategy();
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-ns',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_soul_directives',
           arguments: '{"voice_directive":"V","rationale":"R"}',
         ),
@@ -597,10 +597,10 @@ void main() {
     test('clears soul proposal from strategy', () async {
       final strategy = EvolutionStrategy();
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_soul_directives',
           arguments: '{"voice_directive":"V","rationale":"R"}',
         ),
@@ -946,10 +946,10 @@ void main() {
       )..initialize();
       await session.strategy.processToolCalls(
         toolCalls: [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'propose_soul_directives',
               arguments:
                   '{"voice_directive":"Updated voice.", '
@@ -980,10 +980,10 @@ void main() {
       final session = workflow.activeSessions.values.first;
       await session.strategy.processToolCalls(
         toolCalls: [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'propose_soul_directives',
               arguments:
                   '{"voice_directive":"Updated voice.", '
@@ -1047,10 +1047,10 @@ void main() {
       final session = workflow.activeSessions.values.first;
       await session.strategy.processToolCalls(
         toolCalls: [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'propose_soul_directives',
               arguments:
                   '{"coaching_style":"Ask one question at a time.", '
@@ -1145,10 +1145,10 @@ void main() {
       )..initialize();
       await session.strategy.processToolCalls(
         toolCalls: const [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'propose_soul_directives',
               arguments:
                   '{"voice_directive":"Updated voice.",'
@@ -1207,20 +1207,20 @@ void main() {
       )..initialize();
       await session.strategy.processToolCalls(
         toolCalls: [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'propose_soul_directives',
               arguments:
                   '{"voice_directive":"Updated voice.",'
                   ' "rationale":"Warmer tone needed."}',
             ),
           ),
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-2',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'publish_ritual_recap',
               arguments:
                   '{"tldr":"Refined voice", '
@@ -1303,10 +1303,10 @@ void main() {
         )..initialize();
         await strategy.processToolCalls(
           toolCalls: [
-            const ChatCompletionMessageToolCall(
+            const ToolCall(
               id: 'call-1',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'propose_soul_directives',
                 arguments:
                     '{"voice_directive":"New voice.",'
@@ -1374,10 +1374,10 @@ void main() {
       )..initialize();
       await session.strategy.processToolCalls(
         toolCalls: [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'propose_soul_directives',
               arguments:
                   '{"voice_directive":"Updated.",'
@@ -1630,10 +1630,10 @@ void main() {
 
       final strategy = EvolutionStrategy();
       final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
+      const toolCall = ToolCall(
         id: 'call-err',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'propose_soul_directives',
           arguments: '{"voice_directive":"New voice.","rationale":"Reason"}',
         ),
@@ -1866,10 +1866,10 @@ void main() {
         // Propose only voiceDirective; tone, coaching, antiSycophancy all empty
         // so they fall back to the current soul version values.
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-fallback',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_soul_directives',
             // voice_directive is provided but tone, coaching, and policy are
             // absent — the workflow must fall back to current version values
@@ -1973,10 +1973,10 @@ void main() {
         // must fall back to the current soul version's voiceDirective.
         final strategy = EvolutionStrategy();
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-empty-voice',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_soul_directives',
             arguments:
                 '{"tone_bounds":"Updated bounds.","rationale":"Tone only."}',
@@ -2080,10 +2080,10 @@ void main() {
             ),
           );
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-tldr',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_soul_directives',
             arguments:
                 '{"voice_directive":"Updated voice.", '
@@ -2166,10 +2166,10 @@ void main() {
 
         final strategy = EvolutionStrategy();
         final manager = ConversationManager()..initialize();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call-cb-soul',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'propose_soul_directives',
             arguments: '{"voice_directive":"Updated voice.", "rationale":"R"}',
           ),

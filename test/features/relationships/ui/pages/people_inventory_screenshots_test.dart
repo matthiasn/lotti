@@ -124,11 +124,7 @@ import 'package:lotti/widgets/transcript/recording_transcript.dart';
 import 'package:lotti/widgets/transcript/transcript_status.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:openai_dart/openai_dart.dart'
-    show
-        ChatCompletionMessageFunctionCall,
-        ChatCompletionMessageToolCall,
-        ChatCompletionMessageToolCallType;
+import 'package:openai_dart/openai_dart.dart' show FunctionCall, ToolCall;
 
 import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../helpers/fallbacks.dart';
@@ -2377,10 +2373,10 @@ void main() {
               required model,
               required categoryId,
             }) async => [
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: 'call-1',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: personCaptureSortToolName,
                   arguments: jsonEncode({
                     'oneLiner': 'Pip called about the launch countdown.',

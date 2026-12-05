@@ -248,15 +248,15 @@ class _SkillInferenceTestSetup {
   /// Creates a stream response chunk with the given content. Providers report
   /// [usage] on the final chunk, so tests exercising consumption recording
   /// attach it there.
-  CreateChatCompletionStreamResponse makeStreamChunk(
+  ChatStreamEvent makeStreamChunk(
     String content, {
-    CompletionUsage? usage,
+    Usage? usage,
   }) {
-    return CreateChatCompletionStreamResponse(
+    return ChatStreamEvent(
       id: 'resp-1',
       choices: [
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(content: content),
+        ChatStreamChoice(
+          delta: ChatDelta(content: content),
           index: 0,
         ),
       ],

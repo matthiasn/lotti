@@ -111,10 +111,10 @@ extension TaskToolHandlers on TaskToolDispatcher {
       }
     }
 
-    final toolCall = ChatCompletionMessageToolCall(
+    final toolCall = ToolCall(
       id: 'agent_${toolName}_${_uuid.v4()}',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: toolName,
         arguments: jsonEncode(args),
       ),
@@ -319,10 +319,10 @@ extension TaskToolHandlers on TaskToolDispatcher {
             ),
     );
 
-    final toolCall = ChatCompletionMessageToolCall(
+    final toolCall = ToolCall(
       id: 'agent_${toolName}_${_uuid.v4()}',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: toolName,
         arguments: jsonEncode(args),
       ),
@@ -378,10 +378,10 @@ extension TaskToolHandlers on TaskToolDispatcher {
       domainLogger: domainLogger,
     );
 
-    final toolCall = ChatCompletionMessageToolCall(
+    final toolCall = ToolCall(
       id: 'agent_${toolName}_${_uuid.v4()}',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: toolName,
         arguments: jsonEncode(args),
       ),

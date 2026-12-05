@@ -176,15 +176,15 @@ void main() {
   }
 
   /// Creates a tool call for update_task_priority.
-  ChatCompletionMessageToolCall createPriorityToolCall({
+  ToolCall createPriorityToolCall({
     required String priority,
     String? reason,
     String? confidence,
   }) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: 'call_priority_123',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: 'update_task_priority',
         arguments: jsonEncode({
           'priority': priority,
@@ -195,13 +195,13 @@ void main() {
     );
   }
 
-  ChatCompletionMessageToolCall createPriorityToolCallFromArgs(
+  ToolCall createPriorityToolCallFromArgs(
     Map<String, Object?> args,
   ) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: 'call_priority_generated',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: 'update_task_priority',
         arguments: jsonEncode(args),
       ),
@@ -532,10 +532,10 @@ void main() {
     group('validation errors', () {
       test('should reject null priority', () async {
         final task = createTask();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_priority_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_priority',
             arguments: '{"reason": "Some reason"}',
           ),
@@ -620,10 +620,10 @@ void main() {
         () async {
           // AI might send {"priority": 1} instead of {"priority": "P1"}
           final task = createTask();
-          const toolCall = ChatCompletionMessageToolCall(
+          const toolCall = ToolCall(
             id: 'call_priority_123',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_task_priority',
               arguments:
                   '{"priority": 1, "reason": "test", "confidence": "high"}',
@@ -652,10 +652,10 @@ void main() {
         () async {
           // AI might send non-string values for optional fields
           final task = createTask();
-          const toolCall = ChatCompletionMessageToolCall(
+          const toolCall = ToolCall(
             id: 'call_priority_123',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_task_priority',
               arguments:
                   '{"priority": "P1", "reason": 123, "confidence": true}',
@@ -681,10 +681,10 @@ void main() {
 
       test('should handle malformed JSON', () async {
         final task = createTask();
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_priority_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_priority',
             arguments: 'not valid json',
           ),
@@ -1067,10 +1067,10 @@ void main() {
       test('accepts a priority without optional metadata', () async {
         final task = createTask();
         // Only required field: priority
-        const toolCall = ChatCompletionMessageToolCall(
+        const toolCall = ToolCall(
           id: 'call_priority_123',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'update_task_priority',
             arguments: '{"priority": "P1"}',
           ),

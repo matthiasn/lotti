@@ -28,6 +28,7 @@ import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../../helpers/chat_message_text.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../agents/test_utils.dart';
@@ -508,15 +509,15 @@ void expectCanonicalSectionOrder(ParsedDayAgentPrompt sent) {
   expect(sent.tagsInOrder, DayAgentPromptTags.all.where(sent.has).toList());
 }
 
-ChatCompletionMessageToolCall toolCall({
+ToolCall toolCall({
   required String name,
   required Map<String, dynamic> args,
   String id = 'call-1',
 }) {
-  return ChatCompletionMessageToolCall(
+  return ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: jsonEncode(args),
     ),
@@ -541,27 +542,27 @@ class ConversationHarness extends ConversationRepository {
   int createdConversationCount = 0;
   int deletedConversationCount = 0;
 
-  List<ChatCompletionMessageToolCall> toolCalls = const [];
+  List<ToolCall> toolCalls = const [];
   String? finalResponse;
   InferenceUsage? usage;
   Exception? errorToThrow;
   String? lastSystemMessage;
   String? lastUserMessage;
-  List<ChatCompletionTool> lastTools = const [];
+  List<Tool> lastTools = const [];
   final sendMessageCalls =
       <
         ({
           InferenceRepositoryInterface inferenceRepo,
           String message,
           String model,
-          ChatCompletionToolChoiceOption? toolChoice,
-          List<ChatCompletionTool> tools,
+          ToolChoice? toolChoice,
+          List<Tool> tools,
           String? consumptionAgentId,
           String? consumptionWakeRunKey,
           String? consumptionThreadId,
         })
       >[];
-  List<List<ChatCompletionMessageToolCall>> toolCallsByInvocation = const [];
+  List<List<ToolCall>> toolCallsByInvocation = const [];
   List<InferenceUsage?> usageByInvocation = const [];
   final toolResponses = <String>[];
 
@@ -587,8 +588,8 @@ class ConversationHarness extends ConversationRepository {
     required String model,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     double temperature = 0.7,
     ConversationStrategy? strategy,
     String? consumptionAgentId,
@@ -609,7 +610,7 @@ class ConversationHarness extends ConversationRepository {
       message: message,
       model: model,
       toolChoice: toolChoice,
-      tools: tools ?? const <ChatCompletionTool>[],
+      tools: tools ?? const <Tool>[],
       consumptionAgentId: consumptionAgentId,
       consumptionWakeRunKey: consumptionWakeRunKey,
       consumptionThreadId: consumptionThreadId,
@@ -630,9 +631,9 @@ class ConversationHarness extends ConversationRepository {
         ..addAll(
           manager.messages
               .where(
-                (message) => message.role == ChatCompletionMessageRole.tool,
+                (message) => message.role == 'tool',
               )
-              .map((message) => message.content)
+              .map((message) => message.text)
               .whereType<String>(),
         );
     }

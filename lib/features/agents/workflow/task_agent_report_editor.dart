@@ -257,13 +257,13 @@ class TaskAgentReportEditor {
   }
 
   /// Builds the forced report-only tool with locale-specific register rules.
-  static ChatCompletionTool buildTool({required String languageCode}) {
+  static Tool buildTool({required String languageCode}) {
     final language = _languageInstructions[languageCode];
     final languageInstruction = language ?? 'language code `$languageCode`';
 
-    return ChatCompletionTool(
-      type: ChatCompletionToolType.function,
-      function: FunctionObject(
+    return Tool(
+      type: 'function',
+      function: FunctionDefinition(
         name: TaskAgentToolNames.updateReport,
         description:
             'Return the rewritten user-facing report entirely in '
@@ -271,7 +271,7 @@ class TaskAgentReportEditor {
         parameters: {
           'type': 'object',
           'additionalProperties': false,
-          'required': ['oneLiner', 'tldr', 'sections'],
+          'required': const ['oneLiner', 'tldr', 'sections'],
           'properties': {
             'oneLiner': {
               'type': 'string',

@@ -32,23 +32,23 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
         (i) => 'We discussed migration step $i and who owns it.',
       ).join(' ');
 
-      CreateChatCompletionStreamResponse makeToolCallChunk({
+      ChatStreamEvent makeToolCallChunk({
         String oneLiner = 'Agreed to ship the export flow behind a flag.',
         String tldr = 'The team chose a flagged rollout.',
         String summary = '## Decisions\n- Ship behind a flag',
         String toolName = recordingSummaryToolName,
         String? rawArguments,
-        CompletionUsage? usage,
-      }) => CreateChatCompletionStreamResponse(
+        Usage? usage,
+      }) => ChatStreamEvent(
         id: 'resp-tool',
         choices: [
-          ChatCompletionStreamResponseChoice(
-            delta: ChatCompletionStreamResponseDelta(
+          ChatStreamChoice(
+            delta: ChatDelta(
               toolCalls: [
-                ChatCompletionStreamMessageToolCallChunk(
+                ToolCallDelta(
                   index: 0,
                   id: 'call-1',
-                  function: ChatCompletionStreamMessageFunctionCall(
+                  function: FunctionCallDelta(
                     name: toolName,
                     arguments:
                         rawArguments ??
@@ -70,7 +70,7 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
       );
 
       void stubGenerate(
-        List<CreateChatCompletionStreamResponse> Function() chunks,
+        List<ChatStreamEvent> Function() chunks,
       ) {
         when(
           () => mockCloudRepo.generate(
@@ -204,20 +204,20 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
             for (var i = 0; i < arguments.length; i += 20)
               arguments.substring(i, (i + 20).clamp(0, arguments.length)),
           ];
-          CreateChatCompletionStreamResponse delta({
+          ChatStreamEvent delta({
             required String name,
             required String arguments,
             String? id,
-          }) => CreateChatCompletionStreamResponse(
+          }) => ChatStreamEvent(
             id: 'resp-fragments',
             choices: [
-              ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(
+              ChatStreamChoice(
+                delta: ChatDelta(
                   toolCalls: [
-                    ChatCompletionStreamMessageToolCallChunk(
+                    ToolCallDelta(
                       index: 0,
                       id: id,
-                      function: ChatCompletionStreamMessageFunctionCall(
+                      function: FunctionCallDelta(
                         name: name,
                         arguments: arguments,
                       ),
@@ -467,7 +467,7 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
           expect(userMessage, contains('Sentence 1999 about'));
           expect(userMessage, isNot(contains('...')));
 
-          final tools = captured[1] as List<ChatCompletionTool>?;
+          final tools = captured[1] as List<Tool>?;
           expect(tools, hasLength(1));
           expect(tools!.first.function.name, recordingSummaryToolName);
           expect(captured[2], isNotNull);
@@ -679,7 +679,7 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
                 ? [
                     makeStreamChunk(
                       'Prose, not a tool call.',
-                      usage: const CompletionUsage(
+                      usage: const Usage(
                         promptTokens: 100,
                         completionTokens: 10,
                         totalTokens: 110,
@@ -688,7 +688,7 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
                   ]
                 : [
                     makeToolCallChunk(
-                      usage: const CompletionUsage(
+                      usage: const Usage(
                         promptTokens: 120,
                         completionTokens: 30,
                         totalTokens: 150,
@@ -912,7 +912,7 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
                     costCredits: 7,
                   );
             final usage = call == 1
-                ? const CompletionUsage(
+                ? const Usage(
                     promptTokens: 100,
                     completionTokens: 10,
                     totalTokens: 110,
@@ -921,7 +921,7 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
                       reasoningTokens: 5,
                     ),
                   )
-                : const CompletionUsage(
+                : const Usage(
                     promptTokens: 120,
                     completionTokens: 30,
                     totalTokens: 150,
@@ -972,7 +972,7 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
             () => [
               makeStreamChunk(
                 'Still prose.',
-                usage: const CompletionUsage(
+                usage: const Usage(
                   promptTokens: 50,
                   completionTokens: 5,
                   totalTokens: 55,
@@ -1022,18 +1022,18 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
           // Name first with no arguments, then the JSON one character at a
           // time with no id and no name — the accumulator has only the index
           // to go on.
-          final chunks = <CreateChatCompletionStreamResponse>[
+          final chunks = <ChatStreamEvent>[
             makeToolCallChunk(rawArguments: ''),
             for (final ch in fullArgs.split(''))
-              CreateChatCompletionStreamResponse(
+              ChatStreamEvent(
                 id: 'resp-tool',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(
+                  ChatStreamChoice(
+                    delta: ChatDelta(
                       toolCalls: [
-                        ChatCompletionStreamMessageToolCallChunk(
+                        ToolCallDelta(
                           index: 0,
-                          function: ChatCompletionStreamMessageFunctionCall(
+                          function: FunctionCallDelta(
                             arguments: ch,
                           ),
                         ),

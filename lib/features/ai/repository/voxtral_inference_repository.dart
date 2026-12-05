@@ -115,7 +115,7 @@ class VoxtralInferenceRepository {
   /// Throws:
   ///   ArgumentError if required parameters are empty
   ///   VoxtralInferenceException if transcription fails
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -214,15 +214,15 @@ class VoxtralInferenceRepository {
           final message = choice['message'] as Map<String, dynamic>?;
           final content = message?['content'] as String?;
           if (content != null && content.isNotEmpty) {
-            yield CreateChatCompletionStreamResponse(
+            yield ChatStreamEvent(
               id:
                   json['id'] as String? ??
                   'voxtral-${DateTime.now().millisecondsSinceEpoch}',
               choices: [
-                ChatCompletionStreamResponseChoice(
-                  delta: ChatCompletionStreamResponseDelta(content: content),
+                ChatStreamChoice(
+                  delta: ChatDelta(content: content),
                   index: 0,
-                  finishReason: ChatCompletionFinishReason.stop,
+                  finishReason: FinishReason.stop,
                 ),
               ],
               object: 'chat.completion.chunk',
@@ -236,7 +236,7 @@ class VoxtralInferenceRepository {
           }
         }
         if (usage != null) {
-          yield CreateChatCompletionStreamResponse(
+          yield ChatStreamEvent(
             id:
                 json['id'] as String? ??
                 'voxtral-${DateTime.now().millisecondsSinceEpoch}',
@@ -329,14 +329,14 @@ class VoxtralInferenceRepository {
                     );
                   }
 
-                  yield CreateChatCompletionStreamResponse(
+                  yield ChatStreamEvent(
                     id:
                         json['id'] as String? ??
                         'voxtral-${DateTime.now().millisecondsSinceEpoch}',
                     choices: hasContent
                         ? [
-                            ChatCompletionStreamResponseChoice(
-                              delta: ChatCompletionStreamResponseDelta(
+                            ChatStreamChoice(
+                              delta: ChatDelta(
                                 content: content,
                               ),
                               index: 0,
@@ -365,7 +365,7 @@ class VoxtralInferenceRepository {
                   );
                 }
               } else if (usage != null) {
-                yield CreateChatCompletionStreamResponse(
+                yield ChatStreamEvent(
                   id:
                       json['id'] as String? ??
                       'voxtral-${DateTime.now().millisecondsSinceEpoch}',
@@ -436,11 +436,11 @@ class VoxtralInferenceRepository {
   void close() => _httpClient.close();
 }
 
-ChatCompletionFinishReason _chatFinishReasonFromApi(String finishReason) {
+FinishReason _chatFinishReasonFromApi(String finishReason) {
   final normalized = finishReason.replaceAll('_', '').toLowerCase();
-  return ChatCompletionFinishReason.values.firstWhere(
+  return FinishReason.values.firstWhere(
     (value) => value.name.toLowerCase() == normalized,
-    orElse: () => ChatCompletionFinishReason.stop,
+    orElse: () => FinishReason.stop,
   );
 }
 

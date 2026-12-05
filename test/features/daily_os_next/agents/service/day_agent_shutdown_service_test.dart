@@ -110,20 +110,19 @@ PlannedBlock _planned(
   state: dropped ? PlannedBlockState.dropped : PlannedBlockState.committed,
 );
 
-Stream<CreateChatCompletionStreamResponse> _streamOf(String text) =>
-    Stream.fromIterable([
-      CreateChatCompletionStreamResponse(
-        id: 'chunk',
-        object: 'chat.completion.chunk',
-        created: 0,
-        choices: [
-          ChatCompletionStreamResponseChoice(
-            index: 0,
-            delta: ChatCompletionStreamResponseDelta(content: text),
-          ),
-        ],
+Stream<ChatStreamEvent> _streamOf(String text) => Stream.fromIterable([
+  ChatStreamEvent(
+    id: 'chunk',
+    object: 'chat.completion.chunk',
+    created: 0,
+    choices: [
+      ChatStreamChoice(
+        index: 0,
+        delta: ChatDelta(content: text),
       ),
-    ]);
+    ],
+  ),
+]);
 
 void main() {
   setUpAll(registerAllFallbackValues);

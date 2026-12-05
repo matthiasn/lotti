@@ -924,7 +924,7 @@ void main() {
   );
 }
 
-List<ChatCompletionMessageToolCall> _matchedParseCalls({
+List<ToolCall> _matchedParseCalls({
   required String message,
   required EvalScenario scenario,
   required List<String> selectedTaskIds,

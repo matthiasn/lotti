@@ -16,7 +16,7 @@ import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
 import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:openai_dart/openai_dart.dart';
+import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 
 import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
@@ -64,12 +64,12 @@ class _TestBench {
 void main() {
   /// Canonical single-chunk stream response used across the request-shape
   /// tests — only the delta content varies.
-  CreateChatCompletionStreamResponse minimalStreamResponse(String content) {
-    return CreateChatCompletionStreamResponse(
+  ChatStreamEvent minimalStreamResponse(String content) {
+    return ChatStreamEvent(
       id: 'response-id',
       choices: [
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(content: content),
+        ChatStreamChoice(
+          delta: ChatDelta(content: content),
           index: 0,
         ),
       ],
@@ -82,13 +82,13 @@ void main() {
 
   setUpAll(() {
     // Register fallback values for mocktail
-    registerFallbackValue(FakeCreateChatCompletionRequest());
+    registerFallbackValue(FakeChatCompletionCreateRequest());
     registerFallbackValue(Uri.parse('http://example.com'));
     registerFallbackValue(FakeRequest());
     registerFallbackValue(FakeBaseRequest());
     registerFallbackValue(FakeGeminiThinkingConfig());
     registerFallbackValue(FakeAiConfigInferenceProvider());
-    registerFallbackValue(<ChatCompletionTool>[]);
+    registerFallbackValue(<Tool>[]);
   });
 
   test(
@@ -163,8 +163,8 @@ void main() {
       () {
         // Arrange
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -184,20 +184,19 @@ void main() {
 
         // Capture call for verification
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
-        expect(request.model.toString(), contains(model));
+        final request = captured.first as ChatCompletionCreateRequest;
+        expect(request.model, contains(model));
         expect(request.temperature, temperature);
         expect(request.messages.length, 1);
-        expect(request.messages.first.role, ChatCompletionMessageRole.user);
-        expect(request.stream, isTrue);
+        expect(request.messages.first.role, 'user');
 
         // For simple string prompts, check that the content contains the prompt
-        expect(request.toString(), contains(prompt));
+        expect(jsonEncode(request.toJson()), contains(prompt));
       },
     );
 
@@ -206,11 +205,11 @@ void main() {
       () async {
         // Arrange
         final expectedResponses = [
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-id-1',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(
                   content: 'Hello',
                 ),
                 index: 0,
@@ -219,11 +218,11 @@ void main() {
             object: 'chat.completion.chunk',
             created: DateTime(2024, 3, 15).millisecondsSinceEpoch ~/ 1000,
           ),
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-id-2',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(
                   content: ' World!',
                 ),
                 index: 0,
@@ -235,8 +234,8 @@ void main() {
         ];
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer((_) => Stream.fromIterable(expectedResponses));
 
@@ -262,8 +261,8 @@ void main() {
         final images = ['image1-base64', 'image2-base64'];
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -284,20 +283,19 @@ void main() {
 
         // Capture call for verification
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
-        expect(request.model.toString(), contains(model));
+        final request = captured.first as ChatCompletionCreateRequest;
+        expect(request.model, contains(model));
         expect(request.temperature, temperature);
         expect(request.messages.length, 1);
-        expect(request.messages.first.role, ChatCompletionMessageRole.user);
-        expect(request.stream, isTrue);
+        expect(request.messages.first.role, 'user');
 
         // Verify that request contains the images
-        final requestString = request.toString();
+        final requestString = jsonEncode(request.toJson());
         expect(requestString.contains(prompt), isTrue);
         for (final image in images) {
           expect(requestString.contains(image), isTrue);
@@ -312,8 +310,8 @@ void main() {
         const audioBase64 = 'audio-base64-string';
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -334,20 +332,19 @@ void main() {
 
         // Capture call  for verification
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
-        expect(request.model.toString(), contains(model));
+        final request = captured.first as ChatCompletionCreateRequest;
+        expect(request.model, contains(model));
         expect(request.messages.length, 1);
-        expect(request.messages.first.role, ChatCompletionMessageRole.user);
+        expect(request.messages.first.role, 'user');
         expect(request.reasoningEffort, isNull);
-        expect(request.stream, isTrue);
 
         // Verify audio content parameters by checking the string representation
-        final requestString = request.toString();
+        final requestString = jsonEncode(request.toJson());
         expect(requestString.contains(prompt), isTrue);
         expect(requestString.contains(audioBase64), isTrue);
         // Default audioFormat is mp3
@@ -370,8 +367,8 @@ void main() {
         ) as AiConfigInferenceProvider;
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer((_) => const Stream.empty());
 
@@ -387,14 +384,17 @@ void main() {
 
         final request =
             verify(
-                  () => mockClient.createChatCompletionStream(
-                    request: captureAny(named: 'request'),
+                  () => mockClient.chatCompletions.createStream(
+                    captureAny(),
                   ),
                 ).captured.first
-                as CreateChatCompletionRequest;
+                as ChatCompletionCreateRequest;
         // requiresDataUriForAudio providers get the data-URI wrapper; the
         // raw base64 must not be sent bare.
-        expect(request.toString(), contains('data:;base64,$audioBase64'));
+        expect(
+          jsonEncode(request.toJson()),
+          contains('data:;base64,$audioBase64'),
+        );
       },
     );
 
@@ -404,8 +404,8 @@ void main() {
       () {
         const audioBase64 = 'QUJD';
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer((_) => const Stream.empty());
 
@@ -421,12 +421,12 @@ void main() {
 
         final request =
             verify(
-                  () => mockClient.createChatCompletionStream(
-                    request: captureAny(named: 'request'),
+                  () => mockClient.chatCompletions.createStream(
+                    captureAny(),
                   ),
                 ).captured.first
-                as CreateChatCompletionRequest;
-        final str = request.toString();
+                as ChatCompletionCreateRequest;
+        final str = jsonEncode(request.toJson());
         expect(str, contains(audioBase64));
         expect(str, isNot(contains('data:;base64,')));
       },
@@ -441,8 +441,8 @@ void main() {
         );
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -461,12 +461,12 @@ void main() {
         );
 
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
         expect(request.reasoningEffort, ReasoningEffort.low);
       },
     );
@@ -478,8 +478,8 @@ void main() {
         const maxCompletionTokens = 2000;
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -500,12 +500,12 @@ void main() {
 
         // Capture call for verification
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
         expect(request.maxCompletionTokens, equals(maxCompletionTokens));
       },
     );
@@ -518,8 +518,8 @@ void main() {
         const images = ['base64ImageData'];
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -541,12 +541,12 @@ void main() {
 
         // Capture call for verification
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
         // Note: generateWithImages uses maxTokens instead of maxCompletionTokens
         expect(request.maxTokens, equals(maxCompletionTokens));
       },
@@ -560,8 +560,8 @@ void main() {
         const audioBase64 = 'base64AudioData';
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -583,12 +583,12 @@ void main() {
 
         // Capture call for verification
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
         expect(request.maxCompletionTokens, equals(maxCompletionTokens));
       },
     );
@@ -603,8 +603,8 @@ void main() {
       const systemMessage = 'You are a helpful assistant.';
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -625,23 +625,23 @@ void main() {
 
       // Capture call for verification
       final captured = verify(
-        () => mockClient.createChatCompletionStream(
-          request: captureAny(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          captureAny(),
         ),
       ).captured;
 
-      final request = captured.first as CreateChatCompletionRequest;
+      final request = captured.first as ChatCompletionCreateRequest;
       expect(request.messages.length, 2); // System message + user message
-      expect(request.messages.first.role, ChatCompletionMessageRole.system);
-      expect(request.messages.last.role, ChatCompletionMessageRole.user);
-      expect(request.toString(), contains(systemMessage));
+      expect(request.messages.first.role, 'system');
+      expect(request.messages.last.role, 'user');
+      expect(jsonEncode(request.toJson()), contains(systemMessage));
     });
 
     test('generate returns broadcast stream', () async {
       // Arrange
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -670,8 +670,8 @@ void main() {
       const images = ['image1'];
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -699,8 +699,8 @@ void main() {
       const audioBase64 = 'audio-data';
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -723,17 +723,18 @@ void main() {
       expect(stream.isBroadcast, isTrue);
     });
 
-    test('_filterAnthropicPings filters out Anthropic ping errors', () async {
-      // Arrange - Create a stream that will emit an Anthropic ping error
-      final errorStream = Stream<CreateChatCompletionStreamResponse>.multi(
+    test('_filterAnthropicPings filters out Anthropic pings', () async {
+      // Arrange - a stream with an Anthropic ping between two answers, as
+      // openai_dart parses it: an event with neither choices nor usage
+      final errorStream = Stream<ChatStreamEvent>.multi(
         (controller) {
           controller
             ..add(
-              CreateChatCompletionStreamResponse(
+              ChatStreamEvent(
                 id: 'response-1',
-                choices: [
-                  const ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(
+                choices: const [
+                  ChatStreamChoice(
+                    delta: ChatDelta(
                       content: 'Valid response',
                     ),
                     index: 0,
@@ -743,16 +744,13 @@ void main() {
                 created: DateTime(2024, 3, 15).millisecondsSinceEpoch ~/ 1000,
               ),
             )
-            // Add an error that matches the Anthropic ping pattern
-            ..addError(
-              "type 'Null' is not a subtype of type 'List<dynamic>' in type cast (choices)",
-            )
+            ..add(ChatStreamEvent.fromJson(const {'type': 'ping'}))
             ..add(
-              CreateChatCompletionStreamResponse(
+              ChatStreamEvent(
                 id: 'response-2',
-                choices: [
-                  const ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(
+                choices: const [
+                  ChatStreamChoice(
+                    delta: ChatDelta(
                       content: 'Another valid response',
                     ),
                     index: 0,
@@ -767,8 +765,8 @@ void main() {
       );
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer((_) => errorStream);
 
@@ -782,24 +780,24 @@ void main() {
         overrideClient: mockClient,
       );
 
-      // Assert - Should only get the valid responses, not the error
+      // Assert - Should only get the valid responses, not the ping
       final responses = await stream.toList();
       expect(responses.length, 2);
-      expect(responses[0].choices?[0].delta?.content, 'Valid response');
-      expect(responses[1].choices?[0].delta?.content, 'Another valid response');
+      expect(responses[0].choices?[0].delta.content, 'Valid response');
+      expect(responses[1].choices?[0].delta.content, 'Another valid response');
     });
 
     test('_filterAnthropicPings propagates non-Anthropic errors', () async {
       // Arrange - Create a stream with a different kind of error
-      final errorStream = Stream<CreateChatCompletionStreamResponse>.multi(
+      final errorStream = Stream<ChatStreamEvent>.multi(
         (controller) {
           controller
             ..add(
-              CreateChatCompletionStreamResponse(
+              ChatStreamEvent(
                 id: 'response-1',
-                choices: [
-                  const ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(
+                choices: const [
+                  ChatStreamChoice(
+                    delta: ChatDelta(
                       content: 'Valid response',
                     ),
                     index: 0,
@@ -816,8 +814,8 @@ void main() {
       );
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer((_) => errorStream);
 
@@ -845,8 +843,8 @@ void main() {
         const audioBase64 = 'audio-base64-data';
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -867,8 +865,8 @@ void main() {
 
         // Verify standard OpenAI client was used
         verify(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).called(1);
       },
@@ -885,7 +883,7 @@ void main() {
       );
 
       // Just verify the stream is created (it will fail to connect, but that tests the path)
-      expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+      expect(stream, isA<Stream<ChatStreamEvent>>());
       expect(stream.isBroadcast, isTrue);
     });
 
@@ -903,7 +901,7 @@ void main() {
         );
 
         // Just verify the stream is created (it will fail to connect, but that tests the path)
-        expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+        expect(stream, isA<Stream<ChatStreamEvent>>());
         expect(stream.isBroadcast, isTrue);
       },
     );
@@ -922,7 +920,7 @@ void main() {
         );
 
         // Just verify the stream is created (it will fail to connect, but that tests the path)
-        expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+        expect(stream, isA<Stream<ChatStreamEvent>>());
         expect(stream.isBroadcast, isTrue);
       },
     );
@@ -932,8 +930,8 @@ void main() {
       const images = ['image1'];
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -955,7 +953,7 @@ void main() {
       // Assert - Should get the response directly without filtering
       final responses = await stream.toList();
       expect(responses.length, 1);
-      expect(responses[0].choices?[0].delta?.content, 'Test');
+      expect(responses[0].choices?[0].delta.content, 'Test');
     });
 
     test(
@@ -965,8 +963,8 @@ void main() {
         const audioBase64 = 'audio-data';
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -988,20 +986,19 @@ void main() {
         // Assert - Should get the response directly without filtering
         final responses = await stream.toList();
         expect(responses.length, 1);
-        expect(responses[0].choices?[0].delta?.content, 'Test');
+        expect(responses[0].choices?[0].delta.content, 'Test');
       },
     );
 
     test('_filterAnthropicPings handles stream close correctly', () async {
       // Arrange - Create a stream that closes normally
-      final normalStream =
-          Stream<CreateChatCompletionStreamResponse>.fromIterable([
-            minimalStreamResponse('Test response'),
-          ]);
+      final normalStream = Stream<ChatStreamEvent>.fromIterable([
+        minimalStreamResponse('Test response'),
+      ]);
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer((_) => normalStream);
 
@@ -1018,7 +1015,7 @@ void main() {
       // Assert - Should complete normally
       final responses = await stream.toList();
       expect(responses.length, 1);
-      expect(responses[0].choices?[0].delta?.content, 'Test response');
+      expect(responses[0].choices?[0].delta.content, 'Test response');
     });
 
     test(
@@ -1067,7 +1064,7 @@ void main() {
 
         final response = await stream.first;
         expect(response.choices?.length, 1);
-        expect(response.choices?[0].delta?.content, transcribedText);
+        expect(response.choices?[0].delta.content, transcribedText);
         expect(response.id, startsWith('whisper-'));
         expect(response.object, 'chat.completion.chunk');
 
@@ -1337,7 +1334,7 @@ void main() {
       );
 
       final response = await stream.first;
-      expect(response.choices?[0].delta?.content, transcribedText);
+      expect(response.choices?[0].delta.content, transcribedText);
     });
 
     test('constructor with custom httpClient parameter', () {
@@ -1412,16 +1409,16 @@ void main() {
         expect(response.created, isA<int>());
         expect(response.choices, hasLength(1));
         expect(response.choices?[0].index, equals(0));
-        expect(response.choices?[0].delta?.content, equals(transcribedText));
-        expect(response.choices?[0].delta?.role, isNull);
+        expect(response.choices?[0].delta.content, equals(transcribedText));
+        expect(response.choices?[0].delta.role, isNull);
       },
     );
 
     test('generate sets verbosity to null for Gemini compatibility', () async {
       // Arrange
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -1443,12 +1440,12 @@ void main() {
 
       // Assert
       final captured = verify(
-        () => mockClient.createChatCompletionStream(
-          request: captureAny(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          captureAny(),
         ),
       ).captured;
 
-      final request = captured.first as CreateChatCompletionRequest;
+      final request = captured.first as ChatCompletionCreateRequest;
       expect(request.verbosity, isNull);
     });
 
@@ -1459,8 +1456,8 @@ void main() {
         const images = ['base64-image-data'];
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -1483,12 +1480,12 @@ void main() {
 
         // Assert
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
         expect(request.verbosity, isNull);
       },
     );
@@ -1500,8 +1497,8 @@ void main() {
         const audioBase64 = 'base64-audio-data';
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -1524,12 +1521,12 @@ void main() {
 
         // Assert
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
         expect(request.verbosity, isNull);
       },
     );
@@ -1547,8 +1544,8 @@ void main() {
         ) as AiConfigInferenceProvider;
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer((_) => const Stream.empty());
 
@@ -1567,12 +1564,12 @@ void main() {
             .toList();
 
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
         expect(request.reasoningEffort, ReasoningEffort.high);
       },
     );
@@ -1590,8 +1587,8 @@ void main() {
         ) as AiConfigInferenceProvider;
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer((_) => const Stream.empty());
 
@@ -1610,12 +1607,12 @@ void main() {
             .toList();
 
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
         expect(request.reasoningEffort, isNull);
       },
     );
@@ -1644,8 +1641,8 @@ void main() {
 
         for (final entry in expectedByMode.entries) {
           when(
-            () => mockClient.createChatCompletionStream(
-              request: any(named: 'request'),
+            () => mockClient.chatCompletions.createStream(
+              any(),
             ),
           ).thenAnswer((_) => const Stream.empty());
 
@@ -1663,12 +1660,12 @@ void main() {
               .toList();
 
           final captured = verify(
-            () => mockClient.createChatCompletionStream(
-              request: captureAny(named: 'request'),
+            () => mockClient.chatCompletions.createStream(
+              captureAny(),
             ),
           ).captured;
 
-          final request = captured.first as CreateChatCompletionRequest;
+          final request = captured.first as ChatCompletionCreateRequest;
           expect(
             request.reasoningEffort,
             entry.value,
@@ -1699,8 +1696,8 @@ void main() {
 
         for (final entry in expectedByMode.entries) {
           when(
-            () => mockClient.createChatCompletionStream(
-              request: any(named: 'request'),
+            () => mockClient.chatCompletions.createStream(
+              any(),
             ),
           ).thenAnswer((_) => const Stream.empty());
 
@@ -1718,12 +1715,12 @@ void main() {
               .toList();
 
           final captured = verify(
-            () => mockClient.createChatCompletionStream(
-              request: captureAny(named: 'request'),
+            () => mockClient.chatCompletions.createStream(
+              captureAny(),
             ),
           ).captured;
 
-          final request = captured.first as CreateChatCompletionRequest;
+          final request = captured.first as ChatCompletionCreateRequest;
           expect(
             request.reasoningEffort,
             entry.value,
@@ -1735,11 +1732,11 @@ void main() {
 
     test('generate with empty tools list does not set toolChoice', () async {
       // Arrange
-      final emptyTools = <ChatCompletionTool>[];
+      final emptyTools = <Tool>[];
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -1762,12 +1759,12 @@ void main() {
 
       // Assert
       final captured = verify(
-        () => mockClient.createChatCompletionStream(
-          request: captureAny(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          captureAny(),
         ),
       ).captured;
 
-      final request = captured.first as CreateChatCompletionRequest;
+      final request = captured.first as ChatCompletionCreateRequest;
       expect(request.toolChoice, isNull);
       expect(request.tools, isEmpty);
     });
@@ -1775,9 +1772,9 @@ void main() {
     test('generate with non-empty tools list sets toolChoice', () async {
       // Arrange
       final tools = [
-        const ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        const Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: 'test_function',
             description: 'A test function',
           ),
@@ -1785,8 +1782,8 @@ void main() {
       ];
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -1809,12 +1806,12 @@ void main() {
 
       // Assert
       final captured = verify(
-        () => mockClient.createChatCompletionStream(
-          request: captureAny(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          captureAny(),
         ),
       ).captured;
 
-      final request = captured.first as CreateChatCompletionRequest;
+      final request = captured.first as ChatCompletionCreateRequest;
       expect(request.toolChoice, isNotNull);
       expect(request.tools, hasLength(1));
     });
@@ -1863,14 +1860,14 @@ void main() {
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'test-id',
               created: DateTime(2024, 3, 15).millisecondsSinceEpoch ~/ 1000,
               model: model,
-              choices: [
-                const ChatCompletionStreamResponseChoice(
+              choices: const [
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'Hello'),
+                  delta: ChatDelta(content: 'Hello'),
                 ),
               ],
             ),
@@ -1889,7 +1886,7 @@ void main() {
             .toList();
 
         expect(result, hasLength(1));
-        expect(result.first.choices!.first.delta!.content, 'Hello');
+        expect(result.first.choices!.first.delta.content, 'Hello');
 
         verify(
           () => mockGeminiRepo.generateText(
@@ -2114,9 +2111,9 @@ void main() {
       final provider = createGeminiProvider();
       const model = 'gemini-2.5-pro';
       final tools = [
-        const ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        const Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: 'test_function',
             description: 'A test function',
             parameters: <String, dynamic>{
@@ -2227,14 +2224,14 @@ void main() {
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'test-id',
               created: DateTime(2024, 3, 15).millisecondsSinceEpoch ~/ 1000,
               model: model,
-              choices: [
-                const ChatCompletionStreamResponseChoice(
+              choices: const [
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'Response'),
+                  delta: ChatDelta(content: 'Response'),
                 ),
               ],
             ),
@@ -2242,13 +2239,9 @@ void main() {
         );
 
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Hello'),
-          ),
-          const ChatCompletionMessage.assistant(content: 'Hi there!'),
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('How are you?'),
-          ),
+          const UserMessage(content: UserTextContent('Hello')),
+          const AssistantMessage(content: 'Hi there!'),
+          const UserMessage(content: UserTextContent('How are you?')),
         ];
 
         final result = await repository
@@ -2261,7 +2254,7 @@ void main() {
             .toList();
 
         expect(result, hasLength(1));
-        expect(result.first.choices!.first.delta!.content, 'Response');
+        expect(result.first.choices!.first.delta.content, 'Response');
 
         verify(
           () => mockGeminiRepo.generateTextWithMessages(
@@ -2280,13 +2273,8 @@ void main() {
       () async {
         final provider = createGeminiProvider();
         const model = 'gemini-2.5-pro';
-        const toolChoice = ChatCompletionToolChoiceOption.tool(
-          ChatCompletionNamedToolChoice(
-            type: ChatCompletionNamedToolChoiceType.function,
-            function: ChatCompletionFunctionCallOption(name: 'draft_day_plan'),
-          ),
-        );
-        ChatCompletionToolChoiceOption? capturedToolChoice;
+        const toolChoice = ToolChoiceFunction(name: 'draft_day_plan');
+        ToolChoice? capturedToolChoice;
 
         when(
           () => mockGeminiRepo.generateTextWithMessages(
@@ -2305,25 +2293,22 @@ void main() {
           ),
         ).thenAnswer((invocation) {
           capturedToolChoice =
-              invocation.namedArguments[#toolChoice]
-                  as ChatCompletionToolChoiceOption?;
+              invocation.namedArguments[#toolChoice] as ToolChoice?;
           return const Stream.empty();
         });
 
         await repository
             .generateWithMessages(
               messages: const [
-                ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Plan'),
-                ),
+                UserMessage(content: UserTextContent('Plan')),
               ],
               model: model,
               temperature: 0.5,
               provider: provider,
               tools: const [
-                ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(name: 'draft_day_plan'),
+                Tool(
+                  type: 'function',
+                  function: FunctionDefinition(name: 'draft_day_plan'),
                 ),
               ],
               toolChoice: toolChoice,
@@ -2357,9 +2342,7 @@ void main() {
       await repository
           .generateWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Continue'),
-              ),
+              UserMessage(content: UserTextContent('Continue')),
             ],
             model: model,
             temperature: 0.5,
@@ -2410,9 +2393,7 @@ void main() {
         await repository
             .generateWithMessages(
               messages: const [
-                ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Test'),
-                ),
+                UserMessage(content: UserTextContent('Test')),
               ],
               model: model,
               temperature: 0.5,
@@ -2460,9 +2441,7 @@ void main() {
         await repository
             .generateWithMessages(
               messages: const [
-                ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Test'),
-                ),
+                UserMessage(content: UserTextContent('Test')),
               ],
               model: model,
               temperature: 0.5,
@@ -2864,14 +2843,14 @@ void main() {
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'test-id',
               created: DateTime(2024, 3, 15).millisecondsSinceEpoch ~/ 1000,
               model: model,
-              choices: [
-                const ChatCompletionStreamResponseChoice(
+              choices: const [
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(content: 'Ollama'),
+                  delta: ChatDelta(content: 'Ollama'),
                 ),
               ],
             ),
@@ -2879,9 +2858,7 @@ void main() {
         );
 
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Hello'),
-          ),
+          const UserMessage(content: UserTextContent('Hello')),
         ];
 
         final result = await repository
@@ -2894,7 +2871,7 @@ void main() {
             .toList();
 
         expect(result, hasLength(1));
-        expect(result.first.choices!.first.delta!.content, 'Ollama');
+        expect(result.first.choices!.first.delta.content, 'Ollama');
 
         verify(
           () => mockOllamaRepo.generateTextWithMessages(
@@ -2927,8 +2904,8 @@ void main() {
 
     test('generate accepts null temperature parameter', () {
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -2947,19 +2924,19 @@ void main() {
       );
 
       final captured = verify(
-        () => mockClient.createChatCompletionStream(
-          request: captureAny(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          captureAny(),
         ),
       ).captured;
 
-      final request = captured.first as CreateChatCompletionRequest;
+      final request = captured.first as ChatCompletionCreateRequest;
       expect(request.temperature, isNull);
     });
 
     test('generateWithImages accepts null temperature parameter', () {
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -2979,12 +2956,12 @@ void main() {
       );
 
       final captured = verify(
-        () => mockClient.createChatCompletionStream(
-          request: captureAny(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          captureAny(),
         ),
       ).captured;
 
-      final request = captured.first as CreateChatCompletionRequest;
+      final request = captured.first as ChatCompletionCreateRequest;
       expect(request.temperature, isNull);
     });
 
@@ -2999,8 +2976,8 @@ void main() {
       );
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
@@ -3013,9 +2990,7 @@ void main() {
       // that null temperature is accepted by the method signature
       final stream = repository.generateWithMessages(
         messages: const [
-          ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Hello'),
-          ),
+          UserMessage(content: UserTextContent('Hello')),
         ],
         model: 'gpt-5-nano',
         temperature: null,
@@ -3024,7 +2999,7 @@ void main() {
 
       // Verify stream is created (actual API call would fail without mock,
       // but this tests the null temperature parameter is accepted)
-      expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+      expect(stream, isA<Stream<ChatStreamEvent>>());
     });
   });
 
@@ -3055,16 +3030,14 @@ void main() {
       // (conversation_repository or unified_ai_inference_repository)
       final stream = repository.generateWithMessages(
         messages: const [
-          ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Hello'),
-          ),
+          UserMessage(content: UserTextContent('Hello')),
         ],
         model: 'gpt-5.2',
         temperature: 1, // OpenAI GPT-5 only accepts 1.0
         provider: openAiProvider,
       );
 
-      expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+      expect(stream, isA<Stream<ChatStreamEvent>>());
       expect(stream.isBroadcast, isTrue);
     });
 
@@ -3082,16 +3055,14 @@ void main() {
 
         final stream = repository.generateWithMessages(
           messages: const [
-            ChatCompletionMessage.user(
-              content: ChatCompletionUserMessageContent.string('Hello'),
-            ),
+            UserMessage(content: UserTextContent('Hello')),
           ],
           model: 'custom-model',
           temperature: 0.7,
           provider: genericProvider,
         );
 
-        expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+        expect(stream, isA<Stream<ChatStreamEvent>>());
         expect(stream.isBroadcast, isTrue);
       },
     );
@@ -3108,16 +3079,14 @@ void main() {
 
       final stream = repository.generateWithMessages(
         messages: const [
-          ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Hello'),
-          ),
+          UserMessage(content: UserTextContent('Hello')),
         ],
         model: 'claude-opus-4',
         temperature: 0.5,
         provider: anthropicProvider,
       );
 
-      expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+      expect(stream, isA<Stream<ChatStreamEvent>>());
       expect(stream.isBroadcast, isTrue);
     });
 
@@ -3158,7 +3127,7 @@ void main() {
 
           // Assert - verify it went through OpenAI transcription endpoint
           expect(
-            response.choices?.first.delta?.content,
+            response.choices?.first.delta.content,
             equals('Transcribed text'),
           );
 
@@ -3209,7 +3178,7 @@ void main() {
 
           final response = await stream.first;
           expect(
-            response.choices?.first.delta?.content,
+            response.choices?.first.delta.content,
             equals('Transcribed text'),
           );
 
@@ -3253,7 +3222,7 @@ void main() {
 
           final response = await stream.first;
           expect(
-            response.choices?.first.delta?.content,
+            response.choices?.first.delta.content,
             equals('Speaker 1: Hello'),
           );
 
@@ -3294,7 +3263,7 @@ void main() {
           );
 
           final response = await stream.first;
-          expect(response.choices?.first.delta?.content, equals('Transcribed'));
+          expect(response.choices?.first.delta.content, equals('Transcribed'));
 
           final captured = verify(
             () => mockHttpClient.send(captureAny()),
@@ -3333,7 +3302,7 @@ void main() {
 
           // The stream should be created (even though it won't work in practice)
           // It should NOT have sent to OpenAI's transcription endpoint
-          expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+          expect(stream, isA<Stream<ChatStreamEvent>>());
         },
       );
     });
@@ -3376,7 +3345,7 @@ void main() {
             final response = await stream.first;
 
             expect(
-              response.choices?.first.delta?.content,
+              response.choices?.first.delta.content,
               equals('Mistral transcribed text'),
             );
 
@@ -3429,7 +3398,7 @@ void main() {
 
           final response = await stream.first;
           expect(
-            response.choices?.first.delta?.content,
+            response.choices?.first.delta.content,
             equals('Legacy model transcription'),
           );
         },
@@ -3457,7 +3426,7 @@ void main() {
           );
 
           // Should NOT route to Mistral transcription
-          expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+          expect(stream, isA<Stream<ChatStreamEvent>>());
         },
       );
 
@@ -3538,7 +3507,7 @@ void main() {
           );
 
           // Non-voxtral model should use chat completions fallback
-          expect(stream, isA<Stream<CreateChatCompletionStreamResponse>>());
+          expect(stream, isA<Stream<ChatStreamEvent>>());
         },
       );
     });
@@ -3573,8 +3542,8 @@ void main() {
           );
 
           when(
-            () => mockClient.createChatCompletionStream(
-              request: any(named: 'request'),
+            () => mockClient.chatCompletions.createStream(
+              any(),
             ),
           ).thenAnswer(
             (_) => Stream.fromIterable([
@@ -3591,22 +3560,22 @@ void main() {
             apiKey: 'test-key',
             provider: openAiProvider,
             overrideClient: mockClient,
-            audioFormat: ChatCompletionMessageInputAudioFormat.wav,
+            audioFormat: AudioFormat.wav,
           );
 
           // Assert
           final captured = verify(
-            () => mockClient.createChatCompletionStream(
-              request: captureAny(named: 'request'),
+            () => mockClient.chatCompletions.createStream(
+              captureAny(),
             ),
           ).captured;
 
-          final request = captured.first as CreateChatCompletionRequest;
-          final requestString = request.toString();
+          final request = captured.first as ChatCompletionCreateRequest;
+          final requestString = jsonEncode(request.toJson());
           // Check for format: wav in the audio input configuration
           expect(
             requestString,
-            contains('format: ChatCompletionMessageInputAudioFormat.wav'),
+            contains('"format":"wav"'),
           );
         },
       );
@@ -3625,8 +3594,8 @@ void main() {
           );
 
           when(
-            () => mockClient.createChatCompletionStream(
-              request: any(named: 'request'),
+            () => mockClient.chatCompletions.createStream(
+              any(),
             ),
           ).thenAnswer(
             (_) => Stream.fromIterable([
@@ -3647,17 +3616,17 @@ void main() {
 
           // Assert
           final captured = verify(
-            () => mockClient.createChatCompletionStream(
-              request: captureAny(named: 'request'),
+            () => mockClient.chatCompletions.createStream(
+              captureAny(),
             ),
           ).captured;
 
-          final request = captured.first as CreateChatCompletionRequest;
-          final requestString = request.toString();
+          final request = captured.first as ChatCompletionCreateRequest;
+          final requestString = jsonEncode(request.toJson());
           // Check for format: mp3 in the audio input configuration
           expect(
             requestString,
-            contains('format: ChatCompletionMessageInputAudioFormat.mp3'),
+            contains('"format":"mp3"'),
           );
         },
       );
@@ -3674,8 +3643,8 @@ void main() {
         );
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -3692,22 +3661,22 @@ void main() {
           apiKey: 'test-key',
           provider: mistralProvider,
           overrideClient: mockClient,
-          audioFormat: ChatCompletionMessageInputAudioFormat.wav,
+          audioFormat: AudioFormat.wav,
         );
 
         // Assert
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
-        final requestString = request.toString();
+        final request = captured.first as ChatCompletionCreateRequest;
+        final requestString = jsonEncode(request.toJson());
         // Check for format: wav in the audio input configuration
         expect(
           requestString,
-          contains('format: ChatCompletionMessageInputAudioFormat.wav'),
+          contains('"format":"wav"'),
         );
       });
 
@@ -3723,8 +3692,8 @@ void main() {
         );
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -3741,21 +3710,21 @@ void main() {
           apiKey: 'test-key',
           provider: genericProvider,
           overrideClient: mockClient,
-          audioFormat: ChatCompletionMessageInputAudioFormat.wav,
+          audioFormat: AudioFormat.wav,
         );
 
         // Assert - should use the passed audioFormat (wav)
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
-        final requestString = request.toString();
+        final request = captured.first as ChatCompletionCreateRequest;
+        final requestString = jsonEncode(request.toJson());
         expect(
           requestString,
-          contains('format: ChatCompletionMessageInputAudioFormat.wav'),
+          contains('"format":"wav"'),
         );
       });
 
@@ -3771,8 +3740,8 @@ void main() {
         );
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -3793,13 +3762,13 @@ void main() {
 
         // Assert - audio data should be prefixed with data URI
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
-        final requestString = request.toString();
+        final request = captured.first as ChatCompletionCreateRequest;
+        final requestString = jsonEncode(request.toJson());
         expect(requestString, contains('data:;base64,dGVzdC1hdWRpbw=='));
       });
 
@@ -3815,8 +3784,8 @@ void main() {
         );
 
         when(
-          () => mockClient.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer(
           (_) => Stream.fromIterable([
@@ -3837,13 +3806,13 @@ void main() {
 
         // Assert - audio data should NOT have data URI prefix
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
 
-        final request = captured.first as CreateChatCompletionRequest;
-        final requestString = request.toString();
+        final request = captured.first as ChatCompletionCreateRequest;
+        final requestString = jsonEncode(request.toJson());
         expect(requestString, isNot(contains('data:;base64,')));
         expect(requestString, contains('dGVzdC1hdWRpbw=='));
       });
@@ -3913,7 +3882,7 @@ void main() {
             .toList();
 
         expect(result, hasLength(1));
-        expect(result.first.choices?.first.delta?.content, 'Bonjour');
+        expect(result.first.choices?.first.delta.content, 'Bonjour');
 
         // Verify the request went to Mistral's chat/completions endpoint and
         // carried the prompt + system message in the serialized body.
@@ -3938,9 +3907,7 @@ void main() {
         final result = await repository
             .generateWithMessages(
               messages: const [
-                ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Hi'),
-                ),
+                UserMessage(content: UserTextContent('Hi')),
               ],
               model: 'mistral-large',
               temperature: 0.5,
@@ -3949,7 +3916,7 @@ void main() {
             .toList();
 
         expect(result, hasLength(1));
-        expect(result.first.choices?.first.delta?.content, 'Salut');
+        expect(result.first.choices?.first.delta.content, 'Salut');
 
         // generateWithMessages reads baseUrl/apiKey from the provider itself.
         final captured = verify(
@@ -3970,24 +3937,17 @@ void main() {
         stubSseSend('Planned');
 
         const tools = [
-          ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(name: 'draft_day_plan'),
+          Tool(
+            type: 'function',
+            function: FunctionDefinition(name: 'draft_day_plan'),
           ),
         ];
-        const toolChoice = ChatCompletionToolChoiceOption.tool(
-          ChatCompletionNamedToolChoice(
-            type: ChatCompletionNamedToolChoiceType.function,
-            function: ChatCompletionFunctionCallOption(name: 'draft_day_plan'),
-          ),
-        );
+        const toolChoice = ToolChoiceFunction(name: 'draft_day_plan');
 
         await repository
             .generateWithMessages(
               messages: const [
-                ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Plan'),
-                ),
+                UserMessage(content: UserTextContent('Plan')),
               ],
               model: 'mistral-large',
               temperature: 0.5,
@@ -4038,7 +3998,7 @@ void main() {
             .toList();
 
         expect(result, hasLength(1));
-        expect(result.first.choices?.first.delta?.content, 'transcribed words');
+        expect(result.first.choices?.first.delta.content, 'transcribed words');
 
         final captured = verify(
           () => mockHttpClient.send(captureAny()),
@@ -4063,9 +4023,9 @@ void main() {
     const apiKey = 'test-key';
 
     final tools = [
-      const ChatCompletionTool(
-        type: ChatCompletionToolType.function,
-        function: FunctionObject(
+      const Tool(
+        type: 'function',
+        function: FunctionDefinition(
           name: 'lookup',
           description: 'Look something up',
         ),
@@ -4080,16 +4040,16 @@ void main() {
       repository = bench.repository;
 
       when(
-        () => mockClient.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => mockClient.chatCompletions.createStream(
+          any(),
         ),
       ).thenAnswer(
         (_) => Stream.fromIterable([
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-id',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(content: 'ok'),
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(content: 'ok'),
                 index: 0,
               ),
             ],
@@ -4122,16 +4082,16 @@ void main() {
             .toList();
 
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
 
         // System message prepended (line 277) + user image message.
         expect(request.messages, hasLength(2));
-        expect(request.messages.first.role, ChatCompletionMessageRole.system);
-        expect(request.toString(), contains('You see images'));
+        expect(request.messages.first.role, 'system');
+        expect(jsonEncode(request.toJson()), contains('You see images'));
         // Tools forwarded (lines 266-268 logging branch executed).
         expect(request.tools, hasLength(1));
         expect(request.tools!.first.function.name, 'lookup');
@@ -4165,16 +4125,16 @@ void main() {
             .toList();
 
         final captured = verify(
-          () => mockClient.createChatCompletionStream(
-            request: captureAny(named: 'request'),
+          () => mockClient.chatCompletions.createStream(
+            captureAny(),
           ),
         ).captured;
-        final request = captured.first as CreateChatCompletionRequest;
+        final request = captured.first as ChatCompletionCreateRequest;
 
         // System message prepended (line 457) + user audio message.
         expect(request.messages, hasLength(2));
-        expect(request.messages.first.role, ChatCompletionMessageRole.system);
-        expect(request.toString(), contains('You transcribe'));
+        expect(request.messages.first.role, 'system');
+        expect(jsonEncode(request.toJson()), contains('You transcribe'));
         // Tools forwarded (lines 440-442 logging branch executed).
         expect(request.tools, hasLength(1));
         expect(request.tools!.first.function.name, 'lookup');
@@ -4217,10 +4177,8 @@ void main() {
         await repository
             .generateWithMessages(
               messages: const [
-                ChatCompletionMessage.system(content: 'System directive here'),
-                ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Question'),
-                ),
+                SystemMessage(content: 'System directive here'),
+                UserMessage(content: UserTextContent('Question')),
               ],
               model: 'gemini-2.5-pro',
               temperature: 0.6,
@@ -4250,9 +4208,7 @@ void main() {
         // broadcast stream is returned without throwing.
         final stream = repository.generateWithMessages(
           messages: const [
-            ChatCompletionMessage.user(
-              content: ChatCompletionUserMessageContent.string('Hi'),
-            ),
+            UserMessage(content: UserTextContent('Hi')),
           ],
           model: 'gpt-4o',
           temperature: 0.5,

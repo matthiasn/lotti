@@ -186,16 +186,16 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
             return Stream.fromIterable([makeStreamChunk('A summary.')]);
           }
           return Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'resp-tool',
               choices: [
-                ChatCompletionStreamResponseChoice(
-                  delta: ChatCompletionStreamResponseDelta(
+                ChatStreamChoice(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'call-1',
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        function: FunctionCallDelta(
                           name: recordingSummaryToolName,
                           arguments: jsonEncode({
                             EntrySummaryToolArgs.oneLiner: 'Build moved.',

@@ -13,9 +13,9 @@ import 'package:openai_dart/openai_dart.dart';
 const personRecordingSummaryToolName = 'summarize_person_recording';
 
 /// The tool handed to the model: one sentence, nothing else.
-const ChatCompletionTool personRecordingSummaryTool = ChatCompletionTool(
-  type: ChatCompletionToolType.function,
-  function: FunctionObject(
+const Tool personRecordingSummaryTool = Tool(
+  type: 'function',
+  function: FunctionDefinition(
     name: personRecordingSummaryToolName,
     description:
         'Publish a one-line summary of this recording. You MUST call this '
@@ -39,7 +39,7 @@ const ChatCompletionTool personRecordingSummaryTool = ChatCompletionTool(
 
 /// Pins the model to [personRecordingSummaryTool], or null for a model that
 /// answers a pin in prose (see [forcedToolChoiceFor]).
-ChatCompletionToolChoiceOption? personRecordingSummaryToolChoiceFor(
+ToolChoice? personRecordingSummaryToolChoiceFor(
   String modelId,
 ) => forcedToolChoiceFor(
   modelId: modelId,
@@ -77,7 +77,7 @@ String personRecordingSummaryPrompt({
 /// [PersonCaptureSortToolException] when there is none to read — worth one
 /// retry.
 String parsePersonRecordingSummaryToolCall(
-  List<ChatCompletionMessageToolCall> toolCalls,
+  List<ToolCall> toolCalls,
 ) {
   final call = toolCalls
       .where((c) => c.function.name == personRecordingSummaryToolName)

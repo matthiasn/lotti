@@ -22,8 +22,8 @@ class DayAgentTracingInferenceRepository
   final InferenceRepositoryInterface delegate;
   final DayAgentWakeTrace trace;
 
-  Stream<CreateChatCompletionStreamResponse> _traced(
-    Stream<CreateChatCompletionStreamResponse> Function() open,
+  Stream<ChatStreamEvent> _traced(
+    Stream<ChatStreamEvent> Function() open,
   ) async* {
     final index = trace.turnStarted();
     var awaitingFirst = true;
@@ -54,14 +54,14 @@ class DayAgentTracingInferenceRepository
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
@@ -83,15 +83,15 @@ class DayAgentTracingInferenceRepository
   );
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
     required String? systemMessage,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) => _traced(
     () => delegate.generateText(
       prompt: prompt,

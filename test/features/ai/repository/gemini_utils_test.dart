@@ -259,18 +259,18 @@ void main() {
       expect(body.containsKey('tools'), isFalse);
     });
 
-    test('maps ChatCompletionTool list to functionDeclarations', () {
+    test('maps Tool list to functionDeclarations', () {
       const tools = [
-        ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: 'lookup',
             description: 'lookup something',
           ),
         ),
-        ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: 'search',
           ),
         ),
@@ -299,17 +299,12 @@ void main() {
 
     test('serializes forced named tool choice', () {
       const tools = [
-        ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(name: 'draft_day_plan'),
+        Tool(
+          type: 'function',
+          function: FunctionDefinition(name: 'draft_day_plan'),
         ),
       ];
-      const toolChoice = ChatCompletionToolChoiceOption.tool(
-        ChatCompletionNamedToolChoice(
-          type: ChatCompletionNamedToolChoiceType.function,
-          function: ChatCompletionFunctionCallOption(name: 'draft_day_plan'),
-        ),
-      );
+      const toolChoice = ToolChoiceFunction(name: 'draft_day_plan');
 
       final body = GeminiUtils.buildRequestBody(
         prompt: 'Draft the day',
@@ -330,10 +325,10 @@ void main() {
     });
 
     test('maps each tool-choice mode to a Gemini functionCallingConfig', () {
-      const expected = {
-        ChatCompletionToolChoiceMode.none: 'NONE',
-        ChatCompletionToolChoiceMode.auto: 'AUTO',
-        ChatCompletionToolChoiceMode.required: 'ANY',
+      final expected = <ToolChoice, String>{
+        const ToolChoiceNone(): 'NONE',
+        const ToolChoiceAuto(): 'AUTO',
+        const ToolChoiceRequired(): 'ANY',
       };
 
       for (final entry in expected.entries) {
@@ -341,7 +336,7 @@ void main() {
           prompt: 'Draft the day',
           temperature: 0.2,
           thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 64),
-          toolChoice: ChatCompletionToolChoiceOption.mode(entry.key),
+          toolChoice: entry.key,
         );
 
         final functionCallingConfig =
@@ -372,12 +367,12 @@ void main() {
     test('handles malformed JSON in tool call arguments gracefully', () {
       // Tool call with invalid JSON arguments
       final messages = [
-        const ChatCompletionMessage.assistant(
+        const AssistantMessage(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'tool-1',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'test_function',
                 arguments: 'not valid json {{{',
               ),
@@ -436,26 +431,19 @@ void main() {
     });
 
     test('serializes forced named tool choice', () {
-      const toolChoice = ChatCompletionToolChoiceOption.tool(
-        ChatCompletionNamedToolChoice(
-          type: ChatCompletionNamedToolChoiceType.function,
-          function: ChatCompletionFunctionCallOption(name: 'draft_day_plan'),
-        ),
-      );
+      const toolChoice = ToolChoiceFunction(name: 'draft_day_plan');
 
       final body = GeminiUtils.buildMultiTurnRequestBody(
         domainLogger: MockDomainLogger(),
         messages: const [
-          ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Draft the day'),
-          ),
+          UserMessage(content: UserTextContent('Draft the day')),
         ],
         temperature: 0.2,
         thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 64),
         tools: const [
-          ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(name: 'draft_day_plan'),
+          Tool(
+            type: 'function',
+            function: FunctionDefinition(name: 'draft_day_plan'),
           ),
         ],
         toolChoice: toolChoice,
@@ -473,12 +461,12 @@ void main() {
 
     test('includes thought signatures in function calls', () {
       final messages = [
-        const ChatCompletionMessage.assistant(
+        const AssistantMessage(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'tool-1',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'test_function',
                 arguments: '{"key": "value"}',
               ),
@@ -508,12 +496,12 @@ void main() {
 
     test('omits thought signature when not in map', () {
       final messages = [
-        const ChatCompletionMessage.assistant(
+        const AssistantMessage(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'tool-1',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'test_function',
                 arguments: '{"key": "value"}',
               ),
@@ -540,20 +528,20 @@ void main() {
 
     test('handles multiple tool calls with mixed signatures', () {
       final messages = [
-        const ChatCompletionMessage.assistant(
+        const AssistantMessage(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'tool-0',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'func_a',
                 arguments: '{}',
               ),
             ),
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'tool-1',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'func_b',
                 arguments: '{}',
               ),
@@ -588,9 +576,7 @@ void main() {
 
     test('converts user message with string content', () {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello, world!'),
-        ),
+        const UserMessage(content: UserTextContent('Hello, world!')),
       ];
 
       final body = GeminiUtils.buildMultiTurnRequestBody(
@@ -610,7 +596,7 @@ void main() {
 
     test('converts assistant message with text content', () {
       final messages = [
-        const ChatCompletionMessage.assistant(
+        const AssistantMessage(
           content: 'I am an assistant response',
         ),
       ];
@@ -633,19 +619,19 @@ void main() {
     test('converts tool response message with correct function name', () {
       // Include assistant message with tool calls to build the ID->name mapping
       final messages = [
-        const ChatCompletionMessage.assistant(
+        const AssistantMessage(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-123',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'lookup_data',
                 arguments: '{}',
               ),
             ),
           ],
         ),
-        const ChatCompletionMessage.tool(
+        const ToolMessage(
           toolCallId: 'call-123',
           content: 'Tool result data',
         ),
@@ -669,59 +655,31 @@ void main() {
       expect((funcResponse['response'] as Map)['result'], 'Tool result data');
     });
 
-    test('converts function message (legacy format)', () {
-      final messages = [
-        const ChatCompletionMessage.function(
-          name: 'my_function',
-          content: 'Function result',
-        ),
-      ];
-
-      final body = GeminiUtils.buildMultiTurnRequestBody(
-        domainLogger: MockDomainLogger(),
-        messages: messages,
-        temperature: 0.7,
-        thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 256),
-      );
-
-      final contents = (body['contents'] as List).cast<Map<String, dynamic>>();
-      expect(contents.length, 1);
-      expect(contents.first['role'], 'user');
-      final parts = (contents.first['parts'] as List)
-          .cast<Map<String, dynamic>>();
-      final funcResponse = parts.first['functionResponse'] as Map;
-      expect(funcResponse['name'], 'my_function');
-      expect((funcResponse['response'] as Map)['result'], 'Function result');
-    });
-
     // Gemini 4 refuses `role: function` with HTTP 400 and wants a model turn's
     // calls answered together: the read_document → write_document_version
     // flow failed on its second request until this held.
     test('answers parallel calls in one user turn, never role function', () {
-      ChatCompletionMessageToolCall call(String id, String name) =>
-          ChatCompletionMessageToolCall(
-            id: id,
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
-              name: name,
-              arguments: '{"documentId":"doc-42"}',
-            ),
-          );
-      final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Update the plan'),
+      ToolCall call(String id, String name) => ToolCall(
+        id: id,
+        type: 'function',
+        function: FunctionCall(
+          name: name,
+          arguments: '{"documentId":"doc-42"}',
         ),
-        ChatCompletionMessage.assistant(
+      );
+      final messages = [
+        const UserMessage(content: UserTextContent('Update the plan')),
+        AssistantMessage(
           toolCalls: [
             call('tool_turn0_0', 'read_document'),
             call('tool_turn0_1', 'update_task_status'),
           ],
         ),
-        const ChatCompletionMessage.tool(
+        const ToolMessage(
           toolCallId: 'tool_turn0_0',
           content: '# Release plan',
         ),
-        const ChatCompletionMessage.tool(
+        const ToolMessage(
           toolCallId: 'tool_turn0_1',
           content: 'Status proposed.',
         ),
@@ -756,10 +714,8 @@ void main() {
 
     test('skips system messages (handled separately)', () {
       final messages = [
-        const ChatCompletionMessage.system(content: 'You are a helper'),
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
+        const SystemMessage(content: 'You are a helper'),
+        const UserMessage(content: UserTextContent('Hello')),
       ];
 
       final body = GeminiUtils.buildMultiTurnRequestBody(
@@ -780,15 +736,13 @@ void main() {
 
     test('includes tools in request body', () {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Call a function'),
-        ),
+        const UserMessage(content: UserTextContent('Call a function')),
       ];
 
       const tools = [
-        ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: 'my_tool',
             description: 'Does something',
             parameters: {'type': 'object', 'properties': <String, dynamic>{}},
@@ -816,15 +770,13 @@ void main() {
 
     test('strips additionalProperties from tool parameter schemas', () {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Call a function'),
-        ),
+        const UserMessage(content: UserTextContent('Call a function')),
       ];
 
       const tools = [
-        ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: 'my_tool',
             description: 'Does something',
             parameters: {
@@ -884,15 +836,13 @@ void main() {
       // A schema value that is a List of Map sub-schemas (e.g. anyOf) must
       // have additionalProperties stripped recursively from each list element.
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Call a function'),
-        ),
+        const UserMessage(content: UserTextContent('Call a function')),
       ];
 
       const tools = [
-        ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: 'my_tool',
             parameters: {
               'type': 'object',
@@ -956,9 +906,9 @@ void main() {
 
     test('strips additionalProperties from buildRequestBody tools too', () {
       const tools = [
-        ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: 'my_tool',
             parameters: {
               'type': 'object',
@@ -986,10 +936,8 @@ void main() {
 
     test('skips assistant message with no content or tool calls', () {
       final messages = [
-        const ChatCompletionMessage.assistant(),
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
+        const AssistantMessage(),
+        const UserMessage(content: UserTextContent('Hello')),
       ];
 
       final body = GeminiUtils.buildMultiTurnRequestBody(
@@ -1007,9 +955,7 @@ void main() {
 
     test('handles empty string system message', () {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
+        const UserMessage(content: UserTextContent('Hello')),
       ];
 
       final body = GeminiUtils.buildMultiTurnRequestBody(
@@ -1026,9 +972,7 @@ void main() {
 
     test('includes maxTokens in generation config', () {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
+        const UserMessage(content: UserTextContent('Hello')),
       ];
 
       final body = GeminiUtils.buildMultiTurnRequestBody(
@@ -1045,14 +989,10 @@ void main() {
 
     test('converts user message with content parts including image', () {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.parts([
-            ChatCompletionMessageContentPart.text(text: 'Describe this: '),
-            ChatCompletionMessageContentPart.image(
-              imageUrl: ChatCompletionMessageImageUrl(
-                url: 'data:image/png;base64,abc123',
-              ),
-            ),
+        const UserMessage(
+          content: UserPartsContent([
+            TextContentPart(text: 'Describe this: '),
+            ImageContentPart(url: 'data:image/png;base64,abc123'),
           ]),
         ),
       ];
@@ -1076,14 +1016,12 @@ void main() {
 
     test('converts user message with audio content part', () {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.parts([
-            ChatCompletionMessageContentPart.text(text: 'Transcribe: '),
-            ChatCompletionMessageContentPart.audio(
-              inputAudio: ChatCompletionMessageInputAudio(
-                data: 'base64audiodata',
-                format: ChatCompletionMessageInputAudioFormat.wav,
-              ),
+        UserMessage(
+          content: UserPartsContent([
+            const TextContentPart(text: 'Transcribe: '),
+            ContentPart.inputAudio(
+              data: 'base64audiodata',
+              format: AudioFormat.wav,
             ),
           ]),
         ),
@@ -1105,14 +1043,8 @@ void main() {
 
     test('skips developer messages (not supported by Gemini)', () {
       final messages = [
-        const ChatCompletionMessage.developer(
-          content: ChatCompletionDeveloperMessageContent.text(
-            'Developer instructions',
-          ),
-        ),
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
+        const DeveloperMessage(content: 'Developer instructions'),
+        const UserMessage(content: UserTextContent('Hello')),
       ];
 
       final body = GeminiUtils.buildMultiTurnRequestBody(
@@ -1128,35 +1060,10 @@ void main() {
       expect(contents.first['role'], 'user');
     });
 
-    test('handles function message with null content', () {
-      final messages = [
-        const ChatCompletionMessage.function(
-          name: 'my_function',
-          content: null,
-        ),
-      ];
-
-      final body = GeminiUtils.buildMultiTurnRequestBody(
-        domainLogger: MockDomainLogger(),
-        messages: messages,
-        temperature: 0.7,
-        thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 256),
-      );
-
-      final contents = (body['contents'] as List).cast<Map<String, dynamic>>();
-      expect(contents.length, 1);
-      final parts = (contents.first['parts'] as List)
-          .cast<Map<String, dynamic>>();
-      final funcResponse = parts.first['functionResponse'] as Map;
-      expect(funcResponse['name'], 'my_function');
-      // Should use empty string for null content
-      expect((funcResponse['response'] as Map)['result'], '');
-    });
-
     test('falls back to toolCallId when function name not in mapping', () {
       // Tool response without corresponding assistant message
       final messages = [
-        const ChatCompletionMessage.tool(
+        const ToolMessage(
           toolCallId: 'unknown-id',
           content: 'Result',
         ),
@@ -1184,22 +1091,20 @@ void main() {
       test('all $count assistant tool calls produce functionCall parts', () {
         final toolCalls = List.generate(
           count,
-          (i) => ChatCompletionMessageToolCall(
+          (i) => ToolCall(
             id: 'call-$i',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'fn_$i',
               arguments: '{"n": $i}',
             ),
           ),
         );
-        final messages = <ChatCompletionMessage>[
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('go'),
-          ),
-          ChatCompletionMessage.assistant(toolCalls: toolCalls),
+        final messages = <ChatMessage>[
+          const UserMessage(content: UserTextContent('go')),
+          AssistantMessage(toolCalls: toolCalls),
           for (var i = 0; i < count; i++)
-            ChatCompletionMessage.tool(
+            ToolMessage(
               toolCallId: 'call-$i',
               content: 'result $i',
             ),

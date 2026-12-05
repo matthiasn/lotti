@@ -13,7 +13,6 @@ import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/project_agent_context_builder.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
@@ -391,7 +390,7 @@ void main() {
       final names = tools.map((t) => t.function.name).toSet();
       expect(names, contains('update_project_report'));
       for (final tool in tools) {
-        expect(tool.type, ChatCompletionToolType.function);
+        expect(tool.type, 'function');
       }
     });
 

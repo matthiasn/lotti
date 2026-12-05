@@ -16,7 +16,7 @@ import 'package:lotti/features/ai/repository/gemini_thinking_config.dart';
 import 'package:lotti/features/ai/repository/gemini_utils.dart';
 import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:openai_dart/openai_dart.dart';
+import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 
 export 'package:lotti/features/ai/repository/gemini_inference_payloads.dart'
     show GeneratedImage;
@@ -27,7 +27,7 @@ export 'package:lotti/features/ai/repository/gemini_inference_payloads.dart'
 /// - Calls Gemini's `:streamGenerateContent` REST endpoint directly using
 ///   the base URL and API key from the selected `AiConfigInferenceProvider`.
 /// - Translates Gemini responses (including thinking parts and function
-///   calls) into OpenAI-compatible `CreateChatCompletionStreamResponse` deltas
+///   calls) into OpenAI-compatible `ChatStreamEvent` deltas
 ///   so the rest of the app can consume a uniform format.
 /// - Implements robust, allocation-friendly parsing of mixed streaming
 ///   formats (NDJSON, SSE `data:` lines, and JSON array framing) without
@@ -109,7 +109,7 @@ class GeminiInferenceRepository {
   ///
   /// If the streaming call completes without emitting anything, a
   /// non-streaming fallback is invoked to avoid an empty response bubble.
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
@@ -117,8 +117,8 @@ class GeminiInferenceRepository {
     required AiConfigInferenceProvider provider,
     String? systemMessage,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ThoughtSignatureCollector? signatureCollector,
   }) async* {
     final uri = GeminiUtils.buildStreamGenerateContentUri(
@@ -424,14 +424,14 @@ class GeminiInferenceRepository {
           );
         }
         if (payload.toolChunks.isNotEmpty) {
-          yield CreateChatCompletionStreamResponse(
+          yield ChatStreamEvent(
             id: idPrefix,
             created: created,
             model: model,
             choices: [
-              ChatCompletionStreamResponseChoice(
+              ChatStreamChoice(
                 index: 0,
-                delta: ChatCompletionStreamResponseDelta(
+                delta: ChatDelta(
                   toolCalls: payload.toolChunks,
                 ),
               ),
@@ -440,7 +440,7 @@ class GeminiInferenceRepository {
         }
         // Emit usage for fallback response
         if (payload.usage != null) {
-          yield CreateChatCompletionStreamResponse(
+          yield ChatStreamEvent(
             id: idPrefix,
             created: created,
             model: model,
@@ -465,8 +465,8 @@ class GeminiInferenceRepository {
   /// Multi-turn streaming over an explicit message history. Thin delegator
   /// to [generateGeminiTextWithMessages] so the method remains a mockable
   /// class member.
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required GeminiThinkingConfig thinkingConfig,
@@ -474,8 +474,8 @@ class GeminiInferenceRepository {
     Map<String, String>? thoughtSignatures,
     String? systemMessage,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
   }) => generateGeminiTextWithMessages(

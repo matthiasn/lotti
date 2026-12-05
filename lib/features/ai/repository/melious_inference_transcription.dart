@@ -2,7 +2,7 @@ part of 'melious_inference_repository.dart';
 
 /// Audio transcription transport for Melious: chunked uploads and raw-bytes requests.
 extension _MeliousTranscription on MeliousInferenceRepository {
-  Stream<CreateChatCompletionStreamResponse> _transcribeAudioUploads({
+  Stream<ChatStreamEvent> _transcribeAudioUploads({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -17,13 +17,13 @@ extension _MeliousTranscription on MeliousInferenceRepository {
     final abortTrigger = Completer<void>();
     final incurredImpact = impactCollector ?? InferenceImpactCollector();
     var completedSegments = 0;
-    CompletionUsage? usage;
+    Usage? usage;
     final timedSegments = <AudioTimedSegment>[];
-    late final StreamController<CreateChatCompletionStreamResponse> controller;
+    late final StreamController<ChatStreamEvent> controller;
     Future<void> run() async {
       try {
         final bytes = base64Decode(audioBase64);
-        Future<CreateChatCompletionStreamResponse> upload(
+        Future<ChatStreamEvent> upload(
           Uint8List payload,
           String filename,
         ) async {
@@ -89,14 +89,14 @@ extension _MeliousTranscription on MeliousInferenceRepository {
           }
         } else {
           final texts = <String>[];
-          CreateChatCompletionStreamResponse? last;
+          ChatStreamEvent? last;
           await for (final file in _audioSegmentEncoder(bytes)) {
             if (canceled) break;
             final payload = await _temporaryFileReader(file);
             if (canceled) break;
             final result = await upload(payload, 'audio.mp3');
             completedSegments++;
-            texts.add(result.choices?.first.delta?.content ?? '');
+            texts.add(result.textDelta ?? '');
             usage = combineCompletionUsage(usage, result.usage);
             last = result;
             if (canceled) break;
@@ -111,8 +111,8 @@ extension _MeliousTranscription on MeliousInferenceRepository {
             controller.add(
               last.copyWith(
                 choices: [
-                  ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(
+                  ChatStreamChoice(
+                    delta: ChatDelta(
                       content: texts.join('\n\n'),
                     ),
                     index: 0,
@@ -152,7 +152,7 @@ extension _MeliousTranscription on MeliousInferenceRepository {
       }
     }
 
-    controller = StreamController<CreateChatCompletionStreamResponse>(
+    controller = StreamController<ChatStreamEvent>(
       onListen: () => unawaited(run()),
       onCancel: () {
         canceled = true;
@@ -162,7 +162,7 @@ extension _MeliousTranscription on MeliousInferenceRepository {
     return controller.stream;
   }
 
-  Stream<CreateChatCompletionStreamResponse> _transcribeAudioBytes({
+  Stream<ChatStreamEvent> _transcribeAudioBytes({
     required String model,
     required Uint8List audioBytes,
     required String filename,

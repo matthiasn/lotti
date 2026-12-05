@@ -650,19 +650,19 @@ class _RecordedRequest {
 class _FakeInferenceRepository extends InferenceRepositoryInterface {
   new(this.responses, {this.error});
 
-  final List<CreateChatCompletionStreamResponse> responses;
+  final List<ChatStreamEvent> responses;
   final Object? error;
   final requests = <_RecordedRequest>[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     InferenceImpactCollector? impactCollector,
@@ -676,18 +676,18 @@ class _FakeInferenceRepository extends InferenceRepositoryInterface {
     );
     final error = this.error;
     if (error != null) {
-      return Stream<CreateChatCompletionStreamResponse>.error(error);
+      return Stream<ChatStreamEvent>.error(error);
     }
     return Stream.fromIterable(responses);
   }
 }
 
-CreateChatCompletionStreamResponse _content(String text) {
-  return CreateChatCompletionStreamResponse(
+ChatStreamEvent _content(String text) {
+  return ChatStreamEvent(
     id: 'content',
     choices: [
-      ChatCompletionStreamResponseChoice(
-        delta: ChatCompletionStreamResponseDelta(content: text),
+      ChatStreamChoice(
+        delta: ChatDelta(content: text),
         index: 0,
       ),
     ],
@@ -696,15 +696,15 @@ CreateChatCompletionStreamResponse _content(String text) {
   );
 }
 
-CreateChatCompletionStreamResponse _toolCall({
+ChatStreamEvent _toolCall({
   required String name,
   required String argumentsJson,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: 'tool',
     choices: [
-      ChatCompletionStreamResponseChoice(
-        delta: ChatCompletionStreamResponseDelta.fromJson({
+      ChatStreamChoice(
+        delta: ChatDelta.fromJson({
           'tool_calls': [
             {
               'index': 0,
@@ -725,7 +725,7 @@ CreateChatCompletionStreamResponse _toolCall({
   );
 }
 
-CreateChatCompletionStreamResponse _toolCallChunk({
+ChatStreamEvent _toolCallChunk({
   required String argumentsJson,
   String? id,
   String? name,
@@ -745,11 +745,11 @@ CreateChatCompletionStreamResponse _toolCallChunk({
     toolCall['id'] = id;
   }
 
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: 'tool',
     choices: [
-      ChatCompletionStreamResponseChoice(
-        delta: ChatCompletionStreamResponseDelta.fromJson({
+      ChatStreamChoice(
+        delta: ChatDelta.fromJson({
           'tool_calls': [toolCall],
         }),
         index: 0,
@@ -760,12 +760,12 @@ CreateChatCompletionStreamResponse _toolCallChunk({
   );
 }
 
-CreateChatCompletionStreamResponse _toolCallChunkWithoutFunction() {
-  return CreateChatCompletionStreamResponse(
+ChatStreamEvent _toolCallChunkWithoutFunction() {
+  return ChatStreamEvent(
     id: 'tool',
     choices: [
-      ChatCompletionStreamResponseChoice(
-        delta: ChatCompletionStreamResponseDelta.fromJson({
+      ChatStreamChoice(
+        delta: ChatDelta.fromJson(const {
           'tool_calls': [
             {
               'index': 0,
@@ -782,24 +782,24 @@ CreateChatCompletionStreamResponse _toolCallChunkWithoutFunction() {
   );
 }
 
-CreateChatCompletionStreamResponse _chunkWithoutChoices() {
-  return const CreateChatCompletionStreamResponse(
+ChatStreamEvent _chunkWithoutChoices() {
+  return const ChatStreamEvent(
     id: 'empty',
     object: 'chat.completion.chunk',
     created: 0,
   );
 }
 
-CreateChatCompletionStreamResponse _usage({
+ChatStreamEvent _usage({
   required int inputTokens,
   required int outputTokens,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: 'usage',
     choices: const [],
     object: 'chat.completion.chunk',
     created: 0,
-    usage: CompletionUsage(
+    usage: Usage(
       promptTokens: inputTokens,
       completionTokens: outputTokens,
       totalTokens: inputTokens + outputTokens,

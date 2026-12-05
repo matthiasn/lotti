@@ -37,18 +37,17 @@ void main() {
   /// assert the resolved model id, temperature, and trimmed transcript.
   Invocation? lastGenerate;
 
-  CreateChatCompletionStreamResponse chunk(String content) =>
-      CreateChatCompletionStreamResponse(
-        id: 'r',
-        object: 'chat.completion.chunk',
-        created: 0,
-        choices: [
-          ChatCompletionStreamResponseChoice(
-            delta: ChatCompletionStreamResponseDelta(content: content),
-            index: 0,
-          ),
-        ],
-      );
+  ChatStreamEvent chunk(String content) => ChatStreamEvent(
+    id: 'r',
+    object: 'chat.completion.chunk',
+    created: 0,
+    choices: [
+      ChatStreamChoice(
+        delta: ChatDelta(content: content),
+        index: 0,
+      ),
+    ],
+  );
 
   void stubCategory({String? defaultProfileId}) {
     when(() => categoryRepo.getCategoryById(categoryId)).thenAnswer(
@@ -121,7 +120,7 @@ void main() {
         geminiThinkingMode: any(named: 'geminiThinkingMode'),
       ),
     ).thenAnswer(
-      (_) => Stream<CreateChatCompletionStreamResponse>.error(error),
+      (_) => Stream<ChatStreamEvent>.error(error),
     );
   }
 
@@ -312,12 +311,12 @@ void main() {
         ).thenAnswer(
           (_) => Stream.fromIterable([
             chunk('{"title":"Plan launch","items":[]}'),
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'usage',
               object: 'chat.completion.chunk',
               created: 0,
               choices: [],
-              usage: CompletionUsage(
+              usage: Usage(
                 promptTokens: 12,
                 completionTokens: 8,
                 totalTokens: 20,

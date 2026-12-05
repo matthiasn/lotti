@@ -358,10 +358,10 @@ void main() {
 
     test('a completed provider turn stays closed after the wake deadline', () {
       fakeAsync((async) {
-        final source = StreamController<CreateChatCompletionStreamResponse>(
+        final source = StreamController<ChatStreamEvent>(
           sync: true,
         );
-        final chunks = <CreateChatCompletionStreamResponse>[];
+        final chunks = <ChatStreamEvent>[];
         final errors = <Object>[];
         final repository = DayAgentTimeoutInferenceRepository(
           delegate: _StreamInferenceRepository(source.stream),
@@ -400,7 +400,7 @@ void main() {
       () {
         fakeAsync((async) {
           var upstreamListened = false;
-          final source = StreamController<CreateChatCompletionStreamResponse>(
+          final source = StreamController<ChatStreamEvent>(
             sync: true,
             onListen: () {
               upstreamListened = true;
@@ -445,11 +445,11 @@ void main() {
 
     test('a later provider turn cannot start after the deadline expires', () {
       fakeAsync((async) {
-        final first = StreamController<CreateChatCompletionStreamResponse>(
+        final first = StreamController<ChatStreamEvent>(
           sync: true,
         );
         var secondListened = false;
-        final second = StreamController<CreateChatCompletionStreamResponse>(
+        final second = StreamController<ChatStreamEvent>(
           sync: true,
           onListen: () {
             secondListened = true;
@@ -501,7 +501,7 @@ void main() {
     test('downstream cancellation cancels the active provider stream', () {
       fakeAsync((async) {
         var upstreamCancelled = false;
-        final source = StreamController<CreateChatCompletionStreamResponse>(
+        final source = StreamController<ChatStreamEvent>(
           sync: true,
           onCancel: () {
             upstreamCancelled = true;
@@ -534,7 +534,7 @@ void main() {
     test('classifies and cancels a provider stream at the total deadline', () {
       fakeAsync((async) {
         var upstreamCancelled = false;
-        final source = StreamController<CreateChatCompletionStreamResponse>(
+        final source = StreamController<ChatStreamEvent>(
           sync: true,
           onCancel: () {
             upstreamCancelled = true;
@@ -585,7 +585,7 @@ void main() {
     test('stream activity does not extend the total deadline', () {
       fakeAsync((async) {
         var upstreamCancelled = false;
-        final source = StreamController<CreateChatCompletionStreamResponse>(
+        final source = StreamController<ChatStreamEvent>(
           sync: true,
           onCancel: () {
             upstreamCancelled = true;
@@ -625,11 +625,11 @@ void main() {
 
     test('later provider turns receive only the remaining wake deadline', () {
       fakeAsync((async) {
-        final first = StreamController<CreateChatCompletionStreamResponse>(
+        final first = StreamController<ChatStreamEvent>(
           sync: true,
         );
         var secondCancelled = false;
-        final second = StreamController<CreateChatCompletionStreamResponse>(
+        final second = StreamController<ChatStreamEvent>(
           sync: true,
           onCancel: () {
             secondCancelled = true;
@@ -682,7 +682,7 @@ void main() {
     test('disposing the wake cancels its deadline and active provider', () {
       fakeAsync((async) {
         var upstreamCancelled = false;
-        final source = StreamController<CreateChatCompletionStreamResponse>(
+        final source = StreamController<ChatStreamEvent>(
           sync: true,
           onCancel: () {
             upstreamCancelled = true;
@@ -723,7 +723,7 @@ void main() {
       'a provider stream subscribed after disposal closes without starting',
       () async {
         var upstreamListened = false;
-        final source = StreamController<CreateChatCompletionStreamResponse>(
+        final source = StreamController<ChatStreamEvent>(
           sync: true,
           onListen: () {
             upstreamListened = true;
@@ -758,7 +758,7 @@ void main() {
 
     test('absorbs an upstream error surfaced by timeout cancellation', () {
       fakeAsync((async) {
-        final source = StreamController<CreateChatCompletionStreamResponse>(
+        final source = StreamController<ChatStreamEvent>(
           sync: true,
           onCancel: () => Future<void>.error(
             StateError('detached provider request failed during cancellation'),
@@ -829,10 +829,10 @@ void main() {
       () async {
         final delegate = _RecordingInferenceRepository([
           Stream.value(
-            _textChunk(finishReason: ChatCompletionFinishReason.stop),
+            _textChunk(finishReason: FinishReason.stop),
           ),
           Stream.value(
-            _textChunk(finishReason: ChatCompletionFinishReason.stop),
+            _textChunk(finishReason: FinishReason.stop),
           ),
         ]);
         final repository = DayAgentOutputBudgetInferenceRepository(
@@ -869,7 +869,7 @@ void main() {
         final repository = DayAgentOutputBudgetInferenceRepository(
           delegate: _StreamInferenceRepository(
             Stream.fromIterable([
-              _textChunk(finishReason: ChatCompletionFinishReason.length),
+              _textChunk(finishReason: FinishReason.length),
               _usageChunk(outputTokens: 4096),
             ]),
           ),
@@ -885,8 +885,8 @@ void main() {
             provider: testInferenceProvider(),
           ),
           emitsInOrder([
-            isA<CreateChatCompletionStreamResponse>(),
-            isA<CreateChatCompletionStreamResponse>(),
+            isA<ChatStreamEvent>(),
+            isA<ChatStreamEvent>(),
             emitsError(
               isA<DayAgentOutputLimitExceededException>()
                   .having(
@@ -911,7 +911,7 @@ void main() {
         final repository = DayAgentOutputBudgetInferenceRepository(
           delegate: _StreamInferenceRepository(
             Stream.fromIterable([
-              _textChunk(finishReason: ChatCompletionFinishReason.stop),
+              _textChunk(finishReason: FinishReason.stop),
               _usageChunk(outputTokens: 4096),
             ]),
           ),
@@ -940,7 +940,7 @@ void main() {
         final repository = DayAgentOutputBudgetInferenceRepository(
           delegate: _StreamInferenceRepository(
             Stream.fromIterable([
-              _textChunk(finishReason: ChatCompletionFinishReason.stop),
+              _textChunk(finishReason: FinishReason.stop),
               _usageChunk(outputTokens: 3000, reasoningTokens: 1096),
             ]),
           ),
@@ -967,7 +967,7 @@ void main() {
       'OpenAI-compatible completion usage does not double-count reasoning',
       () async {
         final chunks = [
-          _textChunk(finishReason: ChatCompletionFinishReason.stop),
+          _textChunk(finishReason: FinishReason.stop),
           _usageChunk(outputTokens: 3000, reasoningTokens: 1096),
         ];
         final repository = DayAgentOutputBudgetInferenceRepository(
@@ -995,7 +995,7 @@ void main() {
 
     test('a digest above the former ceiling completes normally', () async {
       final chunks = [
-        _textChunk(finishReason: ChatCompletionFinishReason.stop),
+        _textChunk(finishReason: FinishReason.stop),
         _usageChunk(outputTokens: 12000),
       ];
       final delegate = _RecordingInferenceRepository([
@@ -1096,7 +1096,7 @@ void main() {
     test('logs peak usage even when the provider subsequently fails', () async {
       final logger = MockDomainLogger();
       final failure = StateError('provider disconnected');
-      Stream<CreateChatCompletionStreamResponse> source() async* {
+      Stream<ChatStreamEvent> source() async* {
         yield _usageChunk(outputTokens: 7000);
         yield _usageChunk(outputTokens: 5000);
         throw failure;
@@ -1173,38 +1173,37 @@ void main() {
   });
 }
 
-CreateChatCompletionStreamResponse _thinkingChunk(String model) =>
-    CreateChatCompletionStreamResponse(
-      id: 'thinking',
-      created: 0,
-      model: model,
-      choices: const [],
-    );
+ChatStreamEvent _thinkingChunk(String model) => ChatStreamEvent(
+  id: 'thinking',
+  created: 0,
+  model: model,
+  choices: const [],
+);
 
-CreateChatCompletionStreamResponse _textChunk({
-  required ChatCompletionFinishReason finishReason,
-}) => CreateChatCompletionStreamResponse(
+ChatStreamEvent _textChunk({
+  required FinishReason finishReason,
+}) => ChatStreamEvent(
   id: 'text',
   created: 0,
   model: 'model',
   choices: [
-    ChatCompletionStreamResponseChoice(
+    ChatStreamChoice(
       index: 0,
-      delta: const ChatCompletionStreamResponseDelta(content: 'response'),
+      delta: const ChatDelta(content: 'response'),
       finishReason: finishReason,
     ),
   ],
 );
 
-CreateChatCompletionStreamResponse _usageChunk({
+ChatStreamEvent _usageChunk({
   required int outputTokens,
   int? reasoningTokens,
-}) => CreateChatCompletionStreamResponse(
+}) => ChatStreamEvent(
   id: 'usage',
   created: 0,
   model: 'model',
   choices: const [],
-  usage: CompletionUsage(
+  usage: Usage(
     promptTokens: 100,
     completionTokens: outputTokens,
     totalTokens: 100 + outputTokens,
@@ -1217,29 +1216,29 @@ CreateChatCompletionStreamResponse _usageChunk({
 class _StreamInferenceRepository implements InferenceRepositoryInterface {
   const new(this.stream);
 
-  final Stream<CreateChatCompletionStreamResponse> stream;
+  final Stream<ChatStreamEvent> stream;
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
     required String? systemMessage,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) => stream;
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
@@ -1250,32 +1249,32 @@ class _StreamInferenceRepository implements InferenceRepositoryInterface {
 class _SequenceInferenceRepository implements InferenceRepositoryInterface {
   new(this.streams);
 
-  final List<Stream<CreateChatCompletionStreamResponse>> streams;
+  final List<Stream<ChatStreamEvent>> streams;
   var _next = 0;
 
-  Stream<CreateChatCompletionStreamResponse> _take() => streams[_next++];
+  Stream<ChatStreamEvent> _take() => streams[_next++];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
     required String? systemMessage,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) => _take();
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
@@ -1286,36 +1285,36 @@ class _SequenceInferenceRepository implements InferenceRepositoryInterface {
 class _RecordingInferenceRepository implements InferenceRepositoryInterface {
   new(this.streams);
 
-  final List<Stream<CreateChatCompletionStreamResponse>> streams;
+  final List<Stream<ChatStreamEvent>> streams;
   final List<int?> maxCompletionTokens = [];
   var _next = 0;
 
-  Stream<CreateChatCompletionStreamResponse> _take(int? limit) {
+  Stream<ChatStreamEvent> _take(int? limit) {
     maxCompletionTokens.add(limit);
     return streams[_next++];
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
     required String? systemMessage,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) => _take(maxCompletionTokens);
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,

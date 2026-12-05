@@ -1,12 +1,12 @@
 import 'package:openai_dart/openai_dart.dart';
 
-/// Parses OpenAI-compatible `usage` payloads into [CompletionUsage].
+/// Parses OpenAI-compatible `usage` payloads into [Usage].
 ///
 /// Providers are not perfectly consistent: streamed chat completions usually
 /// report `prompt_tokens`/`completion_tokens`, while a few compatible servers
 /// use input/output naming or camelCase keys. Unsupported duration-only usage
 /// payloads (for example audio seconds without token counts) return null.
-CompletionUsage? parseCompletionUsage(Object? raw) {
+Usage? parseCompletionUsage(Object? raw) {
   if (raw is! Map<dynamic, dynamic>) return null;
   final usage = raw;
 
@@ -49,7 +49,7 @@ CompletionUsage? parseCompletionUsage(Object? raw) {
   final promptTokenCount = promptTokens ?? 0;
   final completionTokenCount = completionTokens ?? 0;
 
-  return CompletionUsage(
+  return Usage(
     promptTokens: promptTokenCount,
     completionTokens: completionTokenCount,
     totalTokens: totalTokens ?? promptTokenCount + completionTokenCount,
@@ -77,9 +77,9 @@ int? _integerValue(Object? value) {
 }
 
 /// Sums token usage across physical requests belonging to one logical call.
-CompletionUsage? combineCompletionUsage(
-  CompletionUsage? a,
-  CompletionUsage? b,
+Usage? combineCompletionUsage(
+  Usage? a,
+  Usage? b,
 ) {
   if (a == null) return b;
   if (b == null) return a;
@@ -89,10 +89,10 @@ CompletionUsage? combineCompletionUsage(
   final bDetails = b.completionTokensDetails;
   final aPrompt = a.promptTokensDetails;
   final bPrompt = b.promptTokensDetails;
-  return CompletionUsage(
-    promptTokens: sum(a.promptTokens, b.promptTokens),
+  return Usage(
+    promptTokens: a.promptTokens + b.promptTokens,
     completionTokens: sum(a.completionTokens, b.completionTokens),
-    totalTokens: sum(a.totalTokens, b.totalTokens),
+    totalTokens: a.totalTokens + b.totalTokens,
     completionTokensDetails: aDetails == null && bDetails == null
         ? null
         : CompletionTokensDetails(

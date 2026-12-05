@@ -65,7 +65,7 @@ class _FakeCloudInferenceRepository extends CloudInferenceRepository {
   final String _response;
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generate(
+  Stream<ChatStreamEvent> generate(
     String prompt, {
     required String model,
     required double? temperature,
@@ -75,21 +75,21 @@ class _FakeCloudInferenceRepository extends CloudInferenceRepository {
     int? maxCompletionTokens,
     OpenAIClient? overrideClient,
     AiConfigInferenceProvider? provider,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     GeminiThinkingMode? geminiThinkingMode,
     ReasoningEffort? reasoningEffort,
     InferenceImpactCollector? impactCollector,
     bool preferStreaming = false,
   }) {
-    return Stream<CreateChatCompletionStreamResponse>.fromFuture(
-      Future<CreateChatCompletionStreamResponse>.delayed(
+    return Stream<ChatStreamEvent>.fromFuture(
+      Future<ChatStreamEvent>.delayed(
         const Duration(seconds: 3),
-        () => CreateChatCompletionStreamResponse(
+        () => ChatStreamEvent(
           id: 'tutorial-prompt-response',
           choices: [
-            ChatCompletionStreamResponseChoice(
-              delta: ChatCompletionStreamResponseDelta(content: _response),
+            ChatStreamChoice(
+              delta: ChatDelta(content: _response),
               index: 0,
             ),
           ],

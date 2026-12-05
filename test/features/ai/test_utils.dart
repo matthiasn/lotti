@@ -408,15 +408,15 @@ class ChecklistTestDataFactory {
     );
   }
 
-  static ChatCompletionMessageToolCall createToolCall({
+  static ToolCall createToolCall({
     required String functionName,
     required String arguments,
     String? id,
   }) {
-    return ChatCompletionMessageToolCall(
+    return ToolCall(
       id: id ?? 'tool-1',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: functionName,
         arguments: arguments,
       ),

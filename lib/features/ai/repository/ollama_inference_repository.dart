@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:lotti/classes/ai/ai_call_impact.dart';
@@ -46,15 +45,15 @@ class OllamaInferenceRepository implements InferenceRepositoryInterface {
   /// - Handles Ollama-specific response format
   /// - Provides comprehensive error handling
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
     required String? systemMessage,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice, // Ignored for Ollama
+    List<Tool>? tools,
+    ToolChoice? toolChoice, // Ignored for Ollama
   }) {
     // Validate inputs
     _api.validateRequest(
@@ -81,45 +80,34 @@ class OllamaInferenceRepository implements InferenceRepositoryInterface {
   /// This method accepts the full conversation messages for proper context.
   /// Note: Ollama doesn't support thought signatures, so those parameters are ignored.
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice, // Ignored for Ollama
+    List<Tool>? tools,
+    ToolChoice? toolChoice, // Ignored for Ollama
     Map<String, String>? thoughtSignatures, // Ignored for Ollama
     ThoughtSignatureCollector? signatureCollector, // Ignored for Ollama
     int? turnIndex, // Ignored for Ollama
     InferenceImpactCollector? impactCollector, // Ignored for Ollama (no impact)
   }) {
-    // Convert ChatCompletionMessage objects to Ollama format
-    final ollamaMessages = messages.map((msg) {
-      final content = msg.content;
-      // The remaining non-null shape is a developer message's content union,
-      // which is json_serializable throughout, so encoding it cannot fail.
-      final contentStr = switch (content) {
-        ChatCompletionUserMessageContent() =>
-          ContentExtractionHelper.extractTextFromUserContent(content),
-        String() => content,
-        null => null,
-        _ => jsonEncode(content),
-      };
-
-      // For tool responses, Ollama expects a different format
-      if (msg.role == ChatCompletionMessageRole.tool) {
-        return <String, dynamic>{
-          'role': 'tool',
-          'content': contentStr ?? '',
-        };
-      }
-
-      return <String, dynamic>{
-        'role': msg.role.name,
-        'content': contentStr ?? '',
-      };
-    }).toList();
+    // Convert ChatMessage objects to Ollama format
+    final ollamaMessages = [
+      for (final msg in messages)
+        <String, dynamic>{
+          'role': msg.role,
+          'content': switch (msg) {
+            SystemMessage(:final content) ||
+            DeveloperMessage(:final content) ||
+            ToolMessage(:final content) => content,
+            UserMessage(:final content) =>
+              ContentExtractionHelper.extractTextFromUserContent(content),
+            AssistantMessage(:final content) => content ?? '',
+          },
+        },
+    ];
 
     // Convert tools to Ollama format if provided
     final ollamaTools = tools != null && tools.isNotEmpty
@@ -175,7 +163,7 @@ class OllamaInferenceRepository implements InferenceRepositoryInterface {
 
   /// Image analysis. Thin delegator to [OllamaApiClient.generateWithImages]
   /// so the method remains a mockable class member.
-  Stream<CreateChatCompletionStreamResponse> generateWithImages({
+  Stream<ChatStreamEvent> generateWithImages({
     required String prompt,
     required String model,
     required double temperature,

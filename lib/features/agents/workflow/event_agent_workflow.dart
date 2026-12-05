@@ -603,7 +603,7 @@ class EventAgentWorkflow with AgentErrorLogging {
     required String modelId,
     required AiConfigInferenceProvider provider,
     required CloudInferenceWrapper inferenceRepo,
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required EventAgentStrategy strategy,
     String? consumptionAgentId,
     String? consumptionTaskId,

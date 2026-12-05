@@ -25,7 +25,7 @@ import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:openai_dart/openai_dart.dart';
+import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 
 import '../../../mocks/mocks.dart';
 
@@ -35,7 +35,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(Uri.parse('http://example.com'));
     registerFallbackValue(FakeBaseRequest());
-    registerFallbackValue(FakeCreateChatCompletionRequest());
+    registerFallbackValue(FakeChatCompletionCreateRequest());
     registerFallbackValue(FakeAiConfigInferenceProvider());
   });
 
@@ -98,9 +98,7 @@ void main() {
     expect(
       () => generateMore.generateWithMessages(
         messages: [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('private prompt'),
-          ),
+          const UserMessage(content: UserTextContent('private prompt')),
         ],
         model: 'tiny',
         temperature: null,
@@ -112,14 +110,14 @@ void main() {
   });
 
   test('sherpa audio routes to the embedded runner without HTTP', () async {
-    const chunk = CreateChatCompletionStreamResponse(
+    const chunk = ChatStreamEvent(
       id: 'embedded',
       object: 'chat.completion.chunk',
       created: 0,
       choices: [
-        ChatCompletionStreamResponseChoice(
+        ChatStreamChoice(
           index: 0,
-          delta: ChatCompletionStreamResponseDelta(content: 'local transcript'),
+          delta: ChatDelta(content: 'local transcript'),
         ),
       ],
     );
@@ -216,7 +214,7 @@ void main() {
 
         expect(chunks.single.id, 'mistral-voxtral-chat');
         expect(
-          chunks.single.choices?.single.delta?.content,
+          chunks.single.choices?.single.delta.content,
           'mistral voxtral chat text',
         );
         final request = mistralRepository.chatAudioCalls.single;
@@ -286,7 +284,7 @@ void main() {
             .first;
 
         expect(response.id, startsWith('whisper-'));
-        expect(response.choices?.single.delta?.content, transcript);
+        expect(response.choices?.single.delta.content, transcript);
         verify(
           () => httpClient.post(
             Uri.parse('$baseUrl/v1/audio/transcriptions'),
@@ -325,7 +323,7 @@ void main() {
             .first;
 
         expect(response.id, startsWith('omlx-transcription-'));
-        expect(response.choices?.single.delta?.content, transcript);
+        expect(response.choices?.single.delta.content, transcript);
 
         final captured = verify(
           () => httpClient.send(captureAny()),
@@ -363,7 +361,7 @@ void main() {
             .toList();
 
         expect(chunks.single.id, 'melious-transcription');
-        expect(chunks.single.choices?.single.delta?.content, 'melious text');
+        expect(chunks.single.choices?.single.delta.content, 'melious text');
         expect(meliousRepository.audioCalls, hasLength(1));
         expect(
           meliousRepository.audioCalls.single,
@@ -434,7 +432,7 @@ void main() {
 
         expect(chunks.single.id, 'melious-voxtral-chat');
         expect(
-          chunks.single.choices?.single.delta?.content,
+          chunks.single.choices?.single.delta.content,
           'melious voxtral chat text',
         );
         expect(
@@ -610,9 +608,7 @@ void main() {
       );
       final mistralProvider = providerOfType(InferenceProviderType.mistral);
       const messages = [
-        ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('hello'),
-        ),
+        UserMessage(content: UserTextContent('hello')),
       ];
 
       final chunks = await mistralGenerateMore
@@ -651,10 +647,8 @@ void main() {
       );
       final meliousProvider = providerOfType(InferenceProviderType.melious);
       const messages = [
-        ChatCompletionMessage.system(content: 'answer tersely'),
-        ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('hello'),
-        ),
+        SystemMessage(content: 'answer tersely'),
+        UserMessage(content: UserTextContent('hello')),
       ];
 
       final chunks = await meliousGenerateMore
@@ -669,7 +663,7 @@ void main() {
           .toList();
 
       expect(chunks.single.id, 'melious-messages');
-      expect(chunks.single.choices?.single.delta?.content, 'melious messages');
+      expect(chunks.single.choices?.single.delta.content, 'melious messages');
       expect(meliousRepository.messageCalls, hasLength(1));
       final call = meliousRepository.messageCalls.single;
       expect(call.messages, same(messages));
@@ -685,37 +679,34 @@ void main() {
   group('generateWithMessages concatenated tool-call arguments', () {
     final ollamaProvider = providerOfType(InferenceProviderType.ollama);
     const messages = [
-      ChatCompletionMessage.user(
-        content: ChatCompletionUserMessageContent.string('hello'),
-      ),
+      UserMessage(content: UserTextContent('hello')),
     ];
 
-    CreateChatCompletionStreamResponse toolCallChunk(String arguments) =>
-        CreateChatCompletionStreamResponse(
-          id: 'chunk',
-          choices: [
-            ChatCompletionStreamResponseChoice(
-              index: 0,
-              delta: ChatCompletionStreamResponseDelta(
-                toolCalls: [
-                  ChatCompletionStreamMessageToolCallChunk(
-                    index: 0,
-                    id: 'tool-1',
-                    type: ChatCompletionStreamMessageToolCallChunkType.function,
-                    function: ChatCompletionStreamMessageFunctionCall(
-                      name: 'function1',
-                      arguments: arguments,
-                    ),
-                  ),
-                ],
+    ChatStreamEvent toolCallChunk(String arguments) => ChatStreamEvent(
+      id: 'chunk',
+      choices: [
+        ChatStreamChoice(
+          index: 0,
+          delta: ChatDelta(
+            toolCalls: [
+              ToolCallDelta(
+                index: 0,
+                id: 'tool-1',
+                type: 'function',
+                function: FunctionCallDelta(
+                  name: 'function1',
+                  arguments: arguments,
+                ),
               ),
-            ),
-          ],
-          object: 'chat.completion.chunk',
-          created: 0,
-        );
+            ],
+          ),
+        ),
+      ],
+      object: 'chat.completion.chunk',
+      created: 0,
+    );
 
-    Future<List<CreateChatCompletionStreamResponse>> run(String arguments) {
+    Future<List<ChatStreamEvent>> run(String arguments) {
       when(
         () => ollamaRepo.generateTextWithMessages(
           messages: messages,
@@ -753,7 +744,7 @@ void main() {
               .choices
               ?.single
               .delta
-              ?.toolCalls
+              .toolCalls
               ?.single
               .function
               ?.arguments,
@@ -871,7 +862,7 @@ class _FakeOpenAiTranscriptionRepository extends OpenAiTranscriptionRepository {
   final prompts = <String?>[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
     required String apiKey,
@@ -900,7 +891,7 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
   final messageCalls =
       <
         ({
-          List<ChatCompletionMessage> messages,
+          List<ChatMessage> messages,
           ReasoningEffort? reasoningEffort,
           GeminiThinkingMode? thinkingMode,
           String? promptCacheKey,
@@ -908,7 +899,7 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
       >[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> transcribeChatAudio({
+  Stream<ChatStreamEvent> transcribeChatAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -935,15 +926,15 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required String baseUrl,
     required String apiKey,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
     GeminiThinkingMode? thinkingMode,
     String? promptCacheKey,
@@ -991,7 +982,7 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
   final messageCalls =
       <
         ({
-          List<ChatCompletionMessage> messages,
+          List<ChatMessage> messages,
           String model,
           String baseUrl,
           String apiKey,
@@ -1010,7 +1001,7 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
       >[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -1037,7 +1028,7 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> transcribeChatAudio({
+  Stream<ChatStreamEvent> transcribeChatAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -1066,15 +1057,15 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required String baseUrl,
     required String apiKey,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
     InferenceImpactCollector? impactCollector,
   }) {
@@ -1107,15 +1098,15 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
     return const GeneratedImage(bytes: [9, 8, 7], mimeType: 'image/png');
   }
 
-  static CreateChatCompletionStreamResponse _chunk({
+  static ChatStreamEvent _chunk({
     required String id,
     required String content,
   }) {
-    return CreateChatCompletionStreamResponse(
+    return ChatStreamEvent(
       id: id,
       choices: [
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(content: content),
+        ChatStreamChoice(
+          delta: ChatDelta(content: content),
           index: 0,
         ),
       ],

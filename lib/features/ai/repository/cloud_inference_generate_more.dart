@@ -24,7 +24,7 @@ import 'package:lotti/features/ai/repository/whisper_inference_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
 import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:openai_dart/openai_dart.dart';
+import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 
 /// Audio transcription, multi-turn, image generation, model install, and
 /// resource cleanup paths for [CloudInferenceRepository].
@@ -71,7 +71,7 @@ class CloudInferenceGenerateMore {
   /// Routes audio to the selected provider. Embedded sherpa transcription does
   /// not apply [speechDictionaryTerms] or task-context prompts: its current
   /// Whisper bindings do not expose prompt conditioning.
-  Stream<CreateChatCompletionStreamResponse> generateWithAudio(
+  Stream<ChatStreamEvent> generateWithAudio(
     String prompt, {
     required String model,
     required String audioBase64,
@@ -80,10 +80,9 @@ class CloudInferenceGenerateMore {
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
     OpenAIClient? overrideClient,
-    List<ChatCompletionTool>? tools,
+    List<Tool>? tools,
     bool stream = true,
-    ChatCompletionMessageInputAudioFormat audioFormat =
-        ChatCompletionMessageInputAudioFormat.mp3,
+    AudioFormat audioFormat = AudioFormat.mp3,
     List<String>? speechDictionaryTerms,
     String? systemMessage,
     GeminiThinkingMode? geminiThinkingMode,
@@ -108,10 +107,7 @@ class CloudInferenceGenerateMore {
 
     final client =
         overrideClient ??
-        OpenAIClient(
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-        );
+        _helpers.createClient(baseUrl: baseUrl, apiKey: apiKey);
 
     // For Voxtral, use the dedicated repository
     if (provider.inferenceProviderType == InferenceProviderType.voxtral) {
@@ -268,23 +264,20 @@ class CloudInferenceGenerateMore {
       speechDictionaryTerms,
     );
 
-    return client
-        .createChatCompletionStream(
-          request: _helpers.createBaseRequest(
+    return client.chat.completions
+        .createStream(
+          _helpers.createBaseRequest(
             messages: [
-              if (systemMessage != null)
-                ChatCompletionMessage.system(content: systemMessage),
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.parts(
+              if (systemMessage != null) ChatMessage.system(systemMessage),
+              ChatMessage.user(
+                UserMessageContent.parts(
                   [
-                    ChatCompletionMessageContentPart.text(
-                      text: promptWithDictionary,
+                    ContentPart.text(
+                      promptWithDictionary,
                     ),
-                    ChatCompletionMessageContentPart.audio(
-                      inputAudio: ChatCompletionMessageInputAudio(
-                        data: effectiveAudioBase64,
-                        format: audioFormat,
-                      ),
+                    ContentPart.inputAudio(
+                      data: effectiveAudioBase64,
+                      format: audioFormat,
                     ),
                   ],
                 ),
@@ -294,7 +287,6 @@ class CloudInferenceGenerateMore {
             maxCompletionTokens: maxCompletionTokens,
             tools: tools,
             reasoningEffort: reasoningEffort,
-            stream: stream,
           ),
         )
         .asBroadcastStream();
@@ -349,14 +341,14 @@ class CloudInferenceGenerateMore {
   /// - [thoughtSignatures]: Optional signatures from previous turns (Gemini only)
   /// - [signatureCollector]: Optional collector for new signatures (Gemini only)
   /// - [turnIndex]: Current turn number for unique tool call ID generation
-  Stream<CreateChatCompletionStreamResponse> generateWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double? temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
@@ -403,11 +395,11 @@ class CloudInferenceGenerateMore {
   /// Passes [stream] through unchanged, logging (sampled) every chunk whose
   /// tool-call arguments hold concatenated JSON objects (`}{`) — the sign of
   /// a provider returning malformed tool calls. Never logs the arguments.
-  Stream<CreateChatCompletionStreamResponse> _flagConcatenatedToolArguments(
-    Stream<CreateChatCompletionStreamResponse> stream,
+  Stream<ChatStreamEvent> _flagConcatenatedToolArguments(
+    Stream<ChatStreamEvent> stream,
     AiConfigInferenceProvider provider,
   ) => stream.map((chunk) {
-    final toolCalls = chunk.choices?.firstOrNull?.delta?.toolCalls;
+    final toolCalls = chunk.firstChoice?.delta.toolCalls;
     final concatenated =
         toolCalls?.any(
           (call) => call.function?.arguments?.contains('}{') ?? false,
@@ -427,14 +419,14 @@ class CloudInferenceGenerateMore {
   });
 
   /// Routes a [generateWithMessages] call to the provider's implementation.
-  Stream<CreateChatCompletionStreamResponse> _routeWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> _routeWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double? temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
@@ -451,8 +443,9 @@ class CloudInferenceGenerateMore {
 
       // Extract system message from messages if present
       final systemMessage = messages
-          .firstWhereOrNull((m) => m.role == ChatCompletionMessageRole.system)
-          ?.mapOrNull(system: (s) => s.content);
+          .whereType<SystemMessage>()
+          .firstOrNull
+          ?.content;
 
       return _geminiRepository.generateTextWithMessages(
         messages: messages,
@@ -515,7 +508,7 @@ class CloudInferenceGenerateMore {
     }
 
     // For other providers (OpenAI, OpenRouter, Anthropic), use full message history
-    final client = OpenAIClient(
+    final client = _helpers.createClient(
       baseUrl: provider.baseUrl,
       apiKey: provider.apiKey,
     );
@@ -529,8 +522,8 @@ class CloudInferenceGenerateMore {
       );
     }
 
-    final res = client.createChatCompletionStream(
-      request: _helpers.createBaseRequest(
+    final res = client.chat.completions.createStream(
+      _helpers.createBaseRequest(
         messages: messages,
         model: model,
         temperature: temperature,

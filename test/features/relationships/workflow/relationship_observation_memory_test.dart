@@ -84,14 +84,14 @@ void main() {
       prompts.add(invocation.positionalArguments.first as String);
       systemMessages.add(invocation.namedArguments[#systemMessage] as String?);
       return Stream.value(
-        CreateChatCompletionStreamResponse(
+        ChatStreamEvent(
           id: 'chunk',
           object: 'chat.completion.chunk',
           created: 0,
           choices: [
-            ChatCompletionStreamResponseChoice(
+            ChatStreamChoice(
               index: 0,
-              delta: ChatCompletionStreamResponseDelta(
+              delta: ChatDelta(
                 content: 'Digest ${prompts.length}.',
               ),
             ),

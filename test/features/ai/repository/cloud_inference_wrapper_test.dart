@@ -9,7 +9,7 @@ import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
 
-class FakeChatCompletionTool extends Fake implements ChatCompletionTool;
+class FakeChatCompletionTool extends Fake implements Tool;
 
 void main() {
   late CloudInferenceWrapper wrapper;
@@ -19,7 +19,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(FakeAiConfigInferenceProvider());
     registerFallbackValue(FakeChatCompletionTool());
-    registerFallbackValue(<ChatCompletionMessage>[]);
+    registerFallbackValue(<ChatMessage>[]);
     registerFallbackValue(<String, String>{});
     registerFallbackValue(ThoughtSignatureCollector());
   });
@@ -41,12 +41,12 @@ void main() {
     group('generateText', () {
       test('delegates to cloud repository with correct parameters', () async {
         final responseStream = Stream.value(
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'test-response',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
+            choices: const [
+              ChatStreamChoice(
                 index: 0,
-                delta: ChatCompletionStreamResponseDelta(
+                delta: ChatDelta(
                   content: 'Test response',
                 ),
               ),
@@ -73,9 +73,9 @@ void main() {
         ).thenAnswer((_) => responseStream);
 
         final tools = [
-          const ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          const Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: 'test_function',
               description: 'A test function',
             ),
@@ -112,8 +112,7 @@ void main() {
       });
 
       test('works without optional parameters', () async {
-        const responseStream =
-            Stream<CreateChatCompletionStreamResponse>.empty();
+        const responseStream = Stream<ChatStreamEvent>.empty();
 
         when(
           () => mockCloudRepository.generate(
@@ -158,27 +157,23 @@ void main() {
     group('generateTextWithMessages', () {
       test('delegates to cloud repository generateWithMessages', () async {
         final messages = [
-          const ChatCompletionMessage.system(
+          const SystemMessage(
             content: 'You are a helpful assistant',
           ),
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Hello'),
-          ),
-          const ChatCompletionMessage.assistant(
+          const UserMessage(content: UserTextContent('Hello')),
+          const AssistantMessage(
             content: 'Hi there!',
           ),
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('How are you?'),
-          ),
+          const UserMessage(content: UserTextContent('How are you?')),
         ];
 
         final responseStream = Stream.value(
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'test-response',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
+            choices: const [
+              ChatStreamChoice(
                 index: 0,
-                delta: ChatCompletionStreamResponseDelta(
+                delta: ChatDelta(
                   content: "I'm doing well, thank you!",
                 ),
               ),
@@ -219,7 +214,7 @@ void main() {
 
         expect(result.length, 1);
         expect(
-          result.first.choices?.first.delta?.content,
+          result.first.choices?.first.delta.content,
           "I'm doing well, thank you!",
         );
 
@@ -269,23 +264,16 @@ void main() {
         ).called(1);
       });
 
-      test('handles messages with tool and function responses', () async {
+      test('handles messages with tool responses', () async {
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Use a tool'),
-          ),
-          const ChatCompletionMessage.tool(
+          const UserMessage(content: UserTextContent('Use a tool')),
+          const ToolMessage(
             toolCallId: 'tool-1',
             content: 'Tool result: 42',
           ),
-          const ChatCompletionMessage.function(
-            name: 'test_function',
-            content: 'Function result: success',
-          ),
         ];
 
-        const responseStream =
-            Stream<CreateChatCompletionStreamResponse>.empty();
+        const responseStream = Stream<ChatStreamEvent>.empty();
 
         when(
           () => mockCloudRepository.generateWithMessages(
@@ -329,15 +317,10 @@ void main() {
         'passes concatenated JSON in tool calls through unchanged',
         () async {
           final messages = [
-            const ChatCompletionMessage.user(
-              content: ChatCompletionUserMessageContent.string(
-                'Call functions',
-              ),
-            ),
+            const UserMessage(content: UserTextContent('Call functions')),
           ];
 
-          final responseController =
-              StreamController<CreateChatCompletionStreamResponse>();
+          final responseController = StreamController<ChatStreamEvent>();
 
           when(
             () => mockCloudRepository.generateWithMessages(
@@ -364,19 +347,18 @@ void main() {
 
           // Add response with concatenated JSON
           responseController.add(
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'test-response',
-              choices: [
-                const ChatCompletionStreamResponseChoice(
+              choices: const [
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     toolCalls: [
-                      ChatCompletionStreamMessageToolCallChunk(
+                      ToolCallDelta(
                         index: 0,
                         id: 'tool-1',
-                        type: ChatCompletionStreamMessageToolCallChunkType
-                            .function,
-                        function: ChatCompletionStreamMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCallDelta(
                           name: 'function1',
                           arguments: '{"a": 1}{"b": 2}', // Concatenated JSON
                         ),
@@ -403,7 +385,7 @@ void main() {
                 .choices
                 ?.first
                 .delta
-                ?.toolCalls
+                .toolCalls
                 ?.first
                 .function
                 ?.arguments,
@@ -413,10 +395,9 @@ void main() {
       );
 
       test('handles empty messages list', () async {
-        final messages = <ChatCompletionMessage>[];
+        final messages = <ChatMessage>[];
 
-        const responseStream =
-            Stream<CreateChatCompletionStreamResponse>.empty();
+        const responseStream = Stream<ChatStreamEvent>.empty();
 
         when(
           () => mockCloudRepository.generateWithMessages(
@@ -458,30 +439,27 @@ void main() {
 
       test('preserves tools parameter', () async {
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Use tools'),
-          ),
+          const UserMessage(content: UserTextContent('Use tools')),
         ];
 
         final tools = [
-          const ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          const Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: 'tool1',
               description: 'First tool',
             ),
           ),
-          const ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          const Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: 'tool2',
               description: 'Second tool',
             ),
           ),
         ];
 
-        const responseStream =
-            Stream<CreateChatCompletionStreamResponse>.empty();
+        const responseStream = Stream<ChatStreamEvent>.empty();
 
         when(
           () => mockCloudRepository.generateWithMessages(
@@ -527,13 +505,10 @@ void main() {
         final signatures = {'tool_0': 'sig-abc123'};
 
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Hello'),
-          ),
+          const UserMessage(content: UserTextContent('Hello')),
         ];
 
-        const responseStream =
-            Stream<CreateChatCompletionStreamResponse>.empty();
+        const responseStream = Stream<ChatStreamEvent>.empty();
 
         when(
           () => mockCloudRepository.generateWithMessages(
@@ -588,13 +563,10 @@ void main() {
         );
 
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Test gemini'),
-          ),
+          const UserMessage(content: UserTextContent('Test gemini')),
         ];
 
-        const responseStream =
-            Stream<CreateChatCompletionStreamResponse>.empty();
+        const responseStream = Stream<ChatStreamEvent>.empty();
 
         when(
           () => mockCloudRepository.generateWithMessages(

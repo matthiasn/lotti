@@ -22,7 +22,7 @@ import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai/util/temporary_mp3_encoder.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/image_format.dart';
-import 'package:openai_dart/openai_dart.dart';
+import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 import 'package:uuid/uuid.dart';
 
 part 'melious_inference_catalog.dart';
@@ -32,12 +32,11 @@ part 'melious_inference_chat.dart';
 /// How this repository names itself in an [InferenceHttpException].
 const _exceptionProvider = 'Melious';
 
-typedef MeliousChatCompletionStreamFactory =
-    Stream<CreateChatCompletionStreamResponse> Function({
-      required String baseUrl,
-      required String apiKey,
-      required CreateChatCompletionRequest request,
-    });
+typedef MeliousChatCompletionStreamFactory = Stream<ChatStreamEvent> Function({
+  required String baseUrl,
+  required String apiKey,
+  required ChatCompletionCreateRequest request,
+});
 
 /// Melious.ai inference repository.
 ///
@@ -135,9 +134,10 @@ class MeliousInferenceRepository extends TranscriptionRepository {
   ///
   /// Returns [requested] unchanged for models without the quirk, so nothing
   /// else in the catalog changes behaviour. For a quirked model it supplies
-  /// [_defaultRequiredReasoningEffort] when the caller asked for nothing, and
-  /// clamps `high` down to [_maxRequiredReasoningEffort] rather than letting
-  /// the request fail. Idempotent, so applying it twice on one path is safe.
+  /// [_defaultRequiredReasoningEffort] when the caller asked for nothing (or
+  /// an unknown value), raises `none` to `minimal`, and clamps `high` and
+  /// above down to [_maxRequiredReasoningEffort] rather than letting the
+  /// request fail. Idempotent, so applying it twice on one path is safe.
   static ReasoningEffort? resolveReasoningEffort(
     String model,
     ReasoningEffort? requested,
@@ -145,9 +145,16 @@ class MeliousInferenceRepository extends TranscriptionRepository {
     if (!modelsRequiringReasoningEffort.contains(model.trim())) {
       return requested;
     }
-    if (requested == null) return _defaultRequiredReasoningEffort;
-    if (requested == ReasoningEffort.high) return _maxRequiredReasoningEffort;
-    return requested;
+    return switch (requested) {
+      null || ReasoningEffort.unknown => _defaultRequiredReasoningEffort,
+      ReasoningEffort.none => ReasoningEffort.minimal,
+      ReasoningEffort.high ||
+      ReasoningEffort.xhigh ||
+      ReasoningEffort.max => _maxRequiredReasoningEffort,
+      ReasoningEffort.minimal ||
+      ReasoningEffort.low ||
+      ReasoningEffort.medium => requested,
+    };
   }
 
   /// Avoids Melious' broken forced-tool mode for DeepSeek V4.1 Flash.
@@ -158,20 +165,17 @@ class MeliousInferenceRepository extends TranscriptionRepository {
   /// tool list already contains exactly that tool, so no other tool becomes
   /// callable. Callers must still validate the result: `auto` permits prose.
   /// Other models and unconstrained agent conversations retain their choices.
-  static ChatCompletionToolChoiceOption? resolveToolChoice(
+  static ToolChoice? resolveToolChoice(
     String model,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? requested,
+    List<Tool>? tools,
+    ToolChoice? requested,
   ) {
     if (model.trim() == meliousDeepseekV41FlashModelId &&
         tools != null &&
         tools.length == 1 &&
-        requested
-            is ChatCompletionToolChoiceOptionChatCompletionNamedToolChoice &&
-        requested.value.function.name == tools.single.function.name) {
-      return const ChatCompletionToolChoiceOption.mode(
-        ChatCompletionToolChoiceMode.auto,
-      );
+        requested is ToolChoiceFunction &&
+        requested.name == tools.single.function.name) {
+      return const ToolChoiceAuto();
     }
     return requested;
   }
@@ -272,7 +276,7 @@ class MeliousInferenceRepository extends TranscriptionRepository {
   /// but requests incremental text and token usage. Only an explicit initial
   /// rejection of a streaming parameter permits one same-model buffered
   /// fallback; other errors and partial responses are never retried here.
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required String baseUrl,
@@ -280,17 +284,16 @@ class MeliousInferenceRepository extends TranscriptionRepository {
     String? systemMessage,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
     InferenceImpactCollector? impactCollector,
     bool preferStreaming = false,
   }) {
     final messages = [
-      if (systemMessage != null)
-        ChatCompletionMessage.system(content: systemMessage),
-      ChatCompletionMessage.user(
-        content: ChatCompletionUserMessageContent.string(prompt),
+      if (systemMessage != null) ChatMessage.system(systemMessage),
+      ChatMessage.user(
+        prompt,
       ),
     ];
     if (impactCollector != null && !preferStreaming) {
@@ -319,30 +322,21 @@ class MeliousInferenceRepository extends TranscriptionRepository {
         )
         .copyWith(
           streamOptions: preferStreaming
-              ? const ChatCompletionStreamOptions(includeUsage: true)
+              ? const StreamOptions(includeUsage: true)
               : null,
         );
-    late StreamController<CreateChatCompletionStreamResponse> controller;
-    StreamSubscription<CreateChatCompletionStreamResponse>? subscription;
+    late StreamController<ChatStreamEvent> controller;
+    StreamSubscription<ChatStreamEvent>? subscription;
     var emitted = false;
     var cancelled = false;
     bool permitsFallback(Object error) {
       if (!preferStreaming ||
           emitted ||
-          error is! OpenAIClientException ||
-          (error.code != 400 && error.code != 422)) {
+          error is! ApiException ||
+          (error.statusCode != 400 && error.statusCode != 422)) {
         return false;
       }
-      var body = error.body;
-      if (body is String) {
-        try {
-          body = jsonDecode(body);
-        } catch (_) {
-          return false;
-        }
-      }
-      final detail = body is Map ? body['error'] : null;
-      final parameter = detail is Map ? detail['param'] : null;
+      final parameter = error.param;
       return parameter == 'stream' || parameter == 'stream_options';
     }
 
@@ -353,7 +347,7 @@ class MeliousInferenceRepository extends TranscriptionRepository {
     }
 
     void listen(
-      Stream<CreateChatCompletionStreamResponse> source, {
+      Stream<ChatStreamEvent> source, {
       required bool fallback,
     }) {
       subscription = source.listen(
@@ -389,7 +383,7 @@ class MeliousInferenceRepository extends TranscriptionRepository {
       );
     }
 
-    controller = StreamController<CreateChatCompletionStreamResponse>(
+    controller = StreamController<ChatStreamEvent>(
       onListen: () {
         try {
           listen(
@@ -418,15 +412,15 @@ class MeliousInferenceRepository extends TranscriptionRepository {
 
   /// Generates with full conversation history through Melious' OpenAI-compatible
   /// streaming endpoint.
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required String baseUrl,
     required String apiKey,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
     InferenceImpactCollector? impactCollector,
   }) {
@@ -463,7 +457,7 @@ class MeliousInferenceRepository extends TranscriptionRepository {
 
   /// Generates with text plus image inputs through Melious' OpenAI-compatible
   /// vision chat endpoint.
-  Stream<CreateChatCompletionStreamResponse> generateWithImages({
+  Stream<ChatStreamEvent> generateWithImages({
     required String prompt,
     required String model,
     required String baseUrl,
@@ -472,22 +466,17 @@ class MeliousInferenceRepository extends TranscriptionRepository {
     String? systemMessage,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     InferenceImpactCollector? impactCollector,
   }) {
     final messages = [
-      if (systemMessage != null)
-        ChatCompletionMessage.system(content: systemMessage),
-      ChatCompletionMessage.user(
-        content: ChatCompletionUserMessageContent.parts([
-          ChatCompletionMessageContentPart.text(text: prompt),
+      if (systemMessage != null) ChatMessage.system(systemMessage),
+      ChatMessage.user(
+        UserMessageContent.parts([
+          ContentPart.text(prompt),
           ...images.map(
-            (image) => ChatCompletionMessageContentPart.image(
-              imageUrl: ChatCompletionMessageImageUrl(
-                url: imageDataUri(image),
-              ),
-            ),
+            (image) => ContentPart.imageUrl(imageDataUri(image)),
           ),
         ]),
       ),
@@ -520,23 +509,23 @@ class MeliousInferenceRepository extends TranscriptionRepository {
     ).asBroadcastStream();
   }
 
-  static Stream<CreateChatCompletionStreamResponse>
-  _createChatCompletionStream({
+  static Stream<ChatStreamEvent> _createChatCompletionStream({
     required String baseUrl,
     required String apiKey,
-    required CreateChatCompletionRequest request,
+    required ChatCompletionCreateRequest request,
   }) {
-    final client = OpenAIClient(baseUrl: baseUrl, apiKey: apiKey);
-    return const CloudInferenceRequestHelpers().filterAnthropicPings(
-      client.createChatCompletionStream(request: request),
-      onClose: client.endSession,
+    const helpers = CloudInferenceRequestHelpers();
+    final client = helpers.createClient(baseUrl: baseUrl, apiKey: apiKey);
+    return helpers.filterAnthropicPings(
+      client.chat.completions.createStream(request),
+      onClose: client.close,
     );
   }
 
-  static ChatCompletionFinishReason? _parseFinishReason(Object? raw) {
+  static FinishReason? _parseFinishReason(Object? raw) {
     if (raw is! String) return null;
     final normalized = raw.replaceAll('_', '').toLowerCase();
-    for (final reason in ChatCompletionFinishReason.values) {
+    for (final reason in FinishReason.values) {
       if (reason.name.toLowerCase() == normalized) return reason;
     }
     return null;
@@ -565,7 +554,7 @@ class MeliousInferenceRepository extends TranscriptionRepository {
   /// this endpoint, so the collector stays empty and the transcript's cost
   /// reads as unknown. Fields absent from the response leave the collector
   /// untouched.
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -613,7 +602,7 @@ class MeliousInferenceRepository extends TranscriptionRepository {
   /// a much smaller temporary MP3 for transmission. Conversion failures are
   /// surfaced rather than falling back to a request that cannot apply context
   /// during recognition. The MP3 is deleted after every request outcome.
-  Stream<CreateChatCompletionStreamResponse> transcribeChatAudio({
+  Stream<ChatStreamEvent> transcribeChatAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -862,9 +851,9 @@ class _MeliousChatResult {
   });
 
   final String content;
-  final ChatCompletionFinishReason? finishReason;
-  final List<ChatCompletionStreamMessageToolCallChunk> toolCalls;
-  final CompletionUsage? usage;
+  final FinishReason? finishReason;
+  final List<ToolCallDelta> toolCalls;
+  final Usage? usage;
   final MeliousCallImpact impact;
 }
 

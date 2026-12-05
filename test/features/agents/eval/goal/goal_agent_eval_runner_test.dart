@@ -1235,10 +1235,10 @@ void main() {
     Future<void> search(GoalAgentEvalStrategy strategy, Object? args) =>
         strategy.processToolCalls(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-search',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: GoalAgentToolNames.searchGoalMemory,
                 arguments: jsonEncode(args),
               ),
