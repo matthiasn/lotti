@@ -63,6 +63,7 @@ void main() {
     List<AiConfig> models = const [],
     List<AiConfig>? providers,
     List<SyncNodeProfile> knownNodes = const [],
+    Locale? locale,
   }) {
     // Normal model fixtures have an owning provider. Tests for missing or
     // loading providers pass an explicit list instead.
@@ -82,6 +83,7 @@ void main() {
 
     return makeTestableWidgetNoScroll(
       InferenceProfileForm(existingProfile: existingProfile),
+      locale: locale,
       overrides: [
         aiConfigRepositoryProvider.overrideWithValue(mockAiConfigRepository),
         inferenceProfileControllerProvider.overrideWith(() {
@@ -2435,6 +2437,39 @@ void main() {
         fakeProfileController.savedProfiles.single.skillAssignments,
         const [SkillAssignment(skillId: skillAudioSummaryId, automate: true)],
       );
+    });
+
+    // The rows read their titles from the catalog, so a German user sees
+    // German, the switch's screen-reader label included.
+    testWidgets('skill rows are titled from the catalog', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile: testInferenceProfile(
+            id: 'de-p',
+            name: 'Profil',
+            thinkingModelId: 'tm-1',
+          ),
+          models: [thinkingModel],
+          locale: const Locale('de'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.scrollUntilVisible(
+        find.text('Aufnahme-Zusammenfassung'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      expect(find.text('Summarize Recording'), findsNothing);
+      expect(find.text('Audiotranskription'), findsOneWidget);
+      expect(find.text('Bildanalyse (Aufgabenkontext)'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Aufnahme-Zusammenfassung'),
+        findsWidgets,
+      );
+      handle.dispose();
     });
 
     testWidgets('recording summary toggle switches it off', (tester) async {

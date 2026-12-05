@@ -15,6 +15,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -647,18 +648,7 @@ class _SkillAssignmentTile extends StatelessWidget {
     final subtitle = hasModel
         ? context.messages.inferenceProfileSkillUsesModel(slotName)
         : context.messages.inferenceProfileSkillModelRequired(slotName);
-    final messages = context.messages;
-    final title =
-        {
-          skillTranscribeId: messages.inferenceProfileSkillTranscribe,
-          skillTranscribeContextId:
-              messages.inferenceProfileSkillTranscribeTaskContext,
-          skillImageAnalysisId: messages.inferenceProfileSkillAnalyzeImage,
-          skillImageAnalysisContextId:
-              messages.inferenceProfileSkillAnalyzeImageTaskContext,
-          skillAudioSummaryId: messages.inferenceProfileSkillSummarizeRecording,
-        }[skill.id] ??
-        skill.name;
+    final title = _skillTitles(context.messages)[skill.id] ?? skill.name;
 
     return ListTile(
       title: Text(title),
@@ -673,3 +663,13 @@ class _SkillAssignmentTile extends StatelessWidget {
     );
   }
 }
+
+/// The catalog titles of the built-in skills the profile form lists.
+Map<String, String> _skillTitles(AppLocalizations messages) => {
+  skillTranscribeId: messages.inferenceProfileSkillTranscribe,
+  skillTranscribeContextId: messages.inferenceProfileSkillTranscribeTaskContext,
+  skillImageAnalysisId: messages.inferenceProfileSkillAnalyzeImage,
+  skillImageAnalysisContextId:
+      messages.inferenceProfileSkillAnalyzeImageTaskContext,
+  skillAudioSummaryId: messages.inferenceProfileSkillSummarizeRecording,
+};
