@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Expanded checklist card content: the filtered item rows followed by the
 /// add-item input. Renders an "all done" / "none done" empty-state message
 /// instead of the list when the active filter leaves nothing to show, and
-/// hands off all drag/drop to per-row `super_drag_and_drop` widgets.
+/// hands off all drag/drop to each row's `DragTarget` + `Draggable`.
 class Body extends StatelessWidget {
   const new({
     required this.itemIds,
@@ -74,12 +74,12 @@ class Body extends StatelessWidget {
             ),
           )
         else
-          // Plain ListView — all drag/drop is handled by super_drag_and_drop
-          // on each row (DropRegion + DragItemWidget + DraggableWidget),
+          // Plain ListView — all drag/drop is handled on each row
+          // (DragTarget + Draggable, see drag_utils.dart),
           // routed through the controller's dropChecklistItem which dispatches
           // to _reorderItem (same list) or moveToChecklist (cross list).
           // ReorderableListView would re-animate the list on every data
-          // mutation, fighting the OS-native drag image and feeling wobbly.
+          // mutation, fighting the drag feedback and feeling wobbly.
           _AnimatedChecklistItems(
             itemIds: itemIds,
             checklistId: checklistId,

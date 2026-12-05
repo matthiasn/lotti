@@ -194,7 +194,7 @@ class _ChecklistsWidgetState extends ConsumerState<ChecklistsWidget> {
                       : sortingState.preExpansionStates[checklistId];
 
                   // ModernBaseCard is now inside ChecklistWrapper to ensure
-                  // DropRegion covers the entire visual card area.
+                  // DragTarget covers the entire visual card area.
                   return SizeFadeEntrance(
                     key: ValueKey(
                       'checklist-entrance-$checklistId-${widget.entryId}',

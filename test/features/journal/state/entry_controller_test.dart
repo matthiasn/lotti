@@ -51,12 +51,13 @@ import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:lotti/utils/cache_extension.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:super_clipboard/super_clipboard.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
+import '../../../helpers/target_platform.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../../test_utils/clipboard_test_context.dart';
 
 class Listener<T> extends Mock {
   void call(T? previous, T next);
@@ -3392,41 +3393,30 @@ void main() {
 
   group('pasteCoverArt method', () {
     late Directory tempDir;
-    late MockSystemClipboard clipboard;
-    late MockClipboardReader reader;
+    late Future<Uint8List?> Function() clipboardRead;
+    late int clipboardReads;
     late MockJournalRepository journalRepository;
     final categorised = testTask.copyWith(
       meta: testTask.meta.copyWith(categoryId: 'cat-cover'),
     );
 
-    /// A clipboard item offering one PNG that the platform delivers.
-    MockClipboardDataReader pngItem() {
-      final item = MockClipboardDataReader();
-      final file = MockDataReaderFile();
-      when(() => item.canProvide(Formats.png)).thenReturn(true);
-      when(() => item.canProvide(Formats.jpeg)).thenReturn(false);
-      when(
-        file.readAll,
-      ).thenAnswer((_) async => Uint8List.fromList(List.filled(64, 7)));
-      when(
-        () => item.getFile(Formats.png, any(), onError: any(named: 'onError')),
-      ).thenAnswer((invocation) {
-        (invocation.positionalArguments[1]
-            as Future<void> Function(DataReaderFile))(file);
-        return null;
-      });
-      return item;
-    }
+    /// A PNG the platform hands over.
+    final png = Uint8List.fromList([
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      ...List.filled(60, 7),
+    ]);
 
     setUp(() {
       tempDir = Directory.systemTemp.createTempSync('paste_cover_');
       if (!getIt.isRegistered<Directory>()) {
         getIt.registerSingleton<Directory>(tempDir);
       }
-      clipboard = MockSystemClipboard();
-      reader = MockClipboardReader();
+      clipboardReads = 0;
+      clipboardRead = () async => png;
       journalRepository = MockJournalRepository();
-      when(clipboard.read).thenAnswer((_) async => reader);
       when(
         () => journalRepository.deleteJournalEntity(any()),
       ).thenAnswer((_) async => true);
@@ -3485,7 +3475,10 @@ void main() {
       final container = makeProviderContainer(
         overrides: [
           if (logger != null) domainLoggerProvider.overrideWithValue(logger),
-          clipboardRepositoryProvider.overrideWithValue(clipboard),
+          clipboardImageReaderProvider.overrideWithValue(() {
+            clipboardReads++;
+            return clipboardRead();
+          }),
           journalRepositoryProvider.overrideWithValue(journalRepository),
         ],
       );
@@ -3497,9 +3490,6 @@ void main() {
 
     test('imports the clipboard image into the task, collapsed and in its '
         'category, and makes it the cover', () async {
-      final item = pngItem();
-      when(() => reader.items).thenReturn([item]);
-
       final (pasted, container) = await paste(categorised.meta.id);
 
       expect(pasted, isTrue);
@@ -3529,8 +3519,6 @@ void main() {
     // is written must not read as a paste, nor leave the picture behind.
     test('a refused task write reports no paste, keeps the old cover and '
         'takes the pasted picture back out', () async {
-      final item = pngItem();
-      when(() => reader.items).thenReturn([item]);
       when(
         () => mockPersistenceLogic.updateTask(
           journalEntityId: any(named: 'journalEntityId'),
@@ -3555,7 +3543,7 @@ void main() {
 
     test('a clipboard that fails to read reports no paste instead of '
         'throwing', () async {
-      when(clipboard.read).thenThrow(StateError('clipboard gone'));
+      clipboardRead = () => Future.error(StateError('clipboard gone'));
       final logger = MockDomainLogger();
 
       final (pasted, _) = await paste(categorised.meta.id, logger: logger);
@@ -3580,7 +3568,7 @@ void main() {
     });
 
     test('changes nothing when the clipboard holds no image', () async {
-      when(() => reader.items).thenReturn(const []);
+      clipboardRead = () async => null;
 
       final (pasted, _) = await paste(categorised.meta.id);
 
@@ -3597,7 +3585,7 @@ void main() {
       final (pasted, _) = await paste(testTextEntry.meta.id);
 
       expect(pasted, isFalse);
-      verifyNever(clipboard.read);
+      expect(clipboardReads, 0);
     });
   });
 
@@ -4465,14 +4453,13 @@ void main() {
     );
   });
 
-  group('copyImage – JournalImage entry (lines 498-509)', () {
+  group('copyImage – JournalImage entry', () {
     late Directory tempDir;
     late JournalImage testImageForCopy;
 
     setUp(() async {
-      // Create a temporary directory and a real image file so that
-      // copyImage can proceed past the file-read on platforms where
-      // SystemClipboard.instance is non-null.
+      // A temporary directory and a real image file for copyImage to hand
+      // to the clipboard.
       tempDir = await Directory.systemTemp.createTemp('lotti_copy_test_');
       const imageDir = '/img/';
       const imageFile = 'test.jpg';
@@ -4528,49 +4515,40 @@ void main() {
       await tempDir.delete(recursive: true);
     });
 
+    test('on Linux puts the image file on the clipboard', () async {
+      final calls = recordPasteboardCalls();
+      final container = makeProviderContainer();
+      final provider = entryControllerProvider(testImageForCopy.meta.id);
+      await container.read(provider.future);
+
+      await withTargetPlatform(
+        TargetPlatform.linux,
+        () => container.read(provider.notifier).copyImage(),
+      );
+
+      expect(calls.single.method, 'writeFiles');
+      expect(calls.single.arguments, [
+        '${tempDir.path}/img/test.jpg',
+      ]);
+      expect(container.read(provider).value?.entry, testImageForCopy);
+    });
+
     test(
-      'enters JournalImage branch, reads the file, and completes or throws '
-      'native clipboard error',
+      'elsewhere hands the image bytes to the clipboard, not the file',
       () async {
-        // copyImage calls getFullImagePath (line 498), gets the clipboard
-        // instance (line 500), and – whether clipboard is null or not –
-        // must enter the JournalImage branch.
-        //
-        // When SystemClipboard.instance is non-null (desktop/Linux environment
-        // in CI), lines 506-509 run.  clipboard.write may then throw a
-        // "DataProviderManager channel not found" native error because the
-        // super_clipboard platform channel is not set up in tests.
-        // We handle both outcomes so the test is environment-agnostic.
+        final calls = recordPasteboardCalls();
         final container = makeProviderContainer();
         final provider = entryControllerProvider(testImageForCopy.meta.id);
-        final notifier = container.read(provider.notifier);
-
         await container.read(provider.future);
 
-        // Verify the entry is a JournalImage before calling copyImage.
-        expect(container.read(provider).value?.entry, isA<JournalImage>());
+        await withTargetPlatform(
+          TargetPlatform.macOS,
+          () => container.read(provider.notifier).copyImage(),
+        );
 
-        // copyImage either completes (clipboard null) or throws a native
-        // channel error (clipboard non-null but write channel absent).
-        // Either path exercises lines 498 and 500.
-        Object? caughtError;
-        try {
-          await notifier.copyImage();
-        } catch (e) {
-          caughtError = e;
-        }
-
-        // If an error was thrown it must be the native channel error, not
-        // a logic bug in copyImage itself.
-        if (caughtError != null) {
-          expect(
-            caughtError.toString(),
-            contains('DataProviderManager'),
-          );
-        }
-
-        // State is not mutated by copyImage.
-        expect(container.read(provider).value?.entry, testImageForCopy);
+        // pasteboard skips its own channel on a Linux test host, so only the
+        // absence of a file write is observable here.
+        expect(calls.where((call) => call.method == 'writeFiles'), isEmpty);
       },
     );
   });

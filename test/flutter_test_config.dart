@@ -8,9 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lotti/services/dev_logger.dart';
 import 'package:mocktail/mocktail.dart';
 
-import 'test_utils/clipboard_test_context.dart';
-import 'test_utils/native_drag_drop_test_context.dart';
-
 /// Restores process-wide test configuration without disposing suite-owned
 /// registrations or resources.
 void resetSharedTestGlobals({required bool allowFontDownloads}) {
@@ -38,13 +35,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // Only lib/database/ and the logging service still log through DevLogger;
   // tests verify app logging on MockDomainLogger (see test/README.md).
   DevLogger.suppressOutput = true;
-
-  // Bind super_clipboard's native write channels to a shared recording mock
-  // context before any test runs, so the channel singletons can't bind a
-  // handler-less context from whichever test happens to write first. See
-  // installSharedClipboardTestContext for the full rationale.
-  installSharedClipboardTestContext();
-  installSharedNativeDragDropTestContext();
 
   // Mocktail keeps argument matchers (`any`, `captureAny`) in PROCESS-GLOBAL
   // state between `when`/`verify` registration and the mock invocation that

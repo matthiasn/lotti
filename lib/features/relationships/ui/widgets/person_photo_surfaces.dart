@@ -28,8 +28,8 @@ PersonPhotoActions productionPersonPhotoActions(
     linkedId: relationship.id,
     categoryId: relationship.meta.categoryId,
   ),
-  pasteImage: () => importFirstClipboardImage(
-    ref.read(clipboardRepositoryProvider),
+  pasteImage: () => importClipboardImage(
+    ref.read(clipboardImageReaderProvider),
     linkedId: relationship.id,
     categoryId: relationship.meta.categoryId,
   ),

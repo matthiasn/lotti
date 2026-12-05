@@ -46,8 +46,9 @@ end
 # the app, while every other plugin stays dynamic. (Forcing only the
 # onnxruntime-* leaves static leaves flutter_onnxruntime dynamic and still
 # depending on them, which is precisely the edge the validator rejects. A global
-# `use_frameworks! :linkage => :static` instead breaks super_native_extensions'
-# Rust FFI — the link fails with an undefined `_super_native_extensions_init`.)
+# `use_frameworks! :linkage => :static` instead broke the Rust FFI of
+# super_native_extensions, a dependency until 2026-12, and turns every other
+# plugin static too.)
 pre_install do |installer|
   installer.pod_targets.each do |pod|
     if pod.name == 'flutter_onnxruntime' || pod.name.start_with?('onnxruntime')

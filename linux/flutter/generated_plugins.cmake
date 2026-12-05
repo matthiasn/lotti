@@ -5,15 +5,15 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   audio_decoder
   camera_desktop
+  desktop_drop
   file_selector_linux
   flutter_onnxruntime
   flutter_secure_storage_linux
-  irondash_engine_context
   media_kit_libs_linux
   objectbox_flutter_libs
+  pasteboard
   record_linux
   screen_retriever_linux
-  super_native_extensions
   url_launcher_linux
   window_manager
 )

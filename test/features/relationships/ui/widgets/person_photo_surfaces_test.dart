@@ -20,7 +20,6 @@ import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/platform.dart' as platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:super_clipboard/super_clipboard.dart';
 
 import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../helpers/fallbacks.dart';
@@ -293,38 +292,28 @@ void main() {
   // The clipboard reader itself is tested in `clipboard_images_test`; what
   // is pinned here is that the paste lands on the person.
   group('pasteImage', () {
-    late MockSystemClipboard clipboard;
-    late MockClipboardReader reader;
+    Override clipboardHolding(Uint8List? bytes) =>
+        clipboardImageReaderProvider.overrideWithValue(() async => bytes);
 
-    setUp(() {
-      stubImageImport();
-      clipboard = MockSystemClipboard();
-      reader = MockClipboardReader();
-      when(clipboard.read).thenAnswer((_) async => reader);
-    });
+    setUp(stubImageImport);
 
     testWidgets(
       "imports the clipboard's picture as an entry linked to the person, in "
       "the person's category, and hands back its id",
       (tester) async {
-        final item = MockClipboardDataReader();
-        final file = MockDataReaderFile();
-        when(() => item.canProvide(Formats.png)).thenReturn(true);
-        when(file.readAll).thenAnswer(
-          (_) async => Uint8List.fromList(List.filled(64, 7)),
-        );
-        when(
-          () =>
-              item.getFile(Formats.png, any(), onError: any(named: 'onError')),
-        ).thenAnswer((invocation) {
-          (invocation.positionalArguments[1]
-              as Future<void> Function(DataReaderFile))(file);
-          return null;
-        });
-        when(() => reader.items).thenReturn([item]);
         final actions = await build(
           tester,
-          overrides: [clipboardRepositoryProvider.overrideWithValue(clipboard)],
+          overrides: [
+            clipboardHolding(
+              Uint8List.fromList([
+                0x89,
+                0x50,
+                0x4E,
+                0x47,
+                ...List.filled(60, 7),
+              ]),
+            ),
+          ],
         );
 
         // The import writes a real file, which only completes on the real
@@ -350,10 +339,9 @@ void main() {
     testWidgets('a clipboard without a picture imports nothing', (
       tester,
     ) async {
-      when(() => reader.items).thenReturn(const []);
       final actions = await build(
         tester,
-        overrides: [clipboardRepositoryProvider.overrideWithValue(clipboard)],
+        overrides: [clipboardHolding(null)],
       );
 
       expect(await tester.runAsync(actions.pasteImage), isNull);
