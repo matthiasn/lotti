@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
-import 'package:enum_to_string/enum_to_string.dart';
 import 'package:flutter/foundation.dart';
 import 'package:lotti/classes/concurrent_content_key.dart';
 import 'package:lotti/classes/entity_definitions.dart';

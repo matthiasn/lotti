@@ -1,4 +1,3 @@
-import 'package:enum_to_string/enum_to_string.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health/health.dart';
 import 'package:lotti/logic/health_data_types.dart';
@@ -126,10 +125,10 @@ void main() {
     test('every member names a real HealthDataType', () {
       for (final name in sleepStagesDuplicatedAsAsleep) {
         expect(
-          EnumToString.fromString(
-            HealthDataType.values,
-            name.replaceAll('HealthDataType.', ''),
-          ),
+          HealthDataType.values.asNameMap()[name.replaceAll(
+            'HealthDataType.',
+            '',
+          )],
           isNotNull,
           reason: '$name does not resolve to a HealthDataType',
         );

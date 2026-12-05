@@ -1,27 +1,26 @@
+import 'dart:io';
+
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
-import 'package:flutter_quill_extensions/flutter_quill_extensions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/widgets/editor/embed_builders.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../helpers/test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Quill embed builders', () {
-    late QuillEditorConfig config;
-
-    setUp(() {
-      config = QuillEditorConfig(
-        embedBuilders: [
-          const DividerEmbedBuilder(),
-          ...FlutterQuillEmbeds.defaultEditorBuilders(),
-        ],
-        unknownEmbedBuilder: const UnknownEmbedBuilder(),
-      );
-    });
+    const config = QuillEditorConfig(
+      embedBuilders: [
+        DividerEmbedBuilder(),
+        ImageEmbedBuilder(),
+      ],
+      unknownEmbedBuilder: UnknownEmbedBuilder(),
+    );
 
     testWidgets('renders divider embeds with DividerEmbedBuilder', (
       tester,
@@ -71,6 +70,78 @@ void main() {
         ),
         findsWidgets,
       );
+    });
+
+    Future<void> pumpImageEmbed(WidgetTester tester, String source) {
+      final controller = QuillController(
+        document: Document.fromDelta(
+          Delta()
+            ..insert(BlockEmbed.image(source))
+            ..insert('\n'),
+        ),
+        selection: const TextSelection.collapsed(offset: 0),
+      );
+      return tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          QuillEditor(
+            controller: controller,
+            scrollController: ScrollController(),
+            focusNode: FocusNode(),
+            config: config,
+          ),
+        ),
+      );
+    }
+
+    testWidgets('an http(s) image source loads from the network', (
+      tester,
+    ) async {
+      await pumpImageEmbed(tester, 'https://example.com/a.png');
+
+      expect(const ImageEmbedBuilder().key, 'image');
+      final image = tester.widget<Image>(find.byType(Image));
+      expect(image.image, const NetworkImage('https://example.com/a.png'));
+    });
+
+    testWidgets('any other image source loads from a local file', (
+      tester,
+    ) async {
+      await pumpImageEmbed(tester, '/photos/a.png');
+
+      final image = tester.widget<Image>(find.byType(Image));
+      expect(image.image, isA<FileImage>());
+      expect((image.image as FileImage).file.path, '/photos/a.png');
+    });
+
+    testWidgets('a data: URI image loads from its own bytes', (tester) async {
+      await pumpImageEmbed(tester, 'data:image/png;base64,AQID');
+
+      final image = tester.widget<Image>(find.byType(Image));
+      expect(image.image, isA<MemoryImage>());
+      expect((image.image as MemoryImage).bytes, [1, 2, 3]);
+    });
+
+    testWidgets('a data: URI that does not decode shows the unsupported '
+        'notice', (tester) async {
+      await pumpImageEmbed(tester, 'data:image/png;base64,!!!');
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.text('Unsupported content (image)'), findsOneWidget);
+    });
+
+    testWidgets('an image that fails to load shows the unsupported notice', (
+      tester,
+    ) async {
+      await pumpImageEmbed(tester, '/does/not/exist.png');
+      final image = tester.widget<Image>(find.byType(Image));
+      final fallback = image.errorBuilder!(
+        tester.element(find.byType(Image)),
+        const FileSystemException('missing'),
+        null,
+      );
+      await tester.pumpWidget(makeTestableWidgetNoScroll(fallback));
+
+      expect(find.text('Unsupported content (image)'), findsOneWidget);
     });
 
     testWidgets('renders fallback widget for unknown embed types', (

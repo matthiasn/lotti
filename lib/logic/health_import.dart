@@ -4,7 +4,6 @@ import 'dart:collection';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:enum_to_string/enum_to_string.dart';
 import 'package:health/health.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/health.dart';
@@ -628,10 +627,7 @@ class HealthImport {
 
     for (final storageType in storageTypes) {
       final subType = storageType.replaceAll('HealthDataType.', '');
-      final healthDataType = EnumToString.fromString(
-        HealthDataType.values,
-        subType,
-      );
+      final healthDataType = HealthDataType.values.asNameMap()[subType];
 
       if (healthDataType != null) {
         healthDataTypes.add(healthDataType);

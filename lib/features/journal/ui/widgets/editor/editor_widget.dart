@@ -2,7 +2,6 @@
 // ignore: deprecated_member_use, migrate_design_widgets
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_quill/flutter_quill.dart';
-import 'package:flutter_quill_extensions/flutter_quill_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -181,9 +180,9 @@ class _EditorWidgetState extends ConsumerState<EditorWidget> {
                   scrollController: _scrollController,
                   focusNode: focusNode,
                   config: QuillEditorConfig(
-                    embedBuilders: [
-                      const DividerEmbedBuilder(),
-                      ...FlutterQuillEmbeds.defaultEditorBuilders(),
+                    embedBuilders: const [
+                      DividerEmbedBuilder(),
+                      ImageEmbedBuilder(),
                     ],
                     unknownEmbedBuilder: const UnknownEmbedBuilder(),
                     textSelectionThemeData: legacy.TextSelectionThemeData(
