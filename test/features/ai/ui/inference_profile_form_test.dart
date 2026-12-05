@@ -2443,33 +2443,36 @@ void main() {
     // German, the switch's screen-reader label included.
     testWidgets('skill rows are titled from the catalog', (tester) async {
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        buildSubject(
-          existingProfile: testInferenceProfile(
-            id: 'de-p',
-            name: 'Profil',
-            thinkingModelId: 'tm-1',
+      try {
+        await tester.pumpWidget(
+          buildSubject(
+            existingProfile: testInferenceProfile(
+              id: 'de-p',
+              name: 'Profil',
+              thinkingModelId: 'tm-1',
+            ),
+            models: [thinkingModel],
+            locale: const Locale('de'),
           ),
-          models: [thinkingModel],
-          locale: const Locale('de'),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.scrollUntilVisible(
-        find.text('Aufnahme-Zusammenfassung'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.scrollUntilVisible(
+          find.text('Aufnahme-Zusammenfassung'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
 
-      expect(find.text('Summarize Recording'), findsNothing);
-      expect(find.text('Audiotranskription'), findsOneWidget);
-      expect(find.text('Bildanalyse (Aufgabenkontext)'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel('Aufnahme-Zusammenfassung'),
-        findsWidgets,
-      );
-      handle.dispose();
+        expect(find.text('Summarize Recording'), findsNothing);
+        expect(find.text('Audiotranskription'), findsOneWidget);
+        expect(find.text('Bildanalyse (Aufgabenkontext)'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('Aufnahme-Zusammenfassung'),
+          findsWidgets,
+        );
+      } finally {
+        handle.dispose();
+      }
     });
 
     testWidgets('recording summary toggle switches it off', (tester) async {

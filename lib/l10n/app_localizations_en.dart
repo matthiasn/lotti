@@ -19226,6 +19226,16 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get habitsPendingLaterHeader => 'Later today';
 
   @override
+  String get inferenceProfileSkillAnalyzeImage => 'Analyse Image';
+
+  @override
+  String get inferenceProfileSkillAnalyzeImageTaskContext =>
+      'Analyse Image (Task Context)';
+
+  @override
+  String get inferenceProfileSkillSummarizeRecording => 'Summarise Recording';
+
+  @override
   String get journalCopyImageLabel => 'Copy image';
 
   @override
