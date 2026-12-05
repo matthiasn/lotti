@@ -270,7 +270,13 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       // split's timeline column instead.
       if (!showRail) ...[
         SizedBox(height: tokens.spacing.sectionGap),
-        checkInsCard(maxBeats: 3),
+        // Keyed: the banners above come and go, and an unkeyed section
+        // below them would be paired with another by position and built
+        // again, folding a check-in the reader had opened.
+        KeyedSubtree(
+          key: const ValueKey('goal-detail-check-ins'),
+          child: checkInsCard(maxBeats: 3),
+        ),
       ],
     ];
     // Eager, not lazy: the section count is small and bounded, and the
@@ -313,6 +319,13 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
               // and centre, so the title moved with its length instead of
               // sharing the cards' left edge.
               Align(
+                // Derived from the section's key, so a keyed section is still
+                // matched by identity once wrapped — a local key, since a
+                // section's own GlobalKey cannot sit on two widgets.
+                key: switch (section.key) {
+                  final key? => ValueKey(key),
+                  null => null,
+                },
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: contentMaxWidth),

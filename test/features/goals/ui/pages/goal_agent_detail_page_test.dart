@@ -3122,6 +3122,101 @@ void main() {
     expect(find.text('Dismissed'), findsNothing);
   });
 
+  testWidgets('on a desktop pane too narrow to split, a banner arriving '
+      'above the check-ins keeps the same check-ins section', (tester) async {
+    // A desktop window, so the cards take the capped measure — each section
+    // wrapped for it — in a pane narrower than the split's threshold, so the
+    // check-ins are the list's last section, below the banners.
+    setTestSurfaceSize(tester, const Size(1400, 1000));
+    final entriesNotifier = ValueNotifier<List<NudgeBannerEntry>>([]);
+    addTearDown(entriesNotifier.dispose);
+    final banner = (
+      nudge: NudgeEntityView.of(
+        AgentDomainEntity.goalNudge(
+          id: 'ad-goal-1',
+          agentId: 'goal-1',
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'Two walks left this window.',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd',
+          createdAt: DateTime(2026, 8, 10),
+          updatedAt: DateTime(2026, 8, 10),
+          vectorClock: null,
+        ),
+      )!,
+      subjectTitle: 'Move more',
+      kind: NudgeBannerKind.goal,
+      tapRoute: '/goals/details/goal-1',
+    );
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const Center(
+          child: SizedBox(
+            width: 800,
+            child: GoalAgentDetailPage(agentId: 'goal-1'),
+          ),
+        ),
+        overrides: [
+          habitsControllerProvider.overrideWith(
+            () => FakeHabitsController(
+              HabitsState.initial(now: DateTime(2026, 8, 11)),
+            ),
+          ),
+          agentIdentityProvider(
+            'goal-1',
+          ).overrideWith((ref) async => goalIdentity),
+          goalAgentHealthProvider('goal-1').overrideWith(
+            (ref) async => (
+              trackStatus: GoalTrackStatus.onTrack,
+              attainment: 1.0,
+              reportOneLiner: null,
+              pendingProposals: 0,
+              spec: null,
+              direction: null,
+              deficit: null,
+              buffer: null,
+            ),
+          ),
+          activeGoalNudgesProvider.overrideWith((ref) async {
+            final listener = entriesNotifier;
+            void refresh() => ref.invalidateSelf();
+            listener.addListener(refresh);
+            ref.onDispose(() => listener.removeListener(refresh));
+            return listener.value;
+          }),
+          nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
+          selfTargetedPendingChangeSetsProvider(
+            'goal-1',
+          ).overrideWith((ref) async => []),
+          agentMessagesByThreadProvider(
+            'goal-1',
+          ).overrideWith((ref) async => {}),
+          agentReportProvider('goal-1').overrideWith((ref) async => null),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.byKey(const ValueKey('detail-split-timeline')),
+      findsNothing,
+      reason: 'the fixture must not split the pane',
+    );
+    final before = tester.element(find.byType(GoalCheckInsSection));
+
+    entriesNotifier.value = [banner];
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Two walks left this window.'), findsOneWidget);
+    // The same element: matched by identity, not torn down and built again
+    // with whatever the reader had opened in it.
+    expect(tester.element(find.byType(GoalCheckInsSection)), same(before));
+  });
+
   testWidgets('the page opens in AUTO span mode: the shared range is driven '
       'to the day count that fits the PANE width', (tester) async {
     // The pane is deliberately narrower than the window: a navigation
