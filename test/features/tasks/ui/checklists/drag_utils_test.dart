@@ -104,10 +104,10 @@ void main() {
       return dropped;
     }
 
-    testWidgets('a mouse drag on desktop drops the payload at once, showing '
-        'the title under the pointer', (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    // The default test platform is Android: the pointer, not the platform,
+    // decides how a drag starts.
+    testWidgets('a mouse drag drops the payload at once, showing the title '
+        'under the pointer', (tester) async {
       final dropped = await pumpRowAndTarget(tester);
 
       final gesture = await tester.startGesture(
@@ -123,7 +123,10 @@ void main() {
       expect(dropped, [payload]);
     });
 
-    testWidgets('on touch a plain swipe does not drag', (tester) async {
+    testWidgets('a plain finger swipe does not drag, on a desktop touchscreen '
+        'too', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final dropped = await pumpRowAndTarget(tester);
 
       await tester.dragFrom(

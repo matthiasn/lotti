@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,8 +17,9 @@ ChecklistItemDragData checklistItemDragData({
 /// Makes [child] a draggable checklist row carrying [data], shown under the
 /// pointer as a lifted card with [title].
 ///
-/// With a mouse (desktop) the drag starts as soon as the pointer moves; on
-/// touch it takes a long press, so a finger still scrolls and swipes the row.
+/// With a mouse the drag starts as soon as the pointer moves; a finger or
+/// stylus needs a long press, so it still scrolls and swipes the row — chosen
+/// by the pointer, not the platform.
 Widget checklistItemDraggable({
   required ChecklistItemDragData data,
   required String title,
@@ -46,22 +48,65 @@ Widget checklistItemDraggable({
           ),
         ),
       );
-      return switch (defaultTargetPlatform) {
-        TargetPlatform.macOS ||
-        TargetPlatform.linux ||
-        TargetPlatform.windows => Draggable<ChecklistItemDragData>(
-          data: data,
-          feedback: feedback,
-          child: child,
-        ),
-        _ => LongPressDraggable<ChecklistItemDragData>(
-          data: data,
-          feedback: feedback,
-          child: child,
-        ),
-      };
+      // Each recognizer answers only its own pointer kinds, so a touchscreen
+      // laptop gets the long press under a finger and the immediate drag
+      // under its mouse.
+      return _TouchDraggable(
+        data: data,
+        feedback: feedback,
+        child: _MouseDraggable(data: data, feedback: feedback, child: child),
+      );
     },
   );
+}
+
+const Set<PointerDeviceKind> _touchKinds = {
+  PointerDeviceKind.touch,
+  PointerDeviceKind.stylus,
+  PointerDeviceKind.invertedStylus,
+};
+
+/// Starts a drag as soon as a mouse moves; ignores every other pointer.
+class _MouseDraggable extends Draggable<ChecklistItemDragData> {
+  const new({
+    required super.data,
+    required super.feedback,
+    required super.child,
+  });
+
+  @override
+  MultiDragGestureRecognizer createRecognizer(
+    GestureMultiDragStartCallback onStart,
+  ) => ImmediateMultiDragGestureRecognizer(
+    allowedButtonsFilter: allowedButtonsFilter,
+    supportedDevices: PointerDeviceKind.values.toSet().difference(_touchKinds),
+  )..onStart = onStart;
+}
+
+/// Starts a drag after a long press of a finger or stylus; ignores a mouse.
+class _TouchDraggable extends LongPressDraggable<ChecklistItemDragData> {
+  const new({
+    required super.data,
+    required super.feedback,
+    required super.child,
+  });
+
+  @override
+  DelayedMultiDragGestureRecognizer createRecognizer(
+    GestureMultiDragStartCallback onStart,
+  ) =>
+      DelayedMultiDragGestureRecognizer(
+          delay: delay,
+          allowedButtonsFilter: allowedButtonsFilter,
+          supportedDevices: _touchKinds,
+        )
+        ..onStart = (Offset position) {
+          final result = onStart(position);
+          if (result != null && hapticFeedbackOnStart) {
+            HapticFeedback.selectionClick();
+          }
+          return result;
+        };
 }
 
 /// Creates a styled container for dragged items in checklists.

@@ -1854,9 +1854,12 @@ void main() {
           await tester.pump();
 
           final draggable = tester.widget<Draggable<ChecklistItemDragData>>(
-            find.byWidgetPredicate(
-              (widget) => widget is Draggable<ChecklistItemDragData>,
-            ),
+            // A mouse layer inside a touch layer, both carrying the item.
+            find
+                .byWidgetPredicate(
+                  (widget) => widget is Draggable<ChecklistItemDragData>,
+                )
+                .first,
           );
 
           expect(
