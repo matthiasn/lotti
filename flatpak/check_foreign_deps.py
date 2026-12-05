@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any
 
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
 PACKAGE_PATH_RE = re.compile(
     r"\.pub-cache/hosted/pub\.dev/([A-Za-z0-9_]+)-([^/]+)"
 )
@@ -53,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.selection_only and args.bundled_foreign_deps is None:
         parser.error("--selection-only requires --bundled-foreign-deps")
 
-    repo_root = Path(__file__).resolve().parents[1]
+    repo_root = REPO_ROOT
     flatpak_dir = repo_root / "flatpak"
     pub_cache = Path(os.environ.get("PUB_CACHE", "~/.pub-cache")).expanduser()
     locked_packages = _read_pubspec_lock(repo_root / "pubspec.lock")
@@ -434,12 +436,9 @@ def _resolve_destination(
         failures=failures,
     )
 
-    destination = Path(resolved).expanduser()
-    if not destination.is_absolute():
-        failures.append(f"{name}: patch dest must resolve to an absolute path: {dest}")
-        return None
-
-    return destination
+    # A relative dest is a vendored path dependency, which flatpak-flutter
+    # resolves against the app root (the repository root here).
+    return REPO_ROOT / Path(resolved).expanduser()
 
 
 def _run_patch_check(check: PatchCheck) -> list[str]:

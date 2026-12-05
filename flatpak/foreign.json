@@ -15,5 +15,22 @@
                 }
             ]
         }
+    },
+    "super_native_extensions": {
+        "cargo_locks": [
+            "third_party/super_native_extensions/rust"
+        ],
+        "extra_pubspecs": [
+            "third_party/super_native_extensions/cargokit/build_tool"
+        ],
+        "manifest": {
+            "sources": [
+                {
+                    "type": "patch",
+                    "path": "cargokit/run_build_tool.sh.patch",
+                    "dest": "third_party/super_native_extensions/cargokit"
+                }
+            ]
+        }
     }
 }
