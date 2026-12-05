@@ -8,6 +8,8 @@ import 'package:lotti/features/journal/ui/widgets/editor/embed_builders.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../helpers/test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -80,15 +82,12 @@ void main() {
         selection: const TextSelection.collapsed(offset: 0),
       );
       return tester.pumpWidget(
-        MaterialApp(
-          builder: LegacyMaterialBridge.builder,
-          home: Scaffold(
-            body: QuillEditor(
-              controller: controller,
-              scrollController: ScrollController(),
-              focusNode: FocusNode(),
-              config: config,
-            ),
+        makeTestableWidgetNoScroll(
+          QuillEditor(
+            controller: controller,
+            scrollController: ScrollController(),
+            focusNode: FocusNode(),
+            config: config,
           ),
         ),
       );
@@ -114,6 +113,22 @@ void main() {
       expect((image.image as FileImage).file.path, '/photos/a.png');
     });
 
+    testWidgets('a data: URI image loads from its own bytes', (tester) async {
+      await pumpImageEmbed(tester, 'data:image/png;base64,AQID');
+
+      final image = tester.widget<Image>(find.byType(Image));
+      expect(image.image, isA<MemoryImage>());
+      expect((image.image as MemoryImage).bytes, [1, 2, 3]);
+    });
+
+    testWidgets('a data: URI that does not decode shows the unsupported '
+        'notice', (tester) async {
+      await pumpImageEmbed(tester, 'data:image/png;base64,!!!');
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.text('Unsupported content (image)'), findsOneWidget);
+    });
+
     testWidgets('an image that fails to load shows the unsupported notice', (
       tester,
     ) async {
@@ -124,12 +139,7 @@ void main() {
         const FileSystemException('missing'),
         null,
       );
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: LegacyMaterialBridge.builder,
-          home: Scaffold(body: fallback),
-        ),
-      );
+      await tester.pumpWidget(makeTestableWidgetNoScroll(fallback));
 
       expect(find.text('Unsupported content (image)'), findsOneWidget);
     });

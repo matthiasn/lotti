@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -34,7 +35,8 @@ class DividerEmbedBuilder extends EmbedBuilder {
 }
 
 /// Builder for Quill's image embed, which Markdown `![alt](src)` decodes to: an
-/// http(s) source loads from the network, any other from a local file. An
+/// http(s) source loads from the network, a `data:` URI from its own bytes,
+/// any other from a local file. An
 /// image that fails to load shows as the [UnknownEmbedBuilder] notice.
 class ImageEmbedBuilder extends EmbedBuilder {
   const new();
@@ -49,15 +51,32 @@ class ImageEmbedBuilder extends EmbedBuilder {
   Widget build(BuildContext context, EmbedContext embedContext) {
     final source = embedContext.node.value.data as String;
     final uri = Uri.tryParse(source);
-    final provider =
-        uri != null && (uri.isScheme('http') || uri.isScheme('https'))
-        ? NetworkImage(source)
-        : FileImage(File(source)) as ImageProvider;
+    final ImageProvider provider;
+    if (source.startsWith('data:')) {
+      final bytes = _dataBytes(source);
+      if (bytes == null) {
+        return const UnknownEmbedBuilder().build(context, embedContext);
+      }
+      provider = MemoryImage(bytes);
+    } else if (uri != null && (uri.isScheme('http') || uri.isScheme('https'))) {
+      provider = NetworkImage(source);
+    } else {
+      provider = FileImage(File(source));
+    }
     return Image(
       image: provider,
       errorBuilder: (context, _, _) =>
           const UnknownEmbedBuilder().build(context, embedContext),
     );
+  }
+
+  /// The bytes of `data:` URI [source], or null when it does not decode.
+  static Uint8List? _dataBytes(String source) {
+    try {
+      return UriData.parse(source).contentAsBytes();
+    } on FormatException {
+      return null;
+    }
   }
 }
 
