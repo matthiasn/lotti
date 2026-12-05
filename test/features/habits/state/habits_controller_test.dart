@@ -725,7 +725,7 @@ void main() {
           ),
         ).thenAnswer((_) {
           attempts++;
-          return attempts == 1 ? first.future : Future.value([]);
+          return attempts == 1 ? first.future : Future.syncValue([]);
         });
         final errors = <Object>[];
         var completed = 0;

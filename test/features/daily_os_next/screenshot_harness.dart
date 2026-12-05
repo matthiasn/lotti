@@ -91,8 +91,8 @@ Future<void> loadScreenshotFonts() async {
     'assets/fonts/Inconsolata/Inconsolata-Medium.ttf',
   ).readAsBytes();
   await (FontLoader('monospace')
-        ..addFont(Future.value(ByteData.view(bytes.buffer)))
-        ..addFont(Future.value(ByteData.view(medium.buffer))))
+        ..addFont(Future.syncValue(ByteData.view(bytes.buffer)))
+        ..addFont(Future.syncValue(ByteData.view(medium.buffer))))
       .load();
 }
 

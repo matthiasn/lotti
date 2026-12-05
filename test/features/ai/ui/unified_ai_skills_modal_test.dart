@@ -214,7 +214,7 @@ void main() {
             availableSkillsForEntityProvider((
               entityId: testAudioEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value(skills)),
+            )).overrideWith((ref) => Future.syncValue(skills)),
           ],
         ),
       );
@@ -243,7 +243,7 @@ void main() {
             availableSkillsForEntityProvider((
               entityId: testAudioEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value(testSkills)),
+            )).overrideWith((ref) => Future.syncValue(testSkills)),
           ],
         ),
       );
@@ -272,7 +272,7 @@ void main() {
             availableSkillsForEntityProvider((
               entityId: testTaskEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value([])),
+            )).overrideWith((ref) => Future.syncValue([])),
           ],
         ),
       );
@@ -304,7 +304,7 @@ void main() {
             availableSkillsForEntityProvider((
               entityId: testAudioEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value([testSkills.first])),
+            )).overrideWith((ref) => Future.syncValue([testSkills.first])),
           ],
         ),
       );
@@ -346,7 +346,9 @@ void main() {
             availableSkillsForEntityProvider((
               entityId: testAudioEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value([skillWithoutDescription])),
+            )).overrideWith(
+              (ref) => Future.syncValue([skillWithoutDescription]),
+            ),
           ],
         ),
       );
@@ -386,7 +388,7 @@ void main() {
             availableSkillsForEntityProvider((
               entityId: testAudioEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value([longDescriptionSkill])),
+            )).overrideWith((ref) => Future.syncValue([longDescriptionSkill])),
           ],
         ),
       );
@@ -430,7 +432,7 @@ void main() {
               availableSkillsForEntityProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(testSkills)),
+              )).overrideWith((ref) => Future.syncValue(testSkills)),
             ],
           ),
         );
@@ -576,7 +578,7 @@ void main() {
               availableSkillsForEntityProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(testSkills)),
+              )).overrideWith((ref) => Future.syncValue(testSkills)),
             ],
           ),
         );
@@ -625,7 +627,9 @@ void main() {
             availableSkillsForEntityProvider((
               entityId: testTaskEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value(testSkills.take(2).toList())),
+            )).overrideWith(
+              (ref) => Future.syncValue(testSkills.take(2).toList()),
+            ),
           ],
         ),
       );
@@ -721,7 +725,7 @@ void main() {
             availableSkillsForEntityProvider((
               entityId: testTaskEntity.id,
               linkedFromId: null,
-            )).overrideWith((ref) => Future.value([testSkills.first])),
+            )).overrideWith((ref) => Future.syncValue([testSkills.first])),
           ],
         ),
       );
@@ -1380,11 +1384,11 @@ void main() {
               hasAvailableSkillsProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(true)),
+              )).overrideWith((ref) => Future.syncValue(true)),
               availableSkillsForEntityProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value([imageGenSkill])),
+              )).overrideWith((ref) => Future.syncValue([imageGenSkill])),
               aiConfigRepositoryProvider.overrideWithValue(
                 _StubAiConfigRepository(const <AiConfig>[]),
               ),
@@ -1465,11 +1469,11 @@ void main() {
               hasAvailableSkillsProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(true)),
+              )).overrideWith((ref) => Future.syncValue(true)),
               availableSkillsForEntityProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value([imageGenSkill])),
+              )).overrideWith((ref) => Future.syncValue([imageGenSkill])),
               aiConfigRepositoryProvider.overrideWithValue(
                 _StubAiConfigRepository(const <AiConfig>[]),
               ),
@@ -1546,11 +1550,11 @@ void main() {
               hasAvailableSkillsProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(true)),
+              )).overrideWith((ref) => Future.syncValue(true)),
               availableSkillsForEntityProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value([imageGenSkill])),
+              )).overrideWith((ref) => Future.syncValue([imageGenSkill])),
               profileAutomationResolverProvider.overrideWithValue(
                 _FixedProfileResolver(profile),
               ),
@@ -1610,11 +1614,11 @@ void main() {
               hasAvailableSkillsProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value(true)),
+              )).overrideWith((ref) => Future.syncValue(true)),
               availableSkillsForEntityProvider((
                 entityId: testAudioEntity.id,
                 linkedFromId: null,
-              )).overrideWith((ref) => Future.value([imageGenSkill])),
+              )).overrideWith((ref) => Future.syncValue([imageGenSkill])),
               profileAutomationResolverProvider.overrideWithValue(
                 _NullProfileResolver(),
               ),
@@ -2785,11 +2789,11 @@ List<Override> _baseOverrides({
     hasAvailableSkillsProvider((
       entityId: entity.id,
       linkedFromId: linkedFromId,
-    )).overrideWith((ref) => Future.value(true)),
+    )).overrideWith((ref) => Future.syncValue(true)),
     availableSkillsForEntityProvider((
       entityId: entity.id,
       linkedFromId: linkedFromId,
-    )).overrideWith((ref) => Future.value([skill])),
+    )).overrideWith((ref) => Future.syncValue([skill])),
     profileAutomationResolverProvider.overrideWithValue(resolver),
     aiConfigByTypeControllerProvider(
       AiConfigType.model,

@@ -239,6 +239,20 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = AgentRelationshipLink;
 
+  /// One goal follows another: the day the followed goal's part is done is
+  /// a wake for the follower's agent.
+  /// [fromId] = the follower's agent ID, [toId] = the followed goal's agent
+  /// ID.
+  const factory goalFollows({
+    required String id,
+    required String fromId,
+    required String toId,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required VectorClock? vectorClock,
+    DateTime? deletedAt,
+  }) = GoalFollowsLink;
+
   /// Links a template to its assigned soul document.
   /// [fromId] = template ID, [toId] = soul document ID.
   const factory soulAssignment({
@@ -312,6 +326,7 @@ extension AgentLinkSoftDelete on AgentLink {
     agentGoal: (l) => l.copyWith(deletedAt: at, updatedAt: at),
     agentDay: (l) => l.copyWith(deletedAt: at, updatedAt: at),
     agentRelationship: (l) => l.copyWith(deletedAt: at, updatedAt: at),
+    goalFollows: (l) => l.copyWith(deletedAt: at, updatedAt: at),
     soulAssignment: (l) => l.copyWith(deletedAt: at, updatedAt: at),
   );
 }

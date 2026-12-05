@@ -10,6 +10,7 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
 import 'package:lotti/classes/day_directive_models.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/g_counter.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
@@ -47,6 +48,46 @@ void main() {
         expect(original.toJson()['runtimeType'], 'queryChatEvent');
       },
     );
+    test('an evening plan keeps its day, its items and what they came to', () {
+      final original = AgentDomainEntity.eveningPlan(
+        id: 'evening_plan:dayplan-2026-05-26',
+        agentId: 'daily_os_planner',
+        dayId: 'dayplan-2026-05-26',
+        data: EveningPlanData(
+          planDate: DateTime(2026, 5, 26),
+          sessionId: 'session-1',
+          confirmedAt: createdAt,
+          freeMinutes: 240,
+          openerDone: true,
+          items: const [
+            EveningPlanItem(
+              id: 'tax',
+              title: 'Tax return',
+              taskId: 'task-1',
+              estimateMinutes: 60,
+              startCue: 'After coffee',
+              firstStep: 'Open the folder',
+              outcome: EveningPlanItemOutcome.done,
+            ),
+          ],
+          carryOvers: [
+            EveningCarryOver(
+              id: 'left',
+              title: 'Old report',
+              decision: EveningCarryOverDecision.move,
+              movedTo: DateTime(2026, 5, 28),
+            ),
+          ],
+        ),
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        vectorClock: vectorClock,
+      );
+
+      expect(roundtrip(original), original);
+      expect(original.toJson()['runtimeType'], 'eveningPlan');
+    });
+
     group('AgentIdentityEntity (agent variant)', () {
       test('roundtrips all fields', () {
         final original = AgentDomainEntity.agent(

@@ -100,7 +100,7 @@ void main() {
               ref.watch(agentUpdateStreamProvider(_soulId));
               builds++;
               if (builds == 1) {
-                return Future.value(const <RitualSessionHistoryEntry>[]);
+                return Future.syncValue(const <RitualSessionHistoryEntry>[]);
               }
               // Never resolves, so the widget stays in the loading state
               // rather than racing a resolution.
@@ -160,7 +160,9 @@ void main() {
             ) {
               ref.watch(agentUpdateStreamProvider(_soulId));
               builds++;
-              if (builds == 1) return Future.value(const <AgentDomainEntity>[]);
+              if (builds == 1) {
+                return Future.syncValue(const <AgentDomainEntity>[]);
+              }
               return reload.future;
             }),
           ),

@@ -149,7 +149,7 @@ class _GoalRecordOfferCardState extends ConsumerState<GoalRecordOfferCard> {
     if (conflict) {
       setState(() {
         _saving = false;
-        _hasConflict = Future.value(true);
+        _hasConflict = Future.syncValue(true);
         _error = context.messages.goalRecordOfferConflict;
       });
       return;

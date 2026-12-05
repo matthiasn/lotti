@@ -61,7 +61,9 @@ void main() {
         AgentLinkTypes.agentProject,
         AgentLinkTypes.agentRelationship,
         AgentLinkTypes.soulAssignment,
+        AgentLinkTypes.goalFollows,
       ];
+      expect(AgentLinkTypes.goalFollows, equals('goal_follows'));
       expect(types.toSet().length, equals(types.length));
     });
   });

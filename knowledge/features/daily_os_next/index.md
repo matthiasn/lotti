@@ -12,6 +12,7 @@ processing outbox, and the voice-first Capture → Reconcile → Draft → Refin
 * [Dependency-aware planning](dependency-aware-planning.md) - how typed `blocks` links reach the planner.
 * [UI surfaces](ui-surfaces.md) - the Day page, voice template, timeline editing, briefing strip, onboarding walkthrough.
 * [Shutdown](shutdown.md) - closing a day: measured facts, carryover decisions, the reflection entry, the tomorrow note.
+* [Evening plan](evening-plan.md) - the planning chat: a per-day plan register, taps versus one model call, banners, the planning goal.
 * [Evaluation and benchmarks](evaluation.md) - measuring what the model plans, and that storage does not degrade.
 
 # Related

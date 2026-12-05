@@ -1948,7 +1948,7 @@ void main() {
           when(() => sender.send(any())).thenAnswer((invocation) {
             final message = invocation.positionalArguments.single;
             return message is SyncOutboxBundle
-                ? Future<bool>.value(true)
+                ? Future<bool>.syncValue(true)
                 : Future<bool>.error(inline);
           });
           final events = _captureEvents(log);

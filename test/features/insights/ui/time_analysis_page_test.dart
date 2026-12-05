@@ -269,7 +269,7 @@ void main() {
         if (start.year <= 2025) return pending2025.future;
         // 2026: a single 2h 15m entry — non-round so it can't collide with a
         // round chart axis tick.
-        return Future.value([
+        return Future.syncValue([
           row(daysAgo: 1, hour: 9, minutes: 135, categoryId: 'cat-client'),
         ]);
       });
@@ -326,7 +326,7 @@ void main() {
       ).thenAnswer((invocation) {
         final start = invocation.namedArguments[#start] as DateTime;
         if (start.year <= 2025) throw StateError('boom');
-        return Future.value([
+        return Future.syncValue([
           row(daysAgo: 1, hour: 9, minutes: 135, categoryId: 'cat-client'),
         ]);
       });

@@ -104,6 +104,7 @@ class GoalAgentService {
     String? agentId,
     bool? checkInsAreSubstance,
     String? categoryId,
+    bool automaticUpdatesEnabled = true,
   }) async {
     final issues = GoalSpecValidator.authoringIssues(criteria);
     if (issues.isNotEmpty) {
@@ -135,7 +136,7 @@ class GoalAgentService {
               ? displayName!.trim()
               : title,
           config: AgentConfig(
-            automaticUpdatesEnabled: true,
+            automaticUpdatesEnabled: automaticUpdatesEnabled,
             profileId: setup?.baseProfileId,
             inferenceSetup: setup,
           ),

@@ -69,7 +69,9 @@ void main() {
             // the test would prove a wiring production does not have.
             ref.watch(agentUpdateStreamProvider(_templateId));
             builds++;
-            if (builds == 1) return Future.value(const <AgentDomainEntity>[]);
+            if (builds == 1) {
+              return Future.syncValue(const <AgentDomainEntity>[]);
+            }
             return reload.future;
           }),
         ],
@@ -122,7 +124,9 @@ void main() {
           templateRecentReportsProvider.overrideWith((ref, templateId) {
             ref.watch(agentUpdateStreamProvider(_templateId));
             builds++;
-            if (builds == 1) return Future.value(const <AgentDomainEntity>[]);
+            if (builds == 1) {
+              return Future.syncValue(const <AgentDomainEntity>[]);
+            }
             return Future<List<AgentDomainEntity>>.error(
               Exception('reload failed'),
             );

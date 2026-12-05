@@ -10,6 +10,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Hands finished words to the host, with the recording behind them when
 /// they were spoken.
+/// Thrown by a [DayComposerSubmitter] that did not take the words: they stay
+/// in the field, and the composer reports nothing — the caller shows why.
+class DayComposerWordsNotTaken implements Exception {
+  const new();
+}
+
 typedef DayComposerSubmitter = Future<void> Function(
   String transcript, {
   String? audioId,
@@ -177,6 +183,8 @@ class _DayComposerState extends ConsumerState<DayComposer> {
     try {
       await widget.onSubmit(words, audioId: _audioId);
       if (widget.clearOnSubmit && mounted) _controller.clear();
+    } on DayComposerWordsNotTaken {
+      // The words stay where they are.
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

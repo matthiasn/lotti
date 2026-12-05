@@ -791,7 +791,7 @@ void main() {
         writes.add(invocation.positionalArguments.single as String);
         return writes.length <= gates.length
             ? gates[writes.length - 1].future
-            : Future.value(file);
+            : Future.syncValue(file);
       });
       return (file: file, directory: directory, writes: writes, gates: gates);
     }

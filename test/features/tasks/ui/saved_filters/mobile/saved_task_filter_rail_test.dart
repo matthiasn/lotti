@@ -91,7 +91,7 @@ class _GatedRepo implements SavedTaskFilterCountRepository {
   Future<int> count(TasksFilter filter, {Set<String>? restrictToIds}) {
     final g = gate;
     if (g != null) return g.future;
-    return Future.value(value);
+    return Future.syncValue(value);
   }
 
   @override

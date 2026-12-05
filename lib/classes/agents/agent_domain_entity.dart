@@ -9,6 +9,7 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
 import 'package:lotti/classes/day_directive_models.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/g_counter.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
@@ -414,6 +415,19 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     required VectorClock? vectorClock,
     DateTime? deletedAt,
   }) = TomorrowNoteEntity;
+
+  /// The evening-chat plan for [dayId], id `evening_plan:<dayId>`: a draft
+  /// until `data.confirmedAt` is set; newest `updatedAt` wins.
+  const factory eveningPlan({
+    required String id,
+    required String agentId,
+    required String dayId,
+    required EveningPlanData data,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required VectorClock? vectorClock,
+    DateTime? deletedAt,
+  }) = EveningPlanEntity;
 
   /// Coordinator-issued directive for one day (ADR 0032 §2, phase 3).
   ///
@@ -1250,20 +1264,6 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     DateTime? deletedAt,
   }) = AgentUnknownEntity;
 
-  /// Decodes an agent entity and applies bounded read-side compatibility
-  /// repairs before the generated decoder enforces the current schema.
-  ///
-  /// Early `weekRollup` rows omitted `weekStart` even though their canonical
-  /// id already contained the same Monday. Derive that one field without
-  /// mutating the caller's map. A malformed id is not guessed or echoed in the
-  /// diagnostic: sync can classify the fixed [FormatException] as permanent
-  /// and avoid retrying a poison payload.
-  /// Every decode path — Matrix sync (inline and attachment payloads),
-  /// storage reads via `AgentDbConversions.fromSerialized`, tests — funnels
-  /// through this factory, so goal-payload validation lives HERE and not in
-  /// any single caller: raw checks before the generated decoder can
-  /// truncate what it does not understand, structural checks after. A
-  /// fixed [FormatException] lets sync classify the payload as permanently
-  /// poisonous rather than retrying it.
+  /// Decodes via [_decodeAgentDomainEntity], where repairs and validation live.
   factory fromJson(Map<String, dynamic> json) => _decodeAgentDomainEntity(json);
 }

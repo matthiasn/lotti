@@ -177,6 +177,8 @@ void main() {
             MockClient.streaming(
               (_, _) async => http.StreamedResponse(
                 Stream.fromFutures([
+                  // A microtask apart from the error, so the piece comes first.
+                  // ignore: future_sync_value
                   Future.value([1, 2]),
                   Future.error(http.ClientException('Connection closed')),
                 ]),

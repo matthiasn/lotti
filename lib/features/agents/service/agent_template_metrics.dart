@@ -154,7 +154,7 @@ class AgentTemplateMetrics {
         .whereType<String>()
         .toSet();
     final payloadEntitiesFuture = payloadIds.isEmpty
-        ? Future.value(const <String, AgentDomainEntity>{})
+        ? Future.syncValue(const <String, AgentDomainEntity>{})
         : repository.getEntitiesByIds(payloadIds);
 
     final lastSessionDate = sessions.isNotEmpty

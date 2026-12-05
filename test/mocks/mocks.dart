@@ -132,6 +132,8 @@ import 'package:lotti/features/daily_os_next/services/day_audio_transcript_write
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_processor.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_runtime.dart';
+import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
+import 'package:lotti/features/daily_os_next/services/evening_plan_service.dart';
 import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/state/live_world_services.dart';
@@ -155,6 +157,7 @@ import 'package:lotti/features/goals/service/goal_chat_service.dart';
 import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
 import 'package:lotti/features/goals/service/goal_checkin_digest_service.dart';
 import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
+import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/habits/repository/habits_repository.dart';
@@ -357,7 +360,7 @@ class MockJournalDb extends Mock implements JournalDb {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<bool>.value(false);
+    return Future<bool>.syncValue(false);
   }
 
   /// Unstubbed, no version of the link is stored — so every
@@ -380,7 +383,7 @@ class MockJournalDb extends Mock implements JournalDb {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<List<EntryLink>>.value(const <EntryLink>[]);
+    return Future<List<EntryLink>>.syncValue(const <EntryLink>[]);
   }
 
   /// Unstubbed, no link has the id — so a link created behind a mocked
@@ -490,7 +493,7 @@ class MockMatrixSyncGateway extends Mock implements MatrixSyncGateway {
     } catch (_) {
       // ignore and fall back
     }
-    return Future<bool>.value(false);
+    return Future<bool>.syncValue(false);
   }
 }
 
@@ -2131,3 +2134,9 @@ class FixedInferenceStatusController extends InferenceStatusController {
 class MockAgentLogCompactor extends Mock implements AgentLogCompactor;
 
 class MockAgentKnowledgeService extends Mock implements AgentKnowledgeService;
+
+class MockGoalFollowService extends Mock implements GoalFollowService;
+
+class MockEveningPlanService extends Mock implements EveningPlanService;
+
+class MockEveningPlanPrompts extends Mock implements EveningPlanPrompts;

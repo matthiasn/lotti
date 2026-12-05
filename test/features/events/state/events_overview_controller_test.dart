@@ -630,7 +630,7 @@ void main() {
           return held.future;
         }
         final ids = invocation.positionalArguments.first as Set<String>;
-        return Future.value(
+        return Future.syncValue(
           ids.map((id) => images[id]).whereType<JournalEntity>().toList(),
         );
       });

@@ -2,6 +2,8 @@
 // such as flutter_quill still take its types, and the bridge maps to them.
 // ignore_for_file: deprecated_member_use
 
+// Deliberately the legacy library: see lib/themes/legacy_material_bridge.dart.
+// ignore: migrate_design_widgets
 import 'package:flutter/material.dart' as legacy;
 import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';

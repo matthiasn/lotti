@@ -4855,6 +4855,290 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Zobrazit denní přehled';
 
   @override
+  String get dailyOsEveningPlanAdd => 'Přidat';
+
+  @override
+  String get dailyOsEveningPlanBannerMorning => 'Tvůj první krok dnes';
+
+  @override
+  String get dailyOsEveningPlanBannerMorningCta => 'Otevřít plán';
+
+  @override
+  String get dailyOsEveningPlanBannerResume => 'Tvůj plán je zatím jen koncept';
+
+  @override
+  String get dailyOsEveningPlanBannerResumeCta => 'Dokončit';
+
+  @override
+  String get dailyOsEveningPlanBannerStart => 'Naplánuj zítřek, 3 minuty';
+
+  @override
+  String get dailyOsEveningPlanBannerStartCta => 'Naplánovat';
+
+  @override
+  String dailyOsEveningPlanBudget(String planned, String free) {
+    return 'Naplánováno $planned z $free volného času';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetNoFree(String planned) {
+    return 'Naplánováno: $planned';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetOver(
+    String planned,
+    String free,
+    String over,
+  ) {
+    return 'Naplánováno $planned z $free volného času · o $over víc';
+  }
+
+  @override
+  String get dailyOsEveningPlanCapContinue => 'Pokračovat';
+
+  @override
+  String get dailyOsEveningPlanCapReached =>
+      'Tohle už je dlouhé sezení. Pokračovat?';
+
+  @override
+  String get dailyOsEveningPlanChange => 'Změnit';
+
+  @override
+  String get dailyOsEveningPlanChangePlan => 'Změnit plán';
+
+  @override
+  String get dailyOsEveningPlanChipDue => 'termín';
+
+  @override
+  String get dailyOsEveningPlanChipGoal => 'cíl';
+
+  @override
+  String get dailyOsEveningPlanComposerHint => 'Odpověz hlasem nebo textem';
+
+  @override
+  String dailyOsEveningPlanCueAfter(String title) {
+    return 'Po: $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanCueAfterCoffee => 'Po kávě';
+
+  @override
+  String get dailyOsEveningPlanCueAfterLunch => 'Po obědě';
+
+  @override
+  String get dailyOsEveningPlanCueFirstThing => 'Hned ráno';
+
+  @override
+  String dailyOsEveningPlanEstimateQuestion(String title) {
+    return 'Jak dlouho zhruba zabere $title?';
+  }
+
+  @override
+  String get dailyOsEveningPlanEstimateTitle => 'Odhad';
+
+  @override
+  String get dailyOsEveningPlanFailureNoModel =>
+      'Bez modelu neumím číst mluvené ani psané odpovědi. Karty fungují dál.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotSaved =>
+      'Tahle změna se neuložila. Zkus to znovu.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotUnderstood =>
+      'Tomu nerozumím. Tvoje slova tu zůstala: zkus to znovu nebo použij kartu.';
+
+  @override
+  String get dailyOsEveningPlanFirstStepHint =>
+      'Asi dvě minuty, např. otevřít soubor';
+
+  @override
+  String get dailyOsEveningPlanFirstStepLabel => 'První malý krok';
+
+  @override
+  String dailyOsEveningPlanFurtherLimit(int count) {
+    return 'To je $count – na jeden den dost. Jednu odznač a vyměň ji.';
+  }
+
+  @override
+  String get dailyOsEveningPlanFurtherNone => 'Nic dalšího';
+
+  @override
+  String get dailyOsEveningPlanFurtherQuestion =>
+      'Co se ještě vejde? Nejvýš dvě nebo tři věci.';
+
+  @override
+  String get dailyOsEveningPlanFurtherTitle => 'Co dál';
+
+  @override
+  String get dailyOsEveningPlanGoalStatement =>
+      'Každý večer dostane další den plán: jednu nutnou věc a pár dalších.';
+
+  @override
+  String get dailyOsEveningPlanGoalTitle => 'Zítřek je naplánovaný';
+
+  @override
+  String get dailyOsEveningPlanLeftoverDrop => 'Vypustit';
+
+  @override
+  String get dailyOsEveningPlanLeftoverMove => 'Jiný den';
+
+  @override
+  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Přesunuto na $dateString';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversQuestion =>
+      'Pár věcí je ještě otevřených. Co s nimi?';
+
+  @override
+  String dailyOsEveningPlanLeftoversSummary(
+    int tomorrow,
+    int moved,
+    int dropped,
+  ) {
+    return 'zítra $tomorrow · přesunuto $moved · vypuštěno $dropped';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversTitle => 'Zbylo z dneška';
+
+  @override
+  String get dailyOsEveningPlanLeftoverTomorrow => 'Zítra';
+
+  @override
+  String get dailyOsEveningPlanMustDoLabel => 'Nutné';
+
+  @override
+  String get dailyOsEveningPlanMustDoQuestion =>
+      'Která jedna věc se musí stát?';
+
+  @override
+  String dailyOsEveningPlanOpener(String day) {
+    return 'Plánujeme den: $day. Co máš v hlavě?';
+  }
+
+  @override
+  String get dailyOsEveningPlanOpenSource => 'Otevřít';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDone => 'Hotovo';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDropped => 'Vypuštěno';
+
+  @override
+  String get dailyOsEveningPlanOutcomeMoved => 'Přesunuto';
+
+  @override
+  String dailyOsEveningPlanPageTitle(String day) {
+    return 'Plán: $day';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackFurther(String items) {
+    return 'Dále v plánu: $items.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackMustDo(
+    String title,
+    String cue,
+    String step,
+  ) {
+    return 'Nutná věc: $title. Začátek: $cue. První krok: $step.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
+    return 'To je $planned z $free volného času.';
+  }
+
+  @override
+  String get dailyOsEveningPlanRemindOfferAction => 'Připomínat každý večer';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferBody =>
+      'Nabídnu ti to jednou za večer. Vypnout to můžeš v nastavení Daily OS.';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferTitle => 'Chceš to každý večer?';
+
+  @override
+  String dailyOsEveningPlanRemoveItem(String title) {
+    return 'Odebrat $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanSave => 'Uložit plán';
+
+  @override
+  String get dailyOsEveningPlanSettingsDescription =>
+      'Krátký chat, který naplánuje další den: jednu nutnou věc, pár dalších a první krok.';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnable => 'Nabízet každý večer';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnableDescription =>
+      'Přidá cíl, který je splněný každý den, kdy uložíš plán.';
+
+  @override
+  String get dailyOsEveningPlanSettingsFollow =>
+      'Nabídnout hned, jak je tento cíl pro daný den splněný';
+
+  @override
+  String get dailyOsEveningPlanSettingsReminder => 'Nabídnout nejpozději v';
+
+  @override
+  String get dailyOsEveningPlanSkipToCards => 'Přejít na karty';
+
+  @override
+  String get dailyOsEveningPlanSomethingElse => 'Něco jiného';
+
+  @override
+  String get dailyOsEveningPlanSomethingElseHint => 'Vlastními slovy';
+
+  @override
+  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
+    return 'Schůzky ($day): $appointments.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceFree(String free) {
+    return 'Volno je asi $free.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceNoAppointments(String day) {
+    return 'Žádné schůzky ($day).';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartNow => 'Naplánovat zítřek';
+
+  @override
+  String get dailyOsEveningPlanStartQuestion =>
+      'Kdy začneš a jaký je první malý krok?';
+
+  @override
+  String dailyOsEveningPlanStartSummary(String cue, String step) {
+    return '$cue: $step';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartTitle => 'Začátek';
+
+  @override
+  String get dailyOsEveningPlanTitle => 'Večerní plán';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Akci se nepodařilo dokončit. Nahrávka je pořád v bezpečí — zkus to znovu.';
 

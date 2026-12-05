@@ -162,6 +162,13 @@ Future<String> correctHeardTranscript({
   );
 }
 
+/// The planner profile for callers outside this file.
+final FutureProvider<ResolvedProfile?> dayAgentProfileProvider =
+    FutureProvider.autoDispose<ResolvedProfile?>(
+      _dayAgentProfile,
+      name: 'dayAgentProfileProvider',
+    );
+
 /// The planner (day agent template) profile, resolved; null without one.
 Future<ResolvedProfile?> _dayAgentProfile(Ref ref) async {
   final templateEntity = await ref.watch(

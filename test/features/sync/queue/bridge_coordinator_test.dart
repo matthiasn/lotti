@@ -447,7 +447,7 @@ void main() {
         );
         return runner.calls.length == 1
             ? firstPass.future
-            : Future<bool>.value(true);
+            : Future<bool>.syncValue(true);
       };
       final coordinator = buildCoordinator(
         resolveRoom: () async => room,

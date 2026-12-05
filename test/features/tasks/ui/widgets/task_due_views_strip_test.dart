@@ -39,7 +39,7 @@ Future<FakeJournalPageController> _pumpStrip(
           (ref) => counts == null
               // Never resolves: the cold-start loading state.
               ? Completer<TaskDueViewCounts>().future
-              : Future.value(counts),
+              : Future.syncValue(counts),
         ),
       ],
     ),

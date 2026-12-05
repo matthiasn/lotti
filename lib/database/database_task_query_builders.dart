@@ -19,7 +19,7 @@ mixin _JournalDbTaskQueriesBuilders on _$JournalDb, _JournalDbConfigFlags {
     if (taskStatuses.isEmpty ||
         categoryIds.isEmpty ||
         (ids != null && ids.isEmpty)) {
-      return Future.value([]);
+      return Future.syncValue([]);
     }
 
     final variables = <Variable<Object>>[];

@@ -295,7 +295,7 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
   ) {
     final idList = ids.toSet().toList(growable: false);
     if (idList.isEmpty) {
-      return Future.value(const <String>[]);
+      return Future.syncValue(const <String>[]);
     }
     return _queryWithPrivateFilter(
       allPrivate: () => journalEntityIdsByDateFromDescAllPrivate(idList).get(),

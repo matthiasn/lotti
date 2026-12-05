@@ -53,12 +53,10 @@ void main() {
       overrides: withServiceOverrides([
         ...extraOverrides,
         taskLiveDataProvider.overrideWith(
-          // ignore: avoid_redundant_argument_values
-          (ref, taskId) => Future.value(null),
+          (ref, taskId) => Future.syncValue(null),
         ),
         taskOneLinerProvider.overrideWith(
-          // ignore: avoid_redundant_argument_values
-          (ref, taskId) => Future.value(null),
+          (ref, taskId) => Future.syncValue(null),
         ),
         agentUpdateStreamProvider.overrideWith(
           (ref, agentId) => const Stream<Set<String>>.empty(),

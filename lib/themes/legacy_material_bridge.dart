@@ -2,6 +2,7 @@
 // such as flutter_quill still take its types, and the bridge maps to them.
 // ignore_for_file: deprecated_member_use
 
+// ignore: migrate_design_widgets
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_localizations/flutter_localizations.dart' as legacy;
 import 'package:material_ui/material_ui.dart';

@@ -18,7 +18,7 @@ Future<(ProviderContainer, MockSettingsDb)> _containerWith({
   await tearDownTestGetIt();
   final mocks = await setUpTestGetIt();
   when(() => mocks.settingsDb.itemsByKeys(any())).thenAnswer(
-    (_) => load ?? Future.value({goalTimelineRailWidthKey: persisted}),
+    (_) => load ?? Future.syncValue({goalTimelineRailWidthKey: persisted}),
   );
   when(
     () => mocks.settingsDb.saveSettingsItem(any(), any()),

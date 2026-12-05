@@ -508,7 +508,7 @@ void main() {
 
         when(
           mockAgentService.listAgents,
-        ).thenAnswer((_) => Future.value([firstIdentity, secondIdentity]));
+        ).thenAnswer((_) => Future.syncValue([firstIdentity, secondIdentity]));
         when(
           () => mockRepository.getAgentStatesWithPendingWakes(
             any(),
@@ -592,8 +592,11 @@ void main() {
         when(
           mockAgentService.listAgents,
         ).thenAnswer(
-          (_) =>
-              Future.value([activeIdentity, deletedIdentity, missingIdentity]),
+          (_) => Future.syncValue([
+            activeIdentity,
+            deletedIdentity,
+            missingIdentity,
+          ]),
         );
         when(
           () => mockRepository.getAgentStatesWithPendingWakes(
@@ -645,7 +648,7 @@ void main() {
 
         when(
           mockAgentService.listAgents,
-        ).thenAnswer((_) => Future.value([identity]));
+        ).thenAnswer((_) => Future.syncValue([identity]));
         when(
           () => mockRepository.getAgentStatesWithPendingWakes(
             any(),

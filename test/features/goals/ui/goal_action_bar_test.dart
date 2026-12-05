@@ -137,7 +137,7 @@ void main() {
           goalCaptureTargetProvider(_agentId).overrideWith(
             (ref) => captureTarget != null
                 ? captureTarget()
-                : Future.value('goal-1'),
+                : Future.syncValue('goal-1'),
           ),
           goalCategoryIdProvider(
             _agentId,

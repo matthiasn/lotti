@@ -167,7 +167,7 @@ void main() {
           required systemMessage,
           required prompt,
           required model,
-        }) => findingsGate?.future ?? Future.value(findings),
+        }) => findingsGate?.future ?? Future.syncValue(findings),
       ),
     ),
   ]);

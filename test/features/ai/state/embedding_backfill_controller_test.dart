@@ -510,7 +510,7 @@ void main() {
       ).thenAnswer((_) {
         callCount++;
         if (callCount == 1) throw Exception('model failed');
-        return Future.value(_fakeEmbedding());
+        return Future.syncValue(_fakeEmbedding());
       });
 
       await controller().backfillCategories({_testCategoryId});
