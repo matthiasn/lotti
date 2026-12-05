@@ -4,6 +4,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.123]
+
+### Changed
+
+- **Creating a category picks its colour the way editing one does.** The new
+  category dialog no longer shows its own colour square and hue slider: it has
+  the same colour field as the category and label editors, which opens the
+  shared picker with the named preset colours and a colour wheel.
+- **Pasting, copying pictures and dropping files now use lighter,
+  better-maintained building blocks.** The app no longer bundles a large
+  native clipboard and drag-and-drop library, which also makes the Flathub
+  build simpler. A few things behave differently: pasting a picture takes the
+  one picture on the clipboard rather than several at once; on Linux, copying
+  an image entry puts the image file on the clipboard, which pastes into file
+  managers and most editors; and dropping files onto an entry works on macOS,
+  Windows, Linux and Android, but no longer on iPhone and iPad. Dragging
+  checklist items starts as soon as you move the mouse on desktop and after a
+  long press on touch screens, as before.
+- **Click the companion beside an AI summary to see her large.** On desktop
+  and other wide windows, the companion standing beside a task's or a goal's
+  summary now opens in a window with the summary she is reading beside her,
+  so you can watch her mouth follow the words. Escape, a click outside or the
+  close button closes it; on a phone her bust still opens her full screen.
+- **A goal's page and a person's page now share one layout on a wide window.**
+  What the goal or person is sits on the left, their check-ins or timeline on
+  the right, each taking half the width, so knowing one page means knowing the
+  other. On a phone, a goal's check-ins now come after everything about the
+  goal, as a person's timeline does. The goal page's check-in column can no
+  longer be dragged wider or narrower.
+
+### Fixed
+
+- **A short recording no longer hides a long one that is still transcribing.**
+  Recording a long note and then a quick one on the same task, the progress
+  bars under the task disappeared as soon as the quick one was done, so the
+  long transcription looked stalled. The bars now stay until every recording
+  of the task has finished, and a long transcription keeps showing as running
+  however long it takes, even after leaving the page and coming back.
+- **On Gemini 4 models, an agent that read before it acted never finished.**
+  Updating a document, for one, reads it first and writes the new version in
+  the next step, and Gemini 4 refused that second step because the app handed
+  back the read in a form older Gemini models accepted and Gemini 4 rejects.
+  The app now sends tool results the way Gemini 4 expects, so document updates
+  and every other multi-step agent action complete.
+- **Recordings transcribed by Gemini and other listening models stopped
+  getting a summary.** The profile form had no switch for the recording
+  summary and turned it off every time a profile was saved, so only
+  speech-to-text engines such as Voxtral and Whisper, which always summarize,
+  kept doing it. Profiles now show a "Summarize Recording" switch, on for new
+  profiles, saving keeps it as set, and the next start switches it back on in
+  every profile once. Switched off, it now stops summaries on every engine,
+  Voxtral and Whisper included.
+
 ## [1.1.122]
 
 ### Changed
