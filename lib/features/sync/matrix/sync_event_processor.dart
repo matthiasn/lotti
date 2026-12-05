@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
-import 'package:enum_to_string/enum_to_string.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:json_annotation/json_annotation.dart'
     show CheckedFromJsonException;

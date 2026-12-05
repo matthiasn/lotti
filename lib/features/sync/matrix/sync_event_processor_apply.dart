@@ -195,18 +195,14 @@ extension SyncEventProcessorApply on SyncEventProcessor {
         try {
           // Normalize themeMode value
           final normalizedMode =
-              EnumToString.fromString(
-                ThemeMode.values,
-                themeMode,
-              ) ??
-              ThemeMode.system;
+              ThemeMode.values.asNameMap()[themeMode] ?? ThemeMode.system;
 
           // The values and their freshness stamp must commit together.
           final applied = await _settingsDb.saveSettingsItemsIfNewer(
             {
               lightSchemeNameKey: lightThemeName,
               darkSchemeNameKey: darkThemeName,
-              themeModeKey: EnumToString.convertToString(normalizedMode),
+              themeModeKey: normalizedMode.name,
               themePrefsUpdatedAtKey: updatedAt.toString(),
             },
             stampKey: themePrefsUpdatedAtKey,

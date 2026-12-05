@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:easy_debounce/easy_debounce.dart';
-import 'package:enum_to_string/enum_to_string.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/database/settings_db.dart';
@@ -157,8 +156,7 @@ class ThemingController extends Notifier<ThemingState> {
     final themeModeStr = await settingsDb.itemByKey(themeModeKey);
 
     final themeMode = themeModeStr != null
-        ? EnumToString.fromString(ThemeMode.values, themeModeStr) ??
-              ThemeMode.system
+        ? ThemeMode.values.asNameMap()[themeModeStr] ?? ThemeMode.system
         : ThemeMode.system;
 
     state = state.copyWith(themeMode: themeMode);
@@ -223,7 +221,7 @@ class ThemingController extends Notifier<ThemingState> {
       final saved = await ref
           .read(settingsDbProvider)
           .saveLocalSettingsGroup(
-            {themeModeKey: EnumToString.convertToString(mode)},
+            {themeModeKey: mode.name},
             stampKey: themePrefsUpdatedAtKey,
             timestamp: timestamp,
             retainedDefaults: {

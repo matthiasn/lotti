@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intersperse/intersperse.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/dashboards/state/dashboard_habit_chart_slot.dart';
 import 'package:lotti/features/dashboards/state/dashboards_page_controller.dart';
@@ -8,6 +7,7 @@ import 'package:lotti/features/dashboards/ui/widgets/charts/dashboard_measurable
 import 'package:lotti/features/dashboards/ui/widgets/charts/dashboard_survey_chart.dart';
 import 'package:lotti/features/dashboards/ui/widgets/charts/dashboard_workout_chart.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/utils/intersperse.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Renders a dashboard's ordered list of items as a vertical stack of chart
@@ -117,9 +117,8 @@ class DashboardWidget extends ConsumerWidget {
                 ),
               ),
             ),
-          ...intersperse(
+          ...items.whereType<Widget>().intersperse(
             SizedBox(height: tokens.spacing.cardItemSpacing),
-            items.whereType<Widget>(),
           ),
           if (dashboard.description.isNotEmpty)
             Padding(

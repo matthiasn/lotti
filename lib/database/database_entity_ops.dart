@@ -431,7 +431,7 @@ mixin _JournalDbEntityOps
           await _settleConflictCoveredBy(written);
         } else {
           _captureEvent(
-            EnumToString.convertToString(status),
+            status.name,
             subDomain: 'Conflict status',
           );
           skipReason = status == VclockStatus.concurrent
