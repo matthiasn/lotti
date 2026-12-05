@@ -42,6 +42,11 @@ subprojects {
     afterEvaluate { project ->
         if (project.hasProperty('android')) {
             project.android.ndkVersion = rootProject.ext.ndkVersion
+            // Flutter 3.50's embedding pulls in androidx libraries that need
+            // compileSdk 34+, and several plugins still pin an older one
+            // (irondash_engine_context compiles against 31), which fails the
+            // AAR metadata check.
+            project.android.compileSdk = rootProject.ext.compileSdkVersion
         }
     }
 }
