@@ -152,6 +152,15 @@ mixin _JournalDbEntityOps
     );
   }
 
+  /// [_mergeConcurrent] for a test that checks, over histories that can
+  /// happen, that a version whose clock holds another's is what the merge
+  /// keeps (`specs/lean/LottiMerge/WriteHistory.lean`).
+  @visibleForTesting
+  JournalEntity mergeConcurrentVersions(
+    JournalEntity stored,
+    JournalEntity incoming,
+  ) => _mergeConcurrent(stored, incoming);
+
   /// Stores [incoming] as an unresolved conflict of its entry, one row per
   /// version (ADR 0092).
   ///

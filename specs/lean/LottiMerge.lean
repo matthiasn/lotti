@@ -4,3 +4,4 @@ import LottiMerge.Receive
 import LottiMerge.IntervalUnion
 import LottiMerge.DaySplit
 import LottiMerge.InputFrontier
+import LottiMerge.WriteHistory
