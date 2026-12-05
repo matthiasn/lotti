@@ -13,3 +13,7 @@ Flutter 3.50 requires Gradle 9, which removed `Project.exec`. The bundled Cargok
 ## Dropping the fork
 
 Delete this directory and its `dependency_overrides` entry once upstream releases a `super_native_extensions` whose `cargokit/gradle/plugin.gradle` uses `ExecOperations`.
+
+## Flatpak
+
+flatpak-flutter only knows the pub.dev package, so `flatpak/foreign.json` declares this fork's Cargokit build tool and `rust/Cargo.lock` (restored from 0.9.1; the root `.gitignore` drops `*.lock`, so it is force-added) for the offline build. Remove that entry with the fork.
