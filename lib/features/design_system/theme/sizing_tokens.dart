@@ -69,6 +69,15 @@ abstract final class ControlSizes {
   /// screen, and must not resize when the spacing scale is retuned.
   static const double companionCard = 168;
 
+  /// 960 — the most width the companion's stage dialog takes on a wide
+  /// window: her full figure in one half, the summary she speaks in the
+  /// other at a comfortable measure. A smaller window shrinks it.
+  static const double companionStageDialogWidth = 960;
+
+  /// 720 — the most height the companion's stage dialog takes: tall enough
+  /// that her mouth shapes read clearly, short of filling a laptop screen.
+  static const double companionStageDialogHeight = 720;
+
   /// 64 — the square thumbnail standing in for a media entry that has been
   /// collapsed (the collapsed image card's preview).
   ///

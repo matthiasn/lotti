@@ -16,6 +16,7 @@ import 'package:lotti/features/companion/state/companion_look_controller.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +45,14 @@ void main() {
     Stream<bool>? readAloudFlag,
     String? dressedFor,
     bool surprise = false,
+    String spokenText = 'Two items left.',
+    // A phone: the full-screen stage. A wide window opens the dialog.
+    Size window = const Size(400, 800),
   }) async {
+    tester.view
+      ..physicalSize = window
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         Builder(
@@ -53,13 +61,13 @@ void main() {
                 ? openCompanionStage(
                     context,
                     sourceId: 'task-1',
-                    spokenText: 'Two items left.',
+                    spokenText: spokenText,
                     dressedFor: dressedFor,
                   )
                 : openCompanionStage(
                     context,
                     sourceId: 'task-1',
-                    spokenText: 'Two items left.',
+                    spokenText: spokenText,
                     mood: mood,
                     holding: holding,
                   ),
@@ -292,6 +300,119 @@ void main() {
         companionOutfits[(at + 1) % companionOutfits.length].id,
       );
     });
+  });
+
+  group('on a wide window', () {
+    const desktop = Size(1440, 900);
+    final summary = find.byKey(const ValueKey('companionStageSummary'));
+
+    testWidgets('opens as a dialog no larger than its cap, her figure large '
+        'and undistorted beside the words she speaks', (tester) async {
+      await openStage(tester, window: desktop);
+
+      expect(find.byType(Dialog), findsOneWidget);
+      final page = tester.getRect(find.byType(CompanionStagePage));
+      expect(page.width, ControlSizes.companionStageDialogWidth);
+      expect(page.height, ControlSizes.companionStageDialogHeight);
+      expect(page.center, const Offset(720, 450));
+
+      // She takes the leading half, far taller than on the card, so her
+      // mouth shapes read; the painter scales her uniformly into it.
+      final figure = tester.getRect(find.byType(CompanionView));
+      expect(figure.width, page.width / 2);
+      expect(figure.top, page.top);
+      expect(figure.height, greaterThan(3 * ControlSizes.companionCard));
+      // The summary takes the trailing half, beside her and not over her.
+      expect(tester.getRect(summary).left, figure.right);
+      expect(
+        find.descendant(
+          of: summary,
+          matching: find.textContaining('Two items left.', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      // Still speaking this summary's utterance.
+      expect(
+        tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).sourceId,
+        'task-1',
+      );
+    });
+
+    testWidgets('shrinks to a window smaller than its cap', (tester) async {
+      await openStage(tester, window: const Size(700, 500));
+
+      final page = tester.getRect(find.byType(CompanionStagePage));
+      expect(page.width, lessThan(700));
+      expect(page.height, lessThan(500));
+      expect(
+        const Rect.fromLTWH(0, 0, 700, 500).contains(page.topLeft),
+        isTrue,
+      );
+      expect(
+        tester.getRect(summary).left,
+        greaterThanOrEqualTo(page.center.dx),
+      );
+    });
+
+    testWidgets('shows no summary pane when there are no words', (
+      tester,
+    ) async {
+      await openStage(tester, window: desktop, spokenText: '');
+
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(summary, findsNothing);
+      final page = tester.getRect(find.byType(CompanionStagePage));
+      expect(tester.getRect(find.byType(CompanionView)).width, page.width);
+    });
+
+    Future<void> expectClosed(WidgetTester tester) async {
+      await _pumpFrames(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      // Gone with her ticker: nothing of her is left mounted to animate.
+      expect(find.byType(CompanionStagePage), findsNothing);
+      expect(find.byType(CompanionView), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    }
+
+    testWidgets('Escape closes it', (tester) async {
+      await openStage(tester, window: desktop);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await expectClosed(tester);
+    });
+
+    testWidgets('a click outside it closes it', (tester) async {
+      await openStage(tester, window: desktop);
+      await tester.tapAt(const Offset(20, 20));
+      await expectClosed(tester);
+    });
+
+    testWidgets('the close control closes it', (tester) async {
+      await openStage(tester, window: desktop);
+      await tester.tap(find.byTooltip('Close'));
+      await expectClosed(tester);
+    });
+
+    testWidgets('opens again after closing, her figure mounted afresh', (
+      tester,
+    ) async {
+      await openStage(tester, window: desktop);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await expectClosed(tester);
+
+      await tester.tap(find.text('open'));
+      await _pumpFrames(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(CompanionView), findsOneWidget);
+    });
+  });
+
+  testWidgets('a phone keeps the full-screen page, with no summary pane', (
+    tester,
+  ) async {
+    await openStage(tester);
+
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.byKey(const ValueKey('companionStageSummary')), findsNothing);
   });
 
   testWidgets('the close control takes her back to the card', (tester) async {

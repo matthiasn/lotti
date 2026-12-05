@@ -147,11 +147,20 @@ Contents:
     framing head to toe on the dark stage, with a control that changes her
     outfit for the session, a close control, and the same read-aloud control (`SummaryReadAloudButton`) for the words the card
     showed. She speaks the task's utterance there too, so a summary being
-    read aloud carries on in her mouth.
+    read aloud carries on in her mouth. `openCompanionStage` picks the
+    route by window width: below `WoltModalConfig.pageBreakpoint` a
+    full-screen page; from it up a `Dialog` capped at
+    `ControlSizes.companionStageDialogWidth` × `companionStageDialogHeight`,
+    her figure in the leading half and the words she speaks
+    (`AgentMarkdownView`) scrolling in the trailing half
+    (`CompanionStagePage.withSummary`). Escape, a barrier click and the
+    close control dismiss it, unmounting her ticker with it.
 
   Her tile stands outside the header's tap-to-internals ink at either
   width, so only the title and agent name (and the *Agent details*
-  link) open the internals; on a wide card she is no control at all; with no badge border in
+  link) open the internals; on a wide card her figure itself
+  (`CompanionBesideReport.onCompanionTap`) opens the same stage, since at
+  `ControlSizes.companionCard` her mouth is too small to follow; with no badge border in
   that ink, the agent name takes the accent on hover and the ink draws its
   focus ring.
 

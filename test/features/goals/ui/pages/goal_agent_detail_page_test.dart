@@ -5392,10 +5392,11 @@ void main() {
         tester.getRect(find.byType(CompanionView)).left,
         lessThan(title.left),
       );
-      // A wide card already shows her in full: no tap to enlarge her.
+      // Card-sized she is still too small to watch her mouth: her figure
+      // itself opens the larger stage.
       expect(
         findMaterialTooltip('View companion full screen'),
-        findsNothing,
+        findsOneWidget,
       );
     });
 

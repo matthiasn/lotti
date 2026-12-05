@@ -221,14 +221,20 @@ void main() {
       expect(stage.spokenText, _tldr);
     });
 
-    testWidgets('on a wide card her full figure is already shown, and is no '
-        'control', (tester) async {
+    testWidgets('on a wide card a click on her figure opens her stage in a '
+        'dialog, reading this summary beside her', (tester) async {
       await _pumpCard(tester);
 
-      expect(findMaterialTooltip('View companion full screen'), findsNothing);
-      await tester.tap(find.byType(CompanionView), warnIfMissed: false);
+      await tester.tap(findMaterialTooltip('View companion full screen'));
       await _pumpFrames(tester);
-      expect(find.byType(CompanionStagePage), findsNothing);
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final stage = tester.widget<CompanionStagePage>(
+        find.byType(CompanionStagePage),
+      );
+      expect(stage.sourceId, AgentTestBench.taskId);
+      expect(stage.spokenText, _tldr);
+      expect(stage.withSummary, isTrue);
     });
 
     testWidgets('mouths the clip the read-aloud control plays', (
