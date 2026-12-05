@@ -15,12 +15,18 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 export 'package:lotti/features/ai/ui/inference_profile_detail_page.dart';
+
+/// A new profile summarizes its recordings until the user switches it off.
+const _newProfileSkillAssignments = [
+  SkillAssignment(skillId: skillAudioSummaryId, automate: true),
+];
 
 /// Create or edit an inference profile.
 ///
@@ -80,7 +86,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
           _speechModelId != null ||
           _desktopOnly ||
           _pinnedHostId != null ||
-          _skillAssignments.any((a) => a.automate);
+          !listEquals(_skillAssignments, _newProfileSkillAssignments);
     }
     return _nameController.text != p.name ||
         _descriptionController.text != (p.description ?? '') ||
@@ -113,7 +119,9 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
     _speechModelId = p?.speechModelId;
     _pinnedHostId = p?.pinnedHostId;
     _desktopOnly = p?.desktopOnly ?? false;
-    _skillAssignments = List.of(p?.skillAssignments ?? []);
+    _skillAssignments = List.of(
+      p?.skillAssignments ?? _newProfileSkillAssignments,
+    );
     _nameController.addListener(_onFieldChanged);
     _descriptionController.addListener(_onFieldChanged);
   }
@@ -349,7 +357,8 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
               .where(
                 (s) =>
                     s.skillType == SkillType.transcription ||
-                    s.skillType == SkillType.imageAnalysis,
+                    s.skillType == SkillType.imageAnalysis ||
+                    s.skillType == SkillType.audioSummary,
               )
               .map(
                 (skill) => _SkillAssignmentTile(
@@ -374,6 +383,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
     return switch (skillType) {
       SkillType.transcription => _transcriptionModelId,
       SkillType.imageAnalysis => _imageRecognitionModelId,
+      SkillType.audioSummary => _audioPostProcessingModelId ?? _thinkingModelId,
       _ => null,
     };
   }
@@ -383,6 +393,10 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
       SkillType.transcription => context.messages.inferenceProfileTranscription,
       SkillType.imageAnalysis =>
         context.messages.inferenceProfileImageRecognition,
+      SkillType.audioSummary =>
+        _audioPostProcessingModelId != null
+            ? context.messages.inferenceProfileAudioPostProcessing
+            : context.messages.inferenceProfileThinking,
       _ => '',
     };
   }
@@ -399,6 +413,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
   /// Note: only checks built-in skills — custom/future skills pass through
   /// unchanged. Extend this when custom skill editing is added.
   List<SkillAssignment> _sanitizedSkillAssignments({
+    required String? thinkingModelId,
     required String? transcriptionModelId,
     required String? imageRecognitionModelId,
   }) {
@@ -426,6 +441,9 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
       final hasModel = switch (skill.skillType) {
         SkillType.transcription => transcriptionModelId != null,
         SkillType.imageAnalysis => imageRecognitionModelId != null,
+        // The summary runs on the audio post-processing slot, which falls
+        // back to the thinking slot.
+        SkillType.audioSummary => thinkingModelId != null,
         _ => false,
       };
       if (hasModel) return a;
@@ -534,6 +552,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
         speechModelId: speechModelId,
         desktopOnly: _desktopOnly,
         skillAssignments: _sanitizedSkillAssignments(
+          thinkingModelId: thinkingModelId,
           transcriptionModelId: transcriptionModelId,
           imageRecognitionModelId: imageRecognitionModelId,
         ),
@@ -629,13 +648,14 @@ class _SkillAssignmentTile extends StatelessWidget {
     final subtitle = hasModel
         ? context.messages.inferenceProfileSkillUsesModel(slotName)
         : context.messages.inferenceProfileSkillModelRequired(slotName);
+    final title = _skillTitles(context.messages)[skill.id] ?? skill.name;
 
     return ListTile(
-      title: Text(skill.name),
+      title: Text(title),
       subtitle: Text(subtitle),
       trailing: DesignSystemToggle(
         value: isAutomated && hasModel,
-        semanticsLabel: skill.name,
+        semanticsLabel: title,
         enabled: hasModel,
         onChanged: hasModel ? onChanged : (_) {},
       ),
@@ -643,3 +663,13 @@ class _SkillAssignmentTile extends StatelessWidget {
     );
   }
 }
+
+/// The catalog titles of the built-in skills the profile form lists.
+Map<String, String> _skillTitles(AppLocalizations messages) => {
+  skillTranscribeId: messages.inferenceProfileSkillTranscribe,
+  skillTranscribeContextId: messages.inferenceProfileSkillTranscribeTaskContext,
+  skillImageAnalysisId: messages.inferenceProfileSkillAnalyzeImage,
+  skillImageAnalysisContextId:
+      messages.inferenceProfileSkillAnalyzeImageTaskContext,
+  skillAudioSummaryId: messages.inferenceProfileSkillSummarizeRecording,
+};

@@ -4423,6 +4423,8 @@
   "inferenceProfileSelectModel": "Vælg en model...",
   "inferenceProfileSelectProfile": "Vælg en profil...",
   "inferenceProfilesEmpty": "Ingen slutningsprofiler endnu",
+  "inferenceProfileSkillAnalyzeImage": "Billedanalyse",
+  "inferenceProfileSkillAnalyzeImageTaskContext": "Billedanalyse (opgavekontekst)",
   "inferenceProfileSkillModelRequired": "Kræver at {slotName}-modellen sættes",
   "@inferenceProfileSkillModelRequired": {
     "placeholders": {
@@ -4432,6 +4434,9 @@
     }
   },
   "inferenceProfileSkillsSection": "Automatiserede færdigheder",
+  "inferenceProfileSkillSummarizeRecording": "Opsummering af optagelse",
+  "inferenceProfileSkillTranscribe": "Lydtransskription",
+  "inferenceProfileSkillTranscribeTaskContext": "Transskription (opgavekontekst)",
   "inferenceProfileSkillUsesModel": "Bruger {slotName}-modellen",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {

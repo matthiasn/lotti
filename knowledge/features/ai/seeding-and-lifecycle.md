@@ -28,6 +28,10 @@ sources:
     resource: ../../../lib/features/ai/skills/skill_lookup.dart
     title: resolveAssignedSkill — why skills resolve from code, not the store
     last_modified: 2026-08-18
+  - id: audio-summary-migration
+    resource: ../../../lib/features/ai/util/audio_summary_automation_migration.dart
+    title: AudioSummaryAutomationMigration — the summary switched back on once
+    last_modified: 2026-12-05
 ---
 
 # Seeds are gated on a usable provider
@@ -330,6 +334,14 @@ way to say "stop doing things automatically", was exactly what restored them wit
 `automate: true` on the next launch. Automation defaults are now written only
 when a profile is first seeded, and an empty assignment list is treated as a
 deliberate user choice rather than a gap to fill.
+
+The one exception is a pass of its own, not part of `upgradeExisting()`:
+`AudioSummaryAutomationMigration` (run by `aiConfigInitialization` after the
+upgrade) switches the recording summary on in every profile where it is off,
+once per device, then records `ai_audio_summary_automation_restored` in the
+settings db. Until the profile form showed a switch for the summary, saving a
+profile there wrote it off, so no profile's "off" was a user's choice; after the
+pass runs, one is.
 
 What `upgradeExisting()` does backfill, after model rows exist:
 

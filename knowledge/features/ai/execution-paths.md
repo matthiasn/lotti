@@ -426,7 +426,12 @@ same follow-up exactly once, and only after the transcript was saved.
 
 The gates, all deliberate:
 
-- **Every speech-to-text transcription is post-processed**, however the run
+- **A profile that switched the summary off gets none**, on any transcriber:
+  an audio-summary assignment with `automate: false` is the profile form's
+  "Summarize Recording" switch turned off. On a speech-to-text engine that
+  also drops the correction riding on the summary, so the raw transcript
+  stays. A profile with no summary assignment at all follows the gates below.
+- **Every other speech-to-text transcription is post-processed**, however the run
   started and whatever the recording belongs to — the AI menu, a category's
   automation, the synced-audio dispatcher, an inference backfill, a person or
   goal check-in, a standalone voice note, plain skill or task-context skill.
@@ -445,7 +450,11 @@ The gates, all deliberate:
   context in its own prompt — chains the summary only when it was automated,
   which a non-null `AutomationResult.skillAssignment` records, **and** the
   profile assigns the summary skill with `automate: true` (the
-  already-resolved profile is reused rather than walked again). `ProfileAutomationService`'s gated paths and the synced-audio dispatcher set
+  already-resolved profile is reused rather than walked again). That
+  assignment is the profile form's "Summarize Recording" switch
+  (`InferenceProfileForm`), on for a new profile; before the switch existed
+  the form wrote it off on every save, which is why
+  `AudioSummaryAutomationMigration` switches it back on once per device. `ProfileAutomationService`'s gated paths and the synced-audio dispatcher set
   the assignment; the manual picker, the check-in service and a goal check-in
   through `triggerSkillProvider` do not, because a gesture is its own consent
   and covers the transcription asked for, not a second call.

@@ -10461,12 +10461,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inferenceProfilesEmpty => 'Aucun profil d\'inférence';
 
   @override
+  String get inferenceProfileSkillAnalyzeImage => 'Analyse d\'image';
+
+  @override
+  String get inferenceProfileSkillAnalyzeImageTaskContext =>
+      'Analyse d\'image (contexte de la tâche)';
+
+  @override
   String inferenceProfileSkillModelRequired(String slotName) {
     return 'Nécessite le modèle $slotName';
   }
 
   @override
   String get inferenceProfileSkillsSection => 'Compétences automatisées';
+
+  @override
+  String get inferenceProfileSkillSummarizeRecording =>
+      'Résumé de l\'enregistrement';
+
+  @override
+  String get inferenceProfileSkillTranscribe => 'Transcription audio';
+
+  @override
+  String get inferenceProfileSkillTranscribeTaskContext =>
+      'Transcription (contexte de la tâche)';
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {

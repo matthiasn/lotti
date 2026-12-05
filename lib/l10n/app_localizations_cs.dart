@@ -10425,12 +10425,29 @@ class AppLocalizationsCs extends AppLocalizations {
   String get inferenceProfilesEmpty => 'Zatím žádné inferenční profily';
 
   @override
+  String get inferenceProfileSkillAnalyzeImage => 'Analýza obrázku';
+
+  @override
+  String get inferenceProfileSkillAnalyzeImageTaskContext =>
+      'Analýza obrázku (kontext úkolu)';
+
+  @override
   String inferenceProfileSkillModelRequired(String slotName) {
     return 'Vyžaduje nastavení modelu $slotName';
   }
 
   @override
   String get inferenceProfileSkillsSection => 'Automatizované dovednosti';
+
+  @override
+  String get inferenceProfileSkillSummarizeRecording => 'Shrnutí nahrávky';
+
+  @override
+  String get inferenceProfileSkillTranscribe => 'Přepis zvuku';
+
+  @override
+  String get inferenceProfileSkillTranscribeTaskContext =>
+      'Přepis (kontext úkolu)';
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {

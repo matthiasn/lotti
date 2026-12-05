@@ -10374,12 +10374,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inferenceProfilesEmpty => 'Noch keine Inferenz-Profile';
 
   @override
+  String get inferenceProfileSkillAnalyzeImage => 'Bildanalyse';
+
+  @override
+  String get inferenceProfileSkillAnalyzeImageTaskContext =>
+      'Bildanalyse (Aufgabenkontext)';
+
+  @override
   String inferenceProfileSkillModelRequired(String slotName) {
     return '$slotName-Modell muss gesetzt sein';
   }
 
   @override
   String get inferenceProfileSkillsSection => 'Automatisierte Fähigkeiten';
+
+  @override
+  String get inferenceProfileSkillSummarizeRecording =>
+      'Aufnahme-Zusammenfassung';
+
+  @override
+  String get inferenceProfileSkillTranscribe => 'Audiotranskription';
+
+  @override
+  String get inferenceProfileSkillTranscribeTaskContext =>
+      'Transkription (Aufgabenkontext)';
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {

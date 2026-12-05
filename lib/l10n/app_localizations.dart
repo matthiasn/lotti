@@ -17238,6 +17238,18 @@ abstract class AppLocalizations {
   /// **'No inference profiles yet'**
   String get inferenceProfilesEmpty;
 
+  /// Title of an automated-skill switch in the inference profile form.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze Image'**
+  String get inferenceProfileSkillAnalyzeImage;
+
+  /// Title of an automated-skill switch in the inference profile form.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze Image (Task Context)'**
+  String get inferenceProfileSkillAnalyzeImageTaskContext;
+
   /// No description provided for @inferenceProfileSkillModelRequired.
   ///
   /// In en, this message translates to:
@@ -17249,6 +17261,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automated Skills'**
   String get inferenceProfileSkillsSection;
+
+  /// Title of an automated-skill switch in the inference profile form.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize Recording'**
+  String get inferenceProfileSkillSummarizeRecording;
+
+  /// Title of an automated-skill switch in the inference profile form.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe Audio'**
+  String get inferenceProfileSkillTranscribe;
+
+  /// Title of an automated-skill switch in the inference profile form.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe (Task Context)'**
+  String get inferenceProfileSkillTranscribeTaskContext;
 
   /// No description provided for @inferenceProfileSkillUsesModel.
   ///

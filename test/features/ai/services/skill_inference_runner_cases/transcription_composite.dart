@@ -38,6 +38,7 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
         required AiConfigInferenceProvider transcriptionProvider,
         bool automated = true,
         bool automatesSummary = true,
+        bool summarySwitchedOff = false,
         AiConfigSkill? skill,
         AiConfigModel? thinkingModel,
         AiConfigModel? postProcessingModel,
@@ -66,6 +67,8 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
                 skillId: skillAudioSummaryId,
                 automate: true,
               ),
+            if (summarySwitchedOff)
+              const SkillAssignment(skillId: skillAudioSummaryId),
           ],
         ),
         skill: skill ?? findBuiltInSkill(skillTranscribeContextId),
@@ -623,6 +626,33 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
           expect(response.type, AiResponseType.audioSummary);
         },
       );
+
+      // The profile form's "Summarize Recording" switch, turned off, holds on
+      // a speech-to-text engine too: no summary call, so the raw text stays.
+      for (final automated in [true, false]) {
+        test(
+          'a profile that switched the summary off gets none — '
+          '${automated ? 'started by the category' : 'started by hand'}',
+          () async {
+            await stubRun(dictionary: [kubernetes]);
+            stubSummary(firstOccurrence);
+
+            await runner.runTranscription(
+              audioEntryId: 'audio-1',
+              automationResult: transcriptionFor(
+                transcriptionProvider: whisper(),
+                automated: automated,
+                automatesSummary: false,
+                summarySwitchedOff: true,
+              ),
+              linkedTaskId: 'task-1',
+            );
+
+            expect(textWrites, [raw]);
+            expect(lastSummaryCall, isNull);
+          },
+        );
+      }
 
       // The direct speech-to-text fallback, run without an inference
       // profile, puts its transcription model in the thinking slot.

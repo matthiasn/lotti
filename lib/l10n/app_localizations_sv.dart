@@ -10317,12 +10317,30 @@ class AppLocalizationsSv extends AppLocalizations {
   String get inferenceProfilesEmpty => 'Inga inferensprofiler än';
 
   @override
+  String get inferenceProfileSkillAnalyzeImage => 'Bildanalys';
+
+  @override
+  String get inferenceProfileSkillAnalyzeImageTaskContext =>
+      'Bildanalys (uppgiftskontext)';
+
+  @override
   String inferenceProfileSkillModelRequired(String slotName) {
     return 'Kräver att $slotName-modellen sätts';
   }
 
   @override
   String get inferenceProfileSkillsSection => 'Automatiserade färdigheter';
+
+  @override
+  String get inferenceProfileSkillSummarizeRecording =>
+      'Sammanfattning av inspelning';
+
+  @override
+  String get inferenceProfileSkillTranscribe => 'Ljudtranskription';
+
+  @override
+  String get inferenceProfileSkillTranscribeTaskContext =>
+      'Transkription (uppgiftskontext)';
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {

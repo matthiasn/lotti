@@ -4002,6 +4002,8 @@
   "inferenceProfileSelectModel": "Choisis un modèle…",
   "inferenceProfileSelectProfile": "Choisis un profil…",
   "inferenceProfilesEmpty": "Aucun profil d'inférence",
+  "inferenceProfileSkillAnalyzeImage": "Analyse d'image",
+  "inferenceProfileSkillAnalyzeImageTaskContext": "Analyse d'image (contexte de la tâche)",
   "inferenceProfileSkillModelRequired": "Nécessite le modèle {slotName}",
   "@inferenceProfileSkillModelRequired": {
     "placeholders": {
@@ -4011,6 +4013,9 @@
     }
   },
   "inferenceProfileSkillsSection": "Compétences automatisées",
+  "inferenceProfileSkillSummarizeRecording": "Résumé de l'enregistrement",
+  "inferenceProfileSkillTranscribe": "Transcription audio",
+  "inferenceProfileSkillTranscribeTaskContext": "Transcription (contexte de la tâche)",
   "inferenceProfileSkillUsesModel": "Utilise le modèle {slotName}",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {
