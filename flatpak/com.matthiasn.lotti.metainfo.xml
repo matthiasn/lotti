@@ -40,6 +40,13 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.122" date="2026-12-05">
+      <description>
+        <p>Changed: a goal's summary from its agent carries the goal's status down its side. The card on the goal's page now has a band in the colour the goal wears in the Goals list - green when it is on track, amber when it is at risk or behind - so the page says how the goal stands before a word of the summary is read. A goal without a verdict has none.</p>
+        <p>Fixed: pulling down to refresh the Logbook emptied the list for a moment. The entries on screen now stay where they are until the refreshed ones replace them, as they already did on the Tasks tab.</p>
+        <p>Fixed: the model picker in inference profiles named the wrong provider. Each provider now appears by its own name, so the local oMLX provider shows as "oMLX" instead of "OpenAI".</p>
+      </description>
+    </release>
     <release version="1.1.121" date="2026-12-04">
       <description>
         <p>Changed: the Goals list keeps its title and filters in view, and reads in clearer blocks. The title and the Due / Later / Done / All tabs now stay at the top, above a hairline, while the list scrolls under them, so the filter is in reach however far down you are. Each goal in "Today" is a card of its own with its status as a coloured left edge - amber for a goal behind or at risk, green for one on track - and the step to take is set heavier than the "Next:" that introduces it. "Habits done today" is titled like the charts below it and carries the streak beside its title instead of under the count.</p>
