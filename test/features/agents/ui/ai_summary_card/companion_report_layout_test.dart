@@ -4,6 +4,7 @@ import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
 
 const _figureKey = ValueKey<String>('figure');
@@ -195,6 +196,39 @@ void main() {
       expect(slots.single.figure, isNull);
       expect(slots.single.badge, isFalse);
       expect(slots.single.onFigureTap, isNull);
+    });
+
+    testWidgets('on a wide card her figure itself takes the tap, a click '
+        'or a screen-reader press, named like the bust', (tester) async {
+      final semantics = tester.ensureSemantics();
+      var taps = 0;
+      await pump(
+        tester,
+        width: widthFor(CompanionPlacement.besideMinWidth),
+        onFigureTap: () => taps++,
+      );
+
+      await tester.tap(find.byKey(_figureKey));
+      expect(taps, 1);
+      expect(findMaterialTooltip('View companion full screen'), findsOneWidget);
+      final node = tester.getSemantics(
+        find.bySemanticsLabel('View companion full screen'),
+      );
+      expect(node.flagsCollection.isButton, isTrue);
+      tester.semantics.tap(
+        find.semantics.byLabel('View companion full screen'),
+      );
+      expect(taps, 2);
+      semantics.dispose();
+    });
+
+    testWidgets('without a tap her wide-card figure is no control', (
+      tester,
+    ) async {
+      await pump(tester, width: widthFor(CompanionPlacement.besideMinWidth));
+
+      expect(find.byType(CompanionBesideReport), findsOneWidget);
+      expect(findMaterialTooltip('View companion full screen'), findsNothing);
     });
 
     testWidgets('on a narrow card her bust is the header figure, with the '

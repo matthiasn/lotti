@@ -1252,8 +1252,8 @@ handler would retract it; that wiring is a follow-up.
   on it wears the companion as the task card does, through the same
   `CompanionReportScaffold` (`agents/ui/ai_summary_card/companion_report_layout.dart`):
   head to toe beside header, read and automation row on a wide card, her
-  bust in the header badge tile on a narrow one, the bust's tap opening her
-  full-screen stage. She holds the goal's pose (`goalCompanionPose`, as on
+  bust in the header badge tile on a narrow one, a tap on her at either
+  width opening her stage (a dialog beside the read on a wide window). She holds the goal's pose (`goalCompanionPose`, as on
   the Goals list) and speaks the read under `goalReportSpeechSourceId`; the
   header rail gains the shared read-aloud disc (`SummaryReadAloudButton`)
   while read-aloud is on and the device has a voice. It reads what the card

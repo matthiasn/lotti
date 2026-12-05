@@ -285,7 +285,8 @@ Future<void> _capture(
   // capture, because a review panel scores it as if it were real. The chrome
   // strings are only asserted in the default locale.
   if (stage) {
-    // The card is offstage under her full-screen route.
+    // The card is offstage under her full-screen route, or under her
+    // dialog's barrier on a wide window.
     expect(find.byType(CompanionStagePage), findsOneWidget);
   } else {
     // Expanded, the full report opens with the summary again.
@@ -463,20 +464,25 @@ void main() {
         );
       });
     }
-    // Her bust tapped on a phone: the full-screen stage it opens.
-    for (final brightness in [Brightness.dark, Brightness.light]) {
-      final theme = brightness == Brightness.dark ? 'dark' : 'light';
-      testWidgets('pro manual companion stage $theme', (tester) async {
-        await _capture(
+    // Her bust tapped on a phone: the full-screen stage it opens; her figure
+    // clicked on desktop: the stage dialog, the summary beside her.
+    for (final device in [proDevice, desktopDevice]) {
+      for (final brightness in [Brightness.dark, Brightness.light]) {
+        final theme = brightness == Brightness.dark ? 'dark' : 'light';
+        testWidgets('${device.name} manual companion stage $theme', (
           tester,
-          device: proDevice,
-          brightness: brightness,
-          mode: _Mode.manual,
-          companion: true,
-          stage: true,
-          nameSuffix: 'companion-stage',
-        );
-      });
+        ) async {
+          await _capture(
+            tester,
+            device: device,
+            brightness: brightness,
+            mode: _Mode.manual,
+            companion: true,
+            stage: true,
+            nameSuffix: 'companion-stage',
+          );
+        });
+      }
     }
     testWidgets('desktop manual companion expanded dark', (tester) async {
       await _capture(

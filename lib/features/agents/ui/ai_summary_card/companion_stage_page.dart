@@ -14,6 +14,8 @@ import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/consts.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
+import 'package:lotti/widgets/misc/wolt_modal_config.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the companion full screen — the place a narrow summary card's
@@ -27,6 +29,13 @@ import 'package:material_ui/material_ui.dart';
 /// on, so the figure the bust was tapped on stands up in the same pose. She
 /// wears what the card dressed her in: a host that dresses her for another
 /// subject than [sourceId] names it as [dressedFor].
+///
+/// On a window at least [WoltModalConfig.pageBreakpoint] wide — desktop, a
+/// tablet — she opens instead in a dialog of at most
+/// [ControlSizes.companionStageDialogWidth] by
+/// [ControlSizes.companionStageDialogHeight], standing beside [spokenText]
+/// so the words she is saying can be read alongside her mouth. Escape, a
+/// tap on the barrier and the close control all dismiss it.
 Future<void> openCompanionStage(
   BuildContext context, {
   required String sourceId,
@@ -36,17 +45,36 @@ Future<void> openCompanionStage(
   TtsCloudRoute? cloudRoute,
   String? dressedFor,
 }) {
+  CompanionStagePage page({required bool withSummary}) => CompanionStagePage(
+    sourceId: sourceId,
+    spokenText: spokenText,
+    mood: mood,
+    holding: holding,
+    cloudRoute: cloudRoute,
+    dressedFor: dressedFor,
+    withSummary: withSummary,
+  );
+  if (MediaQuery.sizeOf(context).width >= WoltModalConfig.pageBreakpoint) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: ControlSizes.companionStageDialogWidth,
+            maxHeight: ControlSizes.companionStageDialogHeight,
+          ),
+          // A dialog sizes to its child: ask for the whole cap, which the
+          // loose constraints shrink to what a smaller window leaves.
+          child: SizedBox.expand(child: page(withSummary: true)),
+        ),
+      ),
+    );
+  }
   return Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => CompanionStagePage(
-        sourceId: sourceId,
-        spokenText: spokenText,
-        mood: mood,
-        holding: holding,
-        cloudRoute: cloudRoute,
-        dressedFor: dressedFor,
-      ),
+      builder: (_) => page(withSummary: false),
     ),
   );
 }
@@ -64,6 +92,9 @@ Future<void> openCompanionStage(
 /// change that turns read-aloud off, or a voice the device lacks, takes it
 /// away here too rather than leaving a control that would start speech the
 /// user has switched off.
+///
+/// [withSummary] stands her in the leading half and [spokenText] in the
+/// trailing half, scrolling under the controls — the dialog's layout.
 class CompanionStagePage extends ConsumerWidget {
   const new({
     required this.sourceId,
@@ -71,6 +102,7 @@ class CompanionStagePage extends ConsumerWidget {
     this.mood = CompanionMood.calm,
     this.holding,
     this.cloudRoute,
+    this.withSummary = false,
     String? dressedFor,
     super.key,
   }) : dressedFor = dressedFor ?? sourceId;
@@ -89,6 +121,9 @@ class CompanionStagePage extends ConsumerWidget {
 
   /// The subject her outfit is drawn for, as on the host card.
   final String dressedFor;
+
+  /// Whether [spokenText] is shown beside her, as in the desktop dialog.
+  final bool withSummary;
 
   void _nextOutfit(WidgetRef ref) => ref
       .read(companionOutfitProvider.notifier)
@@ -130,15 +165,55 @@ class CompanionStagePage extends ConsumerWidget {
                           // the page's meaning, and she says nothing a reader
                           // would miss.
                           Positioned.fill(
-                            child: ExcludeSemantics(
-                              child: CompanionSpeaker(
-                                key: const ValueKey('companionStageFigure'),
-                                sourceId: sourceId,
-                                stage: true,
-                                mood: mood,
-                                holding: holding,
-                                dressedFor: dressedFor,
-                              ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: ExcludeSemantics(
+                                    child: CompanionSpeaker(
+                                      key: const ValueKey(
+                                        'companionStageFigure',
+                                      ),
+                                      sourceId: sourceId,
+                                      stage: true,
+                                      mood: mood,
+                                      holding: holding,
+                                      dressedFor: dressedFor,
+                                    ),
+                                  ),
+                                ),
+                                if (withSummary && spokenText.isNotEmpty)
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      key: const ValueKey(
+                                        'companionStageSummary',
+                                      ),
+                                      // Starts below the close control
+                                      // that floats over this half.
+                                      padding: EdgeInsets.fromLTRB(
+                                        tokens.spacing.cardPadding,
+                                        2 * tokens.spacing.cardPadding +
+                                            DsAiDiscButton.hitSize,
+                                        tokens.spacing.cardPadding,
+                                        tokens.spacing.cardPadding,
+                                      ),
+                                      child: AgentMarkdownView(
+                                        spokenText,
+                                        style: tokens
+                                            .typography
+                                            .styles
+                                            .body
+                                            .bodyLarge
+                                            .copyWith(
+                                              color: tokens
+                                                  .colors
+                                                  .text
+                                                  .highEmphasis,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                           SafeArea(

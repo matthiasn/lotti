@@ -810,8 +810,8 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
                   framing: framing,
                 )
               : null,
-          // Her bust is only her head and shoulders: a tap stands her up
-          // head to toe, full screen, still speaking this summary.
+          // Her bust, or her card-sized figure, is too small to watch her
+          // mouth: a tap stands her up large, still speaking this summary.
           onFigureTap: () => openCompanionStage(
             context,
             sourceId: widget.taskId,

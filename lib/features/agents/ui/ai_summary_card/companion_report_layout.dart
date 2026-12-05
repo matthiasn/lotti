@@ -1,5 +1,7 @@
 import 'package:lotti/features/companion/rig/companion_painter.dart';
+import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the companion stands on an agent report card — the task summary,
@@ -41,7 +43,8 @@ enum CompanionPlacement {
 /// What a report card's header is handed for the companion: her bust as the
 /// badge's `figure` on a narrow card, no `badge` at all beside a wide one
 /// (she stands in its place), and `onFigureTap` only where her bust is
-/// what the header shows.
+/// what the header shows — beside a wide card her figure carries the tap
+/// itself.
 typedef CompanionHeaderSlot = ({
   Widget? figure,
   bool badge,
@@ -83,8 +86,9 @@ class CompanionReportScaffold extends StatelessWidget {
   /// while she is not shown (her flag is off).
   final Widget Function(CompanionFraming framing)? companion;
 
-  /// What tapping her bust does on a narrow card — open her full-screen
-  /// stage. A wide card already shows her in full, and offers no tap.
+  /// What tapping her does — open her stage: full screen from a narrow
+  /// card's bust, a large dialog from a wide card's figure, where she is
+  /// still too small to watch her mouth.
   final VoidCallback? onFigureTap;
 
   @override
@@ -110,6 +114,7 @@ class CompanionReportScaffold extends StatelessWidget {
         if (placement == CompanionPlacement.beside) {
           return CompanionBesideReport(
             companion: companion!(CompanionFraming.full),
+            onCompanionTap: onFigureTap,
             header: headerWidget,
             body: body ?? const SizedBox.shrink(),
             footer: footer,
@@ -146,11 +151,16 @@ class CompanionBesideReport extends StatelessWidget {
     required this.header,
     required this.body,
     required this.footer,
+    this.onCompanionTap,
     super.key,
   });
 
   /// The figure, expanding to the box it is given in the full framing.
   final Widget companion;
+
+  /// What tapping or clicking her does — open her stage; null leaves her a
+  /// figure only.
+  final VoidCallback? onCompanionTap;
 
   /// The card header, without its badge, carrying its own insets.
   final Widget header;
@@ -163,9 +173,39 @@ class CompanionBesideReport extends StatelessWidget {
   /// closes the card level with her feet however short the summary.
   final Widget footer;
 
+  /// Her slot as a control, named like the header bust's: a tooltip that
+  /// names it for the pointer, and one pressable node for a screen reader.
+  static Widget _tappable(
+    BuildContext context,
+    VoidCallback onTap,
+    Widget slot,
+  ) {
+    final label = context.messages.aiCardCompanionOpenFullScreen;
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        label: label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: DsQuietInk(
+          onTap: onTap,
+          focusRing: true,
+          borderRadius: BorderRadius.circular(context.designTokens.radii.m),
+          builder: (_, _) => slot,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final spacing = context.designTokens.spacing;
+    final slot = CompanionSlot(
+      height: ControlSizes.companionCard,
+      child: companion,
+    );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -175,10 +215,10 @@ class CompanionBesideReport extends StatelessWidget {
             top: spacing.step4,
             bottom: spacing.step4,
           ),
-          child: CompanionSlot(
-            height: ControlSizes.companionCard,
-            child: companion,
-          ),
+          child: switch (onCompanionTap) {
+            final onTap? => _tappable(context, onTap, slot),
+            null => slot,
+          },
         ),
         Expanded(
           // At least her rail's height, with the freshness row at its foot:
