@@ -54,7 +54,7 @@ PODS:
     - onnxruntime-objc/Core (= 1.24.2)
   - onnxruntime-objc/Core (1.24.2):
     - onnxruntime-c (= 1.24.2)
-  - OpenSSL-Universal (3.6.0000)
+  - OpenSSL-Universal (3.6.2000)
   - package_info_plus (0.0.1):
     - FlutterMacOS
   - path_provider_foundation (0.0.1):
@@ -236,7 +236,7 @@ SPEC CHECKSUMS:
   objectbox_flutter_libs: c6ec3df598aa194da1cdf929fc9640bbc8f58be1
   onnxruntime-c: afbf0e2e60dc23db6a1955a15321eee0574a3d1e
   onnxruntime-objc: c2beaab33619ad4c9232ba41c7fb220104a5798a
-  OpenSSL-Universal: 9110d21982bb7e8b22a962b6db56a8aa805afde7
+  OpenSSL-Universal: ecee7b138fa75a74ecf00d7ffd248fb584739b9e
   package_info_plus: f0052d280d17aa382b932f399edf32507174e870
   path_provider_foundation: bb55f6dbba17d0dccd6737fe6f7f34fbd0376880
   photo_manager: c303e4476f6c220274119f0212a7753e45edd4a2
@@ -254,4 +254,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 1870c5da627524d82eb075ccb51913d205174e78
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0
