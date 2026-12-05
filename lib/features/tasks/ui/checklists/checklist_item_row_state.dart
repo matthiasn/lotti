@@ -738,13 +738,12 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
       // this row) and draggable, for reorders and cross-checklist moves.
       final swipeable = child;
       child = DragTarget<ChecklistItemDragData>(
-        onAcceptWithDetails: (details) => unawaited(
-          checklistNotifier.dropChecklistItem(
-            details.data,
-            targetIndex: widget.index,
-            targetItemId: widget.itemId,
-          ),
-        ),
+        onAcceptWithDetails: (details) async =>
+            checklistNotifier.dropChecklistItem(
+              details.data,
+              targetIndex: widget.index,
+              targetItemId: widget.itemId,
+            ),
         builder: (context, candidates, rejected) => checklistItemDraggable(
           data: checklistItemDragData(
             itemId: item.id,

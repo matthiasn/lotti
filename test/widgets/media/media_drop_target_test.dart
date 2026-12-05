@@ -73,13 +73,13 @@ void main() {
     });
   });
 
-  testWidgets('MediaDropTarget renders its child inside a DropTarget', (
-    tester,
-  ) async {
+  testWidgets('MediaDropTarget renders its child inside a DropTarget and '
+      'hands a drop to onFiles', (tester) async {
+    List<XFile>? received;
     await tester.pumpWidget(
       makeTestableWidget(
         MediaDropTarget(
-          onFiles: (_) async {},
+          onFiles: (files) async => received = files,
           child: const Text('child'),
         ),
       ),
@@ -92,5 +92,16 @@ void main() {
       ),
       findsOneWidget,
     );
+
+    tester.widget<DropTarget>(find.byType(DropTarget)).onDragDone!(
+      DropDoneDetails(
+        files: [DropItemFile('/drops/a.png')],
+        localPosition: Offset.zero,
+        globalPosition: Offset.zero,
+      ),
+    );
+    await tester.pump();
+
+    expect(received!.map((f) => f.path), ['/drops/a.png']);
   });
 }

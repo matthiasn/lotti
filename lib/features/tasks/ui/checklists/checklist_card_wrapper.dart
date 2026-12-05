@@ -105,9 +105,8 @@ class ChecklistCardWrapper extends ConsumerWidget {
     }
 
     return DragTarget<ChecklistItemDragData>(
-      onAcceptWithDetails: (details) => unawaited(
-        notifier.dropChecklistItem(details.data, categoryId: categoryId),
-      ),
+      onAcceptWithDetails: (details) async =>
+          notifier.dropChecklistItem(details.data, categoryId: categoryId),
       builder: (context, candidates, rejected) => TaskDetailSectionCard(
         margin: const EdgeInsets.only(bottom: AppTheme.cardSpacing),
         padding: EdgeInsets.zero,
