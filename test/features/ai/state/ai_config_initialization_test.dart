@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/ai/skill_assignment.dart';
 import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/state/ai_config_initialization.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
 import 'package:lotti/features/ai/util/seed_tombstone_migration.dart';
@@ -357,6 +359,41 @@ void main() {
       );
       verifyPhaseError('Failed to upgrade inference profiles');
       verifyPhaseError('Failed to remove orphaned default profiles');
+    });
+
+    test('switches the recording summary back on in a saved profile', () async {
+      final profile = AiConfig.inferenceProfile(
+        id: 'user-profile',
+        name: 'Mine',
+        thinkingModelId: 'thinking',
+        createdAt: DateTime(2026, 12),
+      ) as AiConfigInferenceProfile;
+      when(
+        () => repo.getConfigById(
+          any(),
+          includeDeleted: any(named: 'includeDeleted'),
+        ),
+      ).thenAnswer((_) async => null);
+      when(
+        () => repo.getConfigsByType(
+          any(),
+          includeDeleted: any(named: 'includeDeleted'),
+        ),
+      ).thenAnswer((_) async => []);
+      when(
+        () => repo.getConfigsByType(
+          AiConfigType.inferenceProfile,
+          includeDeleted: any(named: 'includeDeleted'),
+        ),
+      ).thenAnswer((_) async => [profile]);
+
+      final container = createContainer();
+      await container.read(aiConfigInitializationProvider.future);
+
+      final saved = savedConfigs().whereType<AiConfigInferenceProfile>().single;
+      expect(saved.skillAssignments, const [
+        SkillAssignment(skillId: skillAudioSummaryId, automate: true),
+      ]);
     });
   });
 }

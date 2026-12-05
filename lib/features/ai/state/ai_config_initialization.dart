@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/util/audio_summary_automation_migration.dart';
 import 'package:lotti/features/ai/util/model_prepopulation_service.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
 import 'package:lotti/features/ai/util/seed_tombstone_migration.dart';
@@ -120,6 +121,23 @@ Future<void> aiConfigInitialization(Ref ref) async {
       stackTrace: stackTrace,
       subDomain: _subDomain,
       message: 'Failed to upgrade inference profiles',
+    );
+  }
+
+  // After seeding, so a profile seeded this launch is already in place.
+  try {
+    await AudioSummaryAutomationMigration(
+      aiConfigRepository: aiConfigRepo,
+      settingsDb: ref.read(settingsDbProvider),
+      domainLogger: logger,
+    ).migrate();
+  } catch (error, stackTrace) {
+    logger.error(
+      LogDomain.ai,
+      error,
+      stackTrace: stackTrace,
+      subDomain: _subDomain,
+      message: 'Failed to switch the recording summary back on',
     );
   }
 

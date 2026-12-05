@@ -696,6 +696,10 @@ void main() {
         fakeProfileController.savedProfiles.first.thinkingModelId,
         'tm-1',
       );
+      // A new profile summarizes its recordings until switched off.
+      expect(fakeProfileController.savedProfiles.first.skillAssignments, const [
+        SkillAssignment(skillId: skillAudioSummaryId, automate: true),
+      ]);
     });
 
     testWidgets('shows error snackbar when save fails', (tester) async {
@@ -1526,7 +1530,8 @@ void main() {
             .where(
               (s) =>
                   s.skillType == SkillType.transcription ||
-                  s.skillType == SkillType.imageAnalysis,
+                  s.skillType == SkillType.imageAnalysis ||
+                  s.skillType == SkillType.audioSummary,
             )
             .length;
         expect(skillTiles.length, relevantSkillCount);
@@ -2399,6 +2404,82 @@ void main() {
         );
       },
     );
+
+    // The form showed no toggle for the summary and wrote it as off on every
+    // save, so a Gemini profile stopped summarizing its recordings.
+    testWidgets('recording summary stays on through a save', (tester) async {
+      final profile = testInferenceProfile(
+        id: 'summary-p',
+        name: 'Summary',
+        thinkingModelId: 'tm-1',
+        skillAssignments: const [
+          SkillAssignment(skillId: skillAudioSummaryId, automate: true),
+        ],
+      );
+      await tester.pumpWidget(
+        buildSubject(existingProfile: profile, models: [thinkingModel]),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Profile Name'),
+        'Summary renamed',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        fakeProfileController.savedProfiles.single.skillAssignments,
+        const [SkillAssignment(skillId: skillAudioSummaryId, automate: true)],
+      );
+    });
+
+    testWidgets('recording summary toggle switches it off', (tester) async {
+      final profile = testInferenceProfile(
+        id: 'summary-off-p',
+        name: 'Summary',
+        thinkingModelId: 'tm-1',
+        skillAssignments: const [
+          SkillAssignment(skillId: skillAudioSummaryId, automate: true),
+        ],
+      );
+      await tester.pumpWidget(
+        buildSubject(existingProfile: profile, models: [thinkingModel]),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final tile = find.ancestor(
+        of: find.text('Summarize Recording'),
+        matching: find.byType(ListTile),
+      );
+      await tester.scrollUntilVisible(
+        tile,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.descendant(of: tile, matching: find.text('Uses Thinking model')),
+        findsOneWidget,
+      );
+      expect(_toggleIn(tester, tile).value, isTrue);
+      expect(_toggleIn(tester, tile).enabled, isTrue);
+
+      await tester.tap(tile);
+      await tester.pump();
+      expect(_toggleIn(tester, tile).value, isFalse);
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        fakeProfileController.savedProfiles.single.skillAssignments,
+        const [SkillAssignment(skillId: skillAudioSummaryId)],
+      );
+    });
 
     testWidgets(
       'automated skill with model present is kept automated after save',
