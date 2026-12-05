@@ -4,10 +4,13 @@ import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 void main() {
-  String? pinnedName(String modelId) => forcedToolChoiceFor(
+  String? pinnedName(String modelId) => switch (forcedToolChoiceFor(
     modelId: modelId,
     toolName: 'update_goal_report',
-  )?.mapOrNull(tool: (choice) => choice.value.function.name);
+  )) {
+    ToolChoiceFunction(:final name) => name,
+    _ => null,
+  };
 
   test('DeepSeek models get no pinned tool choice', () {
     // Measured against Melious: with `tool_choice` pinned these answer with
@@ -45,8 +48,8 @@ void main() {
       forcedToolChoiceFor(
         modelId: meliousGlm53FlashModelId,
         toolName: 'draft_day_plan',
-      )?.mapOrNull(tool: (choice) => choice.value.function.name),
-      'draft_day_plan',
+      ),
+      const ToolChoiceFunction(name: 'draft_day_plan'),
     );
   });
 }

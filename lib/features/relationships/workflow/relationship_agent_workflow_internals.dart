@@ -27,7 +27,7 @@ extension _RelationshipAgentWorkflowInternals on RelationshipAgentWorkflow {
     required String conversationId,
     required RelationshipModelResolution resolved,
     required CloudInferenceWrapper inferenceRepo,
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required RelationshipAgentStrategy strategy,
     required bool recordConsumption,
     required String agentId,

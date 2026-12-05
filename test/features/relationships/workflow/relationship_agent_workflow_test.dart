@@ -147,14 +147,14 @@ void main() {
     ).thenAnswer((_) async => meliousProvider);
   }
 
-  ChatCompletionMessageToolCall toolCall(
+  ToolCall toolCall(
     String name,
     Map<String, dynamic> args, {
     String id = 'call-1',
-  }) => ChatCompletionMessageToolCall(
+  }) => ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: jsonEncode(args),
     ),
@@ -2090,7 +2090,7 @@ void main() {
     stubGlmResolution();
     when(() => conversationManager.messages).thenReturn(
       const [
-        ChatCompletionMessage.assistant(content: 'Done — see the briefing.'),
+        AssistantMessage(content: 'Done — see the briefing.'),
       ],
     );
     conversationRepository.sendMessageDelegate =

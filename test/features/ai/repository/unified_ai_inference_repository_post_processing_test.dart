@@ -100,14 +100,14 @@ void main() {
           ).thenAnswer((_) async => '{"audio": "test.mp3"}');
 
           final mockStream = Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'response-1',
-              choices: [
-                const ChatCompletionStreamResponseChoice(
-                  delta: ChatCompletionStreamResponseDelta(
+              choices: const [
+                ChatStreamChoice(
+                  delta: ChatDelta(
                     content: 'Transcribed text',
                   ),
-                  finishReason: ChatCompletionFinishReason.stop,
+                  finishReason: FinishReason.stop,
                   index: 0,
                 ),
               ],
@@ -207,14 +207,14 @@ void main() {
           ).thenAnswer((_) async => '{"task": "Test Task"}');
 
           final mockStream = Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'response-1',
-              choices: [
-                const ChatCompletionStreamResponseChoice(
-                  delta: ChatCompletionStreamResponseDelta(
+              choices: const [
+                ChatStreamChoice(
+                  delta: ChatDelta(
                     content: 'Task analysis result',
                   ),
-                  finishReason: ChatCompletionFinishReason.stop,
+                  finishReason: FinishReason.stop,
                   index: 0,
                 ),
               ],
@@ -332,14 +332,14 @@ If the image IS relevant:
         final statusChanges = <InferenceStatus>[];
 
         final mockStream = Stream.fromIterable([
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-1',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(
                   content: 'This appears to be a photo of ducks by a lake, which seems unrelated to your database migration task. Moving on...',
                 ),
-                finishReason: ChatCompletionFinishReason.stop,
+                finishReason: FinishReason.stop,
                 index: 0,
               ),
             ],
@@ -496,14 +496,14 @@ Extract ONLY information from the image that is relevant to this task. Be concis
           );
 
           final mockStream = Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'response-1',
-              choices: [
-                const ChatCompletionStreamResponseChoice(
-                  delta: ChatCompletionStreamResponseDelta(
+              choices: const [
+                ChatStreamChoice(
+                  delta: ChatDelta(
                     content: 'The image shows a cat sitting on a windowsill.',
                   ),
-                  finishReason: ChatCompletionFinishReason.stop,
+                  finishReason: FinishReason.stop,
                   index: 0,
                 ),
               ],
@@ -648,14 +648,14 @@ be consulted to ensure accuracy.''',
         final statusChanges = <InferenceStatus>[];
 
         final mockStream = Stream.fromIterable([
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-1',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
-                delta: ChatCompletionStreamResponseDelta(
+            choices: const [
+              ChatStreamChoice(
+                delta: ChatDelta(
                   content: 'John Smith: Thank you for having me. Let me tell you about our latest project.',
                 ),
-                finishReason: ChatCompletionFinishReason.stop,
+                finishReason: FinishReason.stop,
                 index: 0,
               ),
             ],
@@ -796,14 +796,14 @@ Take into account the following task context:
           );
 
           final mockStream = Stream.fromIterable([
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: 'response-1',
-              choices: [
-                const ChatCompletionStreamResponseChoice(
-                  delta: ChatCompletionStreamResponseDelta(
+              choices: const [
+                ChatStreamChoice(
+                  delta: ChatDelta(
                     content: 'This is the transcribed audio content.',
                   ),
-                  finishReason: ChatCompletionFinishReason.stop,
+                  finishReason: FinishReason.stop,
                   index: 0,
                 ),
               ],

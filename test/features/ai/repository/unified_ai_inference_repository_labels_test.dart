@@ -32,10 +32,10 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(
-      const ChatCompletionMessageToolCall(
+      const ToolCall(
         id: 't',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(name: 'f', arguments: '{}'),
+        type: 'function',
+        function: FunctionCall(name: 'f', arguments: '{}'),
       ),
     );
   });
@@ -113,15 +113,14 @@ void main() {
     deletedAt: deleted ? DateTime(2024, 3, 15, 10, 30) : null,
   );
 
-  ChatCompletionMessageToolCall makeCall(List<String> ids) =>
-      ChatCompletionMessageToolCall(
-        id: 'tool-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
-          name: 'assign_task_labels',
-          arguments: jsonEncode({'labelIds': ids}),
-        ),
-      );
+  ToolCall makeCall(List<String> ids) => ToolCall(
+    id: 'tool-1',
+    type: 'function',
+    function: FunctionCall(
+      name: 'assign_task_labels',
+      arguments: jsonEncode({'labelIds': ids}),
+    ),
+  );
 
   test('assign_task_labels assigns valid labels and filters invalid', () async {
     // Existing labels on the task (group is ignored for exclusivity)
@@ -199,10 +198,10 @@ void main() {
 
       final repo = container.read(unifiedAiInferenceRepositoryProvider);
       final calls = [
-        ChatCompletionMessageToolCall(
+        ToolCall(
           id: 'tool-2',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'assign_task_labels',
             arguments: jsonEncode({
               'labels': [

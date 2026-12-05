@@ -398,7 +398,7 @@ void main() {
         );
         conversationRepository
           ..toolCallsByInvocation = [
-            const <ChatCompletionMessageToolCall>[],
+            const <ToolCall>[],
             [
               toolCall(
                 id: 'parse-call',
@@ -454,14 +454,9 @@ void main() {
         expect(retryCall.tools.map((tool) => tool.function.name), [
           DayAgentToolNames.parseCaptureToItems,
         ]);
-        retryCall.toolChoice!.map(
-          mode: (_) => fail('Expected named tool choice, got mode.'),
-          tool: (named) {
-            expect(
-              named.value.function.name,
-              DayAgentToolNames.parseCaptureToItems,
-            );
-          },
+        expect(
+          retryCall.toolChoice,
+          const ToolChoiceFunction(name: DayAgentToolNames.parseCaptureToItems),
         );
 
         final args =
@@ -489,8 +484,8 @@ void main() {
           final captureService = MockDayAgentCaptureService();
           stubCaptureContext(captureService);
           conversationRepository.toolCallsByInvocation = [
-            const <ChatCompletionMessageToolCall>[],
-            const <ChatCompletionMessageToolCall>[],
+            const <ToolCall>[],
+            const <ToolCall>[],
           ];
 
           final result = await execute(

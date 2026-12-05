@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
-import 'package:openai_dart/openai_dart.dart';
 
 // Per-tool schema assertions live alongside the source part files they cover:
 //   * task_field_tool_definitions_test.dart
@@ -48,7 +47,7 @@ void main() {
 
       final tool = def.toChatCompletionTool();
 
-      expect(tool.type, ChatCompletionToolType.function);
+      expect(tool.type, 'function');
       expect(tool.function.name, 'my_tool');
       expect(tool.function.description, 'Does something useful.');
       expect(tool.function.parameters, parameters);

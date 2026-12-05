@@ -486,7 +486,7 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     required String modelId,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required DayAgentStrategy strategy,
     required String captureId,
     required String? consumptionAgentId,
@@ -535,7 +535,7 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     required String modelId,
     required AiConfigInferenceProvider provider,
     required InferenceRepositoryInterface inferenceRepo,
-    required List<ChatCompletionTool> tools,
+    required List<Tool> tools,
     required DayAgentStrategy strategy,
     required String? consumptionAgentId,
     required String? consumptionWakeRunKey,
@@ -574,7 +574,7 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     );
   }
 
-  List<ChatCompletionTool> _buildToolDefinitions({
+  List<Tool> _buildToolDefinitions({
     required String agentId,
     required DailyOsPlannerWakeContext wakeContext,
     required CaptureContext? captureContext,

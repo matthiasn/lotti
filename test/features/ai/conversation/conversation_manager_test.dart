@@ -3,6 +3,8 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../helpers/chat_message_text.dart';
+
 enum _GeneratedConversationOperationKind {
   initializeEmpty,
   initializeWithSystem,
@@ -278,11 +280,11 @@ extension _AnyGeneratedConversationScenario on glados.Any {
   );
 }
 
-ChatCompletionMessageToolCall _generatedToolCall(String toolId) {
-  return ChatCompletionMessageToolCall(
+ToolCall _generatedToolCall(String toolId) {
+  return ToolCall(
     id: toolId,
-    type: ChatCompletionMessageToolCallType.function,
-    function: const ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: const FunctionCall(
       name: 'generated_function',
       arguments: '{"ok": true}',
     ),
@@ -290,7 +292,7 @@ ChatCompletionMessageToolCall _generatedToolCall(String toolId) {
 }
 
 List<_GeneratedConversationRole> _conversationRoles(
-  List<ChatCompletionMessage> messages,
+  List<ChatMessage> messages,
 ) {
   return messages.map((message) {
     if (_isGeneratedTruncationNotice(message)) {
@@ -298,21 +300,19 @@ List<_GeneratedConversationRole> _conversationRoles(
     }
 
     return switch (message.role) {
-      ChatCompletionMessageRole.system => _GeneratedConversationRole.system,
-      ChatCompletionMessageRole.user => _GeneratedConversationRole.user,
-      ChatCompletionMessageRole.assistant =>
-        _GeneratedConversationRole.assistant,
-      ChatCompletionMessageRole.tool => _GeneratedConversationRole.tool,
-      ChatCompletionMessageRole.function => _GeneratedConversationRole.tool,
-      ChatCompletionMessageRole.developer => _GeneratedConversationRole.system,
+      'system' => _GeneratedConversationRole.system,
+      'user' => _GeneratedConversationRole.user,
+      'assistant' => _GeneratedConversationRole.assistant,
+      'tool' => _GeneratedConversationRole.tool,
+      'developer' => _GeneratedConversationRole.system,
+      _ => throw ArgumentError.value(message.role, 'role'),
     };
   }).toList();
 }
 
-bool _isGeneratedTruncationNotice(ChatCompletionMessage message) {
-  return message.role == ChatCompletionMessageRole.system &&
-      (message.content?.toString().contains('Previous messages truncated') ??
-          false);
+bool _isGeneratedTruncationNotice(ChatMessage message) {
+  return message.role == 'system' &&
+      (message.text?.contains('Previous messages truncated') ?? false);
 }
 
 void main() {
@@ -335,7 +335,7 @@ void main() {
         expect(manager.messages.length, 20);
         expect(
           manager.messages.any(
-            (msg) => msg.content?.toString().contains('truncated') ?? false,
+            (msg) => msg.text?.contains('truncated') ?? false,
           ),
           false,
         );
@@ -351,10 +351,9 @@ void main() {
         expect(manager.messages.length, lessThanOrEqualTo(50));
 
         // Should have truncation notice as the first message
-        expect(manager.messages.first.role, ChatCompletionMessageRole.system);
+        expect(manager.messages.first.role, 'system');
         expect(
-          manager.messages.first.content?.toString().contains('truncated') ??
-              false,
+          manager.messages.first.text?.contains('truncated') ?? false,
           true,
         );
       });
@@ -369,16 +368,16 @@ void main() {
         }
 
         // System message should still be first
-        expect(manager.messages.first.role, ChatCompletionMessageRole.system);
+        expect(manager.messages.first.role, 'system');
         expect(
-          manager.messages.first.content?.toString() ?? '',
+          manager.messages.first.text ?? '',
           contains('helpful assistant'),
         );
 
         // Truncation notice should be second
-        expect(manager.messages[1].role, ChatCompletionMessageRole.system);
+        expect(manager.messages[1].role, 'system');
         expect(
-          manager.messages[1].content?.toString() ?? '',
+          manager.messages[1].text ?? '',
           contains('truncated'),
         );
       });
@@ -409,14 +408,14 @@ void main() {
 
         // Should have system messages
         final systemMessages = messages
-            .where((m) => m.role == ChatCompletionMessageRole.system)
+            .where((m) => m.role == 'system')
             .toList();
         expect(systemMessages.length, greaterThanOrEqualTo(1));
 
         // Should have truncation notice
         expect(
           messages.any(
-            (m) => m.content?.toString().contains('truncated') ?? false,
+            (m) => m.text?.contains('truncated') ?? false,
           ),
           true,
         );
@@ -449,7 +448,7 @@ void main() {
             _GeneratedConversationRole.truncationNotice,
             _GeneratedConversationRole.user,
           ]);
-          expect(m.messages.last.content?.toString(), contains('u2'));
+          expect(m.messages.last.text, contains('u2'));
         },
       );
 
@@ -475,7 +474,7 @@ void main() {
             _GeneratedConversationRole.tool,
             _GeneratedConversationRole.user,
           ]);
-          expect(m.messages[2].content?.toString(), contains('u2'));
+          expect(m.messages[2].text, contains('u2'));
         },
       );
     });
@@ -487,7 +486,7 @@ void main() {
         expect(manager.messages.length, 1);
         expect(
           manager.messages.single.role,
-          ChatCompletionMessageRole.user,
+          'user',
         );
         expect(manager.messages.single.toJson()['content'], 'Test message');
       });
@@ -511,17 +510,17 @@ void main() {
         );
 
         expect(manager.messages.length, 1);
-        expect(manager.messages.first.role, ChatCompletionMessageRole.tool);
-        expect(manager.messages.first.content, 'Tool executed successfully');
+        expect(manager.messages.first.role, 'tool');
+        expect(manager.messages.first.text, 'Tool executed successfully');
       });
     });
 
     group('Assistant Message Handling', () {
       const sampleToolCalls = [
-        ChatCompletionMessageToolCall(
+        ToolCall(
           id: 'tool-1',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'test_function',
             arguments: '{"arg": "value"}',
           ),
@@ -529,7 +528,7 @@ void main() {
       ];
 
       test('stores each content/toolCalls combination', () {
-        final cases = <(String, String?, List<ChatCompletionMessageToolCall>?)>[
+        final cases = <(String, String?, List<ToolCall>?)>[
           (
             'content only',
             'This is the assistant response',
@@ -560,18 +559,18 @@ void main() {
           expect(caseManager.messages.length, 1, reason: description);
           expect(
             storedMessage.role,
-            ChatCompletionMessageRole.assistant,
+            'assistant',
             reason: description,
           );
           expect(
-            storedMessage.content,
+            storedMessage.text,
             content,
             reason: description,
           );
           expect(
-            storedMessage.mapOrNull(
-              assistant: (message) => message.toolCalls,
-            ),
+            (storedMessage is AssistantMessage
+                ? storedMessage.toolCalls
+                : null),
             toolCalls,
             reason: description,
           );
@@ -600,8 +599,8 @@ void main() {
         // Should have only the system message; signatures from the previous
         // conversation must not leak into the new one.
         expect(manager.messages.length, 1);
-        expect(manager.messages.first.role, ChatCompletionMessageRole.system);
-        expect(manager.messages.first.content, 'New system message');
+        expect(manager.messages.first.role, 'system');
+        expect(manager.messages.first.text, 'New system message');
         expect(manager.thoughtSignatures, isEmpty);
         expect(manager.lastError, isNull);
       });
@@ -681,11 +680,11 @@ void main() {
           expect(rounds, 9);
           expect(wake.turnCount, 10);
           expect(
-            wake.messages.first.content,
+            wake.messages.first.text,
             'system',
             reason: 'the history was trimmed along the way',
           );
-          expect(wake.messages[1].content, contains('truncated'));
+          expect(wake.messages[1].text, contains('truncated'));
         },
       );
 
@@ -717,9 +716,9 @@ void main() {
 
           final results = {
             for (final message in manager.messages)
-              ...?message.mapOrNull(
-                tool: (tool) => {tool.toolCallId: tool.content},
-              ),
+              ...?(message is ToolMessage
+                  ? {message.toolCallId: message.content}
+                  : null),
           };
           expect(results, {'b': 'done', 'a': 'not run', 'c': 'not run'});
           expect(manager.messages, hasLength(5));
@@ -755,15 +754,15 @@ void main() {
 
         // But contain the same data
         expect(messages1.length, messages2.length);
-        expect(messages1.first.content, messages2.first.content);
+        expect(messages1.first.text, messages2.first.text);
       });
 
       test('adds empty content to assistant tool calls for strict APIs', () {
         const toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'tool-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: '{}',
             ),
@@ -771,14 +770,14 @@ void main() {
         ];
         manager.addAssistantMessage(toolCalls: toolCalls);
 
-        expect(manager.messages.single.content, isNull);
+        expect(manager.messages.single.text, isNull);
 
         final requestMessage = manager.getMessagesForRequest().single;
-        expect(requestMessage.content, '');
+        expect(requestMessage.text, '');
         expect(
-          requestMessage.mapOrNull(
-            assistant: (assistant) => assistant.toolCalls,
-          ),
+          (requestMessage is AssistantMessage
+              ? requestMessage.toolCalls
+              : null),
           toolCalls,
         );
       });
@@ -786,14 +785,14 @@ void main() {
       test('adds empty content to thinking-only assistant turns', () {
         manager.addAssistantMessage();
 
-        expect(manager.messages.single.content, isNull);
+        expect(manager.messages.single.text, isNull);
 
         final requestMessage = manager.getMessagesForRequest().single;
-        expect(requestMessage.content, '');
+        expect(requestMessage.text, '');
         expect(
-          requestMessage.mapOrNull(
-            assistant: (assistant) => assistant.toolCalls,
-          ),
+          (requestMessage is AssistantMessage
+              ? requestMessage.toolCalls
+              : null),
           isNull,
         );
       });
@@ -810,7 +809,7 @@ void main() {
         // No truncation message
         expect(
           manager.messages.any(
-            (msg) => msg.content?.toString().contains('truncated') ?? false,
+            (msg) => msg.text?.contains('truncated') ?? false,
           ),
           false,
         );
@@ -833,7 +832,7 @@ void main() {
         // Should have truncation notice
         expect(
           smallManager.messages.any(
-            (msg) => msg.content?.toString().contains('truncated') ?? false,
+            (msg) => msg.text?.contains('truncated') ?? false,
           ),
           true,
         );
@@ -856,10 +855,10 @@ void main() {
     group('Thought Signatures', () {
       test('stores thought signatures when adding assistant message', () {
         final toolCalls = [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'tool-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'test_function',
               arguments: '{"arg": "value"}',
             ),
@@ -876,10 +875,10 @@ void main() {
 
       test('accumulates signatures across multiple messages', () {
         final toolCalls1 = [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'tool-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'func1',
               arguments: '{}',
             ),
@@ -887,10 +886,10 @@ void main() {
         ];
 
         final toolCalls2 = [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'tool-2',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'func2',
               arguments: '{}',
             ),
@@ -928,10 +927,10 @@ void main() {
 
       test('does not store signatures when null', () {
         final toolCalls = [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'tool-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'test_function',
               arguments: '{}',
             ),
@@ -1050,7 +1049,7 @@ void main() {
               .length;
           final retainedUserMessages = messages
               .where(
-                (message) => message.role == ChatCompletionMessageRole.user,
+                (message) => message.role == 'user',
               )
               .toList();
 
@@ -1072,13 +1071,13 @@ void main() {
           );
 
           if (scenario.hasSystemMessage) {
-            expect(messages.first.content, 'generated system');
+            expect(messages.first.text, 'generated system');
           } else {
             expect(
               messages
                   .where(
                     (message) =>
-                        message.role == ChatCompletionMessageRole.system &&
+                        message.role == 'system' &&
                         !_isGeneratedTruncationNotice(message),
                   )
                   .toList(),
@@ -1089,7 +1088,7 @@ void main() {
 
           if (scenario.userMessageCount > 0) {
             expect(
-              messages.last.content?.toString(),
+              messages.last.text,
               contains('generated user ${scenario.userMessageCount - 1}'),
               reason: '$scenario',
             );

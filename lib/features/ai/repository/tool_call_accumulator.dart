@@ -13,7 +13,7 @@ class ToolCallAccumulator {
   var _counter = 0;
 
   /// Process a chunk from the streaming response and accumulate any tool calls.
-  void processChunk(ChatCompletionStreamResponseDelta? delta) {
+  void processChunk(ChatDelta? delta) {
     final toolCalls = delta?.toolCalls;
     if (toolCalls == null) return;
 
@@ -36,13 +36,13 @@ class ToolCallAccumulator {
 
   /// Add a complete tool call (not chunked).
   void _addCompleteToolCall(
-    ChatCompletionStreamMessageToolCallChunk toolCallChunk,
+    ToolCallDelta toolCallChunk,
   ) {
     final explicitId = toolCallChunk.id;
     final hasExplicitId = explicitId != null && explicitId.isNotEmpty;
     final toolCallId = hasExplicitId ? explicitId : _nextSyntheticToolCallId();
     _toolCalls[toolCallId] = _AccumulatedToolCall(
-      index: toolCallChunk.index ?? 0,
+      index: toolCallChunk.index,
       functionName: toolCallChunk.function?.name ?? '',
       functionArguments: toolCallChunk.function?.arguments ?? '',
     );
@@ -51,7 +51,7 @@ class ToolCallAccumulator {
   /// Process a single tool call chunk, either starting a new tool call or
   /// continuing an existing one.
   void _processToolCallChunk(
-    ChatCompletionStreamMessageToolCallChunk toolCallChunk,
+    ToolCallDelta toolCallChunk,
   ) {
     final explicitId = toolCallChunk.id;
     final hasExplicitId = explicitId != null && explicitId.isNotEmpty;
@@ -67,50 +67,40 @@ class ToolCallAccumulator {
           ? explicitId
           : _nextSyntheticToolCallId();
       _startNewToolCall(toolCallId, toolCallChunk);
-    } else if (toolCallChunk.index != null) {
-      // Try to find by index if no ID
-      _continueByIndex(toolCallChunk);
     } else {
-      // This is a continuation of an existing tool call
-      _continueLastToolCall(toolCallChunk);
+      // A continuation: the call at its index, else the most recent one.
+      _continueByIndex(toolCallChunk);
     }
   }
 
   /// Start a new tool call entry.
   void _startNewToolCall(
     String toolCallId,
-    ChatCompletionStreamMessageToolCallChunk chunk,
+    ToolCallDelta chunk,
   ) {
     _toolCalls[toolCallId] = _AccumulatedToolCall(
-      index: chunk.index ?? _toolCalls.length,
+      index: chunk.index,
       functionName: chunk.function?.name ?? '',
       functionArguments: chunk.function?.arguments ?? '',
     );
   }
 
-  /// Continue a tool call by finding it by index.
-  void _continueByIndex(ChatCompletionStreamMessageToolCallChunk chunk) {
-    final targetEntry = _toolCalls.entries
-        .where((e) => e.value.index == chunk.index)
-        .firstOrNull;
-
-    if (targetEntry != null) {
-      _appendToToolCall(targetEntry.key, chunk);
-    }
-  }
-
-  /// Continue the most recent tool call.
-  void _continueLastToolCall(ChatCompletionStreamMessageToolCallChunk chunk) {
-    if (_toolCalls.isNotEmpty) {
-      final lastKey = _toolCalls.keys.last;
-      _appendToToolCall(lastKey, chunk);
-    }
+  /// Continue the tool call at the chunk's index, or the most recent one
+  /// when no call holds that index.
+  void _continueByIndex(ToolCallDelta chunk) {
+    final key =
+        _toolCalls.entries
+            .where((e) => e.value.index == chunk.index)
+            .firstOrNull
+            ?.key ??
+        _toolCalls.keys.lastOrNull;
+    if (key != null) _appendToToolCall(key, chunk);
   }
 
   /// Append chunk data to an existing tool call.
   void _appendToToolCall(
     String key,
-    ChatCompletionStreamMessageToolCallChunk chunk,
+    ToolCallDelta chunk,
   ) {
     final existing = _toolCalls[key]!;
 
@@ -124,12 +114,12 @@ class ToolCallAccumulator {
     }
   }
 
-  /// Convert accumulated tool calls to a list of [ChatCompletionMessageToolCall].
+  /// Convert accumulated tool calls to a list of [ToolCall].
   ///
   /// Only includes tool calls with valid (non-empty) arguments; the
   /// difference to [count] is how many were skipped.
-  List<ChatCompletionMessageToolCall> toToolCalls() {
-    final validToolCalls = <ChatCompletionMessageToolCall>[];
+  List<ToolCall> toToolCalls() {
+    final validToolCalls = <ToolCall>[];
 
     for (final entry in _toolCalls.entries) {
       final toolCall = entry.value;
@@ -139,10 +129,10 @@ class ToolCallAccumulator {
       }
 
       validToolCalls.add(
-        ChatCompletionMessageToolCall(
+        ToolCall(
           id: entry.key,
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: toolCall.functionName,
             arguments: toolCall.functionArguments,
           ),
@@ -159,7 +149,7 @@ class ToolCallAccumulator {
   /// Get the number of accumulated tool calls.
   int get count => _toolCalls.length;
 
-  static bool _hasName(ChatCompletionStreamMessageFunctionCall? function) =>
+  static bool _hasName(FunctionCallDelta? function) =>
       function?.name?.isNotEmpty ?? false;
 
   String _nextSyntheticToolCallId() {

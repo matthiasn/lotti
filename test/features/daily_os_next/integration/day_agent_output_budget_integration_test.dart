@@ -55,22 +55,21 @@ void main() {
         ),
       ).thenAnswer(
         (_) => Stream.value(
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'truncated-draft',
             created: 0,
             model: 'models/day',
             choices: [
-              ChatCompletionStreamResponseChoice(
+              ChatStreamChoice(
                 index: 0,
-                finishReason: ChatCompletionFinishReason.length,
-                delta: ChatCompletionStreamResponseDelta(
+                finishReason: FinishReason.length,
+                delta: ChatDelta(
                   toolCalls: [
-                    ChatCompletionStreamMessageToolCallChunk(
+                    ToolCallDelta(
                       index: 0,
                       id: 'draft-call',
-                      type:
-                          ChatCompletionStreamMessageToolCallChunkType.function,
-                      function: ChatCompletionStreamMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCallDelta(
                         name: DayAgentToolNames.draftDayPlan,
                         arguments: jsonEncode({
                           'dayId': dayId,
@@ -100,7 +99,7 @@ void main() {
                 ),
               ),
             ],
-            usage: const CompletionUsage(
+            usage: const Usage(
               promptTokens: 2048,
               completionTokens: 8192,
               totalTokens: 10240,

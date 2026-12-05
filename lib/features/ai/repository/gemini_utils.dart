@@ -123,8 +123,8 @@ abstract final class GeminiUtils {
   /// - Always includes the `prompt` as a single user message.
   /// - Adds `systemInstruction` when provided.
   /// - Serializes [GeminiThinkingConfig] into `generationConfig.thinkingConfig`.
-  /// - Maps OpenAI-style [ChatCompletionTool] to Gemini `functionDeclarations`.
-  /// - Maps OpenAI-style forced [ChatCompletionToolChoiceOption] values to
+  /// - Maps OpenAI-style [Tool] to Gemini `functionDeclarations`.
+  /// - Maps OpenAI-style forced [ToolChoice] values to
   ///   Gemini's native `toolConfig.functionCallingConfig`.
   static Map<String, dynamic> buildRequestBody({
     required String prompt,
@@ -133,8 +133,8 @@ abstract final class GeminiUtils {
     String? systemMessage,
     String? modelId,
     int? maxTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) {
     final contents = <Map<String, dynamic>>[
       {
@@ -196,20 +196,20 @@ abstract final class GeminiUtils {
   /// - [domainLogger]: Records tool call arguments that fail to parse as JSON
   static Map<String, dynamic> buildMultiTurnRequestBody({
     required DomainLogger domainLogger,
-    required List<ChatCompletionMessage> messages,
+    required List<ChatMessage> messages,
     required double temperature,
     required GeminiThinkingConfig thinkingConfig,
     Map<String, String>? thoughtSignatures,
     String? systemMessage,
     String? modelId,
     int? maxTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) {
     // Build mapping of toolCallId -> functionName from assistant messages
     // This is needed because tool responses only have the ID, not the name
     final toolCallIdToName = <String, String>{
-      for (final msg in messages.whereType<ChatCompletionAssistantMessage>())
+      for (final msg in messages.whereType<AssistantMessage>())
         if (msg.toolCalls != null)
           for (final tc in msg.toolCalls!) tc.id: tc.function.name,
     };
@@ -343,47 +343,37 @@ abstract final class GeminiUtils {
   /// converting tool response messages (which only have ID, not name).
   /// [domainLogger] records tool call arguments that fail to parse as JSON.
   static Map<String, dynamic>? _convertMessageToGeminiContent(
-    ChatCompletionMessage message, {
+    ChatMessage message, {
     required DomainLogger domainLogger,
     Map<String, String>? thoughtSignatures,
     Map<String, String>? toolCallIdToName,
   }) {
-    return message.map(
-      system: (_) => null, // System messages handled separately
-      user: (user) {
-        final content = user.content;
+    switch (message) {
+      // System messages are handled separately; Gemini has no developer role.
+      case SystemMessage() || DeveloperMessage():
+        return null;
+      case UserMessage(:final content):
         return {
           'role': 'user',
           'parts': [
             {
-              'text': content.map(
-                string: (s) => s.value,
-                parts: (p) {
-                  // Extract text from content parts using toJson()
-                  final textParts = <String>[];
-                  for (final part in p.value) {
-                    final partMap = part.toJson();
-                    if (partMap['type'] == 'text') {
-                      final text = partMap['text'];
-                      if (text is String && text.isNotEmpty) {
-                        textParts.add(text);
-                      }
-                    }
-                    // For images and audio - add placeholder
-                    else if (partMap['type'] == 'image_url') {
-                      textParts.add('[image]');
-                    } else if (partMap['type'] == 'input_audio') {
-                      textParts.add('[audio]');
-                    }
-                  }
-                  return textParts.join();
-                },
-              ),
+              'text': switch (content) {
+                UserTextContent(:final text) => text,
+                // Images and audio leave a placeholder in the text.
+                UserPartsContent(:final parts) => [
+                  for (final part in parts)
+                    ?switch (part) {
+                      TextContentPart(:final text) when text.isNotEmpty => text,
+                      ImageContentPart() => '[image]',
+                      AudioContentPart() => '[audio]',
+                      _ => null,
+                    },
+                ].join(),
+              },
             },
           ],
         };
-      },
-      assistant: (assistant) {
+      case final AssistantMessage assistant:
         final parts = <Map<String, dynamic>>[];
 
         // Add text content if present
@@ -431,8 +421,7 @@ abstract final class GeminiUtils {
         if (parts.isEmpty) return null;
 
         return {'role': 'model', 'parts': parts};
-      },
-      tool: (tool) {
+      case final ToolMessage tool:
         // Look up the function name from the mapping, fall back to toolCallId
         // if not found (shouldn't happen in well-formed conversations)
         final functionName =
@@ -450,23 +439,7 @@ abstract final class GeminiUtils {
             },
           ],
         };
-      },
-      function: (func) {
-        // Legacy function message format - convert to tool format
-        return {
-          'role': 'user',
-          'parts': [
-            {
-              'functionResponse': {
-                'name': func.name,
-                'response': {'result': func.content ?? ''},
-              },
-            },
-          ],
-        };
-      },
-      developer: (_) => null, // Not supported by Gemini
-    );
+    }
   }
 
   /// Whether [content] is a user turn carrying only function responses.
@@ -476,11 +449,11 @@ abstract final class GeminiUtils {
         (part) => part is Map && part.containsKey('functionResponse'),
       );
 
-  /// Converts OpenAI-style [ChatCompletionTool] objects to Gemini
+  /// Converts OpenAI-style [Tool] objects to Gemini
   /// `functionDeclarations`, stripping JSON Schema keywords that Gemini's
   /// native API does not support (e.g. `additionalProperties`).
   static List<Map<String, dynamic>> _buildFunctionDeclarations(
-    List<ChatCompletionTool> tools,
+    List<Tool> tools,
   ) {
     return tools
         .map(
@@ -498,30 +471,26 @@ abstract final class GeminiUtils {
   }
 
   static Map<String, dynamic>? _buildToolConfig(
-    ChatCompletionToolChoiceOption? toolChoice,
+    ToolChoice? toolChoice,
   ) {
     if (toolChoice == null) return null;
 
-    return toolChoice.map(
-      mode: (choice) {
-        final mode = switch (choice.value) {
-          ChatCompletionToolChoiceMode.none => 'NONE',
-          ChatCompletionToolChoiceMode.auto => 'AUTO',
-          ChatCompletionToolChoiceMode.required => 'ANY',
-        };
-        return {
-          'functionCallingConfig': {'mode': mode},
-        };
+    Map<String, dynamic> mode(String mode) => {
+      'functionCallingConfig': {'mode': mode},
+    };
+    return switch (toolChoice) {
+      ToolChoiceNone() => mode('NONE'),
+      ToolChoiceAuto() => mode('AUTO'),
+      ToolChoiceRequired() => mode('ANY'),
+      ToolChoiceFunction(:final name) => {
+        'functionCallingConfig': {
+          'mode': 'ANY',
+          'allowedFunctionNames': [name],
+        },
       },
-      tool: (choice) {
-        return {
-          'functionCallingConfig': {
-            'mode': 'ANY',
-            'allowedFunctionNames': [choice.value.function.name],
-          },
-        };
-      },
-    );
+      // Never built by the app; Gemini has no equivalent, so its default.
+      ToolChoiceAllowedTools() || ToolChoiceCustom() => null,
+    };
   }
 
   /// Recursively strips `additionalProperties` from a JSON Schema map.

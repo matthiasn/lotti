@@ -98,7 +98,7 @@ class QueryAudioTimingService {
     final impact = InferenceImpactCollector();
     final detach = cancellation.onCancel(repository.close);
     List<AudioTimedSegment>? segments;
-    Stream<CreateChatCompletionStreamResponse> invoke() async* {
+    Stream<ChatStreamEvent> invoke() async* {
       await authorize();
       cancellation.check();
       if (repository is MeliousInferenceRepository) {
@@ -134,8 +134,7 @@ class QueryAudioTimingService {
               requestText:
                   'Timestamp alignment|audioBytes:${audioBytes.length}',
               invoke: invoke,
-              responseText: (chunk) =>
-                  chunk.choices?.firstOrNull?.delta?.content ?? '',
+              responseText: (chunk) => chunk.textDelta ?? '',
               interactionContext: AiCapturedContext(
                 entryId: evidence.source.id,
                 agentId: agentId,

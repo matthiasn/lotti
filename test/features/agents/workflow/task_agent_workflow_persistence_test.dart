@@ -179,18 +179,18 @@ void main() {
                     if (callIndex == 1 && strategy is TaskAgentStrategy) {
                       await strategy.processToolCalls(
                         toolCalls: [
-                          const ChatCompletionMessageToolCall(
+                          const ToolCall(
                             id: 'priority-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.updateTaskPriority,
                               arguments: '{"priority":"P1"}',
                             ),
                           ),
-                          ChatCompletionMessageToolCall(
+                          ToolCall(
                             id: 'draft-report-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.updateReport,
                               arguments: jsonEncode({
                                 'oneLiner': 'Task configured',
@@ -212,10 +212,10 @@ void main() {
                     }
                     await strategy!.processToolCalls(
                       toolCalls: [
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'editor-call-$callIndex',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: TaskAgentToolNames.updateReport,
                             arguments: editorArguments[callIndex - 2],
                           ),
@@ -1173,10 +1173,10 @@ not describe task configuration or tool activity as progress.
                 if (strategy is TaskAgentStrategy) {
                   await strategy.processToolCalls(
                     toolCalls: [
-                      const ChatCompletionMessageToolCall(
+                      const ToolCall(
                         id: 'obs-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: 'record_observations',
                           arguments:
                               '{"observations":["Pattern A","Pattern B"]}',
@@ -1227,10 +1227,10 @@ not describe task configuration or tool activity as progress.
                 if (strategy is TaskAgentStrategy) {
                   await strategy.processToolCalls(
                     toolCalls: [
-                      const ChatCompletionMessageToolCall(
+                      const ToolCall(
                         id: 'obs-structured',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: 'record_observations',
                           arguments:
                               '{"observations":[{"text":"User is frustrated",'
@@ -1458,7 +1458,7 @@ not describe task configuration or tool activity as progress.
               <
                 ({
                   String message,
-                  ChatCompletionToolChoiceOption? toolChoice,
+                  ToolChoice? toolChoice,
                   double temperature,
                 })
               >[];
@@ -1517,16 +1517,9 @@ not describe task configuration or tool activity as progress.
           expect(mockConversationRepository.turnBudgets, [null, 1]);
 
           // Second call: forced update_report.
-          final retryToolChoice = calls[1].toolChoice;
-          expect(retryToolChoice, isNotNull);
-          retryToolChoice!.map(
-            mode: (_) => fail('Expected named tool choice, got mode.'),
-            tool: (named) {
-              expect(
-                named.value.function.name,
-                TaskAgentStrategy.reportToolName,
-              );
-            },
+          expect(
+            calls[1].toolChoice,
+            const ToolChoiceFunction(name: TaskAgentStrategy.reportToolName),
           );
           expect(
             calls[1].message,
@@ -1559,7 +1552,7 @@ not describe task configuration or tool activity as progress.
             () => mockAgentRepository.getLatestReport(agentId, 'current'),
           ).thenAnswer((_) async => previousReport);
 
-          final calls = <ChatCompletionToolChoiceOption?>[];
+          final calls = <ToolChoice?>[];
           mockConversationRepository
             ..maxDelegateCalls = 2
             ..sendMessageDelegate =
@@ -1579,10 +1572,10 @@ not describe task configuration or tool activity as progress.
                   if (toolChoice == null) {
                     await strategy.processToolCalls(
                       toolCalls: const [
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'add-action',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: TaskAgentToolNames.addMultipleChecklistItems,
                             arguments: '{"items":[{"title":"Run release QA"}]}',
                           ),
@@ -1593,10 +1586,10 @@ not describe task configuration or tool activity as progress.
                   } else {
                     await strategy.processToolCalls(
                       toolCalls: const [
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'fresh-report',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: TaskAgentToolNames.updateReport,
                             arguments: r'''{"oneLiner":"Release QA is next","tldr":"Run release QA next.","content":"## Next action\nRun release QA."}''',
                           ),
@@ -1665,7 +1658,7 @@ not describe task configuration or tool activity as progress.
               () => mockAgentRepository.getLatestReport(agentId, 'current'),
             ).thenAnswer((_) async => previousReport);
 
-            final calls = <ChatCompletionToolChoiceOption?>[];
+            final calls = <ToolChoice?>[];
             mockConversationRepository
               ..maxDelegateCalls = 2
               ..sendMessageDelegate =
@@ -1686,10 +1679,10 @@ not describe task configuration or tool activity as progress.
                         strategy is TaskAgentStrategy) {
                       await strategy.processToolCalls(
                         toolCalls: const [
-                          ChatCompletionMessageToolCall(
+                          ToolCall(
                             id: 'language-housekeeping',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.setTaskLanguage,
                               arguments: '{"languageCode":"de"}',
                             ),
@@ -1769,7 +1762,7 @@ not describe task configuration or tool activity as progress.
         Future<
           ({
             String prompt,
-            List<ChatCompletionToolChoiceOption?> calls,
+            List<ToolChoice?> calls,
             List<AgentReportEntity> reports,
             List<AgentStateEntity> states,
           })
@@ -1802,7 +1795,7 @@ not describe task configuration or tool activity as progress.
           );
 
           final messages = <String>[];
-          final calls = <ChatCompletionToolChoiceOption?>[];
+          final calls = <ToolChoice?>[];
           mockConversationRepository
             ..maxDelegateCalls = 2
             ..sendMessageDelegate =
@@ -1826,10 +1819,10 @@ not describe task configuration or tool activity as progress.
                   if (toolChoice != null && strategy is TaskAgentStrategy) {
                     await strategy.processToolCalls(
                       toolCalls: const [
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'fresh-report',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: TaskAgentToolNames.updateReport,
                             arguments: r'''{"oneLiner":"Done","tldr":"The task is done.","content":"## Status\nDone."}''',
                           ),
@@ -2035,10 +2028,10 @@ not describe task configuration or tool activity as progress.
                   if (strategy is TaskAgentStrategy) {
                     await strategy.processToolCalls(
                       toolCalls: const [
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'obs-1',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: 'record_observations',
                             arguments: '{"observations":["important finding"]}',
                           ),
@@ -2148,10 +2141,10 @@ not describe task configuration or tool activity as progress.
                 if (strategy is TaskAgentStrategy) {
                   await strategy.processToolCalls(
                     toolCalls: const [
-                      ChatCompletionMessageToolCall(
+                      ToolCall(
                         id: 'report-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: 'update_report',
                           arguments: '{"oneLiner":"one","tldr":"tldr","content":"body"}',
                         ),
@@ -2211,10 +2204,10 @@ not describe task configuration or tool activity as progress.
                 if (strategy is TaskAgentStrategy) {
                   await strategy.processToolCalls(
                     toolCalls: [
-                      const ChatCompletionMessageToolCall(
+                      const ToolCall(
                         id: 'rpt-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: 'update_report',
                           arguments: r'{"content":"# Report\nAll good.","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
                         ),
@@ -2274,10 +2267,10 @@ not describe task configuration or tool activity as progress.
               if (strategy is TaskAgentStrategy) {
                 await strategy.processToolCalls(
                   toolCalls: [
-                    ChatCompletionMessageToolCall(
+                    ToolCall(
                       id: 'rpt-call',
-                      type: ChatCompletionMessageToolCallType.function,
-                      function: ChatCompletionMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCall(
                         name: 'update_report',
                         arguments: jsonEncode({
                           'content': '# Detailed Report\nFull analysis.',
@@ -2321,7 +2314,7 @@ not describe task configuration or tool activity as progress.
 
       test('persists thought message when LLM produces final text', () async {
         when(() => mockConversationManager.messages).thenReturn([
-          const ChatCompletionMessage.assistant(
+          const AssistantMessage(
             content: 'I analyzed the task and it looks good.',
           ),
         ]);
@@ -2382,10 +2375,10 @@ not describe task configuration or tool activity as progress.
               if (strategy is TaskAgentStrategy) {
                 await strategy.processToolCalls(
                   toolCalls: [
-                    const ChatCompletionMessageToolCall(
+                    const ToolCall(
                       id: 'rpt-call',
-                      type: ChatCompletionMessageToolCallType.function,
-                      function: ChatCompletionMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCall(
                         name: 'update_report',
                         arguments: '{"content":"# Updated","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
                       ),
@@ -2507,10 +2500,10 @@ not describe task configuration or tool activity as progress.
                 if (strategy is TaskAgentStrategy) {
                   await strategy.processToolCalls(
                     toolCalls: [
-                      const ChatCompletionMessageToolCall(
+                      const ToolCall(
                         id: 'rpt-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: 'update_report',
                           arguments: r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"Implementation done, release next","tldr":"Implementation is done and release is next."}',
                         ),
@@ -2671,10 +2664,10 @@ not describe task configuration or tool activity as progress.
                   if (strategy is TaskAgentStrategy) {
                     await strategy.processToolCalls(
                       toolCalls: [
-                        const ChatCompletionMessageToolCall(
+                        const ToolCall(
                           id: 'rpt-call',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: 'update_report',
                             arguments: r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"done","tldr":"done."}',
                           ),
@@ -2768,10 +2761,10 @@ not describe task configuration or tool activity as progress.
               if (strategy is TaskAgentStrategy) {
                 await strategy.processToolCalls(
                   toolCalls: [
-                    const ChatCompletionMessageToolCall(
+                    const ToolCall(
                       id: 'rpt-call',
-                      type: ChatCompletionMessageToolCallType.function,
-                      function: ChatCompletionMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCall(
                         name: 'update_report',
                         arguments: r'{"content":"# Report\nThis report has enough content to embed.","oneLiner":"done","tldr":"done."}',
                       ),

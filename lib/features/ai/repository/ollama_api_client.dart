@@ -45,12 +45,12 @@ class OllamaApiClient {
     return model.startsWith(_gemma4Prefix);
   }
 
-  Stream<CreateChatCompletionStreamResponse> generateTextWithChat({
+  Stream<ChatStreamEvent> generateTextWithChat({
     required String prompt,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
-    List<ChatCompletionTool>? tools,
+    List<Tool>? tools,
     String? systemMessage,
     int? maxCompletionTokens,
   }) {
@@ -115,7 +115,7 @@ class OllamaApiClient {
   }
 
   /// Stream Ollama chat API responses (supports function calling)
-  Stream<CreateChatCompletionStreamResponse> streamChatRequest({
+  Stream<ChatStreamEvent> streamChatRequest({
     required Map<String, dynamic> requestBody,
     required Duration timeout,
     required String retryContext,
@@ -303,11 +303,11 @@ class OllamaApiClient {
               // Create the response with tool calls
               // We'll emit this as a single chunk containing all tool calls
               final toolNow = DateTime.now();
-              yield CreateChatCompletionStreamResponse(
+              yield ChatStreamEvent(
                 id: '$ollamaResponseIdPrefix${toolNow.microsecondsSinceEpoch}',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta.fromJson({
+                  ChatStreamChoice(
+                    delta: ChatDelta.fromJson({
                       'tool_calls': toolCallsList,
                     }),
                     index: 0,
@@ -320,11 +320,11 @@ class OllamaApiClient {
               // Regular content response
               final frag = message['content'] as String;
               final contentNow = DateTime.now();
-              yield CreateChatCompletionStreamResponse(
+              yield ChatStreamEvent(
                 id: '$ollamaResponseIdPrefix${contentNow.microsecondsSinceEpoch}',
                 choices: [
-                  ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(
+                  ChatStreamChoice(
+                    delta: ChatDelta(
                       content: frag,
                     ),
                     index: 0,
@@ -348,13 +348,13 @@ class OllamaApiClient {
             // must be able to tell from an ending.
             if (json['done_reason'] == 'length') {
               final finishNow = DateTime.now();
-              yield CreateChatCompletionStreamResponse(
+              yield ChatStreamEvent(
                 id: '$ollamaResponseIdPrefix${finishNow.microsecondsSinceEpoch}',
                 choices: const [
-                  ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(),
+                  ChatStreamChoice(
+                    delta: ChatDelta(),
                     index: 0,
-                    finishReason: ChatCompletionFinishReason.length,
+                    finishReason: FinishReason.length,
                   ),
                 ],
                 object: 'chat.completion.chunk',
@@ -375,12 +375,12 @@ class OllamaApiClient {
               final prompt = promptEval is int ? promptEval : 0;
               final completion = evalCount is int ? evalCount : 0;
               final usageNow = DateTime.now();
-              yield CreateChatCompletionStreamResponse(
+              yield ChatStreamEvent(
                 id: '$ollamaResponseIdPrefix${usageNow.microsecondsSinceEpoch}',
                 choices: const [],
                 object: 'chat.completion.chunk',
                 created: usageNow.millisecondsSinceEpoch ~/ 1000,
-                usage: CompletionUsage(
+                usage: Usage(
                   promptTokens: prompt,
                   completionTokens: completion,
                   totalTokens: prompt + completion,
@@ -494,7 +494,7 @@ class OllamaApiClient {
   /// - Uses the unified /api/chat endpoint with image support
   /// - Handles Ollama-specific response format
   /// - Provides comprehensive error handling
-  Stream<CreateChatCompletionStreamResponse> generateWithImages({
+  Stream<ChatStreamEvent> generateWithImages({
     required String prompt,
     required String model,
     required double temperature,
@@ -739,13 +739,13 @@ class OllamaApiClient {
 ///
 /// Uses `DateTime.now().microsecondsSinceEpoch` for the id so chunks
 /// emitted within the same millisecond still receive distinct ids.
-CreateChatCompletionStreamResponse _contentChunk(String content) {
+ChatStreamEvent _contentChunk(String content) {
   final now = DateTime.now();
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: '$ollamaResponseIdPrefix${now.microsecondsSinceEpoch}',
     choices: [
-      ChatCompletionStreamResponseChoice(
-        delta: ChatCompletionStreamResponseDelta(content: content),
+      ChatStreamChoice(
+        delta: ChatDelta(content: content),
         index: 0,
       ),
     ],

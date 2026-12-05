@@ -6,24 +6,24 @@ import 'package:lotti/features/relationships/model/person_capture.dart';
 import 'package:lotti/features/relationships/service/person_capture_sort_tool.dart';
 import 'package:openai_dart/openai_dart.dart';
 
-ChatCompletionMessageToolCall _call({
+ToolCall _call({
   List<Object?>? items,
   String? arguments,
   String name = personCaptureSortToolName,
-}) => ChatCompletionMessageToolCall(
+}) => ToolCall(
   id: 'call-1',
-  type: ChatCompletionMessageToolCallType.function,
-  function: ChatCompletionMessageFunctionCall(
+  type: 'function',
+  function: FunctionCall(
     name: name,
     arguments: arguments ?? jsonEncode({'items': items ?? const []}),
   ),
 );
 
-List<PersonCaptureItem> sortItems(List<ChatCompletionMessageToolCall> calls) =>
+List<PersonCaptureItem> sortItems(List<ToolCall> calls) =>
     parsePersonCaptureSortToolCall(calls).items;
 
 void main() {
-  String rejection(List<ChatCompletionMessageToolCall> calls) {
+  String rejection(List<ToolCall> calls) {
     try {
       parsePersonCaptureSortToolCall(calls);
     } on PersonCaptureSortToolException catch (e) {

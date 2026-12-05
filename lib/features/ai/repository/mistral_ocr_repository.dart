@@ -80,7 +80,7 @@ class MistralOcrRepository {
   /// stream is created; operational failures (HTTP, parse, timeout) surface as
   /// a [InferenceHttpException] **on the returned stream**. A caller that only
   /// attaches `handleError` must therefore also guard the synchronous case.
-  Stream<CreateChatCompletionStreamResponse> extractText({
+  Stream<ChatStreamEvent> extractText({
     required String model,
     required List<String> images,
     required String baseUrl,
@@ -112,7 +112,7 @@ class MistralOcrRepository {
     ).asBroadcastStream();
   }
 
-  Future<CreateChatCompletionStreamResponse> _extractAll({
+  Future<ChatStreamEvent> _extractAll({
     required String model,
     required List<String> images,
     required String baseUrl,
@@ -146,11 +146,11 @@ class MistralOcrRepository {
         .where((markdown) => markdown.isNotEmpty)
         .toList();
 
-    return CreateChatCompletionStreamResponse(
+    return ChatStreamEvent(
       id: 'mistral-ocr-${_uuid.v4()}',
       choices: [
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(
+        ChatStreamChoice(
+          delta: ChatDelta(
             content: sections.join('\n\n'),
           ),
           index: 0,

@@ -24,9 +24,9 @@ const recordingSummaryToolName = 'publish_recording_summary';
 /// asked to return a transcript may silently shorten or paraphrase it. Code
 /// applies the edits ([applyTranscriptNameCorrections]), so every other word
 /// is the one the speaker said.
-const ChatCompletionTool recordingSummaryTool = ChatCompletionTool(
-  type: ChatCompletionToolType.function,
-  function: FunctionObject(
+const Tool recordingSummaryTool = Tool(
+  type: 'function',
+  function: FunctionDefinition(
     name: recordingSummaryToolName,
     description:
         'Publish the summary of this recording and the speech dictionary '
@@ -52,7 +52,7 @@ const ChatCompletionTool recordingSummaryTool = ChatCompletionTool(
 
 /// Pins the model to [recordingSummaryTool]; null for the models that answer
 /// a pinned choice with prose anyway (see [forcedToolChoiceFor]).
-ChatCompletionToolChoiceOption? recordingSummaryToolChoiceFor(String modelId) =>
+ToolChoice? recordingSummaryToolChoiceFor(String modelId) =>
     forcedToolChoiceFor(modelId: modelId, toolName: recordingSummaryToolName);
 
 /// What a [recordingSummaryTool] call published.
@@ -66,7 +66,7 @@ typedef RecordingSummary = ({
 /// [EntrySummaryToolException]; the corrections are best effort — a missing
 /// or malformed list is no correction, never a reason to discard a summary.
 RecordingSummary parseRecordingSummaryToolCall(
-  List<ChatCompletionMessageToolCall> toolCalls,
+  List<ToolCall> toolCalls,
 ) => (
   summary: parseEntrySummaryToolCall(
     toolCalls,

@@ -15,8 +15,8 @@ import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
 
-class _FakeCreateChatCompletionRequest extends Fake
-    implements CreateChatCompletionRequest;
+class _FakeChatCompletionCreateRequest extends Fake
+    implements ChatCompletionCreateRequest;
 
 class _FakeGeminiThinkingConfig extends Fake implements GeminiThinkingConfig;
 
@@ -37,7 +37,7 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
       <({String prompt, String model, String baseUrl, List<String> images})>[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required String baseUrl,
@@ -45,8 +45,8 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
     String? systemMessage,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
     InferenceImpactCollector? impactCollector,
     bool preferStreaming = false,
@@ -62,7 +62,7 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateWithImages({
+  Stream<ChatStreamEvent> generateWithImages({
     required String prompt,
     required String model,
     required String baseUrl,
@@ -71,8 +71,8 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
     String? systemMessage,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     InferenceImpactCollector? impactCollector,
   }) {
     imageCalls.add((
@@ -84,12 +84,12 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
     return Stream.value(_chunk('melious vision'));
   }
 
-  static CreateChatCompletionStreamResponse _chunk(String content) {
-    return CreateChatCompletionStreamResponse(
+  static ChatStreamEvent _chunk(String content) {
+    return ChatStreamEvent(
       id: 'melious-response-id',
       choices: [
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(content: content),
+        ChatStreamChoice(
+          delta: ChatDelta(content: content),
           index: 0,
         ),
       ],
@@ -113,7 +113,7 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
       >[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required String baseUrl,
@@ -121,8 +121,8 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
     String? systemMessage,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
     GeminiThinkingMode? thinkingMode,
   }) {
@@ -143,13 +143,13 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
           String model,
           String baseUrl,
           String? systemMessage,
-          List<ChatCompletionTool>? tools,
+          List<Tool>? tools,
           GeminiThinkingMode? thinkingMode,
         })
       >[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateWithImages({
+  Stream<ChatStreamEvent> generateWithImages({
     required String prompt,
     required List<String> images,
     required String model,
@@ -158,8 +158,8 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
     String? systemMessage,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     GeminiThinkingMode? thinkingMode,
   }) {
     imageCalls.add((
@@ -184,7 +184,7 @@ class _FakeMistralOcrRepository extends MistralOcrRepository {
       <({String model, String baseUrl, String apiKey, List<String> images})>[];
 
   @override
-  Stream<CreateChatCompletionStreamResponse> extractText({
+  Stream<ChatStreamEvent> extractText({
     required String model,
     required List<String> images,
     required String baseUrl,
@@ -198,11 +198,11 @@ class _FakeMistralOcrRepository extends MistralOcrRepository {
       images: images,
     ));
     return Stream.value(
-      const CreateChatCompletionStreamResponse(
+      const ChatStreamEvent(
         id: 'mistral-ocr-response-id',
         choices: [
-          ChatCompletionStreamResponseChoice(
-            delta: ChatCompletionStreamResponseDelta(content: 'ocr markdown'),
+          ChatStreamChoice(
+            delta: ChatDelta(content: 'ocr markdown'),
             index: 0,
           ),
         ],
@@ -215,10 +215,10 @@ class _FakeMistralOcrRepository extends MistralOcrRepository {
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(_FakeCreateChatCompletionRequest());
+    registerFallbackValue(_FakeChatCompletionCreateRequest());
     registerFallbackValue(FakeAiConfigInferenceProvider());
     registerFallbackValue(_FakeGeminiThinkingConfig());
-    registerFallbackValue(<ChatCompletionTool>[]);
+    registerFallbackValue(<Tool>[]);
   });
 
   late MockOllamaInferenceRepository ollamaRepo;
@@ -245,12 +245,12 @@ void main() {
     ) as AiConfigInferenceProvider;
   }
 
-  CreateChatCompletionStreamResponse chunk(String content) {
-    return CreateChatCompletionStreamResponse(
+  ChatStreamEvent chunk(String content) {
+    return ChatStreamEvent(
       id: 'response-id',
       choices: [
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(content: content),
+        ChatStreamChoice(
+          delta: ChatDelta(content: content),
           index: 0,
         ),
       ],
@@ -313,7 +313,7 @@ void main() {
         throwsUnsupportedError,
       );
       verifyNever(
-        () => client.createChatCompletionStream(request: any(named: 'request')),
+        () => client.chatCompletions.createStream(any()),
       );
     },
   );
@@ -324,8 +324,8 @@ void main() {
       'broadcast stream',
       () async {
         when(
-          () => client.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => client.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer((_) => Stream.fromIterable([chunk('hi')]));
 
@@ -341,22 +341,21 @@ void main() {
 
         expect(stream.isBroadcast, isTrue);
         final responses = await stream.toList();
-        expect(responses.single.choices?.first.delta?.content, 'hi');
+        expect(responses.single.choices?.first.delta.content, 'hi');
 
         final request =
             verify(
-                  () => client.createChatCompletionStream(
-                    request: captureAny(named: 'request'),
+                  () => client.chatCompletions.createStream(
+                    captureAny(),
                   ),
                 ).captured.single
-                as CreateChatCompletionRequest;
+                as ChatCompletionCreateRequest;
         // system + user message, temperature forwarded, streaming on.
         expect(request.messages, hasLength(2));
-        expect(request.messages.first.role, ChatCompletionMessageRole.system);
-        expect(request.messages.last.role, ChatCompletionMessageRole.user);
+        expect(request.messages.first.role, 'system');
+        expect(request.messages.last.role, 'user');
         expect(request.temperature, 0.7);
-        expect(request.stream, isTrue);
-        expect(request.toString(), contains(prompt));
+        expect(jsonEncode(request.toJson()), contains(prompt));
       },
     );
 
@@ -400,8 +399,8 @@ void main() {
         ),
       ).called(1);
       verifyNever(
-        () => client.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => client.chatCompletions.createStream(
+          any(),
         ),
       );
     });
@@ -434,7 +433,7 @@ void main() {
           )
           .toList();
 
-      expect(chunks.single.choices?.single.delta?.content, 'melious text');
+      expect(chunks.single.choices?.single.delta.content, 'melious text');
       expect(fakeMeliousRepo.textCalls, hasLength(1));
       expect(fakeMeliousRepo.textCalls.single.preferStreaming, isTrue);
       expect(fakeMeliousRepo.textCalls.single.prompt, prompt);
@@ -448,8 +447,8 @@ void main() {
         'https://api.melious.ai/v1',
       );
       verifyNever(
-        () => client.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => client.chatCompletions.createStream(
+          any(),
         ),
       );
     });
@@ -481,7 +480,7 @@ void main() {
           )
           .toList();
 
-      expect(chunks.single.choices?.single.delta?.content, 'mistral text');
+      expect(chunks.single.choices?.single.delta.content, 'mistral text');
       expect(fakeMistralRepo.textCalls, hasLength(1));
       expect(fakeMistralRepo.textCalls.single.prompt, prompt);
       expect(
@@ -501,8 +500,8 @@ void main() {
       () async {
         final geminiProvider = providerOfType(InferenceProviderType.gemini);
         when(
-          () => client.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => client.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer((_) => const Stream.empty());
 
@@ -522,14 +521,17 @@ void main() {
 
         final request =
             verify(
-                  () => client.createChatCompletionStream(
-                    request: captureAny(named: 'request'),
+                  () => client.chatCompletions.createStream(
+                    captureAny(),
                   ),
                 ).captured.single
-                as CreateChatCompletionRequest;
+                as ChatCompletionCreateRequest;
         expect(request.reasoningEffort, ReasoningEffort.high);
         // Image content is encoded as a data URI in the request payload.
-        expect(request.toString(), contains('data:image/jpeg;base64,'));
+        expect(
+          jsonEncode(request.toJson()),
+          contains('data:image/jpeg;base64,'),
+        );
       },
     );
 
@@ -537,8 +539,8 @@ void main() {
       'labels a PNG image/png on the OpenAI-compatible path',
       () async {
         when(
-          () => client.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => client.chatCompletions.createStream(
+            any(),
           ),
         ).thenAnswer((_) => const Stream.empty());
         final png = base64Encode(
@@ -560,11 +562,11 @@ void main() {
 
         final request =
             verify(
-                  () => client.createChatCompletionStream(
-                    request: captureAny(named: 'request'),
+                  () => client.chatCompletions.createStream(
+                    captureAny(),
                   ),
                 ).captured.single
-                as CreateChatCompletionRequest;
+                as ChatCompletionCreateRequest;
         final parts =
             (((jsonDecode(jsonEncode(request)) as Map)['messages'] as List)
                         .single
@@ -617,8 +619,8 @@ void main() {
         ),
       ).called(1);
       verifyNever(
-        () => client.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => client.chatCompletions.createStream(
+          any(),
         ),
       );
     });
@@ -649,7 +651,7 @@ void main() {
           )
           .toList();
 
-      expect(chunks.single.choices?.single.delta?.content, 'melious vision');
+      expect(chunks.single.choices?.single.delta.content, 'melious vision');
       expect(fakeMeliousRepo.imageCalls, hasLength(1));
       expect(fakeMeliousRepo.imageCalls.single.prompt, prompt);
       expect(fakeMeliousRepo.imageCalls.single.model, 'qwen/qwen3-vl-plus');
@@ -658,8 +660,8 @@ void main() {
         const ['image-a', 'image-b'],
       );
       verifyNever(
-        () => client.createChatCompletionStream(
-          request: any(named: 'request'),
+        () => client.chatCompletions.createStream(
+          any(),
         ),
       );
     });
@@ -691,15 +693,15 @@ void main() {
             )
             .toList();
 
-        expect(chunks.single.choices?.single.delta?.content, 'ocr markdown');
+        expect(chunks.single.choices?.single.delta.content, 'ocr markdown');
         expect(fakeOcrRepo.calls, hasLength(1));
         expect(fakeOcrRepo.calls.single.model, 'mistral-ocr-2512');
         expect(fakeOcrRepo.calls.single.images, const ['letter-scan']);
         expect(fakeOcrRepo.calls.single.baseUrl, 'https://api.mistral.ai/v1');
         // Crucially, the OCR model must NOT hit chat completions.
         verifyNever(
-          () => client.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => client.chatCompletions.createStream(
+            any(),
           ),
         );
       },
@@ -753,9 +755,9 @@ void main() {
           helpers: const CloudInferenceRequestHelpers(),
           domainLogger: MockDomainLogger(),
         );
-        const tool = ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(name: 'publish_entry_summary'),
+        const tool = Tool(
+          type: 'function',
+          function: FunctionDefinition(name: 'publish_entry_summary'),
         );
 
         final chunks = await generate
@@ -774,7 +776,7 @@ void main() {
             )
             .toList();
 
-        expect(chunks.single.choices?.single.delta?.content, 'mistral vision');
+        expect(chunks.single.choices?.single.delta.content, 'mistral vision');
         final call = fakeMistralRepo.imageCalls.single;
         expect(call.prompt, prompt);
         expect(call.images, const ['photo']);
@@ -785,8 +787,8 @@ void main() {
         expect(call.thinkingMode, GeminiThinkingMode.high);
         expect(fakeOcrRepo.calls, isEmpty);
         verifyNever(
-          () => client.createChatCompletionStream(
-            request: any(named: 'request'),
+          () => client.chatCompletions.createStream(
+            any(),
           ),
         );
       },

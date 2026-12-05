@@ -58,17 +58,17 @@ PullRequestEntry prEntry({
 
 /// The call a model makes to publish a pull request summary, with
 /// [arguments] verbatim when given, else [oneLiner] and [tldr] as JSON.
-ChatCompletionMessageToolCall summaryToolCall({
+ToolCall summaryToolCall({
   String oneLiner = 'Tracks pull requests on tasks.',
   String tldr =
       'Links pull requests to tasks and refreshes them from GitHub. Merged '
       'after one round of requested changes.',
   String? arguments,
   String name = pullRequestSummaryToolName,
-}) => ChatCompletionMessageToolCall(
+}) => ToolCall(
   id: 'call-1',
-  type: ChatCompletionMessageToolCallType.function,
-  function: ChatCompletionMessageFunctionCall(
+  type: 'function',
+  function: FunctionCall(
     name: name,
     arguments: arguments ?? jsonEncode({'oneLiner': oneLiner, 'tldr': tldr}),
   ),

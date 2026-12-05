@@ -253,7 +253,7 @@ class AudioTranscriptionService {
     final useGeminiThinkingMode =
         provider.inferenceProviderType == InferenceProviderType.gemini &&
         GeminiThinkingConfig.isGemini3(model.providerModelId);
-    Stream<CreateChatCompletionStreamResponse> invoke() async* {
+    Stream<ChatStreamEvent> invoke() async* {
       var receivedTranscript = false;
       try {
         await for (final chunk in cloud.generateWithAudio(
@@ -270,7 +270,7 @@ class AudioTranscriptionService {
               : null,
           impactCollector: impactCollector,
         )) {
-          final content = chunk.choices?.firstOrNull?.delta?.content ?? '';
+          final content = chunk.textDelta ?? '';
           if (content.trim().isNotEmpty) {
             receivedTranscript = true;
           }
@@ -299,8 +299,7 @@ class AudioTranscriptionService {
             modelId: model.providerModelId,
             requestText: '$_kTranscriptionPrompt|audioBytes:${bytes.length}',
             invoke: invoke,
-            responseText: (chunk) =>
-                chunk.choices?.firstOrNull?.delta?.content ?? '',
+            responseText: (chunk) => chunk.textDelta ?? '',
             usageForChunk: (chunk) {
               final usage = chunk.usage;
               if (usage == null) return null;
@@ -328,7 +327,7 @@ class AudioTranscriptionService {
         correctTranscriptTerms(text, speechDictionaryTerms).text;
     try {
       await for (final chunk in stream) {
-        final content = chunk.choices?.firstOrNull?.delta?.content ?? '';
+        final content = chunk.textDelta ?? '';
         if (content.isEmpty) continue;
         if (speechDictionaryTerms.isEmpty) {
           yield content;
@@ -395,7 +394,7 @@ class AudioTranscriptionService {
         provider.inferenceProviderType == InferenceProviderType.melious
         ? InferenceImpactCollector()
         : null;
-    Stream<CreateChatCompletionStreamResponse> invoke() => ref
+    Stream<ChatStreamEvent> invoke() => ref
         .read(cloudInferenceRepositoryProvider)
         .generate(
           messages.user,
@@ -425,10 +424,8 @@ class AudioTranscriptionService {
                       invoke: invoke,
                       responseText: (chunk) => [
                         for (final call
-                            in chunk.choices?.firstOrNull?.delta?.toolCalls ??
-                                const <
-                                  ChatCompletionStreamMessageToolCallChunk
-                                >[])
+                            in chunk.firstChoice?.delta.toolCalls ??
+                                const <ToolCallDelta>[])
                           call.function?.arguments ?? '',
                       ].join(),
                       usageForChunk: (chunk) => switch (chunk.usage) {
@@ -474,12 +471,12 @@ class AudioTranscriptionService {
 
 /// The tool calls [chunks] stream, reassembled — a provider sends one call's
 /// arguments across many chunks.
-List<ChatCompletionMessageToolCall> _toolCallsOf(
-  List<CreateChatCompletionStreamResponse> chunks,
+List<ToolCall> _toolCallsOf(
+  List<ChatStreamEvent> chunks,
 ) {
   final accumulator = ToolCallAccumulator();
   for (final chunk in chunks) {
-    accumulator.processChunk(chunk.choices?.firstOrNull?.delta);
+    accumulator.processChunk(chunk.firstChoice?.delta);
   }
   return accumulator.toToolCalls();
 }

@@ -197,11 +197,11 @@ void main() {
               ),
             ).thenReturn(null);
 
-            final calls = <ChatCompletionMessageToolCall>[
-              ChatCompletionMessageToolCall(
+            final calls = <ToolCall>[
+              ToolCall(
                 id: 'call-rpt',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: EventAgentToolNames.updateReport,
                   arguments: jsonEncode({
                     'oneLiner': "Maya's 30th, rooftop at dusk.",
@@ -211,19 +211,19 @@ void main() {
                 ),
               ),
               if (observations.isNotEmpty)
-                ChatCompletionMessageToolCall(
+                ToolCall(
                   id: 'call-obs',
-                  type: ChatCompletionMessageToolCallType.function,
-                  function: ChatCompletionMessageFunctionCall(
+                  type: 'function',
+                  function: FunctionCall(
                     name: EventAgentToolNames.recordObservations,
                     arguments: jsonEncode({'observations': observations}),
                   ),
                 ),
               for (var i = 0; i < suggestedPersonIds.length; i++)
-                ChatCompletionMessageToolCall(
+                ToolCall(
                   id: 'call-person-$i',
-                  type: ChatCompletionMessageToolCallType.function,
-                  function: ChatCompletionMessageFunctionCall(
+                  type: 'function',
+                  function: FunctionCall(
                     name: EventAgentToolNames.suggestPerson,
                     arguments: jsonEncode({
                       'personId': suggestedPersonIds[i],
@@ -232,19 +232,19 @@ void main() {
                   ),
                 ),
               if (noteText != null)
-                ChatCompletionMessageToolCall(
+                ToolCall(
                   id: 'call-note',
-                  type: ChatCompletionMessageToolCallType.function,
-                  function: ChatCompletionMessageFunctionCall(
+                  type: 'function',
+                  function: FunctionCall(
                     name: EventAgentToolNames.suggestNote,
                     arguments: jsonEncode({'text': noteText}),
                   ),
                 ),
               for (var i = 0; i < followUpTitles.length; i++)
-                ChatCompletionMessageToolCall(
+                ToolCall(
                   id: 'call-followup-$i',
-                  type: ChatCompletionMessageToolCallType.function,
-                  function: ChatCompletionMessageFunctionCall(
+                  type: 'function',
+                  function: FunctionCall(
                     name: EventAgentToolNames.suggestFollowUpTask,
                     arguments: jsonEncode({'title': followUpTitles[i]}),
                   ),
@@ -299,10 +299,10 @@ void main() {
               ).thenReturn(null);
               await strategy.processToolCalls(
                 toolCalls: [
-                  ChatCompletionMessageToolCall(
+                  ToolCall(
                     id: 'call-forced',
-                    type: ChatCompletionMessageToolCallType.function,
-                    function: ChatCompletionMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCall(
                       name: EventAgentToolNames.updateReport,
                       arguments: jsonEncode({
                         'oneLiner': oneLiner,
@@ -692,7 +692,7 @@ void main() {
         // The conversation leaves a final assistant message (the agent's thought)
         // and reports token usage with data.
         when(() => mockConversationManager.messages).thenReturn(const [
-          ChatCompletionMessage.assistant(
+          AssistantMessage(
             content: 'I wove the linked photos and notes into a warm recap.',
           ),
         ]);

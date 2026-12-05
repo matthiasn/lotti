@@ -431,8 +431,8 @@ extension _GoalWakePhases on GoalAgentWorkflow {
 
   /// The tools this wake puts on the wire: [allTools] less the ones its
   /// deterministic tier has already ruled out.
-  List<ChatCompletionTool> _wakeTools({
-    required List<ChatCompletionTool> allTools,
+  List<Tool> _wakeTools({
+    required List<Tool> allTools,
     required GoalWakeFacts facts,
     required GoalWakeDerivation derivation,
     required List<GoalNudgeEntity> nudges,

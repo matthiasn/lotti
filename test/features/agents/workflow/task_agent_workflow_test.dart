@@ -409,10 +409,10 @@ void main() {
                 if (strategy is TaskAgentStrategy) {
                   await strategy.processToolCalls(
                     toolCalls: [
-                      ChatCompletionMessageToolCall(
+                      ToolCall(
                         id: 'retract-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: TaskAgentToolNames.retractSuggestions,
                           arguments: jsonEncode({
                             'proposals': [
@@ -421,10 +421,10 @@ void main() {
                           }),
                         ),
                       ),
-                      const ChatCompletionMessageToolCall(
+                      const ToolCall(
                         id: 'report-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: 'update_report',
                           arguments:
                               '{"oneLiner":"o","tldr":"t","content":"c"}',
@@ -552,10 +552,10 @@ void main() {
                 if (strategy is TaskAgentStrategy) {
                   await strategy.processToolCalls(
                     toolCalls: [
-                      ChatCompletionMessageToolCall(
+                      ToolCall(
                         id: 'repropose-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: TaskAgentToolNames.addMultipleChecklistItems,
                           arguments: jsonEncode({
                             'items': [
@@ -564,10 +564,10 @@ void main() {
                           }),
                         ),
                       ),
-                      ChatCompletionMessageToolCall(
+                      ToolCall(
                         id: 'retract-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: TaskAgentToolNames.retractSuggestions,
                           arguments: jsonEncode({
                             'proposals': [
@@ -576,10 +576,10 @@ void main() {
                           }),
                         ),
                       ),
-                      const ChatCompletionMessageToolCall(
+                      const ToolCall(
                         id: 'report-call',
-                        type: ChatCompletionMessageToolCallType.function,
-                        function: ChatCompletionMessageFunctionCall(
+                        type: 'function',
+                        function: FunctionCall(
                           name: 'update_report',
                           arguments:
                               '{"oneLiner":"o","tldr":"t","content":"c"}',
@@ -832,7 +832,7 @@ void main() {
         () async {
           String? systemMessage;
           double? capturedTemperature;
-          List<ChatCompletionTool>? capturedTools;
+          List<Tool>? capturedTools;
           final capturingRepo =
               MockConversationRepository(
                   mockConversationManager,
@@ -855,10 +855,10 @@ void main() {
                       if (strategy is TaskAgentStrategy) {
                         await strategy.processToolCalls(
                           toolCalls: const [
-                            ChatCompletionMessageToolCall(
+                            ToolCall(
                               id: 'report-call',
-                              type: ChatCompletionMessageToolCallType.function,
-                              function: ChatCompletionMessageFunctionCall(
+                              type: 'function',
+                              function: FunctionCall(
                                 name: TaskAgentToolNames.updateReport,
                                 arguments: '{"oneLiner":"Next action","tldr":"Critical path","content":"Current state"}',
                               ),
@@ -951,10 +951,10 @@ void main() {
                     capturedTemperature = temperature;
                     await strategy!.processToolCalls(
                       toolCalls: const [
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'qwen-report-call',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: TaskAgentToolNames.updateReport,
                             arguments: '{"oneLiner":"Review the active risk","tldr":"Approval remains pending.","content":"Marta must approve deployment."}',
                           ),
@@ -1041,10 +1041,10 @@ void main() {
                       models.add(model);
                       await strategy!.processToolCalls(
                         toolCalls: const [
-                          ChatCompletionMessageToolCall(
+                          ToolCall(
                             id: 'executor-report-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.updateReport,
                               arguments: '{"oneLiner":"Review next","tldr":"Review the current task.","content":"Review the current task."}',
                             ),
@@ -1116,13 +1116,13 @@ void main() {
           ),
         ).thenReturn(null);
         when(() => mockConversationManager.messages).thenReturn([
-          const ChatCompletionMessage.assistant(content: 'Looked it over.'),
-          const ChatCompletionMessage.assistant(
+          const AssistantMessage(content: 'Looked it over.'),
+          const AssistantMessage(
             toolCalls: [
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: 'report-call',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: TaskAgentToolNames.updateReport,
                   arguments: '{}',
                 ),
@@ -1150,20 +1150,20 @@ void main() {
                     if (strategy is TaskAgentStrategy) {
                       await strategy.processToolCalls(
                         toolCalls: [
-                          const ChatCompletionMessageToolCall(
+                          const ToolCall(
                             id: 'qwen-action-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name:
                                   TaskAgentToolNames.addMultipleChecklistItems,
                               arguments:
                                   '{"items":[{"title":"Fix profile seeding"}]}',
                             ),
                           ),
-                          ChatCompletionMessageToolCall(
+                          ToolCall(
                             id: 'qwen-draft-report-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.updateReport,
                               arguments: jsonEncode({
                                 'oneLiner': 'Fix profile seeding',
@@ -1186,10 +1186,10 @@ void main() {
                     }
                     await strategy!.processToolCalls(
                       toolCalls: [
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'qwen-repaired-report-call',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: TaskAgentToolNames.updateReport,
                             arguments: jsonEncode({
                               'oneLiner': 'Fix profile seeding',
@@ -1343,10 +1343,10 @@ void main() {
                     }) async {
                       await strategy!.processToolCalls(
                         toolCalls: [
-                          ChatCompletionMessageToolCall(
+                          ToolCall(
                             id: 'report-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.updateReport,
                               arguments: jsonEncode({
                                 'oneLiner': 'Fix profile seeding',
@@ -1457,19 +1457,19 @@ void main() {
                         if (models.length > 1) return null;
                         await strategy!.processToolCalls(
                           toolCalls: [
-                            const ChatCompletionMessageToolCall(
+                            const ToolCall(
                               id: 'action-call',
-                              type: ChatCompletionMessageToolCallType.function,
-                              function: ChatCompletionMessageFunctionCall(
+                              type: 'function',
+                              function: FunctionCall(
                                 name: TaskAgentToolNames
                                     .addMultipleChecklistItems,
                                 arguments: '{"items":[{"title":"Fix profile seeding"}]}',
                               ),
                             ),
-                            ChatCompletionMessageToolCall(
+                            ToolCall(
                               id: 'report-call',
-                              type: ChatCompletionMessageToolCallType.function,
-                              function: ChatCompletionMessageFunctionCall(
+                              type: 'function',
+                              function: FunctionCall(
                                 name: TaskAgentToolNames.updateReport,
                                 // Narration the Qwen detector would flag.
                                 arguments: jsonEncode({
@@ -1592,10 +1592,10 @@ void main() {
                     }) async {
                       await strategy!.processToolCalls(
                         toolCalls: [
-                          ChatCompletionMessageToolCall(
+                          ToolCall(
                             id: 'report-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.updateReport,
                               arguments: jsonEncode({
                                 'oneLiner': 'Survey on track',
@@ -1663,7 +1663,7 @@ void main() {
         final models = <String>[];
         final messages = <String>[];
         final toolNames = <List<String>>[];
-        final toolChoices = <ChatCompletionToolChoiceOption?>[];
+        final toolChoices = <ToolChoice?>[];
         final capturingRepo =
             MockConversationRepository(mockConversationManager)
               ..maxDelegateCalls = 2
@@ -1688,18 +1688,18 @@ void main() {
                     if (strategy is TaskAgentStrategy) {
                       await strategy.processToolCalls(
                         toolCalls: [
-                          const ChatCompletionMessageToolCall(
+                          const ToolCall(
                             id: 'priority-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.updateTaskPriority,
                               arguments: '{"priority":"P1"}',
                             ),
                           ),
-                          ChatCompletionMessageToolCall(
+                          ToolCall(
                             id: 'draft-report-call',
-                            type: ChatCompletionMessageToolCallType.function,
-                            function: ChatCompletionMessageFunctionCall(
+                            type: 'function',
+                            function: FunctionCall(
                               name: TaskAgentToolNames.updateReport,
                               arguments: jsonEncode({
                                 'oneLiner': 'Task configured',
@@ -1718,10 +1718,10 @@ void main() {
                     }
                     await strategy!.processToolCalls(
                       toolCalls: [
-                        ChatCompletionMessageToolCall(
+                        ToolCall(
                           id: 'edited-report-call',
-                          type: ChatCompletionMessageToolCallType.function,
-                          function: ChatCompletionMessageFunctionCall(
+                          type: 'function',
+                          function: FunctionCall(
                             name: TaskAgentToolNames.updateReport,
                             arguments: jsonEncode({
                               'oneLiner': 'Validate the P1 model candidate',
@@ -2046,11 +2046,9 @@ void main() {
 
       test('picks last assistant message with content', () async {
         when(() => mockConversationManager.messages).thenReturn([
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('hello'),
-          ),
-          const ChatCompletionMessage.assistant(content: 'First response'),
-          const ChatCompletionMessage.assistant(
+          const UserMessage(content: UserTextContent('hello')),
+          const AssistantMessage(content: 'First response'),
+          const AssistantMessage(
             content: 'Final analysis complete.',
           ),
         ]);
@@ -2120,9 +2118,7 @@ void main() {
 
       test('no thought persisted when no assistant content', () async {
         when(() => mockConversationManager.messages).thenReturn([
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('hello'),
-          ),
+          const UserMessage(content: UserTextContent('hello')),
         ]);
 
         await workflow.execute(
@@ -2148,8 +2144,8 @@ void main() {
 
       test('skips assistant messages with empty content', () async {
         when(() => mockConversationManager.messages).thenReturn([
-          const ChatCompletionMessage.assistant(content: ''),
-          const ChatCompletionMessage.assistant(content: 'Non-empty response'),
+          const AssistantMessage(content: ''),
+          const AssistantMessage(content: 'Non-empty response'),
         ]);
 
         await workflow.execute(

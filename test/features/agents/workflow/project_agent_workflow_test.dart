@@ -164,10 +164,10 @@ void main() {
           ).thenReturn(null);
           await strategy.processToolCalls(
             toolCalls: [
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: 'call-report',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: ProjectAgentToolNames.updateProjectReport,
                   arguments: jsonEncode({
                     'markdown': '# Status\nTwo tasks moved.',
@@ -2140,10 +2140,10 @@ void main() {
             }) async {
               if (strategy != null) {
                 final toolCalls = [
-                  ChatCompletionMessageToolCall(
+                  ToolCall(
                     id: 'call-def-1',
-                    type: ChatCompletionMessageToolCallType.function,
-                    function: ChatCompletionMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCall(
                       name: ProjectAgentToolNames.createTask,
                       arguments: jsonEncode({
                         'title': 'Add monitoring',
@@ -2152,10 +2152,10 @@ void main() {
                       }),
                     ),
                   ),
-                  ChatCompletionMessageToolCall(
+                  ToolCall(
                     id: 'call-def-2',
-                    type: ChatCompletionMessageToolCallType.function,
-                    function: ChatCompletionMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCall(
                       name: ProjectAgentToolNames.updateProjectStatus,
                       arguments: jsonEncode({
                         'status': 'at_risk',
@@ -2398,10 +2398,10 @@ void main() {
               }) async {
                 if (strategy != null) {
                   final toolCalls = [
-                    ChatCompletionMessageToolCall(
+                    ToolCall(
                       id: 'call-rec-1',
-                      type: ChatCompletionMessageToolCallType.function,
-                      function: ChatCompletionMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCall(
                         name: ProjectAgentToolNames.recommendNextSteps,
                         arguments: jsonEncode({
                           'steps': [
@@ -2526,10 +2526,10 @@ void main() {
               }) async {
                 if (strategy != null) {
                   final toolCalls = [
-                    ChatCompletionMessageToolCall(
+                    ToolCall(
                       id: 'call-rpt',
-                      type: ChatCompletionMessageToolCallType.function,
-                      function: ChatCompletionMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCall(
                         name: ProjectAgentToolNames.updateProjectReport,
                         arguments: jsonEncode({
                           'markdown': '# Status Report\nAll good.',
@@ -2626,10 +2626,10 @@ void main() {
             }) async {
               if (strategy != null) {
                 final toolCalls = [
-                  ChatCompletionMessageToolCall(
+                  ToolCall(
                     id: 'call-obs',
-                    type: ChatCompletionMessageToolCallType.function,
-                    function: ChatCompletionMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCall(
                       name: ProjectAgentToolNames.recordObservations,
                       arguments: jsonEncode({
                         'observations': ['Team morale is high'],
@@ -2682,7 +2682,7 @@ void main() {
 
       test('persists final assistant response as thought', () async {
         when(() => mockConversationManager.messages).thenReturn([
-          const ChatCompletionMessage.assistant(
+          const AssistantMessage(
             content: 'Here is my analysis of the project.',
           ),
         ]);
@@ -2859,10 +2859,10 @@ void main() {
             }) async {
               if (strategy != null) {
                 final toolCalls = [
-                  ChatCompletionMessageToolCall(
+                  ToolCall(
                     id: 'call-rpt2',
-                    type: ChatCompletionMessageToolCallType.function,
-                    function: ChatCompletionMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCall(
                       name: ProjectAgentToolNames.updateProjectReport,
                       arguments: jsonEncode({
                         'markdown': 'Updated report.',
@@ -3322,10 +3322,10 @@ void main() {
             }) async {
               if (strategy != null) {
                 final toolCalls = [
-                  ChatCompletionMessageToolCall(
+                  ToolCall(
                     id: 'call-status',
-                    type: ChatCompletionMessageToolCallType.function,
-                    function: ChatCompletionMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCall(
                       name: ProjectAgentToolNames.updateProjectStatus,
                       // Not `on_track`: that canonicalizes to the status the
                       // fixture project already has, which the wake now
@@ -3925,10 +3925,10 @@ void main() {
               }) async {
                 if (strategy != null) {
                   final toolCalls = [
-                    ChatCompletionMessageToolCall(
+                    ToolCall(
                       id: 'call-rec-empty',
-                      type: ChatCompletionMessageToolCallType.function,
-                      function: ChatCompletionMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCall(
                         name: ProjectAgentToolNames.recommendNextSteps,
                         arguments: jsonEncode({'steps': <dynamic>[]}),
                       ),
@@ -4016,8 +4016,8 @@ void main() {
         /// Runs a wake in which the model issues [toolCalls], and returns
         /// everything the wake persisted.
         Future<List<Object?>> runWake(
-          List<ChatCompletionMessageToolCall> toolCalls, {
-          void Function(List<ChatCompletionTool>? tools)? onTools,
+          List<ToolCall> toolCalls, {
+          void Function(List<Tool>? tools)? onTools,
         }) async {
           mockConversationRepository.sendMessageDelegate =
               ({
@@ -4062,15 +4062,14 @@ void main() {
           ).captured;
         }
 
-        ChatCompletionMessageToolCall createTaskCall(String title) =>
-            ChatCompletionMessageToolCall(
-              id: 'call-create',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
-                name: ProjectAgentToolNames.createTask,
-                arguments: jsonEncode({'title': title}),
-              ),
-            );
+        ToolCall createTaskCall(String title) => ToolCall(
+          id: 'call-create',
+          type: 'function',
+          function: FunctionCall(
+            name: ProjectAgentToolNames.createTask,
+            arguments: jsonEncode({'title': title}),
+          ),
+        );
 
         test('writes a proposal that is genuinely new', () async {
           final captured = await runWake([
@@ -4128,10 +4127,10 @@ void main() {
 
           final captured = await runWake([
             createTaskCall('Define Launch Roadmap and Milestones'),
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-create-2',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: ProjectAgentToolNames.createTask,
                 arguments: jsonEncode({'title': 'Book the launch venue'}),
               ),
@@ -4147,7 +4146,7 @@ void main() {
         });
 
         test('withholds retract_suggestions when nothing is open', () async {
-          List<ChatCompletionTool>? offered;
+          List<Tool>? offered;
           await runWake(const [], onTools: (tools) => offered = tools);
 
           expect(offered, isNotNull);
@@ -4161,7 +4160,7 @@ void main() {
           stubLedger(
             ProposalLedger(open: [openEntry(proposal)], resolved: const []),
           );
-          List<ChatCompletionTool>? offered;
+          List<Tool>? offered;
           await runWake(const [], onTools: (tools) => offered = tools);
 
           expect(offered, isNotNull);
@@ -4200,10 +4199,10 @@ void main() {
               () => mockAgentRepository.getEntity('set-previous'),
             ).thenAnswer((_) async => pendingSet(recommendation));
             final captured = await runWake([
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: 'retract-recommendation',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: ProjectAgentToolNames.retractSuggestions,
                   arguments: jsonEncode({
                     'proposals': [
@@ -4244,10 +4243,10 @@ void main() {
           ).thenAnswer((_) async => pendingSet(proposal));
 
           final captured = await runWake([
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-retract',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: ProjectAgentToolNames.retractSuggestions,
                 arguments: jsonEncode({
                   'proposals': [
@@ -4295,10 +4294,10 @@ void main() {
             ).thenAnswer((_) async => pendingSet(proposal));
 
             final captured = await runWake([
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: 'call-retract',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: ProjectAgentToolNames.retractSuggestions,
                   arguments: jsonEncode({
                     'proposals': [

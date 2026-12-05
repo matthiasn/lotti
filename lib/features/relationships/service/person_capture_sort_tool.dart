@@ -67,9 +67,9 @@ class PersonCaptureSortToolException implements Exception {
 }
 
 /// The tool handed to the model.
-const ChatCompletionTool personCaptureSortTool = ChatCompletionTool(
-  type: ChatCompletionToolType.function,
-  function: FunctionObject(
+const Tool personCaptureSortTool = Tool(
+  type: 'function',
+  function: FunctionDefinition(
     name: personCaptureSortToolName,
     description:
         'Publish what the spoken capture contains. You MUST call this tool '
@@ -181,7 +181,7 @@ const ChatCompletionTool personCaptureSortTool = ChatCompletionTool(
 
 /// Pins the model to [personCaptureSortTool], or null for a model that
 /// answers a pin in prose (see [forcedToolChoiceFor]).
-ChatCompletionToolChoiceOption? personCaptureSortToolChoiceFor(
+ToolChoice? personCaptureSortToolChoiceFor(
   String modelId,
 ) => forcedToolChoiceFor(
   modelId: modelId,
@@ -201,7 +201,7 @@ ChatCompletionToolChoiceOption? personCaptureSortToolChoiceFor(
 /// check — a date that does not round-trip, a length out of range — is
 /// dropped from its item, never the item with it.
 PersonCaptureSortResult parsePersonCaptureSortToolCall(
-  List<ChatCompletionMessageToolCall> toolCalls,
+  List<ToolCall> toolCalls,
 ) {
   final call = toolCalls
       .where((c) => c.function.name == personCaptureSortToolName)

@@ -21,16 +21,11 @@ const _toolChoiceProseModelFragments = ['deepseek'];
 /// restricts `tools` to the one tool it wants, which is what steers the model
 /// in practice. Returns the named choice otherwise, so models that honour it
 /// keep the stronger guarantee.
-ChatCompletionToolChoiceOption? forcedToolChoiceFor({
+ToolChoice? forcedToolChoiceFor({
   required String modelId,
   required String toolName,
 }) {
   final normalized = modelId.toLowerCase();
   if (_toolChoiceProseModelFragments.any(normalized.contains)) return null;
-  return ChatCompletionToolChoiceOption.tool(
-    ChatCompletionNamedToolChoice(
-      type: ChatCompletionNamedToolChoiceType.function,
-      function: ChatCompletionFunctionCallOption(name: toolName),
-    ),
-  );
+  return ToolChoice.function(toolName);
 }

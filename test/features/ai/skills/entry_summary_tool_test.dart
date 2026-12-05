@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/ai/skills/entry_summary_tool.dart';
 import 'package:openai_dart/openai_dart.dart';
 
-ChatCompletionMessageToolCall _call(
+ToolCall _call(
   String arguments, {
   String name = entrySummaryToolName,
   String id = 'call-1',
-}) => ChatCompletionMessageToolCall(
+}) => ToolCall(
   id: id,
-  type: ChatCompletionMessageToolCallType.function,
-  function: ChatCompletionMessageFunctionCall(
+  type: 'function',
+  function: FunctionCall(
     name: name,
     arguments: arguments,
   ),
@@ -258,7 +258,7 @@ void main() {
       );
     });
 
-    for (final invalid in <String, List<ChatCompletionMessageToolCall>>{
+    for (final invalid in <String, List<ToolCall>>{
       'missing tool': [],
       'wrong tool': [_call(_args(), name: 'other_tool')],
       'malformed JSON': [_call('{')],
@@ -360,10 +360,10 @@ void main() {
   });
 
   test('reads the tiers from the tool named', () {
-    final call = ChatCompletionMessageToolCall(
+    final call = ToolCall(
       id: 'call-1',
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: 'publish_recording_summary',
         arguments: jsonEncode({
           EntrySummaryToolArgs.oneLiner: 'One.',

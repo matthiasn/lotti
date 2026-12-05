@@ -16,7 +16,7 @@ class WhisperInferenceRepository extends TranscriptionRepository {
   /// Transcribes audio using a locally running Whisper instance.
   ///
   /// Sends audio data as base64 in a JSON POST body (not multipart).
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,

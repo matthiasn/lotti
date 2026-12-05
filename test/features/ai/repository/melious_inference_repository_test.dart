@@ -24,8 +24,6 @@ import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
-// The SDK exception requires an enum omitted from its public barrel.
-import 'package:openai_dart/src/generated/client.dart' show HttpMethod;
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
@@ -35,25 +33,25 @@ class _ChatStreamProbe {
   new({required this.content});
 
   final String content;
-  final requests = <CreateChatCompletionRequest>[];
+  final requests = <ChatCompletionCreateRequest>[];
   final baseUrls = <String>[];
   final apiKeys = <String>[];
 
-  Stream<CreateChatCompletionStreamResponse> call({
+  Stream<ChatStreamEvent> call({
     required String baseUrl,
     required String apiKey,
-    required CreateChatCompletionRequest request,
+    required ChatCompletionCreateRequest request,
   }) {
     baseUrls.add(baseUrl);
     apiKeys.add(apiKey);
     requests.add(request);
 
     return Stream.value(
-      CreateChatCompletionStreamResponse(
+      ChatStreamEvent(
         id: 'chatcmpl-melious-test',
         choices: [
-          ChatCompletionStreamResponseChoice(
-            delta: ChatCompletionStreamResponseDelta(content: content),
+          ChatStreamChoice(
+            delta: ChatDelta(content: content),
             index: 0,
           ),
         ],
@@ -114,9 +112,9 @@ void main() {
   group('DeepSeek V4.1 forced tool compatibility', () {
     const model = 'deepseek-v4.1-flash';
     const tools = [entrySummaryTool];
-    const otherTool = ChatCompletionTool(
-      type: ChatCompletionToolType.function,
-      function: FunctionObject(name: 'other_tool'),
+    const otherTool = Tool(
+      type: 'function',
+      function: FunctionDefinition(name: 'other_tool'),
     );
 
     for (final buffered in [false, true]) {
@@ -173,10 +171,8 @@ void main() {
               ),
               'messages' => repository.generateTextWithMessages(
                 messages: const [
-                  ChatCompletionMessage.user(
-                    content: ChatCompletionUserMessageContent.string(
-                      'Summarize the penguin.',
-                    ),
+                  UserMessage(
+                    content: UserTextContent('Summarize the penguin.'),
                   ),
                 ],
                 model: model,
@@ -201,11 +197,12 @@ void main() {
             final request = body ?? probe.requests.single.toJson();
             expect(request['tool_choice'], 'auto');
             expect(request['tools'], [entrySummaryTool.toJson()]);
-            expect(request['stream'], !buffered);
+            // A streamed call goes through createStream, which sets it.
+            if (buffered) expect(request['stream'], isFalse);
             expect(request['model'], model);
             if (buffered) {
               final call =
-                  chunks.single.choices!.single.delta!.toolCalls!.single;
+                  chunks.single.choices!.single.delta.toolCalls!.single;
               expect(call.function!.name, entrySummaryToolName);
               expect(jsonDecode(call.function!.arguments!), {
                 'oneLiner': 'A penguin on ice.',
@@ -219,15 +216,9 @@ void main() {
     }
 
     test('does not relax other models, modes, or ambiguous tool lists', () {
-      const auto = ChatCompletionToolChoiceOption.mode(
-        ChatCompletionToolChoiceMode.auto,
-      );
-      const required = ChatCompletionToolChoiceOption.mode(
-        ChatCompletionToolChoiceMode.required,
-      );
-      const none = ChatCompletionToolChoiceOption.mode(
-        ChatCompletionToolChoiceMode.none,
-      );
+      const auto = ToolChoiceAuto();
+      const required = ToolChoiceRequired();
+      const none = ToolChoiceNone();
       for (final candidate in ['deepseek-v4-flash-0731', 'gemma-4-26b-a4b']) {
         expect(
           MeliousInferenceRepository.resolveToolChoice(
@@ -244,7 +235,7 @@ void main() {
           choice,
         );
       }
-      for (final offered in <List<ChatCompletionTool>?>[
+      for (final offered in <List<Tool>?>[
         null,
         [],
         [otherTool],
@@ -684,8 +675,8 @@ void main() {
       'preferred streaming retains collector and cancels before first token',
       () async {
         var stopped = false;
-        CreateChatCompletionRequest? sent;
-        final source = StreamController<CreateChatCompletionStreamResponse>(
+        ChatCompletionCreateRequest? sent;
+        final source = StreamController<ChatStreamEvent>(
           onCancel: () => stopped = true,
         );
         final repository = MeliousInferenceRepository(
@@ -711,7 +702,6 @@ void main() {
               impactCollector: impact,
             )
             .listen((_) {});
-        expect(sent?.stream, isTrue);
         expect(sent?.streamOptions?.includeUsage, isTrue);
         await subscription.cancel();
         expect(stopped, isTrue);
@@ -742,14 +732,10 @@ void main() {
           chatCompletionStreamFactory:
               ({required baseUrl, required apiKey, required request}) =>
                   Stream.error(
-                    OpenAIClientException(
+                    const ApiException(
                       message: 'unsupported',
-                      uri: Uri.parse(baseUrl),
-                      method: HttpMethod.post,
-                      code: 400,
-                      body: {
-                        'error': {'param': 'stream'},
-                      },
+                      statusCode: 400,
+                      param: 'stream',
                     ),
                   ),
         );
@@ -763,7 +749,7 @@ void main() {
               preferStreaming: true,
             )
             .toList();
-        expect(chunks.first.choices?.first.delta?.content, 'Recorded [1]');
+        expect(chunks.first.choices?.first.delta.content, 'Recorded [1]');
         expect(requests.single['model'], 'glm-5.3-flash');
         expect(requests.single['stream'], isFalse);
       },
@@ -781,20 +767,13 @@ void main() {
         var bufferedCalls = 0;
         final error = shape == 'sync error'
             ? StateError('synthetic failure')
-            : OpenAIClientException(
+            : ApiException(
                 message: 'synthetic failure',
-                uri: Uri.parse(baseUrl),
-                method: HttpMethod.post,
-                code: shape == 'overload' ? 503 : 400,
-                body: switch (shape) {
-                  'other parameter' => {
-                    'error': {'param': 'model'},
-                  },
-                  'invalid body' => 'invalid JSON',
-                  'no detail' => <String, dynamic>{},
-                  _ => {
-                    'error': {'param': 'stream'},
-                  },
+                statusCode: shape == 'overload' ? 503 : 400,
+                param: switch (shape) {
+                  'other parameter' => 'model',
+                  'invalid body' || 'no detail' => null,
+                  _ => 'stream',
                 },
               );
         final repository = MeliousInferenceRepository(
@@ -809,7 +788,7 @@ void main() {
                 return Stream.multi((controller) {
                   if (shape == 'partial') {
                     controller.add(
-                      const CreateChatCompletionStreamResponse(
+                      const ChatStreamEvent(
                         id: 'partial',
                         object: 'chat.completion.chunk',
                         created: 0,
@@ -897,7 +876,7 @@ void main() {
           () => sdkClient,
         );
         expect(
-          chunks.first.choices?.single.delta?.content,
+          chunks.first.choices?.single.delta.content,
           'Recorded penguins',
         );
         expect(chunks.last.usage?.totalTokens, 10);
@@ -928,21 +907,20 @@ void main() {
           )
           .toList();
 
-      expect(chunks.single.choices?.single.delta?.content, 'melious response');
+      expect(chunks.single.choices?.single.delta.content, 'melious response');
 
       expect(probe.baseUrls.single, baseUrl);
       expect(probe.apiKeys.single, apiKey);
       final request = probe.requests.single;
-      expect(request.model.toString(), contains('minimax-m2.7'));
-      expect(request.stream, isTrue);
+      expect(request.model, contains('minimax-m2.7'));
       expect(request.streamOptions, isNull);
       expect(request.temperature, 0.2);
       expect(request.maxCompletionTokens, 128);
       expect(request.messages, hasLength(2));
-      expect(request.messages.first.role, ChatCompletionMessageRole.system);
-      expect(request.messages.last.role, ChatCompletionMessageRole.user);
-      expect(request.toString(), contains('Say hello'));
-      expect(request.toString(), contains('Be concise.'));
+      expect(request.messages.first.role, 'system');
+      expect(request.messages.last.role, 'user');
+      expect(jsonEncode(request.toJson()), contains('Say hello'));
+      expect(jsonEncode(request.toJson()), contains('Be concise.'));
     });
 
     test(
@@ -958,11 +936,9 @@ void main() {
         final chunks = await repository
             .generateTextWithMessages(
               messages: [
-                const ChatCompletionMessage.system(content: 'System context.'),
-                const ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string(
-                    'Previous user turn',
-                  ),
+                const SystemMessage(content: 'System context.'),
+                const UserMessage(
+                  content: UserTextContent('Previous user turn'),
                 ),
               ],
               model: 'deepseek-v4-pro',
@@ -973,19 +949,19 @@ void main() {
             .toList();
 
         expect(
-          chunks.single.choices?.single.delta?.content,
+          chunks.single.choices?.single.delta.content,
           'history response',
         );
 
         expect(probe.baseUrls.single, baseUrl);
         expect(probe.apiKeys.single, apiKey);
         final request = probe.requests.single;
-        expect(request.model.toString(), contains('deepseek-v4-pro'));
+        expect(request.model, contains('deepseek-v4-pro'));
         expect(request.maxCompletionTokens, 256);
         expect(request.messages, hasLength(2));
-        expect(request.messages.first.role, ChatCompletionMessageRole.system);
-        expect(request.messages.last.role, ChatCompletionMessageRole.user);
-        expect(request.toString(), contains('Previous user turn'));
+        expect(request.messages.first.role, 'system');
+        expect(request.messages.last.role, 'user');
+        expect(jsonEncode(request.toJson()), contains('Previous user turn'));
       },
     );
 
@@ -1008,16 +984,16 @@ void main() {
           )
           .toList();
 
-      expect(chunks.single.choices?.single.delta?.content, 'vision response');
+      expect(chunks.single.choices?.single.delta.content, 'vision response');
 
       expect(probe.baseUrls.single, baseUrl);
       expect(probe.apiKeys.single, apiKey);
       final request = probe.requests.single;
-      expect(request.model.toString(), contains('gemma-4-26b-a4b'));
+      expect(request.model, contains('gemma-4-26b-a4b'));
       expect(request.messages, hasLength(2));
-      expect(request.messages.first.role, ChatCompletionMessageRole.system);
-      expect(request.messages.last.role, ChatCompletionMessageRole.user);
-      final requestString = request.toString();
+      expect(request.messages.first.role, 'system');
+      expect(request.messages.last.role, 'user');
+      final requestString = jsonEncode(request.toJson());
       expect(requestString, contains('Describe this image'));
       expect(requestString, contains('Use visual evidence only.'));
       expect(requestString, contains('data:image/jpeg;base64,abc123'));
@@ -1392,7 +1368,7 @@ void main() {
             .toList();
 
         expect(chunks.single.id, startsWith('melious-transcription-'));
-        expect(chunks.single.choices?.single.delta?.content, 'bonjour');
+        expect(chunks.single.choices?.single.delta.content, 'bonjour');
         expect(captured, isA<http.MultipartRequest>());
         final request = captured! as http.MultipartRequest;
         expect(request.url.toString(), '$baseUrl/audio/transcriptions');
@@ -1534,7 +1510,7 @@ void main() {
             2411500,
           ]);
           expect(
-            result.choices!.single.delta!.content,
+            result.choices!.single.delta.content,
             'Part 1\n\nPart 2\n\nPart 3',
           );
           expect(calls, 3);
@@ -1637,7 +1613,7 @@ void main() {
               )
               .single;
           expect(
-            result.choices?.single.delta?.content,
+            result.choices?.single.delta.content,
             'Part 1\n\nPart 2\n\nPart 3',
           );
           expect(result.usage?.promptTokens, 6);
@@ -1752,7 +1728,7 @@ void main() {
           }),
         );
         addTearDown(repository.close);
-        final results = <CreateChatCompletionStreamResponse>[];
+        final results = <ChatStreamEvent>[];
         final subscription = repository
             .transcribeAudio(
               model: 'whisper-large-v3',
@@ -1812,7 +1788,7 @@ void main() {
             }),
           );
           addTearDown(repository.close);
-          final received = <CreateChatCompletionStreamResponse>[];
+          final received = <ChatStreamEvent>[];
           await expectLater(
             repository
                 .transcribeAudio(
@@ -1937,7 +1913,7 @@ void main() {
 
         // The transcript still arrives — a response without impact fields is
         // normal, not an error.
-        expect(chunks.single.choices?.single.delta?.content, 'bonjour');
+        expect(chunks.single.choices?.single.delta.content, 'bonjour');
         expect(impactCollector.impact, isNull);
       },
     );
@@ -2306,7 +2282,7 @@ void main() {
 
         expect(requestSent, isTrue);
         expect(
-          responses.single.choices?.single.delta?.content,
+          responses.single.choices?.single.delta.content,
           'Lotti uses Voxtral.',
         );
         expect(temporaryMp3.existsSync(), isFalse);
@@ -3254,7 +3230,7 @@ void main() {
           );
           addTearDown(repository.close);
           final collector = InferenceImpactCollector();
-          final received = <CreateChatCompletionStreamResponse>[];
+          final received = <ChatStreamEvent>[];
           final subscription = repository
               .generateText(
                 prompt: 'synthetic question',
@@ -3324,14 +3300,13 @@ void main() {
             );
             addTearDown(repository.close);
             final accounting = AiInteractionCaptureTestBench.create();
-            Stream<CreateChatCompletionStreamResponse> raw() =>
-                repository.generateText(
-                  prompt: 'synthetic question',
-                  model: 'deepseek-v4.1-flash',
-                  baseUrl: baseUrl,
-                  apiKey: apiKey,
-                  impactCollector: InferenceImpactCollector(),
-                );
+            Stream<ChatStreamEvent> raw() => repository.generateText(
+              prompt: 'synthetic question',
+              model: 'deepseek-v4.1-flash',
+              baseUrl: baseUrl,
+              apiKey: apiKey,
+              impactCollector: InferenceImpactCollector(),
+            );
             Stream<String> generate() => accounting.capture
                 .captureStream(
                   workType: AiWorkType.textGeneration,
@@ -3341,11 +3316,10 @@ void main() {
                   modelId: 'deepseek-v4.1-flash',
                   requestText: 'synthetic question',
                   invoke: raw,
-                  responseText: (chunk) =>
-                      chunk.choices?.firstOrNull?.delta?.content ?? '',
+                  responseText: (chunk) => chunk.textDelta ?? '',
                 )
                 .map(
-                  (chunk) => chunk.choices?.firstOrNull?.delta?.content ?? '',
+                  (chunk) => chunk.textDelta ?? '',
                 );
             final cancellation = QueryCancellation();
             outcome = cancellation
@@ -3422,7 +3396,7 @@ void main() {
       return repository;
     }
 
-    Future<List<CreateChatCompletionStreamResponse>> collectChat(
+    Future<List<ChatStreamEvent>> collectChat(
       MeliousInferenceRepository repository,
       InferenceImpactCollector collector, {
       String model = 'glm-5.2',
@@ -3431,9 +3405,7 @@ void main() {
       return repository
           .generateTextWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('hi'),
-              ),
+              UserMessage(content: UserTextContent('hi')),
             ],
             model: model,
             baseUrl: baseUrl,
@@ -3444,26 +3416,24 @@ void main() {
           .toList();
     }
 
-    String contentOf(List<CreateChatCompletionStreamResponse> chunks) {
+    String contentOf(List<ChatStreamEvent> chunks) {
       return chunks
           .expand(
-            (c) => c.choices ?? const <ChatCompletionStreamResponseChoice>[],
+            (c) => c.choices ?? const <ChatStreamChoice>[],
           )
-          .map((ch) => ch.delta?.content ?? '')
+          .map((ch) => ch.delta.content ?? '')
           .join();
     }
 
-    List<ChatCompletionStreamMessageToolCallChunk> toolCallsOf(
-      List<CreateChatCompletionStreamResponse> chunks,
+    List<ToolCallDelta> toolCallsOf(
+      List<ChatStreamEvent> chunks,
     ) {
       return chunks
           .expand(
-            (c) => c.choices ?? const <ChatCompletionStreamResponseChoice>[],
+            (c) => c.choices ?? const <ChatStreamChoice>[],
           )
           .expand(
-            (ch) =>
-                ch.delta?.toolCalls ??
-                const <ChatCompletionStreamMessageToolCallChunk>[],
+            (ch) => ch.delta.toolCalls ?? const <ToolCallDelta>[],
           )
           .toList();
     }
@@ -3713,7 +3683,7 @@ void main() {
 
       expect(
         chunks.first.choices!.single.finishReason,
-        ChatCompletionFinishReason.length,
+        FinishReason.length,
       );
     });
 
@@ -4054,7 +4024,7 @@ void main() {
             hasLength(1),
             reason: 'no usage → no trailing chunk for $payload',
           );
-          final delta = chunks.single.choices!.single.delta!;
+          final delta = chunks.single.choices!.single.delta;
           expect(delta.content, isNull, reason: 'payload: $payload');
           expect(delta.toolCalls, isNull, reason: 'payload: $payload');
         }
@@ -4096,8 +4066,8 @@ void main() {
     test('never resolves to a value the live API rejects', () {
       // The property that actually matters: whatever a caller asks for, what
       // goes on the wire must be something the model answers 200 for.
-      // Measured accepted set for both models, over the values
-      // ReasoningEffort can express in openai_dart 0.6.2.
+      // Measured accepted set for both models, over every value
+      // ReasoningEffort can express.
       const accepted = {
         ReasoningEffort.minimal,
         ReasoningEffort.low,
@@ -4276,9 +4246,7 @@ void main() {
       await repository
           .generateTextWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Hi'),
-              ),
+              UserMessage(content: UserTextContent('Hi')),
             ],
             model: quirkedModel,
             baseUrl: baseUrl,

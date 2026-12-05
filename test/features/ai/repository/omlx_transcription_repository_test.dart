@@ -160,7 +160,7 @@ void main() {
         expect(chunks, hasLength(1));
         expect(chunks.single.id, startsWith('omlx-transcription-'));
         expect(
-          chunks.single.choices?.single.delta?.content,
+          chunks.single.choices?.single.delta.content,
           equals('local transcript'),
         );
 

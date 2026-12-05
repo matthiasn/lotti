@@ -3,27 +3,24 @@ import 'package:lotti/features/agents/workflow/wake_conversation_trace.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 void main() {
-  ChatCompletionMessageToolCall call(String name) =>
-      ChatCompletionMessageToolCall(
-        id: 'call-$name',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
-          name: name,
-          arguments: '{"secret":"user words"}',
-        ),
-      );
-
-  const system = ChatCompletionMessage.system(content: 'scaffold');
-  const user = ChatCompletionMessage.user(
-    content: ChatCompletionUserMessageContent.string('task context'),
+  ToolCall call(String name) => ToolCall(
+    id: 'call-$name',
+    type: 'function',
+    function: FunctionCall(
+      name: name,
+      arguments: '{"secret":"user words"}',
+    ),
   );
+
+  const system = SystemMessage(content: 'scaffold');
+  const user = UserMessage(content: UserTextContent('task context'));
 
   test('a prose reply on the first turn reads as [text]', () {
     expect(
       wakeConversationTrace([
         system,
         user,
-        const ChatCompletionMessage.assistant(content: 'Nothing changed.'),
+        const AssistantMessage(content: 'Nothing changed.'),
       ]),
       '[text]',
     );
@@ -34,14 +31,12 @@ void main() {
       wakeConversationTrace([
         system,
         user,
-        ChatCompletionMessage.assistant(
+        AssistantMessage(
           toolCalls: [call('set_task_estimate'), call('record_observations')],
         ),
-        const ChatCompletionMessage.tool(toolCallId: 'a', content: 'ok'),
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Continue.'),
-        ),
-        ChatCompletionMessage.assistant(toolCalls: [call('update_report')]),
+        const ToolMessage(toolCallId: 'a', content: 'ok'),
+        const UserMessage(content: UserTextContent('Continue.')),
+        AssistantMessage(toolCalls: [call('update_report')]),
       ]),
       '[set_task_estimate,record_observations] → [update_report]',
     );
@@ -50,7 +45,7 @@ void main() {
   test('an empty tool-call list is a text reply, not an empty bracket', () {
     expect(
       wakeConversationTrace([
-        const ChatCompletionMessage.assistant(content: 'Done.', toolCalls: []),
+        const AssistantMessage(content: 'Done.', toolCalls: []),
       ]),
       '[text]',
     );
@@ -62,7 +57,7 @@ void main() {
 
   test('carries tool names only, never arguments or reply text', () {
     final trace = wakeConversationTrace([
-      ChatCompletionMessage.assistant(
+      AssistantMessage(
         content: 'private reasoning',
         toolCalls: [call('record_observations')],
       ),

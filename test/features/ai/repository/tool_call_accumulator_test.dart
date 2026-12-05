@@ -68,15 +68,15 @@ class _GeneratedCompleteToolCallBatch {
 
   String argumentsFor(int callIndex) => '{"value":${values[callIndex]}}';
 
-  ChatCompletionStreamResponseDelta get delta {
-    return ChatCompletionStreamResponseDelta(
+  ChatDelta get delta {
+    return ChatDelta(
       toolCalls: [
         for (var callIndex = 0; callIndex < values.length; callIndex++)
-          ChatCompletionStreamMessageToolCallChunk(
+          ToolCallDelta(
             index: 0,
             id: idFor(callIndex),
-            type: ChatCompletionStreamMessageToolCallChunkType.function,
-            function: ChatCompletionStreamMessageFunctionCall(
+            type: 'function',
+            function: FunctionCallDelta(
               name: nameFor(callIndex),
               arguments: argumentsFor(callIndex),
             ),
@@ -138,13 +138,13 @@ class _AccumulatorBench {
   }) {
     for (var callIndex = 0; callIndex < scenario.callCount; callIndex++) {
       _accumulator.processChunk(
-        ChatCompletionStreamResponseDelta(
+        ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: callIndex,
               id: startWithEmptyIds ? '' : scenario.idFor(callIndex),
-              type: ChatCompletionStreamMessageToolCallChunkType.function,
-              function: ChatCompletionStreamMessageFunctionCall(
+              type: 'function',
+              function: FunctionCallDelta(
                 name: scenario.nameFor(callIndex),
                 arguments: scenario.argumentPart(callIndex, 0),
               ),
@@ -161,12 +161,12 @@ class _AccumulatorBench {
         }
 
         _accumulator.processChunk(
-          ChatCompletionStreamResponseDelta(
+          ChatDelta(
             toolCalls: [
-              ChatCompletionStreamMessageToolCallChunk(
+              ToolCallDelta(
                 index: callIndex,
                 id: continueWithEmptyIds ? '' : null,
-                function: ChatCompletionStreamMessageFunctionCall(
+                function: FunctionCallDelta(
                   arguments: scenario.argumentPart(callIndex, partIndex),
                 ),
               ),
@@ -221,7 +221,7 @@ void main() {
       });
 
       test('handles delta without tool calls', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           content: 'Hello',
         );
         accumulator.processChunk(delta);
@@ -229,13 +229,13 @@ void main() {
       });
 
       test('accumulates single complete tool call', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_123',
-              type: ChatCompletionStreamMessageToolCallChunkType.function,
-              function: ChatCompletionStreamMessageFunctionCall(
+              type: 'function',
+              function: FunctionCallDelta(
                 name: 'test_function',
                 arguments: '{"key": "value"}',
               ),
@@ -254,18 +254,18 @@ void main() {
       });
 
       test('accumulates multiple complete tool calls in single chunk', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'function_one',
                 arguments: '{"a": 1}',
               ),
             ),
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'function_two',
                 arguments: '{"b": 2}',
               ),
@@ -284,13 +284,13 @@ void main() {
 
       test('accumulates streamed tool call chunks by ID', () {
         // First chunk - starts the tool call
-        const chunk1 = ChatCompletionStreamResponseDelta(
+        const chunk1 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_abc',
-              type: ChatCompletionStreamMessageToolCallChunkType.function,
-              function: ChatCompletionStreamMessageFunctionCall(
+              type: 'function',
+              function: FunctionCallDelta(
                 name: 'my_function',
                 arguments: '{"par',
               ),
@@ -299,11 +299,11 @@ void main() {
         );
 
         // Second chunk - continues arguments (no ID, uses index)
-        const chunk2 = ChatCompletionStreamResponseDelta(
+        const chunk2 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 arguments: 'am": "val',
               ),
             ),
@@ -311,11 +311,11 @@ void main() {
         );
 
         // Third chunk - finishes arguments
-        const chunk3 = ChatCompletionStreamResponseDelta(
+        const chunk3 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 arguments: 'ue"}',
               ),
             ),
@@ -337,12 +337,12 @@ void main() {
 
       test('accumulates multiple parallel tool calls', () {
         // First tool call starts
-        const chunk1 = ChatCompletionStreamResponseDelta(
+        const chunk1 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_1',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'func_a',
                 arguments: '{"x": ',
               ),
@@ -351,12 +351,12 @@ void main() {
         );
 
         // Second tool call starts
-        const chunk2 = ChatCompletionStreamResponseDelta(
+        const chunk2 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 1,
               id: 'call_2',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'func_b',
                 arguments: '{"y": ',
               ),
@@ -365,11 +365,11 @@ void main() {
         );
 
         // First tool call continues
-        const chunk3 = ChatCompletionStreamResponseDelta(
+        const chunk3 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 arguments: '1}',
               ),
             ),
@@ -377,11 +377,11 @@ void main() {
         );
 
         // Second tool call continues
-        const chunk4 = ChatCompletionStreamResponseDelta(
+        const chunk4 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 1,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 arguments: '2}',
               ),
             ),
@@ -412,12 +412,12 @@ void main() {
 
       test('continues last tool call when chunk has no ID or index', () {
         // Start a tool call
-        const chunk1 = ChatCompletionStreamResponseDelta(
+        const chunk1 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_1',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'my_func',
                 arguments: '{"start": ',
               ),
@@ -426,10 +426,11 @@ void main() {
         );
 
         // Continue without ID or index (should append to last)
-        const chunk2 = ChatCompletionStreamResponseDelta(
+        const chunk2 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
-              function: ChatCompletionStreamMessageFunctionCall(
+            ToolCallDelta(
+              index: 0,
+              function: FunctionCallDelta(
                 arguments: '"middle", ',
               ),
             ),
@@ -437,10 +438,11 @@ void main() {
         );
 
         // Another continuation without ID or index
-        const chunk3 = ChatCompletionStreamResponseDelta(
+        const chunk3 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
-              function: ChatCompletionStreamMessageFunctionCall(
+            ToolCallDelta(
+              index: 0,
+              function: FunctionCallDelta(
                 arguments: '"end": true}',
               ),
             ),
@@ -461,12 +463,12 @@ void main() {
       });
 
       test('handles chunk with empty ID string', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: '', // Empty string ID
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'empty_id_func',
                 arguments: '{"test": true}',
               ),
@@ -484,12 +486,12 @@ void main() {
 
       test('handles continuation chunk without function data', () {
         // Start a tool call
-        const chunk1 = ChatCompletionStreamResponseDelta(
+        const chunk1 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_1',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'my_func',
                 arguments: '{"key": "value"}',
               ),
@@ -498,9 +500,9 @@ void main() {
         );
 
         // Continuation chunk without function (edge case)
-        const chunk2 = ChatCompletionStreamResponseDelta(
+        const chunk2 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
             ),
           ],
@@ -518,10 +520,11 @@ void main() {
 
       test('ignores continuation when no tool calls exist', () {
         // Try to continue without any existing tool calls
-        const chunk = ChatCompletionStreamResponseDelta(
+        const chunk = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
-              function: ChatCompletionStreamMessageFunctionCall(
+            ToolCallDelta(
+              index: 0,
+              function: FunctionCallDelta(
                 arguments: 'orphan data',
               ),
             ),
@@ -536,13 +539,13 @@ void main() {
       });
 
       test('appends continuation chunks that repeat the explicit ID', () {
-        const chunk1 = ChatCompletionStreamResponseDelta(
+        const chunk1 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_repeat',
-              type: ChatCompletionStreamMessageToolCallChunkType.function,
-              function: ChatCompletionStreamMessageFunctionCall(
+              type: 'function',
+              function: FunctionCallDelta(
                 name: 'repeat_func',
                 arguments: '{"a": ',
               ),
@@ -553,24 +556,24 @@ void main() {
         // Some providers repeat the same non-empty id on continuation chunks
         // and only ship more arguments. The accumulator must append rather
         // than reset the entry.
-        const chunk2 = ChatCompletionStreamResponseDelta(
+        const chunk2 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_repeat',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 arguments: '1, "b": ',
               ),
             ),
           ],
         );
 
-        const chunk3 = ChatCompletionStreamResponseDelta(
+        const chunk3 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_repeat',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 arguments: '2}',
               ),
             ),
@@ -592,12 +595,12 @@ void main() {
 
       test('preserves function name when continuing with only arguments', () {
         // Start a tool call with name and partial arguments
-        const chunk1 = ChatCompletionStreamResponseDelta(
+        const chunk1 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_1',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'my_function',
                 arguments: '{"a": ',
               ),
@@ -606,11 +609,11 @@ void main() {
         );
 
         // Continue with only arguments (no name)
-        const chunk2 = ChatCompletionStreamResponseDelta(
+        const chunk2 = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 arguments: '1}',
               ),
             ),
@@ -631,12 +634,12 @@ void main() {
           'carries only a late function name', () {
         accumulator
           ..processChunk(
-            const ChatCompletionStreamResponseDelta(
+            const ChatDelta(
               toolCalls: [
-                ChatCompletionStreamMessageToolCallChunk(
+                ToolCallDelta(
                   index: 0,
                   id: 'call_late_name',
-                  function: ChatCompletionStreamMessageFunctionCall(
+                  function: FunctionCallDelta(
                     arguments: '{"crate": 7}',
                   ),
                 ),
@@ -644,12 +647,12 @@ void main() {
             ),
           )
           ..processChunk(
-            const ChatCompletionStreamResponseDelta(
+            const ChatDelta(
               toolCalls: [
-                ChatCompletionStreamMessageToolCallChunk(
+                ToolCallDelta(
                   index: 0,
                   id: 'call_late_name',
-                  function: ChatCompletionStreamMessageFunctionCall(
+                  function: FunctionCallDelta(
                     name: 'ship_crate',
                   ),
                 ),
@@ -668,12 +671,12 @@ void main() {
         // new calls, they leave only nameless calls behind.
         const fragments = ['{"one_liner":', ' "Penguins', ' waddle"}'];
         accumulator.processChunk(
-          const ChatCompletionStreamResponseDelta(
+          const ChatDelta(
             toolCalls: [
-              ChatCompletionStreamMessageToolCallChunk(
+              ToolCallDelta(
                 index: 0,
                 id: 'call_summary',
-                function: ChatCompletionStreamMessageFunctionCall(
+                function: FunctionCallDelta(
                   name: 'publish_recording_summary',
                   arguments: '',
                 ),
@@ -683,11 +686,11 @@ void main() {
         );
         for (final fragment in fragments) {
           accumulator.processChunk(
-            ChatCompletionStreamResponseDelta(
+            ChatDelta(
               toolCalls: [
-                ChatCompletionStreamMessageToolCallChunk(
+                ToolCallDelta(
                   index: 0,
-                  function: ChatCompletionStreamMessageFunctionCall(
+                  function: FunctionCallDelta(
                     name: '',
                     arguments: fragment,
                   ),
@@ -707,12 +710,12 @@ void main() {
           'one', () {
         accumulator
           ..processChunk(
-            const ChatCompletionStreamResponseDelta(
+            const ChatDelta(
               toolCalls: [
-                ChatCompletionStreamMessageToolCallChunk(
+                ToolCallDelta(
                   index: 0,
                   id: 'call_1',
-                  function: ChatCompletionStreamMessageFunctionCall(
+                  function: FunctionCallDelta(
                     name: 'ship_crate',
                     arguments: '{"crate": ',
                   ),
@@ -721,12 +724,12 @@ void main() {
             ),
           )
           ..processChunk(
-            const ChatCompletionStreamResponseDelta(
+            const ChatDelta(
               toolCalls: [
-                ChatCompletionStreamMessageToolCallChunk(
+                ToolCallDelta(
                   index: 0,
                   id: 'call_1',
-                  function: ChatCompletionStreamMessageFunctionCall(
+                  function: FunctionCallDelta(
                     name: '',
                     arguments: '7}',
                   ),
@@ -743,25 +746,25 @@ void main() {
       test('reassembles nameless fragments that share one chunk at index 0 '
           'instead of reading them as complete calls', () {
         accumulator.processChunk(
-          const ChatCompletionStreamResponseDelta(
+          const ChatDelta(
             toolCalls: [
-              ChatCompletionStreamMessageToolCallChunk(
+              ToolCallDelta(
                 index: 0,
                 id: 'call_summary',
-                function: ChatCompletionStreamMessageFunctionCall(
+                function: FunctionCallDelta(
                   name: 'publish_recording_summary',
                   arguments: '',
                 ),
               ),
-              ChatCompletionStreamMessageToolCallChunk(
+              ToolCallDelta(
                 index: 0,
-                function: ChatCompletionStreamMessageFunctionCall(
+                function: FunctionCallDelta(
                   arguments: '{"tldr": ',
                 ),
               ),
-              ChatCompletionStreamMessageToolCallChunk(
+              ToolCallDelta(
                 index: 0,
-                function: ChatCompletionStreamMessageFunctionCall(
+                function: FunctionCallDelta(
                   name: '',
                   arguments: '"Ice"}',
                 ),
@@ -846,20 +849,20 @@ void main() {
       });
 
       test('skips tool calls with empty arguments', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_empty',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'empty_func',
                 arguments: '',
               ),
             ),
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 1,
               id: 'call_valid',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'valid_func',
                 arguments: '{"valid": true}',
               ),
@@ -876,18 +879,18 @@ void main() {
       });
 
       test('generates unique IDs for tool calls without IDs', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'func_1',
                 arguments: '{"a": 1}',
               ),
             ),
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'func_2',
                 arguments: '{"b": 2}',
               ),
@@ -905,12 +908,12 @@ void main() {
       });
 
       test('sets function type on all tool calls', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_1',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'test_func',
                 arguments: '{}',
               ),
@@ -923,7 +926,7 @@ void main() {
 
         expect(
           toolCalls.first.type,
-          ChatCompletionMessageToolCallType.function,
+          'function',
         );
       });
     });
@@ -934,12 +937,12 @@ void main() {
       });
 
       test('returns true after processing tool calls', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_1',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'func',
                 arguments: '{}',
               ),
@@ -958,20 +961,20 @@ void main() {
       });
 
       test('returns correct count after processing', () {
-        const delta = ChatCompletionStreamResponseDelta(
+        const delta = ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 0,
               id: 'call_1',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'func1',
                 arguments: '{}',
               ),
             ),
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: 1,
               id: 'call_2',
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: 'func2',
                 arguments: '{}',
               ),

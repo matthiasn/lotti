@@ -35,7 +35,7 @@ class OpenAiTranscriptionRepository extends TranscriptionRepository {
   ///
   /// Sends audio data to OpenAI's `/v1/audio/transcriptions`
   /// endpoint using multipart/form-data format.
-  Stream<CreateChatCompletionStreamResponse> transcribeAudio({
+  Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
     required String apiKey,

@@ -46,10 +46,8 @@ class _RecordingStreamClient extends http.BaseClient {
   }
 }
 
-List<ChatCompletionMessage> _messages() => [
-  const ChatCompletionMessage.user(
-    content: ChatCompletionUserMessageContent.string('hi'),
-  ),
+List<ChatMessage> _messages() => [
+  const UserMessage(content: UserTextContent('hi')),
 ];
 
 void main() {
@@ -90,7 +88,7 @@ void main() {
         expect(client.url!.toString(), isNot(contains(_provider().apiKey)));
         expect(client.headers!['x-goog-api-key'], _provider().apiKey);
         expect(
-          events.map((e) => e.choices?.first.delta?.content).join(),
+          events.map((e) => e.choices?.first.delta.content).join(),
           'Hello back',
         );
       },
@@ -171,10 +169,10 @@ void main() {
 
       final toolCall = events
           .expand(
-            (e) => e.choices ?? const <ChatCompletionStreamResponseChoice>[],
+            (e) => e.choices ?? const <ChatStreamChoice>[],
           )
-          .map((c) => c.delta?.toolCalls)
-          .whereType<List<ChatCompletionStreamMessageToolCallChunk>>()
+          .map((c) => c.delta.toolCalls)
+          .whereType<List<ToolCallDelta>>()
           .expand((t) => t)
           .first;
       expect(toolCall.id, 'tool_turn2_0');

@@ -1099,16 +1099,16 @@ void main() {
 
       // A stream that includes a chunk with usage data
       // ignore: prefer_const_constructors
-      final chunkWithUsage = CreateChatCompletionStreamResponse(
+      final chunkWithUsage = ChatStreamEvent(
         id: 'response-with-usage',
-        choices: [
-          const ChatCompletionStreamResponseChoice(
+        choices: const [
+          ChatStreamChoice(
             index: 0,
-            delta: ChatCompletionStreamResponseDelta(content: 'Answer'),
-            finishReason: ChatCompletionFinishReason.stop,
+            delta: ChatDelta(content: 'Answer'),
+            finishReason: FinishReason.stop,
           ),
         ],
-        usage: const CompletionUsage(
+        usage: const Usage(
           promptTokens: 50,
           completionTokens: 20,
           totalTokens: 70,
@@ -1243,7 +1243,7 @@ void main() {
                     apiKey: provider.apiKey,
                     maxCompletionTokens: any(named: 'maxCompletionTokens'),
                     stream: any(named: 'stream'),
-                    audioFormat: ChatCompletionMessageInputAudioFormat.mp3,
+                    audioFormat: AudioFormat.mp3,
                     speechDictionaryTerms: any(named: 'speechDictionaryTerms'),
                     impactCollector: captureAny(named: 'impactCollector'),
                   ),

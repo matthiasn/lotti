@@ -69,9 +69,9 @@ class EntrySummaryToolException implements Exception {
 /// `additionalProperties: false` plus an explicit `required` list is what lets
 /// [parseEntrySummaryToolCall] treat a decode failure as a real error rather
 /// than a shape it should tolerate.
-const ChatCompletionTool entrySummaryTool = ChatCompletionTool(
-  type: ChatCompletionToolType.function,
-  function: FunctionObject(
+const Tool entrySummaryTool = Tool(
+  type: 'function',
+  function: FunctionDefinition(
     name: entrySummaryToolName,
     description:
         'Publish the summary of this recording. You MUST call this tool '
@@ -93,9 +93,9 @@ const ChatCompletionTool entrySummaryTool = ChatCompletionTool(
 /// recording in a task log. The schema is what a model reads closest to its
 /// answer, so a recording's wording there pulls an image's one-liner towards
 /// "the user discusses…" whatever the prompt says.
-const ChatCompletionTool imageAnalysisSummaryTool = ChatCompletionTool(
-  type: ChatCompletionToolType.function,
-  function: FunctionObject(
+const Tool imageAnalysisSummaryTool = Tool(
+  type: 'function',
+  function: FunctionDefinition(
     name: entrySummaryToolName,
     description:
         'Publish the analysis of this image. You MUST call this tool exactly '
@@ -173,7 +173,7 @@ const Map<String, Object> entrySummaryToolProperties = {
 /// Null for the models that answer a pinned choice with prose anyway — see
 /// [forcedToolChoiceFor]. For those the single-tool list is what steers, and
 /// pinning would lose the call entirely rather than guarantee it.
-ChatCompletionToolChoiceOption? entrySummaryToolChoiceFor(String modelId) =>
+ToolChoice? entrySummaryToolChoiceFor(String modelId) =>
     forcedToolChoiceFor(modelId: modelId, toolName: entrySummaryToolName);
 
 /// Decodes and validates the [entrySummaryToolName] call out of [toolCalls].
@@ -192,7 +192,7 @@ ChatCompletionToolChoiceOption? entrySummaryToolChoiceFor(String modelId) =>
 /// [toolName] is the tool that carries the tiers: [entrySummaryToolName]
 /// unless another tool publishes them alongside more.
 EntrySummary parseEntrySummaryToolCall(
-  List<ChatCompletionMessageToolCall> toolCalls, {
+  List<ToolCall> toolCalls, {
   String toolName = entrySummaryToolName,
 }) {
   final args = _decodeEntrySummaryToolCall(toolCalls, toolName);
@@ -210,14 +210,14 @@ EntrySummary parseEntrySummaryToolCall(
 /// Missing or invalid shorter tiers are ignored; audio summaries continue to
 /// use [parseEntrySummaryToolCall] to require all three tiers.
 String parseEntrySummaryToolBody(
-  List<ChatCompletionMessageToolCall> toolCalls,
+  List<ToolCall> toolCalls,
 ) => _requireSummaryField(
   _decodeEntrySummaryToolCall(toolCalls, entrySummaryToolName),
   EntrySummaryToolArgs.summary,
 );
 
 Map<String, dynamic> _decodeEntrySummaryToolCall(
-  List<ChatCompletionMessageToolCall> toolCalls,
+  List<ToolCall> toolCalls,
   String toolName,
 ) {
   final call = toolCalls

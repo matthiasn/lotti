@@ -322,7 +322,7 @@ class RelationshipAgentEvalStrategy extends ConversationStrategy {
 
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
     _recalledThisBatch = false;
@@ -912,9 +912,9 @@ class RelationshipAgentInferenceEvalRunner {
             for (final tool in relationshipAgentToolsFor(
               hasHistoryBeyondFacts: scenario.hasHistoryBeyondFacts,
             ))
-              ChatCompletionTool(
-                type: ChatCompletionToolType.function,
-                function: FunctionObject(
+              Tool(
+                type: 'function',
+                function: FunctionDefinition(
                   name: tool.name,
                   description: tool.description,
                   parameters: tool.parameters,
@@ -1011,7 +1011,8 @@ class RelationshipAgentInferenceEvalRunner {
     return manager.messages
         .skip(startAt)
         .map(
-          (message) => message.mapOrNull(assistant: (m) => m.content) ?? '',
+          (message) =>
+              (message is AssistantMessage ? message.content : null) ?? '',
         )
         .where((content) => content.isNotEmpty)
         .join('\n');

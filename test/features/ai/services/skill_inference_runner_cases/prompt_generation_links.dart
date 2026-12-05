@@ -215,8 +215,8 @@ extension _PromptGenerationLinkCases on _SkillInferenceTestSetup {
           // One provider stream per task, chosen by the task the request
           // describes, so the test decides which run answers first.
           final streams = {
-            'task-a': StreamController<CreateChatCompletionStreamResponse>(),
-            'task-b': StreamController<CreateChatCompletionStreamResponse>(),
+            'task-a': StreamController<ChatStreamEvent>(),
+            'task-b': StreamController<ChatStreamEvent>(),
           };
           final requestedFor = <String>[];
           when(

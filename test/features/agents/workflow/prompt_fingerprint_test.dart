@@ -3,9 +3,9 @@ import 'package:lotti/features/agents/workflow/prompt_fingerprint.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 void main() {
-  ChatCompletionTool tool(String name) => ChatCompletionTool(
-    type: ChatCompletionToolType.function,
-    function: FunctionObject(name: name, description: 'Waddle $name'),
+  Tool tool(String name) => Tool(
+    type: 'function',
+    function: FunctionDefinition(name: name, description: 'Waddle $name'),
   );
 
   const head = '## Category Knowledge\n\nPenguins.\n\n## Task Log\n';

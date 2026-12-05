@@ -384,7 +384,7 @@ extension _TranscriptionCases on _SkillInferenceTestSetup {
             provider: 'Melious',
             statusCode: 503,
             completedSegments: 1,
-            partialUsage: const CompletionUsage(
+            partialUsage: const Usage(
               promptTokens: 10,
               completionTokens: 5,
               totalTokens: 15,
@@ -476,7 +476,7 @@ extension _TranscriptionCases on _SkillInferenceTestSetup {
             makeStreamChunk('Hello'),
             makeStreamChunk(
               ' World',
-              usage: const CompletionUsage(
+              usage: const Usage(
                 promptTokens: 120,
                 completionTokens: 45,
                 totalTokens: 165,

@@ -16,7 +16,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// offsets, null when the wake rendered no compacted log.
 String promptFingerprint({
   required String systemPrompt,
-  required List<ChatCompletionTool> tools,
+  required List<Tool> tools,
   required String userMessage,
   required int? logStart,
   required int? logEnd,

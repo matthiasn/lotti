@@ -99,19 +99,18 @@ void main() {
       ).thenAnswer((_) async => false);
 
       // Stream a single assign_task_labels tool call for X and Y
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>()
-            ..add(
-              createStreamChunkWithToolCalls([
-                createMockToolCall(
-                  index: 0,
-                  id: 'tool-1',
-                  functionName: 'assign_task_labels',
-                  arguments: '{"labelIds":["X","Y"]}',
-                ),
-              ]),
-            )
-            ..close();
+      final streamController = StreamController<ChatStreamEvent>()
+        ..add(
+          createStreamChunkWithToolCalls([
+            createMockToolCall(
+              index: 0,
+              id: 'tool-1',
+              functionName: 'assign_task_labels',
+              arguments: '{"labelIds":["X","Y"]}',
+            ),
+          ]),
+        )
+        ..close();
 
       stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -223,20 +222,19 @@ void main() {
       ).thenAnswer((_) async => '{"task": "details"}');
 
       // Stream with one tool call using array-of-objects; grouped comma stays within title
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>()
-            ..add(
-              createStreamChunkWithToolCalls([
-                createMockToolCall(
-                  index: 0,
-                  id: 'call-1',
-                  functionName: 'add_multiple_checklist_items',
-                  arguments: '{"items": [{"title": "Start database (index cache, warm)"}, {"title": "Verify"}]}',
-                ),
-              ]),
-            )
-            ..add(createStreamChunk('Done'))
-            ..close();
+      final streamController = StreamController<ChatStreamEvent>()
+        ..add(
+          createStreamChunkWithToolCalls([
+            createMockToolCall(
+              index: 0,
+              id: 'call-1',
+              functionName: 'add_multiple_checklist_items',
+              arguments: '{"items": [{"title": "Start database (index cache, warm)"}, {"title": "Verify"}]}',
+            ),
+          ]),
+        )
+        ..add(createStreamChunk('Done'))
+        ..close();
 
       stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -345,20 +343,19 @@ void main() {
       );
 
       // Create stream with add_multiple_checklist_items tool call
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>()
-            ..add(
-              createStreamChunkWithToolCalls([
-                createMockToolCall(
-                  index: 0,
-                  id: 'call-1',
-                  functionName: 'add_multiple_checklist_items',
-                  arguments: '{"items": [{"title": "Review documentation"}]}',
-                ),
-              ]),
-            )
-            ..add(createStreamChunk('Task analysis complete'))
-            ..close();
+      final streamController = StreamController<ChatStreamEvent>()
+        ..add(
+          createStreamChunkWithToolCalls([
+            createMockToolCall(
+              index: 0,
+              id: 'call-1',
+              functionName: 'add_multiple_checklist_items',
+              arguments: '{"items": [{"title": "Review documentation"}]}',
+            ),
+          ]),
+        )
+        ..add(createStreamChunk('Task analysis complete'))
+        ..close();
 
       stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -462,20 +459,19 @@ void main() {
       ).thenAnswer((_) async => newChecklistItem);
 
       // Create stream with add_multiple_checklist_items tool call
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>()
-            ..add(
-              createStreamChunkWithToolCalls([
-                createMockToolCall(
-                  index: 0,
-                  id: 'call-1',
-                  functionName: 'add_multiple_checklist_items',
-                  arguments: '{"items": [{"title": "New checklist item"}]}',
-                ),
-              ]),
-            )
-            ..add(createStreamChunk('Task analysis complete'))
-            ..close();
+      final streamController = StreamController<ChatStreamEvent>()
+        ..add(
+          createStreamChunkWithToolCalls([
+            createMockToolCall(
+              index: 0,
+              id: 'call-1',
+              functionName: 'add_multiple_checklist_items',
+              arguments: '{"items": [{"title": "New checklist item"}]}',
+            ),
+          ]),
+        )
+        ..add(createStreamChunk('Task analysis complete'))
+        ..close();
 
       stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -595,32 +591,31 @@ void main() {
         );
 
         // Create stream with a single add_multiple_checklist_items tool call containing multiple items
-        final streamController =
-            StreamController<CreateChatCompletionStreamResponse>()
-              ..add(
-                createStreamChunkWithToolCalls([
-                  createMockToolCall(
-                    index: 0,
-                    id: 'call-1',
-                    functionName: 'add_multiple_checklist_items',
-                    arguments: '{"items": [{"title": "First item"}, {"title": "Second item"}, {"title": "Third item"}]}',
-                  ),
-                  createMockToolCall(
-                    index: 1,
-                    id: 'call-2',
-                    functionName: 'add_multiple_checklist_items',
-                    arguments: '{"items": [{"title": "noop"}]}',
-                  ),
-                  createMockToolCall(
-                    index: 2,
-                    id: 'call-3',
-                    functionName: 'add_multiple_checklist_items',
-                    arguments: '{"items": [{"title": "noop2"}]}',
-                  ),
-                ]),
-              )
-              ..add(createStreamChunk('Task analysis complete'))
-              ..close();
+        final streamController = StreamController<ChatStreamEvent>()
+          ..add(
+            createStreamChunkWithToolCalls([
+              createMockToolCall(
+                index: 0,
+                id: 'call-1',
+                functionName: 'add_multiple_checklist_items',
+                arguments: '{"items": [{"title": "First item"}, {"title": "Second item"}, {"title": "Third item"}]}',
+              ),
+              createMockToolCall(
+                index: 1,
+                id: 'call-2',
+                functionName: 'add_multiple_checklist_items',
+                arguments: '{"items": [{"title": "noop"}]}',
+              ),
+              createMockToolCall(
+                index: 2,
+                id: 'call-3',
+                functionName: 'add_multiple_checklist_items',
+                arguments: '{"items": [{"title": "noop2"}]}',
+              ),
+            ]),
+          )
+          ..add(createStreamChunk('Task analysis complete'))
+          ..close();
 
         stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -755,20 +750,19 @@ void main() {
       );
 
       // Create stream with high confidence suggestion
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>()
-            ..add(
-              createStreamChunkWithToolCalls([
-                createMockToolCall(
-                  index: 0,
-                  id: 'call-1',
-                  functionName: 'suggest_checklist_completion',
-                  arguments: '{"checklistItemId":"item-1","reason":"Task completed","confidence":"high"}',
-                ),
-              ]),
-            )
-            ..add(createStreamChunk('Task analysis complete'))
-            ..close();
+      final streamController = StreamController<ChatStreamEvent>()
+        ..add(
+          createStreamChunkWithToolCalls([
+            createMockToolCall(
+              index: 0,
+              id: 'call-1',
+              functionName: 'suggest_checklist_completion',
+              arguments: '{"checklistItemId":"item-1","reason":"Task completed","confidence":"high"}',
+            ),
+          ]),
+        )
+        ..add(createStreamChunk('Task analysis complete'))
+        ..close();
 
       stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -872,20 +866,19 @@ void main() {
       ).thenAnswer((_) async => '{"task": "details"}');
 
       // Create stream with medium confidence suggestion
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>()
-            ..add(
-              createStreamChunkWithToolCalls([
-                createMockToolCall(
-                  index: 0,
-                  id: 'call-1',
-                  functionName: 'suggest_checklist_completion',
-                  arguments: '{"checklistItemId":"item-2","reason":"Might be done","confidence":"medium"}',
-                ),
-              ]),
-            )
-            ..add(createStreamChunk('Task analysis complete'))
-            ..close();
+      final streamController = StreamController<ChatStreamEvent>()
+        ..add(
+          createStreamChunkWithToolCalls([
+            createMockToolCall(
+              index: 0,
+              id: 'call-1',
+              functionName: 'suggest_checklist_completion',
+              arguments: '{"checklistItemId":"item-2","reason":"Might be done","confidence":"medium"}',
+            ),
+          ]),
+        )
+        ..add(createStreamChunk('Task analysis complete'))
+        ..close();
 
       stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -976,20 +969,19 @@ void main() {
       ).thenAnswer((_) async => alreadyCheckedItem);
 
       // Create stream with high confidence suggestion for already checked item
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>()
-            ..add(
-              createStreamChunkWithToolCalls([
-                createMockToolCall(
-                  index: 0,
-                  id: 'call-1',
-                  functionName: 'suggest_checklist_completion',
-                  arguments: '{"checklistItemId":"item-3","reason":"Task completed","confidence":"high"}',
-                ),
-              ]),
-            )
-            ..add(createStreamChunk('Task analysis complete'))
-            ..close();
+      final streamController = StreamController<ChatStreamEvent>()
+        ..add(
+          createStreamChunkWithToolCalls([
+            createMockToolCall(
+              index: 0,
+              id: 'call-1',
+              functionName: 'suggest_checklist_completion',
+              arguments: '{"checklistItemId":"item-3","reason":"Task completed","confidence":"high"}',
+            ),
+          ]),
+        )
+        ..add(createStreamChunk('Task analysis complete'))
+        ..close();
 
       stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -1080,20 +1072,19 @@ void main() {
         () => mockJournalRepo.getJournalEntityById('item-user'),
       ).thenAnswer((_) async => userOwnedItem);
 
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>()
-            ..add(
-              createStreamChunkWithToolCalls([
-                createMockToolCall(
-                  index: 0,
-                  id: 'call-1',
-                  functionName: 'suggest_checklist_completion',
-                  arguments: '{"checklistItemId":"item-user","reason":"Completed","confidence":"high"}',
-                ),
-              ]),
-            )
-            ..add(createStreamChunk('Task analysis complete'))
-            ..close();
+      final streamController = StreamController<ChatStreamEvent>()
+        ..add(
+          createStreamChunkWithToolCalls([
+            createMockToolCall(
+              index: 0,
+              id: 'call-1',
+              functionName: 'suggest_checklist_completion',
+              arguments: '{"checklistItemId":"item-user","reason":"Completed","confidence":"high"}',
+            ),
+          ]),
+        )
+        ..add(createStreamChunk('Task analysis complete'))
+        ..close();
 
       stubGenerate(mockCloudInferenceRepo, stream: streamController.stream);
 
@@ -1256,8 +1247,7 @@ void main() {
         aiResponseType: AiResponseType.imageAnalysis,
       );
 
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>();
+      final streamController = StreamController<ChatStreamEvent>();
 
       when(
         () => mockAiInputRepo.getEntity(any()),
@@ -1301,19 +1291,18 @@ void main() {
       // Add chunks with empty tool call IDs and continuation by index
       streamController
         ..add(
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-1',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
+            choices: const [
+              ChatStreamChoice(
                 index: 0,
-                delta: ChatCompletionStreamResponseDelta(
+                delta: ChatDelta(
                   toolCalls: [
-                    ChatCompletionStreamMessageToolCallChunk(
+                    ToolCallDelta(
                       index: 0,
                       id: '', // Empty ID - should generate tool_0
-                      type:
-                          ChatCompletionStreamMessageToolCallChunkType.function,
-                      function: ChatCompletionStreamMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCallDelta(
                         name: 'add_multiple_checklist_items',
                         arguments: '{"items":[{"title":',
                       ),
@@ -1329,18 +1318,17 @@ void main() {
         )
         // Continue by index without ID
         ..add(
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: 'response-2',
-            choices: [
-              const ChatCompletionStreamResponseChoice(
+            choices: const [
+              ChatStreamChoice(
                 index: 0,
-                delta: ChatCompletionStreamResponseDelta(
+                delta: ChatDelta(
                   toolCalls: [
-                    ChatCompletionStreamMessageToolCallChunk(
+                    ToolCallDelta(
                       index: 0, // Same index, no ID
-                      type:
-                          ChatCompletionStreamMessageToolCallChunkType.function,
-                      function: ChatCompletionStreamMessageFunctionCall(
+                      type: 'function',
+                      function: FunctionCallDelta(
                         arguments: '"Test item"}]}',
                       ),
                     ),
@@ -1383,8 +1371,7 @@ void main() {
         aiResponseType: AiResponseType.imageAnalysis,
       );
 
-      final streamController =
-          StreamController<CreateChatCompletionStreamResponse>();
+      final streamController = StreamController<ChatStreamEvent>();
 
       when(
         () => mockAiInputRepo.getEntity(any()),
@@ -1427,18 +1414,18 @@ void main() {
 
       // Add chunk with no ID but with function name - should create new tool call
       streamController.add(
-        CreateChatCompletionStreamResponse(
+        ChatStreamEvent(
           id: 'response-1',
-          choices: [
-            const ChatCompletionStreamResponseChoice(
+          choices: const [
+            ChatStreamChoice(
               index: 0,
-              delta: ChatCompletionStreamResponseDelta(
+              delta: ChatDelta(
                 toolCalls: [
-                  ChatCompletionStreamMessageToolCallChunk(
+                  ToolCallDelta(
                     index: 0,
                     // No ID field
-                    type: ChatCompletionStreamMessageToolCallChunkType.function,
-                    function: ChatCompletionStreamMessageFunctionCall(
+                    type: 'function',
+                    function: FunctionCallDelta(
                       name: 'add_multiple_checklist_items', // Has name - indicates new tool call
                       arguments:
                           '{"items":[{"title":"Item with name but no ID"}]}',

@@ -19,7 +19,7 @@ class ConversationManager {
   final int maxTurns;
   final int maxHistorySize;
 
-  final List<ChatCompletionMessage> _messages = [];
+  final List<ChatMessage> _messages = [];
   int _turnCount = 0;
   String? _lastError;
 
@@ -27,7 +27,7 @@ class ConversationManager {
   /// Required for multi-turn function calling to maintain reasoning context.
   final Map<String, String> _thoughtSignatures = {};
 
-  List<ChatCompletionMessage> get messages => List.unmodifiable(_messages);
+  List<ChatMessage> get messages => List.unmodifiable(_messages);
 
   /// Most recent inference error recorded for this conversation, if any.
   // Used by test/evaluation tooling, which `dcm check-unused-code lib` does not
@@ -61,7 +61,7 @@ class ConversationManager {
     _lastError = null;
 
     if (systemMessage != null) {
-      _messages.add(ChatCompletionMessage.system(content: systemMessage));
+      _messages.add(ChatMessage.system(systemMessage));
     }
   }
 
@@ -69,8 +69,8 @@ class ConversationManager {
   /// trims the history if it has grown past [maxHistorySize].
   void addUserMessage(String message) {
     _messages.add(
-      ChatCompletionMessage.user(
-        content: ChatCompletionUserMessageContent.string(message),
+      ChatMessage.user(
+        message,
       ),
     );
     _turnCount++;
@@ -85,7 +85,7 @@ class ConversationManager {
   /// requests for multi-turn function calling.
   void addAssistantMessage({
     String? content,
-    List<ChatCompletionMessageToolCall>? toolCalls,
+    List<ToolCall>? toolCalls,
     Map<String, String>? signatures,
   }) {
     // Store thought signatures for later use
@@ -94,7 +94,7 @@ class ConversationManager {
     }
 
     _messages.add(
-      ChatCompletionMessage.assistant(
+      ChatMessage.assistant(
         content: content,
         toolCalls: toolCalls,
       ),
@@ -107,7 +107,7 @@ class ConversationManager {
     required String response,
   }) {
     _messages.add(
-      ChatCompletionMessage.tool(
+      ChatMessage.tool(
         toolCallId: toolCallId,
         content: response,
       ),
@@ -123,17 +123,18 @@ class ConversationManager {
   /// next message on this conversation would fail too.
   void answerPendingToolCalls(String response) {
     final assistantIndex = _messages.lastIndexWhere(
-      (message) => message.role == ChatCompletionMessageRole.assistant,
+      (message) => message.role == 'assistant',
     );
     if (assistantIndex < 0) return;
-    final toolCalls = _messages[assistantIndex].mapOrNull(
-      assistant: (assistant) => assistant.toolCalls,
-    );
+    final toolCalls = switch (_messages[assistantIndex]) {
+      AssistantMessage(:final toolCalls) => toolCalls,
+      _ => null,
+    };
     if (toolCalls == null || toolCalls.isEmpty) return;
 
     final answered = {
       for (final message in _messages.skip(assistantIndex + 1))
-        ?message.mapOrNull(tool: (tool) => tool.toolCallId),
+        if (message case ToolMessage(:final toolCallId)) toolCallId,
     };
     for (final toolCall in toolCalls) {
       if (!answered.contains(toolCall.id)) {
@@ -148,18 +149,13 @@ class ConversationManager {
   }
 
   /// Get messages formatted for API request
-  List<ChatCompletionMessage> getMessagesForRequest() {
+  List<ChatMessage> getMessagesForRequest() {
     return _messages
         .map((message) {
-          final normalized = message.mapOrNull(
-            assistant: (assistant) {
-              if (assistant.content == null) {
-                return assistant.copyWith(content: '');
-              }
-              return null;
-            },
-          );
-          return normalized ?? message;
+          if (message case AssistantMessage(content: null)) {
+            return message.copyWith(content: '');
+          }
+          return message;
         })
         .toList(growable: false);
   }
@@ -173,7 +169,7 @@ class ConversationManager {
 
     final hasInitialSystem =
         _messages.isNotEmpty &&
-        _messages.first.role == ChatCompletionMessageRole.system &&
+        _messages.first.role == 'system' &&
         !_isTruncationNotice(_messages.first);
     final minimumRetainedSize = hasInitialSystem ? 3 : 2;
     final effectiveMaxSize = maxHistorySize < minimumRetainedSize
@@ -201,14 +197,13 @@ class ConversationManager {
     // the just-added user turn always survives at the tail end and this strip
     // cannot empty the tail today; the guard below future-proofs against a
     // caller that trims after a tool/assistant append.
-    while (retainedTail.isNotEmpty &&
-        retainedTail.first.role != ChatCompletionMessageRole.user) {
+    while (retainedTail.isNotEmpty && retainedTail.first.role != 'user') {
       retainedTail.removeAt(0);
     }
     if (retainedTail.isEmpty) return;
     final retainedMessages = [
       if (hasInitialSystem) _messages.first,
-      const ChatCompletionMessage.system(content: _truncationNotice),
+      ChatMessage.system(_truncationNotice),
       ...retainedTail,
     ];
 
@@ -217,9 +212,8 @@ class ConversationManager {
       ..addAll(retainedMessages);
   }
 
-  bool _isTruncationNotice(ChatCompletionMessage message) {
-    return message.role == ChatCompletionMessageRole.system &&
-        message.content == _truncationNotice;
+  bool _isTruncationNotice(ChatMessage message) {
+    return message is SystemMessage && message.content == _truncationNotice;
   }
 }
 
@@ -227,7 +221,7 @@ class ConversationManager {
 abstract class ConversationStrategy {
   /// Process tool calls and determine next action
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   });
 
@@ -255,7 +249,7 @@ abstract class ConversationStrategy {
   ///
   /// Returning null is the default and leaves behaviour exactly as before, so
   /// strategies that do not care are unaffected.
-  List<ChatCompletionTool>? toolsForTurn({
+  List<Tool>? toolsForTurn({
     required int turnIndex,
     required ConversationManager manager,
   }) => null;
@@ -280,7 +274,7 @@ extension ConversationManagerContent on ConversationManager {
   /// carries text.
   String? get finalAssistantContent {
     for (final message in messages.reversed) {
-      final content = message.mapOrNull(assistant: (a) => a.content);
+      final content = message is AssistantMessage ? message.content : null;
       if (content != null && content.isNotEmpty) return content;
     }
     return null;

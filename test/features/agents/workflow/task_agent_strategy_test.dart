@@ -78,7 +78,7 @@ class _GeneratedSplitSequenceScenario {
     return ChangeSetBuilder.deterministicPlaceholder(taskId, '$title||');
   }
 
-  List<ChatCompletionMessageToolCall> toolCalls() {
+  List<ToolCall> toolCalls() {
     final create = _toolCall(
       id: 'call-create',
       name: TaskAgentToolNames.createFollowUpTask,
@@ -136,15 +136,15 @@ extension _AnyGeneratedSplitSequenceScenario on glados.Any {
       );
 }
 
-ChatCompletionMessageToolCall _toolCall({
+ToolCall _toolCall({
   required String id,
   required String name,
   required Map<String, dynamic> args,
 }) {
-  return ChatCompletionMessageToolCall(
+  return ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: jsonEncode(args),
     ),
@@ -290,10 +290,10 @@ void main() {
         'parses arguments, delegates to executor, feeds results back',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-1',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'set_task_title',
                 arguments: jsonEncode({'title': 'New Title'}),
               ),
@@ -366,18 +366,18 @@ void main() {
 
       test('processes multiple tool calls sequentially', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'set_task_title',
               arguments: jsonEncode({'title': 'Title'}),
             ),
           ),
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-2',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_task_priority',
               arguments: jsonEncode({'priority': 'P1'}),
             ),
@@ -441,10 +441,10 @@ void main() {
 
         await relatedStrategy.processToolCalls(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-related',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: toolName,
                 arguments: jsonEncode(args),
               ),
@@ -498,10 +498,10 @@ void main() {
 
           await recallStrategy.processToolCalls(
             toolCalls: [
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: 'call-recall',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: TaskAgentToolNames.searchMemory,
                   arguments: jsonEncode({'query': 'north ridge'}),
                 ),
@@ -767,18 +767,18 @@ void main() {
 
       test('records error and continues on invalid JSON arguments', () async {
         final toolCalls = [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-bad',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'set_task_title',
               arguments: '{invalid json!!!',
             ),
           ),
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-good',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_task_priority',
               arguments: jsonEncode({'priority': 'P2'}),
             ),
@@ -885,10 +885,10 @@ void main() {
 
         final action = await strategy.processToolCalls(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-recovery',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: toolName,
                 arguments: rawArguments,
               ),
@@ -989,10 +989,10 @@ void main() {
 
       test('persists assistant message before processing tool calls', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'set_task_title',
               arguments: jsonEncode({'title': 'T'}),
             ),
@@ -1030,10 +1030,10 @@ void main() {
     group('record_observations tool', () {
       test('accumulates observations from tool call', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-obs',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': ['Pattern A', 'Pattern B'],
@@ -1061,15 +1061,14 @@ void main() {
         ).called(1);
       });
 
-      ChatCompletionMessageToolCall observationCall(List<String> notes) =>
-          ChatCompletionMessageToolCall(
-            id: 'call-obs',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
-              name: 'record_observations',
-              arguments: jsonEncode({'observations': notes}),
-            ),
-          );
+      ToolCall observationCall(List<String> notes) => ToolCall(
+        id: 'call-obs',
+        type: 'function',
+        function: FunctionCall(
+          name: 'record_observations',
+          arguments: jsonEncode({'observations': notes}),
+        ),
+      );
 
       test("skips a repeat of an earlier wake's note and says so", () async {
         final strategy = _createStrategy(
@@ -1130,10 +1129,10 @@ void main() {
 
       test('accumulates across multiple tool calls', () async {
         final firstBatch = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': ['Note 1'],
@@ -1143,10 +1142,10 @@ void main() {
         ];
 
         final secondBatch = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-2',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': ['Note 2', 'Note 3'],
@@ -1172,10 +1171,10 @@ void main() {
 
       test('filters empty strings from observations', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-obs',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': ['Valid', '', '  ', 'Also valid'],
@@ -1197,10 +1196,10 @@ void main() {
 
       test('filters non-string values from observations', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-obs',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': ['Valid', 42, null, 'Also valid'],
@@ -1224,10 +1223,10 @@ void main() {
       // instead of being told it recorded nothing.
       test('refuses an empty observations array', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-obs',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': <String>[],
@@ -1255,10 +1254,10 @@ void main() {
         // When the LLM sends literal 'null' as arguments, jsonDecode returns
         // null which is not a Map — caught at the parsing stage.
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-null-args',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode(null),
             ),
@@ -1286,10 +1285,10 @@ void main() {
 
       test('returns error when observations is not an array', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-obs',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': 'not an array',
@@ -1315,10 +1314,10 @@ void main() {
 
       test('does not delegate to executor', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-obs',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': ['Note'],
@@ -1449,10 +1448,10 @@ void main() {
       test('returns null after report is submitted', () async {
         await strategy.processToolCalls(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-report',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_report',
                 arguments: jsonEncode({
                   'content': '# Report',
@@ -1472,10 +1471,10 @@ void main() {
     group('update_report tool', () {
       test('captures report content from tool call', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-report',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '# Task Summary\n\nAll good.',
@@ -1516,10 +1515,10 @@ void main() {
         'captures sections and stores their Markdown as the content',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-report',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_report',
                 arguments: jsonEncode({
                   'sections': [
@@ -1579,10 +1578,10 @@ void main() {
         ]) {
           await strategy.processToolCalls(
             toolCalls: [
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: id,
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: 'update_report',
                   arguments: jsonEncode({
                     ...args,
@@ -1606,10 +1605,10 @@ void main() {
           ('call-2', '# Second', 'Second one-liner', 'Second summary'),
         ]) {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: id,
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_report',
                 arguments: jsonEncode({
                   'content': content,
@@ -1633,10 +1632,10 @@ void main() {
 
       test('trims whitespace from report content', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-report',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '  # Report\n\nContent  \n\n',
@@ -1659,10 +1658,10 @@ void main() {
 
       test('returns error for empty content', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-report',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '  ',
@@ -1699,10 +1698,10 @@ void main() {
 
       test('returns error for non-string content', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-report',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': 42,
@@ -1725,10 +1724,10 @@ void main() {
 
       test('does not delegate to executor', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-report',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '# Report',
@@ -1764,10 +1763,10 @@ void main() {
 
       test('captures oneLiner and tldr from update_report tool call', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-report-tldr',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '# Full Report\n\nDetailed analysis.',
@@ -1799,10 +1798,10 @@ void main() {
 
       test('returns error when tldr is missing', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-no-tldr',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '# Report',
@@ -1831,10 +1830,10 @@ void main() {
 
       test('returns error when oneLiner is missing', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-no-one-liner',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '# Report',
@@ -1913,10 +1912,10 @@ void main() {
     group('structured observations', () {
       test('parses structured observation items', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-structured',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': [
@@ -1953,10 +1952,10 @@ void main() {
 
       test('parses excellence category', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-exc',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': [
@@ -1983,10 +1982,10 @@ void main() {
 
       test('handles snake_case category from tool schema', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-snake',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': [
@@ -2013,10 +2012,10 @@ void main() {
 
       test('handles mixed legacy and structured items', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-mixed',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': [
@@ -2048,10 +2047,10 @@ void main() {
 
       test('ignores unknown priority/category values gracefully', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-unknown',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'record_observations',
               arguments: jsonEncode({
                 'observations': [
@@ -2079,13 +2078,13 @@ void main() {
     });
 
     group('entity-reference validation (time entry & timer)', () {
-      ChatCompletionMessageToolCall call(
+      ToolCall call(
         String name,
         Map<String, dynamic> args,
-      ) => ChatCompletionMessageToolCall(
+      ) => ToolCall(
         id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: name,
           arguments: jsonEncode(args),
         ),
@@ -2515,13 +2514,13 @@ void main() {
     });
 
     group('link_task proposal validation', () {
-      ChatCompletionMessageToolCall call(
+      ToolCall call(
         Map<String, dynamic> args, {
         String id = 'call-1',
-      }) => ChatCompletionMessageToolCall(
+      }) => ToolCall(
         id: id,
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: 'link_task',
           arguments: jsonEncode(args),
         ),
@@ -2961,14 +2960,14 @@ void main() {
         isCurrent: true,
       );
 
-      ChatCompletionMessageToolCall call(
+      ToolCall call(
         String name,
         Map<String, dynamic> args, {
         String id = 'call-1',
-      }) => ChatCompletionMessageToolCall(
+      }) => ToolCall(
         id: id,
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
+        type: 'function',
+        function: FunctionCall(
           name: name,
           arguments: jsonEncode(args),
         ),
@@ -3483,7 +3482,7 @@ void main() {
         ),
       );
 
-      ChatCompletionMessageToolCall call(
+      ToolCall call(
         String name,
         Map<String, dynamic> args, {
         String id = 'call-1',
@@ -4329,10 +4328,10 @@ void main() {
 
       test('routes deferred tools to change set builder', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'set_task_title',
               arguments: jsonEncode({'title': 'New Title'}),
             ),
@@ -4376,10 +4375,10 @@ void main() {
 
       test('still executes immediate tools (update_report)', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-report',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '# Report',
@@ -4405,10 +4404,10 @@ void main() {
 
       test('explodes batch checklist tools into individual items', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-batch',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'add_multiple_checklist_items',
               arguments: jsonEncode({
                 'items': [
@@ -4441,10 +4440,10 @@ void main() {
         // user never confirmed. The alias must be a synonym, not a second,
         // autonomous spelling.
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-alias',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_task_title',
               arguments: jsonEncode({'title': 'Renamed by alias'}),
             ),
@@ -4483,10 +4482,10 @@ void main() {
         // call, and a string fails `array is! List`, so all three correct
         // items were dropped without ever reaching a proposal.
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-stringified',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'add_multiple_checklist_items',
               arguments: jsonEncode({
                 'items': jsonEncode([
@@ -4526,18 +4525,18 @@ void main() {
         );
 
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-deferred',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_task_estimate',
               arguments: jsonEncode({'minutes': 120}),
             ),
           ),
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-report',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_report',
               arguments: jsonEncode({
                 'content': '# Summary',
@@ -4594,10 +4593,10 @@ void main() {
 
         for (final entry in deferredToolCalls.entries) {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-${entry.key}',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: entry.key,
                 arguments: jsonEncode(entry.value),
               ),
@@ -4629,10 +4628,10 @@ void main() {
         'generates correct human summary for create_time_entry — completed session',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-te',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_time_entry',
                 arguments: jsonEncode({
                   'startTime': '2026-03-17T14:00:00',
@@ -4661,10 +4660,10 @@ void main() {
         'generates correct human summary for create_time_entry — running timer',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-timer',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_time_entry',
                 arguments: jsonEncode({
                   'startTime': '2026-03-17T09:05:00',
@@ -4691,10 +4690,10 @@ void main() {
         'uses raw endTime when create_time_entry includes an invalid end timestamp',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-invalid-end',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_time_entry',
                 arguments: jsonEncode({
                   'startTime': '2026-03-17T14:00:00',
@@ -4723,10 +4722,10 @@ void main() {
         'model why',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-malformed-time-entry',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_time_entry',
                 arguments: jsonEncode({
                   'startTime': 42,
@@ -4760,10 +4759,10 @@ void main() {
         () async {
           await deferredStrategy.processToolCalls(
             toolCalls: [
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: 'call-bad-end',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: 'create_time_entry',
                   arguments: jsonEncode({
                     'entries': [
@@ -4784,13 +4783,13 @@ void main() {
       );
 
       group('dictation with several work blocks', () {
-        ChatCompletionMessageToolCall createCall(
+        ToolCall createCall(
           String id,
           List<Map<String, dynamic>> entries,
-        ) => ChatCompletionMessageToolCall(
+        ) => ToolCall(
           id: id,
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: 'create_time_entry',
             arguments: jsonEncode({'entries': entries}),
           ),
@@ -4926,10 +4925,10 @@ void main() {
         'became',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-update-timer',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_running_timer',
                 arguments: jsonEncode({
                   'timerId': 'timer-123',
@@ -4958,10 +4957,10 @@ void main() {
         'generates correct human summary for update_time_entry',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-update-time-entry',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_time_entry',
                 arguments: jsonEncode({
                   'entryId': 'entry-123',
@@ -4992,10 +4991,10 @@ void main() {
         'generates readable human summary for text-only update_time_entry',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-update-time-entry-text',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_time_entry',
                 arguments: jsonEncode({
                   'entryId': 'entry-123',
@@ -5025,10 +5024,10 @@ void main() {
           // summary should describe only the time range rather than crashing or
           // producing an empty string.
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-te-nosummary',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_time_entry',
                 arguments: jsonEncode({
                   'entryId': 'entry-456',
@@ -5058,10 +5057,10 @@ void main() {
           // Neither summary nor time fields: falls through to the empty-range
           // empty-summary branch and returns the bare label.
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-te-empty',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_time_entry',
                 arguments: jsonEncode({
                   'entryId': 'entry-789',
@@ -5102,10 +5101,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-dedup',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_task_priority',
                 arguments: jsonEncode({'priority': 'P2'}),
               ),
@@ -5141,10 +5140,10 @@ void main() {
         'handles a malformed update_time_entry summary without crashing',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-malformed-update',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_time_entry',
                 arguments: jsonEncode({
                   'entryId': 'timer-123',
@@ -5168,10 +5167,10 @@ void main() {
 
       test('handles malformed labels arg without crashing', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-bad-labels',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'assign_task_labels',
               arguments: jsonEncode({'labels': 'not-a-list'}),
             ),
@@ -5190,10 +5189,10 @@ void main() {
 
       test('warns LLM when batch items contain non-map elements', () async {
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-mixed',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'add_multiple_checklist_items',
               arguments: jsonEncode({
                 'items': [
@@ -5250,10 +5249,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-redundant',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_task_estimate',
                 arguments: jsonEncode({'minutes': 120}),
               ),
@@ -5286,10 +5285,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-actual',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_task_priority',
                 arguments: jsonEncode({'priority': 'P0'}),
               ),
@@ -5357,10 +5356,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-initial-title',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'Buy groceries'}),
               ),
@@ -5433,10 +5432,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-blank-title',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'Write specs'}),
               ),
@@ -5498,18 +5497,18 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-policy-denied-title',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'PR Review for Ibad'}),
               ),
             ),
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-repeat-title',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'PR Review for Ibad'}),
               ),
@@ -5624,10 +5623,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-policy-denied-title',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'PR Review for Ibad'}),
               ),
@@ -5666,10 +5665,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-rename',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'New name'}),
               ),
@@ -5749,18 +5748,18 @@ void main() {
           });
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-first',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'First title'}),
               ),
             ),
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-second',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'Second title'}),
               ),
@@ -5832,14 +5831,14 @@ void main() {
             ),
           );
 
-          ChatCompletionMessageToolCall call(
+          ToolCall call(
             String id,
             String name,
             Map<String, dynamic> args,
-          ) => ChatCompletionMessageToolCall(
+          ) => ToolCall(
             id: id,
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: name,
               arguments: jsonEncode(args),
             ),
@@ -5908,10 +5907,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-no-resolver',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'Something'}),
               ),
@@ -5951,10 +5950,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-throws',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'Any'}),
               ),
@@ -5998,10 +5997,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-null-snap',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskTitle,
                 arguments: jsonEncode({'title': 'Any'}),
               ),
@@ -6062,10 +6061,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-initial-lang',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskLanguage,
                 arguments: jsonEncode({'languageCode': 'en'}),
               ),
@@ -6113,10 +6112,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-relang',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskLanguage,
                 arguments: jsonEncode({'languageCode': 'de'}),
               ),
@@ -6194,18 +6193,18 @@ void main() {
           });
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-lang-first',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskLanguage,
                 arguments: jsonEncode({'languageCode': 'en'}),
               ),
             ),
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-lang-second',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskLanguage,
                 arguments: jsonEncode({'languageCode': 'de'}),
               ),
@@ -6242,10 +6241,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-lang-throws',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.setTaskLanguage,
                 arguments: jsonEncode({'languageCode': 'en'}),
               ),
@@ -6279,10 +6278,10 @@ void main() {
         );
 
         final toolCalls = [
-          ChatCompletionMessageToolCall(
+          ToolCall(
             id: 'call-err',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: 'update_task_estimate',
               arguments: jsonEncode({'minutes': 120}),
             ),
@@ -6317,10 +6316,10 @@ void main() {
           );
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-batch-redundant',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'update_checklist_items',
                 arguments: jsonEncode({
                   'items': [
@@ -6360,10 +6359,10 @@ void main() {
         'placeholder ID',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-split',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_follow_up_task',
                 arguments: jsonEncode({'title': 'Design v2'}),
               ),
@@ -6407,10 +6406,10 @@ void main() {
         'create_follow_up_task with a relation names it in the summary',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-split-rel',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_follow_up_task',
                 arguments: jsonEncode({
                   'title': 'Prerequisite work',
@@ -6442,18 +6441,18 @@ void main() {
           // collapse to one proposal — otherwise Confirm all would create
           // the same follow-up twice.
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-split-plain',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_follow_up_task',
                 arguments: jsonEncode({'title': 'Twin task'}),
               ),
             ),
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-split-relates',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_follow_up_task',
                 arguments: jsonEncode({
                   'title': 'Twin task',
@@ -6479,10 +6478,10 @@ void main() {
         'create_follow_up_task rejects an unknown relation fail-closed',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-split-bad',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_follow_up_task',
                 arguments: jsonEncode({
                   'title': 'Doomed',
@@ -6517,10 +6516,10 @@ void main() {
         'migrate_checklist_items passes targetTaskId as groupId',
         () async {
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-migrate',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'migrate_checklist_items',
                 arguments: jsonEncode({
                   'targetTaskId': 'placeholder-123',
@@ -6554,10 +6553,10 @@ void main() {
         () async {
           // First, the LLM calls create_follow_up_task.
           final createCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-create',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'create_follow_up_task',
                 arguments: jsonEncode({
                   'title': 'Release Task',
@@ -6580,10 +6579,10 @@ void main() {
           // Then the LLM calls migrate_checklist_items with a hallucinated
           // targetTaskId that doesn't match the real placeholder.
           final migrateCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-migrate',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'migrate_checklist_items',
                 arguments: jsonEncode({
                   'targetTaskId': 'hallucinated_id',
@@ -6723,10 +6722,10 @@ void main() {
           ).strategy;
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-retract-1',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.retractSuggestions,
                 arguments: jsonEncode({
                   'proposals': [
@@ -6809,10 +6808,10 @@ void main() {
 
           await retractionStrategy.processToolCalls(
             toolCalls: [
-              ChatCompletionMessageToolCall(
+              ToolCall(
                 id: 'call-retract-stage',
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
+                type: 'function',
+                function: FunctionCall(
                   name: TaskAgentToolNames.retractSuggestions,
                   arguments: jsonEncode({
                     'proposals': [
@@ -6864,19 +6863,18 @@ void main() {
             retractionService: fakeService,
           ).strategy;
 
-          ChatCompletionMessageToolCall retractCall(String id) =>
-              ChatCompletionMessageToolCall(
-                id: id,
-                type: ChatCompletionMessageToolCallType.function,
-                function: ChatCompletionMessageFunctionCall(
-                  name: TaskAgentToolNames.retractSuggestions,
-                  arguments: jsonEncode({
-                    'proposals': [
-                      {'fingerprint': 'fp-stage', 'reason': 'stale'},
-                    ],
-                  }),
-                ),
-              );
+          ToolCall retractCall(String id) => ToolCall(
+            id: id,
+            type: 'function',
+            function: FunctionCall(
+              name: TaskAgentToolNames.retractSuggestions,
+              arguments: jsonEncode({
+                'proposals': [
+                  {'fingerprint': 'fp-stage', 'reason': 'stale'},
+                ],
+              }),
+            ),
+          );
 
           await retractionStrategy.processToolCalls(
             toolCalls: [retractCall('call-1')],
@@ -6914,10 +6912,10 @@ void main() {
           ).strategy;
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-retract-bad',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.retractSuggestions,
                 // `proposals` is not an array — should error.
                 arguments: jsonEncode({'proposals': 'not-an-array'}),
@@ -6964,10 +6962,10 @@ void main() {
           ).strategy;
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-mixed',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.retractSuggestions,
                 arguments: jsonEncode({
                   'proposals': [
@@ -7022,10 +7020,10 @@ void main() {
           ).strategy;
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-all-bad',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.retractSuggestions,
                 arguments: jsonEncode({
                   'proposals': [
@@ -7091,10 +7089,10 @@ void main() {
           ).strategy;
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-labels',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.retractSuggestions,
                 arguments: jsonEncode({
                   'proposals': [
@@ -7145,10 +7143,10 @@ void main() {
           ).strategy;
 
           final toolCalls = [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-retract-nowire',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: TaskAgentToolNames.retractSuggestions,
                 arguments: jsonEncode({
                   'proposals': [
@@ -7178,9 +7176,9 @@ void main() {
     });
 
     group('toolsForTurn', () {
-      ChatCompletionTool tool(String name) => ChatCompletionTool(
-        type: ChatCompletionToolType.function,
-        function: FunctionObject(name: name),
+      Tool tool(String name) => Tool(
+        type: 'function',
+        function: FunctionDefinition(name: name),
       );
 
       final allTools = [

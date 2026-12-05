@@ -19,7 +19,6 @@ import 'package:lotti/features/agents/workflow/task_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/task_agent_report_policy.dart';
 import 'package:lotti/features/agents/workflow/task_project_options.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
 import '../../categories/test_utils.dart';
@@ -520,7 +519,7 @@ void main() {
 
       expect(tools, isNotEmpty);
       for (final tool in tools) {
-        expect(tool.type, ChatCompletionToolType.function);
+        expect(tool.type, 'function');
       }
       final names = tools.map((t) => t.function.name).toSet();
       expect(names, contains('update_report'));

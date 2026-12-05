@@ -196,7 +196,7 @@ class FrontAgentStrategy extends ConversationStrategy
 
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
     await recordAssistantMessage();
@@ -319,7 +319,7 @@ class FrontAgentStrategy extends ConversationStrategy
   /// Whether [round] — the `dispatch` calls of this round — was taken as
   /// one dispatch, so that its later calls are already read.
   Future<bool> _handleDispatch(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager, {
     required List<Map<String, dynamic>> round,
@@ -376,7 +376,7 @@ class FrontAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleReadTldr(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -428,7 +428,7 @@ class FrontAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleMatchToCorpus(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -473,7 +473,7 @@ class FrontAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleListDueTasks(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -536,7 +536,7 @@ class FrontAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleSummarizeLoggedTime(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -604,7 +604,7 @@ class FrontAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleListClosedTasks(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -643,7 +643,7 @@ class FrontAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleSummarizePullRequests(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -679,7 +679,7 @@ class FrontAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _answerPullRequests(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     ConversationManager manager,
     Future<FrontPullRequestAnswer> answering,
   ) async {
@@ -692,7 +692,7 @@ class FrontAgentStrategy extends ConversationStrategy
   /// in the question — or null once the call is rejected: an id not listed
   /// under ## Categories, or one outside the conversation's chips.
   Future<Set<String>?> _namedCategories(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -742,7 +742,7 @@ class FrontAgentStrategy extends ConversationStrategy
   );
 
   Future<void> _handleAskUser(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -947,7 +947,7 @@ class FrontAgentStrategy extends ConversationStrategy
   String _trimmed(Object? value) => value is String ? value.trim() : '';
 
   Future<void> _accept(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     ConversationManager manager,
     String response,
   ) async {
@@ -956,7 +956,7 @@ class FrontAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _reject(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     ConversationManager manager,
     String error,
   ) async {

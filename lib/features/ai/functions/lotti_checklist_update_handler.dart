@@ -122,7 +122,7 @@ class LottiChecklistUpdateHandler extends FunctionHandler {
 
   /// Creates a standardized error result for validation failures.
   FunctionCallResult _createErrorResult(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     String error, {
     bool includeTaskId = true,
   }) {
@@ -134,7 +134,7 @@ class LottiChecklistUpdateHandler extends FunctionHandler {
   }
 
   @override
-  FunctionCallResult processFunctionCall(ChatCompletionMessageToolCall call) {
+  FunctionCallResult processFunctionCall(ToolCall call) {
     // Early check: verify function name matches
     if (call.function.name != functionName) {
       return _createErrorResult(

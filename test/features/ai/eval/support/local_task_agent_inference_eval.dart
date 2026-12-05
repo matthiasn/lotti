@@ -703,16 +703,16 @@ String localTaskAgentEvalToolResponse({
   return 'Eval harness accepted $toolName.';
 }
 
-List<ChatCompletionTool> buildLocalTaskAgentEvalTools({
+List<Tool> buildLocalTaskAgentEvalTools({
   LocalTaskAgentEvalPromptVariant? promptVariant,
 }) {
   return AgentToolRegistry.taskAgentTools
       .map((definition) {
         final optimizeReport =
             definition.name == TaskAgentToolNames.updateReport;
-        return ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        return Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: definition.name,
             description: TaskAgentEvidenceSynthesis.toolDescription(
               definition.name,
@@ -2702,13 +2702,8 @@ class LocalTaskAgentInferenceEvalRunner {
                       tool.function.name == TaskAgentToolNames.updateReport,
                 )
                 .toList(growable: false),
-            toolChoice: const ChatCompletionToolChoiceOption.tool(
-              ChatCompletionNamedToolChoice(
-                type: ChatCompletionNamedToolChoiceType.function,
-                function: ChatCompletionFunctionCallOption(
-                  name: TaskAgentToolNames.updateReport,
-                ),
-              ),
+            toolChoice: const ToolChoiceFunction(
+              name: TaskAgentToolNames.updateReport,
             ),
             temperature: temperature,
             strategy: strategy,
@@ -3029,7 +3024,7 @@ class _LocalTaskAgentEvalStrategy extends ConversationStrategy {
 
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
     for (final call in toolCalls) {
@@ -3229,19 +3224,17 @@ LocalTaskAgentEvalToolCall? _latestReportCall(
 bool _hasAssistantMessage(ConversationManager? manager) {
   if (manager == null) return false;
   return manager.messages.any(
-    (message) => message.role == ChatCompletionMessageRole.assistant,
+    (message) => message.role == 'assistant',
   );
 }
 
 String? _extractFinalAssistantContent(ConversationManager? manager) {
   if (manager == null) return null;
   for (final message in manager.messages.reversed) {
-    if (message case ChatCompletionMessage(
-      role: ChatCompletionMessageRole.assistant,
+    if (message case ChatMessage(
+      role: 'assistant',
     )) {
-      final content = message.mapOrNull(
-        assistant: (message) => message.content,
-      );
+      final content = (message is AssistantMessage ? message.content : null);
       if (content != null && content.isNotEmpty) return content;
     }
   }

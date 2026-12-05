@@ -13,18 +13,18 @@ import '../../../mocks/mocks.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 import '../../ai_consumption/test_utils.dart';
 
-CreateChatCompletionStreamResponse _chunk(
+ChatStreamEvent _chunk(
   String? content, {
-  CompletionUsage? usage,
-}) => CreateChatCompletionStreamResponse(
+  Usage? usage,
+}) => ChatStreamEvent(
   id: 'chunk',
   object: 'chat.completion.chunk',
   created: 0,
   choices: [
     if (content != null)
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(content: content),
+        delta: ChatDelta(content: content),
       ),
   ],
   usage: usage,
@@ -36,7 +36,7 @@ void main() {
   late MockCloudInferenceRepository inference;
   final provider = testInferenceProvider(apiKey: 'k-1');
 
-  When<Stream<CreateChatCompletionStreamResponse>> stubGenerate() => when(
+  When<Stream<ChatStreamEvent>> stubGenerate() => when(
     () => inference.generate(
       any(),
       model: any(named: 'model'),
@@ -121,17 +121,17 @@ void main() {
     expect(await run(), 'Start here.');
   });
 
-  CreateChatCompletionStreamResponse finished(
-    ChatCompletionFinishReason reason, {
+  ChatStreamEvent finished(
+    FinishReason reason, {
     String content = '',
-  }) => CreateChatCompletionStreamResponse(
+  }) => ChatStreamEvent(
     id: 'chunk',
     object: 'chat.completion.chunk',
     created: 0,
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(content: content),
+        delta: ChatDelta(content: content),
         finishReason: reason,
       ),
     ],
@@ -153,7 +153,7 @@ void main() {
     stubGenerate().thenAnswer(
       (_) => Stream.fromIterable([
         _chunk('The colony moved to the nor'),
-        finished(ChatCompletionFinishReason.length),
+        finished(FinishReason.length),
       ]),
     );
 
@@ -168,7 +168,7 @@ void main() {
     stubGenerate().thenAnswer(
       (_) => Stream.fromIterable([
         _chunk('Done.'),
-        finished(ChatCompletionFinishReason.stop),
+        finished(FinishReason.stop),
       ]),
     );
     expect(await checked(), (text: 'Done.', cutOff: false));
@@ -183,7 +183,7 @@ void main() {
       stubGenerate().thenAnswer(
         (_) => Stream.fromIterable([
           _chunk('<think>Still weighing it'),
-          finished(ChatCompletionFinishReason.length),
+          finished(FinishReason.length),
         ]),
       );
 
@@ -205,36 +205,31 @@ void main() {
     'a tool call comes back assembled from its chunks, with the text beside '
     'it, offered only the given tools under the given pin',
     () async {
-      const tool = ChatCompletionTool(
-        type: ChatCompletionToolType.function,
-        function: FunctionObject(name: 'publish'),
+      const tool = Tool(
+        type: 'function',
+        function: FunctionDefinition(name: 'publish'),
       );
-      const pin = ChatCompletionToolChoiceOption.mode(
-        ChatCompletionToolChoiceMode.required,
+      const pin = ToolChoiceRequired();
+      ChatDelta call(String? name, String arguments) => ChatDelta(
+        toolCalls: [
+          ToolCallDelta(
+            index: 0,
+            id: name == null ? null : 'call-1',
+            type: name == null ? null : 'function',
+            function: FunctionCallDelta(
+              name: name,
+              arguments: arguments,
+            ),
+          ),
+        ],
       );
-      ChatCompletionStreamResponseDelta call(String? name, String arguments) =>
-          ChatCompletionStreamResponseDelta(
-            toolCalls: [
-              ChatCompletionStreamMessageToolCallChunk(
-                index: 0,
-                id: name == null ? null : 'call-1',
-                type: name == null
-                    ? null
-                    : ChatCompletionStreamMessageToolCallChunkType.function,
-                function: ChatCompletionStreamMessageFunctionCall(
-                  name: name,
-                  arguments: arguments,
-                ),
-              ),
-            ],
-          );
-      CreateChatCompletionStreamResponse chunk(
-        ChatCompletionStreamResponseDelta delta,
-      ) => CreateChatCompletionStreamResponse(
+      ChatStreamEvent chunk(
+        ChatDelta delta,
+      ) => ChatStreamEvent(
         id: 'chunk',
         object: 'chat.completion.chunk',
         created: 0,
-        choices: [ChatCompletionStreamResponseChoice(index: 0, delta: delta)],
+        choices: [ChatStreamChoice(index: 0, delta: delta)],
       );
       when(
         () => inference.generate(
@@ -311,7 +306,7 @@ void main() {
         _chunk('Note'),
         _chunk(
           null,
-          usage: const CompletionUsage(
+          usage: const Usage(
             promptTokens: 40,
             completionTokens: 8,
             totalTokens: 48,

@@ -105,7 +105,7 @@ void main() {
   late MockDomainLogger logger;
   late _FakeFiler filer;
   late PersonCaptureModel? sortModel;
-  late FutureOr<List<ChatCompletionMessageToolCall>> Function() answer;
+  late FutureOr<List<ToolCall>> Function() answer;
   late List<String> prompts;
   late Map<String, String> settings;
   late MockSettingsDb settingsDb;
@@ -118,13 +118,13 @@ void main() {
         : Map<String, String>.from(jsonDecode(raw) as Map);
   }
 
-  ChatCompletionMessageToolCall call(
+  ToolCall call(
     List<Map<String, Object?>> items, {
     String? oneLiner,
-  }) => ChatCompletionMessageToolCall(
+  }) => ToolCall(
     id: 'call-1',
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: personCaptureSortToolName,
       arguments: jsonEncode({'oneLiner': ?oneLiner, 'items': items}),
     ),
@@ -563,7 +563,7 @@ void main() {
   ) async {
     final words = Completer<String?>();
     transcription = StubCheckInTranscriptionService(gate: words);
-    final sorted = Completer<List<ChatCompletionMessageToolCall>>();
+    final sorted = Completer<List<ToolCall>>();
     answer = () => sorted.future;
     await open(tester);
     await stop(tester);

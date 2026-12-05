@@ -67,7 +67,7 @@ void main() {
             apiKey: apiKey,
           )
           .toList();
-      return chunks.single.choices!.single.delta!.content!;
+      return chunks.single.choices!.single.delta.content!;
     }
 
     group('isMistralOcrModel', () {
@@ -386,7 +386,7 @@ void main() {
 
         expect(call, 2);
         expect(
-          chunks.single.choices!.single.delta!.content,
+          chunks.single.choices!.single.delta.content,
           'Image 1 text\n\nImage 2 text',
         );
       });

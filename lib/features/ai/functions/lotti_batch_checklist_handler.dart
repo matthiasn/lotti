@@ -51,7 +51,7 @@ class LottiBatchChecklistHandler extends FunctionHandler {
   String get functionName => 'add_multiple_checklist_items';
 
   @override
-  FunctionCallResult processFunctionCall(ChatCompletionMessageToolCall call) {
+  FunctionCallResult processFunctionCall(ToolCall call) {
     // Early check: verify function name matches
     if (call.function.name != functionName) {
       return FunctionCallResult(

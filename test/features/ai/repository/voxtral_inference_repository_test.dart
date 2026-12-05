@@ -78,8 +78,8 @@ void main() {
 
         // Assert - should receive 2 chunks with content
         expect(results.length, equals(2));
-        expect(results[0].choices?.first.delta?.content, equals(chunk1));
-        expect(results[1].choices?.first.delta?.content, equals(chunk2));
+        expect(results[0].choices?.first.delta.content, equals(chunk1));
+        expect(results[1].choices?.first.delta.content, equals(chunk2));
 
         // Verify the request
         final captured = verify(
@@ -131,7 +131,7 @@ void main() {
         // Assert
         expect(results.length, equals(1));
         expect(
-          results[0].choices?.first.delta?.content,
+          results[0].choices?.first.delta.content,
           equals(transcribedText),
         );
         expect(results[0].id, equals('chatcmpl-test'));
@@ -160,7 +160,7 @@ void main() {
 
         // Assert
         expect(results.length, equals(1));
-        expect(results[0].choices?.first.delta?.content, equals(expectedText));
+        expect(results[0].choices?.first.delta.content, equals(expectedText));
 
         final captured = verify(
           () => mockHttpClient.send(captureAny()),
@@ -210,7 +210,7 @@ void main() {
         // Assert
         expect(results.length, 2);
         expect(
-          results.first.choices?.first.delta?.content,
+          results.first.choices?.first.delta.content,
           equals('Transcribed text.'),
         );
         expect(results.last.choices, isEmpty);
@@ -561,7 +561,7 @@ data: [DONE]
 
         // Assert - should still get the valid chunk
         expect(results.length, equals(1));
-        expect(results[0].choices?.first.delta?.content, equals('Valid chunk'));
+        expect(results[0].choices?.first.delta.content, equals('Valid chunk'));
       });
 
       test('should handle empty stream gracefully', () async {
@@ -612,11 +612,11 @@ data: [DONE]
 
         // Assert - all chunks in order
         expect(results.length, equals(5));
-        expect(results[0].choices?.first.delta?.content, equals('Chunk 1. '));
-        expect(results[1].choices?.first.delta?.content, equals('Chunk 2. '));
-        expect(results[2].choices?.first.delta?.content, equals('Chunk 3. '));
-        expect(results[3].choices?.first.delta?.content, equals('Chunk 4. '));
-        expect(results[4].choices?.first.delta?.content, equals('Chunk 5.'));
+        expect(results[0].choices?.first.delta.content, equals('Chunk 1. '));
+        expect(results[1].choices?.first.delta.content, equals('Chunk 2. '));
+        expect(results[2].choices?.first.delta.content, equals('Chunk 3. '));
+        expect(results[3].choices?.first.delta.content, equals('Chunk 4. '));
+        expect(results[4].choices?.first.delta.content, equals('Chunk 5.'));
       });
 
       group('non-streaming mode', () {
@@ -668,7 +668,7 @@ data: [DONE]
           // Assert
           expect(results.length, equals(1));
           expect(
-            results[0].choices?.first.delta?.content,
+            results[0].choices?.first.delta.content,
             equals('Transcribed text.'),
           );
           expect(results[0].id, equals('chatcmpl-test'));
@@ -1242,7 +1242,7 @@ data: [DONE]
         expect(results.length, equals(1));
         expect(
           results[0].choices?.first.finishReason,
-          equals(ChatCompletionFinishReason.stop),
+          equals(FinishReason.stop),
         );
       });
 
@@ -1281,7 +1281,7 @@ data: [DONE]
         expect(results.length, equals(1));
         expect(
           results[0].choices?.first.finishReason,
-          equals(ChatCompletionFinishReason.contentFilter),
+          equals(FinishReason.contentFilter),
         );
       });
 
@@ -1312,7 +1312,7 @@ data: [DONE]
 
         // Assert - should only yield the chunk with content, not the empty stop chunk
         expect(results.length, equals(1));
-        expect(results[0].choices?.first.delta?.content, equals('Some text'));
+        expect(results[0].choices?.first.delta.content, equals('Some text'));
       });
 
       test('should not include language hint for empty string', () async {
@@ -1420,7 +1420,7 @@ data: [DONE]
 
         // Assert - should skip null choices and only yield valid chunk
         expect(results.length, equals(1));
-        expect(results[0].choices?.first.delta?.content, equals('Valid'));
+        expect(results[0].choices?.first.delta.content, equals('Valid'));
       });
 
       test('should handle chunks with empty choices array', () async {
@@ -1450,7 +1450,7 @@ data: [DONE]
 
         // Assert - should skip empty choices and only yield valid chunk
         expect(results.length, equals(1));
-        expect(results[0].choices?.first.delta?.content, equals('Valid'));
+        expect(results[0].choices?.first.delta.content, equals('Valid'));
       });
 
       test('should handle chunks with null delta', () async {
@@ -1480,7 +1480,7 @@ data: [DONE]
 
         // Assert - should skip null delta and only yield valid chunk
         expect(results.length, equals(1));
-        expect(results[0].choices?.first.delta?.content, equals('Valid'));
+        expect(results[0].choices?.first.delta.content, equals('Valid'));
       });
 
       test('should handle chunks with null content in delta', () async {
@@ -1510,7 +1510,7 @@ data: [DONE]
 
         // Assert - should skip null content and only yield valid chunk
         expect(results.length, equals(1));
-        expect(results[0].choices?.first.delta?.content, equals('Valid'));
+        expect(results[0].choices?.first.delta.content, equals('Valid'));
       });
     });
   });

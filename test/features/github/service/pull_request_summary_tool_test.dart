@@ -6,7 +6,7 @@ import 'package:openai_dart/openai_dart.dart';
 import '../pull_request_fixtures.dart';
 
 void main() {
-  String rejection(List<ChatCompletionMessageToolCall> calls) {
+  String rejection(List<ToolCall> calls) {
     try {
       parsePullRequestSummaryToolCall(calls);
     } on PullRequestSummaryToolException catch (e) {

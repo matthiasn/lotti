@@ -9,20 +9,20 @@ import 'package:openai_dart/openai_dart.dart';
 // ---------------------------------------------------------------------------
 
 /// Creates a response chunk containing a thinking block.
-CreateChatCompletionStreamResponse createThinkingChunk({
+ChatStreamEvent createThinkingChunk({
   required String id,
   required int created,
   required String model,
   required String thinking,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: id,
     created: created,
     model: model,
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(
+        delta: ChatDelta(
           content: '<think>\n$thinking\n</think>\n',
         ),
       ),
@@ -31,20 +31,20 @@ CreateChatCompletionStreamResponse createThinkingChunk({
 }
 
 /// Creates a response chunk containing visible text content.
-CreateChatCompletionStreamResponse createTextChunk({
+ChatStreamEvent createTextChunk({
   required String id,
   required int created,
   required String model,
   required String text,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: id,
     created: created,
     model: model,
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(content: text),
+        delta: ChatDelta(content: text),
       ),
     ],
   );
@@ -53,20 +53,20 @@ CreateChatCompletionStreamResponse createTextChunk({
 /// Creates the chunk that says Gemini stopped at its output-token limit
 /// (`finishReason: MAX_TOKENS`), as an OpenAI-compatible `length` finish — so
 /// a caller that stores the text as a whole can tell it was cut.
-CreateChatCompletionStreamResponse createLengthFinishChunk({
+ChatStreamEvent createLengthFinishChunk({
   required String id,
   required int created,
   required String model,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: id,
     created: created,
     model: model,
     choices: const [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(),
-        finishReason: ChatCompletionFinishReason.length,
+        delta: ChatDelta(),
+        finishReason: FinishReason.length,
       ),
     ],
   );
@@ -82,7 +82,7 @@ bool geminiCutAtTokenLimit(Map<String, dynamic> response) {
 }
 
 /// Creates a response chunk containing a tool call.
-CreateChatCompletionStreamResponse createToolCallChunk({
+ChatStreamEvent createToolCallChunk({
   required String id,
   required int created,
   required String model,
@@ -91,19 +91,19 @@ CreateChatCompletionStreamResponse createToolCallChunk({
   required String name,
   required String arguments,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: id,
     created: created,
     model: model,
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(
+        delta: ChatDelta(
           toolCalls: [
-            ChatCompletionStreamMessageToolCallChunk(
+            ToolCallDelta(
               index: index,
               id: toolCallId,
-              function: ChatCompletionStreamMessageFunctionCall(
+              function: FunctionCallDelta(
                 name: name,
                 arguments: arguments,
               ),
@@ -116,7 +116,7 @@ CreateChatCompletionStreamResponse createToolCallChunk({
 }
 
 /// Creates a response chunk containing usage statistics.
-CreateChatCompletionStreamResponse createUsageChunk({
+ChatStreamEvent createUsageChunk({
   required String id,
   required int created,
   required String model,
@@ -124,13 +124,13 @@ CreateChatCompletionStreamResponse createUsageChunk({
   int? completionTokens,
   int? thoughtsTokens,
 }) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: id,
     created: created,
     model: model,
     choices: const [],
-    usage: CompletionUsage(
-      promptTokens: promptTokens,
+    usage: Usage(
+      promptTokens: promptTokens ?? 0,
       completionTokens: completionTokens,
       totalTokens: (promptTokens ?? 0) + (completionTokens ?? 0),
       completionTokensDetails: thoughtsTokens != null

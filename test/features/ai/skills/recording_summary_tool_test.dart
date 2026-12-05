@@ -12,13 +12,13 @@ import 'package:openai_dart/openai_dart.dart';
 import '../../../mocks/mocks.dart';
 import '../../speech_dictionary/test_people.dart';
 
-ChatCompletionMessageToolCall _call(
+ToolCall _call(
   Object arguments, {
   String name = recordingSummaryToolName,
-}) => ChatCompletionMessageToolCall(
+}) => ToolCall(
   id: 'call-1',
-  type: ChatCompletionMessageToolCallType.function,
-  function: ChatCompletionMessageFunctionCall(
+  type: 'function',
+  function: FunctionCall(
     name: name,
     arguments: arguments is String ? arguments : jsonEncode(arguments),
   ),

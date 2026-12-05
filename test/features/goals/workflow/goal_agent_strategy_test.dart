@@ -17,14 +17,14 @@ import 'package:openai_dart/openai_dart.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
-ChatCompletionMessageToolCall _call({
+ToolCall _call({
   required String name,
   required Map<String, dynamic> args,
   String id = 'call-1',
-}) => ChatCompletionMessageToolCall(
+}) => ToolCall(
   id: id,
-  type: ChatCompletionMessageToolCallType.function,
-  function: ChatCompletionMessageFunctionCall(
+  type: 'function',
+  function: FunctionCall(
     name: name,
     arguments: jsonEncode(args),
   ),
@@ -1739,10 +1739,10 @@ void main() {
     () async {
       await strategy.processToolCalls(
         toolCalls: [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-raw',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: GoalAgentToolNames.updateGoalReport,
               arguments: '{not json',
             ),

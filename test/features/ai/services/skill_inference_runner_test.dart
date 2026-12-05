@@ -52,7 +52,7 @@ import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:openai_dart/openai_dart.dart';
+import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 
 import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';

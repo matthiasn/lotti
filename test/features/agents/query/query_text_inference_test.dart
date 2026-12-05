@@ -531,25 +531,25 @@ void main() {
         ).thenAnswer((call) {
           prompts.add(call.positionalArguments.first as String);
           return Stream.fromIterable([
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'chunk',
               object: 'chat.completion.chunk',
               created: 0,
               choices: [
-                ChatCompletionStreamResponseChoice(
+                ChatStreamChoice(
                   index: 0,
-                  delta: ChatCompletionStreamResponseDelta(
+                  delta: ChatDelta(
                     content: '{"passages":[]}',
                   ),
                 ),
               ],
             ),
-            const CreateChatCompletionStreamResponse(
+            const ChatStreamEvent(
               id: 'usage',
               object: 'chat.completion.chunk',
               created: 0,
               choices: [],
-              usage: CompletionUsage(
+              usage: Usage(
                 promptTokens: 60,
                 completionTokens: 15,
                 totalTokens: 75,

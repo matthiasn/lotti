@@ -31,7 +31,7 @@ class TranscriptionException implements Exception {
   final int completedSegments;
 
   /// Provider-reported usage already incurred by the completed segments.
-  final CompletionUsage? partialUsage;
+  final Usage? partialUsage;
 
   /// Provider-reported billing and impact already incurred before failure.
   final MeliousCallImpact? partialImpact;

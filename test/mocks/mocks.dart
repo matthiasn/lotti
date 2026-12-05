@@ -1786,7 +1786,23 @@ class MockConversationStrategy extends Mock implements ConversationStrategy;
 class MockOllamaInferenceRepository extends Mock
     implements OllamaInferenceRepository;
 
-class MockOpenAIClient extends Mock implements OpenAIClient;
+/// An [OpenAIClient] whose `chat.completions` is wired to [chatCompletions].
+/// Mocktail cannot stub through the getter chain, so a test stubs
+/// `client.chatCompletions.createStream(any())`.
+class MockOpenAIClient extends Mock implements OpenAIClient {
+  new() {
+    when(() => chat).thenReturn(chatResource);
+    when(() => chatResource.completions).thenReturn(chatCompletions);
+  }
+
+  final chatResource = MockChatResource();
+  final chatCompletions = MockChatCompletionsResource();
+}
+
+class MockChatResource extends Mock implements ChatResource;
+
+class MockChatCompletionsResource extends Mock
+    implements ChatCompletionsResource;
 
 class MockGeminiInferenceRepository extends Mock
     implements GeminiInferenceRepository;
@@ -1872,8 +1888,8 @@ class FakeAiConfigModel extends Fake implements AiConfigModel;
 class FakeAiConfigInferenceProvider extends Fake
     implements AiConfigInferenceProvider;
 
-class FakeCreateChatCompletionRequest extends Fake
-    implements CreateChatCompletionRequest;
+class FakeChatCompletionCreateRequest extends Fake
+    implements ChatCompletionCreateRequest;
 
 class FakeChecklistData extends Fake implements ChecklistData;
 

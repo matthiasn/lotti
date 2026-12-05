@@ -48,18 +48,16 @@ class QwenLocalInferenceEvalRunner {
   ) async {
     final stopwatch = Stopwatch()..start();
     final content = StringBuffer();
-    final toolCalls = <ChatCompletionMessageToolCall>[];
+    final toolCalls = <ToolCall>[];
     final argumentBuffers = <String, StringBuffer>{};
-    CompletionUsage? usage;
+    Usage? usage;
 
     try {
       await for (final response in repository.generateTextWithMessages(
         messages: [
-          ChatCompletionMessage.system(content: scenario.systemPrompt),
-          ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string(
-              scenario.userPrompt,
-            ),
+          SystemMessage(content: scenario.systemPrompt),
+          ChatMessage.user(
+            scenario.userPrompt,
           ),
         ],
         model: profile.providerModelId,
@@ -72,11 +70,11 @@ class QwenLocalInferenceEvalRunner {
         final choices = response.choices ?? const [];
         for (final choice in choices) {
           final delta = choice.delta;
-          final deltaContent = delta?.content;
+          final deltaContent = delta.content;
           if (deltaContent != null) {
             content.write(deltaContent);
           }
-          final chunks = delta?.toolCalls;
+          final chunks = delta.toolCalls;
           if (chunks == null || chunks.isEmpty) continue;
           _accumulateToolCallChunks(
             toolCalls: toolCalls,
@@ -129,17 +127,17 @@ class QwenLocalInferenceEvalRunner {
 }
 
 void _accumulateToolCallChunks({
-  required List<ChatCompletionMessageToolCall> toolCalls,
+  required List<ToolCall> toolCalls,
   required Map<String, StringBuffer> argumentBuffers,
-  required List<ChatCompletionStreamMessageToolCallChunk> chunks,
+  required List<ToolCallDelta> chunks,
 }) {
   for (final chunk in chunks) {
     var existingIndex = -1;
     if (chunk.id != null && chunk.id!.isNotEmpty) {
       existingIndex = toolCalls.indexWhere((call) => call.id == chunk.id);
     }
-    if (existingIndex < 0 && chunk.index != null) {
-      final chunkIndex = chunk.index!;
+    if (existingIndex < 0) {
+      final chunkIndex = chunk.index;
       if (chunkIndex < toolCalls.length) existingIndex = chunkIndex;
     }
 
@@ -151,10 +149,10 @@ void _accumulateToolCallChunks({
           StringBuffer(existing.function.arguments);
       argumentBuffers[existing.id] = buffer;
       buffer.write(chunk.function?.arguments ?? '');
-      toolCalls[existingIndex] = ChatCompletionMessageToolCall(
+      toolCalls[existingIndex] = ToolCall(
         id: existing.id,
         type: existing.type,
-        function: ChatCompletionMessageFunctionCall(
+        function: FunctionCall(
           name: updatedName != null && updatedName.isNotEmpty
               ? updatedName
               : existing.function.name,
@@ -162,14 +160,14 @@ void _accumulateToolCallChunks({
         ),
       );
     } else if (chunk.function != null) {
-      final toolCallId = chunk.id ?? 'tool_${chunk.index ?? toolCalls.length}';
+      final toolCallId = chunk.id ?? 'tool_${chunk.index}';
       final arguments = chunk.function!.arguments ?? '';
       argumentBuffers[toolCallId] = StringBuffer(arguments);
       toolCalls.add(
-        ChatCompletionMessageToolCall(
+        ToolCall(
           id: toolCallId,
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: chunk.function!.name ?? '',
             arguments: arguments,
           ),
@@ -212,7 +210,7 @@ QwenLocalEvalFailureCategory _classifyResult({
   return QwenLocalEvalFailureCategory.none;
 }
 
-List<ChatCompletionTool> _toolsForScenario(QwenLocalEvalScenario scenario) {
+List<Tool> _toolsForScenario(QwenLocalEvalScenario scenario) {
   final byName = {
     for (final definition in AgentToolRegistry.taskAgentTools)
       definition.name: definition,
@@ -224,9 +222,9 @@ List<ChatCompletionTool> _toolsForScenario(QwenLocalEvalScenario scenario) {
         if (definition == null) {
           throw StateError('Unknown enabled task-agent tool "$name".');
         }
-        return ChatCompletionTool(
-          type: ChatCompletionToolType.function,
-          function: FunctionObject(
+        return Tool(
+          type: 'function',
+          function: FunctionDefinition(
             name: definition.name,
             description: definition.description,
             parameters: definition.parameters,

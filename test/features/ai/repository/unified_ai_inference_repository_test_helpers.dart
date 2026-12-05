@@ -89,7 +89,7 @@ class UnifiedAiInferenceRepositoryTestHarness {
     registerAllFallbackValues();
     getIt.pushNewScope();
     registerFallbackValue(InferenceStatus.idle);
-    registerFallbackValue(ChatCompletionMessageInputAudioFormat.wav);
+    registerFallbackValue(AudioFormat.wav);
     registerFallbackValue(fallbackAiConsumptionEvent);
     suiteTempDir = Directory.systemTemp.createTempSync('lotti_ai_repo_test_');
   }
@@ -255,13 +255,13 @@ AiConfigInferenceProvider createProvider({
   );
 }
 
-CreateChatCompletionStreamResponse createStreamChunk(String content) {
-  return CreateChatCompletionStreamResponse(
+ChatStreamEvent createStreamChunk(String content) {
+  return ChatStreamEvent(
     id: 'test-completion-id',
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(content: content),
+        delta: ChatDelta(content: content),
       ),
     ],
     created: DateTime(2024, 3, 15, 10, 30).millisecondsSinceEpoch ~/ 1000,
@@ -274,20 +274,18 @@ CreateChatCompletionStreamResponse createStreamChunk(String content) {
 /// finish reason. If [usage] is given, the last chunk also carries it, which
 /// mirrors how providers report usage on the final chunk. Replaces verbose
 /// inline [Stream.fromIterable] blocks.
-Stream<CreateChatCompletionStreamResponse> createMockTextStream(
+Stream<ChatStreamEvent> createMockTextStream(
   List<String> chunks, {
-  CompletionUsage? usage,
+  Usage? usage,
 }) {
   return Stream.fromIterable([
     for (var i = 0; i < chunks.length; i++)
-      CreateChatCompletionStreamResponse(
+      ChatStreamEvent(
         id: 'response-${i + 1}',
         choices: [
-          ChatCompletionStreamResponseChoice(
-            delta: ChatCompletionStreamResponseDelta(content: chunks[i]),
-            finishReason: i == chunks.length - 1
-                ? ChatCompletionFinishReason.stop
-                : null,
+          ChatStreamChoice(
+            delta: ChatDelta(content: chunks[i]),
+            finishReason: i == chunks.length - 1 ? FinishReason.stop : null,
             index: 0,
           ),
         ],
@@ -318,7 +316,7 @@ List<AiConsumptionEvent> capturedEvents(AiInteractionCaptureTestBench bench) =>
 /// per-call cost/energy out of band.
 void stubGenerate(
   MockCloudInferenceRepository mock, {
-  required Stream<CreateChatCompletionStreamResponse> stream,
+  required Stream<ChatStreamEvent> stream,
   MeliousCallImpact? impact,
 }) {
   when(
@@ -348,7 +346,7 @@ void stubGenerate(
 /// Stubs `CloudInferenceRepository.generateWithImages` to return [stream].
 void stubGenerateWithImages(
   MockCloudInferenceRepository mock, {
-  required Stream<CreateChatCompletionStreamResponse> stream,
+  required Stream<ChatStreamEvent> stream,
 }) {
   when(
     () => mock.generateWithImages(
@@ -368,7 +366,7 @@ void stubGenerateWithImages(
 /// Stubs `CloudInferenceRepository.generateWithAudio` to return [stream].
 void stubGenerateWithAudio(
   MockCloudInferenceRepository mock, {
-  required Stream<CreateChatCompletionStreamResponse> stream,
+  required Stream<ChatStreamEvent> stream,
 }) {
   when(
     () => mock.generateWithAudio(
@@ -437,15 +435,15 @@ void stubCreateAiResponseEntry(MockAiInputRepository mock) {
   });
 }
 
-CreateChatCompletionStreamResponse createStreamChunkWithToolCalls(
-  List<ChatCompletionStreamMessageToolCallChunk> toolCalls,
+ChatStreamEvent createStreamChunkWithToolCalls(
+  List<ToolCallDelta> toolCalls,
 ) {
-  return CreateChatCompletionStreamResponse(
+  return ChatStreamEvent(
     id: 'test-completion-id',
     choices: [
-      ChatCompletionStreamResponseChoice(
+      ChatStreamChoice(
         index: 0,
-        delta: ChatCompletionStreamResponseDelta(toolCalls: toolCalls),
+        delta: ChatDelta(toolCalls: toolCalls),
       ),
     ],
     created: DateTime(2024, 3, 15, 10, 30).millisecondsSinceEpoch ~/ 1000,
@@ -454,15 +452,15 @@ CreateChatCompletionStreamResponse createStreamChunkWithToolCalls(
   );
 }
 
-ChatCompletionMessageToolCall createMockMessageToolCall({
+ToolCall createMockMessageToolCall({
   required String id,
   required String functionName,
   required String arguments,
 }) {
-  return ChatCompletionMessageToolCall(
+  return ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: functionName,
       arguments: arguments,
     ),
@@ -470,18 +468,18 @@ ChatCompletionMessageToolCall createMockMessageToolCall({
 }
 
 // Create a mock tool call that mimics the structure the implementation expects
-ChatCompletionStreamMessageToolCallChunk createMockToolCall({
+ToolCallDelta createMockToolCall({
   required int index,
   required String? id,
   required String functionName,
   required String arguments,
 }) {
   // Use the actual constructor with proper types
-  return ChatCompletionStreamMessageToolCallChunk(
+  return ToolCallDelta(
     index: index,
     id: id,
-    type: ChatCompletionStreamMessageToolCallChunkType.function,
-    function: ChatCompletionStreamMessageFunctionCall(
+    type: 'function',
+    function: FunctionCallDelta(
       name: functionName,
       arguments: arguments,
     ),

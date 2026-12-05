@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/genui/evolution_catalog.dart';
 import 'package:lotti/features/agents/genui/genui_bridge.dart';
-import 'package:openai_dart/openai_dart.dart';
 
 void main() {
   late EvolutionSurfaces processor;
@@ -29,7 +28,7 @@ void main() {
     test('has correct name and type', () {
       final tool = bridge.toolDefinition;
       expect(tool.function.name, 'render_surface');
-      expect(tool.type, ChatCompletionToolType.function);
+      expect(tool.type, 'function');
     });
 
     test('includes required parameters in schema', () {

@@ -125,7 +125,7 @@ class QueryTextInference {
       final provider = profile.effectiveChatProvider;
       final model = profile.effectiveChatModel;
       final impact = InferenceImpactCollector();
-      Stream<CreateChatCompletionStreamResponse> raw() => cloud.generate(
+      Stream<ChatStreamEvent> raw() => cloud.generate(
         prompt,
         model: profile.effectiveChatModelId,
         temperature: 0.2,
@@ -148,8 +148,7 @@ class QueryTextInference {
               modelId: profile.effectiveChatModelId,
               requestText: '$system\n$prompt',
               invoke: raw,
-              responseText: (chunk) =>
-                  chunk.choices?.firstOrNull?.delta?.content ?? '',
+              responseText: (chunk) => chunk.textDelta ?? '',
               usageForChunk: (chunk) {
                 final usage = chunk.usage;
                 return usage == null
@@ -175,7 +174,7 @@ class QueryTextInference {
               categoryId: categoryId,
             );
       return stream.map(
-        (chunk) => chunk.choices?.firstOrNull?.delta?.content ?? '',
+        (chunk) => chunk.textDelta ?? '',
       );
     }
 

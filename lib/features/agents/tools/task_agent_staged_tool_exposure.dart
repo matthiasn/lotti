@@ -35,7 +35,7 @@ class TaskAgentStagedToolExposure {
            openingTurnExclusions ?? defaultOpeningTurnExclusions;
 
   /// Every tool the wake would otherwise advertise on every turn.
-  final List<ChatCompletionTool> allTools;
+  final List<Tool> allTools;
 
   /// Tool names withheld from the opening turn only.
   final Set<String> openingTurnExclusions;
@@ -53,7 +53,7 @@ class TaskAgentStagedToolExposure {
   ///
   /// Returns the full list from the second turn onward, so nothing is
   /// permanently unreachable and a wake can always finish its report.
-  List<ChatCompletionTool> toolsForTurn(int turnIndex) {
+  List<Tool> toolsForTurn(int turnIndex) {
     if (turnIndex > 0) return allTools;
     return [
       for (final tool in allTools)

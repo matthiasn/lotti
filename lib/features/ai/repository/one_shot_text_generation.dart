@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
@@ -100,10 +99,10 @@ extension OneShotTextGeneration on CloudInferenceRepository {
       geminiThinkingMode: geminiThinkingMode,
       reasoningEffort: reasoningEffort,
     )) {
-      final choice = response.choices?.firstOrNull;
-      final content = choice?.delta?.content;
+      final choice = response.firstChoice;
+      final content = choice?.delta.content;
       if (content != null) buffer.write(content);
-      if (choice?.finishReason == ChatCompletionFinishReason.length) {
+      if (choice?.finishReason == FinishReason.length) {
         cutOff = true;
       }
     }
@@ -115,8 +114,7 @@ extension OneShotTextGeneration on CloudInferenceRepository {
   /// it made with whatever text came alongside, reasoning blocks removed.
   /// Decoding and validating the calls is the caller's; an empty list means
   /// the model answered in prose.
-  Future<({String content, List<ChatCompletionMessageToolCall> toolCalls})>
-  generateToolCalls({
+  Future<({String content, List<ToolCall> toolCalls})> generateToolCalls({
     required String prompt,
     required String systemMessage,
     required String model,
@@ -124,8 +122,8 @@ extension OneShotTextGeneration on CloudInferenceRepository {
     required double temperature,
     required int? maxCompletionTokens,
     required OneShotGenerationAttribution attribution,
-    required List<ChatCompletionTool> tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    required List<Tool> tools,
+    ToolChoice? toolChoice,
     GeminiThinkingMode? geminiThinkingMode,
     ReasoningEffort? reasoningEffort,
   }) async {
@@ -144,7 +142,7 @@ extension OneShotTextGeneration on CloudInferenceRepository {
       tools: tools,
       toolChoice: toolChoice,
     )) {
-      final delta = response.choices?.firstOrNull?.delta;
+      final delta = response.firstChoice?.delta;
       final content = delta?.content;
       if (content != null) buffer.write(content);
       calls.processChunk(delta);
@@ -157,7 +155,7 @@ extension OneShotTextGeneration on CloudInferenceRepository {
 
   /// The completion stream, recorded in the consumption ledger when the
   /// capture is registered.
-  Stream<CreateChatCompletionStreamResponse> _captured({
+  Stream<ChatStreamEvent> _captured({
     required String prompt,
     required String systemMessage,
     required String model,
@@ -167,14 +165,14 @@ extension OneShotTextGeneration on CloudInferenceRepository {
     required OneShotGenerationAttribution attribution,
     required GeminiThinkingMode? geminiThinkingMode,
     required ReasoningEffort? reasoningEffort,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) {
     final capture = getIt.isRegistered<AiInteractionCapture>()
         ? getIt<AiInteractionCapture>()
         : null;
     final impactCollector = InferenceImpactCollector();
-    Stream<CreateChatCompletionStreamResponse> invoke() => generate(
+    Stream<ChatStreamEvent> invoke() => generate(
       prompt,
       model: model,
       temperature: temperature,
@@ -199,8 +197,7 @@ extension OneShotTextGeneration on CloudInferenceRepository {
             modelId: model,
             requestText: prompt,
             invoke: invoke,
-            responseText: (chunk) =>
-                chunk.choices?.firstOrNull?.delta?.content ?? '',
+            responseText: (chunk) => chunk.textDelta ?? '',
             usageForChunk: _usage,
             impact: () => impactCollector.impact,
             triggerType: attribution.triggerType,
@@ -213,7 +210,7 @@ extension OneShotTextGeneration on CloudInferenceRepository {
   }
 }
 
-AiCapturedUsage? _usage(CreateChatCompletionStreamResponse chunk) {
+AiCapturedUsage? _usage(ChatStreamEvent chunk) {
   final usage = chunk.usage;
   if (usage == null) return null;
   return AiCapturedUsage(

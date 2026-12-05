@@ -86,7 +86,7 @@ void main() {
           final result = await stream.first;
 
           // Assert
-          expect(result.choices?.first.delta?.content, equals('Test response'));
+          expect(result.choices?.first.delta.content, equals('Test response'));
 
           // Verify the correct endpoint was called
           final captured = verify(
@@ -104,9 +104,9 @@ void main() {
         const temperature = 0.7;
 
         final tools = [
-          const ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          const Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: 'test_function',
               description: 'Test function',
             ),
@@ -144,7 +144,7 @@ void main() {
         // Assert
         expect(results, isNotEmpty);
         expect(
-          results.first.choices?.first.delta?.content,
+          results.first.choices?.first.delta.content,
           equals('Test response'),
         );
 
@@ -163,9 +163,9 @@ void main() {
         const temperature = 0.7;
 
         final tools = [
-          const ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          const Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: 'get_weather',
               description: 'Get weather information',
             ),
@@ -216,7 +216,7 @@ void main() {
         // Assert
         expect(results, isNotEmpty);
         final toolCallsResponse = results.first;
-        expect(toolCallsResponse.choices?.first.delta?.toolCalls, isNotNull);
+        expect(toolCallsResponse.choices?.first.delta.toolCalls, isNotNull);
       });
 
       test('should retry on timeout', () async {
@@ -258,7 +258,7 @@ void main() {
 
         // Assert
         expect(
-          result.choices?.first.delta?.content,
+          result.choices?.first.delta.content,
           equals('Success after retry'),
         );
         expect(attempts, equals(3));
@@ -402,7 +402,7 @@ void main() {
 
         // Assert
         expect(
-          result.choices?.first.delta?.content,
+          result.choices?.first.delta.content,
           equals('This is an image description'),
         );
 
@@ -522,7 +522,7 @@ void main() {
     });
   });
 
-  group('Content Extraction from ChatCompletionUserMessageContent', () {
+  group('Content Extraction from UserMessageContent', () {
     late OllamaInferenceRepository repository;
     late MockHttpClient mockHttpClient;
 
@@ -536,10 +536,10 @@ void main() {
 
     test('should extract text from list of content parts', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.parts([
-            ChatCompletionMessageContentPart.text(text: 'Hello'),
-            ChatCompletionMessageContentPart.text(text: ' world'),
+        const UserMessage(
+          content: UserPartsContent([
+            TextContentPart(text: 'Hello'),
+            TextContentPart(text: ' world'),
           ]),
         ),
       ];
@@ -586,11 +586,7 @@ void main() {
 
     test('should handle string content directly', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string(
-            'Direct string content',
-          ),
-        ),
+        const UserMessage(content: UserTextContent('Direct string content')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -635,9 +631,7 @@ void main() {
 
     test('should capture thinking content wrapped in think tags', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Test'),
-        ),
+        const UserMessage(content: UserTextContent('Test')),
       ];
 
       final chunks = [
@@ -676,7 +670,7 @@ void main() {
 
       final events = await stream.toList();
       final allContent = events
-          .map((e) => e.choices?.first.delta?.content ?? '')
+          .map((e) => e.choices?.first.delta.content ?? '')
           .join();
 
       // Thinking content is wrapped in <think> tags
@@ -686,9 +680,7 @@ void main() {
 
     test('null or empty thinking fields add no think tags', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Test'),
-        ),
+        const UserMessage(content: UserTextContent('Test')),
       ];
 
       // One chunk with thinking explicitly null, one with an empty string —
@@ -728,7 +720,7 @@ void main() {
           )
           .toList();
       final allContent = events
-          .map((e) => e.choices?.first.delta?.content ?? '')
+          .map((e) => e.choices?.first.delta.content ?? '')
           .join();
 
       expect(allContent, 'First second');
@@ -738,7 +730,7 @@ void main() {
 
     test('should handle tool messages correctly', () async {
       final messages = [
-        const ChatCompletionMessage.tool(
+        const ToolMessage(
           toolCallId: 'tool-123',
           content: 'Tool execution result',
         ),
@@ -787,12 +779,12 @@ void main() {
 
     test('should handle messages with null content', () async {
       final messages = [
-        const ChatCompletionMessage.assistant(
+        const AssistantMessage(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'tool-1',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'test_function',
                 arguments: '{}',
               ),
@@ -844,9 +836,7 @@ void main() {
     test('should handle content that cannot be JSON encoded', () async {
       // Create a message with standard content
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('test content'),
-        ),
+        const UserMessage(content: UserTextContent('test content')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -892,9 +882,7 @@ void main() {
 
     test('should include maxCompletionTokens in options', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Test'),
-        ),
+        const UserMessage(content: UserTextContent('Test')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -939,13 +927,13 @@ void main() {
 
     test('should handle empty text parts in content', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.parts([
-            ChatCompletionMessageContentPart.text(text: ''),
-            ChatCompletionMessageContentPart.text(
+        const UserMessage(
+          content: UserPartsContent([
+            TextContentPart(text: ''),
+            TextContentPart(
               text: '  ',
             ), // Only whitespace
-            ChatCompletionMessageContentPart.text(text: 'Valid text'),
+            TextContentPart(text: 'Valid text'),
           ]),
         ),
       ];
@@ -1006,9 +994,7 @@ void main() {
 
     test('should handle malformed JSON in stream', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Test'),
-        ),
+        const UserMessage(content: UserTextContent('Test')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -1212,9 +1198,7 @@ void main() {
 
     test('should handle tool calls with existing ID in stream', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Test'),
-        ),
+        const UserMessage(content: UserTextContent('Test')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -1245,9 +1229,9 @@ void main() {
         temperature: 0.7,
         provider: provider,
         tools: [
-          const ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          const Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: 'test_function',
               description: 'Test function',
             ),
@@ -1290,8 +1274,8 @@ void main() {
 
       final responses = await futureList;
       expect(responses.length, 1);
-      expect(responses.first.choices?.first.delta?.toolCalls, isNotNull);
-      expect(responses.first.choices?.first.delta?.toolCalls?.length, 1);
+      expect(responses.first.choices?.first.delta.toolCalls, isNotNull);
+      expect(responses.first.choices?.first.delta.toolCalls?.length, 1);
     });
 
     test(
@@ -1301,9 +1285,7 @@ void main() {
         // The repository must use the response's index (not the loop variable)
         // so the downstream accumulator treats them as separate calls.
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Test'),
-          ),
+          const UserMessage(content: UserTextContent('Test')),
         ];
 
         final mockResponse = MockStreamedResponse();
@@ -1333,16 +1315,16 @@ void main() {
           temperature: 0.7,
           provider: provider,
           tools: [
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'set_task_title',
                 description: 'Set title',
               ),
             ),
-            const ChatCompletionTool(
-              type: ChatCompletionToolType.function,
-              function: FunctionObject(
+            const Tool(
+              type: 'function',
+              function: FunctionDefinition(
                 name: 'set_task_language',
                 description: 'Set language',
               ),
@@ -1404,13 +1386,13 @@ void main() {
         expect(responses.length, 2);
 
         // First response should have index 0
-        final firstToolCalls = responses[0].choices!.first.delta!.toolCalls!;
+        final firstToolCalls = responses[0].choices!.first.delta.toolCalls!;
         expect(firstToolCalls.length, 1);
         expect(firstToolCalls.first.index, 0);
         expect(firstToolCalls.first.function?.name, 'set_task_title');
 
         // Second response should have index 1 (not 0!)
-        final secondToolCalls = responses[1].choices!.first.delta!.toolCalls!;
+        final secondToolCalls = responses[1].choices!.first.delta.toolCalls!;
         expect(secondToolCalls.length, 1);
         expect(secondToolCalls.first.index, 1);
         expect(secondToolCalls.first.function?.name, 'set_task_language');
@@ -1419,9 +1401,7 @@ void main() {
 
     test('falls back to loop index when response has no index field', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Test'),
-        ),
+        const UserMessage(content: UserTextContent('Test')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -1480,9 +1460,9 @@ void main() {
             temperature: 0.7,
             provider: provider,
             tools: [
-              const ChatCompletionTool(
-                type: ChatCompletionToolType.function,
-                function: FunctionObject(
+              const Tool(
+                type: 'function',
+                function: FunctionDefinition(
                   name: 'test_fn',
                   description: 'Test',
                 ),
@@ -1492,7 +1472,7 @@ void main() {
           .toList();
 
       expect(responses.length, 1);
-      final toolCalls = responses.first.choices!.first.delta!.toolCalls!;
+      final toolCalls = responses.first.choices!.first.delta.toolCalls!;
       expect(toolCalls.length, 2);
       // Falls back to loop indices 0 and 1
       expect(toolCalls[0].index, 0);
@@ -1505,9 +1485,7 @@ void main() {
         // Two separate stream chunks each with one tool call, both missing
         // id and index. The counter must assign 0 and 1, not 0 and 0.
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Test'),
-          ),
+          const UserMessage(content: UserTextContent('Test')),
         ];
 
         final mockResponse = MockStreamedResponse();
@@ -1571,16 +1549,16 @@ void main() {
               temperature: 0.7,
               provider: provider,
               tools: [
-                const ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(
+                const Tool(
+                  type: 'function',
+                  function: FunctionDefinition(
                     name: 'fn_a',
                     description: 'Test A',
                   ),
                 ),
-                const ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(
+                const Tool(
+                  type: 'function',
+                  function: FunctionDefinition(
                     name: 'fn_b',
                     description: 'Test B',
                   ),
@@ -1591,8 +1569,8 @@ void main() {
 
         // Two separate chunks → two separate responses
         expect(responses.length, 2);
-        final firstToolCalls = responses[0].choices!.first.delta!.toolCalls!;
-        final secondToolCalls = responses[1].choices!.first.delta!.toolCalls!;
+        final firstToolCalls = responses[0].choices!.first.delta.toolCalls!;
+        final secondToolCalls = responses[1].choices!.first.delta.toolCalls!;
         expect(firstToolCalls.first.index, 0);
         expect(secondToolCalls.first.index, 1);
       },
@@ -1604,9 +1582,7 @@ void main() {
         // First chunk has id + index, second chunk has same id but no index.
         // Both should get the same dense index so they merge downstream.
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Test'),
-          ),
+          const UserMessage(content: UserTextContent('Test')),
         ];
 
         final mockResponse = MockStreamedResponse();
@@ -1675,9 +1651,9 @@ void main() {
               temperature: 0.7,
               provider: provider,
               tools: [
-                const ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(
+                const Tool(
+                  type: 'function',
+                  function: FunctionDefinition(
                     name: 'fn_a',
                     description: 'A',
                   ),
@@ -1689,9 +1665,9 @@ void main() {
         // Two chunks emitted
         expect(responses.length, 2);
         final firstIndex =
-            responses[0].choices!.first.delta!.toolCalls!.first.index;
+            responses[0].choices!.first.delta.toolCalls!.first.index;
         final secondIndex =
-            responses[1].choices!.first.delta!.toolCalls!.first.index;
+            responses[1].choices!.first.delta.toolCalls!.first.index;
         // Both should have the same dense index (0) for merging
         expect(firstIndex, 0);
         expect(secondIndex, 0);
@@ -1702,9 +1678,7 @@ void main() {
       'remaps sparse Ollama indices to dense 0-based sequence',
       () async {
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Test'),
-          ),
+          const UserMessage(content: UserTextContent('Test')),
         ];
 
         final mockResponse = MockStreamedResponse();
@@ -1764,16 +1738,16 @@ void main() {
               temperature: 0.7,
               provider: provider,
               tools: [
-                const ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(
+                const Tool(
+                  type: 'function',
+                  function: FunctionDefinition(
                     name: 'fn_a',
                     description: 'A',
                   ),
                 ),
-                const ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(
+                const Tool(
+                  type: 'function',
+                  function: FunctionDefinition(
                     name: 'fn_b',
                     description: 'B',
                   ),
@@ -1783,7 +1757,7 @@ void main() {
             .toList();
 
         expect(responses.length, 1);
-        final toolCalls = responses.first.choices!.first.delta!.toolCalls!;
+        final toolCalls = responses.first.choices!.first.delta.toolCalls!;
         expect(toolCalls.length, 2);
         // Sparse 5,7 → dense 0,1
         expect(toolCalls[0].index, 0);
@@ -1797,9 +1771,7 @@ void main() {
         // Some Ollama versions put index inside the function object rather
         // than at the tool-call level. The parser should handle both.
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Test'),
-          ),
+          const UserMessage(content: UserTextContent('Test')),
         ];
 
         final mockResponse = MockStreamedResponse();
@@ -1850,9 +1822,9 @@ void main() {
               temperature: 0.7,
               provider: provider,
               tools: [
-                const ChatCompletionTool(
-                  type: ChatCompletionToolType.function,
-                  function: FunctionObject(
+                const Tool(
+                  type: 'function',
+                  function: FunctionDefinition(
                     name: 'test_fn',
                     description: 'Test',
                   ),
@@ -1862,7 +1834,7 @@ void main() {
             .toList();
 
         expect(responses.length, 1);
-        final toolCalls = responses.first.choices!.first.delta!.toolCalls!;
+        final toolCalls = responses.first.choices!.first.delta.toolCalls!;
         expect(toolCalls.length, 1);
         // Raw index 5 from function sub-object is remapped to dense 0
         expect(toolCalls.first.index, 0);
@@ -1871,9 +1843,7 @@ void main() {
 
     test('should handle tool calls with pre-encoded arguments', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Test'),
-        ),
+        const UserMessage(content: UserTextContent('Test')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -1921,9 +1891,9 @@ void main() {
         temperature: 0.7,
         provider: provider,
         tools: [
-          const ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          const Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: 'test_function',
               description: 'Test function',
             ),
@@ -1933,15 +1903,13 @@ void main() {
 
       final responses = await stream.toList();
       expect(responses.length, 1);
-      final toolCall = responses.first.choices?.first.delta?.toolCalls?.first;
+      final toolCall = responses.first.choices?.first.delta.toolCalls?.first;
       expect(toolCall?.function?.arguments, '{"already": "encoded"}');
     });
 
     test('should generate tool call ID if missing', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Test'),
-        ),
+        const UserMessage(content: UserTextContent('Test')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -1988,9 +1956,9 @@ void main() {
         temperature: 0.7,
         provider: provider,
         tools: [
-          const ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          const Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: 'test_function',
               description: 'Test function',
             ),
@@ -2000,7 +1968,7 @@ void main() {
 
       final responses = await stream.toList();
       expect(responses.length, 1);
-      final toolCall = responses.first.choices?.first.delta?.toolCalls?.first;
+      final toolCall = responses.first.choices?.first.delta.toolCalls?.first;
       // When Ollama omits the ID, we preserve null so that
       // ToolCallAccumulator can merge continuation chunks by index.
       expect(toolCall?.id, isNull);
@@ -2010,9 +1978,7 @@ void main() {
       'should throw exception on non-200 status with generic error',
       () async {
         final messages = [
-          const ChatCompletionMessage.user(
-            content: ChatCompletionUserMessageContent.string('Hello'),
-          ),
+          const UserMessage(content: UserTextContent('Hello')),
         ];
 
         final mockResponse = MockStreamedResponse();
@@ -2058,9 +2024,7 @@ void main() {
 
     test('should handle malformed JSON in stream gracefully', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
+        const UserMessage(content: UserTextContent('Hello')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -2102,9 +2066,7 @@ void main() {
 
     test('should handle empty stream lines', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
+        const UserMessage(content: UserTextContent('Hello')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -2146,9 +2108,7 @@ void main() {
 
     test('should capture thinking content from response', () async {
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
+        const UserMessage(content: UserTextContent('Hello')),
       ];
 
       final mockResponse = MockStreamedResponse();
@@ -2191,7 +2151,7 @@ void main() {
       // </think> closing tag, and final content
       expect(responses, hasLength(3));
       final allContent = responses
-          .map((e) => e.choices?.first.delta?.content ?? '')
+          .map((e) => e.choices?.first.delta.content ?? '')
           .join();
       expect(allContent, contains('<think>processing...</think>'));
       expect(allContent, contains('final response'));
@@ -2405,9 +2365,7 @@ void main() {
       final events = await thinkingRepo
           .generateTextWithMessages(
             messages: [
-              const ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Hi'),
-              ),
+              const UserMessage(content: UserTextContent('Hi')),
             ],
             model: 'gemma4:26b',
             temperature: 0.7,
@@ -2416,7 +2374,7 @@ void main() {
           .toList();
 
       final allContent = events
-          .map((e) => e.choices?.first.delta?.content ?? '')
+          .map((e) => e.choices?.first.delta.content ?? '')
           .join();
       expect(allContent, contains('<think>deep thought</think>'));
     });
@@ -2458,9 +2416,7 @@ void main() {
       final events = await thinkingRepo
           .generateTextWithMessages(
             messages: [
-              const ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Hi'),
-              ),
+              const UserMessage(content: UserTextContent('Hi')),
             ],
             model: 'gemma4:26b',
             temperature: 0.7,
@@ -2469,7 +2425,7 @@ void main() {
           .toList();
 
       final allContent = events
-          .map((e) => e.choices?.first.delta?.content ?? '')
+          .map((e) => e.choices?.first.delta.content ?? '')
           .join();
 
       // Exactly one `<think>` opener and one `</think>` closer should
@@ -2518,9 +2474,7 @@ void main() {
         final events = await thinkingRepo
             .generateTextWithMessages(
               messages: [
-                const ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Hi'),
-                ),
+                const UserMessage(content: UserTextContent('Hi')),
               ],
               model: 'gemma4:26b',
               temperature: 0.7,
@@ -2528,9 +2482,7 @@ void main() {
             )
             .toList();
 
-        final allContent = events
-            .map((e) => e.choices?.firstOrNull?.delta?.content ?? '')
-            .join();
+        final allContent = events.map((e) => e.textDelta ?? '').join();
         expect(allContent, contains('<think>final thoughts</think>'));
 
         // The terminal chunk's usage must still be reported.
@@ -2551,7 +2503,7 @@ void main() {
         createdAt: DateTime(2026, 3, 15),
         inferenceProviderType: InferenceProviderType.ollama,
       );
-      Future<List<ChatCompletionFinishReason?>> finishes(
+      Future<List<FinishReason?>> finishes(
         String doneReason,
       ) async {
         final mockResponse = MockStreamedResponse();
@@ -2574,9 +2526,7 @@ void main() {
         final events = await thinkingRepo
             .generateTextWithMessages(
               messages: [
-                const ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Hi'),
-                ),
+                const UserMessage(content: UserTextContent('Hi')),
               ],
               model: 'gemma4:26b',
               temperature: 0.7,
@@ -2585,14 +2535,13 @@ void main() {
             .toList();
         return [
           for (final event in events)
-            if (event.choices?.firstOrNull case final choice?)
-              choice.finishReason,
+            if (event.firstChoice case final choice?) choice.finishReason,
         ];
       }
 
       expect(await finishes('length'), [
         null,
-        ChatCompletionFinishReason.length,
+        FinishReason.length,
       ]);
       expect(await finishes('stop'), [null]);
     });
@@ -2632,9 +2581,7 @@ void main() {
         final events = await thinkingRepo
             .generateTextWithMessages(
               messages: [
-                const ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Hi'),
-                ),
+                const UserMessage(content: UserTextContent('Hi')),
               ],
               model: 'gemma4:26b',
               temperature: 0.7,
@@ -2643,7 +2590,7 @@ void main() {
             .toList();
 
         final allContent = events
-            .map((e) => e.choices?.first.delta?.content ?? '')
+            .map((e) => e.choices?.first.delta.content ?? '')
             .join();
         expect(allContent, contains('<think>reason</think>'));
         expect(allContent, contains('answer'));
@@ -2685,9 +2632,7 @@ void main() {
       final events = await thinkingRepo
           .generateTextWithMessages(
             messages: [
-              const ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Hi'),
-              ),
+              const UserMessage(content: UserTextContent('Hi')),
             ],
             model: 'gemma4:26b',
             temperature: 0.7,
@@ -2696,7 +2641,7 @@ void main() {
           .toList();
 
       final allContent = events
-          .map((e) => e.choices?.first.delta?.content ?? '')
+          .map((e) => e.choices?.first.delta.content ?? '')
           .join();
       expect(allContent, contains('<think>42</think>'));
       expect(allContent, contains('done'));
@@ -2754,21 +2699,9 @@ void main() {
     });
 
     test(
-      'developer message with parts content falls into jsonEncode branch '
-      '(line 139)',
+      'developer message is sent with its role and text unchanged',
       () async {
-        // ChatCompletionDeveloperMessageContent is NOT a String and NOT a
-        // ChatCompletionUserMessageContent, so it hits the `else if` branch
-        // at line 136–142 and jsonEncode is called.
-        final messages = [
-          const ChatCompletionMessage.developer(
-            content: ChatCompletionDeveloperMessageContent.parts([
-              ChatCompletionMessageContentPart.text(
-                text: 'You are helpful',
-              ),
-            ]),
-          ),
-        ];
+        const messages = [DeveloperMessage(content: 'You are helpful')];
 
         when(
           () => mockClient.send(any()),
@@ -2792,8 +2725,7 @@ void main() {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         final jsonMessages = body['messages'] as List<dynamic>;
         final firstMsg = jsonMessages[0] as Map<String, dynamic>;
-        // The content should have been JSON-encoded (not null or empty).
-        expect(firstMsg['content'], isNotEmpty);
+        expect(firstMsg, {'role': 'developer', 'content': 'You are helpful'});
       },
     );
   });
@@ -2862,7 +2794,7 @@ void main() {
             .toList();
 
         expect(results, isNotEmpty);
-        expect(results.first.choices?.first.delta?.content, 'described');
+        expect(results.first.choices?.first.delta.content, 'described');
 
         // Verify warmUpModel was called (line 249).
         verify(

@@ -32,7 +32,7 @@ final _upperInitial = RegExp(r'^\p{Lu}', unicode: true);
 /// [toolName] is the tool that carries the proposals under
 /// [TranscriptNameCorrectionToolArgs.corrections] alongside its own result.
 List<TranscriptNameProposal> parseTranscriptNameCorrections(
-  List<ChatCompletionMessageToolCall> toolCalls, {
+  List<ToolCall> toolCalls, {
   required String toolName,
 }) {
   final call = toolCalls.where((c) => c.function.name == toolName).firstOrNull;

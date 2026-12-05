@@ -8,8 +8,12 @@ import 'package:lotti/features/ai/repository/ollama_inference_repository.dart'
     show ModelNotInstalledException;
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/util/ai_error_utils.dart';
-import 'package:openai_dart/openai_dart.dart' show OpenAIClientException;
-import 'package:openai_dart/src/generated/client.dart' show HttpMethod;
+import 'package:openai_dart/openai_dart.dart'
+    show
+        ApiException,
+        AuthenticationException,
+        InternalServerException,
+        NotFoundException;
 
 // A generic error class that might have a body or message
 class TestErrorWithMessage {
@@ -63,15 +67,6 @@ class TestErrorToStringReturnsEmpty {
 }
 
 // Mock OpenAI error for runtime type testing
-class _MockOpenAIError {
-  new(this.code, this.message);
-  final String code;
-  final String message;
-
-  @override
-  String toString() => 'OpenAIError: $code $message';
-}
-
 // Mock RequestException for runtime type testing
 class _MockRequestException {
   new(this.code, this.message);
@@ -347,21 +342,20 @@ void main() {
       }, tags: 'glados');
 
       test('handles Ollama model not found error', () {
-        const error = '''
-OpenAIClientException({
-  "uri": "http://localhost:11434/v1/chat/completions",
-  "method": "POST",
-  "code": 404,
-  "message": "Unsuccessful response",
-  "body": {
-    "error": {
-      "message": "model "gemma3:12b-it-qat" not found, try pulling it first",
-      "type": "api_error",
-      "param": null,
-      "code": null
-    }
-  }
-})''';
+        const error = ApiException(
+          message: 'model "gemma3:12b-it-qat" not found, try pulling it first',
+          statusCode: 404,
+          type: 'api_error',
+          body: {
+            'error': {
+              'message':
+                  'model "gemma3:12b-it-qat" not found, try pulling it first',
+              'type': 'api_error',
+              'param': null,
+              'code': null,
+            },
+          },
+        );
 
         final result = AiErrorUtils.categorizeError(error);
 
@@ -371,18 +365,13 @@ OpenAIClientException({
       });
 
       test('handles generic model not found error', () {
-        const error = '''
-OpenAIClientException({
-  "uri": "https://api.openai.com/v1/chat/completions",
-  "method": "POST",
-  "code": 404,
-  "message": "Not Found",
-  "body": {
-    "error": {
-      "message": "The model gpt-5 not found"
-    }
-  }
-})''';
+        const error = ApiException(
+          message: 'The model gpt-5 not found',
+          statusCode: 404,
+          body: {
+            'error': {'message': 'The model gpt-5 not found'},
+          },
+        );
 
         final result = AiErrorUtils.categorizeError(error);
 
@@ -414,8 +403,8 @@ OpenAIClientException({
       });
 
       test('handles OpenAI API errors with different runtime types', () {
-        // Mock error with OpenAI runtime type
-        final openAiError = _MockOpenAIError('401', 'Unauthorized');
+        // openai_dart's typed 401, whose text carries no status
+        const openAiError = AuthenticationException(message: 'Unauthorized');
         final result1 = AiErrorUtils.categorizeError(openAiError);
         expect(result1.type, InferenceErrorType.authentication);
 
@@ -475,7 +464,7 @@ OpenAIClientException({
 
       test('handles API errors through _handleApiError', () {
         // Test 404 resource not found (non-model)
-        final notFoundError = _MockOpenAIError('404', 'Not Found');
+        const notFoundError = NotFoundException(message: 'Not Found');
         final result1 = AiErrorUtils.categorizeError(notFoundError);
         expect(
           result1.type,
@@ -484,22 +473,34 @@ OpenAIClientException({
         expect(result1.message, contains('Not Found'));
 
         // Test 500 server error through API error handler
-        final serverError = _MockOpenAIError('500', 'Internal Server Error');
+        const serverError = InternalServerException(
+          message: 'Internal Server Error',
+          statusCode: 500,
+        );
         final result2 = AiErrorUtils.categorizeError(serverError);
         expect(result2.type, InferenceErrorType.serverError);
 
         // Test 502 Bad Gateway through API error handler
-        final badGatewayError = _MockOpenAIError('502', 'Bad Gateway');
+        const badGatewayError = InternalServerException(
+          message: 'Bad Gateway',
+          statusCode: 502,
+        );
         final result3 = AiErrorUtils.categorizeError(badGatewayError);
         expect(result3.type, InferenceErrorType.serverError);
 
         // Test 503 Service Unavailable through API error handler
-        final unavailableError = _MockOpenAIError('503', 'Service Unavailable');
+        const unavailableError = InternalServerException(
+          message: 'Service Unavailable',
+          statusCode: 503,
+        );
         final result4 = AiErrorUtils.categorizeError(unavailableError);
         expect(result4.type, InferenceErrorType.serverError);
 
         // Test 504 Gateway Timeout through API error handler
-        final timeoutError = _MockOpenAIError('504', 'Gateway Timeout');
+        const timeoutError = InternalServerException(
+          message: 'Gateway Timeout',
+          statusCode: 504,
+        );
         final result5 = AiErrorUtils.categorizeError(timeoutError);
         expect(result5.type, InferenceErrorType.serverError);
       });
@@ -1160,12 +1161,14 @@ OpenAIClientException({
   });
 
   group('isOutOfCredit', () {
-    OpenAIClientException openAiCompatible(int code, Object body) =>
-        OpenAIClientException(
-          message: 'Unsuccessful response',
-          uri: Uri.parse('https://api.example.com/v1/chat/completions'),
-          method: HttpMethod.post,
-          code: code,
+    // As openai_dart raises it: the provider's message lifted out of the
+    // decoded error body, which travels along.
+    ApiException openAiCompatible(int code, Map<String, dynamic> body) =>
+        ApiException(
+          message:
+              ((body['error'] as Map?)?['message'] as String?) ??
+              'Unsuccessful response',
+          statusCode: code,
           body: body,
         );
 
@@ -1379,14 +1382,19 @@ OpenAIClientException({
     test("relays a provider's own words", () {
       expect(
         AiErrorUtils.providerMessage(
-          OpenAIClientException(
-            message: 'Unsuccessful response',
-            uri: Uri.parse('https://openrouter.ai/api/v1/chat/completions'),
-            method: HttpMethod.post,
-            code: 402,
-            body:
-                '{"error": {"code": 402, "message": "Insufficient credits. '
-                'Add more using https://openrouter.ai/credits"}}',
+          const ApiException(
+            message:
+                'Insufficient credits. Add more using '
+                'https://openrouter.ai/credits',
+            statusCode: 402,
+            body: {
+              'error': {
+                'code': 402,
+                'message':
+                    'Insufficient credits. Add more using '
+                    'https://openrouter.ai/credits',
+              },
+            },
           ),
         ),
         'Insufficient credits. Add more using https://openrouter.ai/credits',

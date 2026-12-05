@@ -8,12 +8,12 @@ import 'package:openai_dart/openai_dart.dart';
 void main() {
   const helpers = CloudInferenceRequestHelpers();
 
-  CreateChatCompletionStreamResponse chunk(String content) {
-    return CreateChatCompletionStreamResponse(
+  ChatStreamEvent chunk(String content) {
+    return ChatStreamEvent(
       id: 'response-id',
       choices: [
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(content: content),
+        ChatStreamChoice(
+          delta: ChatDelta(content: content),
           index: 0,
         ),
       ],
@@ -24,9 +24,7 @@ void main() {
 
   group('createBaseRequest tool-choice resolution', () {
     test('explicit toolChoice is forwarded verbatim', () {
-      const explicit = ChatCompletionToolChoiceOption.mode(
-        ChatCompletionToolChoiceMode.none,
-      );
+      const explicit = ToolChoiceNone();
       final request = helpers.createBaseRequest(
         messages: const [],
         model: 'gpt-4',
@@ -40,17 +38,15 @@ void main() {
         messages: const [],
         model: 'gpt-4',
         tools: const [
-          ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(name: 'do_thing'),
+          Tool(
+            type: 'function',
+            function: FunctionDefinition(name: 'do_thing'),
           ),
         ],
       );
       expect(
         request.toolChoice,
-        const ChatCompletionToolChoiceOption.mode(
-          ChatCompletionToolChoiceMode.auto,
-        ),
+        const ToolChoiceAuto(),
       );
     });
 
@@ -72,12 +68,11 @@ void main() {
         maxTokens: 256,
         reasoningEffort: ReasoningEffort.high,
       );
-      expect(request.model.toString(), contains('gpt-4o'));
+      expect(request.model, contains('gpt-4o'));
       expect(request.temperature, 0.3);
       expect(request.maxCompletionTokens, 128);
       expect(request.maxTokens, 256);
       expect(request.reasoningEffort, ReasoningEffort.high);
-      expect(request.stream, isTrue);
     });
   });
 
@@ -131,11 +126,11 @@ void main() {
     test('pause and resume reach the upstream subscription', () async {
       var paused = false;
       var resumed = false;
-      final source = StreamController<CreateChatCompletionStreamResponse>(
+      final source = StreamController<ChatStreamEvent>(
         onPause: () => paused = true,
         onResume: () => resumed = true,
       );
-      final received = Completer<CreateChatCompletionStreamResponse>();
+      final received = Completer<ChatStreamEvent>();
       final subscription =
           helpers.filterAnthropicPings(source.stream).listen(received.complete)
             ..pause();
@@ -144,7 +139,7 @@ void main() {
       expect(received.isCompleted, isFalse);
       subscription.resume();
       expect(
-        (await received.future).choices?.single.delta?.content,
+        (await received.future).choices?.single.delta.content,
         'resumed answer',
       );
       expect(resumed, isTrue);
@@ -156,7 +151,7 @@ void main() {
       var listened = false;
       var cancelled = false;
       var closed = 0;
-      final source = StreamController<CreateChatCompletionStreamResponse>(
+      final source = StreamController<ChatStreamEvent>(
         onListen: () => listened = true,
         onCancel: () => cancelled = true,
       );
@@ -172,27 +167,30 @@ void main() {
       expect(closed, 1);
       await source.close();
     });
-    test('swallows Anthropic ping errors and keeps valid chunks', () async {
-      final source = Stream<CreateChatCompletionStreamResponse>.multi((c) {
-        c
-          ..add(chunk('first'))
-          ..addError(
-            "type 'Null' is not a subtype of type 'List<dynamic>' "
-            'in type cast (choices)',
-          )
-          ..add(chunk('second'))
-          ..close();
-      });
+    test('drops Anthropic pings and keeps content and usage chunks', () async {
+      // openai_dart parses `{"type": "ping"}` into an event with neither
+      // choices nor usage.
+      final source = Stream<ChatStreamEvent>.fromIterable([
+        chunk('first'),
+        ChatStreamEvent.fromJson(const {'type': 'ping'}),
+        chunk('second'),
+        const ChatStreamEvent(
+          usage: Usage(promptTokens: 3, completionTokens: 2, totalTokens: 5),
+        ),
+      ]);
 
       final result = await helpers.filterAnthropicPings(source).toList();
 
-      expect(result, hasLength(2));
-      expect(result[0].choices?.first.delta?.content, 'first');
-      expect(result[1].choices?.first.delta?.content, 'second');
+      expect(result.map((event) => event.textDelta), [
+        'first',
+        'second',
+        null,
+      ]);
+      expect(result.last.usage?.totalTokens, 5);
     });
 
     test('propagates non-Anthropic errors downstream', () {
-      final source = Stream<CreateChatCompletionStreamResponse>.multi((c) {
+      final source = Stream<ChatStreamEvent>.multi((c) {
         c
           ..add(chunk('only'))
           ..addError('Network error: Connection refused')

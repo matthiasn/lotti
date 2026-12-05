@@ -202,7 +202,7 @@ class GoalAgentStrategy extends ConversationStrategy
 
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
     _toolCallBatch++;
@@ -346,7 +346,7 @@ class GoalAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleUpdateReport(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -571,7 +571,7 @@ class GoalAgentStrategy extends ConversationStrategy
   );
 
   Future<void> _handleReplyToUser(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -598,7 +598,7 @@ class GoalAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleCreateAd(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -617,7 +617,7 @@ class GoalAgentStrategy extends ConversationStrategy
   /// `ask_goal_question`: one per wake, validated here; persistence decides
   /// whether its banner may still be raised.
   Future<void> _handleQuestion(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -643,7 +643,7 @@ class GoalAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleAdAction(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
     List<GoalAdAction> sink,
@@ -694,7 +694,7 @@ class GoalAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleSnoozeAd(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -790,7 +790,7 @@ class GoalAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleProposeRevision(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -823,7 +823,7 @@ class GoalAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _handleObservation(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -856,7 +856,7 @@ class GoalAgentStrategy extends ConversationStrategy
   /// withholds its reply: a search that found nothing must not cost the
   /// user the answer they asked for.
   Future<void> _handleMemorySearch(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -880,7 +880,7 @@ class GoalAgentStrategy extends ConversationStrategy
   /// kept never withholds the user's reply. The answer says whether it was
   /// kept or waits for the user, so the model never claims more.
   Future<void> _handleRememberFact(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
@@ -939,7 +939,7 @@ class GoalAgentStrategy extends ConversationStrategy
   String _trimmed(Object? value) => value is String ? value.trim() : '';
 
   Future<void> _accept(
-    ChatCompletionMessageToolCall call,
+    ToolCall call,
     ConversationManager manager,
     String response,
   ) async {
@@ -951,7 +951,7 @@ class GoalAgentStrategy extends ConversationStrategy
   }
 
   Future<void> _reject({
-    required ChatCompletionMessageToolCall call,
+    required ToolCall call,
     required ConversationManager manager,
     required String error,
   }) async {

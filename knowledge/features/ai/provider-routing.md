@@ -391,10 +391,9 @@ appends the text unchanged.
 
 **Every other Mistral image request goes to `MistralInferenceRepository`, never
 openai_dart.** Vision models such as Mistral Large 4 stream `delta.content` as a
-list of chunks (`[{"type": "text", "text": "…"}]`), and openai_dart 0.6's
-generated stream-delta parser casts `content` as `String?`, so the shared
-fallback failed on the first chunk (`type 'List<dynamic>' is not a subtype of
-type 'String?'`) before any app code saw it. `generateWithImages` on the Mistral
+list of chunks (`[{"type": "text", "text": "…"}]`), and openai_dart's
+stream-delta parser (0.6 and 13 alike) casts `content` as `String?`, so the
+shared fallback fails on the first chunk before any app code sees it. `generateWithImages` on the Mistral
 repository sends the text plus `data:` URI `image_url` parts through the same
 hand-parsed SSE loop as `generateText`, where `MistralStreamContent` flattens
 either shape; tools and the row's thinking mode are forwarded as for text.

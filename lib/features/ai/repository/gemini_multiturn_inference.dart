@@ -37,10 +37,10 @@ import 'package:openai_dart/openai_dart.dart';
 /// - [turnIndex]: Current turn number for generating unique tool call IDs that
 ///   don't collide across conversation turns. This prevents signature/name
 ///   lookup errors when replaying multi-turn function calls.
-Stream<CreateChatCompletionStreamResponse> generateGeminiTextWithMessages({
+Stream<ChatStreamEvent> generateGeminiTextWithMessages({
   required GeminiStreamSender sender,
   required DomainLogger domainLogger,
-  required List<ChatCompletionMessage> messages,
+  required List<ChatMessage> messages,
   required String model,
   required double temperature,
   required GeminiThinkingConfig thinkingConfig,
@@ -48,8 +48,8 @@ Stream<CreateChatCompletionStreamResponse> generateGeminiTextWithMessages({
   Map<String, String>? thoughtSignatures,
   String? systemMessage,
   int? maxCompletionTokens,
-  List<ChatCompletionTool>? tools,
-  ChatCompletionToolChoiceOption? toolChoice,
+  List<Tool>? tools,
+  ToolChoice? toolChoice,
   ThoughtSignatureCollector? signatureCollector,
   int? turnIndex,
 }) async* {

@@ -297,7 +297,7 @@ class TaskAgentStrategy extends ConversationStrategy {
   final TaskAgentStagedToolExposure? stagedToolExposure;
 
   @override
-  List<ChatCompletionTool>? toolsForTurn({
+  List<Tool>? toolsForTurn({
     required int turnIndex,
     required ConversationManager manager,
   }) => stagedToolExposure?.toolsForTurn(turnIndex);
@@ -335,7 +335,7 @@ class TaskAgentStrategy extends ConversationStrategy {
 
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
     // Persist the assistant message (the one that requested tool calls).

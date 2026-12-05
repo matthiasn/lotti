@@ -14,21 +14,21 @@ extension _MeliousChat on MeliousInferenceRepository {
   /// not needed for the measured call sites. Cancelling the stream aborts only
   /// its HTTP request, so a query deadline does not wait for the longer backend
   /// timeout or close the shared client used by sibling requests.
-  Stream<CreateChatCompletionStreamResponse> _nonStreamingChat({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> _nonStreamingChat({
+    required List<ChatMessage> messages,
     required String model,
     required String baseUrl,
     required String apiKey,
     required InferenceImpactCollector impactCollector,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
   }) {
     final abort = Completer<void>();
     var cancelled = false;
-    late final StreamController<CreateChatCompletionStreamResponse> controller;
+    late final StreamController<ChatStreamEvent> controller;
     Future<void> run() async {
       try {
         final result = await _postChatCompletion(
@@ -50,7 +50,6 @@ extension _MeliousChat on MeliousInferenceRepository {
               model,
               reasoningEffort,
             ),
-            stream: false,
           ),
         );
         if (result.impact.hasData) {
@@ -60,15 +59,15 @@ extension _MeliousChat on MeliousInferenceRepository {
 
         final id = 'melious-chat-${const Uuid().v4()}';
         controller.add(
-          CreateChatCompletionStreamResponse(
+          ChatStreamEvent(
             id: id,
             created: 0,
             model: model,
             choices: [
-              ChatCompletionStreamResponseChoice(
+              ChatStreamChoice(
                 index: 0,
                 finishReason: result.finishReason,
-                delta: ChatCompletionStreamResponseDelta(
+                delta: ChatDelta(
                   content: result.content.isEmpty ? null : result.content,
                   toolCalls: result.toolCalls.isEmpty ? null : result.toolCalls,
                 ),
@@ -81,7 +80,7 @@ extension _MeliousChat on MeliousInferenceRepository {
         final usage = result.usage;
         if (usage != null) {
           controller.add(
-            CreateChatCompletionStreamResponse(
+            ChatStreamEvent(
               id: id,
               created: 0,
               model: model,
@@ -97,7 +96,7 @@ extension _MeliousChat on MeliousInferenceRepository {
       }
     }
 
-    controller = StreamController<CreateChatCompletionStreamResponse>(
+    controller = StreamController<ChatStreamEvent>(
       onListen: () => unawaited(run()),
       onCancel: () {
         cancelled = true;
@@ -111,7 +110,7 @@ extension _MeliousChat on MeliousInferenceRepository {
     required String baseUrl,
     required String apiKey,
     required Future<void> abortTrigger,
-    required CreateChatCompletionRequest request,
+    required ChatCompletionCreateRequest request,
     Duration timeout = MeliousInferenceRepository._chatCompletionTimeout,
   }) async {
     final uri = MeliousInferenceRepository._buildEndpointUri(
@@ -126,7 +125,7 @@ extension _MeliousChat on MeliousInferenceRepository {
               'Accept': 'application/json',
               'Authorization': 'Bearer ${apiKey.trim()}',
             })
-            ..body = jsonEncode(request.toJson());
+            ..body = jsonEncode({...request.toJson(), 'stream': false});
       final response = await httpClient
           .send(upload)
           .then(http.Response.fromStream)
@@ -210,7 +209,7 @@ extension _MeliousChat on MeliousInferenceRepository {
   /// same provider `index`, or to the previous call when it gives none. Read
   /// as one call per entry, the name lands on a call with no arguments and
   /// the caller sees only nameless calls.
-  static List<ChatCompletionStreamMessageToolCallChunk> _parseToolCalls(
+  static List<ToolCallDelta> _parseToolCalls(
     Object? raw,
   ) {
     if (raw is! List) return const [];
@@ -247,10 +246,10 @@ extension _MeliousChat on MeliousInferenceRepository {
     }
     return [
       for (final (slot, call) in calls.indexed)
-        ChatCompletionStreamMessageToolCallChunk(
+        ToolCallDelta(
           index: call.position,
           id: call.id,
-          function: ChatCompletionStreamMessageFunctionCall(
+          function: FunctionCallDelta(
             name: call.name,
             arguments: arguments[slot].toString(),
           ),

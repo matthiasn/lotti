@@ -118,7 +118,7 @@ class DayAgentStrategy extends ConversationStrategy {
 
   @override
   Future<ConversationAction> processToolCalls({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
     await _recordAssistantMessage();
@@ -212,7 +212,7 @@ class DayAgentStrategy extends ConversationStrategy {
   }
 
   Future<void> _recordCallsSkippedAfterTerminalArtifact({
-    required Iterable<ChatCompletionMessageToolCall> calls,
+    required Iterable<ToolCall> calls,
     required String terminalToolName,
     required ConversationManager manager,
   }) async {

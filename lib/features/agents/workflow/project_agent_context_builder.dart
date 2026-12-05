@@ -330,7 +330,7 @@ is listed under `## Open Proposal Guard` with its fingerprint.
   /// open has nothing it could withdraw. [hasFoldedHistory] admits
   /// `search_memory`; an agent whose whole log is in the prompt has nothing
   /// to recall.
-  List<ChatCompletionTool> buildToolDefinitions({
+  List<Tool> buildToolDefinitions({
     bool hasOpenProposals = false,
     bool hasFoldedHistory = false,
   }) {

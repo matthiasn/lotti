@@ -386,7 +386,7 @@ class MistralInferenceRepository {
   /// Mistral's native payload represents `input_audio` as the base64 string,
   /// unlike the OpenAI-compatible object used by Melious. Task instructions
   /// and speech-dictionary context remain in the adjacent text content part.
-  Stream<CreateChatCompletionStreamResponse> transcribeChatAudio({
+  Stream<ChatStreamEvent> transcribeChatAudio({
     required String model,
     required String audioBase64,
     required String baseUrl,
@@ -423,7 +423,7 @@ class MistralInferenceRepository {
   /// function). [reasoningEffort], the caller's effort for this request, wins
   /// over the row's [thinkingMode]; either is sent as `reasoning_effort` only
   /// for adjustable-reasoning models, see [reasoningEffortWireValue].
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required String baseUrl,
@@ -431,8 +431,8 @@ class MistralInferenceRepository {
     String? systemMessage,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
     GeminiThinkingMode? thinkingMode,
   }) async* {
@@ -462,15 +462,15 @@ class MistralInferenceRepository {
   /// the same tool-selection override and reasoning effort as [generateText].
   /// [promptCacheKey] is sent as `prompt_cache_key`, which Mistral documents
   /// as raising the chance that requests sharing a prefix hit its cache.
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required String baseUrl,
     required String apiKey,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
     GeminiThinkingMode? thinkingMode,
     String? promptCacheKey,
@@ -498,7 +498,7 @@ class MistralInferenceRepository {
   /// Kept off openai_dart: vision models such as Mistral Large 4 stream
   /// `delta.content` as a list of chunks, which the SDK's `String?` cast
   /// rejects on the first chunk. [_generate] parses either shape.
-  Stream<CreateChatCompletionStreamResponse> generateWithImages({
+  Stream<ChatStreamEvent> generateWithImages({
     required String prompt,
     required List<String> images,
     required String model,
@@ -507,8 +507,8 @@ class MistralInferenceRepository {
     String? systemMessage,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     GeminiThinkingMode? thinkingMode,
   }) => _generate(
     messages: [
@@ -553,11 +553,11 @@ class MistralInferenceRepository {
   }) {
     if (!isMistralAdjustableReasoningModelId(model)) return null;
     final level = switch (requested) {
-      ReasoningEffort.minimal => 0,
+      ReasoningEffort.none || ReasoningEffort.minimal => 0,
       ReasoningEffort.low => 1,
       ReasoningEffort.medium => 2,
-      ReasoningEffort.high => 3,
-      null => switch (thinkingMode) {
+      ReasoningEffort.high || ReasoningEffort.xhigh || ReasoningEffort.max => 3,
+      ReasoningEffort.unknown || null => switch (thinkingMode) {
         GeminiThinkingMode.minimal => 0,
         GeminiThinkingMode.low => 1,
         GeminiThinkingMode.medium => 2,
@@ -575,115 +575,78 @@ class MistralInferenceRepository {
   /// Convert openai_dart messages to plain maps for manual serialization.
   @visibleForTesting
   List<Map<String, dynamic>> convertMessages(
-    List<ChatCompletionMessage> messages,
+    List<ChatMessage> messages,
   ) {
-    return messages.map((message) {
-      final role = message.role;
-      switch (role) {
-        case ChatCompletionMessageRole.system:
-          return message.mapOrNull(
-            system: (m) => {
-              'role': 'system',
-              'content': m.content,
+    return [
+      for (final message in messages)
+        switch (message) {
+          SystemMessage(:final content) => {
+            'role': 'system',
+            'content': content,
+          },
+          UserMessage(:final content) => {
+            'role': 'user',
+            'content': switch (content) {
+              UserTextContent(:final text) => text,
+              UserPartsContent(:final parts) => [
+                for (final part in parts)
+                  ?switch (part) {
+                    TextContentPart(:final text) => {
+                      'type': 'text',
+                      'text': text,
+                    },
+                    ImageContentPart(:final url) => {
+                      'type': 'image_url',
+                      'image_url': {'url': url},
+                    },
+                    AudioContentPart(:final data, :final format) => {
+                      'type': 'input_audio',
+                      'input_audio': {'data': data, 'format': format.value},
+                    },
+                    _ => null,
+                  },
+              ],
             },
-          )!;
-
-        case ChatCompletionMessageRole.user:
-          return message.mapOrNull(
-            user: (m) {
-              final content = m.content.mapOrNull(
-                string: (c) => c.value,
-                parts: (c) => c.value
-                    .map(
-                      (part) => part.mapOrNull(
-                        text: (t) => {'type': 'text', 'text': t.text},
-                        image: (i) => {
-                          'type': 'image_url',
-                          'image_url': {'url': i.imageUrl.url},
-                        },
-                        audio: (a) => {
-                          'type': 'input_audio',
-                          'input_audio': {
-                            'data': a.inputAudio.data,
-                            'format': a.inputAudio.format.name,
-                          },
-                        },
-                      ),
-                    )
-                    .whereType<Map<String, dynamic>>()
-                    .toList(),
-              );
-              return {
-                'role': 'user',
-                'content': content,
-              };
-            },
-          )!;
-
-        case ChatCompletionMessageRole.assistant:
-          return message.mapOrNull(
-            assistant: (m) {
-              final map = <String, dynamic>{'role': 'assistant'};
-              if (m.content != null) {
-                map['content'] = m.content;
-              }
-              if (m.toolCalls != null && m.toolCalls!.isNotEmpty) {
-                map['tool_calls'] = m.toolCalls!
-                    .map(
-                      (tc) => {
-                        'id': tc.id,
-                        'type': 'function',
-                        'function': {
-                          'name': tc.function.name,
-                          'arguments': tc.function.arguments,
-                        },
-                      },
-                    )
-                    .toList();
-              }
-              return map;
-            },
-          )!;
-
-        case ChatCompletionMessageRole.tool:
-          return message.mapOrNull(
-            tool: (m) => {
-              'role': 'tool',
-              'tool_call_id': m.toolCallId,
-              'content': m.content,
-            },
-          )!;
-
-        case ChatCompletionMessageRole.function:
-          return message.mapOrNull(
-            function: (m) => {
-              'role': 'function',
-              'name': m.name,
-              'content': m.content,
-            },
-          )!;
-
-        case ChatCompletionMessageRole.developer:
-          return message.mapOrNull(
-            developer: (m) => {
-              'role': 'developer',
-              'content': m.content,
-            },
-          )!;
-      }
-    }).toList();
+          },
+          AssistantMessage(:final content, :final toolCalls) => {
+            'role': 'assistant',
+            'content': ?content,
+            if (toolCalls != null && toolCalls.isNotEmpty)
+              'tool_calls': [
+                for (final tc in toolCalls)
+                  {
+                    'id': tc.id,
+                    'type': 'function',
+                    'function': {
+                      'name': tc.function.name,
+                      'arguments': tc.function.arguments,
+                    },
+                  },
+              ],
+          },
+          ToolMessage(:final toolCallId, :final content) => {
+            'role': 'tool',
+            'tool_call_id': toolCallId,
+            'content': content,
+          },
+          DeveloperMessage(:final content) => {
+            'role': 'developer',
+            'content': content,
+          },
+        },
+    ];
   }
 
   /// Internal method to generate text with streaming.
-  Stream<CreateChatCompletionStreamResponse> _generate({
+  Stream<ChatStreamEvent> _generate({
     required List<Map<String, dynamic>> messages,
     required String model,
     required String baseUrl,
     required String apiKey,
     double? temperature,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     String? reasoningEffort,
     String? promptCacheKey,
   }) async* {
@@ -835,23 +798,32 @@ class MistralInferenceRepository {
     }
   }
 
-  Object? _serializeToolChoice(ChatCompletionToolChoiceOption? toolChoice) {
+  Object? _serializeToolChoice(ToolChoice? toolChoice) {
     if (toolChoice == null) return null;
 
-    return toolChoice.map(
-      mode: (choice) => switch (choice.value) {
-        ChatCompletionToolChoiceMode.none => 'none',
-        ChatCompletionToolChoiceMode.auto => 'auto',
-        // Mistral forces a tool call with `any`; `required` (the OpenAI
-        // spelling) is rejected with a 400 Bad Request.
-        ChatCompletionToolChoiceMode.required => 'any',
-      },
-      tool: (choice) => {
+    return switch (toolChoice) {
+      ToolChoiceNone() => 'none',
+      ToolChoiceAuto() => 'auto',
+      // Mistral forces a tool call with `any`; `required` (the OpenAI
+      // spelling) is rejected with a 400 Bad Request.
+      ToolChoiceRequired() => 'any',
+      ToolChoiceFunction(:final name) => {
         'type': 'function',
-        'function': {'name': choice.value.function.name},
+        'function': {'name': name},
       },
-    );
+      // Never built by the app; Mistral has no equivalent, so its default.
+      ToolChoiceAllowedTools() || ToolChoiceCustom() => null,
+    };
   }
+
+  static const _knownRoles = {
+    'system',
+    'developer',
+    'user',
+    'assistant',
+    'tool',
+    'function',
+  };
 
   /// Parse a streaming response chunk from Mistral's API.
   ///
@@ -863,14 +835,14 @@ class MistralInferenceRepository {
   /// `completion_tokens_details.reasoning_tokens` reach the wake and
   /// consumption records. A chunk that carries usage but no choices is kept
   /// rather than dropped, so its counts are not lost.
-  CreateChatCompletionStreamResponse? _parseStreamResponse(
+  ChatStreamEvent? _parseStreamResponse(
     Map<String, dynamic> json,
     MistralStreamContent content,
   ) {
     final usage = parseCompletionUsage(json['usage']);
     final choices = json['choices'] as List<dynamic>? ?? const <dynamic>[];
 
-    final parsedChoices = <ChatCompletionStreamResponseChoice>[];
+    final parsedChoices = <ChatStreamChoice>[];
 
     for (final choice in choices) {
       final choiceMap = choice as Map<String, dynamic>;
@@ -886,29 +858,26 @@ class MistralInferenceRepository {
       );
 
       // Handle role
-      final roleStr = delta['role'] as String?;
-      ChatCompletionMessageRole? role;
-      if (roleStr != null) {
-        role = ChatCompletionMessageRole.values.firstWhere(
-          (r) => r.name == roleStr,
-          orElse: () => ChatCompletionMessageRole.assistant,
-        );
-      }
+      // An unknown role reads as the assistant's, as it always has.
+      final roleName = delta['role'] as String?;
+      final role = roleName == null || _knownRoles.contains(roleName)
+          ? roleName
+          : 'assistant';
 
       // Handle finish reason - convert snake_case from API to camelCase enum
-      ChatCompletionFinishReason? finishReason;
+      FinishReason? finishReason;
       if (finishReasonStr != null) {
         // Convert snake_case to camelCase for enum matching
         final camelCaseReason = _snakeToCamel(finishReasonStr);
-        finishReason = ChatCompletionFinishReason.values.firstWhere(
+        finishReason = FinishReason.values.firstWhere(
           (r) => r.name == camelCaseReason,
-          orElse: () => ChatCompletionFinishReason.stop,
+          orElse: () => FinishReason.stop,
         );
       }
 
       parsedChoices.add(
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(
+        ChatStreamChoice(
+          delta: ChatDelta(
             content: text,
             role: role,
             toolCalls: toolCalls,
@@ -923,7 +892,7 @@ class MistralInferenceRepository {
       return null;
     }
 
-    return CreateChatCompletionStreamResponse(
+    return ChatStreamEvent(
       id:
           json['id'] as String? ??
           'mistral-${DateTime.now().millisecondsSinceEpoch}',
@@ -950,25 +919,27 @@ class MistralInferenceRepository {
   }
 
   /// Parse tool calls from the delta.
-  List<ChatCompletionStreamMessageToolCallChunk>? _parseToolCalls(
+  List<ToolCallDelta>? _parseToolCalls(
     dynamic toolCalls,
   ) {
     if (toolCalls == null) return null;
 
     if (toolCalls is! List) return null;
 
-    final result = <ChatCompletionStreamMessageToolCallChunk>[];
+    final result = <ToolCallDelta>[];
 
-    for (final tc in toolCalls) {
+    for (final (position, tc) in toolCalls.indexed) {
       if (tc is Map<String, dynamic>) {
         final function = tc['function'] as Map<String, dynamic>?;
 
         result.add(
-          ChatCompletionStreamMessageToolCallChunk(
+          ToolCallDelta(
             id: tc['id'] as String?,
-            index: tc['index'] as int?,
+            // A missing index falls back to the call's position, as
+            // openai_dart's own parser does.
+            index: tc['index'] as int? ?? position,
             function: function != null
-                ? ChatCompletionStreamMessageFunctionCall(
+                ? FunctionCallDelta(
                     name: function['name'] as String?,
                     arguments: function['arguments'] as String?,
                   )

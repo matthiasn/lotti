@@ -15,50 +15,59 @@ import 'package:openai_dart/openai_dart.dart';
 class CloudInferenceRequestHelpers {
   const new();
 
+  /// An OpenAI-compatible client for [baseUrl]. An empty [apiKey] (a local
+  /// provider) sends no Authorization header rather than a blank bearer.
+  OpenAIClient createClient({
+    required String baseUrl,
+    required String apiKey,
+  }) => OpenAIClient(
+    config: OpenAIConfig(
+      baseUrl: baseUrl,
+      authProvider: apiKey.isEmpty ? null : ApiKeyProvider(apiKey),
+    ),
+  );
+
   /// Helper method to create common request parameters
-  CreateChatCompletionRequest createBaseRequest({
-    required List<ChatCompletionMessage> messages,
+  ChatCompletionCreateRequest createBaseRequest({
+    required List<ChatMessage> messages,
     required String model,
     double? temperature,
     int? maxCompletionTokens,
     int? maxTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     ReasoningEffort? reasoningEffort,
-    bool stream = true,
   }) {
-    final ChatCompletionToolChoiceOption? effectiveToolChoice;
+    final ToolChoice? effectiveToolChoice;
     if (toolChoice != null) {
       effectiveToolChoice = toolChoice;
     } else if (tools != null && tools.isNotEmpty) {
-      effectiveToolChoice = const ChatCompletionToolChoiceOption.mode(
-        ChatCompletionToolChoiceMode.auto,
-      );
+      effectiveToolChoice = ToolChoice.auto();
     } else {
       effectiveToolChoice = null;
     }
 
-    return CreateChatCompletionRequest(
+    return ChatCompletionCreateRequest(
       messages: messages,
-      model: ChatCompletionModel.modelId(model),
+      model: model,
       temperature: temperature,
       maxCompletionTokens: maxCompletionTokens,
       maxTokens: maxTokens,
       reasoningEffort: reasoningEffort,
-      stream: stream,
       tools: tools,
       toolChoice: effectiveToolChoice,
     );
   }
 
   /// Filters out Anthropic ping messages from the stream, silently: a ping is
-  /// a keep-alive that carries no data.
-  Stream<CreateChatCompletionStreamResponse> filterAnthropicPings(
-    Stream<CreateChatCompletionStreamResponse> stream, {
+  /// a keep-alive that carries no data, so it parses to an event with neither
+  /// choices nor usage.
+  Stream<ChatStreamEvent> filterAnthropicPings(
+    Stream<ChatStreamEvent> stream, {
     void Function()? onClose,
   }) {
-    late StreamController<CreateChatCompletionStreamResponse> controller;
-    StreamSubscription<CreateChatCompletionStreamResponse>? subscription;
+    late StreamController<ChatStreamEvent> controller;
+    StreamSubscription<ChatStreamEvent>? subscription;
     var closed = false;
     void closeResource() {
       if (closed) return;
@@ -66,22 +75,15 @@ class CloudInferenceRequestHelpers {
       onClose?.call();
     }
 
-    controller = StreamController<CreateChatCompletionStreamResponse>(
+    controller = StreamController<ChatStreamEvent>(
       onListen: () {
         subscription = stream.listen(
-          controller.add,
-          onError: (Object error, StackTrace stackTrace) {
-            final message = error.toString();
-            // A ping fails to parse as a completion chunk.
-            final isPing =
-                message.contains(
-                  "type 'Null' is not a subtype of type 'List<dynamic>'",
-                ) &&
-                message.contains('choices');
-            if (!isPing) {
-              controller.addError(error, stackTrace);
+          (event) {
+            if (event.choices != null || event.usage != null) {
+              controller.add(event);
             }
           },
+          onError: controller.addError,
           onDone: () {
             closeResource();
             unawaited(controller.close());

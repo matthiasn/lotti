@@ -99,7 +99,7 @@ extension _UnifiedAiInputPreparation on UnifiedAiInferenceRepository {
     // All providers accept M4A bytes labeled as mp3
     return PreparedAudio(
       base64: base64Encode(bytes),
-      format: ChatCompletionMessageInputAudioFormat.mp3,
+      format: AudioFormat.mp3,
     );
   }
 }

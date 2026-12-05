@@ -476,12 +476,12 @@ class TaskAgentContextBuilder {
   }
 
   /// Converts [AgentToolRegistry.taskAgentTools] to OpenAI-compatible
-  /// [ChatCompletionTool] objects.
+  /// [Tool] objects.
   ///
   /// [facts] drops tools whose precondition this wake does not meet. It
   /// defaults to permissive, so a caller that does not pass it advertises
   /// exactly what it always has.
-  List<ChatCompletionTool> buildToolDefinitions({
+  List<Tool> buildToolDefinitions({
     TaskAgentWakeFacts facts = TaskAgentWakeFacts.permissive,
   }) {
     final visible = visibleTaskAgentToolNames(facts);
@@ -489,9 +489,9 @@ class TaskAgentContextBuilder {
         .where((def) => visible.contains(def.name))
         .map((def) {
           final optimizeReport = def.name == TaskAgentToolNames.updateReport;
-          return ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          return Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: def.name,
               description: TaskAgentEvidenceSynthesis.toolDescription(
                 def.name,

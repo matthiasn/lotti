@@ -10,13 +10,12 @@ import 'package:openai_dart/openai_dart.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
-CreateChatCompletionStreamResponse _chunk(String id) =>
-    CreateChatCompletionStreamResponse(
-      id: id,
-      created: 0,
-      object: 'chat.completion.chunk',
-      choices: const [],
-    );
+ChatStreamEvent _chunk(String id) => ChatStreamEvent(
+  id: id,
+  created: 0,
+  object: 'chat.completion.chunk',
+  choices: const [],
+);
 
 void main() {
   setUpAll(registerAllFallbackValues);
@@ -24,7 +23,7 @@ void main() {
   late MockInferenceRepositoryInterface delegate;
 
   /// One factory per call, run in the fake zone the call is made in.
-  late List<Stream<CreateChatCompletionStreamResponse> Function()> attempts;
+  late List<Stream<ChatStreamEvent> Function()> attempts;
   late int retries;
   late int calls;
   late int cancelled;
@@ -89,10 +88,10 @@ void main() {
 
   /// An open call, sending [ids] and then nothing more; counts its
   /// cancellation, which completes in the fake zone it was made in.
-  Stream<CreateChatCompletionStreamResponse> open([
+  Stream<ChatStreamEvent> open([
     List<String> ids = const [],
   ]) {
-    final controller = StreamController<CreateChatCompletionStreamResponse>(
+    final controller = StreamController<ChatStreamEvent>(
       onCancel: () {
         cancelled++;
         return Future<void>.value();
@@ -103,9 +102,9 @@ void main() {
   }
 
   /// A call that never sends a thing.
-  Stream<CreateChatCompletionStreamResponse> silent() => open();
+  Stream<ChatStreamEvent> silent() => open();
 
-  Stream<CreateChatCompletionStreamResponse> answer(List<String> ids) =>
+  Stream<ChatStreamEvent> answer(List<String> ids) =>
       Stream.fromIterable([for (final id in ids) _chunk(id)]);
 
   test('an answering call goes through untouched, once', () {
@@ -158,7 +157,7 @@ void main() {
   test('a stalled call whose cancel never completes — a provider stuck in '
       'its HTTP send — still lets the resend go after the cancel bound', () {
     attempts = [
-      () => StreamController<CreateChatCompletionStreamResponse>(
+      () => StreamController<ChatStreamEvent>(
         onCancel: () => Completer<void>().future,
       ).stream,
       () => answer(['retried']),

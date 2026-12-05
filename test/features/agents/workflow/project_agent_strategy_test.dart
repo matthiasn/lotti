@@ -26,15 +26,15 @@ const _threadId = 'thread-001';
 const _runKey = 'run-key-001';
 const _projectId = 'project-001';
 
-ChatCompletionMessageToolCall _makeToolCall({
+ToolCall _makeToolCall({
   required String name,
   required Map<String, dynamic> args,
   String id = 'call-1',
 }) {
-  return ChatCompletionMessageToolCall(
+  return ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: jsonEncode(args),
     ),
@@ -562,10 +562,10 @@ void main() {
     group('invalid arguments', () {
       test('returns error for malformed JSON arguments', () async {
         final toolCalls = [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: ProjectAgentToolNames.updateProjectReport,
               arguments: 'not valid json {{{',
             ),
@@ -621,10 +621,10 @@ void main() {
 }
 ```''';
         final toolCalls = [
-          const ChatCompletionMessageToolCall(
+          const ToolCall(
             id: 'call-1',
-            type: ChatCompletionMessageToolCallType.function,
-            function: ChatCompletionMessageFunctionCall(
+            type: 'function',
+            function: FunctionCall(
               name: ProjectAgentToolNames.updateProjectReport,
               arguments: wrappedJson,
             ),

@@ -67,7 +67,7 @@ final class TemporaryMp3ChatAudioProvider {
 /// supply only their JSON dialect and diagnostic identity, keeping conversion,
 /// timeout accounting, response parsing, and cleanup identical.
 /// [domainLogger] records a temporary MP3 that could not be deleted.
-Stream<CreateChatCompletionStreamResponse> transcribeTemporaryMp3ChatAudio({
+Stream<ChatStreamEvent> transcribeTemporaryMp3ChatAudio({
   required http.Client httpClient,
   required DomainLogger domainLogger,
   required TemporaryMp3ChatAudioProvider provider,
@@ -87,7 +87,7 @@ Stream<CreateChatCompletionStreamResponse> transcribeTemporaryMp3ChatAudio({
 }) {
   final abortTrigger = Completer<void>();
   var canceled = false;
-  late final StreamController<CreateChatCompletionStreamResponse> controller;
+  late final StreamController<ChatStreamEvent> controller;
 
   Future<void> transcribe() async {
     try {
@@ -117,7 +117,7 @@ Stream<CreateChatCompletionStreamResponse> transcribeTemporaryMp3ChatAudio({
     }
   }
 
-  controller = StreamController<CreateChatCompletionStreamResponse>(
+  controller = StreamController<ChatStreamEvent>(
     onListen: () => unawaited(transcribe()),
     onCancel: () {
       canceled = true;
@@ -127,7 +127,7 @@ Stream<CreateChatCompletionStreamResponse> transcribeTemporaryMp3ChatAudio({
   return controller.stream;
 }
 
-Future<CreateChatCompletionStreamResponse> _transcribeTemporaryMp3ChatAudio({
+Future<ChatStreamEvent> _transcribeTemporaryMp3ChatAudio({
   required http.Client httpClient,
   required DomainLogger domainLogger,
   required TemporaryMp3ChatAudioProvider provider,
@@ -293,13 +293,13 @@ Future<CreateChatCompletionStreamResponse> _transcribeTemporaryMp3ChatAudio({
     final responseId = decoded['id'];
     final responseCreated = decoded['created'];
     final responseModel = decoded['model'];
-    return CreateChatCompletionStreamResponse(
+    return ChatStreamEvent(
       id: responseId is String ? responseId : requestId,
       choices: [
-        ChatCompletionStreamResponseChoice(
-          delta: ChatCompletionStreamResponseDelta(content: content),
+        ChatStreamChoice(
+          delta: ChatDelta(content: content),
           index: 0,
-          finishReason: ChatCompletionFinishReason.stop,
+          finishReason: FinishReason.stop,
         ),
       ],
       object: 'chat.completion.chunk',

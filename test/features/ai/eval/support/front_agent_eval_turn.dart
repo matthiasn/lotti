@@ -27,7 +27,7 @@ Future<InferenceUsage?> runFrontEvalTurn({
   required String model,
   required AiConfigInferenceProvider provider,
   required CloudInferenceWrapper inferenceRepo,
-  required List<ChatCompletionTool> tools,
+  required List<Tool> tools,
   List<Map<String, dynamic>>? exchange,
 }) async {
   Future<InferenceUsage?> send(String text, int budget) =>
@@ -70,8 +70,8 @@ Future<InferenceUsage?> runFrontEvalTurn({
 /// The conversation after its system message, the first turn's user message
 /// included.
 List<Map<String, dynamic>> _exchange(ConversationManager? manager) => [
-  for (final message in manager?.messages ?? const <ChatCompletionMessage>[])
-    if (message.role != ChatCompletionMessageRole.system) message.toJson(),
+  for (final message in manager?.messages ?? const <ChatMessage>[])
+    if (message.role != 'system') message.toJson(),
 ];
 
 /// Runs [body], and again after a wait that doubles each time, while the

@@ -30,13 +30,11 @@ class _GeneratedContentPartSpec {
 
   String get expectedText => text.trim().isEmpty ? '' : text;
 
-  ChatCompletionMessageContentPart toPart() => switch (shape) {
-    _GeneratedContentPartShape.image => ChatCompletionMessageContentPart.image(
-      imageUrl: ChatCompletionMessageImageUrl(
-        url: 'data:image/jpeg;base64,generated-$seed',
-      ),
+  ContentPart toPart() => switch (shape) {
+    _GeneratedContentPartShape.image => ImageContentPart(
+      url: 'data:image/jpeg;base64,generated-$seed',
     ),
-    _ => ChatCompletionMessageContentPart.text(text: text),
+    _ => TextContentPart(text: text),
   };
 
   @override
@@ -56,9 +54,9 @@ class _GeneratedUserContentScenario {
   final int stringSeed;
   final List<_GeneratedContentPartSpec> parts;
 
-  ChatCompletionUserMessageContent get content => asString
-      ? ChatCompletionUserMessageContent.string('generated-string-$stringSeed')
-      : ChatCompletionUserMessageContent.parts(
+  UserMessageContent get content => asString
+      ? UserTextContent('generated-string-$stringSeed')
+      : UserPartsContent(
           parts.map((part) => part.toPart()).toList(),
         );
 
@@ -108,7 +106,7 @@ void main() {
   group('ContentExtractionHelper', () {
     group('extractTextFromUserContent', () {
       test('should extract text from string content', () {
-        const content = ChatCompletionUserMessageContent.string('Hello world');
+        const content = UserTextContent('Hello world');
         final result = ContentExtractionHelper.extractTextFromUserContent(
           content,
         );
@@ -116,12 +114,12 @@ void main() {
       });
 
       test('should extract and join text from multiple content parts', () {
-        const content = ChatCompletionUserMessageContent.parts([
-          ChatCompletionMessageContentPart.text(text: 'Hello'),
-          ChatCompletionMessageContentPart.text(
+        const content = UserPartsContent([
+          TextContentPart(text: 'Hello'),
+          TextContentPart(
             text: ' ',
           ), // This will be skipped as it's only whitespace
-          ChatCompletionMessageContentPart.text(text: 'world'),
+          TextContentPart(text: 'world'),
         ]);
         final result = ContentExtractionHelper.extractTextFromUserContent(
           content,
@@ -130,11 +128,11 @@ void main() {
       });
 
       test('should skip empty text parts', () {
-        const content = ChatCompletionUserMessageContent.parts([
-          ChatCompletionMessageContentPart.text(text: 'Hello'),
-          ChatCompletionMessageContentPart.text(text: ''),
-          ChatCompletionMessageContentPart.text(text: '   '), // Only whitespace
-          ChatCompletionMessageContentPart.text(text: 'world'),
+        const content = UserPartsContent([
+          TextContentPart(text: 'Hello'),
+          TextContentPart(text: ''),
+          TextContentPart(text: '   '), // Only whitespace
+          TextContentPart(text: 'world'),
         ]);
         final result = ContentExtractionHelper.extractTextFromUserContent(
           content,
@@ -143,11 +141,11 @@ void main() {
       });
 
       test('should preserve spacing in non-empty text parts', () {
-        const content = ChatCompletionUserMessageContent.parts([
-          ChatCompletionMessageContentPart.text(
+        const content = UserPartsContent([
+          TextContentPart(
             text: 'Hello ',
           ), // Trailing space preserved
-          ChatCompletionMessageContentPart.text(
+          TextContentPart(
             text: ' world',
           ), // Leading space preserved
         ]);
@@ -158,10 +156,10 @@ void main() {
       });
 
       test('should join parts with meaningful spacing', () {
-        const content = ChatCompletionUserMessageContent.parts([
-          ChatCompletionMessageContentPart.text(text: 'The quick brown fox'),
-          ChatCompletionMessageContentPart.text(text: ' jumps over '),
-          ChatCompletionMessageContentPart.text(text: 'the lazy dog'),
+        const content = UserPartsContent([
+          TextContentPart(text: 'The quick brown fox'),
+          TextContentPart(text: ' jumps over '),
+          TextContentPart(text: 'the lazy dog'),
         ]);
         final result = ContentExtractionHelper.extractTextFromUserContent(
           content,
@@ -170,7 +168,7 @@ void main() {
       });
 
       test('should handle empty parts list', () {
-        const content = ChatCompletionUserMessageContent.parts([]);
+        const content = UserPartsContent([]);
         final result = ContentExtractionHelper.extractTextFromUserContent(
           content,
         );
@@ -179,14 +177,10 @@ void main() {
 
       test('should handle mixed content types (skip non-text parts)', () {
         // Create a content with mixed types (text and image)
-        const content = ChatCompletionUserMessageContent.parts([
-          ChatCompletionMessageContentPart.text(text: 'Describe this image:'),
-          ChatCompletionMessageContentPart.image(
-            imageUrl: ChatCompletionMessageImageUrl(
-              url: 'data:image/jpeg;base64,somebase64data',
-            ),
-          ),
-          ChatCompletionMessageContentPart.text(text: ' Please be detailed.'),
+        const content = UserPartsContent([
+          TextContentPart(text: 'Describe this image:'),
+          ImageContentPart(url: 'data:image/jpeg;base64,somebase64data'),
+          TextContentPart(text: ' Please be detailed.'),
         ]);
         final result = ContentExtractionHelper.extractTextFromUserContent(
           content,
@@ -195,12 +189,8 @@ void main() {
       });
 
       test('should handle content with only non-text parts', () {
-        const content = ChatCompletionUserMessageContent.parts([
-          ChatCompletionMessageContentPart.image(
-            imageUrl: ChatCompletionMessageImageUrl(
-              url: 'data:image/jpeg;base64,somebase64data',
-            ),
-          ),
+        const content = UserPartsContent([
+          ImageContentPart(url: 'data:image/jpeg;base64,somebase64data'),
         ]);
         final result = ContentExtractionHelper.extractTextFromUserContent(
           content,
@@ -209,10 +199,10 @@ void main() {
       });
 
       test('should handle content with newlines and special characters', () {
-        const content = ChatCompletionUserMessageContent.parts([
-          ChatCompletionMessageContentPart.text(text: 'Line 1\n'),
-          ChatCompletionMessageContentPart.text(text: 'Line 2\t'),
-          ChatCompletionMessageContentPart.text(text: r'Special: @#$%'),
+        const content = UserPartsContent([
+          TextContentPart(text: 'Line 1\n'),
+          TextContentPart(text: 'Line 2\t'),
+          TextContentPart(text: r'Special: @#$%'),
         ]);
         final result = ContentExtractionHelper.extractTextFromUserContent(
           content,
@@ -224,7 +214,7 @@ void main() {
         // This is a edge case test for the fallback behavior
         // In practice, the value should always be String or List
         // but we test the fallback just in case
-        const content = ChatCompletionUserMessageContent.string(
+        const content = UserTextContent(
           'Test fallback',
         );
         final result = ContentExtractionHelper.extractTextFromUserContent(
@@ -233,10 +223,10 @@ void main() {
         expect(result, 'Test fallback');
       });
 
-      test('ChatCompletionMessageContentPart JSON schema stability', () {
-        // This test ensures that the toJson() output of ChatCompletionMessageContentPart
+      test('ContentPart JSON schema stability', () {
+        // This test ensures that the toJson() output of ContentPart
         // maintains a stable schema that our code relies on
-        const textPart = ChatCompletionMessageContentPart.text(
+        const textPart = TextContentPart(
           text: 'Hello world',
         );
         final json = textPart.toJson();
@@ -248,13 +238,13 @@ void main() {
         expect(json['text'], 'Hello world');
 
         // Test with empty text
-        const emptyTextPart = ChatCompletionMessageContentPart.text(text: '');
+        const emptyTextPart = TextContentPart(text: '');
         final emptyJson = emptyTextPart.toJson();
         expect(emptyJson['type'], 'text');
         expect(emptyJson['text'], '');
 
         // Test with special characters
-        const specialTextPart = ChatCompletionMessageContentPart.text(
+        const specialTextPart = TextContentPart(
           text: 'Line 1\nLine 2\t@#\$%',
         );
         final specialJson = specialTextPart.toJson();

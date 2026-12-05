@@ -489,7 +489,7 @@ void main() {
           );
           conversationRepository
             ..toolCallsByInvocation = [
-              const <ChatCompletionMessageToolCall>[],
+              const <ToolCall>[],
               [
                 toolCall(
                   id: 'draft-call',
@@ -534,11 +534,9 @@ void main() {
           expect(retryCall.tools.map((tool) => tool.function.name), [
             DayAgentToolNames.draftDayPlan,
           ]);
-          retryCall.toolChoice!.map(
-            mode: (_) => fail('Expected named tool choice, got mode.'),
-            tool: (named) {
-              expect(named.value.function.name, DayAgentToolNames.draftDayPlan);
-            },
+          expect(
+            retryCall.toolChoice,
+            const ToolChoiceFunction(name: DayAgentToolNames.draftDayPlan),
           );
           verify(
             () => planService.executeTool(
@@ -587,7 +585,7 @@ void main() {
           );
           conversationRepository
             ..toolCallsByInvocation = [
-              const <ChatCompletionMessageToolCall>[],
+              const <ToolCall>[],
               [
                 toolCall(
                   id: 'draft-call',
@@ -621,7 +619,7 @@ void main() {
         () async {
           final planService = MockDayAgentPlanService();
           conversationRepository.toolCallsByInvocation = [
-            const <ChatCompletionMessageToolCall>[],
+            const <ToolCall>[],
           ];
 
           final result = await execute(
@@ -669,7 +667,7 @@ void main() {
             ),
           );
           conversationRepository.toolCallsByInvocation = [
-            const <ChatCompletionMessageToolCall>[],
+            const <ToolCall>[],
             [
               toolCall(
                 id: 'draft-call',
@@ -713,8 +711,8 @@ void main() {
           final planService = MockDayAgentPlanService();
           stubDraftingPlanContext(planService);
           conversationRepository.toolCallsByInvocation = [
-            const <ChatCompletionMessageToolCall>[],
-            const <ChatCompletionMessageToolCall>[],
+            const <ToolCall>[],
+            const <ToolCall>[],
           ];
 
           final result = await execute(

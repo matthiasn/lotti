@@ -204,7 +204,7 @@ class _WeightedDigestWriter implements GoalCheckInDigestWriter {
 String assistantText(ConversationManager? manager) {
   if (manager == null) return '';
   return manager.messages
-      .map((m) => m.mapOrNull(assistant: (a) => a.content) ?? '')
+      .map((m) => (m is AssistantMessage ? m.content : null) ?? '')
       .where((c) => c.isNotEmpty)
       .join('\n');
 }
@@ -643,9 +643,9 @@ class GoalCompactionEvalRunner {
             tool.name != GoalAgentToolNames.rerunGoalAd &&
             tool.name != GoalAgentToolNames.searchGoalMemory &&
             tool.name != GoalAgentToolNames.askGoalQuestion)
-          ChatCompletionTool(
-            type: ChatCompletionToolType.function,
-            function: FunctionObject(
+          Tool(
+            type: 'function',
+            function: FunctionDefinition(
               name: tool.name,
               description: tool.description,
               parameters: tool.parameters,
@@ -878,10 +878,10 @@ Future<String?> acceptedGoalReportStatus(
     }
     await strategy.processToolCalls(
       toolCalls: [
-        ChatCompletionMessageToolCall(
+        ToolCall(
           id: 'replay-$index',
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: call.name,
             arguments: call.argumentsJson,
           ),

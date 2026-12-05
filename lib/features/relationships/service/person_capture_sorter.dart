@@ -21,13 +21,12 @@ typedef PersonCaptureModel = ({
 /// Asks [model] for one completion of [prompt] under [systemMessage],
 /// offered only the sort tool, its cost attributed to [categoryId], and
 /// returns the tool calls it made.
-typedef PersonCaptureGenerate =
-    Future<List<ChatCompletionMessageToolCall>> Function({
-      required String prompt,
-      required String systemMessage,
-      required PersonCaptureModel model,
-      required String? categoryId,
-    });
+typedef PersonCaptureGenerate = Future<List<ToolCall>> Function({
+  required String prompt,
+  required String systemMessage,
+  required PersonCaptureModel model,
+  required String? categoryId,
+});
 
 /// What asking for a sort came to.
 enum PersonCaptureSortOutcome {

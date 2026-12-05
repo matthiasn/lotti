@@ -65,7 +65,7 @@ void main() {
         );
       }
 
-      ChatCompletionMessageToolCall langCall(String json) {
+      ToolCall langCall(String json) {
         return createMockMessageToolCall(
           id: 'lang-call-1',
           functionName: TaskFunctions.setTaskLanguage,
@@ -436,14 +436,14 @@ void main() {
                   arguments: '{"languageCode":"de","confidence":"high","reason":"German text"}',
                 ),
               ]),
-              CreateChatCompletionStreamResponse(
+              ChatStreamEvent(
                 id: 'response-text',
                 choices: const [
-                  ChatCompletionStreamResponseChoice(
-                    delta: ChatCompletionStreamResponseDelta(
+                  ChatStreamChoice(
+                    delta: ChatDelta(
                       content: 'Zusammenfassung der Aufgabe',
                     ),
-                    finishReason: ChatCompletionFinishReason.stop,
+                    finishReason: FinishReason.stop,
                     index: 0,
                   ),
                 ],

@@ -20,7 +20,7 @@ extension _ImageAnalysisPersistenceCases on _SkillInferenceTestSetup {
         ).thenAnswer((_) async => null);
         // The provider keeps streaming until the test releases it, so the
         // two requests overlap for certain.
-        final response = StreamController<CreateChatCompletionStreamResponse>();
+        final response = StreamController<ChatStreamEvent>();
         when(
           () => mockCloudRepo.generateWithImages(
             any(),

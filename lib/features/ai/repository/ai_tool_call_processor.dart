@@ -77,7 +77,7 @@ class AiToolCallProcessor {
       autoChecklistServiceResolver();
 
   Future<bool> process({
-    required List<ChatCompletionMessageToolCall> toolCalls,
+    required List<ToolCall> toolCalls,
     required Task task,
   }) async {
     var languageWasSet = false;

@@ -5,7 +5,7 @@ import 'package:lotti/features/ai/model/inference_error.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
 import 'package:lotti/features/ai/repository/ollama_inference_repository.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
-import 'package:openai_dart/openai_dart.dart' show OpenAIClientException;
+import 'package:openai_dart/openai_dart.dart' show ApiException;
 
 /// Utility class for AI feature error handling.
 class AiErrorUtils {
@@ -35,9 +35,17 @@ class AiErrorUtils {
   /// `toString` leaves out — the Melious path wraps the provider's answer
   /// there under a generic message.
   static String _textWithCause(Object error) => [
-    error,
+    _textOf(error),
     if (error is TranscriptionException) error.originalError,
   ].whereType<Object>().join(' ');
+
+  /// [error]'s text for the status and phrase checks. openai_dart's typed
+  /// exceptions print without their status or body (`RateLimitException:
+  /// …`), so an [ApiException] leads with `HTTP` and its status and ends with its
+  /// body, the forms the checks already read.
+  static String _textOf(Object error) => error is ApiException
+      ? 'HTTP ${error.statusCode}: $error ${jsonEncode(error.body ?? '')}'
+      : error.toString();
 
   /// Whether [error] says the provider refused the credentials — an invalid,
   /// revoked or restricted API key.
@@ -120,7 +128,7 @@ class AiErrorUtils {
   static bool isOutOfCredit(Object? error) {
     if (error == null) return false;
     final status = switch (error) {
-      OpenAIClientException(:final code) => code,
+      ApiException(:final statusCode) => statusCode,
       InferenceHttpException(:final statusCode) => statusCode,
       TranscriptionException(:final statusCode) => statusCode,
       _ => null,
@@ -338,13 +346,11 @@ class AiErrorUtils {
       );
     }
 
-    // Check for OpenAI-style API errors by examining the error structure
-    // Note: We use string-based type checking here because the openai_dart package
-    // doesn't expose specific exception types that we can check with 'is'.
-    // This approach is brittle but necessary given the current library constraints.
-    if (error.runtimeType.toString().contains('OpenAI') ||
+    // openai_dart's HTTP errors, and other clients' RequestExceptions, which
+    // are only recognisable by their type name.
+    if (error is ApiException ||
         error.runtimeType.toString().contains('RequestException')) {
-      return _handleApiError(error);
+      return _handleApiError(error as Object);
     }
 
     // Check for ModelNotInstalledException first (most specific)
@@ -357,7 +363,7 @@ class AiErrorUtils {
     }
 
     // Check for 404 model not found errors (common with Ollama)
-    final errorString = error.toString();
+    final errorString = _textOf(error as Object);
     if (errorString.contains('404') || errorString.contains('Not Found')) {
       final detailedMessage = extractDetailedErrorMessage(error);
       // Check if this is a model not found error
@@ -446,9 +452,9 @@ class AiErrorUtils {
     return 'Unable to connect to the AI service. Please check your internet connection and try again.';
   }
 
-  static InferenceError _handleApiError(dynamic error) {
+  static InferenceError _handleApiError(Object error) {
     // Try to extract status code from error
-    final errorString = error.toString();
+    final errorString = _textOf(error);
 
     // Handle 404 errors (model not found, etc.)
     if (errorString.contains('404') || errorString.contains('Not Found')) {

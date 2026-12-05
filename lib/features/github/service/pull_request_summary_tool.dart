@@ -29,9 +29,9 @@ class PullRequestSummaryToolException implements Exception {
 }
 
 /// The tool handed to the model.
-const ChatCompletionTool pullRequestSummaryTool = ChatCompletionTool(
-  type: ChatCompletionToolType.function,
-  function: FunctionObject(
+const Tool pullRequestSummaryTool = Tool(
+  type: 'function',
+  function: FunctionDefinition(
     name: pullRequestSummaryToolName,
     description:
         'Publish the summary of this pull request. You MUST call this tool '
@@ -67,7 +67,7 @@ const ChatCompletionTool pullRequestSummaryTool = ChatCompletionTool(
 
 /// Pins the model to [pullRequestSummaryTool], or null for a model that
 /// answers a pin in prose (see [forcedToolChoiceFor]).
-ChatCompletionToolChoiceOption? pullRequestSummaryToolChoiceFor(
+ToolChoice? pullRequestSummaryToolChoiceFor(
   String modelId,
 ) => forcedToolChoiceFor(
   modelId: modelId,
@@ -80,7 +80,7 @@ ChatCompletionToolChoiceOption? pullRequestSummaryToolChoiceFor(
 /// empty or over length: each is worth one retry. A later duplicate call is
 /// ignored.
 PullRequestSummary parsePullRequestSummaryToolCall(
-  List<ChatCompletionMessageToolCall> toolCalls,
+  List<ToolCall> toolCalls,
 ) {
   final call = toolCalls
       .where((c) => c.function.name == pullRequestSummaryToolName)

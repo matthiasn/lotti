@@ -38,9 +38,9 @@ class AgentToolDefinition {
   final Map<String, dynamic> parameters;
 
   /// This tool as an OpenAI-compatible function tool, exactly as declared.
-  ChatCompletionTool toChatCompletionTool() => ChatCompletionTool(
-    type: ChatCompletionToolType.function,
-    function: FunctionObject(
+  Tool toChatCompletionTool() => Tool(
+    type: 'function',
+    function: FunctionDefinition(
       name: name,
       description: description,
       parameters: parameters,

@@ -44,7 +44,7 @@ extension _ImageAnalysisTierCases on _SkillInferenceTestSetup {
       }
 
       void stubImageInference(
-        List<CreateChatCompletionStreamResponse> chunks,
+        List<ChatStreamEvent> chunks,
       ) {
         when(
           () => mockCloudRepo.generateWithImages(
@@ -64,18 +64,18 @@ extension _ImageAnalysisTierCases on _SkillInferenceTestSetup {
         ).thenAnswer((_) => Stream.fromIterable(chunks));
       }
 
-      CreateChatCompletionStreamResponse tierChunk({
+      ChatStreamEvent tierChunk({
         Map<String, Object?> overrides = const {},
-      }) => CreateChatCompletionStreamResponse(
+      }) => ChatStreamEvent(
         id: 'resp-img',
         choices: [
-          ChatCompletionStreamResponseChoice(
-            delta: ChatCompletionStreamResponseDelta(
+          ChatStreamChoice(
+            delta: ChatDelta(
               toolCalls: [
-                ChatCompletionStreamMessageToolCallChunk(
+                ToolCallDelta(
                   index: 0,
                   id: 'call-1',
-                  function: ChatCompletionStreamMessageFunctionCall(
+                  function: FunctionCallDelta(
                     name: entrySummaryToolName,
                     arguments: jsonEncode({
                       EntrySummaryToolArgs.oneLiner:
@@ -262,7 +262,7 @@ extension _ImageAnalysisTierCases on _SkillInferenceTestSetup {
           ).captured;
 
           final userMessage = captured[0] as String;
-          final tools = captured[1] as List<ChatCompletionTool>?;
+          final tools = captured[1] as List<Tool>?;
           expect(tools, hasLength(1));
           expect(tools!.single.function.name, entrySummaryToolName);
           // Worded for an image: the one-liner captions the photo (no task
@@ -335,7 +335,7 @@ extension _ImageAnalysisTierCases on _SkillInferenceTestSetup {
                       impactCollector: any(named: 'impactCollector'),
                     ),
                   ).captured.single
-                  as List<ChatCompletionTool>;
+                  as List<Tool>;
           expect(
             tools.single.function.description,
             entrySummaryTool.function.description,

@@ -65,12 +65,12 @@ void main() {
       final events = await stream.toList();
       expect(events.length, 2);
       // First is thinking block
-      final firstContent = events[0].choices!.first.delta!.content!;
+      final firstContent = events[0].choices!.first.delta.content!;
       expect(firstContent.startsWith('<think>'), isTrue);
       expect(firstContent.contains('Consider tasks...'), isTrue);
       expect(firstContent.contains('Check dates.'), isTrue);
       // Second is regular text
-      final secondContent = events[1].choices!.first.delta!.content!;
+      final secondContent = events[1].choices!.first.delta.content!;
       expect(secondContent, 'Here are your tasks.');
     });
 
@@ -117,7 +117,7 @@ void main() {
             )
             .toList();
         expect(events.length, 1);
-        expect(events.first.choices!.first.delta!.content, 'OK');
+        expect(events.first.choices!.first.delta.content, 'OK');
       },
     );
 
@@ -190,15 +190,15 @@ void main() {
 
       // Expect three events: thinking, text, then aggregated tools
       expect(events.length, 3);
-      final thinkDelta = events[0].choices!.first.delta!;
+      final thinkDelta = events[0].choices!.first.delta;
       expect(thinkDelta.content, isNotNull);
       // includes <thinking> wrapper
       expect(thinkDelta.content!.contains('Reason A'), isTrue);
 
-      final textDelta = events[1].choices!.first.delta!;
+      final textDelta = events[1].choices!.first.delta;
       expect(textDelta.content, 'Visible');
 
-      final toolsDelta = events[2].choices!.first.delta!;
+      final toolsDelta = events[2].choices!.first.delta;
       expect(toolsDelta.toolCalls, isNotNull);
       expect(toolsDelta.toolCalls!.length, 2);
       expect(toolsDelta.toolCalls![0].id, 'tool_turn0_0');
@@ -260,7 +260,7 @@ void main() {
 
       final events = await stream.toList();
       expect(events.length, 1);
-      final delta = events.first.choices!.first.delta!;
+      final delta = events.first.choices!.first.delta;
       expect(delta.toolCalls, isNotNull);
       expect(delta.toolCalls!.length, 1);
       final call = delta.toolCalls!.first;
@@ -322,8 +322,8 @@ void main() {
 
         // We expect two tool-call events
         expect(events.length, 2);
-        final call0 = events[0].choices!.first.delta!.toolCalls!.first;
-        final call1 = events[1].choices!.first.delta!.toolCalls!.first;
+        final call0 = events[0].choices!.first.delta.toolCalls!.first;
+        final call1 = events[1].choices!.first.delta.toolCalls!.first;
         expect(call0.id, 'tool_turn0_0');
         expect(call0.index, 0);
         expect(call1.id, 'tool_turn0_1');
@@ -397,9 +397,9 @@ void main() {
 
         // Expect two events: one for content text, one for aggregated tools
         expect(events.length, 2);
-        final textDelta = events[0].choices!.first.delta!;
+        final textDelta = events[0].choices!.first.delta;
         expect(textDelta.content, 'hello');
-        final toolsDelta = events[1].choices!.first.delta!;
+        final toolsDelta = events[1].choices!.first.delta;
         expect(toolsDelta.toolCalls, isNotNull);
         expect(toolsDelta.toolCalls!.length, 2);
         expect(toolsDelta.toolCalls![0].id, 'tool_turn0_0');
@@ -484,10 +484,10 @@ void main() {
         // Expect thinking block + visible answer
         expect(events.length, 2);
         expect(
-          events[0].choices!.first.delta!.content,
+          events[0].choices!.first.delta.content,
           '<think>\ninternal chain\n</think>\n',
         );
-        expect(events[1].choices!.first.delta!.content, 'Visible answer.');
+        expect(events[1].choices!.first.delta.content, 'Visible answer.');
       },
     );
 
@@ -534,7 +534,7 @@ void main() {
           .toList();
 
       expect(events.length, 1);
-      final content = events.first.choices!.first.delta!.content!;
+      final content = events.first.choices!.first.delta.content!;
       expect(content.startsWith('<think>'), isTrue);
       expect(content, contains('reason...'));
       expect(content, contains('more...'));
@@ -581,7 +581,7 @@ void main() {
           .toList();
 
       expect(events.length, 1);
-      expect(events.first.choices!.first.delta!.content, 'A');
+      expect(events.first.choices!.first.delta.content, 'A');
     });
 
     test('parses JSON object across multiple chunks', () async {
@@ -613,7 +613,7 @@ void main() {
           )
           .toList();
       expect(events.length, 1);
-      expect(events.first.choices!.first.delta!.content, 'Hello');
+      expect(events.first.choices!.first.delta.content, 'Hello');
     });
 
     test('fallback non-streaming failure yields no events', () async {
@@ -713,7 +713,7 @@ void main() {
             )
             .toList();
         expect(events.length, 1);
-        expect(events.first.choices!.first.delta!.content, 'from stream');
+        expect(events.first.choices!.first.delta.content, 'from stream');
         expect(client.streamCalls, 1);
         expect(client.fallbackCalls, 0);
       },
@@ -743,7 +743,7 @@ void main() {
             },
           ],
         });
-        List<ChatCompletionFinishReason?> finishes(String fallbackFinish) {
+        List<FinishReason?> finishes(String fallbackFinish) {
           final client = RoutingFakeClient(
             streamLines: [spentStream],
             fallbackBody: jsonEncode({
@@ -759,7 +759,7 @@ void main() {
               ],
             }),
           );
-          List<CreateChatCompletionStreamResponse>? events;
+          List<ChatStreamEvent>? events;
           GeminiInferenceRepository(
                 domainLogger: MockDomainLogger(),
                 httpClient: client,
@@ -778,17 +778,16 @@ void main() {
           expect(events, isNotNull);
           // The text is the fallback's: the stream emitted none.
           expect(
-            events!.map((e) => e.choices?.firstOrNull?.delta?.content).nonNulls,
+            events!.map((e) => e.textDelta).nonNulls,
             ['Fallback response'],
           );
           return [
-            for (final event in events!)
-              ?event.choices?.firstOrNull?.finishReason,
+            for (final event in events!) ?event.firstChoice?.finishReason,
           ];
         }
 
         expect(finishes('STOP'), isEmpty);
-        expect(finishes('MAX_TOKENS'), [ChatCompletionFinishReason.length]);
+        expect(finishes('MAX_TOKENS'), [FinishReason.length]);
       });
     });
 
@@ -849,7 +848,7 @@ void main() {
 
       // Should have: text event + usage event
       expect(events.length, 2);
-      expect(events[0].choices!.first.delta!.content, 'Fallback response');
+      expect(events[0].choices!.first.delta.content, 'Fallback response');
 
       final usageEvent = events[1];
       expect(usageEvent.usage, isNotNull);
@@ -869,7 +868,7 @@ void main() {
           createdAt: DateTime(2024),
           inferenceProviderType: InferenceProviderType.gemini,
         );
-        List<ChatCompletionFinishReason?> finishes(String finishReason) {
+        List<FinishReason?> finishes(String finishReason) {
           final repo = GeminiInferenceRepository(
             domainLogger: MockDomainLogger(),
             httpClient: FakeStreamClient(200, [
@@ -887,7 +886,7 @@ void main() {
               }),
             ]),
           );
-          List<CreateChatCompletionStreamResponse>? events;
+          List<ChatStreamEvent>? events;
           repo
               .generateText(
                 prompt: 'p',
@@ -902,19 +901,18 @@ void main() {
 
           expect(events, isNotNull);
           expect(
-            events!.first.choices!.first.delta!.content,
+            events!.first.choices!.first.delta.content,
             'The colony moved to the nor',
           );
           return [
             for (final event in events!)
-              if (event.choices?.firstOrNull case final choice?)
-                choice.finishReason,
+              if (event.firstChoice case final choice?) choice.finishReason,
           ];
         }
 
         expect(finishes('MAX_TOKENS'), [
           null,
-          ChatCompletionFinishReason.length,
+          FinishReason.length,
         ]);
         expect(finishes('STOP'), [null]);
       });
@@ -968,7 +966,7 @@ void main() {
       expect(events.length, 2);
 
       // First event is content
-      expect(events[0].choices!.first.delta!.content, 'Hello world');
+      expect(events[0].choices!.first.delta.content, 'Hello world');
 
       // Last event contains usage
       final usageEvent = events.last;
@@ -1089,7 +1087,7 @@ void main() {
 
       // Should only have content event, no usage event
       expect(events.length, 1);
-      expect(events.first.choices!.first.delta!.content, 'No usage data');
+      expect(events.first.choices!.first.delta.content, 'No usage data');
       expect(events.first.usage, isNull);
     });
 
@@ -1138,7 +1136,7 @@ void main() {
           .toList();
 
       expect(events.length, 1);
-      final toolCalls = events.first.choices!.first.delta!.toolCalls;
+      final toolCalls = events.first.choices!.first.delta.toolCalls;
       expect(toolCalls, isNotNull);
       expect(toolCalls!.length, 1);
       expect(toolCalls.first.function!.name, 'test_function');
@@ -1200,12 +1198,12 @@ void main() {
       expect(events.length, 2);
 
       // First function call
-      final firstToolCalls = events[0].choices!.first.delta!.toolCalls;
+      final firstToolCalls = events[0].choices!.first.delta.toolCalls;
       expect(firstToolCalls, isNotNull);
       expect(firstToolCalls!.first.function!.name, 'function_one');
 
       // Second function call
-      final secondToolCalls = events[1].choices!.first.delta!.toolCalls;
+      final secondToolCalls = events[1].choices!.first.delta.toolCalls;
       expect(secondToolCalls, isNotNull);
       expect(secondToolCalls!.first.function!.name, 'function_two');
     });
@@ -1248,7 +1246,7 @@ void main() {
           inferenceProviderType: InferenceProviderType.gemini,
         );
 
-        List<CreateChatCompletionStreamResponse>? events;
+        List<ChatStreamEvent>? events;
         repo
             .generateText(
               prompt: 'test',
@@ -1270,7 +1268,7 @@ void main() {
         expect(events, isNotNull);
         expect(events!.length, 1);
         expect(
-          events!.first.choices!.first.delta!.content,
+          events!.first.choices!.first.delta.content,
           'Success after retry',
         );
       });
@@ -1312,7 +1310,7 @@ void main() {
           inferenceProviderType: InferenceProviderType.gemini,
         );
 
-        List<CreateChatCompletionStreamResponse>? events;
+        List<ChatStreamEvent>? events;
         repo
             .generateText(
               prompt: 'test',
@@ -1331,7 +1329,7 @@ void main() {
 
         expect(attemptCount, 2);
         expect(events, isNotNull);
-        expect(events!.first.choices!.first.delta!.content, 'Back online');
+        expect(events!.first.choices!.first.delta.content, 'Back online');
       });
     });
 
@@ -1369,7 +1367,7 @@ void main() {
             .toList()
             .catchError((Object e) {
               caughtError = e;
-              return <CreateChatCompletionStreamResponse>[];
+              return <ChatStreamEvent>[];
             });
 
         // Attempt 1: gets 429, schedules 500ms backoff
@@ -1711,9 +1709,9 @@ void main() {
             thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 0),
             provider: provider,
             tools: [
-              const ChatCompletionTool(
-                type: ChatCompletionToolType.function,
-                function: FunctionObject(
+              const Tool(
+                type: 'function',
+                function: FunctionDefinition(
                   name: 'get_weather',
                   description: 'Get weather for a location',
                   parameters: {
@@ -1796,12 +1794,12 @@ void main() {
       expect(events.length, 2);
 
       // Thinking should be captured (may be truncated at very high limits)
-      final thinkingContent = events[0].choices!.first.delta!.content!;
+      final thinkingContent = events[0].choices!.first.delta.content!;
       expect(thinkingContent.startsWith('<think>'), isTrue);
       expect(thinkingContent.endsWith('</think>\n'), isTrue);
 
       // Answer should be present
-      expect(events[1].choices!.first.delta!.content, 'Short answer');
+      expect(events[1].choices!.first.delta.content, 'Short answer');
     });
   });
 
@@ -2056,13 +2054,9 @@ void main() {
       );
 
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Hello'),
-        ),
-        const ChatCompletionMessage.assistant(content: 'Hi there!'),
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('How are you?'),
-        ),
+        const UserMessage(content: UserTextContent('Hello')),
+        const AssistantMessage(content: 'Hi there!'),
+        const UserMessage(content: UserTextContent('How are you?')),
       ];
 
       final events = await repo
@@ -2076,7 +2070,7 @@ void main() {
           .toList();
 
       expect(events.length, 1);
-      expect(events.first.choices!.first.delta!.content, 'Multi-turn response');
+      expect(events.first.choices!.first.delta.content, 'Multi-turn response');
 
       // Verify body contains messages array (multi-turn format)
       expect(capturedBody, isNotNull);
@@ -2122,22 +2116,20 @@ void main() {
       );
 
       final messages = [
-        const ChatCompletionMessage.user(
-          content: ChatCompletionUserMessageContent.string('Add items'),
-        ),
-        const ChatCompletionMessage.assistant(
+        const UserMessage(content: UserTextContent('Add items')),
+        const AssistantMessage(
           toolCalls: [
-            ChatCompletionMessageToolCall(
+            ToolCall(
               id: 'call-123',
-              type: ChatCompletionMessageToolCallType.function,
-              function: ChatCompletionMessageFunctionCall(
+              type: 'function',
+              function: FunctionCall(
                 name: 'add_item',
                 arguments: '{"title":"Buy milk"}',
               ),
             ),
           ],
         ),
-        const ChatCompletionMessage.tool(
+        const ToolMessage(
           toolCallId: 'call-123',
           content: 'Item added successfully',
         ),
@@ -2212,9 +2204,7 @@ void main() {
       await repo
           .generateTextWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Add item'),
-              ),
+              UserMessage(content: UserTextContent('Add item')),
             ],
             model: 'gemini-3-flash',
             temperature: 0.5,
@@ -2260,9 +2250,7 @@ void main() {
       final events = await repo
           .generateTextWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Think hard'),
-              ),
+              UserMessage(content: UserTextContent('Think hard')),
             ],
             model: 'gemini-2.5-pro',
             temperature: 0.5,
@@ -2275,12 +2263,12 @@ void main() {
           .toList();
 
       expect(events.length, 2);
-      expect(events[0].choices!.first.delta!.content, contains('<think>'));
+      expect(events[0].choices!.first.delta.content, contains('<think>'));
       expect(
-        events[0].choices!.first.delta!.content,
+        events[0].choices!.first.delta.content,
         contains('Let me think about this...'),
       );
-      expect(events[1].choices!.first.delta!.content, 'Here is my response');
+      expect(events[1].choices!.first.delta.content, 'Here is my response');
     });
 
     test('emits usage in multi-turn response', () async {
@@ -2319,9 +2307,7 @@ void main() {
       final events = await repo
           .generateTextWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Hello'),
-              ),
+              UserMessage(content: UserTextContent('Hello')),
             ],
             model: 'gemini-2.5-pro',
             temperature: 0.5,
@@ -2358,9 +2344,7 @@ void main() {
         () => repo
             .generateTextWithMessages(
               messages: const [
-                ChatCompletionMessage.user(
-                  content: ChatCompletionUserMessageContent.string('Hello'),
-                ),
+                UserMessage(content: UserTextContent('Hello')),
               ],
               model: 'gemini-2.5-pro',
               temperature: 0.5,
@@ -2403,9 +2387,7 @@ void main() {
       final events = await repo
           .generateTextWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Think'),
-              ),
+              UserMessage(content: UserTextContent('Think')),
             ],
             model: 'gemini-2.5-pro',
             temperature: 0.5,
@@ -2418,9 +2400,9 @@ void main() {
           .toList();
 
       expect(events.length, 1);
-      expect(events.first.choices!.first.delta!.content, contains('<think>'));
+      expect(events.first.choices!.first.delta.content, contains('<think>'));
       expect(
-        events.first.choices!.first.delta!.content,
+        events.first.choices!.first.delta.content,
         contains('Still thinking...'),
       );
     });
@@ -2452,9 +2434,7 @@ void main() {
       final events = await repo
           .generateTextWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string('Hi'),
-              ),
+              UserMessage(content: UserTextContent('Hi')),
             ],
             model: 'gemini-2.5-pro',
             temperature: 0.5,
@@ -2505,11 +2485,7 @@ void main() {
       await repo
           .generateTextWithMessages(
             messages: const [
-              ChatCompletionMessage.user(
-                content: ChatCompletionUserMessageContent.string(
-                  'Do something',
-                ),
-              ),
+              UserMessage(content: UserTextContent('Do something')),
             ],
             model: 'gemini-2.5-pro',
             temperature: 0.5,
@@ -2569,7 +2545,7 @@ void main() {
           inferenceProviderType: InferenceProviderType.gemini,
         );
 
-        List<CreateChatCompletionStreamResponse>? events;
+        List<ChatStreamEvent>? events;
         repo
             .generateText(
               prompt: 'test',
@@ -2588,7 +2564,7 @@ void main() {
 
         expect(attemptCount, 2);
         expect(events, isNotNull);
-        expect(events!.first.choices!.first.delta!.content, 'Success');
+        expect(events!.first.choices!.first.delta.content, 'Success');
       });
     });
   });
@@ -2953,7 +2929,7 @@ void main() {
         // Only the large text chunk should be emitted; stream terminates early
         // before "should never appear".
         expect(events.length, 1);
-        expect(events.first.choices!.first.delta!.content, largeText);
+        expect(events.first.choices!.first.delta.content, largeText);
       },
     );
   });
@@ -3004,7 +2980,7 @@ void main() {
             inferenceProviderType: InferenceProviderType.gemini,
           );
 
-          List<CreateChatCompletionStreamResponse>? events;
+          List<ChatStreamEvent>? events;
           repo
               .generateText(
                 prompt: 'test',
@@ -3025,7 +3001,7 @@ void main() {
           expect(attemptCount, 2);
           expect(events, isNotNull);
           expect(
-            events!.first.choices!.first.delta!.content,
+            events!.first.choices!.first.delta.content,
             'Done after fallback backoff',
           );
         });
@@ -3069,7 +3045,7 @@ void main() {
             inferenceProviderType: InferenceProviderType.gemini,
           );
 
-          List<CreateChatCompletionStreamResponse>? events;
+          List<ChatStreamEvent>? events;
           repo
               .generateText(
                 prompt: 'test',
@@ -3089,7 +3065,7 @@ void main() {
           expect(attemptCount, 2);
           expect(events, isNotNull);
           expect(
-            events!.first.choices!.first.delta!.content,
+            events!.first.choices!.first.delta.content,
             'Response after timeout',
           );
         });
@@ -3127,7 +3103,7 @@ void main() {
             .toList()
             .catchError((Object e) {
               caughtError = e;
-              return <CreateChatCompletionStreamResponse>[];
+              return <ChatStreamEvent>[];
             });
 
         // Attempt 1 times out, schedules 500ms delay.

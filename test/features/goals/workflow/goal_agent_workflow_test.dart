@@ -275,14 +275,14 @@ void main() {
     ).thenAnswer((_) async => meliousProvider);
   }
 
-  ChatCompletionMessageToolCall toolCall(
+  ToolCall toolCall(
     String name,
     Map<String, dynamic> args, {
     String id = 'call-1',
-  }) => ChatCompletionMessageToolCall(
+  }) => ToolCall(
     id: id,
-    type: ChatCompletionMessageToolCallType.function,
-    function: ChatCompletionMessageFunctionCall(
+    type: 'function',
+    function: FunctionCall(
       name: name,
       arguments: jsonEncode(args),
     ),
@@ -1230,8 +1230,7 @@ void main() {
           strategy,
         }) async {
           handedOver ??= [
-            for (final tool in tools ?? const <ChatCompletionTool>[])
-              tool.function.name,
+            for (final tool in tools ?? const <Tool>[]) tool.function.name,
           ];
           await (strategy! as GoalAgentStrategy).processToolCalls(
             toolCalls: [
@@ -1623,7 +1622,7 @@ void main() {
     };
 
     /// The model answers with [calls]; returns the FACTS it was sent.
-    Future<String?> answering(List<ChatCompletionMessageToolCall> calls) async {
+    Future<String?> answering(List<ToolCall> calls) async {
       String? sent;
       conversationRepository.sendMessageDelegate =
           ({
@@ -4232,7 +4231,7 @@ void main() {
     stubSpec();
     stubGlmResolution();
     conversationRepository.maxDelegateCalls = 3;
-    final toolChoices = <ChatCompletionToolChoiceOption?>[];
+    final toolChoices = <ToolChoice?>[];
     conversationRepository.sendMessageDelegate =
         ({
           required conversationId,
@@ -4606,7 +4605,7 @@ void main() {
     );
     conversationRepository.maxDelegateCalls = 2;
     var calls = 0;
-    ChatCompletionToolChoiceOption? retryToolChoice;
+    ToolChoice? retryToolChoice;
     List<String>? retryToolNames;
     conversationRepository.sendMessageDelegate =
         ({
@@ -5065,7 +5064,7 @@ void main() {
     );
 
     when(() => conversationManager.messages).thenReturn([
-      const ChatCompletionMessage.assistant(
+      const AssistantMessage(
         content: 'Re-running the proven banner.',
       ),
     ]);
@@ -7053,7 +7052,7 @@ void main() {
     final derivation = await _offTrackDerivation(repository, version!, now);
 
     Future<GoalAgentStrategy> strategyWith(
-      List<ChatCompletionMessageToolCall> calls,
+      List<ToolCall> calls,
     ) async {
       final strategy = GoalAgentStrategy(
         domainLogger: MockDomainLogger(),
@@ -8491,7 +8490,7 @@ void main() {
 
     /// An off-track escalation wake whose model answers with [toolCalls].
     Future<WakeResult> offTrackWake(
-      List<ChatCompletionMessageToolCall> Function() toolCalls,
+      List<ToolCall> Function() toolCalls,
     ) async {
       stubSpec();
       stubGlmResolution();
@@ -8525,12 +8524,11 @@ void main() {
       return run();
     }
 
-    ChatCompletionMessageToolCall report() =>
-        toolCall(GoalAgentToolNames.updateGoalReport, {
-          'status': 'offTrack',
-          'oneLiner': 'Averaging 6k of 10k steps.',
-          'tldr': 'The rolling week slid well under target.',
-        }, id: 'call-a');
+    ToolCall report() => toolCall(GoalAgentToolNames.updateGoalReport, {
+      'status': 'offTrack',
+      'oneLiner': 'Averaging 6k of 10k steps.',
+      'tldr': 'The rolling week slid well under target.',
+    }, id: 'call-a');
 
     test(
       'the banner this wake created re-words the alert with the brief the '

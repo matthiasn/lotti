@@ -167,8 +167,8 @@ class DayAgentOutputBudgetInferenceRepository
       ? maxCompletionTokens
       : requested;
 
-  Stream<CreateChatCompletionStreamResponse> _bound(
-    Stream<CreateChatCompletionStreamResponse> source,
+  Stream<ChatStreamEvent> _bound(
+    Stream<ChatStreamEvent> source,
     int effectiveLimit,
     InferenceProviderType providerType,
   ) async* {
@@ -181,8 +181,7 @@ class DayAgentOutputBudgetInferenceRepository
         final choices = response.choices;
         if (choices != null &&
             choices.any(
-              (choice) =>
-                  choice.finishReason == ChatCompletionFinishReason.length,
+              (choice) => choice.finishReason == FinishReason.length,
             )) {
           reachedLimit = true;
         }
@@ -231,14 +230,14 @@ class DayAgentOutputBudgetInferenceRepository
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
@@ -265,15 +264,15 @@ class DayAgentOutputBudgetInferenceRepository
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
     required String? systemMessage,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) {
     final effectiveLimit = _effectiveLimit(maxCompletionTokens);
     return _bound(
@@ -335,10 +334,7 @@ class DayAgentTimeoutInferenceRepository
   final Duration timeout;
   Timer? _wakeDeadline;
   final _active =
-      <
-        StreamController<CreateChatCompletionStreamResponse>,
-        Future<void> Function()
-      >{};
+      <StreamController<ChatStreamEvent>, Future<void> Function()>{};
   var _expired = false;
   var _disposed = false;
 
@@ -378,13 +374,13 @@ class DayAgentTimeoutInferenceRepository
     }
   }
 
-  Stream<CreateChatCompletionStreamResponse> _bound(
-    Stream<CreateChatCompletionStreamResponse> source,
+  Stream<ChatStreamEvent> _bound(
+    Stream<ChatStreamEvent> source,
   ) {
-    late final StreamController<CreateChatCompletionStreamResponse> controller;
-    StreamSubscription<CreateChatCompletionStreamResponse>? subscription;
+    late final StreamController<ChatStreamEvent> controller;
+    StreamSubscription<ChatStreamEvent>? subscription;
 
-    controller = StreamController<CreateChatCompletionStreamResponse>(
+    controller = StreamController<ChatStreamEvent>(
       sync: true,
       onListen: () {
         if (_disposed) {
@@ -435,14 +431,14 @@ class DayAgentTimeoutInferenceRepository
   }
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateTextWithMessages({
-    required List<ChatCompletionMessage> messages,
+  Stream<ChatStreamEvent> generateTextWithMessages({
+    required List<ChatMessage> messages,
     required String model,
     required double temperature,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
     Map<String, String>? thoughtSignatures,
     ThoughtSignatureCollector? signatureCollector,
     int? turnIndex,
@@ -464,15 +460,15 @@ class DayAgentTimeoutInferenceRepository
   );
 
   @override
-  Stream<CreateChatCompletionStreamResponse> generateText({
+  Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
     required double temperature,
     required String? systemMessage,
     required AiConfigInferenceProvider provider,
     int? maxCompletionTokens,
-    List<ChatCompletionTool>? tools,
-    ChatCompletionToolChoiceOption? toolChoice,
+    List<Tool>? tools,
+    ToolChoice? toolChoice,
   }) => _bound(
     delegate.generateText(
       prompt: prompt,

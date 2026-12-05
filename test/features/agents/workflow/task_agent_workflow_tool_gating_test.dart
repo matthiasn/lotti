@@ -114,7 +114,7 @@ void main() {
           strategy,
         }) async {
           final turnIndex = perTurn.length;
-          final handedOver = tools ?? const <ChatCompletionTool>[];
+          final handedOver = tools ?? const <Tool>[];
           // Mirrors `ConversationRepository.sendMessage`: the strategy gets to
           // narrow the list the workflow handed over, per turn.
           final forTurn =
@@ -496,14 +496,14 @@ void main() {
         when(
           () => bench.mockJournalDb.journalEntityById(taskId),
         ).thenAnswer((_) async => bareTask());
-        ChatCompletionMessageToolCall toolCall(
+        ToolCall toolCall(
           String id,
           String name,
           Map<String, dynamic> args,
-        ) => ChatCompletionMessageToolCall(
+        ) => ToolCall(
           id: id,
-          type: ChatCompletionMessageToolCallType.function,
-          function: ChatCompletionMessageFunctionCall(
+          type: 'function',
+          function: FunctionCall(
             name: name,
             arguments: jsonEncode(args),
           ),

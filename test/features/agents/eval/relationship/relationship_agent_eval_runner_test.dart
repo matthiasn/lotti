@@ -872,14 +872,14 @@ void main() {
   });
 
   group('RelationshipAgentEvalStrategy', () {
-    ChatCompletionMessageToolCall toolCall(
+    ToolCall toolCall(
       String id,
       String name,
       String arguments,
-    ) => ChatCompletionMessageToolCall(
+    ) => ToolCall(
       id: id,
-      type: ChatCompletionMessageToolCallType.function,
-      function: ChatCompletionMessageFunctionCall(
+      type: 'function',
+      function: FunctionCall(
         name: name,
         arguments: arguments,
       ),
@@ -917,7 +917,7 @@ void main() {
         expect(strategy.toolCalls[0].exchangeIndex, 0);
         expect(strategy.toolCalls[1].exchangeIndex, 1);
         final responses = manager.messages
-            .map((m) => m.mapOrNull(tool: (t) => t.content))
+            .map((m) => (m is ToolMessage ? m.content : null))
             .whereType<String>()
             .toList();
         expect(responses, hasLength(2));
@@ -948,7 +948,7 @@ void main() {
         );
         return (
           response: manager.messages
-              .map((m) => m.mapOrNull(tool: (t) => t.content))
+              .map((m) => (m is ToolMessage ? m.content : null))
               .whereType<String>()
               .single,
           next: strategy.getContinuationPrompt(manager),
@@ -996,7 +996,7 @@ void main() {
           manager: manager,
         );
         final response = manager.messages
-            .map((m) => m.mapOrNull(tool: (t) => t.content))
+            .map((m) => (m is ToolMessage ? m.content : null))
             .whereType<String>()
             .single;
         expect(response, contains('Unknown tool'));
@@ -1020,7 +1020,7 @@ void main() {
           manager: manager,
         );
         final response = manager.messages
-            .map((m) => m.mapOrNull(tool: (t) => t.content))
+            .map((m) => (m is ToolMessage ? m.content : null))
             .whereType<String>()
             .single;
         expect(response, contains('Invalid JSON arguments'));

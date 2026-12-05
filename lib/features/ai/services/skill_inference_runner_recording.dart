@@ -307,8 +307,8 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         // first's and silently drop a real provider charge from the ledger.
         Future<
           ({
-            List<ChatCompletionMessageToolCall> toolCalls,
-            CompletionUsage? usage,
+            List<ToolCall> toolCalls,
+            Usage? usage,
             MeliousCallImpact? impact,
           })
         >
