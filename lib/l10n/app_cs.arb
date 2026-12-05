@@ -4009,6 +4009,8 @@
   "inferenceProfileSelectModel": "Vyber model…",
   "inferenceProfileSelectProfile": "Vyber profil…",
   "inferenceProfilesEmpty": "Zatím žádné inferenční profily",
+  "inferenceProfileSkillAnalyzeImage": "Analýza obrázku",
+  "inferenceProfileSkillAnalyzeImageTaskContext": "Analýza obrázku (kontext úkolu)",
   "inferenceProfileSkillModelRequired": "Vyžaduje nastavení modelu {slotName}",
   "@inferenceProfileSkillModelRequired": {
     "placeholders": {
@@ -4018,6 +4020,9 @@
     }
   },
   "inferenceProfileSkillsSection": "Automatizované dovednosti",
+  "inferenceProfileSkillSummarizeRecording": "Shrnutí nahrávky",
+  "inferenceProfileSkillTranscribe": "Přepis zvuku",
+  "inferenceProfileSkillTranscribeTaskContext": "Přepis (kontext úkolu)",
   "inferenceProfileSkillUsesModel": "Používá model {slotName}",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {

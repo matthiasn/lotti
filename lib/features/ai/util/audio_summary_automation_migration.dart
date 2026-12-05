@@ -44,7 +44,11 @@ class AudioSummaryAutomationMigration {
     final profiles = await _repo.getConfigsByType(
       AiConfigType.inferenceProfile,
     );
-    for (final profile in profiles.whereType<AiConfigInferenceProfile>()) {
+    for (final listed in profiles.whereType<AiConfigInferenceProfile>()) {
+      // Re-read right before the write, so a version synced in while earlier
+      // profiles were saved is the one edited, not the list's older copy.
+      final profile = await _repo.getConfigById(listed.id);
+      if (profile is! AiConfigInferenceProfile) continue;
       final assignments = profile.skillAssignments;
       if (assignments.any(
         (a) => a.skillId == skillAudioSummaryId && a.automate,

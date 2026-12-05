@@ -4423,6 +4423,8 @@
   "inferenceProfileSelectModel": "Välj en modell...",
   "inferenceProfileSelectProfile": "Välj en profil...",
   "inferenceProfilesEmpty": "Inga inferensprofiler än",
+  "inferenceProfileSkillAnalyzeImage": "Bildanalys",
+  "inferenceProfileSkillAnalyzeImageTaskContext": "Bildanalys (uppgiftskontext)",
   "inferenceProfileSkillModelRequired": "Kräver att {slotName}-modellen sätts",
   "@inferenceProfileSkillModelRequired": {
     "placeholders": {
@@ -4432,6 +4434,9 @@
     }
   },
   "inferenceProfileSkillsSection": "Automatiserade färdigheter",
+  "inferenceProfileSkillSummarizeRecording": "Sammanfattning av inspelning",
+  "inferenceProfileSkillTranscribe": "Ljudtranskription",
+  "inferenceProfileSkillTranscribeTaskContext": "Transkription (uppgiftskontext)",
   "inferenceProfileSkillUsesModel": "Använder {slotName}-modellen",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {

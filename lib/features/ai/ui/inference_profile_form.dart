@@ -647,13 +647,25 @@ class _SkillAssignmentTile extends StatelessWidget {
     final subtitle = hasModel
         ? context.messages.inferenceProfileSkillUsesModel(slotName)
         : context.messages.inferenceProfileSkillModelRequired(slotName);
+    final messages = context.messages;
+    final title =
+        {
+          skillTranscribeId: messages.inferenceProfileSkillTranscribe,
+          skillTranscribeContextId:
+              messages.inferenceProfileSkillTranscribeTaskContext,
+          skillImageAnalysisId: messages.inferenceProfileSkillAnalyzeImage,
+          skillImageAnalysisContextId:
+              messages.inferenceProfileSkillAnalyzeImageTaskContext,
+          skillAudioSummaryId: messages.inferenceProfileSkillSummarizeRecording,
+        }[skill.id] ??
+        skill.name;
 
     return ListTile(
-      title: Text(skill.name),
+      title: Text(title),
       subtitle: Text(subtitle),
       trailing: DesignSystemToggle(
         value: isAutomated && hasModel,
-        semanticsLabel: skill.name,
+        semanticsLabel: title,
         enabled: hasModel,
         onChanged: hasModel ? onChanged : (_) {},
       ),

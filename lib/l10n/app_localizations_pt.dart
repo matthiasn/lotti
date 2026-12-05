@@ -10409,12 +10409,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String get inferenceProfilesEmpty => 'Ainda não há perfis de inferência';
 
   @override
+  String get inferenceProfileSkillAnalyzeImage => 'Análise de imagem';
+
+  @override
+  String get inferenceProfileSkillAnalyzeImageTaskContext =>
+      'Análise de imagem (contexto da tarefa)';
+
+  @override
   String inferenceProfileSkillModelRequired(String slotName) {
     return 'Requer que o modelo $slotName seja definido';
   }
 
   @override
   String get inferenceProfileSkillsSection => 'Habilidades Automatizadas';
+
+  @override
+  String get inferenceProfileSkillSummarizeRecording => 'Resumo da gravação';
+
+  @override
+  String get inferenceProfileSkillTranscribe => 'Transcrição de áudio';
+
+  @override
+  String get inferenceProfileSkillTranscribeTaskContext =>
+      'Transcrição (contexto da tarefa)';
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {

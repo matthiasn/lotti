@@ -12,7 +12,11 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
   /// The post-processing that follows a transcription, or null when none
   /// does.
   ///
-  /// - **On a speech-to-text engine it always follows**, however the run
+  /// - **A profile that switched the summary off gets none**, on any
+  ///   transcriber: an audio-summary assignment with `automate: false` is the
+  ///   profile form's "Summarize Recording" switch, turned off. A profile
+  ///   with no such assignment at all follows the rules below.
+  /// - **On a speech-to-text engine it otherwise always follows**, however the run
   ///   started — the AI menu, a category's automation, a check-in. Such an
   ///   engine cannot read the speech dictionary or the recording's context,
   ///   so the correction against them is part of transcribing at all. The
@@ -32,6 +36,15 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
   }) {
     final profile = automationResult.resolvedProfile;
     if (profile == null) return null;
+    // The profile's "Summarize Recording" switch, turned off, holds for every
+    // transcriber: no summary, and no correction riding on it.
+    final summaryAssignments = profile.skillAssignments.where(
+      (a) => findBuiltInSkill(a.skillId)?.skillType == SkillType.audioSummary,
+    );
+    if (summaryAssignments.isNotEmpty &&
+        !summaryAssignments.any((a) => a.automate)) {
+      return null;
+    }
     // A summary needs a post-processing model that can call its tool; with
     // none, no summary is scheduled and no correction follows the written
     // transcript for a call that `_summarizeRecording` would skip. A

@@ -386,6 +386,12 @@ void main() {
           includeDeleted: any(named: 'includeDeleted'),
         ),
       ).thenAnswer((_) async => [profile]);
+      when(
+        () => repo.getConfigById(
+          'user-profile',
+          includeDeleted: any(named: 'includeDeleted'),
+        ),
+      ).thenAnswer((_) async => profile);
 
       final container = createContainer();
       await container.read(aiConfigInitializationProvider.future);

@@ -10493,12 +10493,30 @@ class AppLocalizationsRo extends AppLocalizations {
   String get inferenceProfilesEmpty => 'Niciun profil de inferență';
 
   @override
+  String get inferenceProfileSkillAnalyzeImage => 'Analiza imaginii';
+
+  @override
+  String get inferenceProfileSkillAnalyzeImageTaskContext =>
+      'Analiza imaginii (contextul sarcinii)';
+
+  @override
   String inferenceProfileSkillModelRequired(String slotName) {
     return 'Necesită modelul $slotName';
   }
 
   @override
   String get inferenceProfileSkillsSection => 'Competențe automatizate';
+
+  @override
+  String get inferenceProfileSkillSummarizeRecording =>
+      'Rezumatul înregistrării';
+
+  @override
+  String get inferenceProfileSkillTranscribe => 'Transcriere audio';
+
+  @override
+  String get inferenceProfileSkillTranscribeTaskContext =>
+      'Transcriere (contextul sarcinii)';
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {

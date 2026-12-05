@@ -4002,6 +4002,8 @@
   "inferenceProfileSelectModel": "Selectați un model…",
   "inferenceProfileSelectProfile": "Selectați un profil…",
   "inferenceProfilesEmpty": "Niciun profil de inferență",
+  "inferenceProfileSkillAnalyzeImage": "Analiza imaginii",
+  "inferenceProfileSkillAnalyzeImageTaskContext": "Analiza imaginii (contextul sarcinii)",
   "inferenceProfileSkillModelRequired": "Necesită modelul {slotName}",
   "@inferenceProfileSkillModelRequired": {
     "placeholders": {
@@ -4011,6 +4013,9 @@
     }
   },
   "inferenceProfileSkillsSection": "Competențe automatizate",
+  "inferenceProfileSkillSummarizeRecording": "Rezumatul înregistrării",
+  "inferenceProfileSkillTranscribe": "Transcriere audio",
+  "inferenceProfileSkillTranscribeTaskContext": "Transcriere (contextul sarcinii)",
   "inferenceProfileSkillUsesModel": "Utilizează modelul {slotName}",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {

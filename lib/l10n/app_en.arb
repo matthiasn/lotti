@@ -7161,6 +7161,14 @@
   "inferenceProfileSelectModel": "Choose a model…",
   "inferenceProfileSelectProfile": "Choose a profile…",
   "inferenceProfilesEmpty": "No inference profiles yet",
+  "inferenceProfileSkillAnalyzeImage": "Analyze Image",
+  "@inferenceProfileSkillAnalyzeImage": {
+    "description": "Title of an automated-skill switch in the inference profile form."
+  },
+  "inferenceProfileSkillAnalyzeImageTaskContext": "Analyze Image (Task Context)",
+  "@inferenceProfileSkillAnalyzeImageTaskContext": {
+    "description": "Title of an automated-skill switch in the inference profile form."
+  },
   "inferenceProfileSkillModelRequired": "Requires {slotName} model to be set",
   "@inferenceProfileSkillModelRequired": {
     "placeholders": {
@@ -7170,6 +7178,18 @@
     }
   },
   "inferenceProfileSkillsSection": "Automated Skills",
+  "inferenceProfileSkillSummarizeRecording": "Summarize Recording",
+  "@inferenceProfileSkillSummarizeRecording": {
+    "description": "Title of an automated-skill switch in the inference profile form."
+  },
+  "inferenceProfileSkillTranscribe": "Transcribe Audio",
+  "@inferenceProfileSkillTranscribe": {
+    "description": "Title of an automated-skill switch in the inference profile form."
+  },
+  "inferenceProfileSkillTranscribeTaskContext": "Transcribe (Task Context)",
+  "@inferenceProfileSkillTranscribeTaskContext": {
+    "description": "Title of an automated-skill switch in the inference profile form."
+  },
   "inferenceProfileSkillUsesModel": "Uses {slotName} model",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {

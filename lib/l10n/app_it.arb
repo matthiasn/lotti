@@ -4423,6 +4423,8 @@
   "inferenceProfileSelectModel": "Scegli un modello...",
   "inferenceProfileSelectProfile": "Scegli un profilo...",
   "inferenceProfilesEmpty": "Nessun profilo di inferenza ancora",
+  "inferenceProfileSkillAnalyzeImage": "Analisi dell'immagine",
+  "inferenceProfileSkillAnalyzeImageTaskContext": "Analisi dell'immagine (contesto dell'attività)",
   "inferenceProfileSkillModelRequired": "Richiede modello {slotName} da impostare",
   "@inferenceProfileSkillModelRequired": {
     "placeholders": {
@@ -4432,6 +4434,9 @@
     }
   },
   "inferenceProfileSkillsSection": "Abilità automatizzate",
+  "inferenceProfileSkillSummarizeRecording": "Riepilogo della registrazione",
+  "inferenceProfileSkillTranscribe": "Trascrizione audio",
+  "inferenceProfileSkillTranscribeTaskContext": "Trascrizione (contesto dell'attività)",
   "inferenceProfileSkillUsesModel": "Utilizza il modello {slotName}",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {

@@ -10295,12 +10295,30 @@ class AppLocalizationsDa extends AppLocalizations {
   String get inferenceProfilesEmpty => 'Ingen slutningsprofiler endnu';
 
   @override
+  String get inferenceProfileSkillAnalyzeImage => 'Billedanalyse';
+
+  @override
+  String get inferenceProfileSkillAnalyzeImageTaskContext =>
+      'Billedanalyse (opgavekontekst)';
+
+  @override
   String inferenceProfileSkillModelRequired(String slotName) {
     return 'Kræver at $slotName-modellen sættes';
   }
 
   @override
   String get inferenceProfileSkillsSection => 'Automatiserede færdigheder';
+
+  @override
+  String get inferenceProfileSkillSummarizeRecording =>
+      'Opsummering af optagelse';
+
+  @override
+  String get inferenceProfileSkillTranscribe => 'Lydtransskription';
+
+  @override
+  String get inferenceProfileSkillTranscribeTaskContext =>
+      'Transskription (opgavekontekst)';
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {

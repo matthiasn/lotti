@@ -426,7 +426,12 @@ same follow-up exactly once, and only after the transcript was saved.
 
 The gates, all deliberate:
 
-- **Every speech-to-text transcription is post-processed**, however the run
+- **A profile that switched the summary off gets none**, on any transcriber:
+  an audio-summary assignment with `automate: false` is the profile form's
+  "Summarize Recording" switch turned off. On a speech-to-text engine that
+  also drops the correction riding on the summary, so the raw transcript
+  stays. A profile with no summary assignment at all follows the gates below.
+- **Every other speech-to-text transcription is post-processed**, however the run
   started and whatever the recording belongs to — the AI menu, a category's
   automation, the synced-audio dispatcher, an inference backfill, a person or
   goal check-in, a standalone voice note, plain skill or task-context skill.

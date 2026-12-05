@@ -39,9 +39,21 @@ void main() {
     when(() => repo.saveConfig(any())).thenAnswer((_) async {});
   });
 
-  void profiles(List<AiConfig> configs) => when(
-    () => repo.getConfigsByType(AiConfigType.inferenceProfile),
-  ).thenAnswer((_) async => configs);
+  /// The listed profiles, each read back as [current] holds it — the listed
+  /// copy itself unless a test says a newer version arrived since.
+  void profiles(
+    List<AiConfigInferenceProfile> configs, {
+    Map<String, AiConfigInferenceProfile> current = const {},
+  }) {
+    when(
+      () => repo.getConfigsByType(AiConfigType.inferenceProfile),
+    ).thenAnswer((_) async => configs);
+    for (final config in configs) {
+      when(
+        () => repo.getConfigById(config.id),
+      ).thenAnswer((_) async => current[config.id] ?? config);
+    }
+  }
 
   List<AiConfigInferenceProfile> saved() => verify(
     () => repo.saveConfig(captureAny()),
@@ -79,6 +91,23 @@ void main() {
       await settingsDb.itemByKey(audioSummaryAutomationRestoredSettingsKey),
       isNotNull,
     );
+  });
+
+  // A version synced in after the list was read is the one edited: the
+  // pass must not write the list's older copy over it.
+  test('edits the profile as it is now, not as it was listed', () async {
+    final listed = _profile('synced', const []);
+    final renamed = listed.copyWith(name: 'Renamed on another device');
+    final gone = _profile('deleted-since', const []);
+    profiles([listed, gone], current: {'synced': renamed});
+    when(() => repo.getConfigById('deleted-since'))
+        .thenAnswer((_) async => null);
+
+    await migration.migrate();
+
+    final written = saved().single;
+    expect(written.name, 'Renamed on another device');
+    expect(written.skillAssignments, [summaryOn]);
   });
 
   // Once run, a summary switched off with the new toggle stays off.

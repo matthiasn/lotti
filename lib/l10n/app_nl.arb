@@ -4422,6 +4422,8 @@
   "inferenceProfileSelectModel": "Kies een model...",
   "inferenceProfileSelectProfile": "Kies een profiel...",
   "inferenceProfilesEmpty": "Nog geen gevolgtrekkingensprofielen",
+  "inferenceProfileSkillAnalyzeImage": "Afbeeldingsanalyse",
+  "inferenceProfileSkillAnalyzeImageTaskContext": "Afbeeldingsanalyse (taakcontext)",
   "inferenceProfileSkillModelRequired": "Vereist {slotName} in te stellen model",
   "@inferenceProfileSkillModelRequired": {
     "placeholders": {
@@ -4431,6 +4433,9 @@
     }
   },
   "inferenceProfileSkillsSection": "Geautomatiseerde vaardigheden",
+  "inferenceProfileSkillSummarizeRecording": "Samenvatting van opname",
+  "inferenceProfileSkillTranscribe": "Audiotranscriptie",
+  "inferenceProfileSkillTranscribeTaskContext": "Transcriptie (taakcontext)",
   "inferenceProfileSkillUsesModel": "Gebruik {slotName} model",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {
