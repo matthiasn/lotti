@@ -2206,8 +2206,8 @@ Invariants worth not breaking:
 [`GoalActionBar`](../../lib/features/goals/ui/goal_action_bar.dart) under its
 dashboard column — the glass strip and round buttons of a task's, an event's,
 an entry's and a project's bar. The column is its own `Scaffold`
-(`extendBody`), so beside the desktop rail the bar sits under the cards it
-adds to and never covers the rail; the list reads the bar's reserved height
+(`extendBody`), so on a split pane the bar sits under the goal's own column
+and never covers the check-ins; the list reads the bar's reserved height
 back as its bottom inset (`MediaQuery.paddingOf`), which is what lets the
 last card scroll clear of the glass. A dormant goal takes nothing new and has
 no bar. The check-in history route (`GoalTimelinePage`) docks the same bar
@@ -2266,17 +2266,16 @@ are a heading carrying the count, on the page itself and flush with the cards
 below it, over a three-beat preview with *See all check-ins* on a phone, and
 the whole loaded history in the desktop rail.
 
-**How wide the rail is.** Beside a desktop pane of at least
-`kGoalTimelineRailFoldWidth` + `kGoalTimelineRailMinWidth` the rail stands to
-the dashboard's right, on its own scroll axis. Undragged,
-`goalTimelineRailWidth` gives it 40 % of the pane between 360 and 560 —
-the room the dashboard's capped measure would otherwise spend on empty
-margins — so an expanded check-in's words set about as wide as on a phone.
-A `ResizableDivider` on its leading edge lets the person drag it, as the
-app's other side panes; the width (`goalTimelineRailWidthProvider`,
-`goals/state/goal_timeline_rail_width_controller.dart`) is one for every goal,
-persisted under `PANE_WIDTH_GOAL_TIMELINE_RAIL`, from 360 up to 800, and
-never leaves the dashboard less than its fold width.
+**How wide the rail is.** A pane at least `kDesktopBreakpoint` wide is split
+half and half by
+[`DetailSplitView`](../../lib/features/design_system/components/layout/detail_split_view.dart),
+the split a person's page uses too: the goal's column on the left — its app
+bar, the dashboard and the docked bar — and the check-ins on the right, on
+their own scroll axis and running from the top of the page beside the goal's
+app bar. Both pages read the same rule (`DetailSplitView.fits`, the pane's own
+width rather than the window's), so whoever knows one finds the other laid out
+the same way. Narrower, the check-ins come last in the single column, after
+everything about the goal — the order a person's phone page keeps.
 
 The rail (`GoalCheckInTimeline`) draws one card per day — the task page's
 section material, `DesignSystemSectionCard` — headed by the day on a line of

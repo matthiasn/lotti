@@ -36,7 +36,7 @@ import 'package:lotti/features/design_system/components/callouts/design_system_i
 import 'package:lotti/features/design_system/components/cards/ds_leading_band.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
-import 'package:lotti/features/design_system/components/navigation/resizable_divider.dart';
+import 'package:lotti/features/design_system/components/layout/detail_split_view.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -51,7 +51,6 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
-import 'package:lotti/features/goals/state/goal_timeline_rail_width_controller.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
@@ -145,9 +144,9 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
   /// AUTO span: drives the shared range to the number of day columns that
   /// fit the content column at the authored pitch, from the PANE's measured
   /// width (the body [LayoutBuilder]'s constraint — the window width lied
-  /// whenever a navigation sidebar or the check-in rail narrowed the pane).
-  /// [railWidth] is the width the rail and its divider take beside the
-  /// content, 0 while there is none.
+  /// whenever a navigation sidebar or the check-in column narrowed the
+  /// pane). [railWidth] is the width the check-ins' half of a split pane
+  /// takes beside the content, 0 while the pane is not split.
   ///
   /// Called from layout, so the controller write is deferred past the frame;
   /// idempotent per computed value, and a no-op once the user has picked a
@@ -526,25 +525,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     final unifiedStatus = healthAsync.hasValue
         ? unifiedGoalStatusOf(health?.trackStatus)
         : null;
-    final desktopLayout = isDesktopLayout(context);
     final goalTitle = spec?.title ?? goalIdentity.displayName;
-    // The rail is a property of the available PANE width, not the window's:
-    // the goals tab sits behind a navigation sidebar whose width varies, so
-    // measuring the window let the rail appear on a 1280px window whose actual
-    // content pane was only 780px — squeezing the dashboard into a sliver. The
-    // pane width is measured at the layout site below, the way the chat
-    // drawer's fold guard already does it; this is only the "is a rail
-    // possible at all" half.
-    final draggedRailWidth = ref.watch(goalTimelineRailWidthProvider).value;
-    double railWidth(double paneWidth) =>
-        goalTimelineRailWidth(paneWidth, dragged: draggedRailWidth);
-    bool railFits(double paneWidth) =>
-        desktopLayout &&
-        paneWidth >=
-            kGoalTimelineRailFoldWidth +
-                ResizableDivider.layoutWidth +
-                kGoalTimelineRailMinWidth;
-
     // Watched, not read at tap time: an unwatched lookup is still loading.
     final goalCategoryId = ref.watch(goalCategoryIdProvider(agentId)).value;
     void openComposer() => _openCheckInComposer(
@@ -611,11 +592,99 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
                 : null,
             categoryId: goalCategoryId,
           );
-    // The dashboard column with the bar docked under it: its own Scaffold,
-    // so beside a rail the bar sits on the column it adds to and never
-    // covers the rail. extendBody lets the glass blur the content beneath;
-    // the list reads the reserved height back as its bottom inset.
+    final appBar = AppBar(
+      leading: backToList,
+      // The header's H1 owns the goal name at rest; the app bar copy
+      // fades in only once the header scrolls away, so the name never
+      // reads twice in one viewport.
+      title: ValueListenableBuilder<bool>(
+        valueListenable: _appBarTitleVisible,
+        builder: (context, visible, child) => AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: MotionDurations.short3,
+          child: child,
+        ),
+        // Two lines at a compact size rather than one truncated line.
+        // "Blood Pressure managed 🫀" arrived as "Blood Pressure manage…",
+        // which is the one thing an app-bar title exists to avoid, and
+        // goal names are user-written so they are routinely this long.
+        // Two lines of subtitle2 clear the toolbar height; a third would
+        // not, so the ellipsis remains as the last resort it should be.
+        child: Text(
+          spec?.title ?? goalIdentity.displayName,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+            color: tokens.colors.text.highEmphasis,
+          ),
+        ),
+      ),
+      actions: [
+        // The conversation is the feature's second half — its one
+        // doorway, here. Speaking is the bar's, at the bottom.
+        // Phone: the same labelled doorway the person page's hero
+        // carries, opening the conversation's own route.
+        if (!desktop && chatAvailable)
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: tokens.spacing.step1),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: tokens.spacing.step13),
+              child: AgentChatButton(
+                key: const ValueKey('goal-detail-chat-action'),
+                onPressed: () => beamToNamed(goalChatPath(agentId)),
+              ),
+            ),
+          ),
+        // Desktop: the conversation's named doorway (§4b header).
+        if (desktop && chatAvailable)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              end: tokens.spacing.step2,
+            ),
+            // Goal names are user-written and unbounded; capped so a
+            // long persona name ellipsizes inside the button instead
+            // of overflowing the toolbar. The tooltip keeps the full
+            // name reachable.
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: tokens.spacing.step13,
+              ),
+              child: AgentChatButton(
+                key: const ValueKey('goal-detail-talk-to'),
+                onPressed: _openChat,
+              ),
+            ),
+          ),
+        _GoalActionsMenuButton(
+          agentId: agentId,
+          agentName: goalIdentity.displayName,
+          // Editing rebuilds the criteria from what this build decoded;
+          // an unknown kind decoded as its id alone (ADR 0145).
+          canEdit:
+              isActive &&
+              spec != null &&
+              !goalCriterionHasUnsupported(spec.criteria),
+          onUpdateRead: isActive
+              ? () => ref
+                    .read(goalHabitCompletionServiceProvider)
+                    .requestReportRefresh(agentId)
+              : null,
+          // The switch the AI card's compact footer no longer carries: a
+          // set-once preference belongs behind the kebab, not on the hero
+          // card the user re-reads daily.
+          automaticUpdatesEnabled: isActive
+              ? GoalAgentService.automaticUpdatesEnabled(goalIdentity)
+              : null,
+        ),
+      ],
+    );
+    // The dashboard column with the app bar over it and the bar docked
+    // under it: its own Scaffold, so on a split pane both belong to the
+    // goal's column and the check-ins run from the top beside it, as a
+    // person's timeline does. extendBody lets the glass blur the content
+    // beneath; the list reads the reserved height back as its bottom inset.
     Widget docked({double? contentMaxWidth, bool showRail = false}) => Scaffold(
+      appBar: appBar,
       extendBody: true,
       bottomNavigationBar: bar,
       body: Builder(
@@ -648,159 +717,38 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
       });
     }
 
-    Widget dashboard(double paneWidth) {
-      return railFits(paneWidth)
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: docked(
-                    contentMaxWidth: kUnifiedGoalsContentMaxWidth,
-                    showRail: true,
-                  ),
-                ),
-                // Draggable, as the app's other side panes are: on its
-                // leading edge, so dragging left widens the rail.
-                ResizableDivider(
-                  key: const ValueKey('goal-timeline-rail-divider'),
-                  reverse: true,
-                  currentValue: railWidth(paneWidth),
-                  minValue: kGoalTimelineRailMinWidth,
-                  maxValue: goalTimelineRailWidth(
-                    paneWidth,
-                    dragged: kGoalTimelineRailDragMaxWidth,
-                  ),
-                  // From the width as it stands now, not as this build saw
-                  // it: deltas arriving between two frames each build on
-                  // the one before.
-                  onDrag: (delta) => ref
-                      .read(goalTimelineRailWidthProvider.notifier)
-                      .set(
-                        goalTimelineRailWidth(
-                              paneWidth,
-                              dragged: ref
-                                  .read(goalTimelineRailWidthProvider)
-                                  .value,
-                            ) +
-                            delta,
-                      ),
-                ),
-                SizedBox(
-                  width: railWidth(paneWidth),
-                  child: _CheckInRail(card: checkInsCard()),
-                ),
-              ],
-            )
-          : docked(
-              contentMaxWidth: desktop ? kUnifiedGoalsContentMaxWidth : null,
-            );
-    }
+    Widget dashboard(double paneWidth) => DetailSplitView.fits(paneWidth)
+        ? DetailSplitView(
+            details: docked(
+              contentMaxWidth: kUnifiedGoalsContentMaxWidth,
+              showRail: true,
+            ),
+            timeline: _CheckInRail(card: checkInsCard()),
+          )
+        : docked(
+            contentMaxWidth: desktop ? kUnifiedGoalsContentMaxWidth : null,
+          );
 
     return popSafe(
       Scaffold(
-        appBar: AppBar(
-          leading: backToList,
-          // The header's H1 owns the goal name at rest; the app bar copy
-          // fades in only once the header scrolls away, so the name never
-          // reads twice in one viewport.
-          title: ValueListenableBuilder<bool>(
-            valueListenable: _appBarTitleVisible,
-            builder: (context, visible, child) => AnimatedOpacity(
-              opacity: visible ? 1 : 0,
-              duration: MotionDurations.short3,
-              child: child,
-            ),
-            // Two lines at a compact size rather than one truncated line.
-            // "Blood Pressure managed 🫀" arrived as "Blood Pressure manage…",
-            // which is the one thing an app-bar title exists to avoid, and
-            // goal names are user-written so they are routinely this long.
-            // Two lines of subtitle2 clear the toolbar height; a third would
-            // not, so the ellipsis remains as the last resort it should be.
-            child: Text(
-              spec?.title ?? goalIdentity.displayName,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-                color: tokens.colors.text.highEmphasis,
-              ),
-            ),
-          ),
-          actions: [
-            // The conversation is the feature's second half — its one
-            // doorway, here. Speaking is the bar's, at the bottom.
-            // Phone: the same labelled doorway the person page's hero
-            // carries, opening the conversation's own route.
-            if (!desktop && chatAvailable)
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: tokens.spacing.step1),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: tokens.spacing.step13),
-                  child: AgentChatButton(
-                    key: const ValueKey('goal-detail-chat-action'),
-                    onPressed: () => beamToNamed(goalChatPath(agentId)),
-                  ),
-                ),
-              ),
-            // Desktop: the conversation's named doorway (§4b header).
-            if (desktop && chatAvailable)
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: tokens.spacing.step2,
-                ),
-                // Goal names are user-written and unbounded; capped so a
-                // long persona name ellipsizes inside the button instead
-                // of overflowing the toolbar. The tooltip keeps the full
-                // name reachable.
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: tokens.spacing.step13,
-                  ),
-                  child: AgentChatButton(
-                    key: const ValueKey('goal-detail-talk-to'),
-                    onPressed: _openChat,
-                  ),
-                ),
-              ),
-            _GoalActionsMenuButton(
-              agentId: agentId,
-              agentName: goalIdentity.displayName,
-              // Editing rebuilds the criteria from what this build decoded;
-              // an unknown kind decoded as its id alone (ADR 0145).
-              canEdit:
-                  isActive &&
-                  spec != null &&
-                  !goalCriterionHasUnsupported(spec.criteria),
-              onUpdateRead: isActive
-                  ? () => ref
-                        .read(goalHabitCompletionServiceProvider)
-                        .requestReportRefresh(agentId)
-                  : null,
-              // The switch the AI card's compact footer no longer carries: a
-              // set-once preference belongs behind the kebab, not on the hero
-              // card the user re-reads daily.
-              automaticUpdatesEnabled: isActive
-                  ? GoalAgentService.automaticUpdatesEnabled(goalIdentity)
-                  : null,
-            ),
-          ],
-        ),
         body: SafeArea(
-          // The bar's glass runs into the home-indicator inset, so the
-          // bottom inset is the list's and the bar's to spend, not cut here.
+          // The column's own app bar clears the status bar, and the bar's
+          // glass runs into the home-indicator inset, so the top inset is the
+          // app bar's and the bottom one the list's and the bar's to spend.
+          top: false,
           bottom: false,
           // The desktop reading measure is a property of the pane, not of
           // chat: a dormant goal must not stretch its cards across the whole
-          // window, and a narrow pane behind a wide sidebar must not get the
-          // rail. The conversation never takes a column of its own — it
+          // window, and a narrow pane behind a wide sidebar must not be
+          // split. The conversation never takes a column of its own — it
           // slides in over the page as a side sheet.
           child: LayoutBuilder(
             builder: (context, constraints) {
               _scheduleAutoSpan(
                 context,
                 paneWidth: constraints.maxWidth,
-                railWidth: railFits(constraints.maxWidth)
-                    ? railWidth(constraints.maxWidth) +
-                          ResizableDivider.layoutWidth
+                railWidth: DetailSplitView.fits(constraints.maxWidth)
+                    ? constraints.maxWidth / 2
                     : 0,
               );
               return dashboard(constraints.maxWidth);

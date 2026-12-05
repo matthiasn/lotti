@@ -44,7 +44,6 @@ import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
-import 'package:lotti/features/design_system/components/navigation/resizable_divider.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -56,7 +55,6 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_charter_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
-import 'package:lotti/features/goals/state/goal_timeline_rail_width_controller.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
@@ -3124,6 +3122,101 @@ void main() {
     expect(find.text('Dismissed'), findsNothing);
   });
 
+  testWidgets('on a desktop pane too narrow to split, a banner arriving '
+      'above the check-ins keeps the same check-ins section', (tester) async {
+    // A desktop window, so the cards take the capped measure — each section
+    // wrapped for it — in a pane narrower than the split's threshold, so the
+    // check-ins are the list's last section, below the banners.
+    setTestSurfaceSize(tester, const Size(1400, 1000));
+    final entriesNotifier = ValueNotifier<List<NudgeBannerEntry>>([]);
+    addTearDown(entriesNotifier.dispose);
+    final banner = (
+      nudge: NudgeEntityView.of(
+        AgentDomainEntity.goalNudge(
+          id: 'ad-goal-1',
+          agentId: 'goal-1',
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'Two walks left this window.',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd',
+          createdAt: DateTime(2026, 8, 10),
+          updatedAt: DateTime(2026, 8, 10),
+          vectorClock: null,
+        ),
+      )!,
+      subjectTitle: 'Move more',
+      kind: NudgeBannerKind.goal,
+      tapRoute: '/goals/details/goal-1',
+    );
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const Center(
+          child: SizedBox(
+            width: 800,
+            child: GoalAgentDetailPage(agentId: 'goal-1'),
+          ),
+        ),
+        overrides: [
+          habitsControllerProvider.overrideWith(
+            () => FakeHabitsController(
+              HabitsState.initial(now: DateTime(2026, 8, 11)),
+            ),
+          ),
+          agentIdentityProvider(
+            'goal-1',
+          ).overrideWith((ref) async => goalIdentity),
+          goalAgentHealthProvider('goal-1').overrideWith(
+            (ref) async => (
+              trackStatus: GoalTrackStatus.onTrack,
+              attainment: 1.0,
+              reportOneLiner: null,
+              pendingProposals: 0,
+              spec: null,
+              direction: null,
+              deficit: null,
+              buffer: null,
+            ),
+          ),
+          activeGoalNudgesProvider.overrideWith((ref) async {
+            final listener = entriesNotifier;
+            void refresh() => ref.invalidateSelf();
+            listener.addListener(refresh);
+            ref.onDispose(() => listener.removeListener(refresh));
+            return listener.value;
+          }),
+          nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
+          selfTargetedPendingChangeSetsProvider(
+            'goal-1',
+          ).overrideWith((ref) async => []),
+          agentMessagesByThreadProvider(
+            'goal-1',
+          ).overrideWith((ref) async => {}),
+          agentReportProvider('goal-1').overrideWith((ref) async => null),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.byKey(const ValueKey('detail-split-timeline')),
+      findsNothing,
+      reason: 'the fixture must not split the pane',
+    );
+    final before = tester.element(find.byType(GoalCheckInsSection));
+
+    entriesNotifier.value = [banner];
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Two walks left this window.'), findsOneWidget);
+    // The same element: matched by identity, not torn down and built again
+    // with whatever the reader had opened in it.
+    expect(tester.element(find.byType(GoalCheckInsSection)), same(before));
+  });
+
   testWidgets('the page opens in AUTO span mode: the shared range is driven '
       'to the day count that fits the PANE width', (tester) async {
     // The pane is deliberately narrower than the window: a navigation
@@ -3192,94 +3285,6 @@ void main() {
       reason: 'the fixture must actually exercise the auto request',
     );
     expect(habitsController.lastTimeSpan, expectedFit);
-  });
-
-  testWidgets('the check-in rail is dragged wider and narrower by its '
-      'divider, within its bounds', (tester) async {
-    tester.view
-      ..physicalSize = const Size(1400, 1000)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      makeTestableWidgetNoScroll(
-        const GoalAgentDetailPage(agentId: 'goal-1'),
-        overrides: [
-          habitsControllerProvider.overrideWith(
-            () => FakeHabitsController(
-              HabitsState.initial(now: DateTime(2026, 8, 11)),
-            ),
-          ),
-          agentIdentityProvider(
-            'goal-1',
-          ).overrideWith((ref) async => goalIdentity),
-          goalAgentHealthProvider('goal-1').overrideWith(
-            (ref) async => (
-              trackStatus: GoalTrackStatus.onTrack,
-              attainment: 1.0,
-              reportOneLiner: null,
-              pendingProposals: 0,
-              spec: null,
-              direction: null,
-              deficit: null,
-              buffer: null,
-            ),
-          ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
-          agentMessagesByThreadProvider(
-            'goal-1',
-          ).overrideWith((ref) async => {}),
-          agentReportProvider('goal-1').overrideWith((ref) async => null),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    double railWidth() => tester
-        .getSize(
-          find
-              .ancestor(
-                of: find.byType(GoalCheckInsSection),
-                matching: find.byType(SizedBox),
-              )
-              .first,
-        )
-        .width;
-    final divider = find.byKey(const ValueKey('goal-timeline-rail-divider'));
-    final undragged = goalTimelineRailWidth(1400);
-    expect(railWidth(), undragged);
-
-    // Two drag updates inside one frame both count: each builds on the width
-    // the one before left, not on the width the last build saw.
-    tester.widget<ResizableDivider>(divider)
-      ..onDrag(10)
-      ..onDrag(10);
-    await tester.pump();
-    expect(railWidth(), undragged + 20);
-    tester.widget<ResizableDivider>(divider).onDrag(-20);
-    await tester.pump();
-    expect(railWidth(), undragged);
-
-    // Its leading edge: dragging left widens it, past where the pane alone
-    // would size it.
-    await tester.drag(divider, const Offset(-100, 0), touchSlopX: 0);
-    await tester.pump();
-    expect(railWidth(), undragged + 100);
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(GoalAgentDetailPage)),
-    );
-    expect(
-      container.read(goalTimelineRailWidthProvider).value,
-      undragged + 100,
-    );
-
-    // Dragged far right, it stops at its narrowest.
-    await tester.drag(divider, const Offset(600, 0), touchSlopX: 0);
-    await tester.pump();
-    expect(railWidth(), kGoalTimelineRailMinWidth);
-    // Let the debounced write land before the test ends.
-    await tester.pump(goalTimelineRailPersistDebounce);
   });
 
   testWidgets('desktop keeps chat beside watched habits', (tester) async {
@@ -3434,27 +3439,20 @@ void main() {
       tester.getSize(find.byType(GoalProgressCard)).width,
       lessThanOrEqualTo(kUnifiedGoalsContentMaxWidth),
     );
-    // The column centers in what the check-in rail leaves — a fixed
-    // left-aligned measure left the right half of wide windows dead, and
-    // centering in the whole window would slide the cards under the rail.
+    // The pane splits half and half, as a person's page does: the goal's
+    // column on the left with its cards centred in it, the check-ins on the
+    // right, running from the top of the page beside the goal's app bar.
     final closedCenter = tester.getCenter(find.byType(GoalProgressCard)).dx;
-    expect(
-      closedCenter,
-      moreOrLessEquals(
-        (desktopSize.width -
-                goalTimelineRailWidth(desktopSize.width) -
-                ResizableDivider.layoutWidth) /
-            2,
-        epsilon: 1,
-      ),
+    expect(closedCenter, moreOrLessEquals(desktopSize.width / 4, epsilon: 1));
+    final timelineColumn = tester.getRect(
+      find.byKey(const ValueKey('detail-split-timeline')),
     );
-    // The rail takes the room the capped measure leaves: the check-ins card
-    // alone is now wider than the whole fixed rail used to be, so an
-    // expanded check-in's words set at least as wide as on a phone.
-    expect(goalTimelineRailWidth(desktopSize.width), kGoalTimelineRailMaxWidth);
+    expect(timelineColumn.left, desktopSize.width / 2);
+    expect(timelineColumn.width, desktopSize.width / 2);
+    expect(timelineColumn.top, 0);
     expect(
-      tester.getSize(find.byType(GoalCheckInsSection)).width,
-      greaterThan(kGoalTimelineRailMinWidth),
+      tester.getRect(find.byType(AppBar)).right,
+      moreOrLessEquals(desktopSize.width / 2, epsilon: 1),
     );
     // The capture bar docks under the dashboard column it adds to: it ends
     // where the rail begins, and its buttons are centred on the cards.
@@ -5199,49 +5197,6 @@ void main() {
       ),
       findsNothing,
     );
-  });
-
-  group('check-in rail', () {
-    test('the rail grows with the pane, between its bounds', () {
-      // At the narrowest pane that shows it, the rail takes its minimum and
-      // leaves the dashboard exactly its fold width.
-      const narrowest =
-          kGoalTimelineRailFoldWidth +
-          ResizableDivider.layoutWidth +
-          kGoalTimelineRailMinWidth;
-      expect(goalTimelineRailWidth(narrowest), kGoalTimelineRailMinWidth);
-      // In between, a share of the pane, the dashboard never under its fold.
-      expect(goalTimelineRailWidth(1200), 480);
-      expect(
-        1100 - goalTimelineRailWidth(1100) - ResizableDivider.layoutWidth,
-        greaterThanOrEqualTo(kGoalTimelineRailFoldWidth),
-      );
-      // On a wide window it stops at its maximum; the dashboard keeps the
-      // rest for its measure.
-      expect(goalTimelineRailWidth(2400), kGoalTimelineRailMaxWidth);
-      // Wide enough for an expanded check-in's words to set as on a phone.
-      expect(kGoalTimelineRailMaxWidth, greaterThan(kGoalTimelineRailMinWidth));
-    });
-
-    test('a dragged width is kept, but never squeezes the dashboard', () {
-      expect(goalTimelineRailWidth(2400, dragged: 700), 700);
-      // Below the undragged maximum too: the person's choice wins.
-      expect(goalTimelineRailWidth(2400, dragged: 400), 400);
-      // Bounded by the drag range...
-      expect(
-        goalTimelineRailWidth(2400, dragged: 2000),
-        kGoalTimelineRailDragMaxWidth,
-      );
-      expect(
-        goalTimelineRailWidth(2400, dragged: 100),
-        kGoalTimelineRailMinWidth,
-      );
-      // ...and by the dashboard's fold on a narrower pane.
-      expect(
-        goalTimelineRailWidth(1200, dragged: 700),
-        1200 - kGoalTimelineRailFoldWidth - ResizableDivider.layoutWidth,
-      );
-    });
   });
 
   testWidgets("the goal page carries its charter under the agent's read", (

@@ -751,7 +751,7 @@ the middle. A line with no date, or one whose date does not occur in it,
 renders whole in the base style. Tabular figures line a timestamp up down a
 column; the mono face on `Call`, `Weekly` and `last spoke`
 only cost measure, which is what wrapped `Every two / weeks` onto a ragged
-second line in the desktop rail.
+second line in the desktop column.
 
 On desktop `RelationshipsPage` is the Tasks/Projects list-detail split:
 `RelationshipsLocation` mirrors the URL's person id into
@@ -904,11 +904,15 @@ sequenceDiagram
 | Timeline | [`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | The heading, the filter pills once there is enough to filter (a filter that matches nothing says *Nothing under this filter yet.* with *Show all*, never a blank space), then a card per section — its heading on [`DesignSystemTimelineCardHeader`](../../lib/features/design_system/components/timeline/design_system_timeline_card.dart), the task page's section material drawn a slice per slot (`DesignSystemTimelineCardSlice`: the rounded top on the heading, the rounded bottom on the section's last row), because the lazy list builds one row at a time and no one widget can hold a section — and in it the section's rows on [`DesignSystemTimelineRow`](../../lib/features/design_system/components/timeline/design_system_timeline_row.dart): a tile on a continuous rail, the meta line (when · what · how long) shedding segments from the end on a narrow width, the words capped at the prose measure, and for a check-in a caption line of how it felt and its topics. A task row unlinks on a long press. Lazily built: the history grows without bound. |
 | Bar | [`RelationshipActionBar`](../../lib/features/relationships/ui/widgets/relationship_action_bar.dart) — the bar a task's, an event's, a project's and a goal's page dock | The round mic ([`GlassRecordButton`](../../lib/features/speech/ui/widgets/recording/glass_record_button.dart)) records about the person in place: the take starts through `RecordingSession.start` (linked to the person, in their category, `transcriptionHandledByCaller`), and while it runs the mic becomes the Stop of [`ActionBarRecording`](../../lib/features/speech/ui/widgets/recording/action_bar_recording.dart)'s row. When the take is saved — wherever it was stopped — *Speak about Pip* opens on it (`showPersonCaptureSheet(recordedAudioId:)`), see *Speak your mind*; a page left before then still puts it on the timeline, marks it for the sort and starts its words (`placePersonCapture`). Then **+**, whose [menu](../../lib/features/relationships/ui/widgets/person_create_menu.dart) offers a check-in, a meeting, a note, a task and photos, each naming the person. A meeting is planned in [its own sheet](../../lib/features/relationships/ui/widgets/person_meeting_sheet.dart): a title prefilled *Meet {name}*, then when and how long as the composer's own fact tags (`FactTag`) — tomorrow at the next full hour for an hour until changed — each opening its picker (`pickMeetingStart`, which looks ahead from today and moves a time already past to the next full hour, and the check-in duration picker). While the meeting is being written the sheet holds — Cancel off, and a `PopScope` the modal's close respects — so it never closes on a write that then lands anyway. |
 
-On a pane at least `kDesktopBreakpoint` wide the page splits: the hero, header
-and timeline in a column of their own — its own Scaffold, so the bar docks
-under the history it adds to — and *Before you talk* in a rail beside it that
-scrolls on its own. The rail leaves the next meeting to the timeline's
-*Upcoming* row right next to it.
+On a pane at least `kDesktopBreakpoint` wide the page splits half and half
+through
+[`DetailSplitView`](../../lib/features/design_system/components/layout/detail_split_view.dart),
+as a goal's page does: the person on the left — hero, header and *Before you
+talk*, in a column that is its own Scaffold so the bar docks under it, as a
+goal's bar docks under the goal — and the timeline on the right, scrolling on
+its own from the top of the page. *Before you talk* leaves the next meeting to
+the timeline's *Upcoming* row right next to it. On a phone it is one column:
+the person first, the timeline last.
 
 Every section and the bar sit on `detailContentInsets`, measured with a
 `LayoutBuilder` because on the split the detail pane is narrower than the

@@ -729,44 +729,8 @@ class _GoalBannerShellReturnCountdownState
   }
 }
 
-/// The widest the desktop check-in rail gets until it is dragged: an
-/// expanded check-in's transcript then sets about as wide as a phone's, and
-/// the dashboard keeps its full reading measure beside it on a wide window.
-const double kGoalTimelineRailMaxWidth = 560;
-
-/// The share of the pane the rail takes between those bounds.
-const double kGoalTimelineRailPaneShare = 0.4;
-
-/// Below this much room for the DASHBOARD beside it, the rail is dropped and
-/// the phone treatment runs inside the single column instead — the same fold
-/// guard the chat drawer applies.
-const double kGoalTimelineRailFoldWidth = 640;
-
-/// How wide the check-in rail is beside a pane [paneWidth] wide: the
-/// [dragged] width the person chose, or else one sized from the pane.
-///
-/// Undragged, it grows with the pane, a [kGoalTimelineRailPaneShare] of it
-/// between [kGoalTimelineRailMinWidth] and [kGoalTimelineRailMaxWidth]. A
-/// fixed 360 left an expanded check-in's words narrower than on a phone —
-/// the card, its padding and the timeline's tile column take a third of it
-/// — while a wide window spent the room the dashboard's measure left over on
-/// empty margins either side of it. Dragged, it may grow to
-/// [kGoalTimelineRailDragMaxWidth]. Either way it never leaves the dashboard
-/// less than [kGoalTimelineRailFoldWidth] beside it and its divider.
-double goalTimelineRailWidth(double paneWidth, {double? dragged}) => math
-    .min(
-      dragged ?? paneWidth * kGoalTimelineRailPaneShare,
-      paneWidth - kGoalTimelineRailFoldWidth - ResizableDivider.layoutWidth,
-    )
-    .clamp(
-      kGoalTimelineRailMinWidth,
-      dragged == null
-          ? kGoalTimelineRailMaxWidth
-          : kGoalTimelineRailDragMaxWidth,
-    );
-
-/// The desktop check-in rail: its own scroll axis beside the dashboard, so a
-/// long history never drags the cards with it.
+/// The check-ins as the split's timeline column: their own scroll axis
+/// beside the dashboard, so a long history never drags the cards with it.
 class _CheckInRail extends StatelessWidget {
   const new({required this.card});
 
@@ -780,7 +744,9 @@ class _CheckInRail extends StatelessWidget {
         // The section is set on the rail itself, not in a card with a
         // padding of its own, so the rail keeps it off the divider.
         tokens.spacing.step5,
-        tokens.spacing.step5,
+        // The column runs from the top of the page, beside the goal's own
+        // app bar, as a person's timeline does.
+        tokens.spacing.step5 + MediaQuery.paddingOf(context).top,
         tokens.spacing.step5,
         // The page no longer cuts the device's bottom inset off (its bar
         // spends it), so the rail clears it here.
