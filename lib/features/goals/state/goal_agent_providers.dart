@@ -38,6 +38,7 @@ import 'package:lotti/features/goals/service/goal_chat_service.dart';
 import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
 import 'package:lotti/features/goals/service/goal_checkin_digest_service.dart';
 import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
+import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
@@ -88,6 +89,28 @@ final goalOffTrackAlertServiceProvider = Provider<GoalOffTrackAlertService>(
   name: 'goalOffTrackAlertServiceProvider',
 );
 
+/// Runs a follow-up of a tick that has already committed: a failure is
+/// logged and goes no further, so it cannot fail that tick.
+Future<void> _contained(
+  Ref ref,
+  String what,
+  Future<void> Function() body,
+) async {
+  try {
+    await body();
+  } catch (error, stackTrace) {
+    ref
+        .read(domainLoggerProvider)
+        .error(
+          LogDomain.agentRuntime,
+          error,
+          message: '$what failed',
+          stackTrace: stackTrace,
+          subDomain: 'goalFollow',
+        );
+  }
+}
+
 final goalAgentPhaseAProvider = Provider<GoalAgentPhaseA>(
   (ref) => GoalAgentPhaseA(
     repository: ref.watch(agentRepositoryProvider),
@@ -106,6 +129,18 @@ final goalAgentPhaseAProvider = Provider<GoalAgentPhaseA>(
     onReportRefreshNeeded: (agentId) => ref
         .read(goalAgentServiceProvider)
         .scheduleAutomaticReportRefresh(agentId),
+    onTodayPortionMet: (agentId) => _contained(
+      ref,
+      'waking the followers of a goal',
+      () => ref.read(goalFollowServiceProvider).wakeFollowers(agentId),
+    ),
+    onFollowedGoalDone: (agentId, followedAgentId) => _contained(
+      ref,
+      'reacting to a followed goal',
+      () async => ref
+          .read(goalFollowedDoneHandlerProvider)
+          ?.call(agentId, followedAgentId),
+    ),
   ),
   name: 'goalAgentPhaseAProvider',
 );

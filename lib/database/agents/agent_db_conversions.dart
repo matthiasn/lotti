@@ -36,6 +36,7 @@ class AgentDbConversions {
       dayPlan: (e) => e.deletedAt,
       daySummary: (e) => e.deletedAt,
       tomorrowNote: (e) => e.deletedAt,
+      eveningPlan: (e) => e.deletedAt,
       dayDirective: (e) => e.deletedAt,
       dayStatusEvent: (e) => e.deletedAt,
       weekRollup: (e) => e.deletedAt,
@@ -202,6 +203,7 @@ class AgentDbConversions {
       agentGoal: (l) => l.deletedAt,
       agentDay: (l) => l.deletedAt,
       agentRelationship: (l) => l.deletedAt,
+      goalFollows: (l) => l.deletedAt,
       soulAssignment: (l) => l.deletedAt,
     );
 
@@ -243,6 +245,7 @@ class AgentDbConversions {
       dayPlan: (_) => AgentEntityTypes.dayPlan,
       daySummary: (_) => AgentEntityTypes.daySummary,
       tomorrowNote: (_) => AgentEntityTypes.tomorrowNote,
+      eveningPlan: (_) => AgentEntityTypes.eveningPlan,
       dayDirective: (_) => AgentEntityTypes.dayDirective,
       dayStatusEvent: (_) => AgentEntityTypes.dayStatusEvent,
       weekRollup: (_) => AgentEntityTypes.weekRollup,
@@ -302,6 +305,7 @@ class AgentDbConversions {
       dayPlan: (plan) => plan.dayId,
       daySummary: (e) => e.dayId,
       tomorrowNote: (e) => e.dayId,
+      eveningPlan: (e) => e.dayId,
       dayDirective: (e) => e.dayId,
       // The day, not the status: status events are the fastest-growing entity
       // type here and are always read day-scoped.
@@ -351,6 +355,7 @@ class AgentDbConversions {
       dayPlan: (e) => e.createdAt,
       daySummary: (e) => e.createdAt,
       tomorrowNote: (e) => e.createdAt,
+      eveningPlan: (e) => e.createdAt,
       dayDirective: (e) => e.createdAt,
       dayStatusEvent: (e) => e.createdAt,
       weekRollup: (e) => e.createdAt,
@@ -403,6 +408,7 @@ class AgentDbConversions {
       dayPlan: (e) => e.updatedAt,
       daySummary: (e) => e.updatedAt,
       tomorrowNote: (e) => e.updatedAt,
+      eveningPlan: (e) => e.updatedAt,
       dayDirective: (e) => e.updatedAt,
       dayStatusEvent: (e) => e.createdAt,
       weekRollup: (e) => e.updatedAt,
@@ -458,6 +464,7 @@ class AgentDbConversions {
       agentGoal: (_) => AgentLinkTypes.agentGoal,
       agentDay: (_) => AgentLinkTypes.agentDay,
       agentRelationship: (_) => AgentLinkTypes.agentRelationship,
+      goalFollows: (_) => AgentLinkTypes.goalFollows,
       soulAssignment: (_) => AgentLinkTypes.soulAssignment,
     );
   }

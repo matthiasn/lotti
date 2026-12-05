@@ -11,6 +11,7 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_settings_page.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/evening_plan_settings_section.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -137,6 +138,29 @@ void main() {
     final messages = tester.element(find.byType(DailyOsSettingsBody)).messages;
     expect(find.byType(DailyOsSettingsBody), findsOneWidget);
     expect(find.text(messages.dailyOsSettingsTitle), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('carries the evening plan settings under their own title', (
+    tester,
+  ) async {
+    await pumpSettings(tester, child: const DailyOsSettingsPage());
+    final messages = tester.element(find.byType(DailyOsSettingsBody)).messages;
+
+    final title = find.text(messages.dailyOsEveningPlanTitle);
+    final section = find.byType(EveningPlanSettingsSection);
+    expect(title, findsOneWidget);
+    expect(
+      tester.getTopLeft(section).dy,
+      greaterThan(tester.getTopLeft(title).dy),
+    );
+    expect(
+      find.descendant(
+        of: section,
+        matching: find.text(messages.dailyOsEveningPlanStartNow),
+      ),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 1));
   });
 

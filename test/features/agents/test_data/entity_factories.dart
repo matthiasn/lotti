@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/attention_negotiation.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
 import 'package:lotti/classes/day_directive_models.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/g_counter.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
@@ -376,6 +377,27 @@ TomorrowNoteEntity makeTestTomorrowNote({
     vectorClock: null,
     deletedAt: deletedAt,
   ) as TomorrowNoteEntity;
+}
+
+EveningPlanEntity makeTestEveningPlan({
+  String? id,
+  String agentId = 'daily_os_planner',
+  String dayId = 'dayplan-2026-05-25',
+  EveningPlanData? data,
+  DateTime? createdAt,
+  DateTime? updatedAt,
+  DateTime? deletedAt,
+}) {
+  return AgentDomainEntity.eveningPlan(
+    id: id ?? 'evening_plan:$dayId',
+    agentId: agentId,
+    dayId: dayId,
+    data: data ?? EveningPlanData(planDate: DateTime(2026, 5, 25)),
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: null,
+    deletedAt: deletedAt,
+  ) as EveningPlanEntity;
 }
 
 DayDirectiveEntity makeTestDayDirective({

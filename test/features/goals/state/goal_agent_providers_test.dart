@@ -9,17 +9,21 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_trigger_tokens.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/agents/wake/wake_runner.dart';
+import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_reader.dart';
@@ -27,6 +31,7 @@ import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/runtime/goal_runtime_maintenance.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
 import 'package:lotti/features/goals/service/goal_chat_service.dart';
+import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
@@ -43,6 +48,7 @@ import 'package:lotti/providers/service_providers.dart'
     show domainLoggerProvider, journalDbProvider;
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/services/logging_domains.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/goal_routes.dart';
@@ -65,6 +71,10 @@ void main() {
   late MockUpdateNotifications updateNotifications;
   late MockWakeOrchestrator wakeOrchestrator;
   late ProviderContainer container;
+  late MockDomainLogger logger;
+
+  /// What the composition root would register for a followed goal done.
+  GoalFollowedDoneHandler? followedDone;
 
   setUp(() async {
     await setUpTestGetIt(
@@ -128,6 +138,8 @@ void main() {
     when(
       () => aiConfigRepository.getConfigsByType(AiConfigType.model),
     ).thenAnswer((_) async => []);
+    logger = MockDomainLogger();
+    followedDone = null;
     container = ProviderContainer(
       overrides: withServiceOverrides([
         aiConfigRepositoryProvider.overrideWithValue(aiConfigRepository),
@@ -145,7 +157,12 @@ void main() {
         labelsRepositoryProvider.overrideWithValue(MockLabelsRepository()),
         wakeOrchestratorProvider.overrideWithValue(wakeOrchestrator),
         updateNotificationsProvider.overrideWithValue(updateNotifications),
-        domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        domainLoggerProvider.overrideWithValue(logger),
+        goalFollowedDoneHandlerProvider.overrideWith(
+          (ref) =>
+              (agentId, followedAgentId) async =>
+                  followedDone?.call(agentId, followedAgentId),
+        ),
       ]),
     );
     addTearDown(container.dispose);
@@ -553,6 +570,197 @@ void main() {
         reason: any(named: 'reason'),
       ),
     );
+  });
+
+  test('a goal done for the day wakes the goal that follows it, told which '
+      'goal it was', () async {
+    const agentId = 'goal-journal';
+    final now = DateTime(2026, 12, 4, 20);
+    when(() => repository.getEntity(goalSpecHeadId(agentId))).thenAnswer(
+      (_) async => AgentDomainEntity.goalSpecHead(
+        id: goalSpecHeadId(agentId),
+        agentId: agentId,
+        versionId: '$agentId:spec-v1',
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ),
+    );
+    when(() => repository.getEntity('$agentId:spec-v1')).thenAnswer(
+      (_) async => AgentDomainEntity.goalSpecVersion(
+        id: '$agentId:spec-v1',
+        agentId: agentId,
+        version: 1,
+        status: GoalSpecVersionStatus.active,
+        authoredBy: 'user',
+        title: 'Evening log',
+        statement: 'x',
+        criteria: const GoalCriterion.habit(
+          criterionId: 'logged',
+          habitId: 'log-habit',
+          window: GoalWindow.day(),
+          targetCount: 1,
+        ),
+        createdAt: DateTime(2026),
+        vectorClock: null,
+      ),
+    );
+    when(
+      () => journalDb.getHabitCompletionsByHabitId(
+        habitId: any(named: 'habitId'),
+        rangeStart: any(named: 'rangeStart'),
+        rangeEnd: any(named: 'rangeEnd'),
+      ),
+    ).thenAnswer(
+      (_) async => [
+        JournalEntity.habitCompletion(
+          meta: Metadata(
+            id: 'completion-1',
+            createdAt: now,
+            updatedAt: now,
+            dateFrom: now,
+            dateTo: now,
+          ),
+          data: HabitCompletionData(
+            habitId: 'log-habit',
+            dateFrom: now,
+            dateTo: now,
+            completionType: HabitCompletionType.success,
+          ),
+        ),
+      ],
+    );
+    when(() => syncService.upsertEntity(any())).thenAnswer((_) async {});
+    when(
+      () => repository.getDueScheduledWakeRecords(any()),
+    ).thenAnswer((_) async => []);
+    when(
+      () => repository.getDueScheduledAgentStates(any()),
+    ).thenAnswer((_) async => []);
+    when(
+      () => repository.getLinksTo(agentId, type: AgentLinkTypes.goalFollows),
+    ).thenAnswer(
+      (_) async => [
+        AgentLink.goalFollows(
+          id: goalFollowsLinkId(
+            followerAgentId: 'goal-plan',
+            followedAgentId: agentId,
+          ),
+          fromId: 'goal-plan',
+          toId: agentId,
+          createdAt: now,
+          updatedAt: now,
+          vectorClock: null,
+        ),
+      ],
+    );
+    when(
+      () => wakeOrchestrator.enqueueManualWake(
+        agentId: any(named: 'agentId'),
+        reason: any(named: 'reason'),
+        triggerTokens: any(named: 'triggerTokens'),
+        supersede: any(named: 'supersede'),
+        initiator: any(named: 'initiator'),
+      ),
+    ).thenReturn('run-follower');
+    final runner = container.read(
+      goalAgentWakeRunnersProvider,
+    )[AgentKinds.goalAgent]!;
+
+    final result = await withClock(
+      Clock.fixed(now),
+      () => runner(
+        agentIdentity: goalIdentity(agentId),
+        runKey: 'run-done',
+        triggerTokens: const {},
+        threadId: 'thread-done',
+      ),
+    );
+
+    expect(result.success, isTrue);
+    verify(
+      () => wakeOrchestrator.enqueueManualWake(
+        agentId: 'goal-plan',
+        reason: 'followed goal done',
+        triggerTokens: {goalFollowedDoneTriggerToken(agentId)},
+        supersede: false,
+        initiator: WakeInitiator.automation,
+      ),
+    ).called(1);
+  });
+
+  test('a goal woken by a followed goal hands that to what the app '
+      'registered, and a reaction that fails does not fail the wake', () async {
+    const agentId = 'goal-follower';
+    when(() => repository.getEntity(goalSpecHeadId(agentId))).thenAnswer(
+      (_) async => AgentDomainEntity.goalSpecHead(
+        id: goalSpecHeadId(agentId),
+        agentId: agentId,
+        versionId: '$agentId:spec-v1',
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ),
+    );
+    when(() => repository.getEntity('$agentId:spec-v1')).thenAnswer(
+      (_) async => AgentDomainEntity.goalSpecVersion(
+        id: '$agentId:spec-v1',
+        agentId: agentId,
+        version: 1,
+        status: GoalSpecVersionStatus.active,
+        authoredBy: 'user',
+        title: 'Tomorrow is planned',
+        statement: 'x',
+        criteria: const GoalCriterion.habit(
+          criterionId: 'planned',
+          habitId: 'planning-habit',
+          window: GoalWindow.calendarWeek(),
+          targetCount: 7,
+        ),
+        createdAt: DateTime(2026),
+        vectorClock: null,
+      ),
+    );
+    when(
+      () => journalDb.getHabitCompletionsByHabitId(
+        habitId: any(named: 'habitId'),
+        rangeStart: any(named: 'rangeStart'),
+        rangeEnd: any(named: 'rangeEnd'),
+      ),
+    ).thenAnswer((_) async => []);
+    when(() => syncService.upsertEntity(any())).thenAnswer((_) async {});
+    when(
+      () => repository.getDueScheduledWakeRecords(any()),
+    ).thenAnswer((_) async => []);
+    when(
+      () => repository.getDueScheduledAgentStates(any()),
+    ).thenAnswer((_) async => []);
+    final runner = container.read(
+      goalAgentWakeRunnersProvider,
+    )[AgentKinds.goalAgent]!;
+    Future<WakeResult> wake() => runner(
+      agentIdentity: goalIdentity(agentId),
+      runKey: 'run-follow',
+      triggerTokens: {goalFollowedDoneTriggerToken('journal-goal')},
+      threadId: 'thread-follow',
+    );
+
+    final handled = <(String, String)>[];
+    followedDone = (id, followed) async => handled.add((id, followed));
+    expect((await wake()).success, isTrue);
+    expect(handled, [(agentId, 'journal-goal')]);
+
+    // The tick has committed by then: a failure is logged and goes no
+    // further.
+    followedDone = (_, _) async => throw StateError('banner store down');
+    expect((await wake()).success, isTrue);
+    verify(
+      () => logger.error(
+        LogDomain.agentRuntime,
+        any(that: isA<StateError>()),
+        message: 'reacting to a followed goal failed',
+        stackTrace: any(named: 'stackTrace'),
+        subDomain: 'goalFollow',
+      ),
+    ).called(1);
   });
 
   test('a local transition arms its escalation with the register and '

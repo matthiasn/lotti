@@ -38,6 +38,7 @@ import 'package:lotti/features/daily_os_next/agents/state/daily_os_runtime_maint
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_workflow_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_task_title_sync.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_trigger_service.dart';
+import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/daily_os_inference_setup_sheet.dart';
 import 'package:lotti/features/dashboards/state/dashboard_habit_chart_slot.dart';
 import 'package:lotti/features/demo/media/demo_media_asset.dart';
@@ -45,6 +46,7 @@ import 'package:lotti/features/demo/media/demo_media_startup.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/front_agent/state/front_agent_providers.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
+import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/ui/goal_habit_reflections.dart';
 import 'package:lotti/features/habits/state/habit_reflections_slot.dart';
@@ -446,7 +448,18 @@ List<Override> appFeatureWiringOverrides() => [
   // registers its active-banner source here (ADR 0059 Decision 6). A
   // source missing from this list simply never speaks.
   nudgeBannerSourcesProvider.overrideWithValue(
-    [activeGoalNudgesProvider, activeRelationshipNudgesProvider],
+    [
+      activeGoalNudgesProvider,
+      activeRelationshipNudgesProvider,
+      activeEveningPlanNudgesProvider,
+    ],
+  ),
+  // The planning goal follows another goal: when that one is done for the
+  // day, the evening plan offers itself at once.
+  goalFollowedDoneHandlerProvider.overrideWith(
+    (ref) =>
+        (agentId, followedAgentId) =>
+            eveningPlanFollowedGoalDone(ref, agentId, followedAgentId),
   ),
   // Dashboards show the habits feature's completion card for a habit.
   dashboardHabitChartBuilderProvider.overrideWithValue(

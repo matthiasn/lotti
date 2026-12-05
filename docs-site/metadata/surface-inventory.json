@@ -110,6 +110,19 @@
       "status": "verified"
     },
     {
+      "id": "daily-os-evening-plan",
+      "title": "Daily OS evening plan",
+      "kind": "route-page",
+      "source": "lib/beamer/locations/calendar_location.dart",
+      "sourcePattern": "'/calendar/plan/:date'",
+      "locator": "/calendar/plan/:date",
+      "routes": [
+        "/calendar/plan/:date"
+      ],
+      "page": "plan-and-capture/daily-os",
+      "status": "planned"
+    },
+    {
       "id": "projects-list",
       "title": "Projects list",
       "kind": "route-page",

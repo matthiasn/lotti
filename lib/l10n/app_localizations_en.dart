@@ -4782,6 +4782,290 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Show day view';
 
   @override
+  String get dailyOsEveningPlanAdd => 'Add';
+
+  @override
+  String get dailyOsEveningPlanBannerMorning => 'Your first step today';
+
+  @override
+  String get dailyOsEveningPlanBannerMorningCta => 'Open plan';
+
+  @override
+  String get dailyOsEveningPlanBannerResume => 'Your plan is still a draft';
+
+  @override
+  String get dailyOsEveningPlanBannerResumeCta => 'Finish it';
+
+  @override
+  String get dailyOsEveningPlanBannerStart => 'Plan tomorrow, 3 minutes';
+
+  @override
+  String get dailyOsEveningPlanBannerStartCta => 'Plan now';
+
+  @override
+  String dailyOsEveningPlanBudget(String planned, String free) {
+    return 'Planned $planned of $free free';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetNoFree(String planned) {
+    return 'Planned: $planned';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetOver(
+    String planned,
+    String free,
+    String over,
+  ) {
+    return 'Planned $planned of $free free · over by $over';
+  }
+
+  @override
+  String get dailyOsEveningPlanCapContinue => 'Go on';
+
+  @override
+  String get dailyOsEveningPlanCapReached =>
+      'This has been a long session. Go on?';
+
+  @override
+  String get dailyOsEveningPlanChange => 'Change';
+
+  @override
+  String get dailyOsEveningPlanChangePlan => 'Change plan';
+
+  @override
+  String get dailyOsEveningPlanChipDue => 'due';
+
+  @override
+  String get dailyOsEveningPlanChipGoal => 'goal';
+
+  @override
+  String get dailyOsEveningPlanComposerHint => 'Answer by voice or text';
+
+  @override
+  String dailyOsEveningPlanCueAfter(String title) {
+    return 'After $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanCueAfterCoffee => 'After coffee';
+
+  @override
+  String get dailyOsEveningPlanCueAfterLunch => 'After lunch';
+
+  @override
+  String get dailyOsEveningPlanCueFirstThing => 'First thing in the morning';
+
+  @override
+  String dailyOsEveningPlanEstimateQuestion(String title) {
+    return 'Roughly how long for $title?';
+  }
+
+  @override
+  String get dailyOsEveningPlanEstimateTitle => 'Estimate';
+
+  @override
+  String get dailyOsEveningPlanFailureNoModel =>
+      'I can\'t read spoken or typed answers without a model. The cards still work.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotSaved =>
+      'That change wasn\'t saved. Try it again.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotUnderstood =>
+      'I didn\'t get that. Your words are still here: try again or use the card.';
+
+  @override
+  String get dailyOsEveningPlanFirstStepHint =>
+      'About two minutes, e.g. open the file';
+
+  @override
+  String get dailyOsEveningPlanFirstStepLabel => 'First small step';
+
+  @override
+  String dailyOsEveningPlanFurtherLimit(int count) {
+    return 'That is $count — enough for one day. Untick one to swap.';
+  }
+
+  @override
+  String get dailyOsEveningPlanFurtherNone => 'Nothing else';
+
+  @override
+  String get dailyOsEveningPlanFurtherQuestion =>
+      'What else fits? Two or three at most.';
+
+  @override
+  String get dailyOsEveningPlanFurtherTitle => 'What else';
+
+  @override
+  String get dailyOsEveningPlanGoalStatement =>
+      'Every evening, the next day gets a plan: one must-do and a few more.';
+
+  @override
+  String get dailyOsEveningPlanGoalTitle => 'Tomorrow is planned';
+
+  @override
+  String get dailyOsEveningPlanLeftoverDrop => 'Drop';
+
+  @override
+  String get dailyOsEveningPlanLeftoverMove => 'Another day';
+
+  @override
+  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Moved to $dateString';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversQuestion =>
+      'A few things are still open. What happens with each?';
+
+  @override
+  String dailyOsEveningPlanLeftoversSummary(
+    int tomorrow,
+    int moved,
+    int dropped,
+  ) {
+    return '$tomorrow tomorrow · $moved moved · $dropped dropped';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversTitle => 'Leftovers';
+
+  @override
+  String get dailyOsEveningPlanLeftoverTomorrow => 'Tomorrow';
+
+  @override
+  String get dailyOsEveningPlanMustDoLabel => 'Must-do';
+
+  @override
+  String get dailyOsEveningPlanMustDoQuestion =>
+      'What is the one thing that has to happen?';
+
+  @override
+  String dailyOsEveningPlanOpener(String day) {
+    return 'What\'s on your mind for $day?';
+  }
+
+  @override
+  String get dailyOsEveningPlanOpenSource => 'Open';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDone => 'Done';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDropped => 'Dropped';
+
+  @override
+  String get dailyOsEveningPlanOutcomeMoved => 'Moved';
+
+  @override
+  String dailyOsEveningPlanPageTitle(String day) {
+    return 'Plan for $day';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackFurther(String items) {
+    return 'Also planned: $items.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackMustDo(
+    String title,
+    String cue,
+    String step,
+  ) {
+    return 'Your must-do: $title. Start: $cue. First step: $step.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
+    return 'That is $planned of $free free.';
+  }
+
+  @override
+  String get dailyOsEveningPlanRemindOfferAction => 'Remind me every evening';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferBody =>
+      'I\'ll offer it once each evening. You can turn it off in the Daily OS settings.';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferTitle => 'Want this every evening?';
+
+  @override
+  String dailyOsEveningPlanRemoveItem(String title) {
+    return 'Remove $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanSave => 'Save plan';
+
+  @override
+  String get dailyOsEveningPlanSettingsDescription =>
+      'A short chat that plans tomorrow: one must-do, a few more, and a first step.';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnable => 'Offer it every evening';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnableDescription =>
+      'Adds a goal that is done each day you save a plan.';
+
+  @override
+  String get dailyOsEveningPlanSettingsFollow =>
+      'Offer it right after this goal is done for the day';
+
+  @override
+  String get dailyOsEveningPlanSettingsReminder => 'Offer it at the latest at';
+
+  @override
+  String get dailyOsEveningPlanSkipToCards => 'Skip to cards';
+
+  @override
+  String get dailyOsEveningPlanSomethingElse => 'Something else';
+
+  @override
+  String get dailyOsEveningPlanSomethingElseHint => 'In your own words';
+
+  @override
+  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
+    return 'On $day: $appointments.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceFree(String free) {
+    return 'About $free free.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceNoAppointments(String day) {
+    return 'No appointments on $day.';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartNow => 'Plan tomorrow';
+
+  @override
+  String get dailyOsEveningPlanStartQuestion =>
+      'When do you start, and what is the first small step?';
+
+  @override
+  String dailyOsEveningPlanStartSummary(String cue, String step) {
+    return '$cue: $step';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartTitle => 'Start';
+
+  @override
+  String get dailyOsEveningPlanTitle => 'Evening plan';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'That action didn\'t finish. Your recording is still safe—try again.';
 

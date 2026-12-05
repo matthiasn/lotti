@@ -20,9 +20,11 @@ import 'package:lotti/classes/checklist_data.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/journal_page_state.dart';
@@ -55,6 +57,8 @@ import 'package:lotti/features/ai/services/profile_automation_service.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
+import 'package:lotti/features/daily_os_next/logic/day_agent_shutdown_models.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/history/domain/history_entry.dart';
@@ -432,6 +436,18 @@ void registerAllFallbackValues() {
   // The change `ChecklistRepository.updateTaskChecklistIds` applies to the
   // stored checklist ids of a task.
   registerFallbackValue((List<String> stored) => stored);
+  registerFallbackValue(CarryoverAction.tomorrow);
+  registerFallbackValue(
+    const GoalCriterion.habit(
+      criterionId: 'fallback',
+      habitId: 'fallback',
+      window: GoalWindow.day(),
+      targetCount: 1,
+    ),
+  );
+  registerFallbackValue(WakeInitiator.user);
+  registerFallbackValue(EveningPlanData(planDate: DateTime(2024)));
+  registerFallbackValue(const EveningPlanContext());
   // The change `PersistenceLogic.updateTask` and
   // `JournalRepository.updateTask` apply to the stored task data.
   registerFallbackValue((TaskData stored) => stored);

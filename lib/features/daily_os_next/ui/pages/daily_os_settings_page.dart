@@ -12,6 +12,7 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/evening_plan_settings_section.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/components/inputs/design_system_text_input.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_grouped_list.dart';
@@ -213,6 +214,13 @@ class _DailyOsSettingsBodyState extends ConsumerState<DailyOsSettingsBody> {
                 .read(dailyOsPreferencesControllerProvider.notifier)
                 .setDraftTimeout,
           ),
+          SizedBox(height: tokens.spacing.sectionGap),
+          _SectionTitle(
+            icon: LottiIcons.calendar,
+            title: context.messages.dailyOsEveningPlanTitle,
+          ),
+          SizedBox(height: tokens.spacing.step3),
+          const EveningPlanSettingsSection(),
           SizedBox(height: tokens.spacing.sectionGap),
           _SectionTitle(
             icon: LottiIcons.person,

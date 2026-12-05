@@ -27,6 +27,16 @@ void main() {
     expect(isGoalEscalationWorkspace(goalCadenceWorkspaceKey), isFalse);
   });
 
+  test('a followed goal done names the goal in the wake it sends', () {
+    final token = goalFollowedDoneTriggerToken('journal-goal');
+    expect(token, 'goal-followed-done:journal-goal');
+    expect(
+      goalFollowedDoneFromTriggerTokens({'gym-habit', token}),
+      'journal-goal',
+    );
+    expect(goalFollowedDoneFromTriggerTokens(const {'gym-habit'}), isNull);
+  });
+
   test('report refresh is an explicit opt-in trigger', () {
     expect(
       goalReportRefreshRequested(const {goalReportRefreshTriggerToken}),

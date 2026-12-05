@@ -1589,6 +1589,71 @@ void main() {
       expect(nextDay.facts.todayPortionMet, isFalse);
       expect(automaticGoalAdEligible(nextDay.facts, nextDay.priors), isTrue);
     });
+
+    // One goal's day done is a wake for the goals that follow it.
+    Future<({List<String> done, List<(String, String)> followed})> runHooks(
+      GoalSignalWindow signals, {
+      Set<String> triggerTokens = const {'check-in'},
+    }) async {
+      final done = <String>[];
+      final followed = <(String, String)>[];
+      await withClock(
+        fixedClock,
+        () =>
+            GoalAgentPhaseA(
+              repository: repository,
+              syncService: syncService,
+              signalReader: _FakeSignalReader(signals),
+              onTodayPortionMet: (id) async => done.add(id),
+              onFollowedGoalDone: (id, followedId) async =>
+                  followed.add((id, followedId)),
+            ).execute(
+              agentIdentity: identity,
+              runKey: 'run-1',
+              triggerTokens: triggerTokens,
+              threadId: 'thread-1',
+            ),
+      );
+      return (done: done, followed: followed);
+    }
+
+    test('a done day is announced to the goals that follow, an open day is '
+        'not', () async {
+      stubGoal(banners: const []);
+
+      expect((await runHooks(recordedToday(3.5))).done, [agentId]);
+      expect((await runHooks(recordedToday(2))).done, isEmpty);
+    });
+
+    test('a tick woken by a followed goal announces nothing, so goals in a '
+        'circle of follows do not wake each other without end', () async {
+      stubGoal(banners: const []);
+
+      final hooks = await runHooks(
+        recordedToday(3.5),
+        triggerTokens: {goalFollowedDoneTriggerToken('journal-goal')},
+      );
+
+      expect(hooks.done, isEmpty);
+    });
+
+    test('a goal woken by a followed goal reacts only while its own day is '
+        'open, and only to that wake', () async {
+      stubGoal(banners: const []);
+      final woken = {goalFollowedDoneTriggerToken('journal-goal')};
+
+      expect(
+        (await runHooks(recordedToday(2), triggerTokens: woken)).followed,
+        [(agentId, 'journal-goal')],
+      );
+      // Its own day already done: nothing left to offer.
+      expect(
+        (await runHooks(recordedToday(3.5), triggerTokens: woken)).followed,
+        isEmpty,
+      );
+      // Any other wake is not a followed goal's.
+      expect((await runHooks(recordedToday(2))).followed, isEmpty);
+    });
   });
 
   group('the OS alert projection', () {

@@ -195,6 +195,39 @@ void main() {
     });
   });
 
+  test('re-placing a dropped task opens it again; any other status is left '
+      'as it is', () async {
+    final dropped = TaskStatus.rejected(
+      id: 'status-rejected',
+      createdAt: DateTime(2026, 5, 21),
+      utcOffset: 120,
+    );
+    stubTask(_task(id: 't-dropped', status: dropped));
+    stubTask(_task(id: 't-blocked', status: _blockedStatus()));
+
+    await withClock(Clock.fixed(_now), () async {
+      Future<Task> deferred(String taskId) => createService().applyTriage(
+        agentId: _agentId,
+        taskId: taskId,
+        action: 'defer',
+        deferTo: DateTime(2026, 5, 28),
+      );
+
+      final reopened = await deferred('t-dropped');
+      expect(reopened.data.status, isA<TaskOpen>());
+      expect(reopened.data.status.createdAt, _now);
+      expect(
+        reopened.data.statusHistory.map((s) => s.toDbString),
+        ['REJECTED', 'OPEN'],
+      );
+      expect(reopened.data.due, DateTime(2026, 5, 28, 23, 59, 59, 999));
+
+      final blocked = await deferred('t-blocked');
+      expect(blocked.data.status, _blockedStatus());
+      expect(blocked.data.due, DateTime(2026, 5, 28, 23, 59, 59, 999));
+    });
+  });
+
   test('a status set since the read is built on, not replaced', () async {
     final read = _task(id: 't-status', status: _openStatus());
     final userStatus = TaskStatus.groomed(

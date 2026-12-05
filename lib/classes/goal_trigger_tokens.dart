@@ -33,6 +33,26 @@ const goalDeferredReportRefreshTriggerToken = 'goal-report-refresh-deferred';
 bool goalDeferredReportRefreshRequested(Set<String> triggerTokens) =>
     triggerTokens.contains(goalDeferredReportRefreshTriggerToken);
 
+/// Prefix of the token a wake carries when a goal the woken goal follows is
+/// done for the day (`AgentLink.goalFollows`).
+const goalFollowedDoneTokenPrefix = 'goal-followed-done';
+
+/// The token of the wake a follower gets when [followedAgentId]'s part of
+/// today is done.
+String goalFollowedDoneTriggerToken(String followedAgentId) =>
+    '$goalFollowedDoneTokenPrefix:$followedAgentId';
+
+/// The agent of the followed goal a wake's trigger tokens name as done, or
+/// null when the wake is not about a followed goal.
+String? goalFollowedDoneFromTriggerTokens(Set<String> triggerTokens) {
+  for (final token in triggerTokens) {
+    if (token.startsWith('$goalFollowedDoneTokenPrefix:')) {
+      return token.substring(goalFollowedDoneTokenPrefix.length + 1);
+    }
+  }
+  return null;
+}
+
 /// Prefix of the per-period escalation workspaces. Escalation records are
 /// lease-elected: exactly one device runs the LLM tier for a given
 /// period's transition.

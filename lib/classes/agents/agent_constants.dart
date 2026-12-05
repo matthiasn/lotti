@@ -63,6 +63,7 @@ abstract final class AgentLinkTypes {
   static const agentGoal = 'agent_goal';
   static const soulAssignment = 'soul_assignment';
   static const agentRelationship = 'agent_relationship';
+  static const goalFollows = 'goal_follows';
 }
 
 /// `entityType` discriminators on the agent domain's append-only entity rows.
@@ -79,6 +80,7 @@ abstract final class AgentEntityTypes {
   static const dayPlan = 'day_plan';
   static const daySummary = 'daySummary';
   static const tomorrowNote = 'day_tomorrow_note';
+  static const eveningPlan = 'evening_plan';
   static const dayDirective = 'day_directive';
   static const dayStatusEvent = 'day_status_event';
   static const weekRollup = 'week_rollup';

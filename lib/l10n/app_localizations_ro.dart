@@ -4872,6 +4872,293 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Afișați vizualizarea zilei';
 
   @override
+  String get dailyOsEveningPlanAdd => 'Adăugați';
+
+  @override
+  String get dailyOsEveningPlanBannerMorning => 'Primul dvs. pas de astăzi';
+
+  @override
+  String get dailyOsEveningPlanBannerMorningCta => 'Deschideți planul';
+
+  @override
+  String get dailyOsEveningPlanBannerResume => 'Planul dvs. este încă o ciornă';
+
+  @override
+  String get dailyOsEveningPlanBannerResumeCta => 'Finalizați-l';
+
+  @override
+  String get dailyOsEveningPlanBannerStart =>
+      'Planificați ziua de mâine, 3 minute';
+
+  @override
+  String get dailyOsEveningPlanBannerStartCta => 'Planificați acum';
+
+  @override
+  String dailyOsEveningPlanBudget(String planned, String free) {
+    return '$planned planificate din $free libere';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetNoFree(String planned) {
+    return 'Planificat: $planned';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetOver(
+    String planned,
+    String free,
+    String over,
+  ) {
+    return '$planned planificate din $free libere · $over în plus';
+  }
+
+  @override
+  String get dailyOsEveningPlanCapContinue => 'Continuați';
+
+  @override
+  String get dailyOsEveningPlanCapReached =>
+      'A fost deja o sesiune lungă. Continuăm?';
+
+  @override
+  String get dailyOsEveningPlanChange => 'Modificați';
+
+  @override
+  String get dailyOsEveningPlanChangePlan => 'Modificați planul';
+
+  @override
+  String get dailyOsEveningPlanChipDue => 'scadent';
+
+  @override
+  String get dailyOsEveningPlanChipGoal => 'obiectiv';
+
+  @override
+  String get dailyOsEveningPlanComposerHint => 'Răspundeți vocal sau în scris';
+
+  @override
+  String dailyOsEveningPlanCueAfter(String title) {
+    return 'După $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanCueAfterCoffee => 'După cafea';
+
+  @override
+  String get dailyOsEveningPlanCueAfterLunch => 'După prânz';
+
+  @override
+  String get dailyOsEveningPlanCueFirstThing => 'La prima oră';
+
+  @override
+  String dailyOsEveningPlanEstimateQuestion(String title) {
+    return 'Cam cât timp pentru $title?';
+  }
+
+  @override
+  String get dailyOsEveningPlanEstimateTitle => 'Estimare';
+
+  @override
+  String get dailyOsEveningPlanFailureNoModel =>
+      'Fără un model nu pot citi răspunsurile rostite sau scrise. Cardurile funcționează în continuare.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotSaved =>
+      'Această modificare nu a fost salvată. Încercați din nou.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotUnderstood =>
+      'Nu am înțeles. Cuvintele dvs. sunt încă aici: încercați din nou sau folosiți cardul.';
+
+  @override
+  String get dailyOsEveningPlanFirstStepHint =>
+      'Aproximativ două minute, de ex. deschiderea fișierului';
+
+  @override
+  String get dailyOsEveningPlanFirstStepLabel => 'Primul pas mic';
+
+  @override
+  String dailyOsEveningPlanFurtherLimit(int count) {
+    return 'Sunt $count – suficient pentru o zi. Debifați una pentru a o schimba.';
+  }
+
+  @override
+  String get dailyOsEveningPlanFurtherNone => 'Nimic altceva';
+
+  @override
+  String get dailyOsEveningPlanFurtherQuestion =>
+      'Ce altceva mai încape? Cel mult două sau trei.';
+
+  @override
+  String get dailyOsEveningPlanFurtherTitle => 'Ce altceva';
+
+  @override
+  String get dailyOsEveningPlanGoalStatement =>
+      'În fiecare seară, ziua următoare primește un plan: o sarcină obligatorie și încă câteva.';
+
+  @override
+  String get dailyOsEveningPlanGoalTitle => 'Ziua de mâine este planificată';
+
+  @override
+  String get dailyOsEveningPlanLeftoverDrop => 'Renunțați';
+
+  @override
+  String get dailyOsEveningPlanLeftoverMove => 'Altă zi';
+
+  @override
+  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Mutat pe $dateString';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversQuestion =>
+      'Au rămas câteva lucruri nerezolvate. Ce facem cu fiecare?';
+
+  @override
+  String dailyOsEveningPlanLeftoversSummary(
+    int tomorrow,
+    int moved,
+    int dropped,
+  ) {
+    return '$tomorrow mâine · $moved mutate · $dropped abandonate';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversTitle => 'Rămase';
+
+  @override
+  String get dailyOsEveningPlanLeftoverTomorrow => 'Mâine';
+
+  @override
+  String get dailyOsEveningPlanMustDoLabel => 'Obligatoriu';
+
+  @override
+  String get dailyOsEveningPlanMustDoQuestion =>
+      'Care este singurul lucru care trebuie să se întâmple?';
+
+  @override
+  String dailyOsEveningPlanOpener(String day) {
+    return 'La ce vă gândiți pentru $day?';
+  }
+
+  @override
+  String get dailyOsEveningPlanOpenSource => 'Deschideți';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDone => 'Făcut';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDropped => 'Abandonat';
+
+  @override
+  String get dailyOsEveningPlanOutcomeMoved => 'Mutat';
+
+  @override
+  String dailyOsEveningPlanPageTitle(String day) {
+    return 'Plan pentru $day';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackFurther(String items) {
+    return 'De asemenea planificat: $items.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackMustDo(
+    String title,
+    String cue,
+    String step,
+  ) {
+    return 'Sarcina dvs. obligatorie: $title. Început: $cue. Primul pas: $step.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
+    return 'Sunt $planned din $free libere.';
+  }
+
+  @override
+  String get dailyOsEveningPlanRemindOfferAction =>
+      'Amintiți-mi în fiecare seară';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferBody =>
+      'Vi-l voi propune o dată în fiecare seară. Îl puteți dezactiva din setările Daily OS.';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferTitle =>
+      'Doriți acest lucru în fiecare seară?';
+
+  @override
+  String dailyOsEveningPlanRemoveItem(String title) {
+    return 'Eliminați $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanSave => 'Salvați planul';
+
+  @override
+  String get dailyOsEveningPlanSettingsDescription =>
+      'O conversație scurtă care planifică ziua următoare: o sarcină obligatorie, încă câteva și un prim pas.';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnable => 'Propuneți în fiecare seară';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnableDescription =>
+      'Adaugă un obiectiv îndeplinit în fiecare zi în care salvați un plan.';
+
+  @override
+  String get dailyOsEveningPlanSettingsFollow =>
+      'Propuneți imediat ce acest obiectiv este îndeplinit pentru ziua respectivă';
+
+  @override
+  String get dailyOsEveningPlanSettingsReminder => 'Propuneți cel târziu la';
+
+  @override
+  String get dailyOsEveningPlanSkipToCards => 'Treceți la carduri';
+
+  @override
+  String get dailyOsEveningPlanSomethingElse => 'Altceva';
+
+  @override
+  String get dailyOsEveningPlanSomethingElseHint => 'Cu propriile cuvinte';
+
+  @override
+  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
+    return 'Întâlniri $day: $appointments.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceFree(String free) {
+    return 'Aproximativ $free libere.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceNoAppointments(String day) {
+    return 'Nicio întâlnire $day.';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartNow => 'Planificați ziua de mâine';
+
+  @override
+  String get dailyOsEveningPlanStartQuestion =>
+      'Când începeți și care este primul pas mic?';
+
+  @override
+  String dailyOsEveningPlanStartSummary(String cue, String step) {
+    return '$cue: $step';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartTitle => 'Început';
+
+  @override
+  String get dailyOsEveningPlanTitle => 'Planul de seară';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Acțiunea nu s-a finalizat. Înregistrarea dvs. este în continuare în siguranță — încercați din nou.';
 

@@ -8,6 +8,8 @@ import 'package:clock/clock.dart';
 import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agent_status_chip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
@@ -21,6 +23,7 @@ import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How the day page moves between days. The route-level root supplies it;
@@ -166,6 +169,16 @@ class DayHeader extends StatelessWidget {
                     label: context.messages.dailyOsNextDayMenuSettings,
                     onTap: onSettings,
                   ),
+                DesignSystemContextMenuItem(
+                  icon: LottiIcons.calendar,
+                  label: context.messages.dailyOsEveningPlanStartNow,
+                  onTap: () => beamToNamed(
+                    dailyOsNextRoutePath(
+                      DailyOsNextRouteTarget.plan,
+                      eveningPlanDateFor(clock.now()),
+                    ),
+                  ),
+                ),
                 DesignSystemContextMenuItem(
                   icon: LottiIcons.reasoning,
                   label: context.messages.dailyOsNextDayMenuInspectAgent,

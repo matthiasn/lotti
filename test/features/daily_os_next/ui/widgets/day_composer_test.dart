@@ -90,6 +90,46 @@ void main() {
     error: error,
   );
 
+  testWidgets('a request that is done once sent clears the field, and one '
+      'that was not taken keeps its words', (tester) async {
+    var taken = true;
+    await tester.pumpWidget(
+      makeTestableWidget2(
+        Material(
+          child: DayComposer(
+            day: day,
+            clearOnSubmit: true,
+            onSubmit: (words, {audioId}) async {
+              if (!taken) throw const DayComposerWordsNotTaken();
+              submitted.add((words: words, audioId: audioId));
+            },
+          ),
+        ),
+        overrides: [captureControllerProvider.overrideWith(() => capture)],
+      ),
+    );
+    await tester.pump();
+    String field() =>
+        tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+    await tester.enterText(find.byType(TextField), 'Tax return first');
+    await tester.pump();
+    await tester.tap(findMaterialTooltip(send(tester)));
+    await tester.pump();
+    expect(submitted.single.words, 'Tax return first');
+    expect(field(), isEmpty);
+
+    taken = false;
+    await tester.enterText(find.byType(TextField), 'And the dentist');
+    await tester.pump();
+    await tester.tap(findMaterialTooltip(send(tester)));
+    await tester.pump();
+    expect(submitted, hasLength(1));
+    expect(field(), 'And the dentist');
+    // Open again for another try.
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+  });
+
   testWidgets('the mic starts recording for the shown day', (tester) async {
     await pump(tester);
 

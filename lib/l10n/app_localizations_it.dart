@@ -4857,6 +4857,292 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Mostra la vista del giorno';
 
   @override
+  String get dailyOsEveningPlanAdd => 'Aggiungi';
+
+  @override
+  String get dailyOsEveningPlanBannerMorning => 'Il tuo primo passo di oggi';
+
+  @override
+  String get dailyOsEveningPlanBannerMorningCta => 'Apri il piano';
+
+  @override
+  String get dailyOsEveningPlanBannerResume =>
+      'Il tuo piano è ancora una bozza';
+
+  @override
+  String get dailyOsEveningPlanBannerResumeCta => 'Completalo';
+
+  @override
+  String get dailyOsEveningPlanBannerStart => 'Pianifica domani, 3 minuti';
+
+  @override
+  String get dailyOsEveningPlanBannerStartCta => 'Pianifica ora';
+
+  @override
+  String dailyOsEveningPlanBudget(String planned, String free) {
+    return '$planned pianificati su $free liberi';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetNoFree(String planned) {
+    return 'Pianificato: $planned';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetOver(
+    String planned,
+    String free,
+    String over,
+  ) {
+    return '$planned pianificati su $free liberi · $over di troppo';
+  }
+
+  @override
+  String get dailyOsEveningPlanCapContinue => 'Continua';
+
+  @override
+  String get dailyOsEveningPlanCapReached =>
+      'È già stata una sessione lunga. Continuiamo?';
+
+  @override
+  String get dailyOsEveningPlanChange => 'Modifica';
+
+  @override
+  String get dailyOsEveningPlanChangePlan => 'Modifica il piano';
+
+  @override
+  String get dailyOsEveningPlanChipDue => 'in scadenza';
+
+  @override
+  String get dailyOsEveningPlanChipGoal => 'obiettivo';
+
+  @override
+  String get dailyOsEveningPlanComposerHint => 'Rispondi a voce o per iscritto';
+
+  @override
+  String dailyOsEveningPlanCueAfter(String title) {
+    return 'Dopo $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanCueAfterCoffee => 'Dopo il caffè';
+
+  @override
+  String get dailyOsEveningPlanCueAfterLunch => 'Dopo pranzo';
+
+  @override
+  String get dailyOsEveningPlanCueFirstThing => 'Per prima cosa al mattino';
+
+  @override
+  String dailyOsEveningPlanEstimateQuestion(String title) {
+    return 'Quanto tempo, più o meno, per $title?';
+  }
+
+  @override
+  String get dailyOsEveningPlanEstimateTitle => 'Stima';
+
+  @override
+  String get dailyOsEveningPlanFailureNoModel =>
+      'Senza un modello non posso leggere le risposte dette o scritte. Le schede funzionano comunque.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotSaved =>
+      'Questa modifica non è stata salvata. Riprova.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotUnderstood =>
+      'Non ho capito. Le tue parole sono ancora qui: riprova o usa la scheda.';
+
+  @override
+  String get dailyOsEveningPlanFirstStepHint =>
+      'Circa due minuti, ad es. aprire il file';
+
+  @override
+  String get dailyOsEveningPlanFirstStepLabel => 'Primo piccolo passo';
+
+  @override
+  String dailyOsEveningPlanFurtherLimit(int count) {
+    return 'Sono $count, abbastanza per un giorno. Deselezionane una per cambiarla.';
+  }
+
+  @override
+  String get dailyOsEveningPlanFurtherNone => 'Nient\'altro';
+
+  @override
+  String get dailyOsEveningPlanFurtherQuestion =>
+      'Cos\'altro ci sta? Due o tre al massimo.';
+
+  @override
+  String get dailyOsEveningPlanFurtherTitle => 'Cos\'altro';
+
+  @override
+  String get dailyOsEveningPlanGoalStatement =>
+      'Ogni sera il giorno dopo riceve un piano: un\'attività irrinunciabile e qualche altra.';
+
+  @override
+  String get dailyOsEveningPlanGoalTitle => 'Domani è pianificato';
+
+  @override
+  String get dailyOsEveningPlanLeftoverDrop => 'Lascia perdere';
+
+  @override
+  String get dailyOsEveningPlanLeftoverMove => 'Un altro giorno';
+
+  @override
+  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Spostato al $dateString';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversQuestion =>
+      'È rimasto qualcosa in sospeso. Cosa ne facciamo?';
+
+  @override
+  String dailyOsEveningPlanLeftoversSummary(
+    int tomorrow,
+    int moved,
+    int dropped,
+  ) {
+    return '$tomorrow domani · $moved spostati · $dropped lasciati perdere';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversTitle => 'Rimasti aperti';
+
+  @override
+  String get dailyOsEveningPlanLeftoverTomorrow => 'Domani';
+
+  @override
+  String get dailyOsEveningPlanMustDoLabel => 'Irrinunciabile';
+
+  @override
+  String get dailyOsEveningPlanMustDoQuestion =>
+      'Qual è l\'unica cosa che deve succedere?';
+
+  @override
+  String dailyOsEveningPlanOpener(String day) {
+    return 'Cos\'hai in mente per $day?';
+  }
+
+  @override
+  String get dailyOsEveningPlanOpenSource => 'Apri';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDone => 'Fatto';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDropped => 'Lasciato perdere';
+
+  @override
+  String get dailyOsEveningPlanOutcomeMoved => 'Spostato';
+
+  @override
+  String dailyOsEveningPlanPageTitle(String day) {
+    return 'Piano per $day';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackFurther(String items) {
+    return 'Inoltre in piano: $items.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackMustDo(
+    String title,
+    String cue,
+    String step,
+  ) {
+    return 'La tua attività irrinunciabile: $title. Avvio: $cue. Primo passo: $step.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
+    return 'Sono $planned su $free liberi.';
+  }
+
+  @override
+  String get dailyOsEveningPlanRemindOfferAction => 'Ricordamelo ogni sera';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferBody =>
+      'Te lo proporrò una volta ogni sera. Puoi disattivarlo nelle impostazioni di Daily OS.';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferTitle => 'Lo vuoi ogni sera?';
+
+  @override
+  String dailyOsEveningPlanRemoveItem(String title) {
+    return 'Rimuovi $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanSave => 'Salva il piano';
+
+  @override
+  String get dailyOsEveningPlanSettingsDescription =>
+      'Una breve chat che pianifica il giorno dopo: un\'attività irrinunciabile, qualche altra e un primo passo.';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnable => 'Proponilo ogni sera';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnableDescription =>
+      'Aggiunge un obiettivo raggiunto ogni giorno in cui salvi un piano.';
+
+  @override
+  String get dailyOsEveningPlanSettingsFollow =>
+      'Proponilo appena questo obiettivo è raggiunto per oggi';
+
+  @override
+  String get dailyOsEveningPlanSettingsReminder =>
+      'Proponilo al più tardi alle';
+
+  @override
+  String get dailyOsEveningPlanSkipToCards => 'Vai alle schede';
+
+  @override
+  String get dailyOsEveningPlanSomethingElse => 'Qualcos\'altro';
+
+  @override
+  String get dailyOsEveningPlanSomethingElseHint => 'Con parole tue';
+
+  @override
+  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
+    return 'Appuntamenti $day: $appointments.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceFree(String free) {
+    return 'Circa $free liberi.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceNoAppointments(String day) {
+    return 'Nessun appuntamento $day.';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartNow => 'Pianifica domani';
+
+  @override
+  String get dailyOsEveningPlanStartQuestion =>
+      'Quando inizi, e qual è il primo piccolo passo?';
+
+  @override
+  String dailyOsEveningPlanStartSummary(String cue, String step) {
+    return '$cue: $step';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartTitle => 'Avvio';
+
+  @override
+  String get dailyOsEveningPlanTitle => 'Piano serale';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'L\'azione non è stata completata. La tua registrazione è ancora al sicuro: riprova.';
 
