@@ -445,7 +445,11 @@ The gates, all deliberate:
   context in its own prompt — chains the summary only when it was automated,
   which a non-null `AutomationResult.skillAssignment` records, **and** the
   profile assigns the summary skill with `automate: true` (the
-  already-resolved profile is reused rather than walked again). `ProfileAutomationService`'s gated paths and the synced-audio dispatcher set
+  already-resolved profile is reused rather than walked again). That
+  assignment is the profile form's "Summarize Recording" switch
+  (`InferenceProfileForm`), on for a new profile; before the switch existed
+  the form wrote it off on every save, which is why
+  `AudioSummaryAutomationMigration` switches it back on once per device. `ProfileAutomationService`'s gated paths and the synced-audio dispatcher set
   the assignment; the manual picker, the check-in service and a goal check-in
   through `triggerSkillProvider` do not, because a gesture is its own consent
   and covers the transcription asked for, not a second call.
